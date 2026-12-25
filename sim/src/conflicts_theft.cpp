@@ -24,15 +24,19 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/life.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/weather.hpp"
+#include "galsim/zones.hpp"
 
 namespace galsim {
 
@@ -43,6 +47,10 @@ constexpr std::uint64_t kPurposeDawn = 10;  // the trail at dawn: (its theft's e
 constexpr std::uint64_t kPurposeCase = 11;  // the clues of a day: (case number, day)
 constexpr std::uint64_t kPurposeAct = 12;   // an accusation or a herd shown: (case number, day x 16 + neighbour)
 constexpr std::uint64_t kPurposeAsk = 13;   // what the one who asked brings back: (case number, day x 16 + neighbour)
+constexpr std::uint64_t kPurposeRaid = 14;  // going to their castro (P1412): (case number, day x 4 + what)
+constexpr std::uint64_t kRaidAnswerDraw = 0;  // the house's answer to the 804
+constexpr std::uint64_t kRaidAloneDraw = 1;   // the house alone (ir_sin_jugador)
+constexpr std::uint64_t kRaidDayDraw = 2;     // the raid itself
 constexpr std::uint8_t kNone = conflict_value::kNoNeighbour;
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
@@ -54,6 +62,12 @@ std::uint16_t bit(std::uint8_t code) { return static_cast<std::uint16_t>(1U << c
 int count(std::uint16_t mask) { return std::popcount(static_cast<unsigned>(mask)); }
 
 // Tenths of a degree of a 16-point compass in Spanish ("SSE"), or -1.
+std::int32_t total(const std::array<std::int32_t, food_code::kSpecies>& heads) {
+    std::int32_t n = 0;
+    for (const std::int32_t h : heads) n += h;
+    return n;
+}
+
 std::int32_t compass_tenths(const std::string& name) {
     static constexpr std::array<std::string_view, 16> kPoints = {"N",  "NNE", "NE", "ENE", "E",  "ESE", "SE", "SSE",
                                                                  "S",  "SSO", "SO", "OSO", "O",  "ONO", "NO", "NNO"};
@@ -146,8 +160,10 @@ void ConflictSystem::open_case(World& world, const Chase& chase) {
     k.thief = chase.neighbour;
     k.suspects = static_cast<std::uint16_t>(could_rob(world) | bit(chase.neighbour));  // the truth is always one of them
     if (needs_ != nullptr) {
-        k.night_rain = needs_->weather_today(world).rain[weather_code::kNight] != weather_code::kDry ||
-                       needs_->weather_tomorrow(world).rain[agenda_code::kMorning] != weather_code::kDry;
+        // The U3c footprints (ADR 0063 §21.22): the night and the morning apart.
+        if (needs_->weather_today(world).rain[weather_code::kNight] != weather_code::kDry) k.rain |= theft_code::kRainNight;
+        if (needs_->weather_tomorrow(world).rain[agenda_code::kMorning] != weather_code::kDry) k.rain |= theft_code::kRainMorning;
+        k.night_rain = k.rain != 0;
     }
     cases_.push_back(k);
     TheftCase& c = cases_.back();
@@ -701,6 +717,24 @@ OrderResult ConflictSystem::on_theft_order(World& world, const Order& order) {
     return OrderResult::applied();
 }
 
+std::array<std::int32_t, food_code::kSpecies> ConflictSystem::case_heads(const World& world, const TheftCase& k) {
+    std::array<std::int32_t, food_code::kSpecies> heads{};
+    const std::span<const Event> log = world.events().events();
+    if (k.origin < 0 || static_cast<std::size_t>(k.origin) >= log.size()) return heads;
+    // P1460: if they ran from the enclosure with part, the case is of that part.
+    for (const Event& e : world.events().between(k.day, k.day)) {
+        if (e.kind == event_kind::kPenTheft && e.subject == k.house && chase_code::pen_outcome_of(e.value) == chase_code::kPenPart) {
+            for (std::size_t s = 0; s < heads.size(); ++s) heads[s] = chase_code::pen_carried_of(e.value, s);
+            return heads;
+        }
+    }
+    const TheftValue v = TheftValue::unpack(log[static_cast<std::size_t>(k.origin)].value);
+    heads[food_code::kCattle] = v.cattle;
+    heads[food_code::kSheep] = v.sheep;
+    heads[food_code::kGoat] = v.goats;
+    return heads;
+}
+
 bool ConflictSystem::clue_for_test(World& world, std::uint32_t number, std::uint8_t clue, std::uint8_t neighbour) {
     if (number == 0 || number > cases_.size()) return false;
     TheftCase& k = cases_[number - 1];
@@ -715,6 +749,258 @@ bool ConflictSystem::clue_for_test(World& world, std::uint32_t number, std::uint
     }
     set_state(world, k, theft_code::kHowClue);
     return true;
+}
+
+// ------------------------------------------------------------------ their castro
+
+// P1412 (conflictos.md §17.3.3): going to fetch the cattle from the thieves'
+// castro. An errand to the house robbed (order 804) or, without the player,
+// a bold house with proof (ir_sin_jugador, once a case). The party (the
+// chase's, up to partida_max) is out a whole day; at its end their castro
+// gives it back or defends it (su_castro_choque): the clash of always, their
+// side the castro's young men x su_castro_defensa, no surprise. Even if it
+// goes well, the claim goes up a weight and the distrust su_castro_recelo; their
+// wounded are owed a revenge (in clash()).
+
+std::int32_t ConflictSystem::raid_defenders(std::uint8_t neighbour) const {
+    const WarParams& w = neighbours_->war().params;
+    const std::int32_t size = neighbours_->state(neighbour).size;
+    const std::int32_t young = static_cast<std::int32_t>((Fixed::from_int(std::max(0, size)) * w.young_men_share).floor_int());
+    return std::clamp(young, 1, 255);
+}
+
+std::array<std::int32_t, food_code::kSpecies> ConflictSystem::raid_heads(const World& world, const TheftCase& k) const {
+    std::array<std::int32_t, food_code::kSpecies> heads{};
+    const Conflict* c = k.conflict != 0 ? get(k.conflict) : nullptr;
+    if (c == nullptr || !c->open()) return heads;
+    const PersonId house = current_house(world, k.house);
+    for (const ConflictClaim& claim : c->claims) {
+        if (claim.house != k.house && (house == kNobody || current_house(world, claim.house) != house)) continue;
+        for (std::size_t s = 0; s < heads.size(); ++s) heads[s] += claim.heads[s];
+    }
+    return heads;
+}
+
+std::uint8_t ConflictSystem::raid_block(const World& world, const TheftCase& k, std::int64_t day) const {
+    if (!defence_on() || k.house == kNobody || current_house(world, k.house) == kNobody) return theft_code::kRaidNoCase;
+    if (k.state != theft_code::kKnown) return theft_code::kRaidNotKnown;
+    const Neighbour& n = neighbours_->neighbours().neighbours[k.thief];
+    if (n.kind == neighbour_code::kGroup || n.scale != conflict_scale::kB) return theft_code::kRaidFar;
+    if (k.raid != theft_code::kRaidNone && k.raid != theft_code::kRaidStayed) return theft_code::kRaidDone;
+    if (day - k.day > neighbours_->war().params.raid_days) return theft_code::kRaidLate;
+    if (total(raid_heads(world, k)) <= 0) return theft_code::kRaidNothingLeft;
+    return theft_code::kRaidCan;
+}
+
+Chase ConflictSystem::raid_party(const World& world, const TheftCase& k) const {
+    Chase party;
+    party.theft_day = k.day;
+    party.origin = k.origin;
+    party.house = k.house;
+    party.neighbour = k.thief;
+    party.heads = raid_heads(world, k);
+    party.thieves = static_cast<std::uint8_t>(raid_defenders(k.thief));
+    party.mode = chase_code::kGather;
+    party.gather = static_cast<std::uint8_t>(std::clamp(neighbours_->war().params.party_max, 2, 255));
+    party.ordered = true;
+    pick_party(world, party);
+    if (party.mode == chase_code::kLeave) party.members.clear();
+    party.delay = 1;
+    party.slots = 0b011;  // the whole day: morning and afternoon
+    return party;
+}
+
+Fixed ConflictSystem::raid_strength(const World& world, const TheftCase& k, const Chase& party) const {
+    (void)world;
+    const WarParams& w = neighbours_->war().params;
+    Fixed ours;
+    for (const PersonId id : party.members) ours += hunting_strength(id);
+    const std::int32_t divisor = std::max(1, w.hunting_divisor);
+    const std::int64_t halves = std::int64_t{w.neighbour_hunting_min} + w.neighbour_hunting_max;
+    const Fixed one = Fixed::one() + Fixed::from_raw(Fixed::from_int(static_cast<std::int32_t>(halves)).raw() / (2 * divisor));
+    const Fixed theirs = one * Fixed::from_int(raid_defenders(k.thief)) * w.raid_defence;
+    return theirs > Fixed::zero() ? ours / theirs : Fixed::from_int(10);
+}
+
+Fixed ConflictSystem::raid_yes(const World& world, const TheftCase& k, const Chase& party) const {
+    const WarParams& w = neighbours_->war().params;
+    const std::vector<PersonId> members = members_of(world, current_house(world, k.house));
+    const PersonId head = assembly_ != nullptr && !members.empty() ? assembly_->head_of(world, members, world.days_elapsed()) : kNobody;
+    Fixed yes = Fixed::lit(0.5);
+    if (zones_ != nullptr && head != kNobody) yes = zones_->yes_chance(head);
+    const std::uint8_t mood = character(world, head);
+    if (mood == 1) yes = yes * w.raid_yes_bold;
+    if (mood == 2) yes = yes * w.raid_yes_cautious;
+    if (raid_strength(world, k, party) < Fixed::one()) yes = yes * w.raid_yes_weak;
+    return std::clamp(yes, Fixed::zero(), Fixed::one());
+}
+
+void ConflictSystem::start_raid(World& world, TheftCase& k, std::int64_t day, const Chase& party, bool ordered) {
+    Raid r;
+    r.day = day;
+    r.number = k.number;
+    r.leader = party.leader;
+    r.members = party.members;
+    r.ordered = ordered;
+    raids_.push_back(std::move(r));
+    k.raid = theft_code::kRaidPlanned;
+    (void)world;
+}
+
+// Order 804: target a member of the house robbed; p0 the case (0: the newest
+// known one of that house that can still go).
+OrderResult ConflictSystem::on_raid(World& world, const Order& order) {
+    if (life_ != nullptr && life_->mode() == play_mode::kLife) return OrderResult::rejected(order_reason::kNotInMode);
+    if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
+    const std::array<std::int64_t, kOrderParams>& q = order.params;
+    if (q[0] < 0 || q[1] != 0 || q[2] != 0 || q[3] != 0) return OrderResult::rejected(order_reason::kInvalidParams);
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    if (order.target == kNobody || order.target > all.size()) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const PersonId house = current_house(world, order.target);
+    if (house == kNobody) return OrderResult::rejected(order_reason::kInvalidTarget);
+    TheftCase* k = nullptr;
+    for (auto it = cases_.rbegin(); it != cases_.rend() && k == nullptr; ++it) {
+        if (q[0] != 0 && it->number != static_cast<std::uint64_t>(q[0])) continue;
+        if (current_house(world, it->house) != house) continue;
+        if (q[0] != 0 || raid_block(world, *it, today) == theft_code::kRaidCan) k = &*it;
+    }
+    if (k == nullptr || raid_block(world, *k, today) != theft_code::kRaidCan) return OrderResult::rejected(order_reason::kNotPossible);
+    const Chase party = raid_party(world, *k);
+    if (!party.can || party.members.size() < 2) return OrderResult::rejected(order_reason::kNotPossible);
+    k->ordered = true;
+    // «Te siguen»: without an errand (as the 801); else the house says yes or no.
+    const bool followed = prestige_ != nullptr && prestige_->enabled_for(settlement_) &&
+                          prestige_->rank(settlement_) >= prestige_code::kFollowed;
+    const Fixed yes = followed ? Fixed::one() : raid_yes(world, *k, party);
+    std::uint8_t answer = theft_code::kRaidYes;
+    if (!followed) {
+        Rng rng = world.stream(stream_key(kPurposeRaid, k->number, static_cast<std::uint64_t>(today) * 4 + kRaidAnswerDraw));
+        if (!rng.chance(yes)) {
+            const std::vector<PersonId> members = members_of(world, house);
+            const PersonId head = assembly_ != nullptr && !members.empty() ? assembly_->head_of(world, members, today) : kNobody;
+            answer = raid_strength(world, *k, party) < Fixed::one() ? theft_code::kRaidWeak
+                     : character(world, head) == 2                  ? theft_code::kRaidCautious
+                                                                    : theft_code::kRaidRather;
+        }
+    }
+    const std::int32_t permille = static_cast<std::int32_t>((yes * Fixed::from_int(1000)).round_int());
+    world.record_event(event_kind::kRaidAnswer, k->house, k->thief, theft_code::raid_answer_value(answer, true, permille, k->number));
+    if (answer != theft_code::kRaidYes) {
+        k->raid = theft_code::kRaidRefused;
+        return OrderResult::applied();
+    }
+    start_raid(world, *k, today, party, true);
+    return OrderResult::applied();
+}
+
+// Without the player (P1412): a bold house with proof goes with
+// ir_sin_jugador, once a case, the day after it is decided (end of day).
+void ConflictSystem::raids_alone(World& world) {
+    if (!raids_alone_) return;
+    const std::int64_t today = world.days_elapsed();
+    const WarParams& w = neighbours_->war().params;
+    for (TheftCase& k : cases_) {
+        if (k.ordered || k.raid != theft_code::kRaidNone || !k.proof || k.state != theft_code::kKnown) continue;
+        if (raid_block(world, k, today + 1) != theft_code::kRaidCan || house_character(world, k.house) != 1) continue;
+        Rng rng = world.stream(stream_key(kPurposeRaid, k.number, static_cast<std::uint64_t>(today) * 4 + kRaidAloneDraw));
+        if (!rng.chance(w.raid_alone)) {
+            k.raid = theft_code::kRaidStayed;
+            continue;
+        }
+        const Chase party = raid_party(world, k);
+        if (!party.can || party.members.size() < 2) {
+            k.raid = theft_code::kRaidStayed;
+            continue;
+        }
+        world.record_event(event_kind::kRaidAnswer, k.house, k.thief,
+                           theft_code::raid_answer_value(theft_code::kRaidYes, false, 1000, k.number));
+        start_raid(world, k, today + 1, party, false);
+    }
+}
+
+void ConflictSystem::resolve_raids(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    std::erase_if(raids_, [today](const Raid& r) { return r.day < today; });
+    const WarParams& w = neighbours_->war().params;
+    const ConflictParams& p = data_.params;
+    const std::span<const Person> all = world.people().all();
+    for (const Raid& r : raids_) {
+        if (r.day != today || r.number == 0 || r.number > cases_.size()) continue;
+        TheftCase& k = cases_[r.number - 1];
+        k.raid = theft_code::kRaidWent;
+        std::vector<PersonId> party;
+        for (const PersonId id : r.members) {
+            if (id >= 1 && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == settlement_ && !wounded(id)) party.push_back(id);
+        }
+        PersonId leader = std::find(party.begin(), party.end(), r.leader) != party.end() ? r.leader : party.empty() ? kNobody : party.front();
+        Conflict* c = k.conflict != 0 && conflicts_[k.conflict - 1].open() ? &conflicts_[k.conflict - 1] : nullptr;
+        const std::array<std::int32_t, food_code::kSpecies> heads = raid_heads(world, k);
+        std::uint8_t outcome = theft_code::kRaidClash;
+        if (c == nullptr || total(heads) <= 0) {
+            outcome = theft_code::kRaidNothing;
+        } else if (party.size() < 2) {
+            outcome = theft_code::kRaidNobody;
+        }
+        if (outcome != theft_code::kRaidClash) {
+            world.record_event(event_kind::kRaid, outcome == theft_code::kRaidNobody ? kNobody : leader, k.thief,
+                               theft_code::raid_value(outcome, r.ordered, static_cast<std::int32_t>(party.size()), k.number));
+            continue;
+        }
+        Rng rng = world.stream(stream_key(kPurposeRaid, k.number, static_cast<std::uint64_t>(today) * 4 + kRaidDayDraw));
+        // The cost even if it goes well: a weight more and the distrust.
+        c->weight = static_cast<std::uint8_t>(std::min<std::int32_t>(conflict_code::kWeights, c->weight + 1));
+        add_grudge(conflict_value::kNoNeighbour, k.thief, w.raid_distrust, today,
+                   static_cast<std::int32_t>(rng.uniform_int(p.forget_light_years_min, p.forget_light_years_max)), c->id);
+        recompute_distrust(today);
+        const std::uint32_t cid = c->id;
+        if (!rng.chance(w.raid_clash)) {
+            world.record_event(event_kind::kRaid, leader, k.thief,
+                               theft_code::raid_value(theft_code::kRaidGaveBack, r.ordered, static_cast<std::int32_t>(party.size()), k.number));
+            return_heads(world, c, k.house, k.thief, heads);
+            Conflict& back = conflicts_[cid - 1];
+            if (back.open() && total(back.stolen()) == total(back.chased)) close(world, back, conflict_code::kRecovered);
+            continue;
+        }
+        world.record_event(event_kind::kRaid, leader, k.thief,
+                           theft_code::raid_value(theft_code::kRaidClash, r.ordered, static_cast<std::int32_t>(party.size()), k.number));
+        // The strength of each side, as the chase's: ours with today's work
+        // factor (the morning), theirs the castro's young men defending it.
+        Fixed ours;
+        for (const PersonId id : party) {
+            Fixed f = hunting_strength(id);
+            if (needs_ != nullptr) f = f * needs_->work_factor_today(world, id, agenda_code::kMorning);
+            ours += f;
+        }
+        const std::int32_t defenders = raid_defenders(k.thief);
+        const std::int32_t divisor = std::max(1, w.hunting_divisor);
+        Fixed theirs;
+        for (std::int32_t i = 0; i < defenders; ++i) {
+            const std::int64_t level = rng.uniform_int(w.neighbour_hunting_min, w.neighbour_hunting_max);
+            theirs += Fixed::one() + Fixed::from_raw(Fixed::from_int(static_cast<std::int32_t>(level)).raw() / divisor);
+        }
+        theirs = theirs * w.raid_defence;
+        Chase fight;
+        fight.theft_day = k.day;
+        fight.origin = k.origin;
+        fight.house = k.house;
+        fight.neighbour = k.thief;
+        fight.heads = heads;
+        fight.thieves = static_cast<std::uint8_t>(defenders);
+        fight.mode = chase_code::kGather;
+        fight.delay = 1;
+        fight.leader = leader;
+        fight.members = party;
+        std::int32_t back = 0;
+        raid_clash_ = true;
+        (void)clash(world, fight, c, ours, theirs, party, rng, back, false, Fixed::one());
+        raid_clash_ = false;
+    }
+}
+
+bool ConflictSystem::raid_state() const noexcept {
+    return !raids_.empty() ||
+           std::any_of(cases_.begin(), cases_.end(), [](const TheftCase& k) { return k.rain != 0 || k.raid != theft_code::kRaidNone; });
 }
 
 }  // namespace galsim

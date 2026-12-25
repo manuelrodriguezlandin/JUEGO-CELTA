@@ -1,0 +1,14 @@
+# P1412 (ADR 0063 §21.22): la casa va a su castro y le devuelven la vaca. Semilla 4, con
+# --pruebas: los de abajo (vecino 2) roban una vaca a la casa de Reburrus; nadie sale; el
+# rastro lleva a ellos solos al alba. «robos» da los dos caminos; la casa dice que sí y,
+# al verlos llegar en serio, devuelven la vaca.
+robo-forzado Reburrus vecino 2
+dia
+perseguir dejar
+dia
+robos
+ayuda robos
+ir-a-por 1
+dia
+robos
+fin

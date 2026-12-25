@@ -3186,6 +3186,15 @@ WAR_PARAMETERS = {
     # Sin huellas (ADR 0063 §21.5.8, P1447).
     "rastro_alcance": ("multiplicador", 0, 1, "num"),
     "herida_ya": ("multiplicador", 1, 5, "num"),
+    # Ir a su castro (conflictos.md §17.3.3, P1412; ADR 0063 §21.22).
+    "ir_su_castro_dias": ("dias", 0, 365, "int"),
+    "su_castro_choque": ("parte", 0, 1, "num"),
+    "su_castro_defensa": ("multiplicador", 1, 5, "num"),
+    "su_castro_recelo": ("recelo", 0, 100, "int"),
+    "ir_sin_jugador": ("parte", 0, 1, "num"),
+    "su_castro_si_audaz": ("multiplicador", 0, 5, "num"),
+    "su_castro_si_prudente": ("multiplicador", 0, 5, "num"),
+    "su_castro_si_debil": ("multiplicador", 0, 5, "num"),
 }
 
 

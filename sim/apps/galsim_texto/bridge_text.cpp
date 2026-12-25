@@ -85,6 +85,7 @@ CastroSetup TextGame::bridge_systems() const {
     s.mountain = mountain_;
     s.prestige = const_cast<PrestigeSystem*>(prestige_);
     s.larder = larder_;
+    s.conflicts = conflicts_;
     s.settlement = castro_;
     return s;
 }

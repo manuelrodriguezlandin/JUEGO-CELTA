@@ -2214,6 +2214,207 @@ int run_ri4(std::int64_t seeds, std::int32_t years, bool check) {
     return check && !(more && costs && ri9 && ri4c && ri4d && ri12 && ri12b && ri13) ? 1 : 0;
 }
 
+// RP3 (0085 §3, conflictos.md §17.3.3; P1412, P1433): an automated player who
+// sends every known theft of a castro of scale B to their castro (order 804,
+// as soon as it can), against one who always claims (M1-M3, the 826 without
+// parameter does not exist yet). The house alone never goes in either (the
+// policy is the player's). Days until the cattle is home, our wounded, the
+// conflicts of weight 3-4 and the castro's herd at the end.
+struct Rp3 {
+    std::int64_t thefts = 0;
+    std::int64_t ordered = 0;       // 804 given
+    std::int64_t yes = 0;           // the house said yes
+    std::int64_t went = 0;          // the party went (event 128 with a party)
+    std::int64_t gave_back = 0;     // they gave it back on seeing them
+    std::int64_t clashes = 0;
+    std::int64_t won = 0;           // their castro gave way
+    std::int64_t raid_wounded = 0;  // ours, in the clashes of the raids
+    std::int64_t recovered = 0;     // cases whose cattle all came home
+    std::int64_t recover_days = 0;  // ... days from the night of the theft
+    std::int64_t stolen = 0;        // heads (cattle x3)
+    std::int64_t back = 0;
+    std::int64_t back30 = 0;        // within 30 days of the theft
+    std::int64_t wounded = 0;       // ours, any wound of the game
+    std::int64_t heavy = 0;         // conflicts with the castros of weight 3-4
+    std::int64_t revenges = 0;      // revenges against us
+    double herd = 0;                // the castro's heads at the end (cattle x3)
+    // The cases where the 804 could be given some day (known, scale B, within
+    // ir_su_castro_dias, something claimed): the same set for both players.
+    std::int64_t eligible = 0;
+    std::int64_t eligible_recovered = 0;
+    std::int64_t eligible_days = 0;
+    std::int64_t eligible_stolen = 0;
+    std::int64_t eligible_back = 0;
+};
+
+bool play_rp3(std::uint64_t seed, std::int32_t years, bool raid, Rp3& r) {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = g_conflicts;
+    FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
+    if (!setup || setup.conflicts == nullptr || !setup.conflicts->defence_on()) return false;
+    setup.conflicts->set_raids_alone(false);
+    World& world = *setup.world;
+    const std::int64_t start = world.days_elapsed();
+    const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+    std::vector<std::uint32_t> sent;
+    std::vector<std::uint32_t> eligible;
+    while (world.days_elapsed() < end) {
+        const std::int64_t today = world.days_elapsed();
+        for (const TheftCase& k : setup.conflicts->theft_cases()) {
+            if (k.state != theft_code::kKnown || k.day <= start || std::find(eligible.begin(), eligible.end(), k.number) != eligible.end()) continue;
+            if (setup.conflicts->raid_block(world, k, today + 1) == theft_code::kRaidCan) eligible.push_back(k.number);
+        }
+        if (raid) {
+            for (const TheftCase& k : setup.conflicts->theft_cases()) {
+                if (k.state != theft_code::kKnown || std::find(sent.begin(), sent.end(), k.number) != sent.end()) continue;
+                if (setup.conflicts->raid_block(world, k, today + 1) != theft_code::kRaidCan) continue;
+                OrderRequest o;
+                o.day = today + 1;
+                o.kind = order_kind::kRaid;
+                o.target = k.house;
+                o.params[0] = k.number;
+                if (world.submit_order(o) != kNoOrder) sent.push_back(k.number);
+            }
+        }
+        world.step_days(1);
+    }
+    const auto value = [](const std::array<std::int32_t, food_code::kSpecies>& h) {
+        return 3 * std::int64_t{h[food_code::kCattle]} + h[food_code::kSheep] + h[food_code::kGoat];
+    };
+    for (const TheftCase& k : setup.conflicts->theft_cases()) {
+        if (k.day <= start) continue;
+        ++r.thefts;
+        const Conflict* c = k.conflict != 0 ? setup.conflicts->get(k.conflict) : nullptr;
+        if (c == nullptr) continue;
+        const bool whole = !c->open() && value(c->returned) >= value(c->stolen()) && value(c->stolen()) > 0;
+        if (whole) {
+            ++r.recovered;
+            r.recover_days += c->closed - k.day;
+        }
+        if (std::find(eligible.begin(), eligible.end(), k.number) != eligible.end()) {
+            ++r.eligible;
+            r.eligible_stolen += value(c->stolen());
+            r.eligible_back += value(c->returned);
+            if (whole) {
+                ++r.eligible_recovered;
+                r.eligible_days += c->closed - k.day;
+            }
+        }
+    }
+    for (const Conflict& c : setup.conflicts->conflicts()) {
+        if (c.opened <= start || c.inside() || c.house == kNobody) continue;
+        if (c.weight >= 3) ++r.heavy;
+        if (c.cause == conflict_code::kCauseRevenge && !c.ours_complain) ++r.revenges;
+        if (c.cause == conflict_code::kCauseTheft && c.ours_complain) {
+            r.stolen += value(c.stolen());
+            r.back += value(c.returned);
+        }
+    }
+    const std::span<const Person> all = world.people().all();
+    const std::span<const Event> log = world.events().events();
+    for (const Event& e : world.events().between(start + 1, end)) {
+        if (e.kind == event_kind::kWound && e.subject >= 1 && e.subject <= all.size() &&
+            (chase_code::wound_phase_of(e.value) == chase_code::kPhaseWound || chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal)) {
+            ++r.wounded;
+        }
+        if (e.kind == event_kind::kRaidAnswer) {
+            ++r.ordered;
+            r.yes += theft_code::raid_what_of(e.value) == theft_code::kRaidYes ? 1 : 0;
+        }
+        if (e.kind == event_kind::kRaid) {
+            const std::uint8_t what = theft_code::raid_what_of(e.value);
+            if (what == theft_code::kRaidGaveBack || what == theft_code::kRaidClash) ++r.went;
+            r.gave_back += what == theft_code::kRaidGaveBack ? 1 : 0;
+            if (what == theft_code::kRaidClash) {
+                ++r.clashes;
+                for (std::size_t i = static_cast<std::size_t>(&e - log.data()) + 1; i < log.size() && log[i].day == e.day; ++i) {
+                    if (log[i].kind != event_kind::kClash || log[i].object != e.object) continue;
+                    r.won += chase_code::clash_yielded_of(log[i].value) == chase_code::kTheirsYield ? 1 : 0;
+                    r.raid_wounded += chase_code::clash_ours_of(log[i].value);
+                    break;
+                }
+            }
+        }
+        // What came back within 30 days of the theft (as RI4c).
+        if (e.kind == event_kind::kCompensationPaid && ((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF) == conflict_value::kReturned) {
+            const std::uint64_t cid = static_cast<std::uint64_t>(e.value) >> 48;
+            for (const Conflict& c : setup.conflicts->conflicts()) {
+                if ((c.id & 0xFFFF) != cid || c.cause != conflict_code::kCauseTheft || c.house == kNobody || !c.ours_complain || c.opened <= start) continue;
+                if (e.day <= c.opened - 1 + 30) {
+                    for (std::size_t sp = 0; sp < 3; ++sp) {
+                        const std::int64_t n = static_cast<std::int64_t>((static_cast<std::uint64_t>(e.value) >> (8 * sp)) & 0xFF);
+                        r.back30 += sp == food_code::kCattle ? 3 * n : n;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    const HerdView herd = setup.food->herd_view(world, setup.founded);
+    r.herd += 3.0 * herd.heads[food_code::kCattle].to_double() + herd.heads[food_code::kSheep].to_double() +
+              herd.heads[food_code::kGoat].to_double();
+    return true;
+}
+
+int run_rp3(std::int64_t seeds, std::int32_t years, bool check) {
+    Rp3 claim;
+    Rp3 raid;
+    for (std::int64_t s = 1; s <= seeds; ++s) {
+        if (!play_rp3(static_cast<std::uint64_t>(s), years, false, claim)) return 2;
+        if (!play_rp3(static_cast<std::uint64_t>(s), years, true, raid)) return 2;
+    }
+    const auto per = [](double a, double b) { return b > 0 ? a / b : 0.0; };
+    const auto line = [&](const char* name, const Rp3& r) {
+        std::printf("  %s: robos %lld; recuperados enteros %lld (%.1f %%) en %.1f días de media; vuelve %.1f %% de lo robado (%.1f %% en 30 días); "
+                    "heridos nuestros %lld (%.3f por robo); conflictos de peso 3–4 %lld (%.3f por robo); venganzas contra nosotros %lld; "
+                    "ganado al final %.1f cabezas (vacas ×3) por partida\n",
+                    name, static_cast<long long>(r.thefts), static_cast<long long>(r.recovered), 100.0 * per(static_cast<double>(r.recovered), static_cast<double>(r.thefts)),
+                    per(static_cast<double>(r.recover_days), static_cast<double>(r.recovered)), 100.0 * per(static_cast<double>(r.back), static_cast<double>(r.stolen)),
+                    100.0 * per(static_cast<double>(r.back30), static_cast<double>(r.stolen)), static_cast<long long>(r.wounded),
+                    per(static_cast<double>(r.wounded), static_cast<double>(r.thefts)), static_cast<long long>(r.heavy),
+                    per(static_cast<double>(r.heavy), static_cast<double>(r.thefts)), static_cast<long long>(r.revenges),
+                    per(r.herd, static_cast<double>(seeds)));
+    };
+    std::printf("RP3 (%lld partidas de %d años, sin que la casa vaya sola en ninguno de los dos):\n", static_cast<long long>(seeds), years);
+    line("«siempre reclamar»", claim);
+    line("«siempre a su castro»", raid);
+    const auto cases = [&](const char* name, const Rp3& r) {
+        std::printf("  %s, en los robos en que se podía ir (sabido, escala B, en su mes, algo que reclamar): %lld; recuperados enteros %lld (%.1f %%) "
+                    "en %.1f días de media; vuelve %.1f %% de lo robado\n",
+                    name, static_cast<long long>(r.eligible), static_cast<long long>(r.eligible_recovered),
+                    100.0 * per(static_cast<double>(r.eligible_recovered), static_cast<double>(r.eligible)),
+                    per(static_cast<double>(r.eligible_days), static_cast<double>(r.eligible_recovered)),
+                    100.0 * per(static_cast<double>(r.eligible_back), static_cast<double>(r.eligible_stolen)));
+    };
+    cases("«siempre reclamar»", claim);
+    cases("«siempre a su castro»", raid);
+    std::printf("  «siempre a su castro»: 804 dadas %lld, sí %lld (%.1f %%), van %lld; devuelven al verlos %lld, choque %lld (%.1f %% de las que van; "
+                "ceden ellos %lld), heridos nuestros en esos choques %lld\n",
+                static_cast<long long>(raid.ordered), static_cast<long long>(raid.yes), 100.0 * per(static_cast<double>(raid.yes), static_cast<double>(raid.ordered)),
+                static_cast<long long>(raid.went), static_cast<long long>(raid.gave_back), static_cast<long long>(raid.clashes),
+                100.0 * per(static_cast<double>(raid.clashes), static_cast<double>(raid.went)), static_cast<long long>(raid.won),
+                static_cast<long long>(raid.raid_wounded));
+    // The days, on the cases where one could go (elsewhere both play the same).
+    const double days_claim = per(static_cast<double>(claim.eligible_days), static_cast<double>(claim.eligible_recovered));
+    const double days_raid = per(static_cast<double>(raid.eligible_days), static_cast<double>(raid.eligible_recovered));
+    const double hurt_claim = per(static_cast<double>(claim.wounded), static_cast<double>(claim.thefts));
+    const double hurt_raid = per(static_cast<double>(raid.wounded), static_cast<double>(raid.thefts));
+    const double heavy_claim = per(static_cast<double>(claim.heavy), static_cast<double>(claim.thefts));
+    const double heavy_raid = per(static_cast<double>(raid.heavy), static_cast<double>(raid.thefts));
+    const double herd_gap = claim.herd > 0 ? 100.0 * (raid.herd - claim.herd) / claim.herd : 0.0;
+    const bool sooner = raid.eligible_recovered > 0 && days_raid <= days_claim / 2;
+    const bool hurts = hurt_raid >= 2 * hurt_claim && raid.wounded > 0;
+    const bool heavier = heavy_raid >= 2 * heavy_claim && raid.heavy > 0;
+    const bool even = herd_gap >= -10.0 && herd_gap <= 10.0;
+    std::printf("RP3 a su castro recupera antes (días hasta tener el ganado <= la mitad, en los robos en que se podía ir): %.1f frente a %.1f: %s\n", days_raid, days_claim, sooner ? "cumple" : "NO CUMPLE");
+    std::printf("RP3 a su castro >= 2 × heridos por robo: %.3f frente a %.3f (%.2f ×): %s\n", hurt_raid, hurt_claim, per(hurt_raid, hurt_claim), hurts ? "cumple" : "NO CUMPLE");
+    std::printf("RP3 a su castro >= 2 × conflictos de peso 3–4 por robo: %.3f frente a %.3f (%.2f ×): %s\n", heavy_raid, heavy_claim,
+                per(heavy_raid, heavy_claim), heavier ? "cumple" : "NO CUMPLE");
+    std::printf("RP3 ninguno domina (ganado al final a ±10 %%): %+.1f %%: %s\n", herd_gap, even ? "cumple" : "NO CUMPLE");
+    return check && !(sooner && hurts && heavier && even) ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
     std::int64_t seeds = 50;
     std::int32_t years = 20;
@@ -2226,6 +2427,7 @@ int main(int argc, char** argv) {
     bool chase = false;  // PR1, PR2 (§20.8)
     bool rp2 = false;    // RP2 (0085, §17.9)
     bool ri4 = false;    // RI4 (0085, §17.9)
+    bool rp3 = false;    // RP3 (P1412, §17.3.3)
     bool seeds_given = false;  // P1468: --perseguir plays 150 by default
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
@@ -2255,16 +2457,19 @@ int main(int argc, char** argv) {
             rp2 = true;
         } else if (a == "--ri4") {
             ri4 = true;
+        } else if (a == "--rp3") {
+            rp3 = true;
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
     if (rp2) return run_rp2(seeds, years, check);
     if (ri4) return run_ri4(seeds, years, check);
+    if (rp3) return run_rp3(seeds, years, check);
     if (w15) return run_w15(seeds, years, check);
     if (chase && !seeds_given) seeds = 150;
     if (roles || chase) return run_roles_and_chase(seeds, years, check, roles, chase);

@@ -1,0 +1,10 @@
+P1412 (ADR 0063 §21.22): los dos caminos en «robos» y «ayuda robos», la partida que va a su castro en el parte y el acabado en «robos».
+opciones: --seed 4 --pruebas --sin-trueque
++     Hasta el 20 de abril aún se puede ir a buscarla a su castro: ir-a-por 1.
++   Dos caminos para lo que ya se sabe:
++     ir-a-por: a su castro, de día; rápido; a menudo hay golpes
++     esperar: la reclamación sigue sola, con mediador; lenta, sin golpes
++   ir-a-por <robo> con el robo ya sabido, hasta un mes después: la casa robada va a buscarlo a su castro
++ «Vamos a por lo nuestro.» Reburrus fue con otros siete a buscar la vaca a casa de los de abajo. Al ver que iban en serio, devolvieron la vaca. Eso no lo van a olvidar.
++ acabó: fueron a buscarla a su castro, y los de abajo devolvieron la vaca
+- El 23 de marzo fueron a buscarla a su castro

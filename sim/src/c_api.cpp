@@ -1,7 +1,9 @@
 #include "galsim/c_api.h"
 #include "galsim/c_world.hpp"
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <new>
 #include <span>
@@ -10,11 +12,13 @@
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/orders.hpp"
@@ -281,6 +285,7 @@ galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32
         systems.skills = setup.skills;
         systems.zones = setup.zones;
         systems.mountain = setup.mountain;
+        systems.conflicts = setup.conflicts;
         world->set_systems(systems);
     }
     write_error(error, error_capacity, world != nullptr ? "" : "out of memory");
@@ -806,6 +811,36 @@ size_t galsim_world_skill_label(const galsim_world* world, uint32_t skill, char*
     if (world == nullptr || world->skills == nullptr) return 0;
     const auto& skills = world->skills->data().skills;
     return skill < skills.size() ? copy_text(skills[skill].id, out, capacity) : 0;
+}
+
+uint32_t galsim_world_theft_cases(const galsim_world* world, galsim_theft_case* out, uint32_t capacity) {
+    if (world == nullptr || world->conflicts == nullptr || !world->conflicts->defence_on()) return 0;
+    const std::span<const galsim::TheftCase> cases = world->conflicts->theft_cases();
+    const std::span<const galsim::Event> log = world->world.events().events();
+    for (std::size_t i = 0; out != nullptr && i < cases.size() && i < capacity; ++i) {
+        const galsim::TheftCase& k = cases[i];
+        galsim_theft_case result{};
+        result.day = k.day;
+        result.number = k.number;
+        result.house = k.house;
+        result.dawn = k.dawn;
+        result.night_rain = (k.rain & galsim::theft_code::kRainNight) != 0 ? 1U : 0U;
+        result.morning_rain = (k.rain & galsim::theft_code::kRainMorning) != 0 ? 1U : 0U;
+        if (k.origin >= 0 && static_cast<std::size_t>(k.origin) < log.size()) {
+            const galsim::TheftValue v = galsim::TheftValue::unpack(log[static_cast<std::size_t>(k.origin)].value);
+            result.thieves = v.thieves;
+            result.heard = v.heard ? 1U : 0U;
+        }
+        result.state = k.state;
+        result.phase = k.phase;
+        result.raid = k.raid;
+        const std::array<std::int32_t, galsim::food_code::kSpecies> heads = galsim::ConflictSystem::case_heads(world->world, k);
+        for (std::size_t s = 0; s < heads.size() && s < 4; ++s) {
+            result.heads[s] = static_cast<uint8_t>(heads[s] < 0 ? 0 : heads[s] > 255 ? 255 : heads[s]);
+        }
+        std::memcpy(&out[i], &result, sizeof result);
+    }
+    return static_cast<uint32_t>(cases.size());
 }
 
 }  // extern "C"

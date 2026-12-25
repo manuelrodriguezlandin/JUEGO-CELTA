@@ -190,10 +190,10 @@ TEST_CASE("Conflict data: the codes of C1 + G1 are reserved and still unknown to
     // Orders 800-809, 820-839 and the proposal 113 are reserved (ADR 0063 §3):
     // no system takes them yet, so the world keeps rejecting them as unknown.
     // Since stage 4a, 800, 802 and 803 are designed (the stance, the chase, the
-    // encounter); since 4b, 801 (the role).
+    // encounter); since 4b, 801 (the role); since P1412, 804 (ir a por lo robado).
     for (std::uint32_t kind = order_kind::kFirstWar; kind <= order_kind::kLastWar; ++kind) {
         const bool stage_4 = kind == order_kind::kStance || kind == order_kind::kRole || kind == order_kind::kChase ||
-                             kind == order_kind::kEncounter;
+                             kind == order_kind::kEncounter || kind == order_kind::kRaid;
         CHECK(order_kind::is_designed(kind) == stage_4);
     }
     // Since 0085 (the theft by situation), 826-829 are designed (826 and 827

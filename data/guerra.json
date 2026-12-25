@@ -1249,6 +1249,78 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "En los asaltos de una persecución «ya» (salir en caliente: pocos, de noche y sin aliento), nuestra probabilidad de herida por asalto se multiplica por esto (sobre herida_asalto; «juntar» no cambia). ADR 0063 §21.8.4 (P1457, Roi)."
+    },
+    {
+      "id": "ir_su_castro_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 30,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Días desde la noche del robo en que aún se puede ir a buscar el ganado a su castro (orden 804, solo con el culpable sabido y escala B). Después, ir por la fuerza ya no es recuperar lo robado, es atacar: queda reclamar (convención de juego; razón de Iria, conflictos.md §17.12). §17.3.3 (P1412)."
+    },
+    {
+      "id": "su_castro_choque",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ir a su castro: parte de las veces que su castro defiende lo suyo y hay choque (el resto, devuelven al ver que vais en serio). Marín Suárez y González Álvarez 2011: 199 como base de que se defendía; la cifra es equilibrio. §17.3.3 (P1412)."
+    },
+    {
+      "id": "su_castro_defensa",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ir a su castro: su fuerza (tamaño × jovenes_parte, con su caza media) se multiplica por esto por defender su casa (la sorpresa, del otro lado). §17.3.3 (P1412)."
+    },
+    {
+      "id": "su_castro_recelo",
+      "tipo": "parametro",
+      "unidad": "recelo",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ir a su castro: recelo con ese vecino aunque salga bien («lo que se recupera por la fuerza se paga luego en golpes», Iria §2.2). §17.3.3 (P1412)."
+    },
+    {
+      "id": "ir_sin_jugador",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.25,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Sin jugador, una casa robada audaz (quien la encabeza) con la res vista o cogidos va a por el ganado a su castro con esta probabilidad, una vez por robo, dentro de ir_su_castro_dias. §17.3.3 (P1412)."
+    },
+    {
+      "id": "su_castro_si_audaz",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 1.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "El sí de la casa robada al encargo de ir a su castro (orden 804): la probabilidad de las zonas (la confianza de la casa) × esto si quien la encabeza es audaz. Valor técnico de Antía, sin medir (ADR 0063 §21.22; para Roi)."
+    },
+    {
+      "id": "su_castro_si_prudente",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "El mismo sí × esto si quien la encabeza es prudente. Valor técnico de Antía, sin medir (ADR 0063 §21.22; para Roi)."
+    },
+    {
+      "id": "su_castro_si_debil",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "El mismo sí × esto si la partida que saldría es más débil que su castro defendiéndose (la fuerza de raid_strength < 1). Valor técnico de Antía, sin medir (ADR 0063 §21.22; para Roi)."
     }
   ]
 }
