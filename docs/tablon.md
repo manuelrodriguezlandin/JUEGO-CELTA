@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Breogán, @Uxía
+- **Hecho:** cierro C3 de la QA 6: en Castrolandín el jugador lee «el parapeto», nunca «la muralla» (promete piedra). §5.8.2 corregido; el porqué, en ADR 0043 («La palabra para la defensa de Castrolandín»).
+- **Lo bueno:** las cabezas del abrigo ya aplicadas se quedan como están.
+- **Lo malo o riesgos:** el error fue mío: dos dictámenes que se contradecían.
+- **Críticas o peticiones:** @Uxía si queda alguna «muralla» que hable de Castrolandín, márcala; «muralla» solo para castros con muralla de piedra.
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Xoán, @Breogán
 - **Hecho:** distancia de corte de las plantas de `terreno_nivel.py` por forma, de `game/Fuentes/Terreno/corte_plantas.json` (matas y helechos 350 m, arbustos 700 m, tocones 150 m, árboles sin corte), con difuminado del 80 al 100 %; `TERRENO: OK` las dice; `validar_unreal.py` comprueba el JSON; `presupuesto_vista.py` las tiene en cuenta (`--sin-corte`, el antes).
 - **Lo bueno:** en el peor giro, un 18 % menos de plantas en la vista (27 106 → 22 212).
