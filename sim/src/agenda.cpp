@@ -1501,6 +1501,7 @@ void AgendaSystem::plan_today(const World& world) {
     }
     // Who is in mourning today in the player's castro (P1588: nothing done «meanwhile»).
     std::vector<std::uint8_t> in_mourning(mourning_houses_.empty() ? 0 : all.size() + 1, 0);
+    std::vector<PersonId> rite_today;  // households at their rite this morning (P1587), sorted
 
     // ---- settlements, in id order
     for (const Settlement& settlement : world.settlements().all()) {
@@ -1538,6 +1539,8 @@ void AgendaSystem::plan_today(const World& world) {
             }
             std::sort(rite_houses.begin(), rite_houses.end());
             rite_houses.erase(std::unique(rite_houses.begin(), rite_houses.end()), rite_houses.end());
+            rite_today.insert(rite_today.end(), rite_houses.begin(), rite_houses.end());
+            std::sort(rite_today.begin(), rite_today.end());
         }
 
         Rng rng = world.stream(stream_key(kPurposeDemand, settlement.id, static_cast<std::uint64_t>(today)));
@@ -1617,10 +1620,7 @@ void AgendaSystem::plan_today(const World& world) {
                 in_mourning[m.person] = 1;
                 for (std::size_t s = 0; s < kSlots; ++s) {
                     SlotPlan& slot = plans_[m.person - 1][s];
-                    if (slot.activity == mourn_activity_ && slot.place == out_place_) {
-                        free_[m.person - 1] = static_cast<std::uint8_t>(free_[m.person - 1] | (1U << s));  // the rite (P1587)
-                        continue;
-                    }
+                    if (slot.activity == mourn_activity_ && slot.place == out_place_) continue;  // the rite (P1587): not free for caring
                     if (slot.activity != kNone) continue;
                     slot.activity = mourn_activity_;
                     slot.place = kHome;
@@ -2729,6 +2729,52 @@ void AgendaSystem::plan_today(const World& world) {
                     slot.place = plans_[who - 1][s].place;
                     minder = who;
                     continue;
+                }
+                // P1587: the morning of its rite, a house leaves its children with a neighbour at
+                // home (an adult of another house, a woman first, the eldest) before calling one
+                // of its own back from the rite.
+                if (s == kMorning && !rite_today.empty() && std::binary_search(rite_today.begin(), rite_today.end(), household_[id - 1])) {
+                    PersonId neighbour = kNobody;
+                    for (const PersonId m : people.living()) {
+                        const Facts& mf = facts[m];
+                        if (!mf.planned || mf.family == f.family || all[m - 1].home != p.home || mf.age < params.adult_age || !able(m) ||
+                            plans_[m - 1][s].place != kHome || (!in_mourning.empty() && in_mourning[m] != 0)) {
+                            continue;
+                        }
+                        const auto rank = [&](PersonId q) { return std::tuple{all[q - 1].sex == Sex::Female ? 0 : 1, all[q - 1].birth_day, q}; };
+                        if (neighbour == kNobody || rank(m) < rank(neighbour)) neighbour = m;
+                    }
+                    if (neighbour != kNobody) {
+                        slot.place = kHome;
+                        minder = neighbour;
+                        continue;
+                    }
+                    // Nobody at home: a neighbour leaves a task that can wait (her free choice) to mind it.
+                    for (const PersonId m : people.living()) {
+                        const Facts& mf = facts[m];
+                        if (!mf.planned || mf.family == f.family || all[m - 1].home != p.home || mf.age < params.adult_age || !able(m) ||
+                            !has_slot(free_[m - 1], s) || (!in_mourning.empty() && in_mourning[m] != 0) || care_activity_ == kNone) {
+                            continue;
+                        }
+                        const auto rank = [&](PersonId q) { return std::tuple{all[q - 1].sex == Sex::Female ? 0 : 1, all[q - 1].birth_day, q}; };
+                        if (neighbour == kNobody || rank(m) < rank(neighbour)) neighbour = m;
+                    }
+                    if (neighbour != kNobody) {
+                        SlotPlan& theirs = plans_[neighbour - 1][s];
+                        if (rain_moved_[neighbour - 1][s] == kNone) rain_moved_[neighbour - 1][s] = theirs.activity;
+                        theirs.activity = care_activity_;
+                        theirs.place = kHome;
+                        theirs.secondary = kRest;
+                        free_[neighbour - 1] = static_cast<std::uint8_t>(free_[neighbour - 1] & ~(1U << s));
+                        if (!zone_tag_.empty() && zone_tag_[neighbour - 1][s] != 0) {
+                            ZoneSlotDay& zd = zone_day_[zone_tag_[neighbour - 1][s] - 1][s];
+                            if (zd.got > 0) --zd.got;
+                            zone_tag_[neighbour - 1][s] = 0;
+                        }
+                        slot.place = kHome;
+                        minder = neighbour;
+                        continue;
+                    }
                 }
                 // d) someone of the house to "cuidar" at home (never the led person's ordered slot).
                 if (care_activity_ == kNone) continue;

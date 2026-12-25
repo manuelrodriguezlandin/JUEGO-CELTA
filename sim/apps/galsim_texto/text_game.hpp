@@ -119,6 +119,11 @@ public:
     std::string departure_line() const;
     // P1552: «marcad dónde va la leña» while El común has no wood zone (open or for tomorrow); empty with one.
     std::string wood_hint() const;
+    // The mourning in words (Iria): «por Ambatus» or «por la criatura de Clutamo»; «hasta el 15 de
+    // junio»; «tres días» or «un día, por la siega» of a kMourning event.
+    std::string mourned_words(PersonId dead) const;
+    std::string mourning_until_words(std::int64_t last) const;
+    std::string mourning_days_words(const Event& e) const;
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
     // Closing lines: final date, state hash, where the orders are and how to

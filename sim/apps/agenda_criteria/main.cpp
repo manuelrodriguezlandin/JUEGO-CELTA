@@ -225,6 +225,10 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     std::int64_t wrong = 0;           // J2: in bed, the watcher, in their own mourning
     std::int64_t biggest = 0;
     std::int64_t smallest = -1;
+    std::int64_t rite_people = 0;     // D4: of working age in a house at its rite, not in bed nor wounded
+    std::int64_t rite_missing = 0;    // ... not out in «duelo» that morning
+    std::int64_t mourning_slots = 0;  // D5: slots of someone in mourning
+    std::int64_t mourning_extra = 0;  // ... with something done «meanwhile»
     std::int64_t births = 0;          // P1548: births of the day before in the castro
     std::int64_t visited = 0;         // ... with someone of another house in the house that evening
     std::int64_t visitors = 0;
@@ -240,11 +244,15 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
         const int mourn = code_of(agenda.data(), "duelo");
         const int gather = code_of(agenda.data(), "reunirse");
         const SettlementId castro = setup.founded;
-        std::vector<char> in_bed;  // last night's beds: what the agenda read when it planned
+        std::vector<char> in_bed;  // last night's beds and wounds: what the agenda read when it planned
+        const int out_place = [&] {
+            const AgendaPlace* place = agenda.data().find_place("fuera");
+            return place != nullptr ? static_cast<int>(place - agenda.data().places.data()) : -1;
+        }();
         for (int day = 0; day < years * kDaysPerYear; ++day) {
             in_bed.assign(world.people().size() + 1, 0);
             for (const PersonId id : world.people().living()) {
-                in_bed[id] = setup.needs != nullptr && setup.needs->bedridden(id) ? 1 : 0;
+                in_bed[id] = setup.needs != nullptr && (setup.needs->bedridden(id) || setup.needs->wounded(id)) ? 1 : 0;
             }
             world.step_days(1);
             const std::int64_t today = world.days_elapsed();
@@ -266,6 +274,33 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                 if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr && harvest) {
                     ++harvest_days;
                     if (today - m->first >= params.mourning_harvest_days) ++harvest_long;
+                }
+                if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr) {
+                    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+                        const SlotPlan* plan = agenda.plan(id, s);
+                        if (plan == nullptr) continue;
+                        ++mourning_slots;
+                        if (plan->secondary != agenda_code::kRest) ++mourning_extra;
+                    }
+                    const SlotPlan* morning = agenda.plan(id, agenda_code::kMorning);
+                    // A mother in her lying-in days rests at home (P1287): not counted.
+                    bool lying_in = false;
+                    for (const PersonId c : world.people().living()) {
+                        const Person& child = world.people().all()[c - 1];
+                        lying_in = lying_in || (child.mother == id && today - child.birth_day < params.lying_in_days);
+                    }
+                    if (m->first == today && !lying_in && !(id < in_bed.size() && in_bed[id] != 0) && morning != nullptr &&
+                        agenda.data().activities[morning->activity].id != "perseguir" &&
+                        agenda.data().activities[morning->activity].id != "explorar") {
+                        ++rite_people;
+                        if (morning->activity != mourn || static_cast<int>(morning->place) != out_place) {
+                            ++rite_missing;
+                            if (std::getenv("DUELO_DETALLE") != nullptr) {
+                                std::printf("    D4 semilla %d día %lld: %u hace %s\n", seed, static_cast<long long>(today), id,
+                                            agenda.data().activities[morning->activity].id.c_str());
+                            }
+                        }
+                    }
                 }
             }
             // P1548: the kin of yesterday's child, in its house this evening (not on a day of mourning there).
@@ -352,6 +387,12 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     line("J1", wakes == 0 || (j1 >= 6.0 && j1 <= 15.0 && small_wakes == 0), buffer);
     std::snprintf(buffer, sizeof buffer, "en la reunión alguien en cama, de vigía o en su propio duelo: %lld (0)", static_cast<long long>(wrong));
     line("J2", wrong == 0, buffer);
+    std::snprintf(buffer, sizeof buffer, "la primera mañana, de la casa con edad de trabajo y sin cama ni herida, no en «duelo» fuera: %lld de %lld (0)",
+                  static_cast<long long>(rite_missing), static_cast<long long>(rite_people));
+    line("D4", rite_missing == 0, buffer);
+    std::snprintf(buffer, sizeof buffer, "franjas de duelo con algo hecho a la vez (hilar…): %lld de %lld (0)",
+                  static_cast<long long>(mourning_extra), static_cast<long long>(mourning_slots));
+    line("D5", mourning_extra == 0, buffer);
     std::printf("  P1548: %lld nacimientos; con parientes en casa la velada siguiente %lld (%.0f %%), %.1f de media en esas\n",
                 static_cast<long long>(births), static_cast<long long>(visited),
                 births > 0 ? 100.0 * static_cast<double>(visited) / static_cast<double>(births) : 0.0,
