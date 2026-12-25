@@ -107,6 +107,10 @@ Lo programa Antía con el diseño de Roi (§5.8.1) y las palabras de Iria (§5.8
 - **P1606:** he añadido la línea del códice sobre el sol y la sombra junto a la orientación (`arquitectura-y-yacimientos.md`). Deja claro que es una limitación del juego y que la orientación de las casas sigue [DEBATIDO].
 - **P1612, el aviso antes del clic:** en lugar de «Desplaza la obra empezada de …», propongo **«Aquí tiene empezada su cabaña la casa de …: tendrá que volver a empezarla en otro sitio.»** No es un veto, porque el borrador no tiene ningún anacronismo, pero «desplazar la obra» suena a lenguaje administrativo y la frase nueva habla como la tarjeta. Tampoco promete nada que el núcleo no haga: la cabaña vuelve a empezar y se aprovecha la mitad de lo juntado (P1604). El hueco es el nombre de la casa, como en `site_house_words`.
 
+### La palabra para la defensa de Castrolandín (Iria, 25-12-2026; QA 6 de Uxía, C3)
+
+Mis dos dictámenes chocaban (§5.8.2 del 24-12 decía «la muralla»; la revisión de colocar, «el parapeto»). Queda **«el parapeto»** en lo que ve el jugador, en las cabezas del abrigo («Al abrigo del parapeto: …», «A la sombra del parapeto en invierno: …») y en cualquier texto sobre la defensa de tierra de Castrolandín. Motivo: Castrolandín tiene un parapeto de tierra y piedra, no una muralla de piedra (Ayán coord. 2002: 51; `paleoambiente.md` §1.3), y «muralla» promete piedra. «Parapeto» es castellano corriente («parapetarse»), no jerga. Descarto «muro de tierra» (suena a tapia) y «terraplén» (suena a obra de carretera). «La muralla» queda para los castros que la tengan de piedra. §5.8.2 de `construccion.md` corregido.
+
 ## Consecuencias
 
 - La partida de la fundación cambia (las casas construyen de verdad y la norma 100 siembra menos), así que la huella de oro cambia; los mundos sin construcción no.

@@ -370,7 +370,7 @@ _Voz del juego, de tú y corta (`historia/guia-de-habla.md` §1–§2). Sin cifr
 
 **1. Lo que se ve y lo que no.**
 - En pantalla se dice **«sitio»**, nunca «solar»: «solar», «parcela», «lote» y «plano» suenan a reparto de terreno de hoy. En el código y en los datos sigue `solar`.
-- Tampoco: «orientación», «aislamiento», «barrio», «calle», «urbanizar», «rendimiento», «puntos», «valor» ni «nota». La muralla es «la muralla» (el parapeto es palabra de arqueólogo). El viento, «el viento de la lluvia» y «el frío», no «el viento dominante». La planta del monte es «retama», no «xesta».
+- Tampoco: «orientación», «aislamiento», «barrio», «calle», «urbanizar», «rendimiento», «puntos», «valor» ni «nota». La defensa de tierra de Castrolandín es «el parapeto» (no «la muralla», que promete piedra; ADR 0043, «La palabra para la defensa de Castrolandín»). El viento, «el viento de la lluvia» y «el frío», no «el viento dominante». La planta del monte es «retama», no «xesta».
 - Norte, sur, este y oeste, solo en la ayuda y el códice; en la ficha, «de cara al sol» y «de donde viene la lluvia».
 
 **2. La palabra sobre la estaca** (la razón principal, P1486):
