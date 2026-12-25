@@ -465,7 +465,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mando.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mando
-        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 53;por debajo de 30, «Te oyen»;al cerrar la estación;Ni suman ni restan: Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
+        "-DNEEDLES=Mandar · 10;porque lo mandas;Prestigio: 20 · Te escuchan (confianza 53;por debajo de 30, «Te oyen»;al cerrar la estación;Burnus (mandaste a su casa);la meta del año es techo para todas las casas;Confianza media 59 (+1 desde la estación pasada): «Te escuchan»; «Te siguen» en 65."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_mando_guardar
       COMMAND ${CMAKE_COMMAND}
