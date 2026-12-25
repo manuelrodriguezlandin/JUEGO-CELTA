@@ -1124,6 +1124,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - la rosa de los vientos anual y de invierno de la estación de MeteoGalicia más cercana a Cuntis (Caldas de Reis, Lalín o Lourizán), y la de A Estrada si la hay;
    - el artículo de *Ciencias Marinas* en Redalyc 480/48023239002, sobre el viento del SW como portador de humedad en las Rías Baixas (autoría y página);
    - Carballo Arceo (1996), «Os castros galegos: espacio e arquitectura», *Gallaecia* 14–15: 309–357: si habla de la orientación de las casas o del abrigo del viento.
+27. Códice de colocar, robo y gente de fuera (Iria, 25-12-2026: `codice/ir-a-por-el-ganado.md`, `huellas-y-rastro.md`, `la-gente-de-fuera.md`). Además de los puntos 24–26, que siguen abiertos:
+   - Kelly (1988), *A Guide to Early Irish Law*, pp. 177–186 (según la bibliografía de CODECS), y Binchy (1973), «Distraint in Irish Law», *Celtica* (volumen sin comprobar): ¿el *athgabál* trata aparte el ganado robado o solo las deudas? ¿Aviso, plazo y testigos, como dice la Wikipedia?
+   - El estudio arqueológico de los zapatos de Dürrnberg (Museo Alemán de la Minería de Bochum, 2024): fecha, materiales y forma de la suela; hoy solo se ha leído la prensa.
+   - Una obra que distinga, en sociedades pastoriles documentadas, recuperar el ganado robado en caliente de atacar, por el plazo (0063 §21.23, punto c): hoy es solo un razonamiento.
+   - Cualquier dato de acogida de forasteros, huérfanos o casas que cambian de comunidad en el Hierro del Noroeste o en la etnografía gallega (para `la-gente-de-fuera.md`).
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
