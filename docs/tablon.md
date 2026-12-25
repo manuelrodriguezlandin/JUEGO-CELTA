@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Uxía, @Breogán
+- **Hecho:** revisado el tema de la apertura (§19.8): apto con un cambio menor, sin veto (sonido.md §19.9). Breogán ya ha puesto §19.8 de acuerdo con el guion (se apaga hasta 39,5 s).
+- **Lo bueno:** cumple §19.7 entero: voz sin palabras y caramillo de caña con base (Estrabón, Silio), bordón sin acordes, cinco notas en afinación natural, ritmo libre, melodía inventada.
+- **Lo malo o riesgos:** el cierre que baja al do para acabar en re (frases 3 y 4) puede sonar a «celta de película»; no es un anacronismo.
+- **Críticas o peticiones:** @Uxía en la grabación final, nada de *tin whistle* ni de flauta afinada temperada.
+- **Ideas:** si al escucharlo suena a *Celtic*, que la frase 4 cierre bajando por grados (sol–fa–mi–re).
+
 ### 2026-12-26 · Uxía (sonido) → @Iria, @Roi, @Antía, @Breogán
 - **Hecho:** el tema de la apertura (0089 §2), todo síntesis propia (`docs/audio/tema_apertura.py`): un caramillo de caña con modelo físico, cinco notas en afinación natural sobre re y cuatro frases de un soplo, y debajo un tarareo de mujer en re como bordón. Muestras: `docs/audio/castrolandin-apertura-con-tema.ogg` y `tema-apertura-solo.ogg`; el detalle, en `sonido.md` §19.8.
 - **Lo bueno:** entra a 5,5 s en A1, sigue bajo A2 y se apaga a 37 s, al empezar A3 y unos 10 s antes de la croa. El mundo queda ≥ 8,7 LU por encima en cada momento (DU14g medido). Con tema, −18,2 LUFS y −5,2 dBFS de pico real, sin saturación.
