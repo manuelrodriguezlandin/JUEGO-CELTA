@@ -163,6 +163,8 @@ Retirados de U1a y archivados en `docs/audio/u1a-retirados/` (no se importan en 
 | [321669](https://freesound.org/people/darranambler/sounds/321669/) «Heavy Breathing Man/Boy.WAV» | darranambler | CC0 1.0 | Respiración de esfuerzo tras la pelea y en el rastro | — |
 | [852535](https://freesound.org/people/CAT-FOX_ALEX/sounds/852535/) «EarlyFiles-TSR-Yell-Female Yell 2-Single Yell-Oh» | CAT-FOX_ALEX | CC0 1.0 | Llamada de alarma de mujer sin palabras (marcador) | — |
 
+**Muestra de la apertura de 60 s de la demo (mejora 8): la llegada desde Alto do Castro** (`docs/audio/castrolandin-apertura-llegada.ogg`, 2026-12-25; `docs/audio/mezcla_apertura.py`; `sonido.md` §19.3): solo grabaciones CC0 ya anotadas arriba y la interfaz propia (`ui_pano_abrir`), sin síntesis y **sin ninguna fuente nueva**. Usa 276294, 656680, 734533, 418425, 163727, 210511, 581240, 257858, 438152, 231317, 188208, 465699, 454062, 440865, 446019, 319208, 787860, 179365, 414767 y 688869 (CC0 1.0; licencias leídas en su página del 16-12 al 25-12, `docs/audio/fuentes.md`).
+
 **Atribución obligatoria de `lecho_orballo.ogg` (CC BY 4.0), en los créditos del juego y de la demo:** «Regen_inhet_Bos_kort.wav» de HerbertBoland, https://freesound.org/people/HerbertBoland/sounds/28136/, licencia https://creativecommons.org/licenses/by/4.0/. Recortado, filtrado, en bucle y mezclado.
 
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)

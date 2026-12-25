@@ -89,3 +89,8 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - CC0 nuevos: 369816 estaca (solo el golpe: aves patagónicas entre golpes), 664929 cuerda, 574444 palos, 485279 palo en el aire, 480805 gritos (otra lengua: ×0,85 y <800 Hz). 483316 antorcha descartada (voces de rodaje).
 - Mezcla: no usar tame global a 14–20 dB sobre el RMS del total (aplana todo lo puntual al mismo pico); tame a 30 y el limitador. Mirlo no canta en otoño.
 - Tras Iria (§18.12–13): voces ininteligibles = al revés + ×0,85 + <600 Hz + llamadas cortas; mujer CC0 852535 (marcador); voces propias de hombres y mujeres obligatorias antes del 30-7-2027. Comprobar aves también DENTRO del tramo de cada golpe.
+
+## Mejoras 7 y 8 y DU12 (25-12)
+- sonido.md §19 y muestra castrolandin-apertura-llegada.ogg (mezcla_apertura.py, solo caché de scratchpad/wav, sin bajar nada). Provisionales S19-1..6.
+- DU12a: docs/qa/du12-cinco-cosas-raras.{txt,md}, semilla 42 día 359 (14-III-299). Jugar con `cat guion - | galsim_texto`; --cargar pierde novedades, concordia y detalle de obras (fallos pasados a Antía).
+- Buscar sucesos en un año: guion con `dia 3` + `gente` ×120 y awk por fecha (scan42.out). Un encargo sí/no depende del día: probar varios días en paralelo.
