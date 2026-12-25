@@ -26,6 +26,16 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
+### 55 · ¿Se ve en la demo de Unreal lo que pone cada casa para fuera? (Roi, 25-12; `diseno/economia.md` §19.12) · **no bloquea**: Antía puede programar la E4 en el núcleo sea cual sea la respuesta
+
+**Contexto.** En la 52 pediste que cada casa aporte según lo que tiene para lo que el castro da fuera (regalos, banquetes, tratos con un vecino). Ya está diseñado (`economia.md` §18–§19): la asamblea dice lo que hace falta, el juego propone cuánto pone cada casa, las que van justas no ponen o ponen brazos para llevarlo, y se ve quién puso. En la 51 decidiste que el comercio se queda en el juego de texto hasta después de la demo. Esto es comercio, pero también es lo que pediste en la 52, así que te lo pregunto en vez de suponerlo.
+
+- **a) ★ En el juego de texto ya; en Unreal, después de la demo, con el trueque.** Pro: la demo no se mueve (26-11-2027) y llega todo junto y entero. Contra: en la demo no se ve tu respuesta a la 52.
+- **b) En la demo, solo un regalo de otoño a un vecino:** en la asamblea, la tabla «lo que pone cada casa»; el día de salir, la gente con la cesta y el ganado camino del vecino; meses después, sus huéspedes con la vuelta del regalo. Sin la mesa de tratos. Unas 1,5 semanas más de Antía en Unreal y 0,5 de Xoán (cestas a hombros, la acogida), **por confirmar**: la demo, hacia el 10-12-2027.
+- **c) Todo en la demo** (regalos, banquete, tratos con la mesa y huéspedes). Unas 4 semanas más de Antía y 1–2 de Xoán, **por confirmar**: hacia enero de 2028.
+
+**Recomendación: a.** La demo ya es grande y lo que más luce de 0085 (colocar, el robo con pelea, la primera persona) ya está dentro; la b es la buena si quieres ver la 52 en tu PC antes de que acabe 2027. **Posturas:** Roi, a (b si el director quiere verlo). Antía, Xoán e Iria: **por confirmar** (las tres son la opción B de la investigación de Iria; la diferencia es de calendario).
+
 ### 49 y 50 · respondidas el 24-12 («1 b) 2a)»): ver [0087](0087-ronda-49-50-gente-de-fuera-y-castro-sin-jugador.md); sus textos, abajo, como contexto
 
 ### 51, 53 y 54 · respondidas el 23-12 (mañana) («1b, 2a, 3a»): ver [0086](0086-ronda-51-53-54-despensa-calendario-y-pelea.md); sus textos, abajo, como contexto
