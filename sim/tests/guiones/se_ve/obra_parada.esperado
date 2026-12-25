@@ -1,5 +1,5 @@
 P1353 (calidad-0082.md §16.3, §16.6 row 7): a work without advance says why, with one definition (ConstructionSystem::stall_reason): a line of the report on the 14th day and, always, in «obras».
-opciones: --seed 42
+opciones: --seed 42 --sin-colocar
 1 14 de julio de 300 a. C.: la cabaña de Reburrus (obra 1) lleva 14 días sin avanzar · falta gente: Reburrus está con
 1 14 de febrero de 299 a. C.: la cabaña de Deocena (obra 6) lleva 14 días sin avanzar · falta gente: Deocena está con
 + La cabaña de Deocena (obra 6): sin avanzar desde hace 

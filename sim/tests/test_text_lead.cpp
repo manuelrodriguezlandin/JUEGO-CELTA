@@ -31,6 +31,9 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     o.data_dir = GALSIM_DATA_DIR;
     o.founding.neighbours = true;
     if (life) o.founding.mode = play_mode::kLife;
+    // The night of the theft of seed 9 (Veroblius, 21 March) is a history of before colocar's second
+    // round (P1603), like robo_vida.txt in ctest: without colocar, the first free solar.
+    if (seed == 9) o.founding.sites = false;
     return o;
 }
 
@@ -335,8 +338,9 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // with the mourning and the QA 5 of the theft: the claim for a life by the house he lived in, P1601).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.
-    text::GameOptions o = lead_options(51, true);
+    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51; 51 until
+    // colocar's second round (P1603: the year 1 offers the first enclosure): 72.
+    text::GameOptions o = lead_options(72, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});

@@ -266,6 +266,9 @@ struct BuildWorkDef {
     // workdays: levelling a slope ("sitio_allanar") and hauling stone ("sitio_acarreo").
     std::uint8_t level_task = 0xFF;
     std::uint8_t haul_task = 0xFF;
+    // P1604: positions of the tasks whose gathered material (the wood and the clay) a moved hut
+    // keeps at sitio_mover_vuelve_pct ("sitio_mover_guarda"); the rest starts from zero.
+    std::uint32_t move_keep_mask = 0;
 };
 
 struct BuildSite {
@@ -274,6 +277,9 @@ struct BuildSite {
     std::int32_t x_dm = 0;
     std::int32_t y_dm = 0;
     std::int32_t max_diameter_dm = 0;
+    // "desde_anio" (P1603): the year of the castro from which it is offered (1 = the founding
+    // year; the first enclosure). Before, it is not a solar at all (site_values leaves it out).
+    std::int32_t from_year = 1;
     // "sitio" (P1488): baked from the relief by tools/render/lugares_terreno.py --hornear-sitios.
     Fixed slope_pct;                                // rise across the circle / its diameter, %
     std::int32_t shelter = 0;                       // -2..+2
@@ -329,6 +335,7 @@ struct BuildParams {
     std::int32_t site_wood_pct = 6;     // % less (more) wood in the high-use months per point of shelter
     Fixed site_water_turn_pct;          // % of a turn of «agua y leña» per person and minute over the nearest water
     std::int32_t site_choose_days = 1;  // a hut can be sited by order 404 until opened + this
+    std::int32_t site_move_keep_pct = 50;  // P1604: what a moved hut keeps of its tasks of move_keep_mask
 };
 
 class ConstructionData {
@@ -569,11 +576,11 @@ public:
         std::array<std::int32_t, solar_code::kCriteria> notes{};
         std::int32_t value = 0;
         std::uint8_t state = solar_code::kFair;
-        std::uint8_t reason = solar_code::kNoReason;
+        std::uint8_t reason = solar_code::kNoReason;  // P1605: the note in favour most over the free ones' median
         std::uint8_t rank = 0;
     };
     // The one definition the house that chooses alone (find_site), the text and Unreal read:
-    // the solars of `settlement`'s castro in list order, valued for the house of `member` (its
+    // the open solars (site_open) of `settlement`'s castro in list order, valued for the house of `member` (its
     // mouths: the water) and a hut of `diameter_dm`. The house's own hut never takes its
     // solar; with `provisional`, neither do the huts of other houses still in their window of
     // order 404 (the card of the year 1: «querían el mismo»). The solars of `also_taken` (the
@@ -583,6 +590,11 @@ public:
                                        std::span<const std::size_t> also_taken = {}) const;
     // The solar (index in ConstructionData::sites) at a work's place, or solar_code::kNoSite.
     std::size_t site_of(const Work& work) const noexcept;
+    // Whether a solar is offered in `settlement` today (P1603: "desde_anio" against the years since
+    // the castro was founded). Always with colocar off (set_sites(false)): the list of before.
+    bool site_open(const World& world, SettlementId settlement, std::size_t site) const noexcept;
+    // Whether a work has any task begun (P1604: the hut of the founding, «Ya está empezada aquí»).
+    static bool begun(const Work& work) noexcept;
     // Whether a hut can still be sited by order 404 on `day` (built, not begun before its
     // window: opened + sitio_elegir_dias).
     bool in_site_window(const Work& work, std::int64_t day) const noexcept;
@@ -676,8 +688,10 @@ private:
     PersonId heir_of(const World& world, PersonId owner, SettlementId settlement) const;
     WorkId open_work(World& world, std::uint8_t type, SettlementId settlement, PersonId owner, std::int32_t x_dm,
                      std::int32_t y_dm, std::int32_t diameter_dm, std::int32_t door_deg, std::uint8_t cover);
+    // The first free open solar of the list, else the rings. `spare_offer` (a shelter, P1603): first
+    // the solars not offered yet to the huts (the second enclosure in the year 1), then the open ones.
     bool find_site(const World& world, SettlementId settlement, std::int32_t diameter_dm, std::int32_t& x,
-                   std::int32_t& y) const;
+                   std::int32_t& y, bool spare_offer = false) const;
     // P1487: the house's first marked solar (site_values), else the rings of find_site.
     bool find_house_site(const World& world, SettlementId settlement, PersonId member, std::int32_t diameter_dm,
                          std::int32_t& x, std::int32_t& y) const;
@@ -725,6 +739,19 @@ private:
     // Order 404 (derived, only while the orders of one day apply): the huts sited today.
     std::int64_t sited_day_ = -1;
     std::vector<WorkId> sited_;
+    // P1604 (derived, same day): each hut moved today as it was before its first move, so that the
+    // last order of the day decides (back to its solar: as it was; elsewhere: from zero once).
+    struct Moved {
+        WorkId work = kNoWork;
+        std::int32_t x_dm = 0;
+        std::int32_t y_dm = 0;
+        std::size_t from = solar_code::kNoSite;
+        std::vector<TaskState> tasks;
+        Fixed initial;
+    };
+    std::vector<Moved> moved_;
+    // Puts `work` at (x, y) with the rule of P1604 (from its state before today's first move).
+    void move_hut(Work& work, std::int32_t x_dm, std::int32_t y_dm);
     // Scratch buffers.
     std::vector<House> houses_;
     std::vector<std::uint32_t> house_of_;

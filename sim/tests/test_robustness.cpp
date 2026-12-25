@@ -915,11 +915,12 @@ TEST_CASE("Corrupt construction blocks in a save are rejected or still run (ADR 
     CHECK(rejected > 0);
 }
 
-TEST_CASE("Corrupt huts sited by order 404 are rejected or still run and value their solars (colocar, P1487)") {
+TEST_CASE("Corrupt huts sited by order 404 are rejected or still run and value their solars (colocar, P1487, P1603, P1604)") {
     FoundingSetup setup = create_founding(97, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
     World& original = *setup.world;
-    // Every hut of the card to the last solars of the list (taking each other's), saved in the window.
+    // Every hut of the card to the first solars of the list (taking each other's; begun, they start
+    // again, P1604) or to the last ones (not offered in the year 1, P1603), saved in the window.
     WorkId hut = kNoWork;
     std::size_t k = 0;
     for (const auto& w : setup.construction->works()) {
@@ -928,7 +929,8 @@ TEST_CASE("Corrupt huts sited by order 404 are rejected or still run and value t
         r.day = original.days_elapsed() + 1;
         r.kind = order_kind::kWorkSite;
         r.target = w.id;
-        r.params[0] = static_cast<std::int64_t>(setup.construction->data().sites.size() - k++);
+        r.params[0] = static_cast<std::int64_t>(k % 2 == 0 ? k + 1 : setup.construction->data().sites.size() - k);
+        ++k;
         REQUIRE(original.submit_order(r) != kNoOrder);
         hut = w.id;
     }

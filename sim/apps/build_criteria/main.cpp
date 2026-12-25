@@ -9,7 +9,7 @@
 //                         [--comprobar] [--detalle SEMILLA] [--colocar]
 //
 // --detalle prints, for one seed, the houses and their huts at 31 October.
-// CL1-CL3 of colocar (construccion.md §5.8, P1480-P1489) read the card of the year 1 of every
+// CL1-CL3 and CL5 (P1603) of colocar (construccion.md §5.8, P1480-P1489) read the card of the year 1 of every
 // seed; --colocar adds CL4: the year 1 again with FoundingOptions::sites off (the first free
 // solar, nothing weighs) and K1, K2, K4 and K5 side by side.
 
@@ -305,6 +305,8 @@ struct Colocar {
     std::uint32_t reasons = 0;    // CL2: bit r = main reason r among the marked ones (bit 4: none)
     std::vector<double> days;     // CL3: workdays more on the house's worst free solar than on its first marked
     std::vector<double> wood;     // CL3: winter wood more, % of the house's
+    bool same_first = false;      // CL5: two houses or more with the same first marked one
+    std::int32_t good_in_turn = 0;  // CL5: houses with a good free solar when their turn of the card comes
 };
 
 Colocar colocar_at_founding(std::uint64_t seed, const std::string& data_dir) {
@@ -316,6 +318,8 @@ Colocar colocar_at_founding(std::uint64_t seed, const std::string& data_dir) {
     const BuildParams& p = c.data().params;
     const std::int64_t tomorrow = world.days_elapsed() + 1;
     std::uint32_t states = 0;
+    std::vector<std::size_t> firsts;  // CL5: the first marked one of each house
+    std::vector<std::size_t> taken;   // CL5: the solars of the houses before, in the card's order
     for (const auto& w : c.works()) {
         if (w.settlement != setup.founded || !c.in_site_window(w, tomorrow) || w.owner == kNobody) continue;
         const PersonId house = setup.agenda->household_of(w.owner);
@@ -335,6 +339,20 @@ Colocar colocar_at_founding(std::uint64_t seed, const std::string& data_dir) {
             if (worst == nullptr || v.value < worst->value) worst = &v;
         }
         r.with_good += good ? 1 : 0;
+        if (first != nullptr) {
+            r.same_first = r.same_first || std::find(firsts.begin(), firsts.end(), first->site) != firsts.end();
+            firsts.push_back(first->site);
+        }
+        // CL5: its turn of the card, with what the houses before took (each to its first marked one).
+        bool good_now = false;
+        std::size_t pick = solar_code::kNoSite;
+        for (const auto& v : c.site_values(world, setup.founded, house, w.diameter_dm, true, taken)) {
+            if (v.free != solar_code::kFree) continue;
+            good_now = good_now || v.state == solar_code::kGood;
+            if (v.rank == 1) pick = v.site;
+        }
+        r.good_in_turn += good_now ? 1 : 0;
+        if (pick != solar_code::kNoSite) taken.push_back(pick);
         if (first == nullptr || worst == nullptr || first->state != solar_code::kGood || worst->state != solar_code::kBad) continue;
         // What each solar puts on the house (§5.8): levelling and hauling, the turns of water of a
         // year (half a workday each), the wood of the high-use months.
@@ -643,6 +661,9 @@ int main(int argc, char** argv) {
         std::vector<double> days;
         std::vector<double> wood;
         std::uint32_t reasons = 0;
+        std::int32_t cl5_same = 0;
+        std::int32_t in_turn = 0;
+        std::vector<double> turn_share;
         const int cl_seeds = std::min(seeds, 20);
         for (int seed = 1; seed <= cl_seeds; ++seed) {
             const Colocar r = colocar_at_founding(static_cast<std::uint64_t>(seed), data_dir);
@@ -654,6 +675,9 @@ int main(int argc, char** argv) {
             reasons |= r.reasons;
             days.insert(days.end(), r.days.begin(), r.days.end());
             wood.insert(wood.end(), r.wood.begin(), r.wood.end());
+            cl5_same += r.same_first ? 1 : 0;
+            in_turn += r.good_in_turn;
+            if (r.houses > 0) turn_share.push_back(static_cast<double>(r.good_in_turn) / r.houses);
         }
         std::string used;
         for (const auto& [bit, word] : {std::pair<unsigned, const char*>{0, "llano"}, {1, "abrigo"}, {2, "agua"}, {3, "piedra"},
@@ -672,6 +696,14 @@ int main(int argc, char** argv) {
                          fmt("%+.1f jornadas y %+.1f %% de leña de invierno de media", d, wd) +
                              fmt(" (%.0f casas con los dos)", static_cast<double>(days.size())),
                          !days.empty() && (d >= 5 || wd >= 5)});
+        // CL5 (P1603): with the 13 solars of the year 1 there is something to share out.
+        const double turn_median = median(turn_share);
+        lines.push_back({"CL5", "año 1: dos casas o más con el mismo primer marcado en >= 14 de 20 semillas; mediana de casas con un "
+                                "sitio bueno libre en su turno de la tarjeta, 40-80 %",
+                         fmt("%.0f de %.0f semillas con un sitio disputado", cl5_same, cl_seeds) +
+                             fmt("; mediana %.0f %% (", 100 * turn_median) +
+                             fmt("%.0f de %.0f casas)", in_turn, houses),
+                         cl5_same * 20 >= 14 * cl_seeds && turn_median >= 0.4 && turn_median <= 0.8});
         if (colocar) {
             // CL4: the year 1 with colocar off (the first free solar, nothing weighs) against on.
             std::vector<double> k1_off;

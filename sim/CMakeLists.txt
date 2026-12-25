@@ -433,8 +433,8 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/robo_vida.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_robo_vida
-        -DTEXTO_OPTS=
-        -DGALSIM_OPTS=--vecinos
+        -DTEXTO_OPTS=--sin-colocar
+        "-DGALSIM_OPTS=--vecinos;--sin-colocar"
         -DSEED=9
         "-DNEEDLES=ROBO DE ESTA NOCHE · Tu casa · las dos vacas;· Encabezas tú.;Si no dices nada: sales tras ellos esta noche con;lo decide tu carácter;Juntas a cinco y salís a media mañana;Si los alcanzáis, hablarás con ellos: devolverán al menos la mitad;Anoche los de abajo se llevaron las dos vacas de tu casa: juntas gente para salir;Juntaste gente y salisteis;Llegasteis tarde: con lo que tardasteis en salir, ya no había a quién alcanzar"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)

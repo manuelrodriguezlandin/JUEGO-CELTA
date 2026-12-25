@@ -1,8 +1,12 @@
-Colocar, P1480 y P1487 (construccion.md §5.8): elegir el sitio de una casa (orden 404), semilla 42.
-+ Hecho: «sitio 23 para la casa de Vecius (bueno · abrigo)»; se resuelve mañana, antes del trabajo.
+Colocar, P1480, P1487, P1603 y P1604 (construccion.md §5.8): elegir el sitio de una casa (orden 404), semilla 42.
++ Hecho: «sitio 11 para la casa de Vecius (bueno · llano)»; se resuelve mañana, antes del trabajo.
 + Ese sitio ya es de la casa de Vecius.
-+   Casa de Vecius · cuatro en casa, una criatura · prefiere el del abrigo → al abrigo · bueno
++ No hay ningún sitio con ese número para esa casa.
++   Casa de Vecius · cuatro en casa, una criatura · prefiere el llano → en llano · bueno
 +   Casa de Burnus · cuatro en casa · prefiere el llano (el suyo ya es de Vecius) → sin elegir
 + Ninguna casa va a levantar su cabaña ahora.
 + Aquí ya se va a levantar otra.
++ desbroce                             ####...... 43 %
++ desbroce                             .......... 8 %
++ replanteo                            .......... 7 %
 ~ [Ss]olar

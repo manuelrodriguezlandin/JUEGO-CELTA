@@ -1,5 +1,5 @@
 ADR 0063 §21.5.10 (P1449): en Una vida «robos» se lee y quien encabeza la casa robada decide el caso.
-opciones: --seed 9 --modo vida --pruebas
+opciones: --seed 9 --modo vida --pruebas --sin-colocar
 + ROBOS SIN AVERIGUAR · lo que se sabe en Castrolandín
 + 2 · Tu casa · las dos cabras · la noche del 22 de marzo · no se sabe quién fue
 + Mañana tu casa lo dará por perdido

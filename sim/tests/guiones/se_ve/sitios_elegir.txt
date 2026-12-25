@@ -1,9 +1,13 @@
-# Colocar (P1480, P1487): dar un sitio a una casa con «sitio», el «no» seguro al escribir (P686),
-# la tarjeta con «→ al abrigo · bueno» y «(el suyo ya es de …)»; al día siguiente ya no hay tarjeta
-# y el sitio es de esa casa.
-sitio Vecius 23
+# Colocar (P1480, P1487, P1603, P1604): dar un sitio a una casa con «sitio», el «no» seguro al escribir (P686),
+# un sitio del segundo recinto que el año 1 no se ofrece, la tarjeta con «→ en llano · bueno» y «(el suyo ya
+# es de …)»; al día siguiente ya no hay tarjeta, el sitio es de esa casa y su cabaña (y la de Reburrus, que
+# estaba allí) ha vuelto a empezar.
+obras
+sitio Vecius 11
+sitio Burnus 11
 sitio Burnus 23
 sitios
 dia
 sitios
-sitios Burnus 23
+sitios Burnus 11
+obras

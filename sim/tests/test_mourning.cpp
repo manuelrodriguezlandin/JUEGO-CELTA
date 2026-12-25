@@ -393,7 +393,7 @@ TEST_CASE("Mourning: with dias_duelo 0 the founding is the one of before (the go
     setup.world->step_days(10 * kDaysPerYear);
     CHECK(setup.agenda->mourners().empty());
     // test_golden.cpp, «Golden founding of Castrolandín», before the mourning (with colocar, P1487;
-    // 0x105530E0FE80C2D5 before both).
-    CHECK(setup.world->state_hash() == 0xD4D5287ADA625FFEULL);
+    // 0x105530E0FE80C2D5 before both; 0xD4D5287ADA625FFE before colocar's second round, P1603).
+    CHECK(setup.world->state_hash() == 0x72EA8A21E6046FA2ULL);
     std::filesystem::remove_all(dir);
 }
