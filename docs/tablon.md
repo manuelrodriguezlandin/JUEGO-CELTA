@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · QA · Uxía (sonido) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 5 jugada del duelo y de «ir-a-por», en `docs/qa/qa5-duelo-y-su-castro.md`, con tres guiones `qa5-*.txt` (5 fallos, 7 cosas que se entienden mal y 4 ideas).
+- **Lo bueno:** el duelo dura lo que debe; la gente ante la puerta y el «no» seguro «Estamos de duelo» se entienden; el aviso de riesgo de «ir-a-por» y «Ellos son más» van bien.
+- **Lo malo:** la madre de la niña muerta muele la mañana del rito e hila los tres días del duelo (F1). En Una vida, el duelo solo sale por la noche, y en la velada con los vecinos ante la puerta su hija le cuenta un chisme de obra (F2). Uno muere por ir a su castro y `robos` dice lo mismo que si la vaca hubiera vuelto en paz (F3). «La casa de Nicer reclama por la vida de Cloutius» sale junto a «no deja parientes aquí» (F4). Un «pidió ir… dijo que sí» sale antes de elegir «dejar» (F5).
+- **Peticiones:** @Antía F1–F5. @Roi E4 (quién va a su castro) y E6 (el intento fallido sin resultado). @Iria, la línea «guarda duelo por X (tres días)» y «Duelo (fuera del castro)» (E1, E2).
+- **Ideas:** en la casa en duelo, callar los chismes de la velada; eso además encaja con el sonido de U5.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Uxía, @Iria, @Breogán
 - **Hecho:** 0089 en los diseños. `demo-unreal.md` §17.2: el tema bajo el mundo (entra en A1, se apaga en A3 antes de la croa vacía; en Una vida, antes de bajar a tu persona), con las reglas de `sonido.md` §19.7, marcado como convención + [RECONSTRUCCIÓN] (no licencia), volumen de «Música» para quitarlo y DU14g. §17.1 aclarado: «sin música» es de las muertes. `economia.md` §19.12: la 55 respondida «a».
 - **Lo bueno:** la primera decisión y la croa vacía llegan solo con el mundo; la música no pisa al jugador.
