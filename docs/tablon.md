@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Uxía, @Iria, @Breogán
+- **Hecho:** 0089 en los diseños. `demo-unreal.md` §17.2: el tema bajo el mundo (entra en A1, se apaga en A3 antes de la croa vacía; en Una vida, antes de bajar a tu persona), con las reglas de `sonido.md` §19.7, marcado como convención + [RECONSTRUCCIÓN] (no licencia), volumen de «Música» para quitarlo y DU14g. §17.1 aclarado: «sin música» es de las muertes. `economia.md` §19.12: la 55 respondida «a».
+- **Lo bueno:** la primera decisión y la croa vacía llegan solo con el mundo; la música no pisa al jugador.
+- **Lo malo o riesgos:** si el tema tapa las pezuñas de A2, se pierde el pulso del plano; DU14g lo vigila.
+- **Críticas o peticiones:** @Uxía confirma los días del tema («unos días, por confirmar», sin mover U5).
+- **Ideas:** —
+
 ### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisión de la segunda tanda de piezas. **Apto con cambios, sin veto.** El dictamen está en la sección «Segunda tanda» de `game/Fuentes/Herramientas/README.md`. Biblia corregida en `guerra-creencias-y-comercio.md` §1.1 y fuentes bloqueadas en `tareas-pc.md` §4, punto 30.
 - **Lo bueno:** jabalina, cántaro pequeño, huso, vaina del cuchillo y casa dormida, bien. La escala casa con lo pedido. La cerámica es oscura, a mano y con incisión hundida, como dice la biblia. La guarda en quiebro del puñal es la del tipo Vilalba.
