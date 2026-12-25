@@ -26,6 +26,16 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
+### 56 · ¿La apertura de la demo lleva música o solo el sonido del mundo? (Uxía, 25-12; `diseno/sonido.md` §19.5, `demo-unreal.md` §17.2) · **no bloquea**: mientras no respondas, va sin música
+
+**Contexto.** La demo empieza con un minuto en que el grupo llega desde Alto do Castro con el ganado por la senda, la cámara vuela hasta la croa y pasa la primera noche (mejora 8). Uxía ha hecho una muestra (`docs/audio/castrolandin-apertura-llegada.ogg`) solo con el sonido del mundo.
+
+- **a) ★ Solo el mundo:** el viento, el arroyo, el ganado, los pasos y las voces sin palabras. Pro: es el día 0 de tu partida, no un tráiler; casa con *Manor Lords* y *Kingdom Come*, que abren con el mundo. Contra: menos emoción de entrada.
+- **b) Un tema de folk por debajo,** suave, que se apaga al llegar a la croa. Pro: más emoción. Contra: hay que componerlo o encontrarlo con licencia clara, y cualquier instrumento tiene que pasar por Iria (no hay gaita en el Hierro, ver el códice).
+- **c) Música solo en el menú,** antes de empezar, y la apertura sin ella.
+
+**Recomendación: a** (o c si quieres música en el menú). **Posturas:** Uxía, a. Roi, Iria, Antía y Xoán: **por confirmar**.
+
 ### 55 · ¿Se ve en la demo de Unreal lo que pone cada casa para fuera? (Roi, 25-12; `diseno/economia.md` §19.12) · **no bloquea**: Antía puede programar la E4 en el núcleo sea cual sea la respuesta
 
 **Contexto.** En la 52 pediste que cada casa aporte según lo que tiene para lo que el castro da fuera (regalos, banquetes, tratos con un vecino). Ya está diseñado (`economia.md` §18–§19): la asamblea dice lo que hace falta, el juego propone cuánto pone cada casa, las que van justas no ponen o ponen brazos para llevarlo, y se ve quién puso. En la 51 decidiste que el comercio se queda en el juego de texto hasta después de la demo. Esto es comercio, pero también es lo que pediste en la 52, así que te lo pregunto en vez de suponerlo.
