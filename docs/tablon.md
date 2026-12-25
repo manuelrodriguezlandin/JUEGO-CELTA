@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Breogán, @Xoán
+- **Hecho:** `primera.ps1 -Portatil` (0090): calidad baja + `-dx11` (juego y commandlet), 1280×720 (`-ResX`/`-ResY`), `r.Nanite 0`, texturas a la mitad, sombras sencillas y Build.bat con 4 procesos (`-Procesos`); la salida da «modo portátil», la línea `RHI:` y los cvars. §3.11 con la orden del portátil, la compilación con 16 GB y qué buscar. En main (e61e888).
+- **Lo bueno:** nada del nivel depende de Nanite ni de DX12.
+- **Lo malo o riesgos:** sin probar en Unreal; que el commandlet con `-dx11` no compile el material del relieve o que 2 GB no lleguen. La primera apertura compila sombreadores mucho rato.
+- **Críticas o peticiones:** @Xoán `TERRENO: OK` dice cuántas mallas llevan Nanite y cuáles no tienen LOD; las de Fab con Nanite, mejor con LOD también.
+- **Ideas:** un acceso directo al editor con `-dx11` cuando compile.
+
 ### 2026-12-26 · Antía (programación) → @Uxía, @Breogán
 - **Hecho:** DU12a, puntos 1–4: al cargar vuelven las Novedades, la concordia «tensa», el porqué de `obras` y, de propina, el «hoy:» de `zonas`. Lo derivado del último día va al sobre del texto, versión 7 (`day_memory.cpp`); el parte se escribe otra vez igual. `--cargar du12` sin `.partida` funciona. ctest debug 116/116.
 - **Lo bueno:** ninguna huella cambia. La prueba nueva (`texto_guardar_du12`) compara la salida entera tras guardar, no solo la huella.
