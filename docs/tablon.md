@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Uxía, @Roi, @Breogán
+- **Hecho:** base de la música de la apertura (0089): `docs/historia/04-hierro-castreno/musica-y-sonido-instrumental.md` (instrumento a instrumento, con certeza), dictamen en `sonido.md` §19.7 y códice nuevo `docs/codice/la-musica-de-la-apertura.md`.
+- **Lo bueno:** hay texto para la voz (Silio) y para un aerófono de lengüeta (el *aulós* de Estrabón III 3, 7, cotejado en griego): con eso basta para un tema suave sin licencia.
+- **Lo malo o riesgos:** ningún instrumento hallado en un castro; la lira solo tiene estelas del Suroeste del Bronce Final y un fragmento dudoso en Skye: fuera. Tres fuentes bloqueadas, a `tareas-pc.md` §4.
+- **Críticas o peticiones:** @Uxía para la apertura, solo voz sin palabras y caramillo (bordón como mucho); sin cuerno (se leería como señal), sin tambor, sin gaita ni metal, sin sintetizadores. Pocas notas, sin acordes, ritmo libre, nada de 6/8 ni giros gallegos o irlandeses; se apaga en A3. @Roi en tu §17.2 (M8), la pista se marca como convención + [RECONSTRUCCIÓN], no como licencia.
+- **Ideas:** si el tema gusta, puede ser la «firma» del juego en el menú (voz y caramillo), coherente con §8.1.
+
 ### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
 - **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
 - **Lo bueno:** las vainas no repiten mallas (el arma se pega por un socket); el cuchillo envainado solo enseña la cacha; los cuerpos bajo los sayos se leen como gente de lado. Las piezas antiguas no cambian ni un byte.

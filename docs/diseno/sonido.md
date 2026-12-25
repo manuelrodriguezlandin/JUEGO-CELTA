@@ -1147,6 +1147,34 @@ Llanto contenido de adulto (hombre y mujer, sin palabras, breve), llanto de reci
 5. **Riesgos menores (baja, no bloquean la demo; para la grabación propia de §19.4):** los pasos de 231317 son de calzado moderno; en la final, pies descalzos y zapato de cuero blando. Las cargas suenan a palos que caen; la final, haces de paja y cestos de mimbre, como ya anota Uxía. Faltan voces de mujeres y de niños en A2: el grupo es de familias enteras (§8, unas 28 personas), no una partida de hombres.
 6. **Música (pregunta 56):** a, solo el mundo. Cualquier música por debajo de A1–A3 pondría «época» donde no la sabemos; si algún día la hay, en el menú (c) y pasando por mí instrumento a instrumento.
 
+### 19.7 La música de la apertura (Iria, 26-12-2026)
+
+El director decidió **a y b** (0089 §2): el mundo delante y, por debajo, un tema suave que se apaga al llegar a la croa. Mi punto 6 de §19.6 queda superado; lo que sigue es el «instrumento a instrumento» que pedía. Base: `../historia/04-hierro-castreno/musica-y-sonido-instrumental.md`. **Aquí no vale la licencia de 0032 §2**: 0089 pide para este tema solo lo que tenga base en el Hierro del Noroeste.
+
+**Instrumentos**
+
+| | Instrumento | Por qué | Marca en el códice |
+|---|---|---|---|
+| **Sí** | **Voz sin palabras:** tarareo, vocales largas, una voz o dos en la misma línea; mejor de mujer o mezcla (el grupo es de familias, §19.6 punto 5) | Silio III 346 (cantos «en su lengua»); la voz es lo más seguro que hay | [RECONSTRUCCIÓN] |
+| **Sí** | **Caramillo de caña o de hueso**, de lengüeta (lo más cercano al *aulós*) o de bisel, con pocas notas | Estrabón III 3, 7 (*aulós*) | [RECONSTRUCCIÓN] |
+| **Sí, con cuidado** | **Nota tenida** (bordón) de la voz o de un segundo caramillo | Lo da el propio instrumento; ninguna fuente lo dice | [RECONSTRUCCIÓN] débil |
+| **No** | **Cuerno** | Tiene base, pero dentro del mundo es la señal (§8.2): en la apertura se leería como un aviso o una llamada de guerra del castro viejo | — |
+| **No** | **Tambor de marco, palmas, madera golpeada** | Sin base en el Noroeste (el tambor), o sin fuente; además, el pulso de la apertura ya lo dan las pezuñas y los pasos (A2) | — |
+| **No** | **Lira** | Solo estelas del Suroeste del Bronce Final y un fragmento dudoso en Escocia [DEBATIDO] y [SIN VERIFICAR]; y suena a «arpa celta» | — |
+| **No** | **Gaita, zanfona, pandero, pandereta, tamboril, requinta, cualquier metal**; arpa, *bodhrán*, *tin whistle* | Medievales, modernos o de otras tierras (§8.1). Para el resto de la banda sonora siguen valiendo por 0032 §2; aquí, no | — |
+| **No** | **Sintetizadores, colchones de cuerda, coros de película** | No dicen nada falso del pasado, pero ponen tráiler donde 0089 pide el día 0; y la regla de 0089 es «cada instrumento con base» | — |
+
+**Escalas y textura**
+1. **Pocas notas** (3–5), por grados juntos, en un registro estrecho, como da un caramillo sencillo. **Afinación natural**: que el caramillo no suene perfectamente temperado es bueno, no un fallo.
+2. **Monodia o heterofonía** (una línea, o dos que la cantan a la vez con pequeñas diferencias), con bordón como mucho. **Sin acordes ni progresiones armónicas**: la armonía funcional es medieval y moderna.
+3. **Ritmo libre**, frases de la longitud de un soplo y silencios entre ellas. **Nada de compás de 6/8 ni de muiñeira, alalá o alborada**, ni giros reconocibles de melodías gallegas o irlandesas (son de los ss. XVIII–XX, §8.1), ni los adornos típicos de la gaita.
+4. **Una melodía nueva**, sin letra. No sabemos cómo sonaba nada de aquello: lo que se compone se presenta como invención, no como música «recuperada».
+5. **Por debajo del mundo** (0089): entra después del silencio de A0, no tapa el ganado ni el arroyo y se apaga en A3, antes de la croa vacía. En Una vida, igual, y fuera antes de bajar a tu persona.
+
+**Cómo se marca en el códice:** el tema es **una convención del juego** (nadie oía música debajo de su camino: es la banda sonora) hecho con **instrumentos [RECONSTRUCCIÓN]** (voz y caramillo, por Estrabón y Silio) y una **melodía inventada**. No es licencia creativa, porque no usa nada sin base; si algún día se le añade gaita u otro instrumento de §8.1 b), pasaría a ser licencia de 0032 §2 y habría que decirlo así en la entrada. Entrada escrita: `../codice/la-musica-de-la-apertura.md`.
+
+**Licencia del archivo:** propio o CC0, anotado en `licencias.md` (0089). Si la voz es grabada, que no se entienda ninguna lengua real (0020 §5).
+
 ## 20. La primera persona de Una vida: lo que se oye en el cuerpo de tu persona (U4a; Uxía, 25-12-2026)
 
 Para la parada U4a de `demo-unreal.md` (§3 U4 y §15.2: Tab ≤ 1 s, brazos y manos con los gestos, V a tercera persona, la rueda) y la primera persona por defecto de 0085 §4 y `modos-de-juego.md` §5.5. Desarrolla el esbozo de §11 y lo que me pide `primera-persona.md` §13 («Uxía»). La base histórica es la biblia: el calzado y la ropa mojada (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.6 y §2.13), lo que se lleva en la mano en cada gesto (`decoracion-y-objetos-personales.md` §2.8) y las herramientas de Xoán con el dictamen de Iria (`game/Fuentes/Herramientas/README.md`). Capas, alcances y presupuesto, los de §7 y §14.
