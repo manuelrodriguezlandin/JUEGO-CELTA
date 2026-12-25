@@ -258,6 +258,14 @@ void TextGame::show_site_card(std::ostream& out) const {
         out << "LAS CABAÑAS DEL CERRO NUEVO\n"
                "Cada casa levanta la suya. Hay sitio para todas, pero no todos los sitios son iguales:\n"
                "lo que das a una casa, se lo quitas a otra.\n";
+        // P1604: the huts of the founding are begun where they stand and do not travel (before the click).
+        if (std::any_of(card.begin(), card.end(), [&](const SiteCardLine& line) {
+                const ConstructionSystem::Work* w = construction_->find(line.work);
+                return w != nullptr && ConstructionSystem::begun(*w);
+            })) {
+            out << "Las cabañas ya están empezadas: la que cambies de sitio vuelve a empezar, y de la madera y el barro\n"
+                   "juntados solo se aprovecha la mitad.\n";
+        }
         for (const SiteCardLine& line : card) {
             out << "  " << site_house_words(line.house) << " · " << number_word(line.members) << " en casa";
             if (line.children > 0) out << ", " << number_word(line.children) << (line.children == 1 ? " criatura" : " criaturas");
@@ -352,6 +360,12 @@ bool TextGame::site_sheet(PersonId house, std::size_t site, std::ostream& out) c
     std::int32_t members = 0;
     for (const PersonId id : world_.people().living()) members += agenda_->household_of(id) == house ? 1 : 0;
     const BuildSite& s = construction_->data().sites[v.site];
+    // P1604: its own begun hut stands here, a reason in favour without icon (it takes the first place).
+    const ConstructionSystem::Work* own = construction_->window_hut(world_, house, world_.days_elapsed() + 1);
+    if (own != nullptr && ConstructionSystem::begun(*own) && construction_->site_of(*own) == v.site) {
+        out << "  Ya está empezada aquí.\n";
+        if (shown.size() > 1) shown.pop_back();
+    }
     for (const std::uint8_t k : shown) {
         out << "  [" << site_reason_word(k) << "] " << note_line(k, v.notes[k], s.shelter_by, members >= p.site_many_mouths) << "\n";
     }

@@ -135,6 +135,7 @@ constexpr ParamSlot kBuildParameters[] = {
     ip("sitio_lena_abrigo_pct", "porcentaje", &BP::site_wood_pct, 0, 40),
     fp("sitio_agua_turno_pct", "porcentaje", &BP::site_water_turn_pct, 0, 20),
     ip("sitio_elegir_dias", "dias", &BP::site_choose_days, 1, 30),
+    ip("sitio_mover_vuelve_pct", "porcentaje", &BP::site_move_keep_pct, 0, 100),
 };
 
 struct Rec {
@@ -466,6 +467,18 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
             }
             *slot = static_cast<std::uint8_t>(pos - w.tasks.begin());
         }
+        // P1604: the tasks whose gathered material a moved hut keeps in part (a house only).
+        if (const json::Value* keep = v.find("sitio_mover_guarda")) {
+            if (w.cls != kHouse || !keep->is_array()) return r.where + ": \"sitio_mover_guarda\" must be a list of tasks of a house";
+            for (const json::Value& named : keep->items()) {
+                const std::size_t k = index_of(data.tasks, text_of(&named));
+                const auto pos = std::find(w.tasks.begin(), w.tasks.end(), k);
+                if (k == SIZE_MAX || pos == w.tasks.end()) {
+                    return r.where + ": \"sitio_mover_guarda\" must be a list of tasks of a house";
+                }
+                w.move_keep_mask |= 1U << static_cast<unsigned>(pos - w.tasks.begin());
+            }
+        }
         if (w.cls == kHouse) {
             const json::Value* comp = v.find("componentes");
             std::string error = parse_component(comp, "cubierta", r.where, w, data, w.roof);
@@ -494,6 +507,10 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
             return r.where + ": a site needs \"castro\", \"x_dm\", \"y_dm\" and \"diametro_max_dm\"";
         }
         s.id = r.id;
+        // "desde_anio" (P1603): optional, 1 by default.
+        if (const json::Value* from = r.value->find("desde_anio"); from != nullptr && !int_in(from, 1, 100, s.from_year)) {
+            return r.where + ": \"desde_anio\" must be a year of the castro, 1-100";
+        }
         // "sitio" (P1488): the four data baked from the relief.
         const json::Value* site = r.value->find("sitio");
         if (site == nullptr || !site->is_object() ||

@@ -1,5 +1,5 @@
 QA 2 del robo, puntos 3, 11, 12 y 14 (Una vida).
-opciones: --seed 9 --modo vida --pruebas
+opciones: --seed 9 --modo vida --pruebas --sin-colocar
 + ROBO DE ANOCHE · Tu casa · las dos cabras · nadie lo oyó; al alba: la lluvia borra las huellas · Encabezas tú.
 - (nadie lo oyó: las huellas se han visto al alba)
 + preguntar <robo> <vecino> (vas tú) | dejarlo <robo>   solo si encabezas la casa robada

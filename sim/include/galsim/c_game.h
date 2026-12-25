@@ -572,7 +572,8 @@ typedef struct galsim_site {
 /* The houses with a hut to place today, in the card's order (household ids):
  * returns how many, writes up to `capacity`. */
 uint32_t galsim_game_site_houses(const galsim_game* game, uint32_t* out, uint32_t capacity);
-/* The solars of the player's castro for `house`: returns how many, writes up to `capacity`. */
+/* The solars of the player's castro offered today for `house` (in the year 1, the 13 of the first
+ * enclosure, P1603): returns how many, writes up to `capacity`. */
 uint32_t galsim_game_sites(const galsim_game* game, uint32_t house, galsim_site* out, uint32_t capacity);
 /* The sheet of a solar for a house (four lines at most, Iria's words). 0 if none. */
 size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t site, char* out, size_t capacity);
