@@ -82,3 +82,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Informe docs/qa/qa4-robo-y-un-ano.md (rama claude/uxia-qa4). Los 10 de la QA 3, arreglados. Ayudante: scratchpad/run.sh (nombre, opciones, órdenes → guion y salida).
 - Casos: semilla 23 (`meta 1`, `zona sugerir`, `seguir`, `seguir hasta aviso`) para el año de El común; semilla 41 `robo-forzado 10` (dos robos); semilla 5 `robo-forzado Mearus` + `res-vista 1` + `ir-a-por 1` tras un `dia`.
 - Revisar en la próxima: pareja en dos persecuciones (1), 804 sin corte (2), «lo justo» con dos cifras (6), meta techo con cabañas a medias (7), zonas circulares (8).
+
+## U3b colocar y U3c robo con pelea (25-12)
+- Hecho sonido.md §18 (provisionales U3-1…U3-8 sin número), muestras castrolandin-colocar-sitio.ogg y castrolandin-cercado-robo-pelea.ogg (docs/audio/mezcla_u3.py colocar|cercado). Rama claude/uxia-sonido-u3.
+- Herramientas en scratchpad/tools: fs.sh USER ID (ficha+licencia+raw), fss.sh "consulta" (busca CC0), an.py (golpes), tone.py (tonos 1,5–6 kHz). Freesound da 403 tras ~6 peticiones: esperar 20–30 s.
+- CC0 nuevos: 369816 estaca (solo el golpe: aves patagónicas entre golpes), 664929 cuerda, 574444 palos, 485279 palo en el aire, 480805 gritos (otra lengua: ×0,85 y <800 Hz). 483316 antorcha descartada (voces de rodaje).
+- Mezcla: no usar tame global a 14–20 dB sobre el RMS del total (aplana todo lo puntual al mismo pico); tame a 30 y el limitador. Mirlo no canta en otoño.

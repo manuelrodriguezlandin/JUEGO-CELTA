@@ -151,6 +151,17 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 
 Retirados de U1a y archivados en `docs/audio/u1a-retirados/` (no se importan en Unreal): `lecho_lluvia_26220.ogg` (26220, Walter_Odington, CC0: grabada desde un tercer piso, con el goteo del canalón) y `corneja_1_56234.ogg`, `corneja_2_56234.ogg` (56234, Q.K., CC0: sin especie ni lugar en la ficha). Siguen siendo CC0; se retiran por la revisión histórica, no por la licencia.
 
+**Muestras de U3b y U3c: colocar un sitio y el robo con pelea en el cercado** (`docs/audio/castrolandin-colocar-sitio.ogg` y `castrolandin-cercado-robo-pelea.ogg`, 2026-12-25; `docs/audio/mezcla_u3.py`; `sonido.md` §18): solo grabaciones CC0 y la interfaz propia de `docs/audio/interfaz/`, sin síntesis. Reutiliza 276294, 446019, 346853, 418425, 535629, 179365, 465699, 231317, 414767, 688869, 163727, 440865, 438152, 770097 y 319208 (ya arriba). Nuevas, con la licencia leída en su página el 2026-12-25 (enlace a `creativecommons.org/publicdomain/zero/1.0/`):
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [369816](https://freesound.org/people/felix.blume/sounds/369816/) «Hammering a wood pole with a wooden log» | felix.blume | CC0 1.0 | Estaca clavada con un tronco (solo 0,3 s tras cada golpe: entre golpes hay aves de Tierra del Fuego) | — |
+| [664929](https://freesound.org/people/vestibule-door/sounds/664929/) «rope leathery creaking.wav» | vestibule-door | CC0 1.0 | El cordel que se tensa (y su «tic» en la interfaz) | — |
+| [574444](https://freesound.org/people/thecrow_br/sounds/574444/) «Staff.mp3» | thecrow_br | CC0 1.0 | Madera contra madera en la pelea (palos) | — |
+| [485279](https://freesound.org/people/Joao_Janz/sounds/485279/) «Wooden Stick Swing 1_4» | Joao_Janz | CC0 1.0 | Palo o tizón que corta el aire | — |
+| [480805](https://freesound.org/people/craigsmith/sounds/480805/) «R15-73-Small Group of Men Shouting.wav» | craigsmith | CC0 1.0 | Gritos sin palabras (ralentizados ×0,85 y por debajo de 800 Hz) | — |
+| [321669](https://freesound.org/people/darranambler/sounds/321669/) «Heavy Breathing Man/Boy.WAV» | darranambler | CC0 1.0 | Respiración de esfuerzo tras la pelea y en el rastro | — |
+
 **Atribución obligatoria de `lecho_orballo.ogg` (CC BY 4.0), en los créditos del juego y de la demo:** «Regen_inhet_Bos_kort.wav» de HerbertBoland, https://freesound.org/people/HerbertBoland/sounds/28136/, licencia https://creativecommons.org/licenses/by/4.0/. Recortado, filtrado, en bucle y mezclado.
 
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)
