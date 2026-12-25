@@ -383,6 +383,14 @@ void PrestigeSystem::apply_today(World& world) {
             }
         }
     }
+    // P1495: the trust of a party you sent to their castro yesterday (the
+    // conflicts record it at the end of the raid's day).
+    if (conflicts_ != nullptr && conflicts_->raid_on(today - 1)) {
+        for (const Event& e : world.events().between(today - 1, today - 1)) {
+            const std::uint32_t cause = e.kind == event_kind::kPrestigeSpent ? event_kind::prestige_cause(e.value) : 0;
+            if (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded) todays.push_back(e);
+        }
+    }
     for (const Event& e : logged) {
         if (e.kind == event_kind::kErrandAnswer || e.kind == event_kind::kPrestigeSpent) todays.push_back(e);
     }
@@ -409,7 +417,9 @@ void PrestigeSystem::apply_today(World& world) {
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
         const bool economy_trust = (cause == prestige_code::kLoanUnpaid || cause == prestige_code::kForgiveAsked) &&
                                    e.object != kNobody && food_ != nullptr;
-        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust &&
+        const bool raid_trust = (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded) &&
+                                e.object != kNobody && conflicts_ != nullptr;
+        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust && !raid_trust &&
             !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
             continue;
         }
@@ -432,6 +442,23 @@ void PrestigeSystem::apply_today(World& world) {
                 const bool unpaid = cause == prestige_code::kLoanUnpaid;
                 change_house_trust(world, houses, h->house, h->head, h->base_trust, unpaid ? -fp.trust_loan_unpaid : fp.trust_forgive,
                                    unpaid ? event_kind::trust_cause::kLoanUnpaid : event_kind::trust_cause::kForgiveThanks);
+            }
+        } else if (raid_trust) {
+            // P1495: the house robbed (the cattle came home) or every other
+            // house (ours came back wounded).
+            const AssemblyHouse* robbed = house_of(e.object);
+            if (cause == prestige_code::kRaidBack) {
+                if (robbed != nullptr) {
+                    change_house_trust(world, houses, robbed->house, robbed->head, robbed->base_trust, conflicts_->raid_trust_back(),
+                                       event_kind::trust_cause::kRaidBack);
+                }
+            } else {
+                const PersonId robbed_house = robbed != nullptr ? robbed->house : kNobody;
+                for (const AssemblyHouse& h : votes_houses) {
+                    if (h.house == robbed_house) continue;
+                    change_house_trust(world, houses, h.house, h.head, h.base_trust, -conflicts_->raid_trust_wounded(),
+                                       event_kind::trust_cause::kRaidWounded);
+                }
             }
         } else if (cause == prestige_code::kBurnEscaped) {
             // The house whose field or roof the fire reached (M1c).

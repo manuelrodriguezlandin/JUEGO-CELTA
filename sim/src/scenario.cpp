@@ -174,6 +174,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.food = static_cast<FoodSystem*>(world.add_system(
         std::make_unique<FoodSystem>(*data.food, setup.agenda, setup.demography, setup.assembly)));
     setup.assembly->set_food(setup.food);
+    setup.agenda->set_assembly(setup.assembly);  // P854-P856: the player's castro and the heads of the houses
     setup.skills = static_cast<SkillsSystem*>(world.add_system(std::make_unique<SkillsSystem>(*data.skills, setup.agenda)));
     setup.agenda->set_skills(setup.skills);
     setup.food->set_skills(setup.skills);

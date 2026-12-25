@@ -1038,6 +1038,13 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                 }
                 break;
             }
+            case event_kind::kMourning:
+                // P854: the first day of a house's mourning (her own: «En tu casa…»). [→ IRIA] the words.
+                if (e.object == kNobody || e.object > copy.people().size()) break;
+                line = agenda.household_of(static_cast<PersonId>(e.object)) == agenda.household_of(led_) && led_ != kNobody
+                           ? std::string("En tu casa guardáis duelo.")
+                           : "La casa de " + told_name(e.object) + " guarda duelo.";
+                break;
             case event_kind::kCatarro:
                 line = e.subject == led_ ? std::string("Has cogido un catarro.") : told_name(e.subject) + " ha cogido un catarro.";
                 break;

@@ -171,6 +171,7 @@ std::string zone_reason_words(std::uint8_t reason, bool woman) {
         case kHasField: return "Ya tenemos campo";
         case kFar: return "Ese campo queda lejos";
         case kOutOfSeason: return "En esta época no hay nada que traer de allí";
+        case kMourning: return "Estamos de duelo";  // P855 («de duelo»); [→ IRIA] the words
         default: return "";
     }
 }
@@ -187,6 +188,7 @@ std::string TextGame::zone_why_words(std::uint8_t why, std::uint8_t busy) const 
             if (id == "construir") return "están todos en la obra";
             if (id == "pastorear") return "están con el ganado";
             if (id == "cuidar") return "están cuidando";
+            if (id == "duelo") return "hay una casa de duelo";  // P855; [→ IRIA] the words
             {
                 std::string name = agenda_->data().activities[busy].name;
                 if (!name.empty() && name[0] >= 'A' && name[0] <= 'Z') name[0] = static_cast<char>(name[0] - 'A' + 'a');

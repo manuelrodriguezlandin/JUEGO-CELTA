@@ -6,6 +6,8 @@
 //   galsim_agenda_criteria [--semillas 20] [--datos data] [--comprobar]
 //   galsim_agenda_criteria --ninos [--semillas 20]: Q1-Q3 of P505 (small
 //   children never alone by day), also in Una vida with random decisions.
+//   galsim_agenda_criteria --duelo [--semillas 50] [--anios 10]: D1 and D3 of the
+//   mourning (P854-P856) and J1-J2 of the gathering at the door (P1546).
 
 #include <algorithm>
 #include <cstdint>
@@ -19,6 +21,8 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/needs.hpp"
 #include "galsim/life.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/random.hpp"
@@ -204,13 +208,147 @@ int children_criteria(const std::string& data_dir, int seeds, bool check) {
     return check && !(q1_ok && q2_ok && q3_ok) ? 1 : 0;
 }
 
+// D1, D3 (un-ano-en-castrolandin.md §3.6 ter) and J1, J2 (demo-unreal.md §17.5)
+// over `years` of the founding for `seeds` seeds, as the player has it.
+int mourning_criteria(const std::string& data_dir, int seeds, int years, bool check) {
+    std::int64_t day_minutes = 0;     // morning and afternoon of everyone of working age in the castro
+    std::int64_t mourning_minutes = 0;  // ... of them, in "duelo"
+    std::int64_t harvest_days = 0;    // mourner-days on a harvest day
+    std::int64_t harvest_long = 0;    // D3: ... past dias_duelo_faena
+    std::int64_t deaths = 0;
+    std::int64_t mournings = 0;       // houses that started a mourning
+    std::int64_t wakes = 0;
+    std::int64_t at_doors = 0;        // people (of working age) at the door, all wakes
+    std::int64_t small_wakes = 0;     // J1: under 3 in a castro of 25 or more
+    std::int64_t small_shared = 0;    // ... of them, on a day with another house starting its mourning
+    std::int64_t big_castro_wakes = 0;
+    std::int64_t wrong = 0;           // J2: in bed, the watcher, in their own mourning
+    std::int64_t biggest = 0;
+    std::int64_t smallest = -1;
+    for (int seed = 1; seed <= seeds; ++seed) {
+        FoundingSetup setup = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir);
+        if (!setup) {
+            std::fprintf(stderr, "semilla %d: %s\n", seed, setup.error.c_str());
+            return 2;
+        }
+        World& world = *setup.world;
+        const AgendaSystem& agenda = *setup.agenda;
+        const AgendaParams& params = agenda.data().params;
+        const int mourn = code_of(agenda.data(), "duelo");
+        const int gather = code_of(agenda.data(), "reunirse");
+        const SettlementId castro = setup.founded;
+        std::vector<char> in_bed;  // last night's beds: what the agenda read when it planned
+        for (int day = 0; day < years * kDaysPerYear; ++day) {
+            in_bed.assign(world.people().size() + 1, 0);
+            for (const PersonId id : world.people().living()) {
+                in_bed[id] = setup.needs != nullptr && setup.needs->bedridden(id) ? 1 : 0;
+            }
+            world.step_days(1);
+            const std::int64_t today = world.days_elapsed();
+            const std::int32_t month = month_of(world.date().day_of_year);
+            const bool harvest = agenda.harvest_day(world.date().day_of_year);
+            std::size_t living = 0;
+            for (const PersonId id : world.people().living()) {
+                const Person& p = world.people().all()[id - 1];
+                if (p.home != castro) continue;
+                ++living;
+                if (People::age_years(p, today) < params.work_age) continue;
+                for (std::size_t s = 0; s < agenda_code::kEvening; ++s) {
+                    const SlotPlan* plan = agenda.plan(id, s);
+                    if (plan == nullptr) continue;
+                    const std::int32_t minutes = agenda.slot_minutes(s, month);
+                    day_minutes += minutes;
+                    if (plan->activity == mourn) mourning_minutes += minutes;
+                }
+                if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr && harvest) {
+                    ++harvest_days;
+                    if (today - m->first >= params.mourning_harvest_days) ++harvest_long;
+                }
+            }
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind == event_kind::kDeath && e.subject <= world.people().size() &&
+                    world.people().all()[e.subject - 1].home == castro) {
+                    ++deaths;
+                }
+                if (e.kind == event_kind::kMourning) ++mournings;
+            }
+            // One door per dead (a death that split its house: both parts mourn, one door).
+            std::vector<PersonId> dead_seen;
+            for (const AgendaSystem::MourningHouse& mh : agenda.mourning_houses()) {
+                if (mh.first != today || std::find(dead_seen.begin(), dead_seen.end(), mh.dead) != dead_seen.end()) continue;
+                dead_seen.push_back(mh.dead);
+                ++wakes;
+                std::int64_t n = 0;
+                for (const PersonId id : world.people().living()) {
+                    const AgendaSystem::MourningHouse* at = agenda.house_mourning(agenda.wake_of(id));
+                    if (at == nullptr || at->dead != mh.dead) continue;
+                    const SlotPlan* plan = agenda.plan(id, agenda_code::kEvening);
+                    if (plan == nullptr || plan->activity != gather) continue;  // a small child with its mother
+                    ++n;
+                    if (agenda.mourning(id, today) != nullptr || id == agenda.watcher() || (id < in_bed.size() && in_bed[id] != 0)) {
+                        ++wrong;
+                        if (std::getenv("DUELO_DETALLE") != nullptr) {
+                            std::printf("    J2 semilla %d día %lld: %u (duelo %d, vigía %d, cama %d)\n", seed, static_cast<long long>(today), id,
+                                        agenda.mourning(id, today) != nullptr ? 1 : 0, id == agenda.watcher() ? 1 : 0,
+                                        id < in_bed.size() ? in_bed[id] : -1);
+                        }
+                    }
+                }
+                at_doors += n;
+                biggest = std::max(biggest, n);
+                smallest = smallest < 0 ? n : std::min(smallest, n);
+                if (living >= 25) {
+                    ++big_castro_wakes;
+                    if (n < 3) ++small_wakes;
+                    std::size_t starting = 0;
+                    for (const AgendaSystem::MourningHouse& o : agenda.mourning_houses()) starting += o.first == today && o.dead != mh.dead ? 1U : 0U;
+                    if (n < 3 && starting > 0) ++small_shared;
+                    if (n < 3 && std::getenv("DUELO_DETALLE") != nullptr) {
+                        std::printf("    J1 semilla %d día %lld (día del año %d): %lld ante la casa %u, %zu vivos, %zu casas de duelo\n", seed,
+                                    static_cast<long long>(today), world.date().day_of_year, static_cast<long long>(n), mh.house, living,
+                                    agenda.mourning_houses().size());
+                    }
+                }
+            }
+        }
+    }
+    const double d1 = day_minutes > 0 ? 100.0 * static_cast<double>(mourning_minutes) / static_cast<double>(day_minutes) : 0.0;
+    const double j1 = wakes > 0 ? static_cast<double>(at_doors) / static_cast<double>(wakes) : 0.0;
+    std::printf("Duelo (P854-P856) y reunión ante la puerta (P1546): %d semillas x %d años\n", seeds, years);
+    std::printf("  muertes en el castro: %lld; duelos de casa: %lld; reuniones: %lld\n", static_cast<long long>(deaths),
+                static_cast<long long>(mournings), static_cast<long long>(wakes));
+    bool ok = true;
+    const auto line = [&](const char* name, bool met, const std::string& text) {
+        std::printf("  %-3s %-9s %s\n", name, met ? "cumple" : "NO CUMPLE", text.c_str());
+        ok = ok && met;
+    };
+    char buffer[256];
+    std::snprintf(buffer, sizeof buffer, "horas de día en duelo: %.3f %% de las de la gente de edad de trabajo (< 1 %%)", d1);
+    line("D1", d1 < 1.0, buffer);
+    std::snprintf(buffer, sizeof buffer, "días de duelo en la siega más allá de dias_duelo_faena: %lld de %lld (0)",
+                  static_cast<long long>(harvest_long), static_cast<long long>(harvest_days));
+    line("D3", harvest_long == 0, buffer);
+    std::snprintf(buffer, sizeof buffer,
+                  "gente ante la puerta: media %.1f (6-15), de %lld a %lld; con menos de 3 en un castro de 25 o más: %lld de %lld (0); "
+                  "%lld de ellas el día de otra muerte («una por casa» a la de más gente)",
+                  j1, static_cast<long long>(smallest < 0 ? 0 : smallest), static_cast<long long>(biggest),
+                  static_cast<long long>(small_wakes), static_cast<long long>(big_castro_wakes), static_cast<long long>(small_shared));
+    line("J1", wakes == 0 || (j1 >= 6.0 && j1 <= 15.0 && small_wakes == 0), buffer);
+    std::snprintf(buffer, sizeof buffer, "en la reunión alguien en cama, de vigía o en su propio duelo: %lld (0)", static_cast<long long>(wrong));
+    line("J2", wrong == 0, buffer);
+    std::printf("  D2 y J3: galsim_food_criteria (C1-C9) y galsim_build_criteria (K1-K11) como antes del duelo.\n");
+    return check && !ok ? 1 : 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     std::string data_dir = GALSIM_DATA_DIR;
-    int seeds = 20;
+    int seeds = 0;  // 20, or 50 with --duelo
     bool check = false;
     bool children = false;
+    bool mourning = false;
+    int years = 10;
     bool minding = true;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg = argv[i];
@@ -222,15 +360,20 @@ int main(int argc, char** argv) {
             check = true;
         } else if (arg == "--ninos") {
             children = true;
+        } else if (arg == "--duelo") {
+            mourning = true;
+        } else if (arg == "--anios" && i + 1 < argc) {
+            years = std::max(1, std::atoi(argv[++i]));
         } else if (arg == "--sin-p505") {
             minding = false;  // the agenda as before P505, to compare
         } else {
-            std::fprintf(stderr, "uso: galsim_agenda_criteria [--semillas N] [--datos carpeta] [--comprobar] [--ninos]\n");
+            std::fprintf(stderr, "uso: galsim_agenda_criteria [--semillas N] [--datos carpeta] [--comprobar] [--ninos] [--duelo [--anios N]]\n");
             return 2;
         }
     }
-    if (seeds < 1) seeds = 1;
+    if (seeds < 1) seeds = mourning ? 50 : 20;
     if (children) return children_criteria(data_dir, seeds, check);
+    if (mourning) return mourning_criteria(data_dir, seeds, years, check);
 
     Share men_grind, men_mind, men_cook, women_grind, carry_60, carry_70, afternoon_carry, july_reap, build;
     Share feast_herding;  // per settlement and feast day: herders >= one per 6 houses

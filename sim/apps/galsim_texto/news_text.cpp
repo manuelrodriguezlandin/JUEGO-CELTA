@@ -48,6 +48,7 @@ NewsInfo TextGame::news_info(const Event& e) const {
             // The deaths of the castro are kept (block 1); of other castros, what changes.
             return valid(e.subject) && all[e.subject - 1].home == castro_ ? person(e.subject, 1) : person(e.subject, 3, news_group::kDeathAway);
         case event_kind::kUnion: return person(e.subject, 3, news_group::kUnion);
+        case event_kind::kMourning: return house(e.object, 1);  // P1549: with the death, never joined
         case event_kind::kMove: return person(e.subject, 3, news_group::kMove);
         case event_kind::kWeather: return NewsInfo{4};
         case event_kind::kFoodShortage: return house(e.subject, 4, news_group::kRation);

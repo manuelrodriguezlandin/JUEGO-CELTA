@@ -438,6 +438,13 @@ inline constexpr std::uint32_t kLastTheftEvent = 129;
 // theft_code::act_value (kAskSeen, kAskNoNew, kAskNothing; the case number).
 inline constexpr std::uint32_t kAskBack = 130;
 inline constexpr std::uint32_t kLastInvestigationEvent = 139;
+// 150-154: the mourning of a house (P854-P856, agenda.hpp).
+// kMourning: the first day of a house's mourning (the agenda, after its plan):
+// subject = the dead, object = who heads the house (AssemblySystem::head_of;
+// else its lowest member in mourning), value = the last day of the mourning
+// as planned that day (the harvest may end it before).
+inline constexpr std::uint32_t kMourning = 150;
+inline constexpr std::uint32_t kLastMourningEvent = 154;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -521,6 +528,9 @@ inline constexpr std::uint32_t kGoalMet = 15;       // the goal of the year you 
 // P1399 c): with the command on, no house starts above techo_pasivo_confianza
 // (recorded once, on the day it is enabled; not told in the report).
 inline constexpr std::uint32_t kFoundingCap = 16;
+// Going to their castro on your errand (804; P1495; recorded by the prestige system).
+inline constexpr std::uint32_t kRaidBack = 17;     // the cattle came home: the house robbed
+inline constexpr std::uint32_t kRaidWounded = 18;  // ours came back wounded: every other house
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

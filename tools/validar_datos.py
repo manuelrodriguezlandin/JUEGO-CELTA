@@ -468,7 +468,8 @@ AGENDA_PARAMETERS = {
     "dias_puerperio": "dias", "dias_parida": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
-    "umbral_combinar": "proporcion",
+    "umbral_combinar": "proporcion", "dias_duelo": "dias", "dias_duelo_faena": "dias",
+    "edad_reunion_duelo": "anios", "parentesco_reunion_duelo": "generaciones",
 }
 AGENDA_SLOTS = ["manana", "tarde", "velada"]
 AGENDA_TYPES = {"franja", "lugar", "actividad", "combinacion", "demanda", "fiesta", "capacidad", "parametro"}
@@ -3194,6 +3195,10 @@ WAR_PARAMETERS = {
     "su_castro_si_audaz": ("multiplicador", 0, 5, "num"),
     "su_castro_si_prudente": ("multiplicador", 0, 5, "num"),
     "su_castro_si_debil": ("multiplicador", 0, 5, "num"),
+    # La 804 tras su medida (ADR 0063 §21.24 y §21.27, P1490, P1495).
+    "su_castro_acuden": ("parte", 0, 1, "num"),
+    "su_castro_confianza_vuelve": ("confianza", 0, 100, "int"),
+    "su_castro_confianza_heridos": ("confianza", 0, 100, "int"),
 }
 
 

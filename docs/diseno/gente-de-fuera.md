@@ -493,6 +493,19 @@ Ejemplo: «Ha llegado Bodo, de abajo (Meira), con su mujer, Ama, y sus hijos. Al
 - después: «A {quien} ya le han dado sitio.» · «A {quien} no le han dado sitio. Se va mañana.»
 - ya de aquí (H3, solo a veces y nunca con su casa delante): «{quien}, el que vino {de_donde}, ya es como uno más.»
 
+**H3 · el origen que se sigue diciendo** (plantilla rara del rumor, pedida por Roi en §16; para Antía y el generador cuando le den clave; no he ejecutado el generador):
+
+- clave propuesta: `rumor_origen_aqui`
+- fuente: quien llegó de fuera y ya es de aquí (§5.2); quien habla, de otra casa; nunca con alguien de su casa delante
+- frecuencia: rara, como mucho una vez al año por persona (Roi, §16)
+- efecto: ninguno (textura; no cambia voto ni confianza)
+- certeza: [RECONSTRUCCIÓN] sobre las inscripciones que siguen diciendo el *castellum* de origen (Pereira Menaut 1982: 258; época romana, véase H3 en §14)
+- textos (uno al azar; concuerdan con quien, «el que/la que»):
+  1. «{quien}, {el que/la que} vino {de_donde}, ya es como uno más.»
+  2. «¿{quien}? {El que/La que} vino {de_donde}. Ya lleva aquí sus años.»
+  3. «A {quien} todavía le dicen {el que/la que} vino {de_donde}, y eso que ya es de aquí.»
+- respuestas: ninguna (línea sin respuesta, no corta)
+
 **Si eres tú quien es de fuera:** la gente te nombra «tú, que viniste {de_donde}» en el saludo hasta que eres de aquí, y en tercera persona «{quien}, {el que/la que} vino {de_donde}» (nunca «el de Meira»).
 
 Notas para Antía: las frases con «él/ella/ellos» y «el que/la que» concuerdan con quien llega o con el grupo; si una frase no casa con un caso (por ejemplo, una casa entera de un vecino de registro en el rumor del robo), se usa la de «sin causa». Para el banco de charlas, estas frases van fuera de §14 de `conversacion-frases.md` hasta que Antía les dé claves (no he ejecutado el generador).

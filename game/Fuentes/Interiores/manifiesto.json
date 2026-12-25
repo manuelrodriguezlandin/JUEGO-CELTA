@@ -1,0 +1,4320 @@
+{
+ "que": "Interiores de las cabañas de 4 y 5 m del año 1 para la primera persona (0085, 48b; demo-unreal.md 15.1, paradas U4a-U4): suelo, banco corrido, lechos, hogar de día y de noche, leña, colgadero, hollín bajo la cubierta, clavijas y la puerta cerrada, con la distribución de los objetos de game/Fuentes/Objetos. LOD0 para verlo a 1 m, LOD1 a 5 m, LOD2 desde fuera por la puerta. Generado por tools/render/interiores_juego.py.",
+ "certeza": "reconstruccion; lo que es consenso va en «certeza» de cada pieza y las dudas para Iria en «pregunta»",
+ "fuentes": "docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md 3.2; indumentaria-y-aspecto.md 5.2; decoracion-y-objetos-personales.md 2.5 y 2.8; oficios-y-artesania.md 7; trabajo-tiempos-y-rendimientos.md 10.4; revisión de Iria en demo-unreal.md 15.6, punto 4",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; Blender +X = Unreal +X (la puerta); Unreal invierte la Y: caja_unreal_cm y «unreal» de la distribución son los de Unreal. Las piezas de una cabaña (SM_Int_D4_*, SM_Int_D5_*) tienen el pivote en el centro de la cabaña, en el suelo, y van con ella; las sueltas, el suyo («pivote»).",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie real",
+  "UV_Avance": "UV1: sin uso aquí (0)",
+  "Canales": "color de vértice lineal: R hollín u oscuro (paso pisado, tizne), G ceniza o barro, B variación; en «brasas», B = cuánto brilla (emisivo = B × naranja × intensidad del estado). Parámetro de material «Edad» (0 = la cabaña del año 1, recién hecha; 1 = tras uno o dos inviernos de humo): escala el R de «suelo» y «hollin» y el color de «hollin» (de pardo mate a negro con brillo); también debería escalar el R de la cara de dentro del barro y de la cubierta (Antía). Las piezas con «edad_minima» 1 solo salen con Edad 1."
+ },
+ "slots": {
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "varas": "varas de avellano del entramado, la puerta y la portilla",
+  "barro": "barro de xabre manteado y la placa del hogar",
+  "piedra": "granito del cerro sin labrar: bolos y lajas",
+  "ramaje": "ramaje seco de tojo, xesta y roble del cercado",
+  "barro_cocido": "barro cocido claro de las pesas del telar",
+  "cesteria": "mimbre y varas de avellano tejidas (castaño no)",
+  "cuero": "cuero curtido con corteza de roble: correas, lado de la carne de las pieles",
+  "piel": "piel con el pelo: vellón de oveja o pelo de vaca",
+  "lana_tejida": "paño de lana en el telar y la urdimbre",
+  "suelo": "tierra apisonada del suelo de la cabaña, pisada y tiznada",
+  "ceniza": "ceniza fría del hogar, gris clara y fina",
+  "brasas": "brasas de roble: negro por fuera, emisivo naranja donde B > 0 (B = cuánto brilla)",
+  "carbon": "madera quemada: carbón negro y agrietado",
+  "helecho": "helecho seco del invierno, pardo rojizo y quebradizo, y brezo leñoso con la flor seca (sin paja en los lechos el año 1; en verano, algo de helecho verde)",
+  "lana_manta": "el sayo o el manto de lana sin teñir de quien duerme, pardo o gris, gastado",
+  "hollin": "puntas del brezo de la cubierta vistas desde dentro: con Edad 0 (año 1) pardas y mates como la cubierta; con Edad 1 (dos inviernos) negras y brillantes de alquitrán",
+  "carne": "carne de cerdo ahumada y seca, casi negra por fuera, sin costra de sal",
+  "hierbas": "manojos de hierbas secas colgadas",
+  "cuerda": "cordel retorcido de fibra vegetal o tira de cuero",
+  "pelo": "pelo de quien duerme, castaño oscuro a negro, mate con algo de brillo (solo en los lechos con gente)"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "nunca": "Ni chimenea, ni ventanas, ni velas o lucernas, ni mesa alta con sillas, ni cama alta, ni paja en los lechos el año 1 (la que se sube va a la cubierta; el lecho es de helecho y brezo), ni salazones ni hierbas de huerto (romero, ruda, salvia, laurel, lavanda), ni ratas, ni hórreo, ni maíz, patata o gallinas en ningún cesto, ni calderos o clavos de hierro, ni espejos (300 a. C.; biblia y demo-unreal.md 15.6).",
+ "estados": {
+  "dia": {
+   "que": "De día con la puerta abierta: la luz entra por el hueco de la puerta (0,9 × 1,57 m) y es casi la única; las brasas, abiertas. El fondo de la cabaña queda en penumbra y el telar y el molino, junto a la puerta, a la luz: así es una casa sin ventanas.",
+   "piezas": "SM_Vivienda_D<n>_Puerta (abierta) y SM_Int_Lar_Dia",
+   "luces": [
+    {
+     "tipo": "cielo",
+     "que": "Sky Light del nivel, sin luz de relleno dentro: lo que entra es lo que pasa por la puerta y lo que rebota (Lumen)."
+    },
+    {
+     "tipo": "puntual",
+     "donde_cm": [
+      0,
+      0,
+      30
+     ],
+     "color_k": 1500,
+     "intensidad_lm": 120,
+     "radio_fuente_cm": 18,
+     "atenuacion_cm": 350,
+     "sombras": true,
+     "que": "Las brasas: luz naranja baja que solo se nota cerca del hogar; parpadeo lento ±8 % (0,3-1,5 Hz)."
+    }
+   ],
+   "niebla": "Niebla volumétrica local (Local Fog Volume o un Exponential Height Fog solo dentro) con la densidad que sube del suelo al techo: casi limpia a la altura de los ojos y espesa bajo la cubierta (humo que no ha salido); se ve en el haz de la puerta. Albedo gris 0,4.",
+   "exposicion": "Exposición manual o con el mínimo y el máximo de la autoexposición cerca (EV100 de 4 a 7 dentro, a ojo): el hueco de la puerta debe quemarse un poco y el fondo quedar oscuro, como el ojo al entrar desde el sol."
+  },
+  "velada": {
+   "que": "La velada, entre la cena y el sueño: la lumbre viva y baja (sin llamas de hoguera), la puerta cerrada. Es la única luz con la que se ve la cara de quien vela; el banco y la gente sentada, a medias; el fondo, oscuro. Cuando se acuestan, se tapan las brasas (estado noche). Idea de Iria (25-12), [RECONSTRUCCIÓN, etnografía general].",
+   "piezas": "SM_Int_D<n>_Puerta_Cerrada y SM_Int_Lar_Dia",
+   "luces": [
+    {
+     "tipo": "puntual",
+     "donde_cm": [
+      0,
+      0,
+      28
+     ],
+     "color_k": 1600,
+     "intensidad_lm": 90,
+     "radio_fuente_cm": 20,
+     "atenuacion_cm": 400,
+     "sombras": true,
+     "que": "La lumbre viva y baja: parpadeo más vivo que el de día (±12 %, 0,5-3 Hz), sin otra luz."
+    }
+   ],
+   "niebla": "Como de día.",
+   "exposicion": "Entre la del día y la de la noche: el hogar y las caras cerca de él se leen; lo lejano, no."
+  },
+  "noche": {
+   "que": "De noche solo con la lumbre: las brasas tapadas, la puerta cerrada. Se ve el hogar, la cara de quien vela y poco más; los lechos y las paredes se adivinan. Nada de luz de luna de relleno ni de luz azul de cine.",
+   "piezas": "SM_Int_D<n>_Puerta_Cerrada y SM_Int_Lar_Noche",
+   "luces": [
+    {
+     "tipo": "puntual",
+     "donde_cm": [
+      [
+       28,
+       23,
+       10
+      ],
+      [
+       -34,
+       12,
+       10
+      ],
+      [
+       6,
+       -35,
+       10
+      ]
+     ],
+     "color_k": 1200,
+     "intensidad_lm": 7,
+     "radio_fuente_cm": 16,
+     "atenuacion_cm": 250,
+     "sombras": true,
+     "que": "Las brasas tapadas: tres luces pequeñas al pie del montón de ceniza (a 36 cm del centro y 10 de alto, por fuera del montón), donde asoman las brasas; nunca una encima, que alumbra la ceniza como una lámpara. Parpadeo muy lento ±5 %, desfasado entre las tres."
+    }
+   ],
+   "niebla": "La misma niebla con la mitad de densidad abajo: el humo de las brasas tapadas es poco.",
+   "exposicion": "La autoexposición NO debe subir la noche hasta parecer el día: tope de la compensación a unos +2 EV sobre la del día; lo que no alcanza la lumbre se queda negro."
+  }
+ },
+ "piezas": [
+  {
+   "nombre": "SM_Int_D4_Suelo",
+   "obra": "suelo",
+   "ficha": "Suelo de tierra apisonada de la cabaña de 4 m, un disco de 4.14 m que entra bajo el barro: apenas hundido el primer verano en el paso de la puerta al hogar; lo pisado y tiznado va en R, que el material escala con Edad (0 el año 1, poco; 1 tras dos inviernos); ceniza barrida alrededor del hogar (G), briznas de helecho y brezo junto a los lechos y en la puerta (LOD0).",
+   "certeza": "[RECONSTRUCCIÓN] sobre hallazgos comunes: suelo de tierra apisonada o arcilla (arquitectura-y-yacimientos.md 3.2)",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Suelo_LOD0.fbx",
+     "triangulos": 2584,
+     "vertices": 1969,
+     "slots": [
+      "suelo",
+      "helecho"
+     ],
+     "caja_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.8
+      ],
+      [
+       207.0,
+       207.0,
+       2.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.8
+      ],
+      [
+       207.0,
+       207.0,
+       2.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Suelo_LOD1.fbx",
+     "triangulos": 556,
+     "vertices": 457,
+     "slots": [
+      "suelo",
+      "helecho"
+     ],
+     "caja_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.6
+      ],
+      [
+       207.0,
+       207.0,
+       1.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.6
+      ],
+      [
+       207.0,
+       207.0,
+       1.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Suelo_LOD2.fbx",
+     "triangulos": 80,
+     "vertices": 49,
+     "slots": [
+      "suelo"
+     ],
+     "caja_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.5
+      ],
+      [
+       207.0,
+       207.0,
+       0.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -207.0,
+       -207.0,
+       -1.5
+      ],
+      [
+       207.0,
+       207.0,
+       0.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4
+  },
+  {
+   "nombre": "SM_Int_D4_Banco",
+   "obra": "banco",
+   "ficha": "Banco corrido de tierra apisonada y manteada con el barro de la pared, de 66° a 150° (a la izquierda al mirar desde dentro hacia la puerta): 42 cm de fondo y 40 de alto, gastado y algo hundido donde se sienta la gente (B), con los extremos en rampa y un bordillo de piedras del campo al pie.",
+   "certeza": "[CONSENSO sobre el texto]: bancos corridos junto a la pared para comer por edad y rango (Estrabón III 3, 7); [RECONSTRUCCIÓN] el material (tierra, piedra o madera según la biblia), las medidas y el bordillo",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": true,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Banco_LOD0.fbx",
+     "triangulos": 1954,
+     "vertices": 1090,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -176.7,
+       79.3,
+       -3.0
+      ],
+      [
+       83.0,
+       204.0,
+       40.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -176.7,
+       -204.0,
+       -3.0
+      ],
+      [
+       83.0,
+       -79.3,
+       40.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Banco_LOD1.fbx",
+     "triangulos": 644,
+     "vertices": 390,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -176.7,
+       79.5,
+       -3.0
+      ],
+      [
+       83.0,
+       204.0,
+       40.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -176.7,
+       -204.0,
+       -3.0
+      ],
+      [
+       83.0,
+       -79.5,
+       40.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Banco_LOD2.fbx",
+     "triangulos": 152,
+     "vertices": 107,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -176.7,
+       79.5,
+       -3.0
+      ],
+      [
+       83.0,
+       204.0,
+       39.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -176.7,
+       -204.0,
+       -3.0
+      ],
+      [
+       83.0,
+       -79.5,
+       39.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "pregunta": "Respondida (Iria, 25-12): de tierra con bordillo; «stationary seats builded around the walls» (Estrabón III 3, 7): fijos y construidos, no muebles; tablas sin sierra, mucho trabajo el año 1."
+  },
+  {
+   "nombre": "SM_Int_D4_Yacijas",
+   "obra": "lechos",
+   "ficha": "Lechos de la casa en el suelo, al fondo, contra la pared: ancha de 0.80 × 83° (155-238°); estrecha de 0.70 × 54° (241-295°). Colchón de helecho y brezo de 15-17 cm, con frondes y tallos sueltos en los bordes (LOD0), pardo del invierno, y encima el sayo o el manto de quien duerme (no una manta aparte). El ancho, para la pareja con la criatura y los pequeños, a 61 cm o más de la placa del hogar (el helecho seco prende); el estrecho, de 1,5 m, para un niño o una niña. La piel de oveja es SM_Piel_Lecho (Objetos), colocada por la distribución.",
+   "certeza": "[CONSENSO sobre el texto]: lechos de hoja o rama en el suelo y dormir en el sayo, de los montañeses del norte en general (Estrabón III 3, 7, desde Roma); [RECONSTRUCCIÓN] helecho y brezo en el año 1, el reparto, el tamaño y el sitio",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Yacijas_LOD0.fbx",
+     "triangulos": 7197,
+     "vertices": 6432,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -210.2,
+       -211.2,
+       -2.8
+      ],
+      [
+       92.8,
+       89.9,
+       24.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.2,
+       -89.9,
+       -2.8
+      ],
+      [
+       92.8,
+       211.2,
+       24.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_LOD1.fbx",
+     "triangulos": 1472,
+     "vertices": 1596,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -210.1,
+       -207.0,
+       -2.8
+      ],
+      [
+       95.6,
+       86.2,
+       21.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.1,
+       -86.2,
+       -2.8
+      ],
+      [
+       95.6,
+       207.0,
+       21.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_LOD2.fbx",
+     "triangulos": 160,
+     "vertices": 120,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -196.8,
+       -196.9,
+       -0.5
+      ],
+      [
+       83.3,
+       83.3,
+       19.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -196.8,
+       -83.3,
+       -0.5
+      ],
+      [
+       83.3,
+       196.9,
+       19.2
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "pregunta": "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte."
+  },
+  {
+   "nombre": "SM_Int_D4_Yacijas_Durmiendo",
+   "obra": "lechos",
+   "ficha": "Variante de los lechos con la casa dormida: los mismos colchones y, bajo los sayos subidos hasta la mejilla, cuatro personas acostadas de lado y algo encogidas a lo largo del lecho: en el ancho, un adulto junto a la pared, la criatura en medio y su madre del lado del hogar; en el estrecho, una niña o un niño. Solo asoma el pelo (la cara, hacia el sayo). Para el gesto «dormir» cuando la casa duerme y no se ponen personas animadas en los sitios «dormir» (de lejos, o mientras no haya postura tumbada): sustituye a SM_Int_D4_Yacijas, esas personas no se ponen y SM_Piel_Lecho tampoco (iría debajo).",
+   "certeza": "[CONSENSO sobre el texto]: dormir en el sayo sobre lechos en el suelo (Estrabón III 3, 7, de los montañeses del norte en general); [RECONSTRUCCIÓN] el reparto (Iria, 25-12), la postura y los cuerpos",
+   "pivote": "centro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD0.fbx",
+     "triangulos": 12923,
+     "vertices": 9429,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -205.4,
+       -211.5,
+       -2.8
+      ],
+      [
+       91.4,
+       92.6,
+       40.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -205.4,
+       -92.6,
+       -2.8
+      ],
+      [
+       91.4,
+       211.5,
+       40.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD1.fbx",
+     "triangulos": 2063,
+     "vertices": 1922,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -203.1,
+       -200.8,
+       -2.8
+      ],
+      [
+       94.7,
+       84.4,
+       42.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -203.1,
+       -84.4,
+       -2.8
+      ],
+      [
+       94.7,
+       200.8,
+       42.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD2.fbx",
+     "triangulos": 312,
+     "vertices": 222,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -196.8,
+       -196.9,
+       -0.5
+      ],
+      [
+       83.3,
+       83.3,
+       29.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -196.8,
+       -83.3,
+       -0.5
+      ],
+      [
+       83.3,
+       196.9,
+       29.0
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "sustituye": "SM_Int_D4_Yacijas (y las personas de los sitios «dormir»)",
+   "pregunta": "¿Vale de lado y encogidos, con la cara hacia el sayo, o mejor boca arriba?"
+  },
+  {
+   "nombre": "SM_Int_D4_Colgadero",
+   "obra": "colgadero",
+   "ficha": "Vara de avellano atada bajo dos cabrios a 2.4 m, de lado a lado junto al hogar (del lado del banco), con lo que cuelga de cordeles: una pieza de paletilla de cerdo deshuesada y tres tiras, ahumadas y secas, sin sal (pocas: es el final del invierno); tres manojos secos y descoloridos boca abajo (flor de saúco, malva, milenrama), dos madejas de lana y un cesto tapado pequeño (fuera del alcance de los ratones). Lo más bajo queda a 1.86 m.",
+   "certeza": "[RECONSTRUCCIÓN] débil (decoracion-y-objetos-personales.md 2.5); carne ahumada: reconstrucción (la sal, escasa en el interior); las hierbas, con resto en Crastoeiro (saúco, malva) o autóctonas (milenrama), su uso no consta",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Colgadero_LOD0.fbx",
+     "triangulos": 4478,
+     "vertices": 3271,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -163.8,
+       10.1,
+       185.2
+      ],
+      [
+       168.5,
+       51.6,
+       249.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -163.8,
+       -51.6,
+       185.2
+      ],
+      [
+       168.5,
+       -10.1,
+       249.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Colgadero_LOD1.fbx",
+     "triangulos": 1630,
+     "vertices": 1059,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -163.7,
+       10.2,
+       186.1
+      ],
+      [
+       168.5,
+       51.5,
+       249.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -163.7,
+       -51.5,
+       186.1
+      ],
+      [
+       168.5,
+       -10.2,
+       249.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Colgadero_LOD2.fbx",
+     "triangulos": 688,
+     "vertices": 500,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -162.5,
+       10.2,
+       187.0
+      ],
+      [
+       168.5,
+       50.9,
+       245.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -162.5,
+       -50.9,
+       187.0
+      ],
+      [
+       168.5,
+       -10.2,
+       245.6
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "pregunta": "Respondida (Iria, 25-12): nada de pernil con sal ni pezuña; ninguna hierba de huerto (romero, ruda, salvia, laurel, lavanda)."
+  },
+  {
+   "nombre": "SM_Int_D4_Hollin",
+   "obra": "hollin",
+   "ficha": "Bajo la cubierta, visto desde dentro: las puntas de los tallos de brezo asomando entre las varas. Su color lo da la edad de la cabaña (parámetro Edad del material): el año 1, pardas y mates como la cubierta, con solo un pardeado del vértice; tras uno o dos inviernos, negras y brillantes de alquitrán, más arriba (R). Material de dos caras.",
+   "certeza": "[RECONSTRUCCIÓN]: sin chimenea, el humo sale por la cubierta (arquitectura-y-yacimientos.md 3.2) y el hollín se acumula con el tiempo (indumentaria-y-aspecto.md 5.1: la casa nueva, madera sin ennegrecer)",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Hollin_LOD0.fbx",
+     "triangulos": 2052,
+     "vertices": 2736,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -199.4,
+       -176.0,
+       200.5
+      ],
+      [
+       175.2,
+       204.4,
+       392.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -199.4,
+       -204.4,
+       200.5
+      ],
+      [
+       175.2,
+       176.0,
+       392.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Hollin_LOD1.fbx",
+     "triangulos": 603,
+     "vertices": 804,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -199.4,
+       -176.0,
+       205.9
+      ],
+      [
+       173.6,
+       159.9,
+       392.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -199.4,
+       -159.9,
+       205.9
+      ],
+      [
+       173.6,
+       176.0,
+       392.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Hollin_LOD2.fbx",
+     "triangulos": 120,
+     "vertices": 160,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -176.4,
+       -176.0,
+       212.3
+      ],
+      [
+       115.3,
+       138.9,
+       388.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -176.4,
+       -138.9,
+       212.3
+      ],
+      [
+       115.3,
+       176.0,
+       388.0
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "edad_minima": 0
+  },
+  {
+   "nombre": "SM_Int_D4_Hollin_Harapos",
+   "obra": "hollin",
+   "ficha": "Harapos de hollín colgando del tercio alto de la cubierta: solo en una cabaña con uno o dos inviernos de humo (no el año 1).",
+   "certeza": "[RECONSTRUCCIÓN] por lógica",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Hollin_Harapos_LOD0.fbx",
+     "triangulos": 208,
+     "vertices": 312,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -109.6,
+       -106.9,
+       272.3
+      ],
+      [
+       103.1,
+       111.7,
+       379.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -109.6,
+       -111.7,
+       272.3
+      ],
+      [
+       103.1,
+       106.9,
+       379.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Hollin_Harapos_LOD1.fbx",
+     "triangulos": 80,
+     "vertices": 120,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -109.6,
+       -106.9,
+       282.1
+      ],
+      [
+       66.7,
+       93.4,
+       363.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -109.6,
+       -93.4,
+       282.1
+      ],
+      [
+       66.7,
+       106.9,
+       363.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Hollin_Harapos_LOD2.fbx",
+     "triangulos": 40,
+     "vertices": 60,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -99.6,
+       -56.6,
+       283.8
+      ],
+      [
+       66.7,
+       93.4,
+       363.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -99.6,
+       -93.4,
+       283.8
+      ],
+      [
+       66.7,
+       56.6,
+       363.3
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "edad_minima": 1
+  },
+  {
+   "nombre": "SM_Int_D4_Puerta_Cerrada",
+   "obra": "puerta",
+   "ficha": "La puerta de noche: el zarzo encajado en el hueco por dentro y, contra la corriente, una piel de oveja vieja y gastada echada sobre una vara de avellano atada por dentro encima del hueco (colgada, nunca clavada); con el mismo umbral de roble que SM_Vivienda_D4_Puerta.",
+   "certeza": "[RECONSTRUCCIÓN]: puerta de zarzo como la de la cabaña; la piel, por analogía",
+   "pivote": "centro de la cabaña",
+   "estado": "velada+noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Puerta_Cerrada_LOD0.fbx",
+     "triangulos": 2064,
+     "vertices": 1194,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       180.5,
+       -58.1,
+       -0.9
+      ],
+      [
+       217.2,
+       65.5,
+       170.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       180.5,
+       -65.5,
+       -0.9
+      ],
+      [
+       217.2,
+       58.1,
+       170.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Puerta_Cerrada_LOD1.fbx",
+     "triangulos": 854,
+     "vertices": 497,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       180.5,
+       -58.1,
+       -1.6
+      ],
+      [
+       217.2,
+       65.5,
+       170.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       180.5,
+       -65.5,
+       -1.6
+      ],
+      [
+       217.2,
+       58.1,
+       170.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Puerta_Cerrada_LOD2.fbx",
+     "triangulos": 68,
+     "vertices": 58,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       183.1,
+       -58.1,
+       -2.0
+      ],
+      [
+       217.2,
+       58.1,
+       170.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       183.1,
+       -58.1,
+       -2.0
+      ],
+      [
+       217.2,
+       58.1,
+       170.2
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "sustituye": "SM_Vivienda_D4_Puerta",
+   "pregunta": "Respondida (Iria, 25-12): sí, vieja (las buenas van a los lechos) y de una vara."
+  },
+  {
+   "nombre": "SM_Int_D5_Suelo",
+   "obra": "suelo",
+   "ficha": "Suelo de tierra apisonada de la cabaña de 5 m, un disco de 5.14 m que entra bajo el barro: apenas hundido el primer verano en el paso de la puerta al hogar; lo pisado y tiznado va en R, que el material escala con Edad (0 el año 1, poco; 1 tras dos inviernos); ceniza barrida alrededor del hogar (G), briznas de helecho y brezo junto a los lechos y en la puerta (LOD0).",
+   "certeza": "[RECONSTRUCCIÓN] sobre hallazgos comunes: suelo de tierra apisonada o arcilla (arquitectura-y-yacimientos.md 3.2)",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Suelo_LOD0.fbx",
+     "triangulos": 2584,
+     "vertices": 1969,
+     "slots": [
+      "suelo",
+      "helecho"
+     ],
+     "caja_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.3
+      ],
+      [
+       257.0,
+       257.0,
+       1.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.3
+      ],
+      [
+       257.0,
+       257.0,
+       1.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Suelo_LOD1.fbx",
+     "triangulos": 556,
+     "vertices": 457,
+     "slots": [
+      "suelo",
+      "helecho"
+     ],
+     "caja_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.1
+      ],
+      [
+       257.0,
+       257.0,
+       1.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.1
+      ],
+      [
+       257.0,
+       257.0,
+       1.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Suelo_LOD2.fbx",
+     "triangulos": 80,
+     "vertices": 49,
+     "slots": [
+      "suelo"
+     ],
+     "caja_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.1
+      ],
+      [
+       257.0,
+       257.0,
+       0.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -257.0,
+       -257.0,
+       -2.1
+      ],
+      [
+       257.0,
+       257.0,
+       0.3
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5
+  },
+  {
+   "nombre": "SM_Int_D5_Banco",
+   "obra": "banco",
+   "ficha": "Banco corrido de tierra apisonada y manteada con el barro de la pared, de 60° a 146° (a la izquierda al mirar desde dentro hacia la puerta): 42 cm de fondo y 40 de alto, gastado y algo hundido donde se sienta la gente (B), con los extremos en rampa y un bordillo de piedras del campo al pie.",
+   "certeza": "[CONSENSO sobre el texto]: bancos corridos junto a la pared para comer por edad y rango (Estrabón III 3, 7); [RECONSTRUCCIÓN] el material (tierra, piedra o madera según la biblia), las medidas y el bordillo",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": true,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Banco_LOD0.fbx",
+     "triangulos": 2634,
+     "vertices": 1460,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -210.6,
+       116.3,
+       -3.0
+      ],
+      [
+       127.0,
+       254.0,
+       40.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.6,
+       -254.0,
+       -3.0
+      ],
+      [
+       127.0,
+       -116.3,
+       40.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Banco_LOD1.fbx",
+     "triangulos": 844,
+     "vertices": 506,
+     "slots": [
+      "barro",
+      "piedra"
+     ],
+     "caja_cm": [
+      [
+       -210.6,
+       116.1,
+       -3.0
+      ],
+      [
+       127.0,
+       254.0,
+       40.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.6,
+       -254.0,
+       -3.0
+      ],
+      [
+       127.0,
+       -116.1,
+       40.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Banco_LOD2.fbx",
+     "triangulos": 184,
+     "vertices": 127,
+     "slots": [
+      "barro"
+     ],
+     "caja_cm": [
+      [
+       -210.6,
+       116.1,
+       -3.0
+      ],
+      [
+       127.0,
+       253.9,
+       39.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.6,
+       -253.9,
+       -3.0
+      ],
+      [
+       127.0,
+       -116.1,
+       39.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "pregunta": "Respondida (Iria, 25-12): de tierra con bordillo; «stationary seats builded around the walls» (Estrabón III 3, 7): fijos y construidos, no muebles; tablas sin sierra, mucho trabajo el año 1."
+  },
+  {
+   "nombre": "SM_Int_D5_Yacijas",
+   "obra": "lechos",
+   "ficha": "Lechos de la casa en el suelo, al fondo, contra la pared: ancha de 1.15 × 58° (152-210°); estrecha de 0.72 × 41° (213-254°). Colchón de helecho y brezo de 15-17 cm, con frondes y tallos sueltos en los bordes (LOD0), pardo del invierno, y encima el sayo o el manto de quien duerme (no una manta aparte). El ancho, para la pareja con la criatura y los pequeños, a 76 cm o más de la placa del hogar (el helecho seco prende); el estrecho, de 1,5 m, para un niño o una niña. La piel de oveja es SM_Piel_Lecho (Objetos), colocada por la distribución.",
+   "certeza": "[CONSENSO sobre el texto]: lechos de hoja o rama en el suelo y dormir en el sayo, de los montañeses del norte en general (Estrabón III 3, 7, desde Roma); [RECONSTRUCCIÓN] helecho y brezo en el año 1, el reparto, el tamaño y el sitio",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Yacijas_LOD0.fbx",
+     "triangulos": 7727,
+     "vertices": 6611,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -258.8,
+       -242.0,
+       -2.8
+      ],
+      [
+       -36.5,
+       120.2,
+       25.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -258.8,
+       -120.2,
+       -2.8
+      ],
+      [
+       -36.5,
+       242.0,
+       25.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_LOD1.fbx",
+     "triangulos": 1566,
+     "vertices": 1618,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -263.1,
+       -237.4,
+       -2.8
+      ],
+      [
+       -29.2,
+       116.0,
+       21.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -263.1,
+       -116.0,
+       -2.8
+      ],
+      [
+       -29.2,
+       237.4,
+       21.8
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_LOD2.fbx",
+     "triangulos": 208,
+     "vertices": 146,
+     "slots": [
+      "helecho",
+      "lana_manta"
+     ],
+     "caja_cm": [
+      [
+       -247.0,
+       -237.4,
+       -0.5
+      ],
+      [
+       -47.1,
+       116.0,
+       20.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -247.0,
+       -116.0,
+       -0.5
+      ],
+      [
+       -47.1,
+       237.4,
+       20.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "pregunta": "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte."
+  },
+  {
+   "nombre": "SM_Int_D5_Yacijas_Durmiendo",
+   "obra": "lechos",
+   "ficha": "Variante de los lechos con la casa dormida: los mismos colchones y, bajo los sayos subidos hasta la mejilla, cuatro personas acostadas de lado y algo encogidas a lo largo del lecho: en el ancho, un adulto junto a la pared, la criatura en medio y su madre del lado del hogar; en el estrecho, una niña o un niño. Solo asoma el pelo (la cara, hacia el sayo). Para el gesto «dormir» cuando la casa duerme y no se ponen personas animadas en los sitios «dormir» (de lejos, o mientras no haya postura tumbada): sustituye a SM_Int_D5_Yacijas, esas personas no se ponen y SM_Piel_Lecho tampoco (iría debajo).",
+   "certeza": "[CONSENSO sobre el texto]: dormir en el sayo sobre lechos en el suelo (Estrabón III 3, 7, de los montañeses del norte en general); [RECONSTRUCCIÓN] el reparto (Iria, 25-12), la postura y los cuerpos",
+   "pivote": "centro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD0.fbx",
+     "triangulos": 14077,
+     "vertices": 10038,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -258.1,
+       -239.8,
+       -2.8
+      ],
+      [
+       -35.6,
+       122.5,
+       42.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -258.1,
+       -122.5,
+       -2.8
+      ],
+      [
+       -35.6,
+       239.8,
+       42.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD1.fbx",
+     "triangulos": 2224,
+     "vertices": 2058,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -262.9,
+       -237.4,
+       -2.8
+      ],
+      [
+       -33.9,
+       116.9,
+       37.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -262.9,
+       -116.9,
+       -2.8
+      ],
+      [
+       -33.9,
+       237.4,
+       37.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD2.fbx",
+     "triangulos": 364,
+     "vertices": 250,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -247.0,
+       -237.4,
+       -0.5
+      ],
+      [
+       -47.1,
+       116.0,
+       29.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -247.0,
+       -116.0,
+       -0.5
+      ],
+      [
+       -47.1,
+       237.4,
+       29.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "sustituye": "SM_Int_D5_Yacijas (y las personas de los sitios «dormir»)",
+   "pregunta": "¿Vale de lado y encogidos, con la cara hacia el sayo, o mejor boca arriba?"
+  },
+  {
+   "nombre": "SM_Int_D5_Colgadero",
+   "obra": "colgadero",
+   "ficha": "Vara de avellano atada bajo dos cabrios a 2.4 m, de lado a lado junto al hogar (del lado del banco), con lo que cuelga de cordeles: una pieza de paletilla de cerdo deshuesada y tres tiras, ahumadas y secas, sin sal (pocas: es el final del invierno); tres manojos secos y descoloridos boca abajo (flor de saúco, malva, milenrama), dos madejas de lana y un cesto tapado pequeño (fuera del alcance de los ratones). Lo más bajo queda a 1.86 m.",
+   "certeza": "[RECONSTRUCCIÓN] débil (decoracion-y-objetos-personales.md 2.5); carne ahumada: reconstrucción (la sal, escasa en el interior); las hierbas, con resto en Crastoeiro (saúco, malva) o autóctonas (milenrama), su uso no consta",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Colgadero_LOD0.fbx",
+     "triangulos": 4478,
+     "vertices": 3271,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -211.5,
+       15.0,
+       186.2
+      ],
+      [
+       218.1,
+       66.0,
+       249.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -211.5,
+       -66.0,
+       186.2
+      ],
+      [
+       218.1,
+       -15.0,
+       249.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Colgadero_LOD1.fbx",
+     "triangulos": 1630,
+     "vertices": 1059,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -211.4,
+       15.1,
+       186.1
+      ],
+      [
+       218.1,
+       66.0,
+       249.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -211.4,
+       -66.0,
+       186.1
+      ],
+      [
+       218.1,
+       -15.1,
+       249.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Colgadero_LOD2.fbx",
+     "triangulos": 688,
+     "vertices": 500,
+     "slots": [
+      "corteza",
+      "cesteria",
+      "lana_tejida",
+      "carne",
+      "hierbas",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -210.2,
+       15.1,
+       185.8
+      ],
+      [
+       218.1,
+       63.6,
+       245.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -210.2,
+       -63.6,
+       185.8
+      ],
+      [
+       218.1,
+       -15.1,
+       245.6
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "pregunta": "Respondida (Iria, 25-12): nada de pernil con sal ni pezuña; ninguna hierba de huerto (romero, ruda, salvia, laurel, lavanda)."
+  },
+  {
+   "nombre": "SM_Int_D5_Hollin",
+   "obra": "hollin",
+   "ficha": "Bajo la cubierta, visto desde dentro: las puntas de los tallos de brezo asomando entre las varas. Su color lo da la edad de la cabaña (parámetro Edad del material): el año 1, pardas y mates como la cubierta, con solo un pardeado del vértice; tras uno o dos inviernos, negras y brillantes de alquitrán, más arriba (R). Material de dos caras.",
+   "certeza": "[RECONSTRUCCIÓN]: sin chimenea, el humo sale por la cubierta (arquitectura-y-yacimientos.md 3.2) y el hollín se acumula con el tiempo (indumentaria-y-aspecto.md 5.1: la casa nueva, madera sin ennegrecer)",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Hollin_LOD0.fbx",
+     "triangulos": 3150,
+     "vertices": 4200,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -248.3,
+       -219.9,
+       192.2
+      ],
+      [
+       236.4,
+       233.8,
+       447.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -248.3,
+       -233.8,
+       192.2
+      ],
+      [
+       236.4,
+       219.9,
+       447.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Hollin_LOD1.fbx",
+     "triangulos": 927,
+     "vertices": 1236,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -248.3,
+       -214.3,
+       192.2
+      ],
+      [
+       236.4,
+       202.2,
+       447.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -248.3,
+       -202.2,
+       192.2
+      ],
+      [
+       236.4,
+       214.3,
+       447.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Hollin_LOD2.fbx",
+     "triangulos": 120,
+     "vertices": 160,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -149.4,
+       -134.9,
+       242.8
+      ],
+      [
+       205.3,
+       190.5,
+       446.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -149.4,
+       -190.5,
+       242.8
+      ],
+      [
+       205.3,
+       134.9,
+       446.8
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "edad_minima": 0
+  },
+  {
+   "nombre": "SM_Int_D5_Hollin_Harapos",
+   "obra": "hollin",
+   "ficha": "Harapos de hollín colgando del tercio alto de la cubierta: solo en una cabaña con uno o dos inviernos de humo (no el año 1).",
+   "certeza": "[RECONSTRUCCIÓN] por lógica",
+   "pivote": "centro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Hollin_Harapos_LOD0.fbx",
+     "triangulos": 208,
+     "vertices": 312,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -104.1,
+       -125.6,
+       305.9
+      ],
+      [
+       117.8,
+       129.3,
+       416.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -104.1,
+       -129.3,
+       305.9
+      ],
+      [
+       117.8,
+       125.6,
+       416.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Hollin_Harapos_LOD1.fbx",
+     "triangulos": 80,
+     "vertices": 120,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -104.1,
+       -125.6,
+       321.1
+      ],
+      [
+       68.7,
+       121.9,
+       416.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -104.1,
+       -121.9,
+       321.1
+      ],
+      [
+       68.7,
+       125.6,
+       416.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Hollin_Harapos_LOD2.fbx",
+     "triangulos": 40,
+     "vertices": 60,
+     "slots": [
+      "hollin"
+     ],
+     "caja_cm": [
+      [
+       -10.4,
+       -73.7,
+       321.1
+      ],
+      [
+       68.7,
+       121.9,
+       397.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -10.4,
+       -121.9,
+       321.1
+      ],
+      [
+       68.7,
+       73.7,
+       397.3
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "edad_minima": 1
+  },
+  {
+   "nombre": "SM_Int_D5_Puerta_Cerrada",
+   "obra": "puerta",
+   "ficha": "La puerta de noche: el zarzo encajado en el hueco por dentro y, contra la corriente, una piel de oveja vieja y gastada echada sobre una vara de avellano atada por dentro encima del hueco (colgada, nunca clavada); con el mismo umbral de roble que SM_Vivienda_D5_Puerta.",
+   "certeza": "[RECONSTRUCCIÓN]: puerta de zarzo como la de la cabaña; la piel, por analogía",
+   "pivote": "centro de la cabaña",
+   "estado": "velada+noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Puerta_Cerrada_LOD0.fbx",
+     "triangulos": 2064,
+     "vertices": 1194,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       230.5,
+       -58.1,
+       -0.9
+      ],
+      [
+       268.1,
+       65.5,
+       170.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       230.5,
+       -65.5,
+       -0.9
+      ],
+      [
+       268.1,
+       58.1,
+       170.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Puerta_Cerrada_LOD1.fbx",
+     "triangulos": 854,
+     "vertices": 497,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       230.5,
+       -58.1,
+       -1.6
+      ],
+      [
+       268.1,
+       65.5,
+       170.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       230.5,
+       -65.5,
+       -1.6
+      ],
+      [
+       268.1,
+       58.1,
+       170.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Puerta_Cerrada_LOD2.fbx",
+     "triangulos": 68,
+     "vertices": 58,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "cuero",
+      "piel"
+     ],
+     "caja_cm": [
+      [
+       233.1,
+       -58.1,
+       -2.0
+      ],
+      [
+       268.1,
+       58.1,
+       170.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       233.1,
+       -58.1,
+       -2.0
+      ],
+      [
+       268.1,
+       58.1,
+       170.2
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "sustituye": "SM_Vivienda_D5_Puerta",
+   "pregunta": "Respondida (Iria, 25-12): sí, vieja (las buenas van a los lechos) y de una vara."
+  },
+  {
+   "nombre": "SM_Int_Lar_Dia",
+   "obra": "hogar",
+   "ficha": "El hogar de día y de la velada, para verlo a 1 m: placa de barro de 56 cm con grietas, 12 piedras del campo alrededor (una de cada tres de canto y clavada), cama de ceniza y las brasas abiertas, con cuatro leños metidos en estrella, quemados y encendidos por la punta. Sin llamas altas: es lumbre de cocinar a fuego lento.",
+   "certeza": "[RECONSTRUCCIÓN] sobre hallazgos comunes: hogar en el suelo, placa de arcilla con piedras alrededor, sin chimenea (indumentaria-y-aspecto.md 5.2)",
+   "pivote": "centro del hogar = centro de la cabaña",
+   "estado": "dia+velada",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Lar_Dia_LOD0.fbx",
+     "triangulos": 5692,
+     "vertices": 3043,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -77.5,
+       -75.9,
+       -10.8
+      ],
+      [
+       76.2,
+       76.2,
+       20.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -77.5,
+       -76.2,
+       -10.8
+      ],
+      [
+       76.2,
+       75.9,
+       20.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lar_Dia_LOD1.fbx",
+     "triangulos": 1372,
+     "vertices": 766,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -73.9,
+       -77.8,
+       -7.2
+      ],
+      [
+       76.4,
+       76.9,
+       21.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -73.9,
+       -76.9,
+       -7.2
+      ],
+      [
+       76.4,
+       77.8,
+       21.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lar_Dia_LOD2.fbx",
+     "triangulos": 416,
+     "vertices": 258,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -77.4,
+       -73.0,
+       -6.5
+      ],
+      [
+       75.7,
+       72.3,
+       20.8
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -77.4,
+       -72.3,
+       -6.5
+      ],
+      [
+       75.7,
+       73.0,
+       20.8
+      ]
+     ]
+    }
+   ],
+   "sustituye": "SM_Vivienda_D4_Hogar, SM_Vivienda_D5_Hogar"
+  },
+  {
+   "nombre": "SM_Int_Lar_Noche",
+   "obra": "hogar",
+   "ficha": "El hogar de noche: las brasas tapadas con un montón de ceniza (algunas asoman y brillan poco al pie) y dos leños apartados, fríos, para encender por la mañana sin hacer fuego nuevo.",
+   "certeza": "[RECONSTRUCCIÓN] (trabajo-tiempos-y-rendimientos.md 10.4, etnografía europea; Iria 17-12: brasas tapadas y sin llamas)",
+   "pivote": "centro del hogar = centro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Lar_Noche_LOD0.fbx",
+     "triangulos": 4898,
+     "vertices": 2572,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -82.5,
+       -82.6,
+       -11.6
+      ],
+      [
+       73.8,
+       79.4,
+       16.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -82.5,
+       -79.4,
+       -11.6
+      ],
+      [
+       73.8,
+       82.6,
+       16.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lar_Noche_LOD1.fbx",
+     "triangulos": 1036,
+     "vertices": 568,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -81.1,
+       -82.6,
+       -10.0
+      ],
+      [
+       70.5,
+       77.9,
+       18.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -81.1,
+       -77.9,
+       -10.0
+      ],
+      [
+       70.5,
+       82.6,
+       18.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lar_Noche_LOD2.fbx",
+     "triangulos": 236,
+     "vertices": 150,
+     "slots": [
+      "madera",
+      "corteza",
+      "barro",
+      "piedra",
+      "ceniza",
+      "brasas",
+      "carbon"
+     ],
+     "caja_cm": [
+      [
+       -81.8,
+       -82.2,
+       -7.3
+      ],
+      [
+       70.5,
+       67.4,
+       15.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -81.8,
+       -67.4,
+       -7.3
+      ],
+      [
+       70.5,
+       82.2,
+       15.3
+      ]
+     ]
+    }
+   ],
+   "sustituye": "SM_Vivienda_D4_Hogar, SM_Vivienda_D5_Hogar"
+  },
+  {
+   "nombre": "SM_Int_Lena",
+   "obra": "lena",
+   "ficha": "Leña junto al hogar para el día y la noche: unos 14 leños de roble hendidos de 45-60 cm en una pila baja cruzada, y un haz de ramillas para prender atado con una vara.",
+   "certeza": "[RECONSTRUCCIÓN] (la leña grande se apila fuera, contra la pared: decoracion-y-objetos-personales.md 2.5)",
+   "pivote": "suelo, en su centro",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Lena_LOD0.fbx",
+     "triangulos": 696,
+     "vertices": 445,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -28.6,
+       -27.6,
+       0.0
+      ],
+      [
+       28.7,
+       47.7,
+       60.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -28.6,
+       -47.7,
+       0.0
+      ],
+      [
+       28.7,
+       27.6,
+       60.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lena_LOD1.fbx",
+     "triangulos": 344,
+     "vertices": 227,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -28.6,
+       -27.6,
+       0.2
+      ],
+      [
+       28.7,
+       44.3,
+       59.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -28.6,
+       -44.3,
+       0.2
+      ],
+      [
+       28.7,
+       27.6,
+       59.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Lena_LOD2.fbx",
+     "triangulos": 120,
+     "vertices": 83,
+     "slots": [
+      "madera",
+      "corteza",
+      "ramaje"
+     ],
+     "caja_cm": [
+      [
+       -28.0,
+       -27.6,
+       0.2
+      ],
+      [
+       27.9,
+       38.3,
+       55.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -28.0,
+       -38.3,
+       0.2
+      ],
+      [
+       27.9,
+       27.6,
+       55.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Int_Clavijas",
+   "obra": "clavijas",
+   "ficha": "Cuatro clavijas de madera clavadas en la pared a 1,4-1,5 m: el zurrón de cuero, un rollo de cordel, el sayo doblado encima y la hoz (SM_Hoz de Objetos, en la cuarta, colocada por la distribución).",
+   "certeza": "[RECONSTRUCCIÓN] (decoracion-y-objetos-personales.md 2.5: clavijas de madera, sin clavos de hierro; las herramientas de metal, pocas, a la vista junto a la puerta)",
+   "pivote": "suelo, en la cara de la pared; +X hacia dentro de la cabaña",
+   "estado": "dia+velada",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Clavijas_LOD0.fbx",
+     "triangulos": 860,
+     "vertices": 504,
+     "slots": [
+      "madera",
+      "cuero",
+      "lana_manta",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.4,
+       -40.0,
+       85.2
+      ],
+      [
+       14.7,
+       28.6,
+       154.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.4,
+       -28.6,
+       85.2
+      ],
+      [
+       14.7,
+       40.0,
+       154.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Clavijas_LOD1.fbx",
+     "triangulos": 328,
+     "vertices": 214,
+     "slots": [
+      "madera",
+      "cuero",
+      "lana_manta",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.4,
+       -40.0,
+       85.2
+      ],
+      [
+       14.1,
+       28.3,
+       154.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.4,
+       -28.3,
+       85.2
+      ],
+      [
+       14.1,
+       40.0,
+       154.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Clavijas_LOD2.fbx",
+     "triangulos": 176,
+     "vertices": 125,
+     "slots": [
+      "madera",
+      "cuero",
+      "lana_manta",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.5,
+       -40.0,
+       85.2
+      ],
+      [
+       14.1,
+       28.6,
+       154.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.5,
+       -28.6,
+       85.2
+      ],
+      [
+       14.1,
+       40.0,
+       154.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Int_Clavijas_Noche",
+   "obra": "clavijas",
+   "ficha": "Las clavijas de noche: el sayo no está (se duerme en él, en el lecho); el hacha de hierro de la casa entra y cuelga de la tercera (SM_Hacha de Objetos, por la distribución).",
+   "certeza": "[CONSENSO sobre el texto] dormir en el sayo (Estrabón III 3, 7); [RECONSTRUCCIÓN] el hacha dentro de noche (Iria, 25-12: pieza valiosa)",
+   "pivote": "suelo, en la cara de la pared; +X hacia dentro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Clavijas_Noche_LOD0.fbx",
+     "triangulos": 540,
+     "vertices": 306,
+     "slots": [
+      "madera",
+      "cuero",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.4,
+       -40.0,
+       99.0
+      ],
+      [
+       14.1,
+       28.6,
+       154.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.4,
+       -28.6,
+       99.0
+      ],
+      [
+       14.1,
+       40.0,
+       154.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Clavijas_Noche_LOD1.fbx",
+     "triangulos": 248,
+     "vertices": 154,
+     "slots": [
+      "madera",
+      "cuero",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.4,
+       -40.0,
+       99.0
+      ],
+      [
+       14.1,
+       28.3,
+       154.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.4,
+       -28.3,
+       99.0
+      ],
+      [
+       14.1,
+       40.0,
+       154.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Clavijas_Noche_LOD2.fbx",
+     "triangulos": 160,
+     "vertices": 107,
+     "slots": [
+      "madera",
+      "cuero",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -7.5,
+       -40.0,
+       99.0
+      ],
+      [
+       14.1,
+       28.6,
+       154.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -7.5,
+       -28.6,
+       99.0
+      ],
+      [
+       14.1,
+       40.0,
+       154.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Int_Telar_Desmontado",
+   "obra": "telar",
+   "ficha": "El telar de la cabaña de 4 m, desmontado: los dos largueros de 1,7 m y el enjulio apoyados en la pared, el paño enrollado atado al enjulio y las pesas de barro en un cesto al pie. Deja libre el paso de la puerta (en la de 5 m va montado, SM_Telar).",
+   "certeza": "[RECONSTRUCCIÓN] deducida de las pesas (oficios-y-artesania.md 7); desmontado el año 1 (Iria, 25-12)",
+   "pivote": "suelo, en la cara de la pared; +X hacia dentro de la cabaña",
+   "estado": "ambos",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_Telar_Desmontado_LOD0.fbx",
+     "triangulos": 960,
+     "vertices": 570,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "cesteria",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -6.6,
+       -56.1,
+       -0.8
+      ],
+      [
+       59.7,
+       64.7,
+       168.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -6.6,
+       -64.7,
+       -0.8
+      ],
+      [
+       59.7,
+       56.1,
+       168.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Telar_Desmontado_LOD1.fbx",
+     "triangulos": 464,
+     "vertices": 286,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "cesteria",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -6.6,
+       -56.1,
+       -0.8
+      ],
+      [
+       59.7,
+       64.6,
+       168.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -6.6,
+       -64.6,
+       -0.8
+      ],
+      [
+       59.7,
+       56.1,
+       168.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_Telar_Desmontado_LOD2.fbx",
+     "triangulos": 288,
+     "vertices": 180,
+     "slots": [
+      "madera",
+      "barro_cocido",
+      "cesteria",
+      "lana_tejida"
+     ],
+     "caja_cm": [
+      [
+       -6.6,
+       -56.1,
+       -0.8
+      ],
+      [
+       59.6,
+       64.7,
+       168.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -6.6,
+       -64.7,
+       -0.8
+      ],
+      [
+       59.6,
+       56.1,
+       168.7
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "distribucion": {
+  "D4": [
+   {
+    "pieza": "SM_Int_D4_Suelo",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D4_Banco",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D4_Yacijas",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D4_Colgadero",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D4_Hollin",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D4_Hollin_Harapos",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "solo con Edad 1 (una cabaña con uno o dos inviernos); el año 1, no"
+   },
+   {
+    "pieza": "SM_Int_D4_Puerta_Cerrada",
+    "set": "Interiores",
+    "estado": "velada+noche",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D4_Puerta"
+   },
+   {
+    "pieza": "SM_Int_Lar_Dia",
+    "set": "Interiores",
+    "estado": "dia+velada",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D4_Hogar"
+   },
+   {
+    "pieza": "SM_Int_Lar_Noche",
+    "set": "Interiores",
+    "estado": "noche",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D4_Hogar"
+   },
+   {
+    "pieza": "SM_Int_Telar_Desmontado",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     158.8,
+     119.6,
+     0.0
+    ],
+    "yaw": 217,
+    "unreal": {
+     "ubicacion_cm": [
+      158.8,
+      -119.6,
+      0.0
+     ],
+     "yaw": 143
+    },
+    "que": "desmontado contra la pared, junto a la puerta"
+   },
+   {
+    "pieza": "SM_Int_Clavijas",
+    "set": "Interiores",
+    "estado": "dia+velada",
+    "pos_cm": [
+     90.3,
+     177.1,
+     0.0
+    ],
+    "yaw": 243,
+    "unreal": {
+     "ubicacion_cm": [
+      90.3,
+      -177.1,
+      0.0
+     ],
+     "yaw": 117
+    },
+    "que": "en la pared"
+   },
+   {
+    "pieza": "SM_Int_Clavijas_Noche",
+    "set": "Interiores",
+    "estado": "noche",
+    "pos_cm": [
+     90.3,
+     177.1,
+     0.0
+    ],
+    "yaw": 243,
+    "unreal": {
+     "ubicacion_cm": [
+      90.3,
+      -177.1,
+      0.0
+     ],
+     "yaw": 117
+    },
+    "que": "en la pared"
+   },
+   {
+    "pieza": "SM_Hoz",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     111.1,
+     158.6,
+     121.0
+    ],
+    "yaw": 153,
+    "unreal": {
+     "ubicacion_cm": [
+      111.1,
+      -158.6,
+      121.0
+     ],
+     "yaw": 207
+    },
+    "que": "colgada de la cuarta clavija (la hoja hacia la pared)"
+   },
+   {
+    "pieza": "SM_Hacha",
+    "set": "Objetos",
+    "estado": "noche",
+    "pos_cm": [
+     95.1,
+     166.8,
+     97.0
+    ],
+    "yaw": 153,
+    "unreal": {
+     "ubicacion_cm": [
+      95.1,
+      -166.8,
+      97.0
+     ],
+     "yaw": 207
+    },
+    "que": "de noche, dentro, colgada de la tercera clavija"
+   },
+   {
+    "pieza": "SM_Herr_Cantaro",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     166.4,
+     54.1,
+     0.0
+    ],
+    "yaw": 18,
+    "unreal": {
+     "ubicacion_cm": [
+      166.4,
+      -54.1,
+      0.0
+     ],
+     "yaw": 342
+    },
+    "que": "el agua subida de la ladera, junto a la puerta"
+   },
+   {
+    "pieza": "SM_Piel_Lecho",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -137.8,
+     -34.4,
+     16.0
+    ],
+    "yaw": 284,
+    "unreal": {
+     "ubicacion_cm": [
+      -137.8,
+      34.4,
+      16.0
+     ],
+     "yaw": 76
+    },
+    "que": "sobre el lecho ancho"
+   },
+   {
+    "pieza": "SM_Vasija_Grande",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     92.6,
+     -142.6,
+     0.0
+    ],
+    "yaw": 303,
+    "unreal": {
+     "ubicacion_cm": [
+      92.6,
+      142.6,
+      0.0
+     ],
+     "yaw": 57
+    },
+    "que": "grano, contra la pared"
+   },
+   {
+    "pieza": "SM_Vasija_Grande",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     126.3,
+     -113.8,
+     0.0
+    ],
+    "yaw": 318,
+    "unreal": {
+     "ubicacion_cm": [
+      126.3,
+      113.8,
+      0.0
+     ],
+     "yaw": 42
+    },
+    "que": "grano, contra la pared"
+   },
+   {
+    "pieza": "SM_Cesto_Tapado",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     80.3,
+     -95.8,
+     0.0
+    ],
+    "yaw": 310,
+    "unreal": {
+     "ubicacion_cm": [
+      80.3,
+      95.8,
+      0.0
+     ],
+     "yaw": 50
+    },
+    "que": "la simiente, delante de las vasijas (la sal, si la hay, poca y en una vasija pequeña tapada)"
+   },
+   {
+    "pieza": "SM_Molino_Vaiven",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     149.8,
+     -66.7,
+     0.0
+    ],
+    "yaw": 156,
+    "unreal": {
+     "ubicacion_cm": [
+      149.8,
+      66.7,
+      0.0
+     ],
+     "yaw": 204
+    },
+    "que": "se muele de rodillas mirando a la pared (lado +X del molino hacia el centro)"
+   },
+   {
+    "pieza": "SM_Cesto",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     102.2,
+     -59.0,
+     0.0
+    ],
+    "yaw": 330,
+    "unreal": {
+     "ubicacion_cm": [
+      102.2,
+      59.0,
+      0.0
+     ],
+     "yaw": 30
+    },
+    "que": "el grano para moler"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     108.3,
+     -41.6,
+     0.0
+    ],
+    "yaw": 339,
+    "unreal": {
+     "ubicacion_cm": [
+      108.3,
+      41.6,
+      0.0
+     ],
+     "yaw": 21
+    },
+    "que": "la harina"
+   },
+   {
+    "pieza": "SM_Int_Lena",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     38.2,
+     -94.6,
+     0.0
+    ],
+    "yaw": 22,
+    "unreal": {
+     "ubicacion_cm": [
+      38.2,
+      94.6,
+      0.0
+     ],
+     "yaw": 338
+    },
+    "que": "junto al hogar"
+   },
+   {
+    "pieza": "SM_Cesto_Espalda",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -115.8,
+     59.0,
+     0.0
+    ],
+    "yaw": 333,
+    "unreal": {
+     "ubicacion_cm": [
+      -115.8,
+      -59.0,
+      0.0
+     ],
+     "yaw": 27
+    },
+    "que": "en el suelo, al final del banco"
+   },
+   {
+    "pieza": "SM_Olla",
+    "set": "Objetos",
+    "estado": "dia+velada",
+    "pos_cm": [
+     12.2,
+     68.9,
+     6.0
+    ],
+    "yaw": 80,
+    "unreal": {
+     "ubicacion_cm": [
+      12.2,
+      -68.9,
+      6.0
+     ],
+     "yaw": 280
+    },
+    "que": "arrimada a las brasas"
+   },
+   {
+    "pieza": "SM_Olla",
+    "set": "Objetos",
+    "estado": "noche",
+    "pos_cm": [
+     42.3,
+     169.8,
+     39.0
+    ],
+    "yaw": 76,
+    "unreal": {
+     "ubicacion_cm": [
+      42.3,
+      -169.8,
+      39.0
+     ],
+     "yaw": 284
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -30.9,
+     175.3,
+     39.0
+    ],
+    "yaw": 100,
+    "unreal": {
+     "ubicacion_cm": [
+      -30.9,
+      -175.3,
+      39.0
+     ],
+     "yaw": 260
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -83.6,
+     157.2,
+     39.0
+    ],
+    "yaw": 118,
+    "unreal": {
+     "ubicacion_cm": [
+      -83.6,
+      -157.2,
+      39.0
+     ],
+     "yaw": 242
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Herr_Huso_Tumbado",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     -117.8,
+     130.8,
+     39.0
+    ],
+    "yaw": 232,
+    "unreal": {
+     "ubicacion_cm": [
+      -117.8,
+      -130.8,
+      39.0
+     ],
+     "yaw": 128
+    },
+    "que": "en el banco, junto a los cuencos, con el cabo del hilo suelto"
+   }
+  ],
+  "D5": [
+   {
+    "pieza": "SM_Int_D5_Suelo",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D5_Banco",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D5_Yacijas",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D5_Colgadero",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D5_Hollin",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "con la cabaña"
+   },
+   {
+    "pieza": "SM_Int_D5_Hollin_Harapos",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "solo con Edad 1 (una cabaña con uno o dos inviernos); el año 1, no"
+   },
+   {
+    "pieza": "SM_Int_D5_Puerta_Cerrada",
+    "set": "Interiores",
+    "estado": "velada+noche",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D5_Puerta"
+   },
+   {
+    "pieza": "SM_Int_Lar_Dia",
+    "set": "Interiores",
+    "estado": "dia+velada",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D5_Hogar"
+   },
+   {
+    "pieza": "SM_Int_Lar_Noche",
+    "set": "Interiores",
+    "estado": "noche",
+    "pos_cm": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw": 0,
+    "unreal": {
+     "ubicacion_cm": [
+      0.0,
+      -0.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    "que": "en lugar de SM_Vivienda_D5_Hogar"
+   },
+   {
+    "pieza": "SM_Telar",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     165.8,
+     111.8,
+     0.0
+    ],
+    "yaw": 214,
+    "unreal": {
+     "ubicacion_cm": [
+      165.8,
+      -111.8,
+      0.0
+     ],
+     "yaw": 146
+    },
+    "que": "junto a la luz de la puerta"
+   },
+   {
+    "pieza": "SM_Int_Clavijas",
+    "set": "Interiores",
+    "estado": "dia+velada",
+    "pos_cm": [
+     135.5,
+     208.7,
+     0.0
+    ],
+    "yaw": 237,
+    "unreal": {
+     "ubicacion_cm": [
+      135.5,
+      -208.7,
+      0.0
+     ],
+     "yaw": 123
+    },
+    "que": "en la pared"
+   },
+   {
+    "pieza": "SM_Int_Clavijas_Noche",
+    "set": "Interiores",
+    "estado": "noche",
+    "pos_cm": [
+     135.5,
+     208.7,
+     0.0
+    ],
+    "yaw": 237,
+    "unreal": {
+     "ubicacion_cm": [
+      135.5,
+      -208.7,
+      0.0
+     ],
+     "yaw": 123
+    },
+    "que": "en la pared"
+   },
+   {
+    "pieza": "SM_Hoz",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     154.3,
+     188.1,
+     121.0
+    ],
+    "yaw": 147,
+    "unreal": {
+     "ubicacion_cm": [
+      154.3,
+      -188.1,
+      121.0
+     ],
+     "yaw": 213
+    },
+    "que": "colgada de la cuarta clavija (la hoja hacia la pared)"
+   },
+   {
+    "pieza": "SM_Hacha",
+    "set": "Objetos",
+    "estado": "noche",
+    "pos_cm": [
+     139.2,
+     197.9,
+     97.0
+    ],
+    "yaw": 147,
+    "unreal": {
+     "ubicacion_cm": [
+      139.2,
+      -197.9,
+      97.0
+     ],
+     "yaw": 213
+    },
+    "que": "de noche, dentro, colgada de la tercera clavija"
+   },
+   {
+    "pieza": "SM_Herr_Cantaro",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     217.3,
+     -58.2,
+     0.0
+    ],
+    "yaw": 345,
+    "unreal": {
+     "ubicacion_cm": [
+      217.3,
+      58.2,
+      0.0
+     ],
+     "yaw": 15
+    },
+    "que": "el agua subida de la ladera, junto a la puerta"
+   },
+   {
+    "pieza": "SM_Piel_Lecho",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -185.0,
+     -3.2,
+     16.0
+    ],
+    "yaw": 271,
+    "unreal": {
+     "ubicacion_cm": [
+      -185.0,
+      3.2,
+      16.0
+     ],
+     "yaw": 89
+    },
+    "que": "sobre el lecho ancho"
+   },
+   {
+    "pieza": "SM_Vasija_Grande",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -15.3,
+     -218.5,
+     0.0
+    ],
+    "yaw": 266,
+    "unreal": {
+     "ubicacion_cm": [
+      -15.3,
+      218.5,
+      0.0
+     ],
+     "yaw": 94
+    },
+    "que": "grano, contra la pared"
+   },
+   {
+    "pieza": "SM_Vasija_Grande",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     41.8,
+     -215.0,
+     0.0
+    ],
+    "yaw": 281,
+    "unreal": {
+     "ubicacion_cm": [
+      41.8,
+      215.0,
+      0.0
+     ],
+     "yaw": 79
+    },
+    "que": "grano, contra la pared"
+   },
+   {
+    "pieza": "SM_Vasija_Grande",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     96.0,
+     -196.8,
+     0.0
+    ],
+    "yaw": 296,
+    "unreal": {
+     "ubicacion_cm": [
+      96.0,
+      196.8,
+      0.0
+     ],
+     "yaw": 64
+    },
+    "que": "grano, contra la pared"
+   },
+   {
+    "pieza": "SM_Cesto_Tapado",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     52.5,
+     -161.7,
+     0.0
+    ],
+    "yaw": 288,
+    "unreal": {
+     "ubicacion_cm": [
+      52.5,
+      161.7,
+      0.0
+     ],
+     "yaw": 72
+    },
+    "que": "la simiente, delante de las vasijas (la sal, si la hay, poca y en una vasija pequeña tapada)"
+   },
+   {
+    "pieza": "SM_Molino_Vaiven",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     192.3,
+     -93.8,
+     0.0
+    ],
+    "yaw": 154,
+    "unreal": {
+     "ubicacion_cm": [
+      192.3,
+      93.8,
+      0.0
+     ],
+     "yaw": 206
+    },
+    "que": "se muele de rodillas mirando a la pared (lado +X del molino hacia el centro)"
+   },
+   {
+    "pieza": "SM_Cesto",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     108.9,
+     -76.3,
+     0.0
+    ],
+    "yaw": 325,
+    "unreal": {
+     "ubicacion_cm": [
+      108.9,
+      76.3,
+      0.0
+     ],
+     "yaw": 35
+    },
+    "que": "el grano para moler"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     117.7,
+     -57.4,
+     0.0
+    ],
+    "yaw": 334,
+    "unreal": {
+     "ubicacion_cm": [
+      117.7,
+      57.4,
+      0.0
+     ],
+     "yaw": 26
+    },
+    "que": "la harina"
+   },
+   {
+    "pieza": "SM_Int_Lena",
+    "set": "Interiores",
+    "estado": "ambos",
+    "pos_cm": [
+     55.0,
+     -95.3,
+     0.0
+    ],
+    "yaw": 30,
+    "unreal": {
+     "ubicacion_cm": [
+      55.0,
+      95.3,
+      0.0
+     ],
+     "yaw": 330
+    },
+    "que": "junto al hogar"
+   },
+   {
+    "pieza": "SM_Cesto_Espalda",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -150.0,
+     90.1,
+     0.0
+    ],
+    "yaw": 329,
+    "unreal": {
+     "ubicacion_cm": [
+      -150.0,
+      -90.1,
+      0.0
+     ],
+     "yaw": 31
+    },
+    "que": "en el suelo, al final del banco"
+   },
+   {
+    "pieza": "SM_Olla",
+    "set": "Objetos",
+    "estado": "dia+velada",
+    "pos_cm": [
+     12.2,
+     68.9,
+     6.0
+    ],
+    "yaw": 80,
+    "unreal": {
+     "ubicacion_cm": [
+      12.2,
+      -68.9,
+      6.0
+     ],
+     "yaw": 280
+    },
+    "que": "arrimada a las brasas"
+   },
+   {
+    "pieza": "SM_Olla",
+    "set": "Objetos",
+    "estado": "noche",
+    "pos_cm": [
+     77.0,
+     211.4,
+     39.0
+    ],
+    "yaw": 70,
+    "unreal": {
+     "ubicacion_cm": [
+      77.0,
+      -211.4,
+      39.0
+     ],
+     "yaw": 290
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -8.0,
+     227.9,
+     39.0
+    ],
+    "yaw": 92,
+    "unreal": {
+     "ubicacion_cm": [
+      -8.0,
+      -227.9,
+      39.0
+     ],
+     "yaw": 268
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Cuenco",
+    "set": "Objetos",
+    "estado": "ambos",
+    "pos_cm": [
+     -85.4,
+     211.4,
+     39.0
+    ],
+    "yaw": 112,
+    "unreal": {
+     "ubicacion_cm": [
+      -85.4,
+      -211.4,
+      39.0
+     ],
+     "yaw": 248
+    },
+    "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Herr_Huso_Tumbado",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     -132.8,
+     182.8,
+     39.0
+    ],
+    "yaw": 226,
+    "unreal": {
+     "ubicacion_cm": [
+      -132.8,
+      -182.8,
+      39.0
+     ],
+     "yaw": 134
+    },
+    "que": "en el banco, junto a los cuencos, con el cabo del hilo suelto"
+   }
+  ]
+ },
+ "sitios": {
+  "D4": [
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     30.4,
+     172.3,
+     40.0
+    ],
+    "mira_yaw": 260.0,
+    "unreal": {
+     "ubicacion_cm": [
+      30.4,
+      -172.3,
+      40.0
+     ],
+     "yaw": 100.0
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -26.4,
+     173.0,
+     40.0
+    ],
+    "mira_yaw": 278.7,
+    "unreal": {
+     "ubicacion_cm": [
+      -26.4,
+      -173.0,
+      40.0
+     ],
+     "yaw": 81.3
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -80.4,
+     155.5,
+     40.0
+    ],
+    "mira_yaw": 297.3,
+    "unreal": {
+     "ubicacion_cm": [
+      -80.4,
+      -155.5,
+      40.0
+     ],
+     "yaw": 62.7
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -125.9,
+     121.6,
+     40.0
+    ],
+    "mira_yaw": 316.0,
+    "unreal": {
+     "ubicacion_cm": [
+      -125.9,
+      -121.6,
+      40.0
+     ],
+     "yaw": 44.0
+    }
+   },
+   {
+    "gesto": "sentarse_fuego",
+    "pos_cm": [
+     -94.0,
+     -34.2,
+     0.0
+    ],
+    "mira_yaw": 20,
+    "unreal": {
+     "ubicacion_cm": [
+      -94.0,
+      34.2,
+      0.0
+     ],
+     "yaw": 340
+    }
+   },
+   {
+    "gesto": "sentarse_fuego",
+    "pos_cm": [
+     -8.7,
+     -99.6,
+     0.0
+    ],
+    "mira_yaw": 85,
+    "unreal": {
+     "ubicacion_cm": [
+      -8.7,
+      99.6,
+      0.0
+     ],
+     "yaw": 275
+    }
+   },
+   {
+    "gesto": "moler",
+    "pos_cm": [
+     95.9,
+     -42.7,
+     0.0
+    ],
+    "mira_yaw": 156,
+    "unreal": {
+     "ubicacion_cm": [
+      95.9,
+      42.7,
+      0.0
+     ],
+     "yaw": 204
+    }
+   },
+   {
+    "gesto": "tejer",
+    "pos_cm": [
+     83.9,
+     63.2,
+     0.0
+    ],
+    "mira_yaw": 217,
+    "unreal": {
+     "ubicacion_cm": [
+      83.9,
+      -63.2,
+      0.0
+     ],
+     "yaw": 143
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -176.1,
+     -52.2,
+     15.0
+    ],
+    "mira_yaw": 286.5,
+    "unreal": {
+     "ubicacion_cm": [
+      -176.1,
+      52.2,
+      15.0
+     ],
+     "yaw": 73.5
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -150.5,
+     -44.6,
+     15.0
+    ],
+    "mira_yaw": 286.5,
+    "unreal": {
+     "ubicacion_cm": [
+      -150.5,
+      44.6,
+      15.0
+     ],
+     "yaw": 73.5
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -125.0,
+     -37.0,
+     15.0
+    ],
+    "mira_yaw": 286.5,
+    "unreal": {
+     "ubicacion_cm": [
+      -125.0,
+      37.0,
+      15.0
+     ],
+     "yaw": 73.5
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -5.7,
+     -161.9,
+     15.0
+    ],
+    "mira_yaw": 358.0,
+    "unreal": {
+     "ubicacion_cm": [
+      -5.7,
+      161.9,
+      15.0
+     ],
+     "yaw": 2.0
+    }
+   }
+  ],
+  "D5": [
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     60.8,
+     216.6,
+     40.0
+    ],
+    "mira_yaw": 254.3,
+    "unreal": {
+     "ubicacion_cm": [
+      60.8,
+      -216.6,
+      40.0
+     ],
+     "yaw": 105.7
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -13.5,
+     224.6,
+     40.0
+    ],
+    "mira_yaw": 273.4,
+    "unreal": {
+     "ubicacion_cm": [
+      -13.5,
+      -224.6,
+      40.0
+     ],
+     "yaw": 86.6
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -86.3,
+     207.8,
+     40.0
+    ],
+    "mira_yaw": 292.6,
+    "unreal": {
+     "ubicacion_cm": [
+      -86.3,
+      -207.8,
+      40.0
+     ],
+     "yaw": 67.4
+    }
+   },
+   {
+    "gesto": "sentarse_banco",
+    "pos_cm": [
+     -149.6,
+     168.1,
+     40.0
+    ],
+    "mira_yaw": 311.7,
+    "unreal": {
+     "ubicacion_cm": [
+      -149.6,
+      -168.1,
+      40.0
+     ],
+     "yaw": 48.3
+    }
+   },
+   {
+    "gesto": "sentarse_fuego",
+    "pos_cm": [
+     -94.0,
+     -34.2,
+     0.0
+    ],
+    "mira_yaw": 20,
+    "unreal": {
+     "ubicacion_cm": [
+      -94.0,
+      34.2,
+      0.0
+     ],
+     "yaw": 340
+    }
+   },
+   {
+    "gesto": "sentarse_fuego",
+    "pos_cm": [
+     -8.7,
+     -99.6,
+     0.0
+    ],
+    "mira_yaw": 85,
+    "unreal": {
+     "ubicacion_cm": [
+      -8.7,
+      99.6,
+      0.0
+     ],
+     "yaw": 275
+    }
+   },
+   {
+    "gesto": "moler",
+    "pos_cm": [
+     139.3,
+     -67.9,
+     0.0
+    ],
+    "mira_yaw": 154,
+    "unreal": {
+     "ubicacion_cm": [
+      139.3,
+      67.9,
+      0.0
+     ],
+     "yaw": 206
+    }
+   },
+   {
+    "gesto": "tejer",
+    "pos_cm": [
+     128.5,
+     86.7,
+     0.0
+    ],
+    "mira_yaw": 214,
+    "unreal": {
+     "ubicacion_cm": [
+      128.5,
+      -86.7,
+      0.0
+     ],
+     "yaw": 146
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -227.8,
+     -4.0,
+     15.0
+    ],
+    "mira_yaw": 271.0,
+    "unreal": {
+     "ubicacion_cm": [
+      -227.8,
+      4.0,
+      15.0
+     ],
+     "yaw": 89.0
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -189.5,
+     -3.3,
+     15.0
+    ],
+    "mira_yaw": 271.0,
+    "unreal": {
+     "ubicacion_cm": [
+      -189.5,
+      3.3,
+      15.0
+     ],
+     "yaw": 89.0
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -151.1,
+     -2.6,
+     15.0
+    ],
+    "mira_yaw": 271.0,
+    "unreal": {
+     "ubicacion_cm": [
+      -151.1,
+      2.6,
+      15.0
+     ],
+     "yaw": 89.0
+    }
+   },
+   {
+    "gesto": "dormir",
+    "pos_cm": [
+     -125.5,
+     -169.6,
+     15.0
+    ],
+    "mira_yaw": 323.5,
+    "unreal": {
+     "ubicacion_cm": [
+      -125.5,
+      169.6,
+      15.0
+     ],
+     "yaw": 36.5
+    }
+   }
+  ]
+ },
+ "presupuesto": {
+  "por_cabana_LOD0": {
+   "D4": 26229,
+   "D5": 28537
+  },
+  "por_que": "Un interior entero a LOD0 (sin los objetos de Objetos) para el día; con los objetos suma unos 10 000 más. Solo se ve el de la cabaña donde está la cámara: el resto, LOD2 o nada. Antía fija el tope en Unreal."
+ }
+}

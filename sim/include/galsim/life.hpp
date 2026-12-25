@@ -543,9 +543,10 @@ public:
     // P1168: her own baby (alive, under the agenda's nursing days) she has with her in `slot`
     // today (the agenda's minder), or kNobody.
     PersonId baby_with_her(const World& world, std::size_t slot) const;
-    // P1147, P1173: «descansar» and «reunirse» are no task anybody counts on her for.
+    // P1147, P1173: «descansar» and «reunirse» are no task anybody counts on her for; nor «duelo»
+    // (P856: in Una vida going back to work the day after a death is her decision).
     bool counts_as_task(std::uint8_t activity) const noexcept {
-        return activity != agenda_code::kNone && activity != agenda_code::kRest && activity != act_meet_;
+        return activity != agenda_code::kNone && activity != agenda_code::kRest && activity != act_meet_ && activity != act_mourn_;
     }
     // P949 on/off (tools only, to measure the before): the evening of an empty day.
     void set_evening_news(bool on) noexcept { evening_on_ = on; }
@@ -780,7 +781,8 @@ private:
     void draw_visitor(World& world, const SlotPlan* evening, std::int32_t visitors_week);
     std::int64_t answers_day_ = -1;
     std::uint8_t act_reap_ = agenda_code::kNone, act_sow_ = agenda_code::kNone, act_build_ = agenda_code::kNone,
-                 act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone, act_meet_ = agenda_code::kNone;
+                 act_carry_ = agenda_code::kNone, act_care_ = agenda_code::kNone, act_meet_ = agenda_code::kNone,
+                 act_mourn_ = agenda_code::kNone;
     // perseguir and vigilar_noche: nobody comes in those slots (P1099).
     std::uint8_t act_chase_ = agenda_code::kNone, act_watch_ = agenda_code::kNone;
     std::uint8_t place_fields_ = agenda_code::kHome, place_wood_ = agenda_code::kHome,

@@ -500,8 +500,11 @@ typedef struct galsim_house {
     uint8_t hearth;                     /* GALSIM_HEARTH_... tonight */
     uint8_t acorns_full;                /* the store is full this autumn */
     uint8_t pasture_site;               /* site where a member herded today (the first slot found); GALSIM_NO_SITE: none */
-    uint8_t reserved;
+    uint8_t mourning;                   /* P854, P1549: days of mourning left counting today (0: none) | GALSIM_MOURNING_FIRST */
 } galsim_house;
+/* In galsim_house::mourning: today is the first day of the mourning (the rite in
+ * the morning, the gathering at the door in the evening, P1546). */
+#define GALSIM_MOURNING_FIRST 0x80u
 
 /* The houses of a castro with the food, in house-id order. */
 uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity);
