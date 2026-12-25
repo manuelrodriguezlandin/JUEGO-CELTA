@@ -25,6 +25,13 @@
 # the output says the quality, the adapter Unreal chose and the cvars it ended with, and the CSV is
 # copied to game\Saved\Profiling\Primera_<calidad>_<date>.csv (the target of ADR 0074, 30 FPS, is
 # judged in the quality the PC can give).
+# -Portatil (decision 0090: the director's laptop, Intel Iris Xe with 2 GB shared) is -Calidad baja and also
+# DirectX 11 (-dx11, also for the commandlet that renders the relief material), 1280 x 720 (-ResX/-ResY change
+# it), Nanite off (r.Nanite 0: Nanite meshes draw their fallback mesh, the others their LODs), a 512 MB texture
+# pool with textures at half resolution and simple shadows (one 1024 map, two cascades), and Build.bat with
+# -Procesos parallel actions (default 4, so 16 GB are enough). It is for checking the logic, not for judging the
+# look or the frame time: the output says "modo portatil", the RHI Unreal started and the cvars it ended with,
+# and the CSV and the screenshot are named "portatil".
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
@@ -45,7 +52,11 @@ param(
     [string]$Velocidad = "1",
     [int]$Seguir = 0,
     [switch]$Vida,
-    [switch]$Info
+    [switch]$Info,
+    [switch]$Portatil,
+    [int]$ResX = 0,
+    [int]$ResY = 0,
+    [int]$Procesos = 4
 )
 
 # Console commands of each quality, run in this order when the game starts (-ExecCmds; set by console,
@@ -70,9 +81,26 @@ function Get-QualityCommands([string]$Level) {
     }
     return $Commands
 }
+# What -Portatil adds after baja (decision 0090; 2 GB of shared video memory): no Nanite, a small texture pool
+# with every texture one mip down (half per side), one 1024 shadow map with two cascades.
+$LaptopCommands = @("r.Nanite 0", "r.Streaming.PoolSize 512", "r.Streaming.MipBias 1", "r.Shadow.MaxResolution 1024",
+    "r.Shadow.CSM.MaxCascades 2")
 # Cvars echoed into the log at the end (a cvar with no value prints itself), to see what really applied.
 $Echoed = @("r.ScreenPercentage", "r.DynamicGlobalIlluminationMethod", "r.VolumetricFog", "r.Shadow.Virtual.Enable",
     "sg.ShadowQuality")
+$LaptopEchoed = @("r.Nanite", "r.Streaming.PoolSize", "r.Streaming.MipBias", "r.Shadow.MaxResolution", "r.Shadow.CSM.MaxCascades")
+
+if ($Portatil) {
+    if ($PSBoundParameters.ContainsKey("Calidad") -and $Calidad -ne "baja") {
+        Write-Host ("-Portatil va siempre en calidad baja (se ignora -Calidad " + $Calidad + ")") -ForegroundColor Yellow
+    }
+    $Calidad = "baja"
+    $Echoed += $LaptopEchoed
+}
+if ($ResX -le 0) { $ResX = $(if ($Portatil) { 1280 } else { 1600 }) }
+if ($ResY -le 0) { $ResY = $(if ($Portatil) { 720 } else { 900 }) }
+# The name of the run in the output, the CSV and the screenshot.
+$RunName = $(if ($Portatil) { "portatil" } else { $Calidad })
 
 $ErrorActionPreference = "Stop"
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
@@ -94,8 +122,15 @@ foreach ($Path in @($Proyecto, $Script, $Cmd, $Build)) {
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
 if (-not $SinCompilar) {
-    Write-Host "1/2 Compilando LethesEditor (Build.bat)..."
-    & $Build LethesEditor Win64 Development ("-Project=" + $Proyecto) -WaitMutex
+    $BuildArguments = @("LethesEditor", "Win64", "Development", ("-Project=" + $Proyecto), "-WaitMutex")
+    if ($Portatil) {
+        # Fewer compilers at once: each can take 1-2 GB (docs/tareas-pc.md 3.11).
+        $BuildArguments += ("-MaxParallelActions=" + $Procesos)
+        Write-Host ("1/2 Compilando LethesEditor (Build.bat, modo portatil, " + $Procesos + " procesos a la vez)...")
+    } else {
+        Write-Host "1/2 Compilando LethesEditor (Build.bat)..."
+    }
+    & $Build @BuildArguments
     if ($LASTEXITCODE -ne 0) { Fail ("Build.bat salio con " + $LASTEXITCODE + ": mira el error del compilador arriba") }
 }
 
@@ -116,6 +151,7 @@ function Invoke-Primera([string]$Mode) {
         # With a renderer the relief material compiles; with -nullrhi it cannot
         # (checked on the director's PC on 19-12-2026: the commandlet then keeps the default material).
         $Arguments += @("-AllowCommandletRendering", "-run=pythonscript", ('-script="' + $Script + '"'))
+        if ($Portatil) { $Arguments += "-dx11" }     # the relief material compiles with DirectX 11 (0090)
     } else {
         $env:LETHES_SALIR = "1"     # primera_nivel.py closes the editor when it ends
         $Arguments += @("-nullrhi", ('-ExecutePythonScript="' + $Script + '"'))
@@ -185,16 +221,23 @@ function Invoke-Juego {
     $Shot = Join-Path $Repo "game\Saved\Capturas\primera_juego.png"
     foreach ($Old in @($Log, $Shot)) { if (Test-Path $Old) { Remove-Item $Old -Force } }
     $Start = Get-Date
-    $Exec = @(Get-QualityCommands $Calidad) + @("stat fps", "stat unit", "CsvProfile Frames=1800") + $Echoed
-    $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", "-ResX=1600", "-ResY=900", "-nosplash",
-        ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $Calidad),
+    $Exec = @(Get-QualityCommands $Calidad)
+    if ($Portatil) { $Exec += $LaptopCommands }
+    $Exec += @("stat fps", "stat unit", "CsvProfile Frames=1800") + $Echoed
+    $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", ("-ResX=" + $ResX), ("-ResY=" + $ResY), "-nosplash",
+        ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $RunName),
         "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))
+    if ($Portatil) { $Arguments += "-dx11" }
     if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
     if ($Velocidad -ne "1") { $Arguments += ("-LethesVelocidad=" + $Velocidad) }
     if ($Seguir -gt 0) { $Arguments += ("-LethesSeguir=" + $Seguir) }
     if ($Vida) { $Arguments += "-LethesVida" }
     if ($Info) { $Arguments += "-LethesInfo" }
-    Write-Host ("3/3 El juego en Primera, calidad " + $Calidad + ", tiempo " + $Tiempo + ", velocidad " + $Velocidad + " (" + $SegundosJuego +
+    if ($Portatil) {
+        Write-Host ("   Modo portatil (0090): calidad baja, DirectX 11, " + $ResX + "x" + $ResY + ", sin Nanite, texturas a la mitad, " +
+            "sombras sencillas. Sirve para la logica, no para juzgar el aspecto ni la fluidez.")
+    }
+    Write-Host ("3/3 El juego en Primera, " + $(if ($Portatil) { "modo portatil" } else { "calidad " + $Calidad }) + ", " + $ResX + "x" + $ResY + ", tiempo " + $Tiempo + ", velocidad " + $Velocidad + " (" + $SegundosJuego +
         " s y se cierra solo; registro: " + $Log + ")")
     $Process = Start-Process -FilePath $Game -ArgumentList $Arguments -PassThru
     $null = $Process.Handle
@@ -225,18 +268,24 @@ function Invoke-Juego {
         Select-Object -First 3)
     foreach ($Line in $Adapter) { Write-Host ("   Tarjeta: " + $Line.Line.Trim()) }
     if ($Adapter.Count -eq 0) { Write-Host "   Tarjeta: el registro no dice cual (busca 'Adapter' en el)" -ForegroundColor Yellow }
-    $Applied = @($Lines | Select-String -Pattern '(r\.ScreenPercentage|r\.DynamicGlobalIlluminationMethod|r\.VolumetricFog|r\.Shadow\.Virtual\.Enable|sg\.ShadowQuality) = ' |
-        Select-Object -Last 5)
-    foreach ($Line in $Applied) { Write-Host ("   Calidad " + $Calidad + ": " + $Line.Line.Trim()) }
+    # Which RHI started: the D3D11 or D3D12 lines of the log (LogD3D11RHI / LogD3D12RHI).
+    $Dx11 = @($Lines | Select-String -Pattern "LogD3D11RHI|D3D11 adapter|RHI.*D3D11").Count -gt 0
+    $Dx12 = @($Lines | Select-String -Pattern "LogD3D12RHI|D3D12 adapter|RHI.*D3D12").Count -gt 0
+    $Rhi = $(if ($Dx11 -and -not $Dx12) { "DirectX 11" } elseif ($Dx12 -and -not $Dx11) { "DirectX 12" } elseif ($Dx11) { "DirectX 11 y 12 (mira el registro)" } else { "no se sabe (busca 'D3D1' en el registro)" })
+    $RhiColour = $(if ($Portatil -and -not ($Dx11 -and -not $Dx12)) { "Yellow" } else { "Gray" })
+    Write-Host ("   RHI: " + $Rhi) -ForegroundColor $RhiColour
+    $Names = @($Echoed | ForEach-Object { [regex]::Escape($_) }) -join "|"
+    $Applied = @($Lines | Select-String -Pattern ("(" + $Names + ") = ") | Select-Object -Last $Echoed.Count)
+    foreach ($Line in $Applied) { Write-Host ("   " + $(if ($Portatil) { "Portatil" } else { "Calidad " + $Calidad }) + ": " + $Line.Line.Trim()) }
     $Sound = $Lines | Select-String -Pattern "Lethes sound: .*" | Select-Object -Last 1
     Write-Host ("   Sonido: " + $(if ($Sound) { $Sound.Matches[0].Value } else { "sin linea 'Lethes sound' (componente sin compilar?)" }))
     $Newest = Get-ChildItem -Path $Csv -Filter "*.csv" -Recurse -ErrorAction SilentlyContinue |
         Where-Object { $_.LastWriteTime -gt $Start } | Sort-Object LastWriteTime | Select-Object -Last 1
     if ($Newest) {
         $CsvLines = @(Get-Content -Path $Newest.FullName)
-        $Named = Join-Path $Repo ("game\Saved\Profiling\Primera_" + $Calidad + "_" + (Get-Date -Format "yyyyMMdd-HHmm") + ".csv")
+        $Named = Join-Path $Repo ("game\Saved\Profiling\Primera_" + $RunName + "_" + (Get-Date -Format "yyyyMMdd-HHmm") + ".csv")
         Copy-Item -Path $Newest.FullName -Destination $Named -Force
-        Write-Host ("   CSV, calidad " + $Calidad + ": " + $Named)
+        Write-Host ("   CSV, " + $RunName + ": " + $Named)
         foreach ($Column in @("FrameTime", "GameThreadTime", "RenderThreadTime", "GPUTime")) {
             $Stat = Get-CsvStat $CsvLines $Column
             if ($Stat) { Write-Host ("   " + $Stat) }
@@ -245,7 +294,7 @@ function Invoke-Juego {
         Write-Host "   Sin CSV nuevo en game\Saved\Profiling\CSV (no se llego a 1 800 fotogramas?)" -ForegroundColor Yellow
     }
     if (Test-Path $Shot) {
-        $ShotNamed = Join-Path (Split-Path $Shot) ("primera_juego_" + $Calidad + ".png")
+        $ShotNamed = Join-Path (Split-Path $Shot) ("primera_juego_" + $RunName + ".png")
         Copy-Item -Path $Shot -Destination $ShotNamed -Force
         Write-Host ("   Captura: " + $ShotNamed)
     } else {
