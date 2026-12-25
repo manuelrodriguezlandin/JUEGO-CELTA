@@ -245,7 +245,7 @@ Sin detalle de quien lo vio (Iria, 19-12-2026, Q2-12): para que la velada de oí
 ### 2c `hambre_casa_otra` · `kFoodShortage` de otra casa (habla alguien de fuera de ella)
 1. «En {casa} ya casi no les queda grano. Comen una vez al día.» (*la segunda frase solo si allí se saltan comidas, `ate_pct`*)
 2. «{los_de} andan escasos. Ya se les nota en la cara.»
-3. «A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.»
+3. «A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.» (*si: `comida_no_llega` de esa casa*; Iria, QA 4 de la comida)
 4. «He visto a {los_de} rascando el fondo de los cestos.»
 5. «{los_de} ya tiran de la bellota todo el día.» (*solo si esa casa tiene bellota*) [C sobre el texto / DEBATIDO su peso: Estrabón III 3, 7, pan de bellota dos tercios del año; la arqueobotánica la da como complemento constante, biblia `economia-dieta-y-calendario.md`]
 6. «En {casa} ya no les queda ni manteca.» [C sobre el texto: Estrabón III 3, 7, manteca en lugar de aceite]
