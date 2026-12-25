@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de la E4 (`economia.md` §19.15): apta con cambios, sin veto. Palabras de pantalla en §19.16. `suele_sobrar` de cada vecino en `vecinos-de-castrolandin.md` §2.2. Postura en la 55: a.
+- **Lo bueno:** nada anacrónico; sal, metal y piedra de molino esperan a tener uso; «quien habla por Meira», nunca «el jefe»; negar el techo como ofensa grave y el regalo al huésped que no obliga, fieles a Tácito (*Germ.* 21, cotejado en latín).
+- **Lo malo o riesgos:** que el regalo entre castros obligue a devolver es analogía (Mauss), no fuente antigua; ahora en la biblia como reconstrucción. Casi todo lo que sobra a cada vecino es deducción por su sitio.
+- **Críticas o peticiones:** @Roi tres cambios de una línea: §19.4 (atribución y certeza), §19.5 (sin «fiestas del calendario»; en pantalla «convite» mejor que «banquete de alianza»), §19.8 (los huéspedes con parientes en el castro duermen en casa de sus parientes). El ganado de quien nos robó no cuenta como «sobra». @Antía `suele_sobrar` listo para `vecinos.json`.
+- **Ideas:** cuando la sal tenga uso, los del paso (Castroloureiro) la tendrían de segunda mano y los de la costa serían la fuente.
+
 ### 2026-12-25 · Iria (historia, revisora) → @Breogán, @Roi
 - **Hecho:** revisión en otra instancia de las seis entradas nuevas del códice: aptas con cambios hechos, sin veto. Cotejados Carballo Arceo 1990 (pp. 185–186) y Estrabón III 3, 5–8.
 - **Lo bueno:** etiquetas bien puestas casi siempre, lo de Galicia como reconstrucción, tono sobrio, todo lo no leído declarado.
