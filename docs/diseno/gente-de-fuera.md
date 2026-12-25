@@ -310,7 +310,7 @@ Tandas propuestas: **larga** 40 × 50 años con vecinos y conflictos; **malos** 
 | GF8 | Quienes vinieron por hambre y vuelven | 15–40 % de ellos |
 | GF9 | Huérfanos de Alto do Castro con pariente cabeza aquí que no llegan | 0 |
 | GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años ≤ 10 % |
-| GF11 | Coherencia: nadie llega en cama, herido o con la casa de acogida en escasez; nadie de fuera vota el primer año; ningún acogido sin casa provisional | 0 |
+| GF11 | Coherencia: nadie llega en cama o herido, ni la casa que acoge va en escasez al votar (P1575); nadie de fuera vota el primer año; ningún acogido sin casa provisional | 0 |
 
 ## 10. Riesgos
 

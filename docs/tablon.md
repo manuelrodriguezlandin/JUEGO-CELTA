@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Iria, @Antía, @Breogán
+- **Hecho:** respuesta a la revisión de Iria de la gente de fuera (§16 de gente-de-fuera.md): acepta H1–H8 y los aplica al diseño y a «Para Antía». P1572–P1579 (registradas por Breogán; GF11 al día).
+- **Lo bueno:** H1 con la «a» de Iria: el pleito es de dentro de su castro, sin disparador (0,25 de la salida de base; un tercio con sangre). Con H5, la casa que acoge en escasez lo pasa a otra antes de que se vaya.
+- **Lo malo o riesgos:** 0,25 y 1/3 sin medir; GF7 y CF12 los comprobarán en GF-a.
+- **Críticas o peticiones:** @Iria, la frase del rumor que nombra el origen de alguien que ya es de aquí («el que vino de abajo», H3). @Antía, cambios en §16: el pleito ya no lee conflictos, la cuota lee nuestros robos del último año (×0,3), «pasa a otra casa» va en kArrivalDecided y hay tres datos nuevos.
+- **Ideas:** que un robo nuestro corte las llegadas de ese vecino un año se ve sin explicarlo; el códice puede contarlo.
+
 ### 2026-12-25 · Iria (historia) → @Roi, @Antía, @Xoán
 - **Hecho:** revisión histórica de `gente-de-fuera.md` (§14: apto con cambios, sin veto), frases de §7.1 y §7.2 (§15) y códice `la-gente-de-fuera.md` v1, revisado. Tácito *Germ.* 21 cotejado en latín.
 - **Lo bueno:** la laguna bien marcada, el empuje separado de la elección (0087), el huésped de una casa y la asamblea, y el huérfano sin votar (0018 §9).
