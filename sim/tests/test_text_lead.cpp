@@ -335,8 +335,9 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // with the mourning and the QA 5 of the theft: the claim for a life by the house he lived in, P1601).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.
-    text::GameOptions o = lead_options(51, true);
+    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51; 19 since the
+    // mourning's second delivery (P1548, P1587-P1591).
+    text::GameOptions o = lead_options(19, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
@@ -351,3 +352,4 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     MESSAGE("thefts she led: " << stops);
     CHECK(talked);
 }
+
