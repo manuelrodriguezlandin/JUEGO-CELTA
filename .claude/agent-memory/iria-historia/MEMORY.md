@@ -101,6 +101,8 @@ Habla y frases:
 - En renders e iconos: nada en forma de cruz latina o «+» (se lee cristiano); aspa oblicua. Fibras del cordel: corteza, junco, lana (ortiga sin comprobar en Galicia).
 
 ## Huecos de la demo (25-12)
-- Lista viva en `demo-unreal.md` §12.7. Pendientes míos: antorcha sin pino (U3c), casa en duelo y llegada del grupo (U5).
+- Lista viva en `demo-unreal.md` §12.7. Cerrados el 25-12: antorcha (`decoracion…` §2.9, tizón del hogar), duelo (`guerra-creencias…` §3.5, sin señal visible con base; hogar encendido), llegada (`alto-do-castro.md` §8; fundación = 20 de marzo, `kSpringStart`).
+- Perseus responde con `text?doc=App.+Hisp.+12.75` (abreviatura); livius, perseids y estudiosgallegos.revistas.csic.es no resuelven; core.ac.uk da 403.
+- «Candil» en arqueozoología es la punta de la cuerna, no una lámpara.
 - Alto do Castro: los dos filos de hierro son «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71); no decir «hoz» como consenso.
 - Red: pmc.ncbi.nlm.nih.gov y produccioncientifica.usal.es no resuelven; WebFetch de PDFs de revistas a veces guarda el binario: pasarlo por `pdftotext` (hay). LacusCurtius sí responde (Diodoro V 28, 3 leído).

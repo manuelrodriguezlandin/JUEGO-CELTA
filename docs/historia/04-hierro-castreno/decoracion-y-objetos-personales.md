@@ -236,6 +236,29 @@ Para los 12 gestos de la demo (`game/Datos/gestos.json`, `../../diseno/demo-unre
 
 **En primera persona (U4a):** la hoz, el hacha y el cuchillo se ven a 40 cm. El hierro forjado a mano tiene la superficie **oscura, desigual y con marcas de martillo**, el filo más claro por el afilado; el mango, de madera con la corteza quitada y gastado donde se agarra. Nada de acero pulido ni de remaches [RECONSTRUCCIÓN].
 
+### 2.9 La luz fuera de casa de noche: la «antorcha» del cercado (U3c; Iria, 25-12-2026)
+
+Responde al hueco de `../../diseno/demo-unreal.md` §12.7 (U3c). La biblia y el diseño dicen «antorchas» en la pelea del cercado (`conflictos.md` §17.12, `demo-unreal.md` §15.6) sin decir de qué son. **No hay ningún hallazgo de antorchas en el Noroeste prerromano que conozca, ni fuente antigua que las describa** [SIN VERIFICAR]: todo lo de aquí es **[RECONSTRUCCIÓN]**, a partir de lo que había a mano y de cómo se despierta una casa de noche.
+
+**Confirmo la propuesta de §12.7, con un orden:**
+
+| Qué | De qué | Certeza y por qué | Cuándo |
+|---|---|---|---|
+| **1. Un tizón del hogar** (lo normal) | Un palo de roble o una rama gruesa de brezo o tojo que ya ardía en el hogar, de 60–80 cm, con la punta en brasa y una llama pequeña que se sopla | [RECONSTRUCCIÓN] firme, por sentido común: un hogar sin chimenea en el suelo (`indumentaria-y-aspecto.md` §5.2) guarda brasas toda la noche bajo la ceniza, y quien sale corriendo de dormir coge lo que ya arde, en segundos. Cada casa lo tiene | Siempre; **con lluvia, casi lo único** |
+| **2. Un manojo de brezo o de tojo seco atado a un palo** (algunos) | Brezo (*Erica*) o tojo (*Ulex*) secos, del montón de leña menuda o de la cama del ganado (§2.2, el haz), prendidos en el hogar | [RECONSTRUCCIÓN]: el brezal y el tojal rodean el castro (`../paleoambiente.md` §2.5) y prenden fácil. Da más llama que el tizón, pero **dura muy poco** (sin dato de cuánto) y hay que reavivarlo o tirarlo | Noches secas; uno o dos en todo el cercado |
+| **3. Paja** | Un puñado retorcido | [RECONSTRUCCIÓN]: arde aún menos; vale para prender, no para alumbrar | Casi nunca |
+
+**Lo que no:**
+- **Tea de pino resinoso:** el pino ya era escaso en el Holoceno medio y reciente de Galicia (`../paleoambiente.md` §2.1, [CONSENSO]: el pino declina con la expansión del robledal); cerca de Castrolandín no hay de dónde sacar tea. La tea de las aldeas gallegas de hoy sale de pinares que en su mayor parte son plantados.
+- **Antorcha de cine:** cabeza envuelta en tela empapada en aceite o pez, llama alta y constante, humo negro. Ni aceite (es mediterráneo) ni pez de pino.
+- **Lámparas fuera de casa:** no conozco ninguna lámpara de barro ni de piedra del Hierro prerromano del Noroeste [SIN VERIFICAR]; las lucernas se asocian a lo romano. Tampoco braseros, soportes en la pared ni hogueras preparadas en el cercado. (Ojo: el «candil de asta de corzo» de La Campa Torres, en `caza-pesca-recoleccion-y-fauna.md`, es la punta de una cuerna, no una lámpara.)
+- **Corteza de abedul:** prende muy bien y hay abedul en la montaña, pero no la tengo documentada como antorcha en la Península [SIN VERIFICAR]. Fuera.
+- **La palabra en el texto:** mejor **«tizón»** o **«tizones»** que «antorcha», que hace pensar en algo preparado (guía de habla). *Facho*, la palabra gallega de la hoguera alta y de la tea de paja, solo la he visto en el título de A. Fraguas, «Notas sobre el fuego en Galicia» (sin leer, escaneado) [SIN VERIFICAR], y en las fiestas de hoy (las *fachas* de Castelo, de varas cubiertas de gamón). No vale como dato del Hierro.
+
+**Para Uxía (cómo suena):** el tizón de roble casi no suena, un siseo y algún chasquido suelto, y sisea fuerte si le cae lluvia. El manojo de brezo crepita seco, rápido y continuo, con chasquidos; al agitarlo da un soplo corto de llama. Las dos cosas solo se oyen de cerca: nada del rugido continuo de las antorchas de las películas.
+
+**Para Xoán (cómo se ve):** el tizón es casi todo brasa roja en la punta de un palo oscuro, con una llama baja amarilla y anaranjada que se aviva al moverlo o al soplarlo. El manojo de brezo da una llama más alta, irregular y corta, que suelta muchas chispas y algo de humo gris claro, y se apaga en brasa. Alumbra solo unos metros: el cercado casi a oscuras, caras y animales iluminados a trozos y sombras que bailan. La luz de la luna, si la hay, pesa más que la de los tizones.
+
 ## Implicaciones para el juego
 
 1. **Interfaz (Xoán):** marcos de granito con **sogueado o trenzado** en el borde, paneles de lana tejida o cuero, botones de madera tallada con **rosetas, trisqueles curvos o círculos**, iconos «grabados» o «estampillados». Los detalles de oro (filigrana, terminales de torques) para lo de prestigio. Sin esvásticas ni tetrasqueles, sin nudos insulares.
