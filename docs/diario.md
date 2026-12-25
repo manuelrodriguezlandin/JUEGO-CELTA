@@ -12,6 +12,9 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Director:** «seguid así, a tope» (dos veces). Ninguna pregunta abierta.
 - **Sigue:** Antía, P1412 (ir a por el ganado, `claude/robo-804`); después colocar en el núcleo y el texto (§5.8.1), y la E3c.
 
+- **Tarde y noche (decisión [0088](decisiones/0088-aprovechar-el-uso-hasta-el-viernes.md): «dale a tope… llegar al viernes sin créditos»):** hasta ocho encargos a la vez. En main: P1412 (la 804) y la 804b (defienden los que acuden; ceden en el 46 %; ctest 103/103), y una tanda grande de diseño, historia, arte y sonido, todo revisado por Iria: seis entradas del códice; E4 y aportes de cada casa (Roi §19); «¿por qué?» a un clic (§16, con la siega corta y el prestigio gastado); apertura de 60 s y muertes y nacimientos (§17); gente de fuera (`gente-de-fuera.md`); QA 4 de Uxía con decisiones de Roi (P1530–P1544) y frases de Iria; herramientas de mano, interiores de la cabaña, huellas y solares; sonido de U3b, U3c, la apertura y la primera persona; huecos de la biblia para la demo cerrados (caras, ropa, gestos, duelo, llegada, tizón).
+- **Preguntas preparadas (no bloquean):** 55 (lo que pone cada casa, ¿en la demo?) y 56 (¿música en la apertura?); falta la postura de Antía.
+- **En marcha:** Antía ×4 (colocar, duelo, QA 4 de la comida, QA 4 del robo); Xoán con los cambios de Iria en los interiores. Pendiente: lo que se pierde al cargar una partida (Uxía, DU12a).
 ## 2026-12-24 · Las QA 1b y 2 del robo en main; decisión 0087 (49 b, 50 a)
 
 - **Director, «1 b) 2a)»** → [0087](decisiones/0087-ronda-49-50-gente-de-fuera-y-castro-sin-jugador.md): la gente de fuera llega rara vez y con causa, y la asamblea decide (después de la demo); el castro sobrevive solo los años normales y el jugador lo lleva más lejos (confirma P1302–P1305 y P1347–P1351). Ninguna pregunta abierta; la siguiente, la 55.
