@@ -2381,3 +2381,15 @@ _Responde a los puntos 1–4 de la QA 4 de Uxía (`docs/qa/qa4-robo-y-un-ano.md`
 **4. `ir-a-por` en la parada con `res-vista` (punto 3).** Sin regla nueva: es P686 (el texto comprueba lo que el núcleo comprobará al aplicar mañana). Si al aplicarla mañana el caso estará sabido, la orden se acepta; si no, la respuesta es «Hasta mañana no se sabe a quién reclamarlo.» (Iria). Solo pasa con la herramienta de `--pruebas`; prioridad baja.
 
 **Para Antía:** puntos 3, 4 y 5 de `calidad-0082.md` §17.14 (la 804, la parada del caso, una persona una partida) y el 12 (este punto 4). **Para Iria:** las frases entre comillas de 1–4.
+
+### 21.26 Palabras de la QA 4 del robo (Iria, 25-12-2026)
+
+_Las frases de §21.25 (1–4). Nunca se nombra a un vecino que el castro no sabe; {fuera} es «los de Alto do Castro» solo cuando se sabe._
+
+1. **Dos robos, una partida por persona:** «Para el robo {n} no quedan dos que puedan ir.» Si el jugador mueve a alguien: «{persona} va ahora tras el robo {n}, no tras el {n}.»
+2. **El caso cerrado el mismo día (no corta):** «La vieron entre el ganado de {fuera}, y la devolvieron.» · cedido: «… y dieron algo por ella.» · perdido: «… pero no la devuelven: se queda así.» Reclamación nueva: «La casa de {casa} se lo reclama.»; con una anterior: «La casa de {casa} vuelve a reclamárselo.» Dado por perdido y vista después (sí corta): «Lo dabais por perdido, pero la han visto entre el ganado de {fuera}: la casa de {casa} se lo reclama.»
+3. **La 804, línea del corte:** «Fueron a por {lo} de la casa de {casa} al castro de {fuera}: {resultado}.» Resultados: «se la devolvieron al ver que iban en serio» · «hubo golpes, pero al final cedieron» · «los recibieron a golpes y volvieron sin nada» · «no quedaban dos que pudieran ir». Con golpes, coletilla: «Pueden venir a vengarse: «postura atentos».»
+   **En `robos`:** «El {día} fueron a buscarla al castro de {fuera}: {resultado}.» y, solo si abrieron algo contra nosotros, «Ahora son ellos los que reclaman, por los golpes.» Si sigue abierto: «Ya no se puede volver a ir: queda esperar.»
+4. **`ir-a-por` antes de saberse:** «Hasta mañana no se sabe a quién reclamárselo.»
+
+Nota de certeza: la ida armada a recuperar ganado y la reclamación por las heridas son [RECONSTRUCCIÓN] por analogía (derecho consuetudinario irlandés y robo de ganado en sociedades pastoriles atlánticas), como el resto de la línea del robo; nada nuevo que añadir al códice.

@@ -703,3 +703,38 @@ Prioridad por lo que más se nota al jugar el primer año; entre paréntesis, la
 12. **Punto 3, `ir-a-por` en la parada con `res-vista`** (ADR 0063 §21.25, sin regla nueva: P686) y **los restos del 12** (P1544).
 
 Cada uno con su SV (§17.10).
+
+### 17.15 Palabras, de Iria (25-12-2026)
+
+_Registro del texto: de tú, corto, sin cifras de más, sin nombrar a quien el castro no sabe. Las órdenes, tal cual se teclean, entre comillas bajas. Nada que vetar en las reglas: «bajo techo» con el barro por mantear es fiel a cómo se vivía una cabaña de entramado mientras se acababa ([RECONSTRUCCIÓN], analogía etnográfica ya aceptada en `construccion.md` §10.1)._
+
+**1. La comida (P1535).**
+- Cláusula: «justo por ahora (llega a la siega)». Sin la cláusula, nunca se pone «llega».
+- Si no llega: «se acaba a {primeros|mediados|finales} de {mes}»; con la fecha tras la siega: «se acaba justo antes de la siega».
+- Cabecera: «Comida: {estado} · {n} casa(s) {estado} ({casa}, llega a la siega)». Con varias, separadas por «;».
+- Concordia: «Los de {casa} van {justos por ahora | en escasez} y los de {casa} tienen de sobra.» Con «no llega»: «A los de {casa} no les llega hasta la siega y los de {casa} tienen de sobra.»
+- Horizonte que no es el cereal de invierno: «la siega del mijo» (y «la del año que viene», P1295).
+
+**2. La gráfica (P1537).** «Tras la siega, lo justo es ya lo de un año entero, hasta la siega siguiente.» Rótulo: «Comida con la bellota, últimas 8 semanas:». Marca: «← siega».
+
+**3. La simiente (P1538).**
+- Parada y bloque 2: «A la casa de {casa} no le llega la simiente de {cultivo}. La de {casa} tiene de sobra: «prestar {casa} {casa} simiente {cultivo}».»
+- Sin nadie con sobra: «A la casa de {casa} no le llega la simiente de {cultivo}, y nadie tiene de sobra. Sembrará menos.» (sin coletilla; no es parada, P1530 prueba 1).
+- Respuestas de `prestar … simiente`: al darla, «La casa de {casa} presta simiente de {cultivo} a la de {casa}: la devolverá de la siega.»; no le falta, «A la casa de {casa} no le falta simiente de {cultivo}.»; la otra no tiene, «La casa de {casa} no tiene simiente de {cultivo} de sobra.»; la dejaría corta, «Si la presta, la casa de {casa} se queda corta para su propia siembra.»; fuera de tiempo, «Ya no es tiempo de sembrar {cultivo}.»
+
+**4. El techo (P1539).** Tabla: «bajo techo, sin acabar · le falta mantear el barro» (o «· le falta el hogar»). La que no tiene cubierta: «en su cabaña a medias · le falta la cubierta». Cabecera: «{n} de {n} casas bajo techo ({n} sin acabar)». Con parientes: «bajo techo, con sus parientes».
+
+**5. Los campos (P1540).**
+- Rechazo: «{casa} no quiere el campo {n} de {sitio}: le queda lejos. Sin campo propio, su gente trabaja donde caiga, con más camino.» + «Ofréceselo a la casa de {casa}: «zona ofrecer {n} {casa}».»
+- Sin nadie: «Nadie más quiere ese campo. Déjalo, quítalo («zona quitar {n}») o mándalo, si te siguen.»
+- `zonas`: «Mañana se marcan: {lista}.»
+- Sustituye a «(el campo de cada casa, en «monte»)»: «(cada casa trabaja su campo; dónde está, en «monte»)».
+
+**6. El trueque (P1543).** «la {cosa} vale menos» / «la {cosa} vale más» (con el artículo de la cosa: «el mijo vale más»).
+
+**7. Una vida (P1541, QA 4 punto 9).**
+- Parada de tu robo, si encabezas, en primera del plural: «ya: casi seguro que llegáis tarde; si los alcanzáis, iríais {n} contra {n}.» · «juntar: salís más tarde, pero más.» · «dejar: no salís.» Si no encabezas, se queda en tercera («llegan», «irían»).
+- La tarea de todo el día: «Hoy has hecho: preguntar donde viven los de {fuera} (todo el día) · cuidar.»
+- La vuelta de preguntar, esa misma noche en `robos` con la fecha de hoy; sin cambio de frase.
+
+**8. La parada del caso cerrada el mismo día (QA 4 punto 4, P1534).** En las Novedades, en el orden de la historia: «La vieron entre el ganado de {fuera}, y la devolvieron.» Con reclamación anterior: «vuelve a reclamárselo»; sin ella: «se lo reclama». Lo del robo, entero, en ADR 0063 §21.26.
