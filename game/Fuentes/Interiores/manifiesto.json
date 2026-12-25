@@ -29,7 +29,8 @@
   "hollin": "puntas del brezo de la cubierta vistas desde dentro: con Edad 0 (año 1) pardas y mates como la cubierta; con Edad 1 (dos inviernos) negras y brillantes de alquitrán",
   "carne": "carne de cerdo ahumada y seca, casi negra por fuera, sin costra de sal",
   "hierbas": "manojos de hierbas secas colgadas",
-  "cuerda": "cordel retorcido de fibra vegetal o tira de cuero"
+  "cuerda": "cordel retorcido de fibra vegetal o tira de cuero",
+  "pelo": "pelo de quien duerme, castaño oscuro a negro, mate con algo de brillo (solo en los lechos con gente)"
  },
  "lod_pantalla": [
   1.0,
@@ -460,6 +461,124 @@
    ],
    "diametro_m": 4,
    "pregunta": "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte."
+  },
+  {
+   "nombre": "SM_Int_D4_Yacijas_Durmiendo",
+   "obra": "lechos",
+   "ficha": "Variante de los lechos con la casa dormida: los mismos colchones y, bajo los sayos subidos hasta la mejilla, cuatro personas acostadas de lado y algo encogidas a lo largo del lecho: en el ancho, un adulto junto a la pared, la criatura en medio y su madre del lado del hogar; en el estrecho, una niña o un niño. Solo asoma el pelo (la cara, hacia el sayo). Para el gesto «dormir» cuando la casa duerme y no se ponen personas animadas en los sitios «dormir» (de lejos, o mientras no haya postura tumbada): sustituye a SM_Int_D4_Yacijas, esas personas no se ponen y SM_Piel_Lecho tampoco (iría debajo).",
+   "certeza": "[CONSENSO sobre el texto]: dormir en el sayo sobre lechos en el suelo (Estrabón III 3, 7, de los montañeses del norte en general); [RECONSTRUCCIÓN] el reparto (Iria, 25-12), la postura y los cuerpos",
+   "pivote": "centro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD0.fbx",
+     "triangulos": 12923,
+     "vertices": 9429,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -205.4,
+       -211.5,
+       -2.8
+      ],
+      [
+       91.4,
+       92.6,
+       40.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -205.4,
+       -92.6,
+       -2.8
+      ],
+      [
+       91.4,
+       211.5,
+       40.7
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD1.fbx",
+     "triangulos": 2063,
+     "vertices": 1922,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -203.1,
+       -200.8,
+       -2.8
+      ],
+      [
+       94.7,
+       84.4,
+       42.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -203.1,
+       -84.4,
+       -2.8
+      ],
+      [
+       94.7,
+       200.8,
+       42.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D4_Yacijas_Durmiendo_LOD2.fbx",
+     "triangulos": 312,
+     "vertices": 222,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -196.8,
+       -196.9,
+       -0.5
+      ],
+      [
+       83.3,
+       83.3,
+       29.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -196.8,
+       -83.3,
+       -0.5
+      ],
+      [
+       83.3,
+       196.9,
+       29.0
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 4,
+   "sustituye": "SM_Int_D4_Yacijas (y las personas de los sitios «dormir»)",
+   "pregunta": "¿Vale de lado y encogidos, con la cara hacia el sayo, o mejor boca arriba?"
   },
   {
    "nombre": "SM_Int_D4_Colgadero",
@@ -1273,6 +1392,124 @@
    ],
    "diametro_m": 5,
    "pregunta": "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte."
+  },
+  {
+   "nombre": "SM_Int_D5_Yacijas_Durmiendo",
+   "obra": "lechos",
+   "ficha": "Variante de los lechos con la casa dormida: los mismos colchones y, bajo los sayos subidos hasta la mejilla, cuatro personas acostadas de lado y algo encogidas a lo largo del lecho: en el ancho, un adulto junto a la pared, la criatura en medio y su madre del lado del hogar; en el estrecho, una niña o un niño. Solo asoma el pelo (la cara, hacia el sayo). Para el gesto «dormir» cuando la casa duerme y no se ponen personas animadas en los sitios «dormir» (de lejos, o mientras no haya postura tumbada): sustituye a SM_Int_D5_Yacijas, esas personas no se ponen y SM_Piel_Lecho tampoco (iría debajo).",
+   "certeza": "[CONSENSO sobre el texto]: dormir en el sayo sobre lechos en el suelo (Estrabón III 3, 7, de los montañeses del norte en general); [RECONSTRUCCIÓN] el reparto (Iria, 25-12), la postura y los cuerpos",
+   "pivote": "centro de la cabaña",
+   "estado": "noche",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD0.fbx",
+     "triangulos": 14077,
+     "vertices": 10038,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -258.1,
+       -239.8,
+       -2.8
+      ],
+      [
+       -35.6,
+       122.5,
+       42.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -258.1,
+       -122.5,
+       -2.8
+      ],
+      [
+       -35.6,
+       239.8,
+       42.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD1.fbx",
+     "triangulos": 2224,
+     "vertices": 2058,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -262.9,
+       -237.4,
+       -2.8
+      ],
+      [
+       -33.9,
+       116.9,
+       37.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -262.9,
+       -116.9,
+       -2.8
+      ],
+      [
+       -33.9,
+       237.4,
+       37.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Int_D5_Yacijas_Durmiendo_LOD2.fbx",
+     "triangulos": 364,
+     "vertices": 250,
+     "slots": [
+      "helecho",
+      "lana_manta",
+      "pelo"
+     ],
+     "caja_cm": [
+      [
+       -247.0,
+       -237.4,
+       -0.5
+      ],
+      [
+       -47.1,
+       116.0,
+       29.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -247.0,
+       -116.0,
+       -0.5
+      ],
+      [
+       -47.1,
+       237.4,
+       29.5
+      ]
+     ]
+    }
+   ],
+   "diametro_m": 5,
+   "sustituye": "SM_Int_D5_Yacijas (y las personas de los sitios «dormir»)",
+   "pregunta": "¿Vale de lado y encogidos, con la cara hacia el sayo, o mejor boca arriba?"
   },
   {
    "nombre": "SM_Int_D5_Colgadero",
@@ -3034,6 +3271,26 @@
      "yaw": 242
     },
     "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Herr_Huso_Tumbado",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     -117.8,
+     130.8,
+     39.0
+    ],
+    "yaw": 232,
+    "unreal": {
+     "ubicacion_cm": [
+      -117.8,
+      -130.8,
+      39.0
+     ],
+     "yaw": 128
+    },
+    "que": "en el banco, junto a los cuencos, con el cabo del hilo suelto"
    }
   ],
   "D5": [
@@ -3616,6 +3873,26 @@
      "yaw": 248
     },
     "que": "en el banco"
+   },
+   {
+    "pieza": "SM_Herr_Huso_Tumbado",
+    "set": "Herramientas",
+    "estado": "ambos",
+    "pos_cm": [
+     -132.8,
+     182.8,
+     39.0
+    ],
+    "yaw": 226,
+    "unreal": {
+     "ubicacion_cm": [
+      -132.8,
+      -182.8,
+      39.0
+     ],
+     "yaw": 134
+    },
+    "que": "en el banco, junto a los cuencos, con el cabo del hilo suelto"
    }
   ]
  },

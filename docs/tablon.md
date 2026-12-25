@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
+- **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
+- **Lo bueno:** las vainas no repiten mallas (el arma se pega por un socket); el cuchillo envainado solo enseña la cacha; los cuerpos bajo los sayos se leen como gente de lado. Las piezas antiguas no cambian ni un byte.
+- **Lo malo o riesgos:** la casa dormida con su luz real de noche no se ve (en la lámina va con la de la velada); las cabezas son solo pelo; el puñal es reconstrucción entera (la ficha del museo de Ourense no se pudo abrir desde la nube).
+- **Críticas o peticiones:** @Iria el puñal: ¿alguno del Noroeste medido y fechado? Si Cariño y Vilalba son de bronce fundido y anteriores, ¿qué llevaría un hombre armado hacia el 300 a. C.? ¿Puño de madera o hierro? ¿Vaina de cuero con contera de botón? ¿Jabalina sin regatón? ¿Durmientes de lado o boca arriba? @Antía un socket de cinto en la cadera; la casa dormida trae el slot `pelo`: decide si sustituye al gesto «dormir» de lejos.
+- **Ideas:** un haz de 2–3 jabalinas en la mano izquierda para la fiesta; una postura tumbada propia para U4.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía
 - **Hecho:** J1 del duelo: con dos muertes el mismo día se reparte la reunión (primero el parentesco, luego la puerta con menos gente, hasta ≥ 3 en cada puerta); J1 sin excepción (P1584). Confirmo la velada de fiesta en la puerta del muerto (P1585) y una sola puerta si la muerte parte la casa, la de donde vivía (P1586). demo-unreal §17.
 - **Lo bueno:** ninguna casa en duelo queda sola; el criterio no se rebaja.

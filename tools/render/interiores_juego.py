@@ -62,6 +62,8 @@ INT_SLOTS = {
     "carne": ("carne de cerdo ahumada y seca, casi negra por fuera, sin costra de sal", (0.07, 0.03, 0.018), 0.6),
     "hierbas": ("manojos de hierbas secas colgadas", (0.10, 0.10, 0.05), 0.9),
     "cuerda": ("cordel retorcido de fibra vegetal o tira de cuero", (0.13, 0.10, 0.065), 0.9),
+    "pelo": ("pelo de quien duerme, castaño oscuro a negro, mate con algo de brillo (solo en los lechos con gente)",
+             (0.045, 0.032, 0.022), 0.55),
 }
 cj.SLOTS.update(INT_SLOTS)
 LODS = cj.LODS
@@ -457,7 +459,47 @@ def firewood(lod, rng):
 
 
 # ------------------------------------------------------------------------------------------------ beds
-def beds(D):
+# Who sleeps in each bed of the variant with people (Iria, 25-12, [RECONSTRUCCIÓN]): (kind, place k of
+# sleep_spots, body length lying curled in m, scale of the body).
+SLEEPERS = {"ancha": [(0, 1.30, 1.0), (1, 0.70, 0.55), (2, 1.25, 0.95)], "estrecha": [(0, 1.05, 0.75)]}
+
+
+def sleeper_bodies(kind, a0, a1, r1, r2, lod, rng):
+    """The people asleep in a bed, as (u, v) -> height of the body under the sayo, and their heads: each one curled
+    on the side along the bed, the head at the low-angle end (where the sayo is pulled up to the cheek)."""
+    n = 3 if kind == "ancha" else 1
+    rmid = 0.5 * (r1 + r2)
+    Lb = (a1 - a0) * rmid
+    bodies, heads = [], []
+    for k, length, sc in SLEEPERS[kind]:
+        v = 1 - (k + 0.5) / n
+        sh = 0.16 + float(rng.uniform(-0.03, 0.04)) + (0.12 if sc < 0.6 else 0.0)
+        side = 1 if k % 2 == 0 else -1          # which way the knees go (towards the hearth or the wall)
+        bodies.append((v, sh, length, sc, side))
+        heads.append((v, sh, sc, side))
+    w = r2 - r1
+
+    # profile along the body (fraction of its length from the neck): shoulder, waist, hip, thighs, knees, shins, feet
+    QS = [-0.04, 0.02, 0.12, 0.28, 0.45, 0.60, 0.74, 0.88, 0.97, 1.04]
+    HS = [0.0, 0.13, 0.19, 0.15, 0.21, 0.17, 0.13, 0.10, 0.08, 0.0]
+    KS = [0.0, 0.0, 0.0, -0.02, 0.0, 0.04, 0.07, 0.05, 0.03, 0.03]     # the knees drawn up to one side
+
+    def body_h(u, vv):
+        s_m, t_m = u * Lb, vv * w
+        best = 0.0
+        for v, sh, length, sc, side in bodies:
+            q = (s_m - sh - 0.07 * sc) / length
+            if q < QS[0] or q > QS[-1]:
+                continue
+            hq = float(np.interp(q, QS, HS)) * sc
+            tc = float(np.interp(q, QS, KS)) * side * sc
+            t = (t_m - v * w - tc) / (0.13 * max(sc, 0.6))
+            best = max(best, hq * math.exp(-abs(t) ** 2.4))
+        return best
+    return body_h, heads, Lb
+
+
+def beds(D, sleepers=False):
     def build(lod, rng):
         """The beds of the house on the floor at the back, against the wall: mattresses of bracken and heather 14-18 cm
         high, lumpy, with loose fronds and stems at the edges (LOD0), and a wool blanket thrown over part of each,
@@ -528,7 +570,13 @@ def beds(D):
             # the blanket over part of the mattress: folds, edge dropping a little (thickness read from the side)
             bu0, bu1 = (0.30, 0.95) if kind == "ancha" else (0.25, 0.92)
             bv0, bv1 = 0.05, 0.92
-            mu, mv = ns(int((bu1 - bu0) * nu * 1.3), lod, 3), ns(int((bv1 - bv0) * nv * 1.4), lod, 2)
+            body_h = None
+            if sleepers:   # the sayos pulled up to the cheek over the people asleep, the heads out
+                body_h, heads, Lb = sleeper_bodies(kind, a0, a1, r1, r2, lod, np.random.default_rng(cj.seed_of(kind)))
+                bu0 = (min(sh for _v, sh, _sc, _sd in heads) + 0.07) / Lb
+                bu1, bv0, bv1 = 0.97, 0.02, 0.97
+            du, dv = (2.0, 2.0) if sleepers else (1.3, 1.4)
+            mu, mv = ns(int((bu1 - bu0) * nu * du), lod, 3), ns(int((bv1 - bv0) * nv * dv), lod, 2)
             folds = [(float(rng.uniform(5, 13)), float(rng.uniform(2, 6)), float(rng.uniform(0, 6)),
                       float(rng.uniform(0.008, 0.02))) for _ in range(3 if lod == 0 else 2)]
 
@@ -538,10 +586,22 @@ def beds(D):
                 a = a0 + (a1 - a0) * u
                 r = r1 + (r2 - r1) * v
                 z = h_of(u, v) + 0.012 + sum(amp * abs(math.sin(fu * u + fv * v + p)) for fu, fv, p, amp in folds)
+                if body_h is not None:
+                    z += body_h(u, v)
                 edge = (i in (0, mu)) or (j == 0)
                 return polar(r - 0.01 * (j == 0), a, z - (0.02 if edge else 0.0))
             m.grid(B, mu, mv, "lana_manta", lambda i, j, B=B: tuple(B(i, j)[:2]), None,
                    lambda i, j: (0.1, 0.0, 0.5 + 0.2 * math.sin(i * 0.9 + j * 1.3)), flip=True)
+            if sleepers:   # the heads, lying on one ear, the face turned down into the sayo; only the hair shows
+                for v, sh, sc, side in heads:
+                    u = sh / Lb
+                    a = a0 + (a1 - a0) * u
+                    r = r1 + (r2 - r1) * v
+                    c = polar(r, a, h_of(u, v) + 0.065 * sc)
+                    f0 = len(m.f)
+                    oj.ellipsoid(m, c, (0.105 * sc, 0.080 * sc, 0.075 * sc), "pelo", lod, yaw=a + math.pi / 2,
+                                 seg=16, rings=8, col=(0.0, 0.0, 0.5), low=6)
+                    orient_closed(m, f0)
         return m
     return build
 
@@ -927,6 +987,18 @@ def catalogue():
                   "el reparto, el tamaño y el sitio",
                   "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un "
                   "pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte.", diametro=D),
+            piece("SM_Int_D%d_Yacijas_Durmiendo" % D, beds(D, sleepers=True), "lechos",
+                  "Variante de los lechos con la casa dormida: los mismos colchones y, bajo los sayos subidos hasta la "
+                  "mejilla, cuatro personas acostadas de lado y algo encogidas a lo largo del lecho: en el ancho, un "
+                  "adulto junto a la pared, la criatura en medio y su madre del lado del hogar; en el estrecho, una niña "
+                  "o un niño. Solo asoma el pelo (la cara, hacia el sayo). Para el gesto «dormir» cuando la casa duerme "
+                  "y no se ponen personas animadas en los sitios «dormir» (de lejos, o mientras no haya postura "
+                  "tumbada): sustituye a SM_Int_D%d_Yacijas, esas personas no se ponen y SM_Piel_Lecho tampoco (iría "
+                  "debajo)." % D,
+                  "[CONSENSO sobre el texto]: dormir en el sayo sobre lechos en el suelo (Estrabón III 3, 7, de los "
+                  "montañeses del norte en general); [RECONSTRUCCIÓN] el reparto (Iria, 25-12), la postura y los cuerpos",
+                  "¿Vale de lado y encogidos, con la cara hacia el sayo, o mejor boca arriba?", estado="noche",
+                  diametro=D, sustituye="SM_Int_D%d_Yacijas (y las personas de los sitios «dormir»)" % D),
             piece("SM_Int_D%d_Colgadero" % D, hanging_pole(D), "colgadero",
                   "Vara de avellano atada bajo dos cabrios a %.1f m, de lado a lado junto al hogar (del lado del banco), "
                   "con lo que cuelga de cordeles: una pieza de paletilla de cerdo deshuesada y tres tiras, ahumadas y "
@@ -1060,6 +1132,9 @@ def placements(D):
     add("SM_Olla", "Objetos", Ri - 0.25, L["bench"][0] + 10, z=BENCH_H - 0.01, estado="noche", que="en el banco")
     for a_deg, inset in L["bowls"]:
         add("SM_Cuenco", "Objetos", Ri - inset, a_deg, z=BENCH_H - 0.01, que="en el banco")
+    a_sp = L["bowls"][-1][0] + 14
+    add("SM_Herr_Huso_Tumbado", "Herramientas", Ri - 0.24, a_sp, z=BENCH_H - 0.01, yaw=a_sp + 100,
+        que="en el banco, junto a los cuencos, con el cabo del hilo suelto")
     return out
 
 
@@ -1096,7 +1171,7 @@ def objects_built():
     out = {p["name"]: [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"]))) for lod in LODS]
            for p in oj.catalogue()}
     for p in hj.catalogue():
-        if p["name"] == "SM_Herr_Cantaro":
+        if p["name"] in ("SM_Herr_Cantaro", "SM_Herr_Huso_Tumbado"):
             out[p["name"]] = [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"])))[0] for lod in LODS]
     return out
 
@@ -1154,7 +1229,8 @@ STATES = {
 }
 
 
-def write_all(built):
+def write_all(built, solo=None):
+    """The manifest of all the pieces; the FBX only of those in `solo` (all if None)."""
     import bpy
     os.makedirs(OUT_DIR, exist_ok=True)
     cj.reset_scene()
@@ -1214,7 +1290,8 @@ def write_all(built):
             me.calc_loop_triangles()
             co = np.array([v.co[:] for v in me.vertices])
             lo, hi = co.min(axis=0) * 100, co.max(axis=0) * 100
-            cj.export_fbx(ob, os.path.join(OUT_DIR, fname))
+            if solo is None or p["name"] in solo:
+                cj.export_fbx(ob, os.path.join(OUT_DIR, fname))
             entry["lods"].append({
                 "archivo": fname, "triangulos": len(me.loop_triangles), "vertices": len(me.vertices),
                 "slots": [mt.name for mt in me.materials],
@@ -1713,6 +1790,7 @@ def main(argv):
     ap.add_argument("--solo-planta", action="store_true", help="only redo the plans with the renders already in --tmp")
     ap.add_argument("--vistas", help="only these renders, e.g. banco_noche,puerta_dia (the rest from --tmp)")
     ap.add_argument("--comprobar", action="store_true")
+    ap.add_argument("--solo", help="only write the FBX of these pieces (comma list); the manifest is always whole")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--tmp", default=os.environ.get("LAMINA_TMP", "/tmp/interiores"))
     args = ap.parse_args(argv)
@@ -1722,7 +1800,7 @@ def main(argv):
     built = build_all()
     ok = True
     if not (args.solo_lamina or args.solo_planta):
-        write_all(built)
+        write_all(built, set(args.solo.split(",")) if args.solo else None)
         ok = comprobar()
     if args.solo_planta:
         lamina(built, args.prueba, args.threads, args.tmp, solo={"ninguna"})

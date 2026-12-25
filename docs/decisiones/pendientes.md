@@ -26,7 +26,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
-### 56 · ¿La apertura de la demo lleva música o solo el sonido del mundo? · **enviada el 25-12** (Uxía, 25-12; `diseno/sonido.md` §19.5, `demo-unreal.md` §17.2) · **no bloquea**: mientras no respondas, va sin música
+### 56 · ¿La apertura de la demo lleva música o solo el sonido del mundo? · **respondida el 25-12 («a y b») en [0089](0089-ronda-55-56-aportes-y-musica-de-la-apertura.md)**; texto, como contexto (Uxía, 25-12; `diseno/sonido.md` §19.5, `demo-unreal.md` §17.2) · **no bloquea**: mientras no respondas, va sin música
 
 **Contexto.** La demo empieza con un minuto en que el grupo llega desde Alto do Castro con el ganado por la senda, la cámara vuela hasta la croa y pasa la primera noche (mejora 8). Uxía ha hecho una muestra (`docs/audio/castrolandin-apertura-llegada.ogg`) solo con el sonido del mundo.
 
@@ -36,7 +36,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 **Recomendación: a** (o c si quieres música en el menú). **Posturas:** Uxía, a. Iria, a: no sabemos qué música sonaba en el Hierro del Noroeste, y por debajo del día 0 pondría una época inventada; si la hay, en el menú (c). Xoán, a: el vuelo de apertura es lento y la imagen ya lleva el ritmo; un tema debajo lo haría tráiler y tiraría de la cámara a cortar a compás; la c no le molesta. Roi, a: la apertura enseña el mundo al que llegas y su primera decisión; con el sonido del mundo el clic de la tarjeta se oye como el primer gesto del jugador, y una música marcaría emoción y ritmo que aún no ha ganado. **Antía, sin postura técnica:** las tres son una pista con fundido, sin coste ni riesgo; el único riesgo de la b es la licencia de la música (de Uxía).
 
-### 55 · ¿Se ve en la demo de Unreal lo que pone cada casa para fuera? · **enviada el 25-12** (Roi, 25-12; `diseno/economia.md` §19.12) · **no bloquea**: Antía puede programar la E4 en el núcleo sea cual sea la respuesta
+### 55 · ¿Se ve en la demo de Unreal lo que pone cada casa para fuera? · **respondida el 25-12 (a) en [0089](0089-ronda-55-56-aportes-y-musica-de-la-apertura.md)**; texto, como contexto (Roi, 25-12; `diseno/economia.md` §19.12) · **no bloquea**: Antía puede programar la E4 en el núcleo sea cual sea la respuesta
 
 **Contexto.** En la 52 pediste que cada casa aporte según lo que tiene para lo que el castro da fuera (regalos, banquetes, tratos con un vecino). Ya está diseñado (`economia.md` §18–§19): la asamblea dice lo que hace falta, el juego propone cuánto pone cada casa, las que van justas no ponen o ponen brazos para llevarlo, y se ve quién puso. En la 51 decidiste que el comercio se queda en el juego de texto hasta después de la demo. Esto es comercio, pero también es lo que pediste en la 52, así que te lo pregunto en vez de suponerlo.
 

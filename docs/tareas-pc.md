@@ -1025,6 +1025,18 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** a 1 m, que el borde del banco, el lecho con sus frondes y los tallos bajo la cubierta no se vean facetados; a 5 m, que el LOD1 no salte; que de noche se vea el hogar y poco más; que lo colgado no dé en la cabeza (lo más bajo, a 1,86 m); que el lecho ancho de la de 4 m quede a 61 cm de la placa del hogar (Iria pide 60–80); que el suelo no flote ni se hunda en un sitio con pendiente (es casi plano); y el coste: un interior a LOD0 son unos 26 000 triángulos más unos 10 000 de los objetos, y solo debe verse el de la cabaña donde está la cámara.
 
+### 3.33 ⏳ Segunda tanda de piezas: jabalina, puñal y vainas al cinto, cántaro pequeño, huso en el banco y la casa dormida, por probar en el PC (U4a–U4; Xoán, 26-12-2026; rama `claude/xoan-piezas`)
+
+**Qué es:** seis piezas nuevas en `game/Fuentes/Herramientas/` (`SM_Herr_Jabalina`, `SM_Herr_Punal`, `SM_Herr_Punal_Vaina`, `SM_Herr_Cuchillo_Vaina`, `SM_Herr_Cantaro_Pequeno`, `SM_Herr_Huso_Tumbado`) y dos en `game/Fuentes/Interiores/` (`SM_Int_D4_Yacijas_Durmiendo`, `SM_Int_D5_Yacijas_Durmiendo`), con tres LOD y su entrada en cada manifiesto. Lámina `docs/capturas/piezas-segunda-tanda.jpg` (Blender, no Unreal).
+
+**Pasos:**
+1. El importador (`tools/unreal/cabanas_importar.py`) las trae como las demás; comprobar que llegan los sockets nuevos.
+2. **Las vainas no se agarran** (Antía): el personaje necesita un socket de cinto en la cadera (X a lo largo del cinto, hacia delante; Z hacia fuera del cuerpo). La vaina se pega ahí por su socket `Cinto`; el cuchillo o el puñal envainado se pegan a la vaina en el socket `Cuchillo` o `Punal` **con su propio pivote y sin girar más**. Al sacar el arma, pasa de ese socket a la mano (`Agarre_D`).
+3. `SM_Herr_Huso_Tumbado` ya está en la «distribucion» de los interiores, en el banco (fila nueva en D4 y D5).
+4. `SM_Int_D<n>_Yacijas_Durmiendo` (estado `noche`) **no está en la distribución**: es la alternativa al gesto «dormir» cuando no se ponen personas animadas en los sitios `dormir` (de lejos o mientras no haya postura tumbada). Si se usa, sustituye a `SM_Int_D<n>_Yacijas`, quita esas personas y no pone `SM_Piel_Lecho` encima. Lleva un slot nuevo, **`pelo`** (castaño oscuro, mate con algo de brillo).
+
+**Qué mirar:** que el puñal envainado asome solo desde la guarda y el cuchillo solo con la cacha, sin atravesar la vaina; que la vaina no se meta en la pierna al andar; que la jabalina en la mano quede equilibrada (pivote a 93 cm del pie); que el huso apoye en el banco sin flotar; que la casa dormida, de noche y con la exposición acotada, se lea como gente bajo los sayos y no como bultos (en la lámina, con la luz de la velada, se lee a medias). Coste: la casa dormida a LOD0 son 12 900 (D4) y 14 100 (D5) triángulos, unos 5 800–6 400 más que los lechos solos.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
