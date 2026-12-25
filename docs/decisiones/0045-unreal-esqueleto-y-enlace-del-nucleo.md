@@ -348,3 +348,15 @@ Está en `tareas-pc.md` §3.11.
   - `c_game_sequence` lee la despensa entera como el hilo y comprueba que no cambia la huella.
   - `galsim_tests`, «Despensa v2 D5»: juega `guion_despensa.txt` de la maqueta por la interfaz y, en cada volcado, compara con la interfaz todo lo que pinta la maqueta (casas, barras, clases, holgura en kg y en palabras, simiente y ganado vistos, cosas del castro con sus rayas y casas por estado, leñera y montón, la historia del castro y de cada casa, la cuenta de la gráfica D y quién tira); exige que los volcados de `tools/render/interfaz_kit/` sean de la versión 5 y no tengan ningún campo que no esté en el de hoy, y avisa (sin fallar) si ya no son iguales byte a byte al de hoy. Hoy lo son los cuatro.
   - `c_api_smoke` fija tamaños y desplazamientos. **Sin compilar en Unreal** (maqueta `antia_uemock7` y `validar_unreal.py`): `tareas-pc.md` §3.28.
+
+## El modo portátil (Antía, 25-12-2026; decisión 0090, rama `claude/unreal-portatil`)
+
+El portátil del director (Iris Xe con 2 GB compartidos) sirve para comprobar la lógica en Unreal, no el aspecto. `primera.ps1 -Portatil`:
+- es `-Calidad baja` (una `-Calidad` distinta se ignora con aviso) y, además, `r.Nanite 0`, `r.Streaming.PoolSize 512`, `r.Streaming.MipBias 1` (texturas a la mitad por lado), `r.Shadow.MaxResolution 1024` y `r.Shadow.CSM.MaxCascades 2`, todo por `-ExecCmds`;
+- lanza el juego y el *commandlet* que hace `Primera` (el que compila el material del relieve) con `-dx11`, a 1280 × 720 (`-ResX`/`-ResY` lo cambian, también sin `-Portatil`);
+- compila el editor con `-MaxParallelActions=<-Procesos>` (4 por defecto), para no agotar los 16 GB;
+- la salida dice «modo portátil», la línea `RHI:` (DirectX 11 o 12, por las líneas `LogD3D11RHI`/`LogD3D12RHI`; en amarillo si en el modo portátil no es la 11) y todos los cvars que quedaron; el CSV y la captura se llaman `portatil`.
+
+**Nada depende de Nanite.** El relieve y la comarca ya lo apagan (`nanite_off`, por las colisiones). Las piezas de Xoán entran por FBX sin `build_nanite`, así que se dibujan con sus LOD. Una malla de Fab con Nanite se dibuja, sin Nanite, con su malla de reserva (una sola, sin cadena de LOD). `terreno_nivel.py` lo dice ahora en la línea `TERRENO: OK` («sin Nanite: N con Nanite (malla de reserva), M sin LOD (…)») sin cambiar ninguna malla: todo sigue preparado para Nanite en el PC (0090 §3). Con DirectX 11 lo único de DX12 eran las sombras virtuales y Lumen, que la calidad baja ya apaga. `DefaultEngine.ini` pide además los sombreadores SM5 (`+D3D11TargetedShaderFormats=PCD3D_SM5`), por si este motor no los pide por defecto: sin ellos `-dx11` no tendría sombreadores (con `+` no se duplica si ya estaban).
+
+**Sin probar en Unreal**: comprobado con PowerShell 7 para Linux y un Unreal de mentira (las órdenes que recibe y la lectura del registro). Lo que solo se ve en el portátil está en `tareas-pc.md` §3.11.

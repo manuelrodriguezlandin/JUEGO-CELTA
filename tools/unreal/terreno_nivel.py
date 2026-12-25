@@ -58,6 +58,8 @@ BANK_COLOUR = (96, 74, 52)
 # The navigation round the croa (tareas-pc 3.22): centre and size in cm; the volume's brush is a 200 uu cube.
 NAV_CENTRE_CM = (0.0, 0.0, 24260.0)
 NAV_SIZE_CM = (30000.0, 30000.0, 8000.0)
+# The real meshes placed this run (plants of Fab or Xoan, hut pieces), for the Nanite and LOD part of the verdict.
+PLACED_MESHES = []
 NAV_BRUSH_CM = 200.0
 # Engine shapes for a plant without its mesh: (asset, width / height, pivot at the centre).
 STAND_INS = {
@@ -367,6 +369,43 @@ def add_transforms(component, transforms):
                 component.add_instance(t)
 
 
+def draw_path(mesh):
+    """How a mesh is drawn without Nanite (decision 0090: the laptop runs -dx11 and r.Nanite 0).
+
+    Returns (nanite, lods): Nanite on or off and the number of LODs. A Nanite mesh is drawn from its fallback
+    mesh where Nanite is off (one coarse mesh, no LOD chain); a mesh without Nanite uses its LODs. Nothing here
+    changes the mesh: everything stays ready for Nanite on the PC (0090 point 3).
+    """
+    nanite = False
+    try:
+        nanite = bool(mesh.get_editor_property("nanite_settings").get_editor_property("enabled"))
+    except Exception:  # noqa: BLE001 - engines without Nanite
+        pass
+    lods = 0
+    try:
+        lods = int(mesh.get_num_lods())
+    except Exception:  # noqa: BLE001
+        try:
+            lods = int(unreal.EditorStaticMeshLibrary.get_lod_count(mesh))
+        except Exception:  # noqa: BLE001
+            lods = 0
+    return nanite, lods
+
+
+def draw_paths_line(meshes):
+    """One part of the verdict: how many real meshes have Nanite, and the ones with a single LOD and no Nanite."""
+    with_nanite, single = [], []
+    for name, mesh in meshes:
+        nanite, lods = draw_path(mesh)
+        log("%s: Nanite %s, %d LOD" % (name, "ON" if nanite else "off", lods))
+        if nanite:
+            with_nanite.append(name)
+        elif lods <= 1:
+            single.append(name)
+    return "sin Nanite: %d con Nanite (malla de reserva), %d sin LOD (%s)" % (
+        len(with_nanite), len(single), ", ".join(single) or "ninguna")
+
+
 def place_plants(actors, bake):
     placed, stand_ins, groups = 0, [], 0
     for key, group in sorted(bake["plantas"]["especies"].items()):
@@ -375,6 +414,7 @@ def place_plants(actors, bake):
         if real:
             mesh_path = found[0]
             mesh, material = unreal.load_asset(mesh_path), None
+            PLACED_MESHES.append((key, mesh))
             bounds = mesh.get_bounding_box()
             mesh_height = max(bounds.max.z - bounds.min.z, 1.0)
         else:
@@ -420,6 +460,7 @@ def place_huts(actors, bake):
             warn("no existe %s: primero cabanas.ps1 (las cabanas no se ponen)" % path)
             return 0, False
         meshes.append(unreal.load_asset(path))
+    PLACED_MESHES.extend(("cabana " + piece, mesh) for piece, mesh in zip(HUT_PIECES, meshes))
     placed = 0
     for plot in bake["solares"]:
         location, rotation = plot_transform(plot)
@@ -469,6 +510,7 @@ def main():
         raise Failure("no existe %s: python3 tools/unreal/terreno_horneado.py" % BAKE)
     with open(BAKE, encoding="utf-8") as f:
         bake = json.load(f)
+    del PLACED_MESHES[:]
     actors = actor_subsystem()
     open_level()
     clear_previous(actors)
@@ -490,9 +532,9 @@ def main():
     unreal.EditorAssetLibrary.save_directory(STAND_IN_DIR, True, True)
     problems = [] if huts_ok else ["cabanas sin importar (cabanas.ps1)"]
     summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
-               "cabanas de vista previa %d; lindes %d tramos; navegacion %s; guardado %s" % (
+               "cabanas de vista previa %d; lindes %d tramos; navegacion %s; %s; guardado %s" % (
                    len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
-                   huts, banks, navigation, bool(saved)))
+                   huts, banks, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
     if problems:
         raise Failure(summary + "; " + "; ".join(problems))
     unreal.log("TERRENO: OK " + summary)

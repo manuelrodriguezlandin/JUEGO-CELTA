@@ -16,7 +16,7 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 > - **No** se quitan Epic Games Launcher ni Epic Online Services, porque los usan los juegos del hermano (Among Us y GTA V).
 > - **Falta, a mano:** borrar `C:\Users\javie\.claude`. Tiene los ajustes y las credenciales de Claude Code, y el PC no deja que una sesión de la nube toque esa carpeta. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
 
-> **25-12-2026, noche: decisión [0090](decisiones/0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md).** El portátil da NO LLEGA por la gráfica (Iris Xe), pero el director decide **desarrollar Unreal en él en lo mínimo** y **jugar y afinar lo visual en el PC de su hermano**. Por eso el script se lanza con **`-Forzar`** (instala también Epic; Unreal lo instala él desde el lanzador). La primera medida (§3.11) va en calidad baja con el modo portátil de `primera.ps1` (DirectX 11 y resolución pequeña, en cuanto lo suba Antía); no se juzga el aspecto ni se mide la fluidez de la demo en el portátil.
+> **25-12-2026, noche: decisión [0090](decisiones/0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md).** El portátil da NO LLEGA por la gráfica (Iris Xe), pero el director decide **desarrollar Unreal en él en lo mínimo** y **jugar y afinar lo visual en el PC de su hermano**. Por eso el script se lanza con **`-Forzar`** (instala también Epic; Unreal lo instala él desde el lanzador). La primera medida (§3.11) va en calidad baja con el modo portátil de `primera.ps1` (`-Portatil`: DirectX 11, 1280 × 720 y Nanite fuera; ya está en `primera.ps1`); no se juzga el aspecto ni se mide la fluidez de la demo en el portátil.
 
 > **26-12-2026: el director pasa a Unreal en su portátil (`LAPTOP-EL4OODVA`).** Lo que hace él está en §1.1 (comprobar e instalar con el script, iniciar sesión en Epic e instalar Unreal) y, al final, abrir en el portátil una **sesión local de Claude Code en `C:\Lethes`** (§0). Claude **no** debe abrirse como administrador: así lo está ahora, y eso impide que la sesión de la nube se conecte a la carpeta (Remote Control lo rechaza) y no hace falta para nada del proyecto. **La sesión local del portátil empieza por §0 y sigue el orden de allí.**
 
@@ -31,7 +31,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   2. Haz las tareas ⏳ de este archivo en este orden (26-12-2026):
      1. **§1**, si falta algo de la instalación: `tools\unreal\instalar_portatil.ps1` es repetible y no toca lo que ya está. Si Unreal no está instalado aún, para y díselo al director (lo instala él desde el lanzador de Epic, §1.1 paso 6).
      2. **§3.1**: núcleo con el preset `unreal` (desde *Developer PowerShell for VS 2026*), `ctest -LE lento`, `validar_unreal.py` y el coste del núcleo en este portátil (`galsim_bench`). Cambia `UE_5.8` por la versión instalada.
-     3. **§3.11**: la primera medida, en baja y, si cumple, en media. Apunta la tarjeta, las cifras y la captura.
+     3. **§3.11**: en el portátil, el modo portátil (`-Portatil`; comprueba la lógica, no mide); la medida en baja, media y alta, en el PC del hermano. Apunta la tarjeta, la línea `RHI:`, las cifras y la captura.
      4. **§3.12 a §3.34, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
      5. **§4** (las fuentes que la nube no puede abrir, para Iria) y **§7** (arte).
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
@@ -468,7 +468,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 **Riesgos que solo se ven en el PC:** que este Unreal no importe `.ogg` (Unreal 5 lo hace; si no, la línea lo dice y se pasan a WAV en la nube); que la importación falle por el `-nosound` del editor sin ventana (entonces, `-Modo editor`); que no quede en bucle (dice `0 en bucle`: el lecho calla a los 2 minutos). Todavía **no sigue el tiempo del núcleo**: eso necesita el tiempo del día en la interfaz C y un componente que funda los lechos (`sonido.md` §17.4, para Antía, en U1). **Actualización (Antía, 19-12, `claude/unreal-u1a`):** ya lo sigue; en el portátil se prueba con §3.11, y `-Tiempo` pasa a fijar un lecho solo para escuchar (por defecto, `nucleo`).
 
-### 3.11 ⏳ El portátil: la primera medida en calidad baja, con el sonido que sigue al tiempo del núcleo (U1a; Antía, 19-12-2026; rama `claude/unreal-u1a`)
+### 3.11 ⏳ El portátil en modo portátil y la primera medida en el PC del hermano, con el sonido que sigue al tiempo del núcleo (U1a; Antía, 19-12-2026, rama `claude/unreal-u1a`; modo portátil, 25-12-2026, decisión 0090, rama `claude/unreal-portatil`)
 
 **Antes:**
 - el hardware (§1), para saber qué tarjeta hay;
@@ -476,7 +476,42 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 
 La biblioteca hay que **recompilarla**: la interfaz C trae una función nueva, `galsim_world_weather`. Sin ella, el editor no enlaza (error LNK2019).
 
-**La primera orden en el portátil** (PowerShell, en la carpeta Lethes, tras `git pull`). Compila el editor, porque hay un componente nuevo, rehace `Primera` con el relieve del año 1 y mide en **calidad baja**:
+**El portátil del director (`LAPTOP-EL4OODVA`, Iris Xe; decisión 0090): modo portátil.** Ahí no se mide la fluidez ni se juzga el aspecto, solo que la lógica funcione en Unreal. `-Portatil` es la calidad baja y, además, DirectX 11, 1280 × 720, Nanite apagado, texturas a la mitad y sombras sencillas (ADR 0045, «El modo portátil»).
+
+**La primera orden en el portátil** (PowerShell, en la carpeta Lethes, tras `git pull`, **enchufado a la corriente**). Compila el editor con 4 procesos a la vez, rehace `Primera` con el relieve del año 1 y abre el juego en modo portátil:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -Relieve ano1 -Jugar -Minutos 120 -SegundosJuego 300
+```
+- **La primera vez tarda mucho** (puede ser más de una hora): Unreal compila los sombreadores de DirectX 11 al rehacer el nivel y otra vez al abrir el juego, y la Iris Xe y el i7-1355U van despacio. Por eso `-Minutos 120` y `-SegundosJuego 300`. No es un cuelgue mientras el registro siga creciendo y el Administrador de tareas muestre `ShaderCompileWorker` trabajando. Las veces siguientes van mucho más rápido (la caché queda en `game\DerivedDataCache`).
+- Si 1280 × 720 se ve demasiado grande o demasiado lenta: `-ResX 1024 -ResY 576`.
+- Para repetir sin recompilar ni rehacer el nivel, se abre solo el juego con la misma orden y `-SinCompilar`.
+
+**Compilar el editor con 16 GB.** Cada compilador puede ocupar de 1 a 2 GB. `-Portatil` le pasa a Build.bat `-MaxParallelActions=4` (`-Procesos 3` si aun así se queda sin memoria; `-Procesos 6` si va sobrado). Al compilar desde Visual Studio o desde el editor no pasa por `primera.ps1`; para que también valga ahí, se crea `%APPDATA%\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml` con:
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
+  <BuildConfiguration>
+    <MaxParallelActions>4</MaxParallelActions>
+  </BuildConfiguration>
+</Configuration>
+```
+Si al compilar los sombreadores el portátil se queda sin memoria (todo se para o Windows avisa), se dejan más hilos libres (menos `ShaderCompileWorker` a la vez). En `%LOCALAPPDATA%\UnrealEngine\<versión>\Saved\Config\WindowsEditor\Engine.ini` (es del usuario, no se sube) se añade
+```ini
+[DevOptions.Shaders]
+NumUnusedShaderCompilingThreads=6
+```
+**Abrir el editor a mano en el portátil**: siempre con DirectX 11, `UnrealEditor.exe C:\Lethes\game\Lethes.uproject -dx11` (un acceso directo con esa línea).
+
+**Qué buscar en la salida del modo portátil:**
+1. **`Modo portatil (0090): calidad baja, DirectX 11, 1280x720, …`** al empezar el juego, y `1/2 Compilando LethesEditor (Build.bat, modo portatil, 4 procesos a la vez)`.
+2. **`RHI: DirectX 11`** (en gris). Si dice `DirectX 12` (en amarillo), `-dx11` no entró: mira en `game\Saved\Logs\Primera_juego.log` las líneas con `D3D1`. Con DirectX 11, `Tarjeta:` dice `Chosen D3D11 Adapter … Iris(R) Xe`.
+3. **`Portatil: … r.Nanite = "0" … LastSetBy: Console`**, y lo mismo para `r.Streaming.PoolSize = "512"`, `r.Streaming.MipBias = "1"`, `r.Shadow.MaxResolution = "1024"`, `r.Shadow.CSM.MaxCascades = "2"` y los de la calidad baja (punto 2 de abajo).
+4. **`JUEGO: OK`**, con `Mapa: Primera` y `fundacion: founding created in …`: la lógica funciona. Las cifras de tiempo se apuntan, pero no se juzgan (0090).
+5. Si se rehace el terreno (`terreno.ps1`, §3.15), la línea `TERRENO: OK` dice `sin Nanite: N con Nanite (malla de reserva), M sin LOD (…)`: lo que lleva Nanite se ve en el portátil con su malla de reserva, más tosca, y lo que no tiene LOD pesa más de lo debido. Es para Xoán, no un error.
+
+**Riesgos que solo se ven en el portátil:** que el *commandlet* con `-dx11` no compile el material del relieve (entonces, `-Modo editor`, sin gráficos); que la Iris Xe no arranque ni con DirectX 11 (se apunta el error del registro); que 2 GB no lleguen y salgan avisos de `Texture streaming pool over budget` (entonces, `r.Streaming.PoolSize` más bajo en `primera.ps1`, para Antía).
+
+**En el PC del hermano (RX 7600; sin `-Portatil`).** La medida de verdad, en baja y, si cumple, en media y en alta:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar
 ```
@@ -486,9 +521,10 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -SinCompilar -
 ```
 Se queda la calidad más alta que cumpla 0074 (p95 ≤ 33,3 ms). Si baja no cumple, se apuntan las cifras tal cual y lo decide el estudio.
 
-**Qué buscar en la salida:**
+**Qué buscar en la salida (las dos máquinas):**
 1. **`Tarjeta:`**
-   - Tiene que ser la gráfica dedicada (NVIDIA o AMD), no la integrada (Intel UHD o Iris Xe).
+   - En el PC del hermano, la Radeon RX 7600. En el portátil del director solo hay la Iris Xe: ahí es lo esperado.
+   - En un equipo con dos tarjetas, tiene que ser la dedicada (NVIDIA o AMD), no la integrada (Intel UHD o Iris Xe).
    - Si sale la Intel en un portátil con dos tarjetas: *Configuración → Sistema → Pantalla → Gráficos*, añadir `UnrealEditor.exe` con «Alto rendimiento» y repetir.
    - Siempre enchufado a la corriente: con batería, la gráfica va más lenta.
 2. **`Calidad baja: r.ScreenPercentage = "50" … LastSetBy: Console`** (y lo mismo para `r.DynamicGlobalIlluminationMethod`, `r.VolumetricFog` y `r.Shadow.Virtual.Enable`, a 0). Si dice otra cosa, `-ExecCmds` no se aplicó y la medida no vale.
