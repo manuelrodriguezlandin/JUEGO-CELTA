@@ -747,7 +747,7 @@ Lo que ve el jugador de la demo (§2.3, §5.4 y la interfaz del gestor de Xoán,
 |---|---|---|---|
 | Barra | **Comida del castro** (estado y horquilla) | Las casas que van cortas, justas o llegan (`larder_header`) y, si cambió, «Quién tira del total» (`larder_pulls`, las dos primeras filas) | Existe |
 | Barra | **Gente** (número) | Lo último que la cambió: nacimiento, muerte o marcha, con la línea del parte («…, con su pareja», la causa contada) de los últimos 30 días; como mucho dos | A medias: las líneas existen; falta escoger las dos últimas |
-| Barra | **Prestigio y rango** | `rank_progress` (lo que falta para el siguiente y el de abajo) y la voz rival (`rival_words`); si bajó, las casas «mal» del último cierre con su razón (pasó hambre · sin techo en invierno · encargos · mandaste a su casa) | Existe (del cierre, `command_text.cpp`) |
+| Barra | **Prestigio y rango** | `rank_progress` (lo que falta para el siguiente y el de abajo) y la voz rival (`rival_words`); si bajó, primero **lo gastado desde el último cierre** (sucesos 48 `kPrestigeSpent` del castro desde el último 49, con la línea de las Novedades: §16.10, P1581) y después las casas «mal» del último cierre con su razón (pasó hambre · sin techo en invierno · encargos · mandaste a su casa) | A medias: el cierre existe (`command_text.cpp`); lo gastado entre cierres es nuevo (§16.10) |
 | Barra | **Concordia** (si entra en los 6 indicadores) | `concord_words`: ya da el nivel y dos causas. Es el modelo de todo el apartado | Existe |
 | Barra | **Meta del año** (U3, mejora 5) | `goal_measure` y `goal_deadline_words` | Existe |
 | Despensa, tarjetas | **Comida** de una cosa o casa | `food_verdict_words` («justo para la siega», «se acaba a mediados de …», «vive al día (…)») y, con histéresis, «(aún …)» | Existe |
@@ -755,9 +755,9 @@ Lo que ve el jugador de la demo (§2.3, §5.4 y la interfaz del gestor de Xoán,
 | Despensa, tarjetas | **Leña** | Días de leñera frente al invierno y «ya sobra» del acopio (`zones_text.cpp`, `kWhyPlenty` y la línea de `lena_sobra_dias`) | Existe |
 | Despensa, tarjetas | **Montón de la obra** | `pile_demand` con las palabras de `stall_words` (falta material: piedra, roble…) | Existe |
 | Despensa, tarjetas | **Simiente** | Si va corta: «sembró menos» (suceso 95) o lo prestado (simiente prestada, P1067) | Nueva (frases cortas) |
-| Ficha de casa | **Comida** | El veredicto (arriba) y **qué la movió** en los últimos 60 días: le robaron, se quemó la siembra, sembró menos, bocas nuevas, prestó | A medias: el veredicto existe; «qué la movió» es nueva (del registro de la casa: 62, 81, 95, nacimientos, 90–92) |
+| Ficha de casa | **Comida** | El veredicto (arriba) y **qué la movió** en los últimos 60 días: le robaron, se quemó la siembra, **la siega le dio poco** (§16.10, P1580), sembró menos, bocas nuevas, prestó | A medias: el veredicto existe; «qué la movió» es nueva (del registro de la casa: 62, 81, 95, 12 `kHarvest`, nacimientos, 90–92; frases en §16.9) |
 | Ficha de casa | **Resentida** (`trust_note`) | Las razones de su último cierre (arriba) y lo que le falta para que se le pase (`command_text.cpp`, P702) | Existe |
-| Ficha de casa | **La confianza bajó entre cierres** | Una frase por causa de confianza que toca la demo: insististe, mandaste, impusiste, la quema que se escapó, lo prestado que no volvió, el perdón, la meta | A medias: solo la quema tiene frase (`mountain_text.cpp`); las demás, nuevas |
+| Ficha de casa | **La confianza bajó entre cierres** | Una frase por causa de confianza que toca la demo: insististe, mandaste, impusiste, la quema que se escapó, lo prestado que no volvió, el perdón, la meta | A medias: solo la quema tiene frase en el texto (`mountain_text.cpp`); las demás, escritas por Iria en §16.9 (c), faltan en el texto |
 | Ficha de casa | **Sin techo / obra de su casa** | `stall_words` de su obra, o «Sin techo y con el invierno encima, no paramos» | Existe |
 | Ficha de casa | **Pasan frío / sin fuego entero** | La leñera corta (`hearths`, días de leña) | A medias: «pasa mucho frío por la noche» existe; el porqué (sin leña en casa) es nuevo |
 | Ficha de persona | **En cama** | El suceso que la tumbó: «ha cogido el catarro de …», «se empapó y ya tose», «mal de pecho, grave», la herida (`war_event_line`), recién parida | Existe (líneas del parte; falta escoger la última de esa persona) |
@@ -774,7 +774,7 @@ Lo que ve el jugador de la demo (§2.3, §5.4 y la interfaz del gestor de Xoán,
 
 **No llevan «¿por qué?»** (porque no hay causa que contar o ya está a la vista): estación, hora y tiempo; velocidad; días a la asamblea; normas en vigor (el clic abre la Asamblea, donde está cada voto con su razón); los avisos (ya llevan causa, `menus.md` §4.1); el resultado de la asamblea (ya va casa por casa); la edad, los oficios y sus niveles; las cifras sueltas de kilos y cabezas (son lo que hay, no un estado).
 
-**Cuenta:** 26 entradas: 19 existen, 4 a medias y 3 nuevas (una fuera de U2b). Lo nuevo es poco y acotado (§16.5).
+**Cuenta:** 26 entradas: 18 existen, 5 a medias y 3 nuevas (una fuera de U2b). Lo nuevo es poco y acotado (§16.5).
 
 ### 16.4 Reglas (P1514)
 
@@ -808,7 +808,7 @@ size_t galsim_game_why(galsim_game* game, uint32_t kind, uint32_t id, uint32_t t
 
 Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y esto es una línea con «vacío = sin causa»; los códigos y su orden los fija Antía. Es una función nueva (no cambia ninguna estructura de `c_api_smoke.c`); si sube `GALSIM_API_VERSION`, lo decide ella. **En el hilo:** las de la barra se publican con la foto de cada día (`FGalSimWorker`, cinco llamadas); las de una ficha, solo con la ficha abierta (`WatchSheets`). El coste se mide con `galsim_bench --texto` (sin presupuesto propio: es lectura a petición).
 
-**Lo nuevo del núcleo y del texto** (frases nuevas, Iria revisa el tono): (a) escoger las dos últimas líneas de gente y de cama de una persona o del castro (sin frases nuevas); (b) «qué movió la comida de la casa» y la simiente corta, del registro de la casa en 60 días; (c) una frase por causa de confianza de la demo (1–6, 11–13, 15); (d) agotada (la franja dura de ayer y la noche); (e) sin fuego entero por la leñera. La (f), «¿por qué está aquí?», queda para U3a.
+**Lo nuevo del núcleo y del texto** (frases nuevas, Iria revisa el tono): (a) escoger las dos últimas líneas de gente y de cama de una persona o del castro (sin frases nuevas); (b) «qué movió la comida de la casa» y la simiente corta, del registro de la casa en 60 días, más la siega corta de §16.10; (c) una frase por causa de confianza de la demo (1–6, 11–13, 15); (d) agotada (la franja dura de ayer y la noche); (e) sin fuego entero por la leñera. La (f), «¿por qué está aquí?», queda para U3a.
 
 **La prueba** `texto_porque` (y su gemela `texto_interfaz_porque`):
 1. Juega `un_ano.txt` y `zonas.txt` (y `mando.txt` para el rango y la confianza). Cada día, para cada entrada del inventario y cada sujeto vivo (casas, obras, zonas, la gente en cama o con una palabra), compara `galsim_game_why` con la orden `porque` del texto: **idénticas byte a byte**.
@@ -821,7 +821,7 @@ Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y
 
 ### 16.6 Métrica (P1517; DU12 en §8)
 
-- **DU12a · cinco cosas raras:** Uxía prepara una partida (semilla y día) con cinco situaciones: una casa que va justa, una obra parada, una zona de leña sin gente, alguien en cama y el rango o la confianza que bajó. El director (antes, Uxía como jugadora) **encuentra la causa de 4 de 5 o más sin preguntar, en 5 minutos** y la dice con sus palabras.
+- **DU12a · cinco cosas raras:** Uxía prepara una partida (semilla y día) con cinco situaciones: una casa que va justa, una obra parada, una zona sin la gente pedida (en la partida de Uxía, la de piedra; `docs/qa/du12-cinco-cosas-raras.md`), alguien en cama y el rango o la confianza que bajó. El director (antes, Uxía como jugadora) **encuentra la causa de 4 de 5 o más sin preguntar, en 5 minutos** y la dice con sus palabras.
 - **DU12b · honesto:** `texto_porque` en verde: el 100 % de los «¿por qué?» de la interfaz son frases del texto (§16.5, puntos 1–3).
 - **DU12c · cobertura:** en 20 días de U2b con la partida de DU12a, toda cifra subrayada da una línea y ninguna cifra con causa del inventario queda sin subrayar (registro de la capa frente a `galsim_game_why`).
 
@@ -834,7 +834,7 @@ Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y
 
 ### 16.8 Provisionales (en `provisionales.md`)
 
-P1512 (cómo se ve), P1513 (el inventario), P1514 (reglas), P1515 (la función de la interfaz C), P1516 (la prueba), P1517 (DU12) y P1518 (Una vida y «¿por qué está aquí?», fuera de U2b).
+P1512 (cómo se ve), P1513 (el inventario), P1514 (reglas), P1515 (la función de la interfaz C), P1516 (la prueba), P1517 (DU12), P1518 (Una vida y «¿por qué está aquí?», fuera de U2b), P1580 (la siega corta) y P1581 (lo gastado de prestigio entre cierres), estas dos en §16.10.
 
 ### 16.9 Palabras, de Iria (25-12-2026)
 
@@ -946,6 +946,25 @@ Solo dos: la leñera y la que explique esa casa (temporal, brazos o turno, en es
 - **Nada de «turno de noche», «estrés», «recursos» ni «moral»**: el registro es el del parte. «Meta del año» se queda porque ya es palabra del juego (0082).
 - **Robo:** solo «los de {fuera} se llevaron su ganado» si el castro lo sabe (suceso 121); si no, «le robaron ganado». Lo mismo vale para el ladrón equivocado: si el castro acusó a otro, la causa no lo corrige.
 - **Tojo, leña verde, panizo, escanda:** de época y de zona; no se cuela «maíz» ni «patata» al copiar cultivos.
+
+
+### 16.10 Las dos causas que faltaban para DU12 (Roi, 25-12-2026; P1580–P1581; sin medir)
+
+Con el texto de hoy, la partida de Uxía da 3–4 de 5. Estas dos cierran la 3 (la casa justa) y la 5 (el prestigio).
+
+**La siega corta (P1580; ficha de casa y tarjeta de comida).**
+- **Dato:** el suceso 12 `kHarvest` (casa, cultivo, kg segados), que ya existe, frente a **lo que esa casa esperaba de ese campo**: la siega por lo bajo de su propia previsión (`sown_floor`/`harvest_forecast` de su campo, el percentil bajo que ya usa la despensa). Es lo que la casa sabe (lo vio crecer, P1194); no se usa nada que ella no vea.
+- **Cuándo sale:** si lo segado queda por debajo de esa raya baja. No mira 60 días como las demás: vale **desde la siega de ese cultivo hasta la siguiente**, porque es lo que explica una casa justa todo el año (en la partida, la siega del 31-VII y la casa justa en marzo). Pesa primero si es el único suceso del año que bajó su comida.
+- **Frase (Iria, §16.9):** «la siega de {cultivo} le dio poco». Con dos cultivos cortos, «la siega le dio poco» (una causa, no dos).
+- **Para Antía:** guardar en la memoria del texto (o de la despensa, que ya va al sobre) la raya baja de cada casa y cultivo el día antes de segar, porque la previsión es derivada y tras segar ya no dice lo que se esperaba. Si sale más barato, la alternativa honesta es comparar con el rendimiento normal del cultivo por hectárea sembrada (`crop_yield` de su campo sin la suerte del año, por debajo del 75 %): peor (no es lo que vio la casa), pero sin memoria nueva. Decide ella; las dos pasan el punto 2 de la prueba si la frase entra antes en `despensa <casa>`.
+
+**Lo gastado de prestigio entre cierres (P1581; barra, Prestigio).**
+- **Dato:** los sucesos 48 `kPrestigeSpent` del castro desde el último cierre (suceso 49), que ya existen con su causa (`prestige_code`). Lo que se lee al revés del registro, sin estado nuevo.
+- **Frase:** «gastaste {n}: {la línea de las Novedades de ese día, corta}», la de más gasto primero, ≤ 2. Para la 10 (mandar): «gastaste 10: mandaste a {persona} después de que dijera que no» (la frase 2 de Iria en §16.9 c). Las demás causas, con la palabra de su Novedad (impusiste, abriste lo apartado, la quema que saltó).
+- **Orden en la línea:** «Prestigio 50 · bajó: gastaste 10: mandaste a Reburrus después de que dijera que no · …» (lo gastado antes que el cierre, porque es lo que el jugador hizo y puede no repetir).
+- **Para Antía:** una línea nueva en la ficha de mando (`command_text.cpp`) que también enseñe la pantalla del prestigio del texto, para que pase el punto 2 de `texto_porque`. Arregla además el fallo 1 de Uxía (las Novedades se pierden al cargar): esta causa ya no depende del parte.
+
+**Métrica:** DU12a con la partida de Uxía: la 3 y la 5 dan no vacío en el día de la partida (con lo de hoy, 3 de 5 tienen causa; con esto, 5 de 5) y cada frase cabe en 140 caracteres.
 
 ---
 
@@ -1064,7 +1083,7 @@ Mi cuenta a ojo: 1–1,5 semanas del núcleo (el duelo era lo grande) y la media
 
 ### 17.7 Provisionales (en `provisionales.md`) y pregunta
 
-P1545 (el hogar no se apaga), P1546 (quién se junta), P1547 (nadie muere a la vista), P1548 (el nacimiento), P1549 (dónde va la línea), P1550 (cuándo se ve y saltar la apertura), P1551 (el núcleo quieto durante la apertura), P1552 (la primera tarjeta, la de colocar, y el orden del día 1) y P1553 (la apertura en Una vida). **Ninguna cambia el rumbo: no hace falta la pregunta 56.** Lo único que se aparta de la tabla de `referencias-distancias.md` §4 es el hogar apagado y la tarjeta de la leña como primera, y las dos por coherencia con lo ya decidido (P854 y 0085).
+P1545 (el hogar no se apaga), P1546 (quién se junta), P1547 (nadie muere a la vista), P1548 (el nacimiento), P1549 (dónde va la línea), P1550 (cuándo se ve y saltar la apertura), P1551 (el núcleo quieto durante la apertura), P1552 (la primera tarjeta, la de colocar, y el orden del día 1) y P1553 (la apertura en Una vida). **Ninguna cambia el rumbo.** La única pregunta es la 56 de Uxía (música o solo el mundo en la apertura; no bloquea, va sin música mientras tanto). Lo único que se aparta de la tabla de `referencias-distancias.md` §4 es el hogar apagado y la tarjeta de la leña como primera, y las dos por coherencia con lo ya decidido (P854 y 0085).
 
 ---
 
