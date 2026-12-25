@@ -68,6 +68,8 @@ typedef struct blocks_tally {
     uint32_t nodes;          /* of the founding day: the mountain keeps its nodes */
     uint32_t sites;
     uint32_t herd_days;      /* house-days with a pasture site */
+    uint32_t mourning_days;  /* house-days in mourning (P854) */
+    uint32_t mourning_first; /* ... of them, first days */
     uint32_t acorn_days;     /* house-days with acorns in the store */
     uint32_t fields_taken;   /* most fields with a house on a day */
     uint32_t burnt_patches;  /* patches with a burn, the last day */
@@ -249,7 +251,11 @@ static void read_blocks(const galsim_world* world, blocks_tally* tally) {
     for (i = 0u; i < house_count; ++i) {
         const galsim_house* h = &houses_now[i];
         uint32_t k;
-        EXPECT(h->house != 0u && h->members >= 1u && h->reserved == 0u);
+        EXPECT(h->house != 0u && h->members >= 1u);
+        /* P854: days left 1-127, the first-day flag only with some left. */
+        EXPECT(h->mourning == 0u || (h->mourning & 0x7Fu) >= 1u);
+        if (h->mourning != 0u) ++tally->mourning_days;
+        if ((h->mourning & GALSIM_MOURNING_FIRST) != 0u) ++tally->mourning_first;
         EXPECT(h->hearth <= GALSIM_HEARTH_NONE && h->acorns_full <= 1u && h->acorns_kcal >= 0);
         EXPECT(h->pasture_site == GALSIM_NO_SITE || h->pasture_site < tally->sites);
         if (i > 0u) EXPECT(h->house > houses_now[i - 1u].house);
@@ -538,6 +544,8 @@ int main(void) {
     printf("people: tired %u, cold %u, wet %u, ill %u person-days; minded child-slots %u; site slots %u; skilled person-days %u\n",
            blocks.tired_days, blocks.cold_days, blocks.wet_days, blocks.ill_days, blocks.minded_slots,
            blocks.site_slots, blocks.skilled);
+    printf("mourning: %u house-days, %u first days\n", blocks.mourning_days, blocks.mourning_first);
+    EXPECT(blocks.mourning_first <= blocks.mourning_days);
     /* A year of Castrolandín: the herds graze somewhere, the acorns come in
      * autumn, the houses take fields, people tire, get wet and fall ill, the
      * small children are minded, people work on the sites, some have a trade. */

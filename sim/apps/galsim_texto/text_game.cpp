@@ -587,6 +587,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.start_day = start_day;
     setup.attempts = attempts;
     std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
+    game->from_save_ = true;  // no opening for a loaded game (P1550)
     game->causes_ = std::move(causes.table);
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
@@ -774,7 +775,23 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       castro_(setup.founded),
       start_day_(setup.start_day),
       attempts_(setup.attempts),
-      reported_until_(setup.start_day - 1) {}
+      reported_until_(setup.start_day - 1) {
+    // The sentence of the departure (demo-unreal.md §17.3, 4): who goes up and who stays, as the day 0 has them.
+    std::size_t founders = 0;
+    std::size_t staying = 0;
+    for (const PersonId id : world_.people().living()) {
+        const SettlementId home = world_.people().all()[id - 1].home;
+        founders += home == castro_;
+        staying += home == mother_;
+    }
+    departure_history_ = "Tras " + std::to_string(options_.founding.history_years) + " años de historia de " + settlement_name(mother_);
+    departure_rest_ = ", " + std::to_string(founders) + " personas suben al cerro a fundar " + settlement_name(castro_) + "; en " +
+                      settlement_name(mother_) + " quedan " + std::to_string(staying) + ".";
+}
+
+std::string TextGame::departure_line() const {
+    return from_save_ ? std::string() : departure_history_ + departure_rest_;
+}
 
 // QA 0082 (6): the number only with --pruebas or when someone else alive in the same castro
 // has the same name (then the commands need it: «encargo 18 ...»; a name alone picks the one
@@ -822,6 +839,10 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
     const AgendaData& data = agenda_->data();
     std::string text = data.activities[plan->activity].name + " (" + data.places[plan->place].name + ")";
     if (plan->secondary != agenda_code::kRest) text += " + " + data.activities[plan->secondary].name;
+    // P1546: the evening at the door of a house in mourning. [→ IRIA] the words.
+    if (slot == agenda_code::kEvening && agenda_->wake_of(id) != kNobody && agenda_->planned_day() == world_.days_elapsed()) {
+        text += " ante la casa de " + name_of(house_head(agenda_->wake_of(id)));
+    }
     return text;
 }
 
@@ -853,21 +874,12 @@ void TextGame::intro(std::ostream& out) {
         }
         return;
     }
-    std::size_t founders = 0;
-    std::size_t staying = 0;
-    for (const PersonId id : world_.people().living()) {
-        const SettlementId home = world_.people().all()[id - 1].home;
-        founders += home == castro_;
-        staying += home == mother_;
-    }
     // QA 0082 (6): no version nor milestone in the title; the tries of the history and the
-    // castros' numbers only with --pruebas.
+    // castros' numbers only with --pruebas. The sentence of the departure is departure_line().
     out << "CASTROLANDÍN\n"
-        << "Semilla " << options_.seed << ". Tras " << options_.founding.history_years << " años de historia de "
-        << settlement_name(mother_);
+        << "Semilla " << options_.seed << ". " << departure_history_;
     if (options_.details) out << " (" << attempts_ << (attempts_ == 1 ? " intento" : " intentos") << " hasta que cuadraron los tamaños)";
-    out << ", " << founders << " personas suben al cerro a fundar " << settlement_name(castro_) << "; en "
-        << settlement_name(mother_) << " quedan " << staying << ".\n";
+    out << departure_rest_ << "\n";
     if (options_.details) {
         out << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_) << " el "
             << castro_ << ".\n";
@@ -1054,6 +1066,12 @@ void TextGame::report(std::ostream& final_out) {
                 if (p.home == castro_) keep_last();  // the deaths of the castro, never cut (P1098)
                 break;
             }
+            case event_kind::kMourning:
+                // P854, P1549: the first day of a house's mourning; nothing of the rite (Iria, change 1).
+                if (e.object == kNobody || e.object > world_.people().size()) break;
+                lines.push_back(when + "la casa de " + name_of(e.object) + " guarda duelo.");
+                keep_last();
+                break;
             case event_kind::kUnion:
                 lines.push_back(when + name_of(e.subject) + " y " + name_of(e.object) + " forman pareja; viven en " +
                                 settlement_name(static_cast<SettlementId>(e.value)) + ".");
@@ -2764,7 +2782,11 @@ std::string TextGame::people_house_line(PersonId house, SettlementId settlement,
     const std::string herd_note = herd.empty() ? std::string() : " · ganado: " + herd;
     // C5 (P808): set aside, or not speaking with another house.
     const std::string marks = settlement == castro_ ? house_conflict_marks(house, false) : std::string();
-    const std::string mark_note = marks.empty() ? std::string() : " · " + marks;
+    // P854, P1549: «de duelo» until its last day (the agenda's mourning of the planned day).
+    const AgendaSystem::MourningHouse* mourning =
+        agenda_ != nullptr && agenda_->planned_day() == world_.days_elapsed() ? agenda_->house_mourning(house) : nullptr;
+    const std::string mark_note = (mourning != nullptr ? std::string(" · de duelo") : std::string()) +
+                                  (marks.empty() ? std::string() : " · " + marks);
     if (votes != nullptr) {
         return "  Casa de " + name_of(votes->head) + " (vota en la asamblea; te escucha " +
                assembly_->data().trust_word(votes->trust) + trust_note(*votes) + ")" + herd_note + mark_note;

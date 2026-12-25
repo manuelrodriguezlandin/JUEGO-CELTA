@@ -424,6 +424,14 @@ struct GALSIMRUNTIME_API FGalSimHouse
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	FName PastureSiteLabel;
+
+	// P854, P1549: days of mourning left counting today (0: not in mourning) and
+	// whether today is its first day (the rite, the gathering at the door, P1546).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 MourningDaysLeft = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bMourningFirstDay = false;
 };
 
 // Block 1: a node of the mountain (galsim_world_mountain).

@@ -179,6 +179,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_death_causes.cpp
     tests/test_calendar.cpp
     tests/test_agenda.cpp
+    tests/test_mourning.cpp
     tests/test_assembly.cpp
     tests/test_food.cpp
     tests/test_food_life.cpp
