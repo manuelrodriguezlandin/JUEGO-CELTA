@@ -1095,6 +1095,47 @@ Mi cuenta a ojo: 1–1,5 semanas del núcleo (el duelo era lo grande) y la media
 
 P1545 (el hogar no se apaga), P1546 (quién se junta), P1547 (nadie muere a la vista), P1548 (el nacimiento), P1549 (dónde va la línea), P1550 (cuándo se ve y saltar la apertura), P1551 (el núcleo quieto durante la apertura), P1552 (la primera tarjeta, la de colocar, y el orden del día 1) y P1553 (la apertura en Una vida). **Ninguna cambia el rumbo.** La 56 (música o solo el mundo en la apertura) está respondida: a y b, en [0089](../decisiones/0089-ronda-55-56-aportes-y-musica-de-la-apertura.md). Lo único que se aparta de la tabla de `referencias-distancias.md` §4 es el hogar apagado y la tarjeta de la leña como primera, y las dos por coherencia con lo ya decidido (P854 y 0085).
 
+### 17.8 El duelo tras la QA 5 (Roi, 26-12-2026; provisionales P1587–P1594; sin medir)
+
+_Responde a F1, F2 y E3 de `docs/qa/qa5-duelo-y-su-castro.md` y a las ideas de Uxía sobre el duelo. Todo de detalle (0020 §2): provisional, se enseña en la próxima demo. E1 y E2 (las frases) son de Iria; F1 lo programa Antía con la regla de abajo. **La idea de fondo:** el duelo de P854 está bien en El común (se ve en el parte, en `gente` y en la agenda); lo que falla es que en la casa del muerto, que es donde más debería notarse, el día sigue como cualquier otro. Una muerte en tu casa tiene que cambiar tu día desde el alba, y el castro tiene que callar lo que no toca._
+
+**1. La mañana del rito va toda la casa (F1; P1587).** Hoy la madre se queda moliendo porque moler es tarea fija (P854). Pero M3 y §3.6 ter dicen «los de la casa con edad de trabajo salen juntos», y que la madre de la niña muerta muela mientras los demás salen se lee como un fallo, no como una regla.
+- **Regla:** la mañana del primer día de duelo (`duelo` en `fuera`) va **toda la casa con edad de trabajo**, también quien tenía una tarea fija esa franja. Las tareas fijas de esa mañana **se corren a la tarde** de la misma casa (moler, agua, cocina) o, si no pueden esperar, las cubre otra casa como hoy (el turno de pastoreo pasa a la casa siguiente del turno; los niños, `mind_children` con la parienta de otra casa, regla c de P505). Una criatura de pecho va con su madre (P505). **Fuera** solo quien está en cama o herido (`no_strength`) y la vigía.
+- **Por qué:** es una sola mañana, no cuesta comida ni cosecha (la siega ya tiene su regla de un día) y es la imagen que el jugador recuerda (M3).
+
+**2. El duelo para también lo que se hace «mientras» (F1; P1588).** «Cuidar (Casa) + Hilar y tejer» durante el duelo: cuidar sigue (es fija), pero **lo que se suma a la franja** (hilar, tejer, cualquier tarea no fija que acompaña a cuidar o a estar en casa) **no**, igual que se para hilar solo. En la velada del primer día, nadie de la casa hila: está a la puerta o dentro, con la gente.
+
+**3. En Una vida, la muerte de los tuyos se sabe al alba (F2; P1589).** Hoy la niña desaparece de la lista de la mañana y la madre se entera por la noche. **Regla:** la muerte de alguien de tu casa o de tu familia de primer grado (hija, hijo, pareja, padre, madre, hermanos) **se cuenta en el momento en que la sabrías**: si ocurrió de noche o al alba, en la línea del alba y cortando el tiempo antes de la mañana; si ocurrió durante el día con tu persona en casa, en esa franja. La noche ya no la repite (como el parto, P1285). **Sin aviso de enfermedad previo:** una criatura de pecho que muere de unas fiebres en una noche es lo que pasaba (la mortalidad infantil de fondo no avisa) y no inventamos una enfermedad que el núcleo no tiene; lo que sí hace falta es que la línea del alba diga cómo («tuvo fiebre por la noche y ya no despertó», palabras de Iria, con la causa contada de ADR 0030).
+
+**4. La mañana del rito en Una vida (F2 e idea de Uxía; P1590).** El primer día de duelo, si tu persona es de la casa:
+- **El alba lo dice:** «Hoy los tuyos salen fuera del castro con la primera luz.» (idea de Uxía; palabras finales de Iria) y «Se espera de ti:» dice el duelo, no moler (sale de la regla 1).
+- **La elección:** la rueda da «ir con ellos» (por defecto, `seguir`) o «hacer otra cosa» (la orden 600, P385). Es la decisión de §3.6 ter («volver al campo al día siguiente es una decisión»).
+- **Su coste, solo en palabras para la demo:** si tu persona trabaja en vez de ir, por la noche alguien de tu casa lo nota con una línea («Nadie te ha dicho nada, pero te han echado en falta.», Iria). **Sin efecto en números** por ahora: no hay aún confianza persona a persona dentro de la casa, y no inventamos un sistema para una línea. Si la demo pide más, se mide un pequeño coste de ánimo después.
+
+**5. La casa en duelo calla (F2 e idea de Uxía; P1591).** Mientras **la casa de tu persona** guarda duelo (sus días de duelo, no solo la velada), y en la franja en que tu persona está **ante la puerta de otra casa en duelo**:
+- **No salen** las charlas de chisme (tema 8), de obra (tema 4), de asamblea (tema 5), de pleitos ajenos (tema 10) ni la velada de «un día sin nada» (P949) con su chisme; **ni se ofrecen compromisos de trabajo** para otra casa («Mañana iré a echarles una mano»).
+- **Sí salen:** lo de la propia muerte (tema 3: el consuelo, quién ha venido), las peticiones de los tuyos (tema 9), el hambre o un enfermo (tema 2) y lo de un robo a tu casa (10g): lo que no puede esperar.
+- **La velada de la puerta se dice por lo que es:** «Ante vuestra puerta están Reburrus, Alluquius y siete más: han venido por Reburra.» (Iria), en lugar de la lista con «(Reunirse)». Si tu persona es de otra casa y está ante la puerta: «Estás ante la casa de Vecius, con los demás: ha muerto Reburra.».
+- **Sonido:** es lo que pide Uxía para U5 (voces bajas, `sonido.md` §15.7): el texto y el sonido dicen lo mismo.
+
+**6. `casa` y la ficha lo dicen (F2, E3; P1592, P1593).**
+- En Una vida, `casa` añade «En tu casa guardáis duelo por {nombre} hasta el {día}.» los días de duelo.
+- En El común, **la ficha de la casa** (la cabecera de `despensa <casa>`, que es lo que abre quien juega, y el panel de la casa en Unreal) dice «· de duelo hasta el {día}» tras «N personas», como `gente`. La línea de `gente` sigue. Así M4 y §17.1 («la ficha de la casa dice «de duelo»») se cumplen en las dos.
+- `hoy` dice dónde se reúne la velada: «Velada: Reunirse 9 (ante la casa de Vecius)».
+
+**7. Tu propia familia, sin número (idea de Uxía; P1594).** En Una vida, la familia de primer grado de tu persona y los de su casa **nunca llevan el número** fuera de `--pruebas`, aunque haya otra persona con el mismo nombre en el castro: «tu pequeña», «tu madre» ya dicen quién es. El número sigue para los demás (calidad 0082).
+
+**Métricas (para Antía; sin medir):**
+- **D4:** 0 personas de la casa en duelo con edad de trabajo y sin cama que no estén en `duelo` `fuera` la primera mañana (50 partidas de 10 años, `--duelo`).
+- **D5:** 0 franjas de duelo con una tarea no fija sumada (hilar, tejer…).
+- **D6** (Una vida, `--charla`): 0 charlas de los temas 4, 5, 8 y 10, ni veladas de P949, a una persona cuya casa guarda duelo; 0 compromisos de trabajo ofrecidos en esos días.
+- **D7** (Una vida): en el 100 % de las muertes de la casa o de primer grado, la línea sale el día de la muerte (alba o franja), nunca solo por la noche.
+- **J3 de nuevo:** la regla 1 corre la molienda a la tarde; K1–K11 y C1–C9 deben seguir cumpliendo.
+
+**Riesgos:** que correr las tareas fijas a la tarde deje alguna sin hacer (la molienda de una casa de dos): si D4 obliga, la molienda de ese día la cubre la parienta de otra casa antes que dejar a nadie en casa. Que callar las charlas deje días mudos en Una vida: es lo que debe pasar en una casa en duelo, y la noche ya dice «En tu casa guardáis duelo».
+
+**Para Antía:** F1 con P1587–P1588; F2 con P1589–P1594 (la noche que ya no repite la muerte contada; `night_by_chat` y `draw_evening` leen el duelo de la casa); D4–D7. **Para Iria:** las frases entre comillas de 3–6.
+
 ---
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
