@@ -3233,6 +3233,7 @@ WAR_PARAMETERS = {
     "su_castro_acuden": ("parte", 0, 1, "num"),
     "su_castro_confianza_vuelve": ("confianza", 0, 100, "int"),
     "su_castro_confianza_heridos": ("confianza", 0, 100, "int"),
+    "su_castro_confianza_fracaso": ("confianza", 0, 100, "int"),
 }
 
 

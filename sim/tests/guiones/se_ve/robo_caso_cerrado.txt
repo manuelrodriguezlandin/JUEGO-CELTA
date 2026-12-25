@@ -1,0 +1,19 @@
+# P1534 (ADR 0063 §21.25.2) y P1542: semilla 23 sin --pruebas, como la QA 4 de Uxía (puntos 4
+# y 10). El 7-VIII-299 la res vista de un robo dado por perdido; el 5-X-299 la vaca vista y
+# devuelta el mismo día (no corta); el 2-V-299, «pidió ir» con la salida de la partida y, el
+# 23-V-299, la pelea antes de su herida.
+meta 1
+zona sugerir
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+fin

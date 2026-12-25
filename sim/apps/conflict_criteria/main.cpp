@@ -3,7 +3,7 @@
 // claim (the conflicts of the thefts, on unless --sin-conflictos).
 //
 //   galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--datos DIR]
-//   galsim_conflict_criteria --w15 [--semillas N] [--anios Y] [--comprobar]   W15 only: the text of El común (4b)
+//   galsim_conflict_criteria --w15 [--semillas N] [--anios Y] [--comprobar] [--su-castro]   W15 only: the text of El común (4b)
 //   galsim_conflict_criteria --papeles|--perseguir [--semillas N] [--anios Y] [--comprobar]
 //     PL1 (given roles) and, with --perseguir (P1095, P1181), the thefts
 //     nobody heard chased «siempre ya» and «siempre juntar» from the same
@@ -113,6 +113,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/food.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/life.hpp"
@@ -1705,7 +1706,7 @@ int run_roles_and_chase(std::int64_t seeds, std::int32_t years, bool check, bool
 // hasta aviso» and the neighbours on, as galsim_texto: the stops by a theft
 // against the thefts to chase (a party prepared). One per theft (P1476: the
 // joint stop of a night with two counts two); never more than two.
-int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
+int run_w15(std::int64_t seeds, std::int32_t years, bool check, bool raid) {
     std::int64_t nights = 0;
     std::int64_t stops = 0;
     std::int64_t worst = 0;  // the most stops of one game over its theft nights
@@ -1714,6 +1715,9 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
     std::int64_t case_stops = 0;  // P1441: stops by what is known of a theft
     std::int64_t cases = 0;
     std::int64_t case_over = 0;   // games with more case stops than cases
+    std::int64_t raids_stops = 0;  // P1532: stops by a party gone to their castro
+    std::vector<double> war_stops;  // CT-W1 with the 804 (P1532): fights and raids, per year of each game
+    std::array<std::int64_t, 3> raid_trust{};  // P1598: the 804s back with the cattle, with ours wounded, back with nothing
     for (std::int64_t s = 1; s <= seeds; ++s) {
         galsim::text::GameOptions o;
         o.seed = static_cast<std::uint64_t>(s);
@@ -1731,6 +1735,27 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
         for (int guard = 0; guard < 100000 && game->world().days_elapsed() < end; ++guard) {
             sink.str({});
             (void)game->execute("seguir hasta aviso", sink);
+            // P1532 (§21.25.3): «siempre a su castro», each case it can go to, at the first stop it can.
+            if (!raid) continue;
+            const ConflictSystem* cs = game->conflicts_for_test();
+            const std::int64_t today = game->world().days_elapsed();
+            for (const TheftCase& k : cs->theft_cases()) {
+                if (k.day <= start || cs->raid_block(game->world(), k, today + 1) != theft_code::kRaidCan) continue;
+                sink.str({});
+                (void)game->execute("ir-a-por " + std::to_string(k.number), sink);
+            }
+        }
+        if (raid) {
+            // P1598: the trust of the 804s you gave (causes 18, 19 and 24 of the event 48).
+            for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
+                if (e.kind != event_kind::kPrestigeSpent) continue;
+                const std::uint32_t cause = event_kind::prestige_cause(e.value);
+                if (cause == prestige_code::kRaidBack) ++raid_trust[0];
+                if (cause == prestige_code::kRaidWounded) ++raid_trust[1];
+                if (cause == prestige_code::kRaidFailed) ++raid_trust[2];
+            }
+            raids_stops += game->stats().raid_stops;
+            war_stops.push_back(static_cast<double>(game->stats().fight_stops + game->stats().raid_stops) / static_cast<double>(years));
         }
         std::vector<std::int64_t> days;
         for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
@@ -1776,6 +1801,18 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check) {
     std::printf("P1441 paradas por lo que se sabe de un robo: %lld de %lld robos (%.2f por robo; partidas con más paradas que robos: %lld)\n",
                 static_cast<long long>(case_stops), static_cast<long long>(cases),
                 cases > 0 ? static_cast<double>(case_stops) / static_cast<double>(cases) : 0.0, static_cast<long long>(case_over));
+    if (raid) {
+        double war_mean = 0.0;
+        for (const double f : war_stops) war_mean += f;
+        war_mean = war_stops.empty() ? 0.0 : war_mean / static_cast<double>(war_stops.size());
+        std::printf("CT-W1 con la 804 (P1532, «siempre a su castro», sin juzgar): paradas de guerra (venganza, herido y la ida a su castro) "
+                    "media %.2f al año (meta <= 1,5); de la ida, %lld en total\n",
+                    war_mean, static_cast<long long>(raids_stops));
+        std::printf("  la confianza de las 804 (P1495, P1598, sin juzgar): vuelve el ganado (+5 a la casa) %lld, heridos nuestros (-2 a las demás) %lld, "
+                    "vuelven sin nada (-2 a la casa) %lld, en %lld partidas de %d años\n",
+                    static_cast<long long>(raid_trust[0]), static_cast<long long>(raid_trust[1]), static_cast<long long>(raid_trust[2]),
+                    static_cast<long long>(seeds), years);
+    }
     const bool ctw1 = fight_mean <= 1.0 && fight_p90 <= 2.0;
     if (check) {
         std::printf("CT-W1 media <= 1 al año y percentil 90 <= 2: %s\n", ctw1 ? "cumple" : "NO CUMPLE");
@@ -2250,8 +2287,8 @@ struct Rp3 {
     std::int64_t pop_stolen = 0;    // heads (cattle x3)
     std::int64_t pop_back = 0;
     std::int64_t pop_wounded = 0;   // ours, from that day, in the theft's conflict and its children
-    std::int64_t pop_heavy = 0;     // conflicts of weight 3-4 of that root (the theft's, or opened from that day)
-    std::int64_t pop_heavy_born = 0;  // ... only those opened from that day (not the theft's claim): shown, not judged
+    std::int64_t pop_heavy = 0;     // conflicts of weight 3-4 of that root (the theft's, or opened from that day): shown, not judged
+    std::int64_t pop_heavy_born = 0;  // ... only those opened from that day (not the theft's claim): judged (P1582)
     std::int64_t pop_heavier = 0;     // the theft's claim that ended heavier than the day one could go: shown, not judged
 };
 
@@ -2414,12 +2451,14 @@ int run_rp3(std::int64_t seeds, std::int32_t years, bool check) {
     const double days_raid = per(d(raid.pop_days), d(raid.pop_recovered));
     const double hurt_claim = per(d(claim.pop_wounded), d(claim.pop));
     const double hurt_raid = per(d(raid.pop_wounded), d(raid.pop));
-    const double heavy_claim = per(d(claim.pop_heavy), d(claim.pop));
-    const double heavy_raid = per(d(raid.pop_heavy), d(raid.pop));
+    // P1582 (§21.29, option a): judged on the conflicts of weight 3-4 born
+    // from the day one could go; the theft's own claim (in both) is shown apart.
+    const double heavy_claim = per(d(claim.pop_heavy_born), d(claim.pop));
+    const double heavy_raid = per(d(raid.pop_heavy_born), d(raid.pop));
     const double herd_gap = claim.herd > 0 ? 100.0 * (raid.herd - claim.herd) / claim.herd : 0.0;
     const bool sooner = raid.pop_recovered > 0 && days_raid <= days_claim / 2;
     const bool hurts = hurt_raid >= 2 * hurt_claim && raid.pop_wounded > 0;
-    const bool heavier = heavy_raid >= 2 * heavy_claim && raid.pop_heavy > 0;
+    const bool heavier = heavy_raid >= 2 * heavy_claim && raid.pop_heavy_born > 0;
     const bool even = herd_gap >= -10.0 && herd_gap <= 10.0;
     const double yielded = per(d(raid.won), d(raid.clashes));
     const double hurt_party = per(d(raid.raid_wounded), d(raid.went));
@@ -2430,11 +2469,11 @@ int run_rp3(std::int64_t seeds, std::int32_t years, bool check) {
     const bool blows = raid.no_blows == 0 && claim.no_blows == 0;
     std::printf("RP3 a su castro recupera antes (días hasta tener el ganado <= la mitad): %.1f frente a %.1f: %s\n", days_raid, days_claim, sooner ? "cumple" : "NO CUMPLE");
     std::printf("RP3 a su castro >= 2 × heridos nuestros: %.3f frente a %.3f (%.2f ×): %s\n", hurt_raid, hurt_claim, per(hurt_raid, hurt_claim), hurts ? "cumple" : "NO CUMPLE");
-    std::printf("RP3 a su castro >= 2 × conflictos de peso 3–4: %.3f frente a %.3f (%.2f ×): %s\n", heavy_raid, heavy_claim,
-                per(heavy_raid, heavy_claim), heavier ? "cumple" : "NO CUMPLE");
-    std::printf("  (sin juzgar) conflictos de peso 3–4 nacidos desde ese día, sin la reclamación del robo: %.3f frente a %.3f por robo; "
+    std::printf("RP3 a su castro >= 2 × conflictos de peso 3–4 nacidos desde el día en que se podía ir (P1582): %.3f frente a %.3f (%.2f ×): %s\n",
+                heavy_raid, heavy_claim, per(heavy_raid, heavy_claim), heavier ? "cumple" : "NO CUMPLE");
+    std::printf("  (sin juzgar) con la reclamación del robo: %.3f frente a %.3f por robo; "
                 "reclamaciones que acaban con más peso que el día en que se podía ir: %.1f %% frente a %.1f %%\n",
-                per(d(raid.pop_heavy_born), d(raid.pop)), per(d(claim.pop_heavy_born), d(claim.pop)), 100.0 * per(d(raid.pop_heavier), d(raid.pop)),
+                per(d(raid.pop_heavy), d(raid.pop)), per(d(claim.pop_heavy), d(claim.pop)), 100.0 * per(d(raid.pop_heavier), d(raid.pop)),
                 100.0 * per(d(claim.pop_heavier), d(claim.pop)));
     std::printf("RP3 ninguno domina (ganado al final a ±10 %%): %+.1f %%: %s\n", herd_gap, even ? "cumple" : "NO CUMPLE");
     std::printf("RP3c ceden ellos en el choque 35–55 %%: %lld de %lld (%.1f %%): %s\n", static_cast<long long>(raid.won), static_cast<long long>(raid.clashes),
@@ -2460,6 +2499,7 @@ int main(int argc, char** argv) {
     bool rp2 = false;    // RP2 (0085, §17.9)
     bool ri4 = false;    // RI4 (0085, §17.9)
     bool rp3 = false;    // RP3 (P1412, §17.3.3)
+    bool su_castro = false;  // --w15 with «siempre a su castro» (P1532)
     bool seeds_given = false;  // P1468: --perseguir plays 150 by default
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
@@ -2491,10 +2531,12 @@ int main(int argc, char** argv) {
             ri4 = true;
         } else if (a == "--rp3") {
             rp3 = true;
+        } else if (a == "--su-castro") {
+            su_castro = true;
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3] [--su-castro]\n");
             return 2;
         }
     }
@@ -2502,7 +2544,7 @@ int main(int argc, char** argv) {
     if (rp2) return run_rp2(seeds, years, check);
     if (ri4) return run_ri4(seeds, years, check);
     if (rp3) return run_rp3(seeds, years, check);
-    if (w15) return run_w15(seeds, years, check);
+    if (w15) return run_w15(seeds, years, check, su_castro);
     if (chase && !seeds_given) seeds = 150;
     if (roles || chase) return run_roles_and_chase(seeds, years, check, roles, chase);
     if (detail >= 0) {

@@ -162,7 +162,7 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     const std::string said = run(*leader, {"perseguir ya", "seguir", "seguir", "seguir"});
     CHECK(said.find("Sales tras ellos al alba.") != std::string::npos);
     CHECK(said.find("Esta mañana: perseguir fuera.") != std::string::npos);  // E10
-    CHECK(said.find("Hoy has hecho: perseguir · perseguir") != std::string::npos);  // not «juntar gente»
+    CHECK(said.find("Hoy has hecho: perseguir (todo el día)") != std::string::npos);  // not «juntar gente»; P1541: once
     CHECK(said.find("Saliste tras ellos con ") != std::string::npos);
 
     const std::unique_ptr<text::TextGame> other = text::TextGame::create(o, error);
@@ -331,7 +331,8 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (found
 // by playing the seeds from 1; seed 18 of calidad 0082c changed with calidad 0082 d, B2: a death
 // told once changes the chats and, with them, the castro; seed 4 of calidad 0082 d changed with
-// calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
+// calidad 0082 e: the slaughter's event 77 moves the draws of the thefts; seed 34 of calidad 0082 e changed
+// with the mourning and the QA 5 of the theft: the claim for a life by the house he lived in, P1601).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
     // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.

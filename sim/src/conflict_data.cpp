@@ -455,6 +455,7 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"su_castro_acuden", "parte", nullptr, &WarParams::raid_turnout, 0, 1},
     {"su_castro_confianza_vuelve", "confianza", &WarParams::raid_trust_back, nullptr, 0, 100},
     {"su_castro_confianza_heridos", "confianza", &WarParams::raid_trust_wounded, nullptr, 0, 100},
+    {"su_castro_confianza_fracaso", "confianza", &WarParams::raid_trust_failed, nullptr, 0, 100},
 };
 
 template <class P, std::size_t N>

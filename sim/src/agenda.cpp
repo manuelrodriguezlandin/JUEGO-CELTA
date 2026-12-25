@@ -1023,6 +1023,14 @@ void AgendaSystem::plan_today(const World& world) {
 
     // The deaths since the last plan, each with the house it had in that plan
     // (P856): before the houses of today replace those of yesterday.
+    dead_houses_.clear();
+    if (planned_day_ >= 0 && planned_day_ <= today && !household_.empty()) {
+        for (const Event& e : world.events().between(planned_day_, today)) {
+            if (e.kind == event_kind::kDeath && e.subject != kNobody && e.subject <= household_.size() && household_[e.subject - 1] != kNobody) {
+                dead_houses_.emplace_back(static_cast<PersonId>(e.subject), household_[e.subject - 1]);
+            }
+        }
+    }
     capture_deaths(world, today);
     households_loaded_ = false;
     plans_.assign(all.size(), DayPlan{});
@@ -2959,6 +2967,13 @@ void AgendaSystem::plan_today(const World& world) {
     }
 }
 
+PersonId AgendaSystem::house_at_death(PersonId dead) const noexcept {
+    for (const auto& [who, house] : dead_houses_) {
+        if (who == dead) return house;
+    }
+    return kNobody;
+}
+
 void AgendaSystem::capture_deaths(const World& world, std::int64_t today) {
     const AgendaParams& params = data_.params;
     if (params.mourning_days <= 0 || mourn_activity_ == kNone) {
@@ -2980,7 +2995,7 @@ void AgendaSystem::capture_deaths(const World& world, std::int64_t today) {
         const PersonId dead = e.subject;
         // In the last plan: dead after it (on its day) or today before this one.
         // Who died before the last plan has no house in it (counted then).
-        const PersonId house = household_[dead - 1];
+        const PersonId house = house_at_death(dead);  // P1601: one definition
         if (house == kNobody || all[dead - 1].home != castro) continue;
         const std::int64_t first = e.day + 1;
         const auto doy = static_cast<std::int32_t>(

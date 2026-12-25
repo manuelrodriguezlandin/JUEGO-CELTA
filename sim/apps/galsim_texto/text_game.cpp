@@ -1496,7 +1496,7 @@ void TextGame::report(std::ostream& final_out) {
             step.resize(lines.size(), 0);
             for (std::size_t i = lines_before; i < lines.size(); ++i) {
                 story[i] = st;
-                step[i] = story_step(e.kind);
+                step[i] = story_step(e.kind, st);
             }
         }
     }
@@ -1720,6 +1720,7 @@ void TextGame::report(std::ostream& final_out) {
     show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
     show_case_stop(out);   // P1441: what is known of a theft
     show_site_card(out);   // P1480: the huts to place (construccion.md §5.8)
+    show_raid_stop(out);   // P1532: a party went to their castro
     mark(ReportPart::kTheft);
     parts.text = std::move(out).str();
     final_out << parts.text;
