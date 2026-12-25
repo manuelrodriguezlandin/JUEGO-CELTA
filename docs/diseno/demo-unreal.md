@@ -1138,6 +1138,20 @@ _Responde a F1, F2 y E3 de `docs/qa/qa5-duelo-y-su-castro.md` y a las ideas de U
 
 ---
 
+### 17.9 Revisión de las frases de §17.8 (Iria, 26-12-2026)
+
+_Sin veto. Criterio: castellano sobrio, sin giros de otra época, y no afirmar del rito más de lo que se sabe: cómo enterraban los castreños es en gran parte desconocido [DEBATIDO]: hay muy pocos enterramientos de la Edad del Hierro en el noroeste, y el texto solo dice que la casa sale y vuelve, nunca qué hace fuera._
+
+- §3 «tuvo fiebre por la noche y ya no despertó»: **vale tal cual** si la causa contada (ADR 0030) son unas fiebres; para las demás causas, la misma forma con su causa, sin palabras médicas («se ahogó», «no pudo respirar» no; «se quedó sin fuerzas y ya no despertó», sí).
+- §4 «Hoy los tuyos salen fuera del castro con la primera luz.» → **«Hoy los tuyos salen del castro con la primera luz, por {nombre}.»** (sobra «fuera»; nombrar al muerto dice a qué salen sin describir el rito).
+- §4 «Nadie te ha dicho nada, pero te han echado en falta.»: **vale tal cual.**
+- §5 «Ante vuestra puerta están Reburrus, Alluquius y siete más: han venido por Reburra.»: **vale tal cual** (con un solo nombre, «está {nombre}: ha venido por {muerto}»).
+- §5 «Estás ante la casa de Vecius, con los demás: ha muerto Reburra.» → **«Estás ante la casa de Vecius, con los demás, por Reburra.»** La muerte ya se contó; repetir «ha muerto» cada velada suena a parte.
+- §6 «En tu casa guardáis duelo por {nombre} hasta el {día}.»: **vale tal cual.**
+- §6 «· de duelo hasta el {día}»: **vale tal cual** (mismo formato de fecha que `gente`).
+- §6 «Velada: Reunirse 9 (ante la casa de Vecius)»: **vale tal cual.**
+- §7 «tu pequeña», «tu madre»: **vale tal cual.** «Tu pequeña» solo para criaturas de menos de unos 7 años; después, «tu hija»/«tu hijo».
+
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
 - Megascans gratis otra vez: [CG Channel, 11-2026](https://cgchannel.com/2026/11/epic-has-made-megascans-free-again-for-good-this-time), [Digital Production, 13-11-2026](https://digitalproduction.com/2026/11/13/quixel-megascans-free-again), [80.lv](https://80.lv/articles/entire-quixel-megascans-library-now-available-for-free/). **Falta leer** la licencia estándar de Fab en fab.com.
