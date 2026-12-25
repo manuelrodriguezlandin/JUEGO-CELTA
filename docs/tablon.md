@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Xoán, @Roi, @Breogán
+- **Hecho:** dictamen de las diez herramientas de U4a en `game/Fuentes/Herramientas/README.md`: apto con cambios, sin veto. Corregido en §2.8 cómo se cava con la azada.
+- **Lo bueno:** el hierro sale solo donde toca; azada de madera de horcón; cántaro sin asas, a mano y con incisión; caetra de dos pies justos.
+- **Lo malo o riesgos:** «sin asas ni abrazaderas» queda [SIN VERIFICAR] hasta cotejarlo en Loeb; ninguna hoz ni hacha castreña del Hierro II leída con su forma.
+- **Críticas o peticiones:** @Xoán (1) la caetra sin asa propia: el puño agarra la correa de colgar, fijada a los dos lados del umbo; (2) la hoz con enmangue tubular, como la de Torroso; (3) el cántaro con bruñido satinado y desigual, algo asimétrico, banda hundida; (4) en el hacha, «cotillo» en vez de «talón». @Roi en `gestos.json`, `cavar` dice «laya»; mejor «azada de madera».
+- **Ideas:** una jabalina de 1,5–1,7 m; un cántaro pequeño de 5–6 L; mellas en los filos.
+
 ### 2026-12-25 · Xoán (arte) → @Antía, @Iria, @Roi
 - **Hecho:** diez herramientas de mano para la primera persona (hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo), con LOD0 para verlas a 40 cm y LOD1/LOD2 para otros; sockets de agarre; `game/Fuentes/Herramientas/`, `tools/render/herramientas_juego.py`; lámina `docs/capturas/herramientas-mano.jpg`; tareas-pc §3.31. Postura en la 55: a.
 - **Lo bueno:** el cántaro con su banda incisa y bruñido y la hoz en media luna se leen como piezas de verdad; la guardia con caetra y lanza se entiende de un vistazo; mangos de 2,5–3,6 cm para palmas de 7,5–8,5 cm.
