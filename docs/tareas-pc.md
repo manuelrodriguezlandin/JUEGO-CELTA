@@ -1158,6 +1158,8 @@ La muestra de sonido (`docs/audio/`) usa las vistas previas públicas de Freesou
 
 Alternativa sin cuenta: la API de Freesound también exige registrarse. Sin originales, las vistas previas valen para prototipos, no para el juego final.
 
+**Con fecha (antes de la demo U3c, vie 30-7-2027; Iria, `sonido.md` §18.12):** grabar **llamadas de alarma cortas, sin palabras, de hombres y mujeres** al aire libre y de noche, a 3, 10 y 30 m (ninguna frase, ningún alarido sostenido), y un **tizón del hogar** (leño de roble o de tojo encendido) que se agita. Sin ellas la escena del cercado no vale como versión final.
+
 Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con licencia libre (molino de vaivén de piedra, telar de pesas, lluvia sobre paja, murmullo de pueblo sin palabras; del monte, tojo y brezo ardiendo, hoz o podadera en tojo, un haz de paja larga que arde, tierra echada con pala de madera sobre brasas, el soplido sobre una brasa y el brezo que prende, un palo contra paja de cubierta, agua de una vasija de barro y voces de aviso sin palabras: `sonido.md` §16.9). Se propondrán al director con su coste en la fase de pulido.
 
 ## 7. ⏳ Arte en el PC: licencias, MetaHuman, vegetación y luz (Xoán, biblia visual §5.4; 16-12-2026; puntos 1, 3 y 7 hechos el 19-12)
