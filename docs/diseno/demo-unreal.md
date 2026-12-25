@@ -447,6 +447,7 @@ A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo 
 | DU9 | Ritmo de Una vida | CH1–CH12 y CT7–CT24 cumplen igual que en el texto | `galsim_life_criteria --charla` (no cambia: es el núcleo) |
 | DU10 | Anacronismos | 0 vetos de Iria en U5 | Biblia §6 sobre capturas y vídeo |
 | DU11 | Primer minuto (propuesta) | El director, sin ayuda, abre una ficha, deja correr el tiempo y baja a una persona en ≤ 3 minutos | Prueba con Uxía como jugadora y luego con el director |
+| DU12 | «¿Por qué?» a un clic (§16.6; P1517) | DU12a el director encuentra la causa de ≥ 4 de 5 cosas raras sin preguntar en 5 minutos; DU12b el 100 % de los «¿por qué?» son frases del texto; DU12c toda cifra subrayada da una línea | Partida preparada por Uxía; `texto_porque`; registro de la capa |
 
 ---
 
@@ -686,6 +687,125 @@ La **53**: cómo encajar lo de 0085 en la demo. Respondida: a, todo en una demo,
 - **Fuera de la demo de Unreal**, siguiendo 0086 (el comercio, en el texto): los aportes de cada casa (0085 §1), los regalos, el banquete de alianza, los tratos con un vecino y los huéspedes (`economia.md` §18–§19) se juegan en `galsim_texto` y llegan a Unreal después de la demo, con el trueque y la pestaña Tratos.
 - **En el núcleo puede estar antes** (la Antía del núcleo; §15.1 ya contaba 1–1,5 semanas para los aportes, que son la mitad de la E4a; la E4 entera, 5,5–6,5 a ojo, `economia.md` §19.13). Con la E4 encendida y sin jugador, el castro de la demo solo recibe 1–3 huéspedes de boda al año; la demo no los dibuja y no cambia nada de lo que se ve.
 - **Pregunta 55** (`pendientes.md`, no bloquea): si el director quiere ver en la demo un regalo de otoño con «lo que pone cada casa» (b, +1,5 semanas de Antía y 0,5 de Xoán, por confirmar: hacia el 10-12-2027) o todo (c). Si sale la b, entra en U3c (otoño) junto al robo: la misma asamblea de otoño y la gente que sale al camino.
+
+## 16. «¿Por qué?» a un clic (Roi, 25-12-2026; P1512–P1518; parada U2b, 19-3-2027)
+
+Es la mejora 2 de `referencias-distancias.md` §4. Todo es de detalle (0020 §2): va como provisional y se enseña en U2b. No cambia ninguna regla; no hay pregunta para el director.
+
+### 16.1 Objetivo y sensación
+
+Que el jugador **nunca se quede con un «¿y esto por qué?»**. Cada cifra o estado que se sale de lo normal (una casa que va justa, una obra que no avanza, una zona sin gente, alguien en cama) dice su causa en una línea, con las palabras del texto. Da sensación de simulación seria (el mundo tiene razones) y de juego honesto (no hay dados escondidos). La referencia de mecánica es la ficha con causa de *Crusader Kings* (`menus.md` §1), pero más corta: una línea, no un desglose.
+
+**Información imperfecta, a propósito:** el «¿por qué?» dice lo que **sabe tu gente**, nunca la verdad del núcleo. Un robo sin averiguar dice «no se sabe quién fue» (como `robos` y `talk_closed`, 0085); la muerte de una criatura, la causa contada (`DeathCauseTable`); la previsión de la siega, lo visto en el campo. Honesto no es omnisciente.
+
+### 16.2 Cómo se ve (P1512)
+
+- **Ratón encima** de una cifra o un estado que tiene causa (0,4 s): aparece **una línea** debajo, en la misma tipografía de la ficha. **Clic:** la línea se queda fija y, si la causa tiene sitio (una casa, una obra, una zona), un nombre subrayado dentro lleva la cámara allí.
+- **Forma:** `estado: causa · causa`. **Como mucho dos causas**, en el orden en que las da el texto (el que más pesa primero, como ya hace la concordia, `concord_words`). Si el texto tiene más, la línea acaba en «…» y el clic abre el panel donde está entero (la despensa de la casa, la obra, Zonas).
+- **Se lee sin color:** empieza siempre por la palabra del estado («Justo por ahora: …», «Sin avanzar: …»); el color, si lo hay, es solo refuerzo.
+- **Sin cifras de más** (0082): solo las que ya dice esa frase del texto («faltan unas 3 cargas en el montón»). Nada de kilos exactos, ids, porcentajes ni nombres de código.
+- **Qué tiene causa se nota:** las cifras con «¿por qué?» llevan un subrayado fino de puntos (Xoán decide el trazo); las que no, nada. **Sin causa, no hay línea:** nunca «sin motivo conocido» ni una línea vacía.
+- **En las tres densidades** (`menus.md` §4.1): también en la limpia, porque es a demanda.
+- **Una vida:** fuera de U2b. Allí la causa la dicen las personas (charlas, «¿cómo estás?»); un globo de «¿por qué?» rompería la vista de persona (P53).
+
+### 16.3 El inventario: qué lleva «¿por qué?» y de dónde sale (P1513)
+
+Lo que ve el jugador de la demo (§2.3, §5.4 y la interfaz del gestor de Xoán, `menus.md` §21.2). **Existe**: la frase ya la escribe el texto hoy. **A medias**: la frase existe pero en otra pantalla o falta escoger cuál. **Nueva**: hay que escribirla (Antía la saca del núcleo; Iria revisa el tono).
+
+| Dónde | Cifra o estado | Causa en el texto de hoy | ¿Existe? |
+|---|---|---|---|
+| Barra | **Comida del castro** (estado y horquilla) | Las casas que van cortas, justas o llegan (`larder_header`) y, si cambió, «Quién tira del total» (`larder_pulls`, las dos primeras filas) | Existe |
+| Barra | **Gente** (número) | Lo último que la cambió: nacimiento, muerte o marcha, con la línea del parte («…, con su pareja», la causa contada) de los últimos 30 días; como mucho dos | A medias: las líneas existen; falta escoger las dos últimas |
+| Barra | **Prestigio y rango** | `rank_progress` (lo que falta para el siguiente y el de abajo) y la voz rival (`rival_words`); si bajó, las casas «mal» del último cierre con su razón (pasó hambre · sin techo en invierno · encargos · mandaste a su casa) | Existe (del cierre, `command_text.cpp`) |
+| Barra | **Concordia** (si entra en los 6 indicadores) | `concord_words`: ya da el nivel y dos causas. Es el modelo de todo el apartado | Existe |
+| Barra | **Meta del año** (U3, mejora 5) | `goal_measure` y `goal_deadline_words` | Existe |
+| Despensa, tarjetas | **Comida** de una cosa o casa | `food_verdict_words` («justo para la siega», «se acaba a mediados de …», «vive al día (…)») y, con histéresis, «(aún …)» | Existe |
+| Despensa, tarjetas | **Ganado** | Las frases del plan del castro (`herd_text.cpp`: «el castro guarda …, porque hay pocas para tanta gente», «no se rehace este año») | Existe |
+| Despensa, tarjetas | **Leña** | Días de leñera frente al invierno y «ya sobra» del acopio (`zones_text.cpp`, `kWhyPlenty` y la línea de `lena_sobra_dias`) | Existe |
+| Despensa, tarjetas | **Montón de la obra** | `pile_demand` con las palabras de `stall_words` (falta material: piedra, roble…) | Existe |
+| Despensa, tarjetas | **Simiente** | Si va corta: «sembró menos» (suceso 95) o lo prestado (simiente prestada, P1067) | Nueva (frases cortas) |
+| Ficha de casa | **Comida** | El veredicto (arriba) y **qué la movió** en los últimos 60 días: le robaron, se quemó la siembra, sembró menos, bocas nuevas, prestó | A medias: el veredicto existe; «qué la movió» es nueva (del registro de la casa: 62, 81, 95, nacimientos, 90–92) |
+| Ficha de casa | **Resentida** (`trust_note`) | Las razones de su último cierre (arriba) y lo que le falta para que se le pase (`command_text.cpp`, P702) | Existe |
+| Ficha de casa | **La confianza bajó entre cierres** | Una frase por causa de confianza que toca la demo: insististe, mandaste, impusiste, la quema que se escapó, lo prestado que no volvió, el perdón, la meta | A medias: solo la quema tiene frase (`mountain_text.cpp`); las demás, nuevas |
+| Ficha de casa | **Sin techo / obra de su casa** | `stall_words` de su obra, o «Sin techo y con el invierno encima, no paramos» | Existe |
+| Ficha de casa | **Pasan frío / sin fuego entero** | La leñera corta (`hearths`, días de leña) | A medias: «pasa mucho frío por la noche» existe; el porqué (sin leña en casa) es nuevo |
+| Ficha de persona | **En cama** | El suceso que la tumbó: «ha cogido el catarro de …», «se empapó y ya tose», «mal de pecho, grave», la herida (`war_event_line`), recién parida | Existe (líneas del parte; falta escoger la última de esa persona) |
+| Ficha de persona | **Hambrienta** | El veredicto de su casa (arriba) | Existe |
+| Ficha de persona | **Agotada / muy cansada** | La franja dura de ayer y la noche (frío, vela, la noche fuera de una persecución) | Nueva |
+| Ficha de persona | **Cojea u otra secuela** | La herida que la dejó (suceso 57 fase 3) | Existe |
+| Ficha de persona | **«¿Por qué está aquí?»** (su franja) | El motivo de la agenda: zona y por qué, leña corta, cuidar a una criatura (`minder_of`), perseguir | Nueva. **Fuera de U2b**; deseable en U3a |
+| Ganado (ficha del rebaño) | **Cabezas que faltan / no se rehace** | Las del plan (arriba) y el robo (suceso 62) | Existe |
+| Obras | **Sin avanzar** | `stall_words`: parada por orden, falta material (cuál y cuántas cargas), la casa dijo que no, espera a la estación, falta gente, otra obra | Existe |
+| Zonas | **Pedía N, van M** | `zone_why_words` (en la siega no sobra nadie, no es su tiempo, ya sobra…) | Existe |
+| Zonas | **Parada: sobra** | La línea del acopio que para (raya y días de leña) | Existe |
+| Zonas | **El «no» de un encargo** | `zone_reason_words` con `trust_words` («(se fía de ti, pero no del todo)») | Existe |
+| Monte (en Zonas) | **La quema no salió / se aplazó** | Las líneas del suceso 80 (lluvia, víspera poco seca, poca gente) y `burn_reason` | Existe |
+
+**No llevan «¿por qué?»** (porque no hay causa que contar o ya está a la vista): estación, hora y tiempo; velocidad; días a la asamblea; normas en vigor (el clic abre la Asamblea, donde está cada voto con su razón); los avisos (ya llevan causa, `menus.md` §4.1); el resultado de la asamblea (ya va casa por casa); la edad, los oficios y sus niveles; las cifras sueltas de kilos y cabezas (son lo que hay, no un estado).
+
+**Cuenta:** 26 entradas: 19 existen, 4 a medias y 3 nuevas (una fuera de U2b). Lo nuevo es poco y acotado (§16.5).
+
+### 16.4 Reglas (P1514)
+
+1. **Una sola definición en el texto.** Cada «¿por qué?» es `TextGame::why(cosa, sujeto)` y llama a las funciones de la tabla; Unreal pinta los bytes tal cual (ADR 0045, bloques 3–5: no compone frases). El texto gana también la orden `porque <cosa> <sujeto>` (alias en la ayuda), para que el jugador del texto lo tenga y para las pruebas.
+2. **Solo con causa:** `why` devuelve vacío si el estado es el normal (suficiente, avanza, va la gente pedida, sana). Vacío ⇒ sin subrayado.
+3. **Lo que se sabe:** las mismas reglas que el resto del texto sin `--pruebas` (0082, QA 0082): sin ids, sin «huella», sin cifras que no diga la pantalla, sin nombrar al ladrón que el castro no sabe.
+4. **Corto:** una línea (≤ 140 caracteres; a 1080p cabe en la ficha), ≤ 2 causas unidas con « · »; lo demás, «…».
+5. **Mismo día:** la causa es la del último día cerrado, como la ficha (no se adelanta a lo que pasa en el día en curso).
+
+### 16.5 Para Antía (P1515, P1516)
+
+**La interfaz C** (bloque 3, junto a `galsim_game_sheet`): una función nueva, de solo lectura, que devuelve los bytes de `TextGame::why`:
+
+```c
+#define GALSIM_WHY_BAR_FOOD 0u     /* id 0 */
+#define GALSIM_WHY_BAR_PEOPLE 1u
+#define GALSIM_WHY_BAR_RANK 2u
+#define GALSIM_WHY_BAR_CONCORD 3u
+#define GALSIM_WHY_BAR_GOAL 4u
+#define GALSIM_WHY_LARDER 10u      /* id = household; thing 0-9 as GALSIM_LARDER_THINGS */
+#define GALSIM_WHY_HOUSE_TRUST 11u /* id = household */
+#define GALSIM_WHY_HOUSE_ROOF 12u
+#define GALSIM_WHY_HOUSE_HEARTH 13u
+#define GALSIM_WHY_PERSON 20u      /* id = person; thing = the word (bed, hungry, tired, sequel) */
+#define GALSIM_WHY_HERD 30u        /* id = household */
+#define GALSIM_WHY_WORK 40u        /* id = work */
+#define GALSIM_WHY_ZONE 50u        /* id = zone; thing 0 short of people, 1 plenty, 2 refusal */
+#define GALSIM_WHY_BURN 51u        /* id = site */
+size_t galsim_game_why(galsim_game* game, uint32_t kind, uint32_t id, uint32_t thing, char* out, size_t capacity);
+```
+
+Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y esto es una línea con «vacío = sin causa»; los códigos y su orden los fija Antía. Es una función nueva (no cambia ninguna estructura de `c_api_smoke.c`); si sube `GALSIM_API_VERSION`, lo decide ella. **En el hilo:** las de la barra se publican con la foto de cada día (`FGalSimWorker`, cinco llamadas); las de una ficha, solo con la ficha abierta (`WatchSheets`). El coste se mide con `galsim_bench --texto` (sin presupuesto propio: es lectura a petición).
+
+**Lo nuevo del núcleo y del texto** (frases nuevas, Iria revisa el tono): (a) escoger las dos últimas líneas de gente y de cama de una persona o del castro (sin frases nuevas); (b) «qué movió la comida de la casa» y la simiente corta, del registro de la casa en 60 días; (c) una frase por causa de confianza de la demo (1–6, 11–13, 15); (d) agotada (la franja dura de ayer y la noche); (e) sin fuego entero por la leñera. La (f), «¿por qué está aquí?», queda para U3a.
+
+**La prueba** `texto_porque` (y su gemela `texto_interfaz_porque`):
+1. Juega `un_ano.txt` y `zonas.txt` (y `mando.txt` para el rango y la confianza). Cada día, para cada entrada del inventario y cada sujeto vivo (casas, obras, zonas, la gente en cama o con una palabra), compara `galsim_game_why` con la orden `porque` del texto: **idénticas byte a byte**.
+2. **Es una frase del texto:** cada causa (lo que va tras «estado:», partido por « · ») aparece tal cual en lo que el texto escribió ese día o en la pantalla de su sitio (el parte, `despensa <casa>`, `obra <n>`, `zonas`, `gente`, `ganado`). Una frase nueva de §16.5 entra en su pantalla antes de entrar aquí.
+3. **Forma:** una línea, ≤ 140 caracteres, ≤ 2 causas, sin ids, sin códigos (`k[A-Z]`), sin cifras que no estén en la frase de origen.
+4. **Cobertura:** cada entrada «sí» del inventario da no vacío al menos una vez en el año de los guiones (si un guion no la alcanza, un caso de `se_ve/porque_<cosa>.txt` la fuerza con los ganchos de `--pruebas`).
+5. `validar_unreal.py` ya comprueba que no hay frases en Unreal; nada nuevo allí.
+
+**Coste a ojo (sin medir):** Antía 1–1,5 semanas (la función, `why`, (a)–(e) y la prueba), Iria 0,5 días (frases de (b)–(e)), Xoán 0,5 días (el trazo del subrayado y la línea). Es algo más de la semana de §4 por las frases nuevas; si no cabe, (b)–(e) se caen y su entrada se queda sin subrayado en U2b (la regla 2 lo permite).
+
+### 16.6 Métrica (P1517; DU12 en §8)
+
+- **DU12a · cinco cosas raras:** Uxía prepara una partida (semilla y día) con cinco situaciones: una casa que va justa, una obra parada, una zona de leña sin gente, alguien en cama y el rango o la confianza que bajó. El director (antes, Uxía como jugadora) **encuentra la causa de 4 de 5 o más sin preguntar, en 5 minutos** y la dice con sus palabras.
+- **DU12b · honesto:** `texto_porque` en verde: el 100 % de los «¿por qué?» de la interfaz son frases del texto (§16.5, puntos 1–3).
+- **DU12c · cobertura:** en 20 días de U2b con la partida de DU12a, toda cifra subrayada da una línea y ninguna cifra con causa del inventario queda sin subrayar (registro de la capa frente a `galsim_game_why`).
+
+### 16.7 Riesgos
+
+- **Una línea que no cabe** en otro idioma o a menor resolución: se corta en «…» y el clic abre el panel; la prueba mide los 140 caracteres en castellano.
+- **Que la causa mienta por la histéresis** (la casa «aún justa» cuya causa ya pasó): se dice con el «(aún …)» del texto, que ya explica por qué no cambia.
+- **Que diga de más:** la tentación de usar la verdad del núcleo (quién robó, la previsión exacta). La regla 3 y el punto 3 de la prueba lo impiden; Iria lo vigila en U2b.
+- **Que sea casi gratis solo en apariencia:** 7 de 26 entradas necesitan escoger o escribir; por eso van marcadas y la regla 2 deja que lleguen tarde.
+
+### 16.8 Provisionales (en `provisionales.md`)
+
+P1512 (cómo se ve), P1513 (el inventario), P1514 (reglas), P1515 (la función de la interfaz C), P1516 (la prueba), P1517 (DU12) y P1518 (Una vida y «¿por qué está aquí?», fuera de U2b).
+
+---
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 
