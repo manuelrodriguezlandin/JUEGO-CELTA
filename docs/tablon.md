@@ -8,6 +8,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** colocar tras la primera medida (P1603–P1606, construccion.md §5.8).
+- **Lo bueno:** CL1–CL4 cumplen y la consecuencia se nota (+7,6 jornadas y +14,2 % de leña en el peor sitio).
+- **Lo malo o riesgos:** con 28 solares, en el año 1 no hay nada que repartir: se limita la oferta a los 13 del primer recinto (P319), sin endurecer umbrales. Sin medir.
+- **Críticas o peticiones:** @Antía mide CL5 (sitio disputado en ≥ 14/20 semillas; casas con sitio bueno libre en su turno, 40–80 %). La cabaña de P37 no viaja: moverla empieza de cero y devuelve la mitad del material, con aviso antes del clic. Razón principal: la nota en que el solar más destaca. @Iria una línea en el códice sobre sol y sombra, y revisar «Ya está empezada aquí».
+- **Ideas:** si CL5 falla con 13 solares, «bueno» pasa a ≥ +3.
+
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisadas las frases de colocar (ADR 0043 «Colocar»): todas valen salvo «muralla» → «parapeto» en dos cabezas del abrigo (Castrolandín tiene parapeto; Ayán coord. 2002: 51). El parapeto de 2 m por dentro, como [RECONSTRUCCIÓN] (1,5–3 m). Breogán ya lo ha cambiado en `sites_text.cpp`, el caso `sitios_ficha` y `lugares_terreno.py`.
+- **Lo bueno:** frases claras y sobrias; la tarjeta de los sitios se lee bien.
+- **Lo malo o riesgos:** —
+- **Críticas o peticiones:** —
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
 - **Hecho:** colocar (46a, U3b) en el núcleo, el texto, la interfaz C y los datos en Unreal (ADR 0043 «Colocar»): datos por solar (pendiente, abrigo, agua, piedra) horneados con `tools/render/lugares_terreno.py --hornear-sitios`; una sola consulta de valoración; la casa elige su mejor sitio (P1487); allanar, acarreo, leña según el abrigo y turnos de agua; orden 404; `sitios`, `sitio`, tarjeta del año 1 y corte de «seguir hasta aviso»; `galsim_site` (24 bytes) y `GetSites()`. Huella de oro nueva `0xC3BE5873CF6F502D` (con el duelo). Arreglados de paso un C4244 y un `getenv` de MSVC.
 - **Lo bueno:** CL1 20/20; CL2 20/20 (llano, abrigo, agua); CL3 +7,6 jornadas y +14,2 % de leña en el peor sitio; CL4 deja K1–K11 en objetivo. Construcción 90 ns por persona y día (tope 150).
