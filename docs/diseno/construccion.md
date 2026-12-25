@@ -346,6 +346,12 @@ SOLAR PARA LA CASA DE BOUTIA · bueno (ramo)
 - **Piedra** (P1605): la razón principal pasa a ser la nota a favor en la que **ese solar destaca más frente a los demás libres** (su nota menos la mediana de los libres); al empate, el orden de la tabla. La piedra sale cuando de verdad distingue al sitio. Si aun así no sale nunca, se queda en la ficha y en la consecuencia, sin icono: no se inventan diferencias.
 - **Sol y sombra** (P1606): no se fuerzan. En la demo el abrigo es del relieve y del viento; «sol» y «sombra» quedan para cuando se coloque en cualquier punto de la croa (§5.6). El códice lo dice.
 
+**Tras la segunda medida de Antía** (Roi, 25-12-2026; provisionales P1609–P1612). Con los 13 solares, solo el 29 % de las casas encuentra libre un sitio bueno en su turno: faltan buenos, no sobran (con ≥ +3 baja al 12 %, la palanca iba al revés).
+- **«Bueno» = valor ≥ +1** (P1609): medido por Antía, la mediana sube al 50 % y CL5 cumple. Es una línea de datos y no mueve huellas.
+- **K4a con tope 21,0 %** (P1610): el 20,8 % viene de que las casas del año 1 caen en sitios peores y allanan más en primavera. Ese es justo el coste que colocar debe enseñar; bajar `sitio_allanar_jornadas` lo borraría. Si pasa de 21,0 %, se revisa.
+- **Los abrigos, primero a los solares que aún no se ofrecen** (P1611, se confirma lo de Antía): si no, se comían 4 de los 13 y el reparto de la tarjeta perdía sentido.
+- **La cabaña desplazada porque otra casa eligió su sitio también empieza de cero** (P1612, se confirma con un matiz): misma regla que P1604 (la mitad de material al montón, las jornadas se pierden), pero la tarjeta lo avisa a la casa que elige («Desplaza la obra empezada de …») antes del clic, para que sea su dilema y no una sorpresa.
+
 #### 5.8.1 Para Antía (lo programa después; no ahora)
 
 **Lo que ya hay:** los 13 solares de `construccion.json` (`tipo: solar`, `x_dm`, `y_dm`, `diametro_max_dm`), `ConstructionSystem::find_site` (el primer solar libre de la lista) y `site_free`, la orden 400 con su sitio (`sugerir-obra <casa> cabaña x y` en el texto) y, como modelo de «la ayuda propone», `ZonesSystem::suggested()` y `zona sugerir`. No hay ninguna valoración de sitios.
