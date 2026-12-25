@@ -115,3 +115,4 @@ Habla y frases:
 - Estrabón III 3, 7 cotejado en LacusCurtius (Loeb p. 73–75): «sleep on the ground»; «coarse cloaks, in which they sleep, on their beds of litter»; «stationary seats builded around the walls» (asientos fijos y construidos: banco de tierra, no tablas).
 - Pendiente en la biblia: el hacha de hierro dentro de casa de noche (§2.5 la pone bajo el alero); `trabajo…` §10.4 dice «sin paja guardada» el año 1 pero `alto-do-castro.md` §8.3 sube paja para la cubierta: aclarar «sin paja en los lechos».
 - Casa nueva del año 1 = sin hollín (indumentaria §5.1): vigilarlo en todo render de interior.
+- 26-12: desde la nube abre revistas.usal.es (Zephyrus en PDF, con curl -L); siguen bloqueados musarqourense, viladonga, castrosdeasturias.es y gladius.revistas.csic.es. Puñal de antenas del NO: puño de bronce según extractos (tareas-pc §4.30).

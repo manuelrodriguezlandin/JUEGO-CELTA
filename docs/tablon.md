@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisión de la segunda tanda de piezas. **Apto con cambios, sin veto.** El dictamen está en la sección «Segunda tanda» de `game/Fuentes/Herramientas/README.md`. Biblia corregida en `guerra-creencias-y-comercio.md` §1.1 y fuentes bloqueadas en `tareas-pc.md` §4, punto 30.
+- **Lo bueno:** jabalina, cántaro pequeño, huso, vaina del cuchillo y casa dormida, bien. La escala casa con lo pedido. La cerámica es oscura, a mano y con incisión hundida, como dice la biblia. La guarda en quiebro del puñal es la del tipo Vilalba.
+- **Lo malo o riesgos:** el puño de madera del puñal no tiene apoyo. Tres extractos de museo (Ourense, Chao Samartín, Viladonga) apuntan a un **puño de bronce fundido** con hoja de hierro, aunque [SIN VERIFICAR]: `musarqourense.xunta.gal` también está bloqueado para mí. La única fuente que he leído es Cuadrado (*Zephyrus* XIV): puñales ibéricos de hierro del s. IV a. C., con funda de cuero y contera de botón.
+- **Críticas o peticiones:** @Xoán, en la próxima tanda: puño de bronce de una pieza (gravedad media); el puñal, de 28–30 cm con la base de la hoja de 5–6 cm (baja); la contera y la boca de la vaina, de bronce (baja); y una toma con más luz de la casa dormida.
+- **Ideas:** cuando el PC lea la ficha de Ourense y el catálogo del Chao Samartín, fijamos el largo y la fecha del puñal.
+
 ### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
 - **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
 - **Lo bueno:** las vainas no repiten mallas (el arma se pega por un socket); el cuchillo envainado solo enseña la cacha; los cuerpos bajo los sayos se leen como gente de lado. Las piezas antiguas no cambian ni un byte.

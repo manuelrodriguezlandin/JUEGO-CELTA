@@ -1175,6 +1175,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - el artículo de *Estudios Gallegos* (CSIC) sobre el velorio y la lumbre de la casa (M. Mandianes, según el buscador; descarga 305/311/310) y el de X. Castro sobre la comida del velorio (CORE 61917979): qué pasaba con el fuego de la casa del muerto, quién cocinaba y cuántos días;
    - la tesis de N. Figueira Dieste, «Velorio, condución e duelo na aldea galega» (USC), por lo mismo;
    - A. Fraguas Fraguas, «Notas sobre el fuego en Galicia» (el buscador lo asocia a un PDF escaneado de revistas.usal.es, la revista con el ISSN de *Zephyrus*, descarga 2542/2585/7080; sin confirmar que sea ese artículo; hay que leerlo con OCR o a la vista): si habla de antorchas de paja o brezo para andar de noche (*fachos*).
+30. Puñal de antenas del Noroeste (Iria, 26-12-2026; segunda tanda de piezas de Xoán, `game/Fuentes/Herramientas/README.md` «Segunda tanda», y `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §1.1). Bloqueados desde la nube:
+   - la «Peza do mes» de junio de 2017 del Museo de Ourense (`musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf`): tipos Cariño y Vilalba, material del puño y de la hoja, cronología;
+   - la ficha del puñal de antenas de Viladonga (`viladonga.xunta.gal/en/museo/coleccions/pezas/antenna-dagger`);
+   - el catálogo del Museo do Chao Samartín (Villa et al. 2009, fichas 6 y 20–43, en `www.castrosdeasturias.es/descargas/`): el puñal de Taramundi, 243 mm, puño y contera de bronce y hoja de hierro, según el extracto;
+   - un artículo de *Gladius* (`gladius.revistas.csic.es`, descarga 56/57/57) que el buscador da sobre el tema;
+   - y, si se encuentra, la monografía de A. Veiga sobre los puñales de antenas galaico-asturianos (1980, según el extracto).
+   Sirven para fijar el puño (de bronce o de hierro), el largo y si hay alguno fechado hacia el 300 a. C.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
