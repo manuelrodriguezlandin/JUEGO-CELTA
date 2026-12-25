@@ -2273,8 +2273,8 @@ struct Rp3 {
     std::int64_t pop_stolen = 0;    // heads (cattle x3)
     std::int64_t pop_back = 0;
     std::int64_t pop_wounded = 0;   // ours, from that day, in the theft's conflict and its children
-    std::int64_t pop_heavy = 0;     // conflicts of weight 3-4 of that root (the theft's, or opened from that day)
-    std::int64_t pop_heavy_born = 0;  // ... only those opened from that day (not the theft's claim): shown, not judged
+    std::int64_t pop_heavy = 0;     // conflicts of weight 3-4 of that root (the theft's, or opened from that day): shown, not judged
+    std::int64_t pop_heavy_born = 0;  // ... only those opened from that day (not the theft's claim): judged (P1582)
     std::int64_t pop_heavier = 0;     // the theft's claim that ended heavier than the day one could go: shown, not judged
 };
 
