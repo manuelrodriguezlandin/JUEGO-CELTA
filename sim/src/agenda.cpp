@@ -2788,7 +2788,8 @@ void AgendaSystem::plan_today(const World& world) {
     // then one person of every other house that sent none (who heads it, or
     // else its eldest adult who can), to the house in mourning with most
     // people. Only who has the evening free (the cooking and the watch stay),
-    // never in bed, out with a party, lying in nor in their own mourning.
+    // never in bed, out with a party, lying in nor in their own mourning. On a
+    // feast day the gathering of the feast goes to the door too.
     if (gather_activity_ != kNone && mourning_castro != kNoSettlement &&
         std::any_of(mourning_houses_.begin(), mourning_houses_.end(), [&](const MourningHouse& mh) { return mh.first == today; })) {
         struct Wake {
@@ -2796,16 +2797,28 @@ void AgendaSystem::plan_today(const World& world) {
             PersonId dead = kNobody;
             std::size_t size = 0;
         };
+        // One door per dead: if the death split its house (a widow who now keeps her own),
+        // the part with most people (then the lower house).
         std::vector<Wake> wakes;
         for (const MourningHouse& mh : mourning_houses_) {
             if (mh.first != today || facts[mh.house].family >= families.size()) continue;
-            wakes.push_back(Wake{mh.house, mh.dead, families[facts[mh.house].family].members.size()});
+            const Wake w{mh.house, mh.dead, families[facts[mh.house].family].members.size()};
+            const auto same = std::find_if(wakes.begin(), wakes.end(), [&](const Wake& o) { return o.dead == w.dead; });
+            if (same == wakes.end()) {
+                wakes.push_back(w);
+            } else if (w.size > same->size) {
+                *same = w;
+            }
         }
         wake_.assign(all.size(), kNobody);
         const auto can_go = [&](PersonId m) {
             const Facts& f = facts[m];
             if (!f.planned || all[m - 1].home != mourning_castro || f.lying_in || m == watcher_) return false;
-            if (!has_slot(free_[m - 1], kEvening) || plans_[m - 1][kEvening].activity == chase_activity_) return false;
+            // A free evening, or the feast's gathering (the door before the feast, as the house in
+            // mourning; in the croa, or at home if it rains).
+            const SlotPlan& evening = plans_[m - 1][kEvening];
+            const bool feast_evening = feast != nullptr && evening.activity == feast->activity;
+            if ((!has_slot(free_[m - 1], kEvening) && !feast_evening) || evening.activity == chase_activity_) return false;
             if (house_mourning(household_[m - 1]) != nullptr) return false;
             if (with_needs(m) && in_bed(m)) return false;
             return !(defence && conflicts_->party_slots(m, today) != 0);
@@ -2948,7 +2961,7 @@ void AgendaSystem::capture_deaths(const World& world, std::int64_t today) {
     // harvest ends a mourning past its first dias_duelo_faena days (P854, D3).
     const bool harvest = harvest_day(world.date().day_of_year);
     std::erase_if(mourners_, [&](const Mourner& m) {
-        return m.last < today || m.person > all.size() || all[m.person - 1].is_dead() ||
+        return m.last < today || m.person > all.size() || all[m.person - 1].is_dead() || m.dead > all.size() ||
                (harvest && m.first <= today && today - m.first >= params.mourning_harvest_days);
     });
     const SettlementId castro = assembly_ != nullptr ? assembly_->player_settlement() : kNoSettlement;
@@ -2991,7 +3004,10 @@ void AgendaSystem::rebuild_mourning_houses(const World& world) {
     const std::int64_t day = planned_day_;
     const std::span<const Person> all = world.people().all();
     for (const Mourner& m : mourners_) {
-        if (m.first > day || m.last < day || m.person > household_.size() || all[m.person - 1].is_dead()) continue;
+        if (m.first > day || m.last < day || m.person > household_.size() || m.person > all.size() || m.dead > all.size() ||
+            all[m.person - 1].is_dead()) {
+            continue;
+        }
         const PersonId house = household_[m.person - 1];
         if (house == kNobody) continue;
         const auto it = std::lower_bound(mourning_houses_.begin(), mourning_houses_.end(), house,

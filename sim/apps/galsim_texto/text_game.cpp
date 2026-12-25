@@ -837,12 +837,11 @@ std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
     const SlotPlan* plan = agenda_ != nullptr ? agenda_->plan(id, slot) : nullptr;
     if (plan == nullptr) return "-";
     const AgendaData& data = agenda_->data();
-    std::string text = data.activities[plan->activity].name + " (" + data.places[plan->place].name + ")";
+    // P1546: the evening at the door of a house in mourning, instead of «(Casa)». [→ IRIA] the words.
+    const bool wake = slot == agenda_code::kEvening && agenda_->wake_of(id) != kNobody && agenda_->planned_day() == world_.days_elapsed();
+    std::string text = data.activities[plan->activity].name +
+                       (wake ? " (ante la casa de " + name_of(house_head(agenda_->wake_of(id))) + ")" : " (" + data.places[plan->place].name + ")");
     if (plan->secondary != agenda_code::kRest) text += " + " + data.activities[plan->secondary].name;
-    // P1546: the evening at the door of a house in mourning. [→ IRIA] the words.
-    if (slot == agenda_code::kEvening && agenda_->wake_of(id) != kNobody && agenda_->planned_day() == world_.days_elapsed()) {
-        text += " ante la casa de " + name_of(house_head(agenda_->wake_of(id)));
-    }
     return text;
 }
 
