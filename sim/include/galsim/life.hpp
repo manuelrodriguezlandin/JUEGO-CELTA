@@ -545,6 +545,9 @@ public:
     PersonId baby_with_her(const World& world, std::size_t slot) const;
     // P1147, P1173: «descansar» and «reunirse» are no task anybody counts on her for; nor «duelo»
     // (P856: in Una vida going back to work the day after a death is her decision).
+    // P1591: whether the talk keeps quiet for her in `slot` today (her house in mourning, or at
+    // the door of another house in mourning in the evening): one definition for the core and D6.
+    bool mourning_quiet(const World& world, std::size_t slot) const;
     bool counts_as_task(std::uint8_t activity) const noexcept {
         return activity != agenda_code::kNone && activity != agenda_code::kRest && activity != act_meet_ && activity != act_mourn_;
     }

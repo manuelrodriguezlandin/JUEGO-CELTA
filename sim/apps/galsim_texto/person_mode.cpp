@@ -649,8 +649,12 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
             if (!with.empty() && baby.rfind(", con ", 0) == 0) baby.replace(0, 6, " y con ");
         }
     }
-    out << tidy_commas("Estás " + here + (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with) + baby)
-        << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
+    if (const std::string door = wake_scene_line(); !door.empty()) {
+        out << door;  // P1592 (Iria): at the door of a house in mourning, or the people at yours
+    } else {
+        out << tidy_commas("Estás " + here + (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with) + baby);
+    }
+    out << ". Haces: " << lower_first(slot_activity_name(led_, slot_, mine->activity));
     if (mine->secondary != agenda_code::kRest) out << " y, a la vez, " << lower_first(data.activities[mine->secondary].name);
     out << ".\n";
     // The weather of this slot.
@@ -674,6 +678,8 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     mark(ViewPart::kExpected);
     // P966: at dawn, a promise of today whose task of her house changed since she said yes.
     if (slot_ == agenda_code::kMorning && vida()) {
+        for (const std::string& line : dawn_death_lines()) out << line << "\n";  // P1589
+        if (const std::string line = rite_dawn_line(); !line.empty()) out << line << "\n";  // P1590
         if (const std::string line = expecting_dawn_line(); !line.empty()) out << line << "\n";  // P1285
         for (const std::string& line : dawn_lines()) out << line << "\n";
         // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
@@ -1016,6 +1022,8 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                 break;
             }
             case event_kind::kDeath: {
+                // P1589: a death of hers told at dawn is not said again at night.
+                if (death_told_at_dawn(e)) break;
                 line = "Muere " + told_name(e.subject) + ".";
                 // P1225 c (Q4-5, Iria): to the mother, father or a sibling of a child, their own words.
                 const auto dead = static_cast<PersonId>(e.subject);
@@ -1107,6 +1115,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                          ? 1
                          : 0;
     }
+    for (const std::string& line : mourning_night_lines()) out << line << "\n";  // P1590 (Iria)
     if (neglected >= 3 && !neglected_tasks.empty()) {  // «hoy», only if she left something today (QA 3 of Uxía, 5)
         out << "Los tuyos no te dicen nada, pero hoy otros han hecho lo que te tocaba a ti (" << neglected
             << " veces en una semana).\n";
@@ -1166,6 +1175,8 @@ void TextGame::show_home(std::ostream& out) {
     out << "Tu casa es la de " << plain_name(house_head(led_)) << ". Duerme " << (night ? "esta noche " : "")
         << sleeps_text(led_, night ? copy_systems_.construction : nullptr) << "; "
         << house_state_text(led_, night ? copy_systems_.construction : nullptr) << ".\n";
+    // P1592 (Iria): the days of mourning of her house.
+    if (const std::string line = own_mourning_line(); !line.empty()) out << line << "\n";
     // Where each of her children under the working age is now, and with whom (QA of Uxía, 8; P505).
     if (copy_ != nullptr && copy_systems_.agenda != nullptr && slot_ < agenda_code::kSlots) {
         const AgendaSystem& agenda = *copy_systems_.agenda;

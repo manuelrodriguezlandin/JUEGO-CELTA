@@ -124,6 +124,17 @@ public:
     std::string mourned_words(PersonId dead) const;
     std::string mourning_until_words(std::int64_t last) const;
     std::string mourning_days_words(const Event& e) const;
+    // Una vida (mourning_text.cpp, §17.8): her house or first-degree family; how the dead is
+    // named to her («tu pequeña», her own without the number); the dawn of a death of hers
+    // (P1589) and of the rite (P1590); the night's lines; `casa`; the gathering at the door.
+    bool own_kin(PersonId dead) const;
+    std::string mourned_name(PersonId dead) const;
+    bool death_told_at_dawn(const Event& e) const;
+    std::vector<std::string> dawn_death_lines() const;
+    std::string rite_dawn_line() const;
+    std::vector<std::string> mourning_night_lines() const;
+    std::string own_mourning_line() const;
+    std::string wake_scene_line() const;
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
     // Closing lines: final date, state hash, where the orders are and how to

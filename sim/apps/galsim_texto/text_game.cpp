@@ -801,6 +801,16 @@ std::string TextGame::name_of(PersonId id) const {
     if (name == nullptr) return "Sin nombre [" + std::to_string(id) + "]";
     const std::span<const Person> all = world_.people().all();
     bool twin = options_.details || id > all.size();
+    // P1594: in Una vida her own (her house and first-degree family) never carry the number.
+    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size()) {
+        const Person& q = all[id - 1];
+        const Person& me = all[led_ - 1];
+        const bool kin = q.mother == led_ || q.father == led_ || me.mother == id || me.father == id ||
+                         (q.mother != kNobody && q.mother == me.mother) || (q.father != kNobody && q.father == me.father) ||
+                         (demography_ != nullptr && demography_->partner_of(led_) == id) ||
+                         (agenda_ != nullptr && agenda_->household_of(id) != kNobody && agenda_->household_of(id) == agenda_->household_of(led_));
+        if (kin) return name->name;
+    }
     for (const PersonId other : world_.people().living()) {
         if (twin) break;
         if (other == id || all[other - 1].home != all[id - 1].home) continue;

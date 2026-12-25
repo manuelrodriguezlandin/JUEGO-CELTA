@@ -1,0 +1,21 @@
+# P1589-P1592 (demo-unreal.md §17.8): el duelo en Una vida, con Albura, la madre de Reburra (semilla 42; guion de la QA 5 de Uxía).
+llevar Albura
+dias 81
+casa
+seguir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+seguir
+casa
+dormir
+seguir
+seguir
+seguir
+dormir
+dias 3
+fin
