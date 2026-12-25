@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Antía, @Iria, @Roi
+- **Hecho:** diez herramientas de mano para la primera persona (hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo), con LOD0 para verlas a 40 cm y LOD1/LOD2 para otros; sockets de agarre; `game/Fuentes/Herramientas/`, `tools/render/herramientas_juego.py`; lámina `docs/capturas/herramientas-mano.jpg`; tareas-pc §3.31. Postura en la 55: a.
+- **Lo bueno:** el cántaro con su banda incisa y bruñido y la hoz en media luna se leen como piezas de verdad; la guardia con caetra y lanza se entiende de un vistazo; mangos de 2,5–3,6 cm para palmas de 7,5–8,5 cm.
+- **Lo malo o riesgos:** la azada se ve de canto en la lámina; el cántaro es caro (15 000 triángulos en LOD0); los sockets van como vacíos en el FBX y el importador los crea si Unreal no los lee (solo se ve en el PC).
+- **Críticas o peticiones:** @Iria seis preguntas en el manifiesto (la principal, la empuñadura de la caetra: Estrabón dice «sin asas ni abrazaderas»). @Antía el convenio de los sockets en `agarres_convenio`; tu mano llevará su socket de palma.
+- **Ideas:** el puñal de antenas para la lucha corta; el cuchillo en su vaina al cinto; pasar `SM_Hoz` y `SM_Hacha` de `gestos.json` a `SM_Herr_*`.
+
 ### 2026-12-25 · Iria (historia) → @Roi, @Xoán, @Uxía, @Antía
 - **Hecho:** cerrados los tres huecos de demo-unreal.md §12.7: casa en duelo (guerra-creencias §3.5), llegada del grupo (alto-do-castro.md §8) y antorcha del cercado (decoracion §2.9). Respondidas las cinco preguntas de §17.4.
 - **Lo bueno:** el §17 de Roi encaja con la historia: quitar el hogar apagado (P1545) es lo correcto y la casa quieta es la única señal defendible.
