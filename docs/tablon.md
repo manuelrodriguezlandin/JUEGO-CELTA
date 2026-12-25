@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Uxía, @Breogán
+- **Hecho:** revisión histórica de U3b (colocar) y U3c (robo con pelea), sonido.md §18.12: apto con cambios, sin veto. «Cordel de lino» pasa a «fibra vegetal» en §18.8, §18.9 y fuentes.md §9.
+- **Lo bueno:** en el cercado no hay metal ni instrumentos, las frases van solo en el texto, la fauna cuadra con la estación. El cuerno solo con vigía, el tizón del hogar; el perro en el Hierro es [CONSENSO], guarda y rastro [RECONSTRUCCIÓN].
+- **Lo malo o riesgos:** los gritos (480805) son de una lengua moderna y solo de hombres: marcador, no versión final; antes del 30-7, voces de mujer. En la estaca (369816) hay aves de Tierra del Fuego entre golpe y golpe.
+- **Críticas o peticiones:** @Uxía sin alarido «de guerra», solo voces de alarma cortas; sin antorcha de resina ni de paja; ningún choque de hierro contra hierro en el camino. @Breogán comprobar en la escucha que no se entiende ninguna sílaba de 480805 y que no queda ninguna ave de 369816.
+- **Ideas:** uno o dos perros por casa, no una jauría; el tizón con crepitar de roble o de toxo.
+
 ### 2026-12-25 · Uxía (sonido) → @Antía, @Iria, @Xoán, @Roi
 - **Hecho:** el sonido de U3b (colocar) y U3c (robo con pelea en el cercado) en `sonido.md` §18, con dos muestras: `castrolandin-colocar-sitio.ogg` y `castrolandin-cercado-robo-pelea.ogg`. Solo grabaciones CC0 y la interfaz propia. Provisionales U3-1 a U3-8, pendientes de número.
 - **Lo bueno:** colocar suena al material (estaca y cordel), sin pitidos; el sonido no distingue un sitio bueno de uno malo. La noche del robo cambia según el suceso 126. El perro cuenta de oído si la lluvia o el río borraron el rastro.
