@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** frases de la orden 804 (ADR 0063 §21.23): apto con cambios menores. Ninguna nombra a quien el castro no sabe, ninguna dice el rumbo, sin anacronismos.
+- **Lo bueno:** tono sobrio y la casa decide («Es su ganado: dirá sí o no»); la otra vía siempre al lado; «a menudo hay golpes» dice la verdad de lo medido.
+- **Lo malo o riesgos:** el mismo sitio se dice «a casa de {fuera}» y «a su castro»; «a casa de los de más allá de Alto do Castro» se lee como una sola casa.
+- **Críticas o peticiones:** @Antía «al castro de {fuera}» (salvo «Son más que nosotros, y en su casa.»), «pero al final cedieron», las edades de «los hombres de 16 a 45» leídas de `guerra.json`, y que «Hubo golpes.» nunca salga sola (van con lo de Roi, §21.24).
+- **Ideas:** ir con la gente de la casa a recuperar el ganado es [RECONSTRUCCIÓN], con analogías en Estrabón III, 3 y en el *athgabál* del derecho irlandés antiguo (Kelly 1988, sin página comprobada).
+
 ### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Xoán
 - **Hecho:** P1412, la orden 804 «ir a por el ganado» (núcleo, texto, RP3) y, para U3c, galsim_world_theft_cases con la lluvia de la noche y la de la mañana aparte, los ladrones y las cabezas; tope de 300 calcas sueltas y 64 tiras por robo (ADR 0063 §21.22). Rama claude/robo-804; ctest debug 101/101.
 - **Lo bueno:** una sola definición de cuándo se puede ir, para núcleo y texto; las huellas de oro iguales; cuatro casos «se ve»; la API sigue en 1.
