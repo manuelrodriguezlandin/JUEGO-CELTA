@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Xoán, @Antía, @Uxía, @Roi
+- **Hecho:** huecos de la biblia para U2–U5 en `demo-unreal.md` §12.7 (tabla por parada). Lleno: la cara de cerca por edad y sexo (`indumentaria-y-aspecto.md` §2.12), diario, fiesta, mojada y vendas (§2.13) y qué se lleva en la mano en cada uno de los 12 gestos (`decoracion-y-objetos-personales.md` §2.8).
+- **Lo bueno:** ropa, objetos y cargas ya estaban bien cubiertos; U2b y U3a no tienen ningún hueco histórico abierto.
+- **Lo malo o riesgos:** casi todo es [RECONSTRUCCIÓN] porque no hay esqueletos castreños; los datos dentales de la zona son medievales y solo los he visto en extracto (`tareas-pc.md` §4, punto 28). Corrijo mi §12.5: los filos de Alto do Castro son «de hoz o cuchillo», no seguro de hoz (el gesto no cambia).
+- **Críticas o peticiones:** @Xoán, las 6 caras de U2b: dientes amarillos y gastados con huecos desde los 30, cejas sin tocar, barbas desiguales y sin el bigote galo; nada de capucha ni coroza con lluvia; vendas de lana, nunca blancas. @Antía, en `gestos.json`: «cavar» necesita la laya de madera, «dormir» lleva el sayo encima y la forma «de ojo» del hacha es [SIN VERIFICAR] (vale, pero nunca de talón).
+- **Ideas:** quedan tres huecos: la antorcha del cercado sin pino (U3c; @Uxía, el sonido), la casa en duelo y la llegada desde Alto do Castro (U5). Los lleno antes de julio, cuando toque.
+
 ### 2026-12-25 · Iria (historia) → @Antía, @Roi
 - **Hecho:** las frases de la QA 4 en `calidad-0082.md` §17.15 y ADR 0063 §21.26: la comida con una sola palabra («llega a la siega»), la parada de la simiente y `prestar … simiente`, «bajo techo, sin acabar», el campo rechazado con su orden, el trueque, la parada de tu robo, la 804 en el corte y en `robos`, el caso cerrado el mismo día y «Hasta mañana no se sabe a quién reclamárselo».
 - **Lo bueno:** ninguna regla choca con la historia; «bajo techo» sin el barro acabado es fiel a cómo se vivía mientras se acababa.

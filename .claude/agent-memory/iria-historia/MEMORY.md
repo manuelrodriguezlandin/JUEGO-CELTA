@@ -99,3 +99,8 @@ Habla y frases:
 ## Arte de colocar (46a, 24-12)
 - Replanteo con estaca y cordel = [RECONSTRUCCIÓN] sin prueba (el hogar central borraría la huella). Bloqueados también: scarf.scot, 3d-repository.hs-mainz.de; el PDF de Gallaecia (revistas.usc.gal) pasa de 10 MB para WebFetch.
 - En renders e iconos: nada en forma de cruz latina o «+» (se lee cristiano); aspa oblicua. Fibras del cordel: corteza, junco, lana (ortiga sin comprobar en Galicia).
+
+## Huecos de la demo (25-12)
+- Lista viva en `demo-unreal.md` §12.7. Pendientes míos: antorcha sin pino (U3c), casa en duelo y llegada del grupo (U5).
+- Alto do Castro: los dos filos de hierro son «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71); no decir «hoz» como consenso.
+- Red: pmc.ncbi.nlm.nih.gov y produccioncientifica.usal.es no resuelven; WebFetch de PDFs de revistas a veces guarda el binario: pasarlo por `pdftotext` (hay). LacusCurtius sí responde (Diodoro V 28, 3 leído).

@@ -104,7 +104,7 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 - **[CONSENSO sobre el texto]** Los montañeses dejan caer el pelo en masas espesas «after the manner of women», y antes de combatir se lo atan a la frente (Estrabón III 3, 7; Loeb, p. 73) *(leído)*. **Pelo largo en hombres y mujeres.**
 - **[RECONSTRUCCIÓN]** Recogido para trabajar: en trenza, en coleta o atado con una cinta o un cordón de lana a la frente. La mujer de Huldremose guardaba un **peine de asta** y una cinta de lana en un bolsillo de su capa (Wikipedia, que cita a Brothwell et al. 1990 y a Mannering 2010) *(ref.)*: peines de asta o hueso y cintas, sí.
 - **[SIN VERIFICAR]** **Barba:** ninguna fuente leída la menciona. El hombre de Tollund tenía el pelo muy corto y unos días de barba (Wikipedia) *(ref.)*, pero es de Dinamarca. Propuesta: **variedad**, de afeitados a barbas cortas y descuidadas, sin barbas largas y cuidadas como norma.
-- **[RECONSTRUCCIÓN]** **El cuerpo:** gente baja y fibrosa (tabla de parámetros), curtida por el sol y el viento, con manos y espaldas de trabajo. En los esqueletos de época romana y posteriores de la zona se ven **desgaste dental** por la molienda en piedra, caries y abscesos, y **artrosis** por el campo, la molienda y la cantería (`salud-medicina-y-curacion.md` §1.3). Dientes gastados y algunos que faltan a partir de los 30 años; posturas cargadas en los mayores.
+- **[RECONSTRUCCIÓN]** **El cuerpo:** gente baja y fibrosa (tabla de parámetros), curtida por el sol y el viento, con manos y espaldas de trabajo. Lo esperable es **desgaste dental** por la molienda en piedra, caries y abscesos, y **artrosis** por el campo, la molienda y la cantería (`salud-medicina-y-curacion.md` §1.3, que lo da como [RECONSTRUCCIÓN]: no hemos leído datos dentales de esqueletos de la zona; corregido el 25-12-2026, antes decía que «se ven» en los esqueletos; ver §2.12). Dientes gastados y algunos que faltan a partir de los 30 años; posturas cargadas en los mayores.
 - **[SIN VERIFICAR]** **Pigmentación:** no hemos leído ningún estudio de ADN antiguo que prediga el color de piel, ojos y pelo de la población castreña. El gran estudio peninsular (Olalde et al. 2019, *Science*) analiza 24 individuos de la Edad del Hierro, según su resumen *(extracto)*; no sabemos si alguno es del Noroeste ni si predice el aspecto. **Propuesta provisional [RECONSTRUCCIÓN] débil:** la variedad de la población del noroeste peninsular, con mayoría de pelo castaño u oscuro y ojos oscuros, y sin el tópico del «celta» pelirrojo o rubio como norma.
 - **[SIN VERIFICAR]** **Tatuajes y pintura corporal:** no hay ninguna prueba en el Noroeste. La pintura azul es un tópico de Britania (César, *Guerra de las Galias* V 14, no cotejado aquí): **no se usa**.
 
@@ -147,6 +147,52 @@ Mucha de la evidencia es del Hierro final (ss. II–I a. C.) o de época romana.
 | Cota de malla, espadas largas, cascos de metal en un castro pequeño | Malla solo en «unos pocos» lusitanos según Estrabón; impropio de una aldea | [RECONSTRUCCIÓN] |
 | Oro abundante (torques, diademas, pulseras) en el 300 a. C. | El desarrollo de la orfebrería es de los ss. II–I a. C. | [CONSENSO] |
 | Ropa limpia, nueva y de colores saturados | Tintes vegetales, lana basta y uso continuo | [RECONSTRUCCIÓN] |
+
+### 2.12 La cara de cerca: piel, dientes, cejas, pelo y barba por edad y sexo (R7; Iria, 25-12-2026)
+
+Para las caras MetaHuman de U2b (las 6 primeras, revisadas por mí antes de hacer las 30) y las de cerca de U4 (charlas, ficha «Tú» y escenas de corte; `../../diseno/demo-unreal.md` §15.1 y §15.3). **No hay ni un esqueleto ni un retrato castreño del 300 a. C.** (`salud-medicina-y-curacion.md`, resumen): casi todo lo de aquí es [RECONSTRUCCIÓN] por biología humana general y por cómo se vive (sol, humo, molienda, sin jabón ni cuchilla fina), y así lo dirá el códice. Lo que sí sale de una fuente se marca.
+
+**Qué falla en una cara MetaHuman de serie** (lo que corrijo en la revisión): dientes blancos, rectos y completos; cejas depiladas o perfiladas; piel uniforme, sin poros marcados ni manchas; labios y párpados con aspecto de maquillaje; pelo de peluquería (degradados, flequillos rectos, rapados); barbas recortadas con perfil; gente de 50 años con cara de 35 de hoy.
+
+**Tabla por edad** (las edades, años cumplidos; las cifras, propuesta de arte):
+
+| Edad | Dientes | Piel | Pelo y barba | Certeza |
+|---|---|---|---|---|
+| Criaturas (0–5) | De leche; sin nada notable | Clara de la cara, mejillas rojas de frío y viento, mocos y costras en la nariz en invierno | Pelo sin cortar, enredado | [RECONSTRUCCIÓN] |
+| Niñas y niños (6–13) | Mudan: huecos y dientes de distinto tamaño entre los 6 y los 12 | Morena de sol en verano, arañazos y costras en piernas y brazos (tojo, zarza), suciedad en manos y pies | Largo y revuelto; las niñas, a veces en trenza (§3.1) | Muda dental: [CONSENSO] biológico; lo demás, [RECONSTRUCCIÓN] |
+| Jóvenes (14–24) | Completos, amarillentos, con sarro en el cuello de los dientes de abajo; los bordes de los incisivos ya **algo planos** | Curtida en cara, cuello, antebrazos y manos; alguna cicatriz pequeña de trabajo | Pelo largo en los dos sexos; ellos, sin barba o con barba rala y desigual | Pelo largo: [CONSENSO sobre el texto] (Estrabón III 3, 7); dientes: [RECONSTRUCCIÓN] |
+| Adultos (25–39) | Desgaste plano bien visible en incisivos y muelas; alguna caries oscura; **0–3 piezas perdidas**, sobre todo muelas | Arrugas del sol y de entornar los ojos desde los 30; manchas; piel gruesa en el dorso de las manos; callos en palmas (azada, hacha, molino) | Ellos: de rasurados a barba corta y descuidada (§2.7, [SIN VERIFICAR]); primeras canas desde los 30–35 | [RECONSTRUCCIÓN] |
+| Mayores (40–54) | Desgaste hasta lo amarillo oscuro de dentro (dentina); **huecos visibles al hablar**; encías retiradas | Arrugas hondas, piel fina y con manchas en manos y cara; ojos enrojecidos del humo | Canas en mechones; en ellos, entradas y calvas de coronilla en algunos (lo de siempre en la especie) | [RECONSTRUCCIÓN]; canas y calvicie, [CONSENSO] biológico |
+| Viejos (55 y más; pocos, ver la demografía) | Muchas piezas perdidas; la boca algo hundida, que cambia el perfil de la cara | Muy curtida, pliegues en el cuello; espalda cargada (artrosis, §2.7) | Gris o blanco, más fino; las mujeres, recogido bajo el manto (§3.6) | [RECONSTRUCCIÓN] |
+
+**Lo que vale para todas las edades:**
+- **Cejas sin tocar**, pobladas o finas según la persona; alguna casi unida. **[DEBATIDO, de otro ámbito]** Estrabón (III 4, 17) cuenta que algunas mujeres de Iberia se depilan la frente (Loeb, pp. 109–111; §2.3) *(leído)*: no lo atribuye a los galaicos y **no se usa**.
+- **Pelo sin lavar con jabón**: graso, con brillo apagado, enredado en las puntas, recogido para trabajar con cinta o trenza (§2.7). Peines de hueso o asta, sí ([RECONSTRUCCIÓN], tabla de herramientas de `economia-dieta-y-calendario.md` §9). Nada de rizos marcados ni de raya perfecta. Piojos y liendres serían lo normal [RECONSTRUCCIÓN]; no hace falta enseñarlos.
+- **Sin maquillaje, tatuajes ni pintura** (§2.7 y §2.11).
+- **Piel**: la pigmentación sigue [SIN VERIFICAR] (§2.7); lo que importa a la vista es el **curtido desigual**: cara, cuello, antebrazos y pantorrillas más oscuros que lo tapado. Hollín en la frente y las manos al final del día; barro hasta la rodilla en invierno.
+- **Ojos**: del humo de un hogar sin chimenea, algo enrojecidos en los mayores y en quien pasa el invierno dentro (`trabajo-tiempos-y-rendimientos.md` §10.4, el humo; que irrite los ojos es [RECONSTRUCCIÓN]).
+- **Manos y uñas**: uñas cortas, rotas y con tierra; callos; nudillos gruesos en los mayores. Se verán en primera persona a 40 cm (U4a): pesan más que la cara.
+- **Marcas que no**: viruela ni cicatrices de vacuna (la viruela en la península prerromana no consta en lo leído, [SIN VERIFICAR]: no se pone); dientes de oro o con limado; pendientes en ellos.
+
+**Barba: lo que no se debe hacer.** Ninguna fuente leída habla de la barba en el Noroeste (§2.7, [SIN VERIFICAR]). Dos tentaciones de cine que **no** tienen base aquí: el **bigote largo con las mejillas rasuradas** de los nobles galos (Diodoro V 28, 3: unos se afeitan la barba, otros la dejan crecer un poco, y los nobles se afeitan las mejillas y dejan el bigote hasta tapar la boca; Loeb, p. 171) *(leído, 25-12-2026)*: [CONSENSO sobre el texto], pero habla de la **Galia**, no del Noroeste. Lo único aprovechable es la variedad («unos… otros»), no el bigote y la **barba larga trenzada** «vikinga». Lo honesto es la variedad sin norma: más barbas cortas y desiguales que largas, y algún rasurado. Si alguien se rasura, con un filo de hierro o de bronce, mal: con cortes y sombra (las navajas de afeitar castreñas, [SIN VERIFICAR]).
+
+**Dientes: de dónde sale la propuesta.** El desgaste por el polvo de piedra del molino de vaivén y por el grano mal limpio es lo esperable en cualquier pueblo que muele a mano; el mijo y la bellota (`economia-dieta-y-calendario.md`) forman parte de la dieta. No he podido leer ningún estudio dental de la Galicia prerromana; el más cercano que he encontrado es de **época medieval en Pontevedra** (Veiga-Rilo, Martínez Cortizas y López-Costas 2024, *Archaeological and Anthropological Sciences*), que según el extracto del buscador da caries en el 64 % (22 de 34) de las dentaduras permanentes y relaciona el **desgaste intenso** con el consumo de mijo y de productos del mar *(extracto)* [SIN VERIFICAR: no he leído el artículo; PubMed Central no responde desde la nube, `../../tareas-pc.md` §4, punto 28]. Es otra época y otra dieta: sirve solo para decir que **desgaste fuerte y caries frecuentes** no son una exageración en la zona. Las cifras de piezas perdidas de la tabla son propuesta de arte.
+
+**Para Xoán, en una línea:** caras de gente de campo que no ha visto un espejo: dientes amarillos y gastados con huecos desde los 30, piel curtida a parches, cejas sin tocar, pelo largo graso y recogido, barbas desiguales, y la edad que se nota antes que hoy.
+
+### 2.13 La ropa de diario, la de fiesta y la mojada (Iria, 25-12-2026)
+
+**Diario y fiesta** ya están persona a persona en §3. La regla, para los armarios de U4: **la fiesta no es otro traje.** Es la misma forma, limpia, con la prenda de más color o de mejor paño, la fíbula de bronce y, si la hay, la cinta o el cordón de color; ellos, el sayo puesto en vez de doblado; ellas, el manto prendido al hombro (§3.3–§3.4, §3.9) [RECONSTRUCCIÓN]. Una casa con poco tiene **una** prenda buena por persona adulta, o ninguna. Nada de blanco, de ropa planchada ni de bordados ricos.
+
+**Mojada** (la ficha «Tú» con el mojado como capa del material, U4; la lluvia de U1 en adelante). Todo es [RECONSTRUCCIÓN]: no hay fuente antigua de cómo se veía nadie bajo la lluvia. Lo que se apoya en propiedades conocidas de la lana lo marco [SIN VERIFICAR, conocimiento textil general, no cotejado en una obra técnica]:
+- **La lana se oscurece un tono, pesa más y cuelga**, pero no se pega al cuerpo como un tejido fino: el paño grueso y peludo de §2.1 se ve **apelmazado**, con gotas en la superficie de los pelos. La lana sin desengrasar del todo repele algo el agua al principio [SIN VERIFICAR].
+- **La cabeza se cubre con el borde del sayo o del manto** echado por encima (§2.3 ya lo dice para el manto); con piel de oveja con el pelo hacia fuera, quien la tenga (§3.5). **Sin capucha cosida** (lista de `../../arte/biblia-visual.md` §6 y §12.6 de la demo) y **sin coroza** de junco o paja: la capa de lluvia gallega tradicional no tiene fecha antigua conocida [SIN VERIFICAR]: no se usa.
+- **De rodilla para abajo, barro**: salpicaduras hasta media pierna, pies negros de barro si van descalzos; el bajo del vestido de ellas, oscuro y embarrado.
+- **El pelo**, pegado a la frente y en mechones; la barba, goteando.
+- **Al llegar a casa**: el sayo o el manto, colgado o extendido cerca del hogar; humea un poco al secarse. Al día siguiente, ropa todavía húmeda: no hay otra muda en casi nadie [RECONSTRUCCIÓN].
+- **Lo que no**: paraguas, impermeables de aspecto encerado, botas altas, capas de hule; nadie corre a guarecerse como en una ciudad: con lluvia fina se trabaja igual.
+
+**Vendas** (la ficha «Tú» herida, U4): de **lana o tiras de paño viejo**. `salud-medicina-y-curacion.md` §5.2 dice «vendar con lino o lana», pero el lino está fuera del año 1 (§2.1, [SIN VERIFICAR]): **vendas de lana**, pardas y sucias, nunca blancas.
 
 ## 3. Tipos de persona de Castrolandín hacia el 300 a. C.
 
@@ -460,7 +506,7 @@ Revisión del 16-12-2026 de `../../capturas/render/castrolandin-ano1.jpg`, `cast
 ### Autores clásicos (leídos en traducción)
 
 - Estrabón, *Geografía* III 3, 6–7 y III 4, 16–17. Traducción de H. L. Jones (Loeb), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3C*.html> (pp. 71–77) y <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3D*.html> (pp. 109–111). Consultadas el 16-12-2026. El griego (Perseus) daba error 503 ese día; la guía de habla lo cotejó el 15-12-2026.
-- Diodoro Sículo, *Biblioteca histórica* V 33–34. Traducción de C. H. Oldfather (Loeb), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/5B*.html> (pp. 185–189). Consultada el 16-12-2026.
+- Diodoro Sículo, *Biblioteca histórica* V 33–34. Traducción de C. H. Oldfather (Loeb), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/5B*.html> (pp. 185–189). Consultada el 16-12-2026. V 28, 3 (p. 171, barba y bigote de los galos), el 25-12-2026 (§2.12).
 - Silio Itálico, *Punica* III 344–353: ver `../guia-de-habla.md`.
 - Estrabón III 3, 7 en griego (texto de Meineke), Perseus: <https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0197:book=3:chapter=3:section=7>. Cotejado el 16-12-2026 (revisión): ropa de hombres y mujeres. Estrabón III 2, 6 y 9 (Loeb, pp. 35 y 47), en LacusCurtius, también el 16-12-2026.
 - Varrón, *De re rustica* I 57, 3 (latín), en LacusCurtius: <https://penelope.uchicago.edu/Thayer/L/Roman/Texts/Varro/de_Re_Rustica/1*.html>. Consultado el 16-12-2026.
@@ -488,6 +534,7 @@ Revisión del 16-12-2026 de `../../capturas/render/castrolandin-ano1.jpg`, `cast
 - Petroglifos de Cequeril: Turismo Rías Baixas y Páxinas Galegas (divulgativas), vistas en extracto el 16-12-2026: <https://turismoriasbaixas.com/en/search/petroglifos-de-cequeril>.
 - Plants of the World Online (Kew), *Rubia peregrina*: <https://powo.science.kew.org/taxon/765320-1> (área nativa; cita *Flora iberica* 15). Vista en extracto el 16-12-2026.
 - Olalde, I. et al. (2019). «The genomic history of the Iberian Peninsula over the past 8000 years». *Science* 363: 1230–1234 [páginas SIN VERIFICAR]. Registro en PubMed: <https://pubmed.ncbi.nlm.nih.gov/30872528/>.
+- Veiga-Rilo, A., Martínez Cortizas, A. y López-Costas, O. (2024). Salud oral e isótopos en una población medieval de Pontevedra. *Archaeological and Anthropological Sciences* [título exacto, volumen y páginas SIN VERIFICAR]. <https://link.springer.com/10.1007/s12520-024-01956-z>; PMC11446571 (bloqueado). Visto en extracto el 25-12-2026 (§2.12).
 
 ### Obras de referencia y prensa (no académicas)
 

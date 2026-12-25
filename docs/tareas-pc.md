@@ -1130,6 +1130,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Una obra que distinga, en sociedades pastoriles documentadas, recuperar el ganado robado en caliente de atacar, por el plazo (0063 §21.23, punto c): hoy es solo un razonamiento.
    - Cualquier dato de acogida de forasteros, huérfanos o casas que cambian de comunidad en el Hierro del Noroeste o en la etnografía gallega (para `la-gente-de-fuera.md`).
 
+28. Caras y dientes (Iria, 25-12-2026: `historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.12, para las caras de U2b y U4). Bloqueados desde la nube (no resuelven): `pmc.ncbi.nlm.nih.gov` y `produccioncientifica.usal.es`. Leer:
+   - Veiga-Rilo, Martínez Cortizas y López-Costas (2024), *Archaeological and Anthropological Sciences* (en PubMed Central, PMC11446571): salud oral medieval en Pontevedra; comprobar el 64 % de caries (22/34) y qué dice del desgaste y del mijo;
+   - el estudio de antropología dental de la población de Cogotas I (43 individuos de 18 yacimientos, según el extracto del buscador; registro en `produccioncientifica.usal.es/documentos/63f4230eeb62043acb9acf3f`): caries, desgaste y piezas perdidas por edad y sexo, como analogía del Bronce de la Meseta;
+   - cualquier estudio dental de un esqueleto del Hierro del Noroeste (Asturias o el norte de Portugal), para cerrar lo que se dice de la barba (Diodoro V 28, 3 ya se leyó en LacusCurtius: es de los galos).
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).

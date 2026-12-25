@@ -558,6 +558,35 @@ Base: `historia/castros/alto-do-castro.md`, con la memoria de 1993 leída a text
 | U4 | Ropa definitiva; las charlas en pantalla con las mismas frases revisadas (P1034) y sin palabras que delaten otra época (guía de habla) |
 | U5 | Pase completo sobre el vídeo y las 20 capturas; códice de la demo con al menos: cabaña del año 1 (y las dos lecturas de la fundación), la quema (fecha sin fuente), la gaita (licencia, 0032), el castellano (licencia, 0020 §5) y Alto do Castro |
 
+### 12.7 Huecos de la biblia para U2–U5 (Iria, 25-12-2026)
+
+Repaso de lo que piden §3, §15 (con 0085) y §16 frente a lo que dice `docs/historia/`. Por fecha de parada (§15.2). «Lleno hoy» quiere decir escrito hoy, con su certeza; casi todo es [RECONSTRUCCIÓN], porque no hay esqueletos, retratos ni ropa castreña.
+
+| Parada | Qué hace falta | Quién lo usa | Estado en la biblia |
+|---|---|---|---|
+| U2b (19-3) | Las 6 primeras caras (R7): dientes, piel, cejas, pelo y barba por edad y sexo | Xoán | **Lleno hoy:** `indumentaria-y-aspecto.md` §2.12 (tabla por edad, lo que falla en MetaHuman, la barba sin norma y sin el bigote galo de Diodoro V 28, 3) |
+| U2b–U3a (19-3, 30-4) | Qué lleva en la mano cada uno de los 12 gestos y qué no | Xoán (animación y objetos), Antía (`gestos.json`) | **Lleno hoy:** `decoracion-y-objetos-personales.md` §2.8 (tabla por gesto y tres precisiones a `gestos.json`: el hacha de ojo es [SIN VERIFICAR], el lecho con el sayo encima y la laya de madera para «cavar») |
+| U2b | Ropa provisional | Xoán | Ya estaba: `indumentaria-y-aspecto.md` §3 y §6 |
+| U3a (30-4) | Los montones junto a la obra (mejora 1): cómo se apila la leña, la piedra y el barro | Xoán | **Hueco (bajo).** Solo dice dónde se guarda (leña contra la pared, `decoracion-y-objetos-personales.md` §2.5) y que el matorral va en haces (§2.7). Sin fuente posible; lo propongo como reconstrucción cuando Xoán tenga la primera prueba |
+| U3b (28-5) | Dónde se pone una cabaña: el viento, la orientación de la puerta, el abrigo | Roi, Antía, Xoán | **Hueco a medias.** El viento, `paleoambiente.md` §1.3; la orientación de las puertas, [SIN VERIFICAR] (Carballo Arceo 1996, `tareas-pc.md` §4, punto 26). Nada del solar de una cabaña del año 1 (R3) |
+| U3b | Los lindes de los campos pintados | Xoán | Ya estaba: sin lindes ni mojones antes de Roma (`territorio-del-castro.md`); cercados de varas para el ganado de noche (`ganado-rebanos-y-manejo.md`). Si se ve un seto o una cerca de varas alrededor de un campo, es [RECONSTRUCCIÓN] y lo reviso |
+| U3 (25-6) | Interior del plano C, la quema, los campos de su mes | Xoán | Ya estaba: `indumentaria-y-aspecto.md` §5.2; §12.4 de aquí; R8 y `tiempo-anual-y-cosechas.md` |
+| U3c (30-7) | **La luz del cercado de noche**: de qué es una antorcha sin pinos | Xoán, Uxía (el chisporroteo) | **Hueco (medio).** La biblia dice «antorchas» (§15.6, `conflictos.md` §17.12) sin decir de qué. Lo que no: la tea de pino resinoso, con el pino escaso en el Holoceno (`paleoambiente.md` §2.1). Propuesta [RECONSTRUCCIÓN] hasta investigarlo: un tizón del hogar o un manojo de brezo o paja atado a un palo, que dura poco y se reaviva; más luz de brasa que de llama |
+| U3c | Lucha, huellas, ganado que corre, heridas | Xoán | Ya estaba: §15.6; `indumentaria-y-aspecto.md` §2.6 (huella del zapato); `ganado-rebanos-y-manejo.md`; `salud-medicina-y-curacion.md` §5.2 |
+| U4a (17-9) | Manos y herramientas a 40 cm | Xoán | **Lleno hoy:** manos y uñas en `indumentaria-y-aspecto.md` §2.12; el hierro forjado de cerca en `decoracion-y-objetos-personales.md` §2.8 |
+| U4 (22-10) | Caras de cerca (las de quien habla, la ficha «Tú») | Xoán | **Lleno hoy** (§2.12, la misma tabla) |
+| U4 | Ropa de diario frente a fiesta; mojada; vendas | Xoán (capas del material de la ficha «Tú») | **Lleno hoy:** `indumentaria-y-aspecto.md` §2.13 (la fiesta no es otro traje; la lana mojada; sin capucha ni coroza; vendas de lana, no de lino) |
+| U4 | La embarazada y la que cría: ropa y cómo lleva a la criatura | Xoán (EP1 de Una vida, la escena del parto de §15.6) | **Hueco (bajo).** Solo hay «envuelta en un paño o una piel» (`indumentaria-y-aspecto.md` §2.4) y el portaje de §2.8 |
+| U5 (26-11) | **Una casa en duelo** (mejora 7, `referencias-distancias.md` §4) | Xoán (la escena), Antía (qué se ve y cuánto dura), Uxía (si hay llanto o silencio) | **Hueco (alto para U5).** Solo hay que el rito funerario castreño no se conoce, que sería fuera del castro y sin tumbas visibles [DEBATIDO] (`guerra-creencias-y-comercio.md` §3.4), y el duelo como ocasión de banquete por analogía (`cooperacion-y-conflicto.md`). «El hogar apagado» de la mejora 7 **no tiene fuente**: hay que buscar analogías (etnografía gallega del velorio y el pranto, otras sociedades del Hierro atlántico) antes de que Xoán lo haga |
+| U5 | **La llegada del grupo** desde Alto do Castro (mejora 8): qué llevan, por dónde, en qué estación | Xoán, Antía (la apertura de 60 s), Uxía | **Hueco (medio).** Está todo repartido y nada junto: Alto do Castro al sur-sureste a 0,75–0,85 km (R5, `castros/alto-do-castro.md`), el grupo de unas 28 personas (ADR 0010), el ganado pequeño (`ganado-rebanos-y-manejo.md`), la paja de la última cosecha (`indumentaria-y-aspecto.md`, Respuestas a Xoán, año 1, punto 2), cestos, haces y angarillas (`decoracion-y-objetos-personales.md` §2.2). Falta juntarlo en una escena con lo que da el núcleo (qué animales, cuántos) y la senda en el MDT |
+| U5 | El códice de la demo (§12.6) | Iria | Por hacer, como estaba |
+
+**Dos correcciones que salen del repaso:**
+- **§12.5 decía «[CONSENSO: filos de hoz de hierro en Alto do Castro]».** La memoria habla de dos filos de hierro **«de hoz o cuchillo»** (Cobas y Parcero 2006: 68–71, en `../historia/castros/alto-do-castro.md` §4): no es seguro que sean de hoz. Que se segaba con hoz de hierro se apoya en la hoz de Torroso (s. VII a. C.; Peña Santos 1992: 381) y en la tabla de herramientas del Hierro II, como [RECONSTRUCCIÓN] firme. El gesto no cambia. Gravedad baja.
+- **`salud-medicina-y-curacion.md` §5.2 dice «vendar con lino o lana».** El lino está fuera del año 1 ([SIN VERIFICAR] en el Hierro gallego): vendas de lana (`indumentaria-y-aspecto.md` §2.13). Gravedad baja; lo cambio en la próxima pasada del archivo.
+
+**Siguiente que llenaría yo**, por fecha: la antorcha (U3c, julio), la casa en duelo y la llegada (U5, noviembre). Ninguno bloquea U2b ni U3a.
+
 ---
 
 ## 13. Estimación de Antía (programación), 19-12-2026
