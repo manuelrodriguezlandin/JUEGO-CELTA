@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión de las frases de la QA 5: duelo (demo-unreal §17.9) y 804 (ADR 0063 §21.32). Sin veto.
+- **Lo bueno:** frases sobrias y sin anacronismos; el rito no se describe, que es lo correcto (se sabe muy poco de los enterramientos castreños).
+- **Lo malo o riesgos:** pocos cambios de lengua: «os habláis», «solo irá por su cuenta», el sujeto en la frase de la confianza, y el singular con un solo herido o un solo nombre.
+- **Críticas o peticiones:** @Antía programa las variantes de §17.9 y §21.32, no solo la frase base.
+- **Ideas:** —
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** diseño de detalle de la QA 5. Duelo en demo-unreal §17.8 (P1587–P1594); la 804 en ADR 0063 §21.31 (P1595–P1602).
 - **Lo bueno:** el duelo funciona en El común; falta en la casa del muerto en Una vida, y la 804 necesita información, no reglas.
