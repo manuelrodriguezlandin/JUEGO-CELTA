@@ -94,3 +94,9 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - sonido.md §19 y muestra castrolandin-apertura-llegada.ogg (mezcla_apertura.py, solo caché de scratchpad/wav, sin bajar nada). Provisionales S19-1..6.
 - DU12a: docs/qa/du12-cinco-cosas-raras.{txt,md}, semilla 42 día 359 (14-III-299). Jugar con `cat guion - | galsim_texto`; --cargar pierde novedades, concordia y detalle de obras (fallos pasados a Antía).
 - Buscar sucesos en un año: guion con `dia 3` + `gente` ×120 y awk por fecha (scan42.out). Un encargo sí/no depende del día: probar varios días en paralelo.
+
+## U4a primera persona (25-12)
+- sonido.md §20 (S20-1..6), muestra castrolandin-primera-persona-cabana.ogg (mezcla_primera_persona.py), fuentes.md §11. Rama claude/uxia-primera-persona.
+- CC0 nuevos: 720441 descalzo en tierra (muy limpio, el mejor), 734248 fuego binaural (chimenea: hp 150, marcador). Candidatos: 670305 hierba mojada (botas), 683520 barro, 451861 suelo de tierra calzado.
+- Domar los chasquidos en su pista (tame 16 en el fuego), no en la mezcla: tame global a 30.
+- Pedido a Antía: galsim_world_person_body con rest[3] y wet[3] por franja. El suelo lo pone Unreal (material físico); mojado de galsim_weather streak/dry_run.
