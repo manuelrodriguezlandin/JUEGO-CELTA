@@ -225,6 +225,9 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     std::int64_t wrong = 0;           // J2: in bed, the watcher, in their own mourning
     std::int64_t biggest = 0;
     std::int64_t smallest = -1;
+    std::int64_t births = 0;          // P1548: births of the day before in the castro
+    std::int64_t visited = 0;         // ... with someone of another house in the house that evening
+    std::int64_t visitors = 0;
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup setup = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir);
         if (!setup) {
@@ -264,6 +267,19 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                     ++harvest_days;
                     if (today - m->first >= params.mourning_harvest_days) ++harvest_long;
                 }
+            }
+            // P1548: the kin of yesterday's child, in its house this evening (not on a day of mourning there).
+            for (const Event& e : world.events().between(today - 1, today - 1)) {
+                if (e.kind != event_kind::kBirth || e.subject > world.people().size() || world.people().all()[e.subject - 1].home != castro) continue;
+                ++births;
+                std::int64_t n = 0;
+                const PersonId house = agenda.household_of(static_cast<PersonId>(e.object));
+                for (const PersonId id : world.people().living()) {
+                    const SlotPlan* plan = agenda.plan(id, agenda_code::kEvening);
+                    n += house != kNobody && agenda.birth_visit_of(id) == house && plan != nullptr && plan->activity == gather ? 1 : 0;
+                }
+                visitors += n;
+                visited += n > 0 ? 1 : 0;
             }
             for (const Event& e : world.events().between(today, today)) {
                 if (e.kind == event_kind::kDeath && e.subject <= world.people().size() &&
@@ -336,6 +352,10 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     line("J1", wakes == 0 || (j1 >= 6.0 && j1 <= 15.0 && small_wakes == 0), buffer);
     std::snprintf(buffer, sizeof buffer, "en la reunión alguien en cama, de vigía o en su propio duelo: %lld (0)", static_cast<long long>(wrong));
     line("J2", wrong == 0, buffer);
+    std::printf("  P1548: %lld nacimientos; con parientes en casa la velada siguiente %lld (%.0f %%), %.1f de media en esas\n",
+                static_cast<long long>(births), static_cast<long long>(visited),
+                births > 0 ? 100.0 * static_cast<double>(visited) / static_cast<double>(births) : 0.0,
+                visited > 0 ? static_cast<double>(visitors) / static_cast<double>(visited) : 0.0);
     std::printf("  D2 y J3: galsim_food_criteria (C1-C9) y galsim_build_criteria (K1-K11) como antes del duelo.\n");
     return check && !ok ? 1 : 0;
 }
