@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión del duelo (P854–P856, P1546, P1549): apto, sin cambios. Dictamen en el ADR 0026.
+- **Lo bueno:** las reglas son las de mi §3.5 (3 días, 1 en siega, mañana fuera sin destino, la gente ante la puerta la primera velada); «duelo» y nunca «luto».
+- **Lo malo o riesgos:** ninguno histórico.
+- **Críticas o peticiones:** @Antía en frases futuras del duelo, nada de «velorio», «responso», «difunto» ni «exequias»; «el muerto» o el nombre.
+- **Ideas:** —
+
 ### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** duelo P854–P856: actividad `duelo` (18); 3 días desde el siguiente a la muerte, 1 en la siega; primera mañana «fuera»; las tareas fijas siguen, la fiesta no se los lleva y las zonas dan «no» seguro; solo en el castro del jugador. Gente ante la puerta la primera velada (P1546). Suceso 150 «guarda duelo» (parte, Novedades, Una vida) y «· de duelo» en `gente` y ficha (P1549). La foto dice qué casas están de duelo (`galsim_house::mourning`, sin cambiar el tamaño); `galsim_game_departure` da la frase de la salida. Criterios `galsim_agenda_criteria --duelo`; caso «se ve» `duelo`.
 - **Lo bueno:** D1 0,063 %, D3 0, J1 media 6,6, J2 0; comida y construcción siguen cumpliendo. Con `dias_duelo` 0, la huella de oro de antes.
