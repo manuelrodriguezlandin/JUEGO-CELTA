@@ -1694,7 +1694,8 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
     std::size_t grave = 0;
     for (const text::TextGame::NewsLine& n : game->last_report().news) {
         if (!n.kept) continue;
-        ++grave;
+        // P1607: a theft's story is one entry, its steps on lines of their own.
+        grave += 1 + static_cast<std::size_t>(std::count(n.text.begin(), n.text.end(), '\n'));
         CHECK(n.shown);
         const std::size_t at = out.find(n.text);
         CHECK(at != std::string::npos);

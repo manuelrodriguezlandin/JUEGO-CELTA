@@ -523,6 +523,7 @@ private:
     std::string role_usage() const;
     NewsInfo house_news(PersonId member, std::uint8_t block, std::uint8_t group) const;
     void join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const;
+    void join_stories(std::vector<NewsLine>& news) const;  // P1607: a theft, one entry
     // The name of a house's head as the whole text says it (Iria, E2d-2): the
     // name, and only when another head of the castro is named alike, «Aucalus,
     // el de Clutamus» (the father, alive or dead), else the mother, else
@@ -1238,6 +1239,7 @@ private:
     // P1316: the day (of the day lived) «el castro viejo» was named «(Alto do Castro)» in a chat; -1 not yet.
     // Set while rendering (the first chat that says it), saved in the envelope (version 4).
     mutable std::int64_t old_castro_day_ = -1;
+    mutable bool relation_hint_said_ = false;  // P1608: «(por qué: postura)» once in `robos` (not saved)
     // P1166: at the start of the evening of a visit, before leaving (the cut says where she goes;
     // the arrival comes with «seguir»; changing the slot then means she never left).
     bool visit_leaving_ = false;

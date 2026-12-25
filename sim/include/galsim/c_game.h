@@ -98,7 +98,8 @@ typedef struct galsim_line {
  * command writes a new one. */
 int galsim_game_report(const galsim_game* game, galsim_report* out);
 /* Line `index` of a part: the text as written, without the newline (a news
- * line without its «  - »; the blank lines are skipped). `info` may be NULL.
+ * line without its «  - »; the blank lines are skipped). A theft's story is
+ * one news line whose steps are joined by "\n    " (P1607). `info` may be NULL.
  * 0 if there is no such line. */
 size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t index, galsim_line* info, char* out,
                                size_t capacity);

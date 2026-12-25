@@ -227,4 +227,37 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
     news.resize(w);
 }
 
+// P1607 (ADR 0063 §21.35): the lines of one theft are one entry of its block,
+// already placed by the day of its first step and in the order of the story
+// (the sort of report()). The first keeps its date in front; each next step
+// goes on its own line under it, with its date only if the day changes. The
+// interface gets the entry as one news line, its steps joined by «\n    »
+// (c_game.h, galsim_game_report_line).
+void TextGame::join_stories(std::vector<NewsLine>& news) const {
+    const std::int32_t start = world_.config().start_year;
+    std::size_t w = 0;
+    std::int64_t last_day = 0;  // the day of the entry's last step
+    for (std::size_t i = 0; i < news.size(); ++i) {
+        NewsLine& n = news[i];
+        if (w > 0 && n.story != 0 && news[w - 1].story == n.story) {
+            NewsLine& entry = news[w - 1];
+            const std::string when = format_date_es(date_from_days(start, n.day)) + ": ";
+            std::string text = std::move(n.text);
+            if (n.day == last_day && text.compare(0, when.size(), when) == 0) text.erase(0, when.size());
+            entry.text += "\n    " + text;
+            last_day = n.day;
+            entry.kept = entry.kept || n.kept;
+            if (entry.who == kNobody) {
+                entry.who = n.who;
+                entry.house = n.house;
+            }
+            continue;
+        }
+        last_day = n.day;
+        if (w != i) news[w] = std::move(news[i]);
+        ++w;
+    }
+    news.resize(w);
+}
+
 }  // namespace galsim::text

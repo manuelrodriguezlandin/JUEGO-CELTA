@@ -1,0 +1,6 @@
+P1608 y §21.34 (ADR 0063 §21.35-§21.36): en «robos», «(por qué: postura)» solo la primera vez; en «postura», «les pedisteis que sacaran su ganado».
+opciones: --seed 42 --sin-trueque
+1 (os habláis) (por qué: postura)
++   vecinos: 1 los de Alto do Castro (os habláis)
++ les pedisteis que sacaran su ganado el 30 de abril
+- les pedisteis sacar
