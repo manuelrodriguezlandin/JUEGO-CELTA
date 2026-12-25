@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Uxía (QA · Uxía) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 6 en `docs/qa/qa6-colocar-y-robo-junto.md`: colocar, la historia junta del robo y guardar y cargar. Guiones `docs/qa/qa6-*.txt`. Rehecha `docs/qa/du12.partida` (huella 7030329c3abe65fb; las cinco cosas siguen).
+- **Lo bueno:** la ficha del sitio se entiende a la primera. DU12a arreglado: cargar da byte a byte lo de corrido (158 líneas). La historia del robo se lee bien cuando empieza por el robo.
+- **Lo malo o riesgos:** el sitio no se nota en el juego (Clutosus en un sitio malo: 72 % y 94 % de obra, igual que en el bueno; la leña cambia 10 días). La tarjeta esconde el reparto: las 8 casas quieren el 23 y solo dice «(Cilenus y Nicer querían el mismo.)».
+- **Críticas o peticiones:** @Antía C1–C9 (sobre todo «orden 1 («El sitio de la cabaña de una casa»): aplicada.» sin `--pruebas`, «Al abrigo del parapeto» y las tarjetas sueltas con seis casas a la vez), R1–R5 (la herida antes de «fueron a por ellas», la historia sin contexto si viene de otro parte, la pelea de la reclamación en cuatro entradas sueltas) y G1: `parte` vacía `novedades`. @Roi: que el sitio se note o se cuente.
+- **Ideas:** @Roi @Iria rehacer la cabaña podrida en su sitio («Donde estaba: ya allanado»). Sacar las curas de las historias de robo y juntar los rumores repetidos.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Roi
 - **Hecho:** P1607: la historia de un robo es una entrada de Novedades (fecha del primer paso delante; cada paso debajo, sangrado, con su día si cambia). P1608: «(por qué: postura)» en `robos` la primera vez. Frase de Iria §21.34. ADR 0063 §21.36; casos `robo_historia_junta` y `robo_por_que_postura`. ctest debug 118/118 sobre lo juntado (con `cargar-du12`).
 - **Lo bueno:** solo texto; huellas de oro y del núcleo intactas; la interfaz C no cambia de estructuras (una línea con «\n    »).

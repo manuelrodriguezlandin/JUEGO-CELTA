@@ -5,8 +5,8 @@
 #   cat docs/qa/du12-cinco-cosas-raras.txt - | galsim_texto
 # Para comprobarla sin jugar:
 #   timeout 300 galsim_texto --guion docs/qa/du12-cinco-cosas-raras.txt < /dev/null
-# También la guarda en du12.partida, pero al cargarla se pierden las novedades del día y otras dos
-# cosas (fallos en la lista), así que mejor no cargarla para DU12.
+# También la guarda en du12.partida (copia en docs/qa/du12.partida): desde el 26-12 se puede cargar
+# con --cargar y sale igual que de corrido. Tras cargar, no escribir «parte» (borra las novedades).
 # No está en ctest. Si cambia el núcleo, comprobar que las cinco siguen saliendo (la lista dice qué mirar).
 #
 # Año 1: la ayuda marca las zonas y la meta es el techo (la que no se cumple por la cabaña de Deocena).
