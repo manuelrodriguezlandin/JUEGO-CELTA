@@ -7,16 +7,7 @@ perseguir dejar
 dia
 dejarlo 1
 dia
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
-seguir hasta aviso
+# QA 4 de la comida: sin los cortes de P522, cuatro «seguir hasta aviso» llegan al 19 de marzo de 299.
 seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso

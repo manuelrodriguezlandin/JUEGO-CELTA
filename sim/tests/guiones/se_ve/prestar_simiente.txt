@@ -9,6 +9,9 @@ seguir hasta aviso
 seguir hasta aviso
 prestar Burnus 74 simiente escanda
 prestar Burnus 74 simiente panizo
+# Tras colocar y el duelo, el día de la parada la casa de Burnus dice que no; dos días después, presta.
+dia
+dia
 prestar Burnus 74 simiente habas
 dia
 fin
