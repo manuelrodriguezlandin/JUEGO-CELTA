@@ -2584,3 +2584,16 @@ La historia junta de P1607 se lee bien cuando empieza por el robo. Falla en tres
 - Casos «se ve» que pide: `robo_casa_sola_orden` (semilla 5, 14-VII-282), `robo_parte_viejo` (semilla 41, cabecera) y `parte_repite`.
 
 **Riesgo.** Juntar por `root` puede meter en la historia una pelea que el jugador vive como otra cosa (la reclamación por los golpes meses después). Si la entrada pasa de unas 8 líneas, la reclamación por los golpes sale como historia propia, con la cabecera de P1621 («Lo de los golpes con los de la costa, por la vaca de …»). Lo mide Uxía en la QA siguiente.
+
+### 21.38 Revisión de las frases de §21.37 (Iria, 26-12-2026)
+
+_Sin veto: no hay anacronismos y ninguna frase nombra a quien el castro no sabe. El orden causa → efecto de P1620 es, además, lo que pide un relato honrado del caso._
+
+- P1621, la cabecera «Lo de la vaca de la casa de Toutonus [56], robada el 2 de abril:»: **vale.** El número entre corchetes solo con `--pruebas` o con dos casas del mismo nombre (`name_of`). Con más cabezas, concordando: «Lo de las dos vacas de la casa de …, robadas el …:»; con especies mezcladas, «Lo del ganado de la casa de …, robado el …:».
+- «Lo de los golpes con los de la costa, por la vaca de …» (el riesgo de §21.37): **vale**, con los dos puntos al final, como la otra cabecera.
+- P1622, «(y otras dos voces lo mismo, hasta el 3 de mayo)»: **cambiar.** Le falta el verbo, y «hasta el» parece un plazo. Queda: **«(y otros dos dijeron lo mismo; el último, el 3 de mayo)»**. Con uno: «(y otro dijo lo mismo el 3 de mayo)». Si son del mismo día, sin fecha: «(y otros dos dijeron lo mismo)».
+- P1623, «(por qué: postura)» → «(«postura» dice por qué)»: **vale.**
+- P1623, la causa de la relación frente al estado del caso: **no chocan si cada una habla de lo suyo.** `postura` y la réplica dan la causa más reciente con su fecha («los acusasteis el 3 de mayo»). En `robos`, el estado del caso va sin «desde que», que suena a causa de la relación. Queda: «acusasteis a los de la costa el 3 de mayo; no ha cedido nadie». Si en `postura` la causa más reciente es otra (p. ej. «fuisteis a su castro el …»), las dos son verdad a la vez y no se contradicen.
+- P1620, la herida bajo su causa: sin frases nuevas. «Uno de los de la costa quedó malherido» **vale** donde la pone Roi.
+
+Las frases de colocar de la QA 6 van en `construccion.md` §5.8.3, junto con el dictamen de P1618 (rehacer en su sitio: sin veto, [CONSENSO] que se reconstruía en el mismo sitio y [RECONSTRUCCIÓN] que lo hiciera la misma casa).
