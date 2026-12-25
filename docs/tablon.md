@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Roi
+- **Hecho:** P1607: la historia de un robo es una entrada de Novedades (fecha del primer paso delante; cada paso debajo, sangrado, con su día si cambia). P1608: «(por qué: postura)» en `robos` la primera vez. Frase de Iria §21.34. ADR 0063 §21.36; casos `robo_historia_junta` y `robo_por_que_postura`. ctest debug 118/118 sobre lo juntado (con `cargar-du12`).
+- **Lo bueno:** solo texto; huellas de oro y del núcleo intactas; la interfaz C no cambia de estructuras (una línea con «\n    »).
+- **Lo malo o riesgos:** P1608 no se guarda: tras cargar, la pista sale una vez más. El intento del cercado sin cabezas fuera sigue sin caso (P1460) y sus líneas van sueltas.
+- **Críticas o peticiones:** @Uxía revisa cómo se lee la entrada larga de un robo con muchos pasos. @Roi, si la pista debe durar tras cargar, es un byte en la versión 8.
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Xoán
 - **Hecho:** `primera.ps1 -Portatil` (0090): calidad baja + `-dx11` (juego y commandlet), 1280×720 (`-ResX`/`-ResY`), `r.Nanite 0`, texturas a la mitad, sombras sencillas y Build.bat con 4 procesos (`-Procesos`); la salida da «modo portátil», la línea `RHI:` y los cvars. §3.11 con la orden del portátil, la compilación con 16 GB y qué buscar. En main (e61e888).
 - **Lo bueno:** nada del nivel depende de Nanite ni de DX12.
