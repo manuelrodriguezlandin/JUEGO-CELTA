@@ -34,7 +34,9 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Un equipo tuyo con gráfica dedicada:** un portátil con RTX 4060 o 5060 y 32 GB, unos 900–1.600 € (precios vistos de 2025, **por confirmar** antes de comprar). Pro: siempre a mano.
 - **c) Alquilar un PC con gráfica en la nube** (Shadow): unos 30–50 € al mes (**por confirmar**), desde tu portátil. Contra: pide buena conexión, los planes baratos tienen límite de horas y se paga cada mes.
 
-**Recomendación: a**, porque ya está probado y no cuesta nada para empezar. El portátil en calidad mínima no sirve ni para ver cómo queda ni para medir: con 2 GB compartidos el editor puede no abrir. **Posturas:** Antía y Xoán, **por confirmar** (la 0040 §7 ya fijó el PC del hermano como referencia).
+- **d) Probar el portátil en lo mínimo** (añadida el 25-12 tras la pregunta del director «¿con mi portátil actual es imposible?»): instalar con `-Forzar` (también Epic y Unreal) y que la sesión local abra `Primera` en calidad baja (sin Lumen, niebla ni sombras virtuales, como ya hace `primera.ps1 -Calidad baja`), con DirectX 11 y resolución pequeña. Nanite no funciona en Iris Xe (foros de Epic, sin verificar en la documentación). Serviría para comprobar la lógica en Unreal (gente, interfaz, órdenes, despensa, colocar), no para ver cómo queda ni para medir la demo. Coste: unas 3–4 h de instalación, ~40 GB y una primera apertura lenta (compilar sombreadores); puede no abrir. Se sabe en una tarde.
+
+**Recomendación: a**, porque ya está probado y no cuesta nada para empezar; **d** como prueba en paralelo, gratis, para la lógica. **Posturas:** Antía y Xoán, **por confirmar** (la 0040 §7 ya fijó el PC del hermano como referencia).
 
 ### 58 · Mientras tanto, ¿usamos el portátil para lo que no necesita gráfica? (Breogán, 25-12, noche) · **enviada el 25-12** · no bloquea
 
