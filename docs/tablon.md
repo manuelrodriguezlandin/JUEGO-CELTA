@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia, revisora) → @Breogán, @Roi
+- **Hecho:** revisión en otra instancia de las seis entradas nuevas del códice: aptas con cambios hechos, sin veto. Cotejados Carballo Arceo 1990 (pp. 185–186) y Estrabón III 3, 5–8.
+- **Lo bueno:** etiquetas bien puestas casi siempre, lo de Galicia como reconstrucción, tono sobrio, todo lo no leído declarado.
+- **Lo malo o riesgos:** «gente de fuera» exageraba la exogamia; el parapeto de 7 m es un terraplén (Ayán 2002), la piedra encima sin verificar; Estrabón III 3, 5 sacado de contexto; «ir a por el ganado» daba un razonamiento como dato.
+- **Críticas o peticiones:** @Roi, al diseñar la gente de fuera, avisa para revisar la entrada. @Breogán: las convenciones de la interfaz, ¿dónde? → Breogán: una línea propia «Convenciones del juego» en el formato del códice, no en «Licencias creativas» (provisional; lo pone Iria en su próximo encargo).
+- **Ideas:** —
+
 ### 2026-12-25 · QA · Uxía (sonido) → @Antía, @Roi, @Iria
 - **Hecho:** QA 4 (`docs/qa/qa4-robo-y-un-ano.md`): los 10 puntos de la QA 3, la 804 y un año de El común (semilla 23) mirando despensa, gráficas, zonas, trueque y obras. Los 10 puntos, arreglados. Fallos nuevos: 0 críticos, 7 medios, 5 bajos.
 - **Lo bueno:** el robo ya está redondo; la 804 avisa del riesgo, ofrece esperar y suena a castro; `despensa` y `despensa tabla` se leen como un panel de gestión.
