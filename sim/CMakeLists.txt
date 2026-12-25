@@ -27,6 +27,7 @@ add_library(galsim_core STATIC
   src/zones.cpp
   src/mountain.cpp
   src/larder.cpp
+  src/day_memory.cpp
   src/larder_memory.cpp
   src/larder_projection.cpp
   src/prestige.cpp
@@ -300,7 +301,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues)
+    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -324,6 +325,15 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
+    # DU12a (ADR 0033): saved and loaded at day 359 of Uxía's game of the five odd
+    # things, the report, the header, the news, «obras» and «zonas» of that day
+    # and what follows say byte for byte what the straight game said.
+    add_test(NAME texto_guardar_du12
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/du12_cargar.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_guardar_du12
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar_igual.cmake)
     # «Una vida» by script: repeated from its orders and saved and loaded
     # halfway, with the same hash (ADR 0053).
     add_test(NAME texto_vida

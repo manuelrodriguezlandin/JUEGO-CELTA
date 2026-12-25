@@ -1,0 +1,30 @@
+# DU12a (ADR 0033): la partida de las cinco cosas raras (docs/qa/du12-cinco-cosas-raras.txt, semilla 42,
+# con los vecinos), cortada el 14 de marzo de 299 a. C., día 359, en «# Guardar aquí». La prueba
+# texto_guardar_du12 la juega de corrido guardando ahí y la sigue con --cargar (sin «.partida»): el parte
+# de ese día, la cabecera (la concordia «tensa»), las Novedades, «obras» con su causa, «zonas» con su
+# «hoy:» y lo que sigue deben salir byte a byte como de corrido.
+# Año 1: la ayuda marca las zonas y la meta es el techo (la que no se cumple por la cabaña de Deocena).
+zona sugerir
+meta 1
+# Hasta la víspera de la asamblea de invierno (20-XII-300); el primer «seguir» corta en el robo del 13-IV.
+seguir
+seguir
+seguir
+seguir
+# Al 4 de marzo de 299: un encargo que Reburrus rechaza («No lo veo») y lo mandamos (−10 de prestigio).
+dia 74
+encargo 7 explorar monte 3
+dia
+mandar 7
+# Al 14 de marzo de 299 (día 359): las cinco a la vista.
+dia 9
+# Guardar aquí
+novedades
+obras
+zonas
+despensa Vecius
+gente
+hoy
+dia 20
+novedades
+obras

@@ -446,6 +446,21 @@ std::vector<std::byte> TextGame::save() const {
     out.u64(larder.size());
     out.raw(larder);
     out.u8(options_.founding.sites ? 1 : 0);  // version 6: colocar (P1487; off only for the tests of before)
+    // Version 7 (DU12a): the last day as the text reads it, out of the world's
+    // save and hash (the food's groups, the construction's day and the zone of
+    // each person and slot, empty without them), and the start of the last report and the table «Hoy» compared with.
+    const std::vector<std::byte> food_day = food_ != nullptr ? food_->save_day() : std::vector<std::byte>{};
+    out.u64(food_day.size());
+    out.raw(food_day);
+    const std::vector<std::byte> build_day = construction_ != nullptr ? construction_->save_day() : std::vector<std::byte>{};
+    out.u64(build_day.size());
+    out.raw(build_day);
+    const std::vector<std::byte> zone_day = zones_ != nullptr ? zones_->save_day() : std::vector<std::byte>{};
+    out.u64(zone_day.size());
+    out.raw(zone_day);
+    out.i64(report_from_);
+    out.u32(static_cast<std::uint32_t>(report_shown_before_.size()));
+    for (const std::uint8_t a : report_shown_before_) out.u8(a);
     out.u64(checksum(out.bytes()));
     return out.take();
 }
@@ -533,6 +548,31 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     } else {
         loaded.founding.sites = true;
     }
+    std::span<const std::byte> food_day;
+    std::span<const std::byte> build_day;
+    std::span<const std::byte> zone_day;
+    std::int64_t report_from = -1;
+    std::vector<std::uint8_t> shown_before;
+    if (version >= 7) {
+        const auto block = [&in]() {
+            const std::uint64_t size = in.u64();
+            if (!in.ok() || size > in.remaining()) {
+                in.fail();
+                return std::span<const std::byte>{};
+            }
+            return in.raw(static_cast<std::size_t>(size));
+        };
+        food_day = block();
+        build_day = block();
+        zone_day = block();
+        report_from = in.i64();
+        const std::uint32_t shown = in.u32();
+        if (!in.ok() || shown > 256) {
+            error = kDamaged;
+            return nullptr;
+        }
+        for (std::uint32_t i = 0; i < shown && in.ok(); ++i) shown_before.push_back(in.u8());
+    }
     if (!in.ok() || !in.at_end() || core.empty() || loaded.founding.group_size == 0 ||
         loaded.founding.mother_size <= loaded.founding.group_size || loaded.founding.mother_size > 100000 ||
         loaded.founding.history_years < 1 || loaded.founding.history_years > 200 || mother == castro) {
@@ -564,6 +604,14 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         return nullptr;
     }
     systems.agenda->rebuild_households(world);  // derived, not in the save («de la casa de …» after loading)
+    // Version 7 (DU12a): the last day as the text read it, given back to the food
+    // the construction and the zones (the concord in the header, the cause in «obras», «hoy:» in «zonas»).
+    if ((!food_day.empty() && (systems.food == nullptr || !systems.food->load_day(world, food_day))) ||
+        (!build_day.empty() && (systems.construction == nullptr || !systems.construction->load_day(world, build_day))) ||
+        (!zone_day.empty() && (systems.zones == nullptr || !systems.zones->load_day(world, zone_day)))) {
+        error = kDamaged;
+        return nullptr;
+    }
     const auto exists = [&](SettlementId id) {
         const auto all = world.settlements().all();
         return std::any_of(all.begin(), all.end(), [&](const Settlement& s) { return s.id == id; });
@@ -606,6 +654,15 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
+    // Version 7 (DU12a): the last report written again from its first day, with
+    // the table «Hoy» compared with (the food's and construction's day, above).
+    // Kept as read, so that saving a loaded game gives the same bytes.
+    game->report_from_ = report_from;
+    game->report_shown_before_ = shown_before;
+    if (report_from >= start_day && report_from <= game->world_.days_elapsed() && !game->vida()) {
+        game->reported_until_ = report_from - 1;
+        game->today_shown_ = std::move(shown_before);
+    }
     // The larder has no state of the game (ADR 0076): its memory comes from the
     // envelope (version 5, P1184: the same view, arrow, warnings and history as
     // without cutting); from an older save it starts here, with today's view,
@@ -682,13 +739,19 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     return game;
 }
 
-std::unique_ptr<TextGame> TextGame::load_file(const GameOptions& options, const std::string& path,
+std::unique_ptr<TextGame> TextGame::load_file(const GameOptions& options, const std::string& given,
                                               std::string& error) {
     constexpr std::uintmax_t kMaxSize = std::uintmax_t{1} << 30;
     std::error_code ec;
+    // DU12a (4): the name as «guardar» took it, with or without «.partida».
+    std::string path = given;
     if (!std::filesystem::is_regular_file(path, ec)) {
-        error = "no existe el archivo " + path;
-        return nullptr;
+        const std::string named = save_path(given);
+        if (named == given || !std::filesystem::is_regular_file(named, ec)) {
+            error = "no existe el archivo " + named;
+            return nullptr;
+        }
+        path = named;
     }
     const std::uintmax_t size = std::filesystem::file_size(path, ec);
     if (ec || size > kMaxSize) {
@@ -751,13 +814,18 @@ void TextGame::load_game(std::span<const std::string_view> words, std::ostream& 
         out << "El nombre de la partida va sin espacios (por ejemplo: cargar otono).\n";
         return;
     }
-    const std::string path = save_path(words.empty() ? std::string_view{} : words[0]);
+    // DU12a (4): «cargar du12» finds du12.partida first (what «guardar du12» wrote),
+    // and else a file of that very name (load_file).
+    const std::string named = save_path(words.empty() ? std::string_view{} : words[0]);
+    std::error_code ec;
+    const std::string given = words.empty() || std::filesystem::is_regular_file(named, ec) ? named : std::string(words[0]);
     std::string error;
-    std::unique_ptr<TextGame> loaded = load_file(options_, path, error);
+    std::unique_ptr<TextGame> loaded = load_file(options_, given, error);
     if (loaded == nullptr) {
         out << "No puedo cargar la partida: " << error << ". Sigues en la partida de antes.\n";
         return;
     }
+    const std::string path = loaded->loaded_from_;
     const std::uint64_t reports = reports_;  // the C bridge counts the reports across a load
     *this = std::move(*loaded);
     reports_ = reports;
@@ -975,6 +1043,8 @@ void TextGame::report(std::ostream& final_out) {
         }
     }
     mark(ReportPart::kBar);
+    report_from_ = parts.from_day;  // DU12a: what a save needs to write this report again
+    report_shown_before_ = today_shown_;
     show_today(out, false);
     mark(ReportPart::kToday);
 

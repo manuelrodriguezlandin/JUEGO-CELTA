@@ -808,6 +808,12 @@ public:
     std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
     // The same into `out`, keeping the memory of its vectors (the larder, every day; DV8).
     void houses_processed(const World& world, SettlementId settlement, std::vector<HouseFood>& out) const;
+    // DU12a (ADR 0033): those groups as bytes, out of the world's save and hash,
+    // for the text's envelope, so that a loaded game reads the day it was saved
+    // as without cutting (the concord, the larder's cover). load_day rejects
+    // bytes that do not fit the loaded `world` and then keeps nothing (day_memory.cpp).
+    std::vector<std::byte> save_day() const;
+    bool load_day(const World& world, std::span<const std::byte> bytes);
     // E2e: the houses as the food grouped them today with their lo justo, el
     // margen and what the castro could give each one (empty if the food did not
     // process `settlement` today). For the prestige's causes 15 and 16; read only.

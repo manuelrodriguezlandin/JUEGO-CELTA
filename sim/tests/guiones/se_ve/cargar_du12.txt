@@ -1,0 +1,21 @@
+# DU12a (docs/qa/du12-cinco-cosas-raras.md, puntos 1–4 de lo que falla al cargar): la partida de las cinco
+# cosas raras se guarda el 14 de marzo de 299 a. C. (día 359), se carga sin «.partida» y se mira lo del día:
+# el parte con sus Novedades y la concordia «tensa», «novedades» y la causa de la obra parada.
+zona sugerir
+meta 1
+# Hasta la víspera de la asamblea de invierno (20-XII-300); el primer «seguir» corta en el robo del 13-IV.
+seguir
+seguir
+seguir
+seguir
+# Al 4 de marzo de 299: un encargo que Reburrus rechaza («No lo veo») y lo mandamos (−10 de prestigio).
+dia 74
+encargo 7 explorar monte 3
+dia
+mandar 7
+# Al 14 de marzo de 299 (día 359): las cinco a la vista.
+dia 9
+guardar du12
+cargar du12
+novedades
+obras

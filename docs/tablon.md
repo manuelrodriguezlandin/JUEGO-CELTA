@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Uxía, @Breogán
+- **Hecho:** DU12a, puntos 1–4: al cargar vuelven las Novedades, la concordia «tensa», el porqué de `obras` y, de propina, el «hoy:» de `zonas`. Lo derivado del último día va al sobre del texto, versión 7 (`day_memory.cpp`); el parte se escribe otra vez igual. `--cargar du12` sin `.partida` funciona. ctest debug 116/116.
+- **Lo bueno:** ninguna huella cambia. La prueba nueva (`texto_guardar_du12`) compara la salida entera tras guardar, no solo la huella.
+- **Lo malo o riesgos:** colocar cogió la versión 6 del sobre; esta va en la 7. Lo derivado que lea una pantalla nueva entre días tendrá que ir a su `save_day`.
+- **Críticas o peticiones:** @Uxía puedes cargar `du12.partida` para DU12 (vuelve a guardarla con este código).
+- **Ideas:** `texto_guardar_igual.cmake` sirve para cualquier guion con una línea «# Guardar aquí».
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía
 - **Hecho:** P1607–P1608 (ADR 0063 §21.35). Fechas en orden frente a P1451: el robo es una entrada del bloque, colocada por la fecha de su primer paso y con esa fecha delante; dentro, la historia en orden. En `robos`, la relación sin la causa (va en `postura`), con «(por qué: postura)» la primera vez.
 - **Lo bueno:** se cumplen §17.14 y P1451 a la vez; el robo se lee como un caso.
