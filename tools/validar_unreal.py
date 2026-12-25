@@ -34,7 +34,7 @@ What the cloud can check before the first build on the PC:
   (Y flipped) and rotator;
 - the insides of the huts (U4a-U4, docs/tareas-pc.md 3.32): every piece of
   game/Fuentes/Interiores/manifiesto.json has its three FBX and a state (ambos, dia, noche), the two
-  states are described, and every row of the layout points at a piece of Interiores or Objetos, inside
+  states are described, and every row of the layout points at a piece of Interiores, Objetos or Herramientas, inside
   the hut, with the Unreal location (Y flipped);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
@@ -342,6 +342,14 @@ def check_hand_tools() -> None:
 INTERIORES = GAME / "Fuentes" / "Interiores" / "manifiesto.json"
 
 
+def good_state(state) -> bool:
+    """«ambos» or some of dia, velada, noche joined with + (the light states of the insides)."""
+    if state == "ambos":
+        return True
+    parts = str(state).split("+")
+    return bool(parts) and len(set(parts)) == len(parts) and set(parts) <= {"dia", "velada", "noche"}
+
+
 def check_interiors() -> None:
     """The insides of the huts (tools/render/interiores_juego.py): three FBX per piece, the layout pointing at pieces
     that exist (Interiores or Objetos), inside the hut, and «unreal» matching pos_cm with the Y flipped."""
@@ -358,17 +366,18 @@ def check_interiors() -> None:
         for lod in lods:
             if not (INTERIORES.parent / lod.get("archivo", "")).is_file():
                 problem(f"{where}: falta {lod.get('archivo')}")
-        if piece.get("estado") not in ("ambos", "dia", "noche"):
-            problem(f"{where}: {name}: «estado» debe ser ambos, dia o noche")
+        if not good_state(piece.get("estado")):
+            problem(f"{where}: {name}: «estado» debe ser ambos o dia, velada y noche unidos con +")
     objects = {p["nombre"] for p in load_json(OBJETOS).get("piezas", [])} if OBJETOS.is_file() else set()
+    tools = {p["nombre"] for p in load_json(HERRAMIENTAS).get("piezas", [])} if HERRAMIENTAS.is_file() else set()
     states = man.get("estados", {})
-    if set(states) != {"dia", "noche"}:
-        problem(f"{where}: «estados» debe tener dia y noche")
+    if not {"dia", "noche"} <= set(states) or not set(states) <= {"dia", "velada", "noche"}:
+        problem(f"{where}: «estados» debe tener dia y noche (y velada, si acaso)")
     for size, rows in man.get("distribucion", {}).items():
         radius = int(size.lstrip("D")) * 50
         for row in rows:
             name, kind = row.get("pieza"), row.get("set")
-            known = pieces if kind == "Interiores" else objects if kind == "Objetos" else None
+            known = {"Interiores": pieces, "Objetos": objects, "Herramientas": tools}.get(kind)
             if known is None or (known and name not in known):
                 problem(f"{where}: distribución {size}: {name} no es una pieza de {kind}")
             pos, ue = row.get("pos_cm", []), row.get("unreal", {})
@@ -376,8 +385,8 @@ def check_interiors() -> None:
                 problem(f"{where}: distribución {size}: {name}: «unreal» no casa con pos_cm (Y invertida)")
             elif (pos[0] ** 2 + pos[1] ** 2) ** 0.5 > radius:
                 problem(f"{where}: distribución {size}: {name} cae fuera de la cabaña")
-            if row.get("estado") not in ("ambos", "dia", "noche"):
-                problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos, dia o noche")
+            if not good_state(row.get("estado")):
+                problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos o dia, velada y noche con +")
 
 
 def check_gestures() -> None:
