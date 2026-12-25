@@ -23,7 +23,7 @@
 - **El zapato.** Un zapato bajo de una o dos piezas de cuero que envuelve el pie, cosido por el talón y el empeine y atado por encima con una correa o un cordón. Por eso la planta no deja costura ni correa, y como el cuero es blando, la huella copia el pie: más ancha delante, con la punta redonda y algo más honda en el talón y la punta. Sin tacón ni clavos: la suela claveteada llegará con los soldados romanos.
 - **Descalzos o calzados.** Descalzos en el trabajo de verano y los niños casi siempre; para andar de noche entre tojo y piedra en otoño o invierno, lo normal sería el zapato. En el juego, en un robo de otoño o invierno, la mayoría van calzados y alguno descalzo; en verano, al revés.
 
-## Licencias creativas
+## Convenciones del juego
 
 - **Los números del rastro.** Las cifras con que el juego dibuja las huellas (el largo del paso, cuántas calcas se pintan) son de equilibrio y de dibujo, no de una guía de rastreo de la época, que no existe. Son de detalle y provisionales hasta la demo (decisión 0020 §2).
 

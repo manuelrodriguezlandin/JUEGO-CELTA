@@ -63,7 +63,7 @@
 | Partida de incursión en castros de 30–70 personas | 3–8 hombres jóvenes | Hasta 15 con aliados | [RECONSTRUCCIÓN] | 22 % de hombres de 15–45 años (`guerra-creencias-y-comercio.md`): con 28 y 42 personas, ≈ 6 en Castrolandín y ≈ 9 en Alto do Castro (con 40 y 60–70, ≈ 9 y 13–15); la partida no puede vaciar el castro. Sustituye, para castros de este tamaño, la cifra general de `guerra-creencias-y-comercio.md` (10–20) |
 | Mortalidad violenta | 0,4 ‰ anual | 0–1,5 ‰ | [RECONSTRUCCIÓN] débil | `crisis-demograficas.md` §4 (no se repite aquí) |
 | Exogamia entre castros | Ver `parentesco-y-parejas.md` (50 %) | 40–85 % (el de `parentesco-y-parejas.md`) | [RECONSTRUCCIÓN] | Sastre (2004: 102): comunidades de menos de 200 habitantes «forzosamente exógamas… aunque tal vez en un porcentaje no demasiado alto»; usa el «sólo el 30 %» del Xingu (Gregor 1990, n. 6) como resistencia a la exogamia, lo que apunta al extremo bajo |
-| Hospitalidad | El huésped queda bajo la protección de la casa que lo acoge; acogerlo da prestigio y obliga a corresponder | — | [RECONSTRUCCIÓN] | Diodoro V 34, 1 (celtíberos) *(cotejado)*; téseras de época romana (§5.4) |
+| Hospitalidad | El huésped queda bajo la protección de la casa que lo acoge; acogerlo da prestigio; el regalo al huésped no obliga a corresponder (el regalo entre castros sí: `intercambio-y-trueque.md` §6) | — | [RECONSTRUCCIÓN] | Diodoro V 34, 1 (celtíberos) *(cotejado)*; Tácito, *Germ.* 21 (el regalo al huésped no obliga); Mauss 1925 (analogía, entre castros); téseras de época romana (§5.4) |
 
 ## 1. Trabajo comunal: murallas, fosos y parapetos
 

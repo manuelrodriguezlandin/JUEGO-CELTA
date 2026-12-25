@@ -106,9 +106,10 @@
 ## 6. Don y deuda dentro del castro
 
 - **[RECONSTRUCCIÓN]** Ya está en `cooperacion-y-conflicto.md`: ayuda entre casas jornada por jornada, con la cuenta guardada y comida para quien ayuda; deuda sin devolver que baja la opinión; préstamo de ganado; compensaciones. Es la decisión 34a.
-- **[RECONSTRUCCIÓN]** Matiz de Tácito (*Germ.* 21): con el huésped, el regalo no obliga. El juego puede distinguir así **dos tipos de dar**:
+- **[RECONSTRUCCIÓN]** Matiz de Tácito (*Germ.* 21): con el huésped, el regalo no obliga. El juego puede distinguir así **tres tipos de dar** (fijado en la E4):
   - **la ayuda entre casas,** que se apunta y se devuelve;
-  - **la hospitalidad y el regalo al de fuera,** que no se apuntan, pero dan fama a quien da y abren la puerta a tratos y bodas.
+  - **el regalo al huésped,** que no se apunta ni obliga a corresponder (Tácito, *Germ.* 21: «nec data imputant nec acceptis obligantur»), pero da fama a quien acoge y abre la puerta a tratos y bodas;
+  - **el regalo entre castros,** que sí obliga a corresponder: **[RECONSTRUCCIÓN]** por analogía con el don y contradon de Mauss (*Essai sur le don*, 1925), no por un texto del Noroeste. No devolverlo enfría la relación entre los dos castros.
 - **[RECONSTRUCCIÓN]** Entre parientes cercanos no se regatea; con quien no hay lazo, sí. Un trueque con un pariente que sale «caro» para él daña la relación más que el mismo trueque con un extraño.
 
 ## 7. Quién trataba en nombre del castro
@@ -141,6 +142,10 @@
 
 - Parcero-Oubiña, C.; García-Vuelta, Ó.; Armada, X.-L. (2009). «Contextos y tecnologías de la orfebrería castreña…». *Complutum* 20(1): 83–108 *(leídas las pp. 97–103)*.
 - Y las de los documentos de la biblia citados, con su propia nota de verificación.
+
+### Citada como marco, sin releer para este documento
+
+- Mauss, M. (1925). «Essai sur le don». *L'Année sociologique*, nouvelle série, 1. Solo la idea general del don y contradon (§6); no se cita ninguna página.
 
 ### Autores clásicos (cotejados el 17-12-2026)
 

@@ -14,7 +14,7 @@ Por ahora vive aquí, en Markdown. Cómo entra en el juego (formato de datos, pa
 
 - **Iria (historia)** escribe y mantiene las entradas, a partir de la biblia histórica (`docs/historia/`).
 - **Antes de entrar en el juego,** cada entrada pasa una revisión de Iria en una instancia distinta de la que la escribió, como el resto de la biblia (`docs/historia/README.md`).
-- **Las licencias creativas** solo entran si el director las ha aprobado, con la decisión enlazada.
+- **Las licencias creativas** solo entran si el director las ha aprobado, con la decisión enlazada. Las convenciones del juego van aparte, en su propio apartado.
 
 ## Formato de cada entrada
 
@@ -26,8 +26,9 @@ Un archivo por tema, con este orden:
 4. **Lo que se discute** ([DEBATIDO]): las posturas, cada una con quién la defiende.
 5. **Lo que hemos reconstruido** ([RECONSTRUCCIÓN]): qué hueco rellena el juego y con qué analogía.
 6. **Licencias creativas:** en qué se aparta el juego de lo que se sabe, por qué y qué decisión del director lo respalda. Se omite si no hay ninguna.
-7. **Fuentes:** autor, año, título y enlace. Se dice si el estudio la leyó entera, en parte o solo citada por otros.
-8. **Para el estudio** (no se enseña al jugador): los documentos de la biblia, los datos y las decisiones relacionadas.
+7. **Convenciones del juego:** lo que la interfaz usa para hacerse entender sin fingir que es historia (los remates de las estacas, cómo se dibujan las huellas, los iconos…). No se aparta de lo que se sabe ni lo sustituye, así que no necesita decisión del director; si es de detalle, se dice que es provisional (0020 §2). Se omite si no hay ninguna.
+8. **Fuentes:** autor, año, título y enlace. Se dice si el estudio la leyó entera, en parte o solo citada por otros.
+9. **Para el estudio** (no se enseña al jugador): los documentos de la biblia, los datos y las decisiones relacionadas.
 
 **Lo que está [SIN VERIFICAR] no entra en el códice.** Si hace falta nombrarlo, se dice que no se ha podido comprobar.
 
