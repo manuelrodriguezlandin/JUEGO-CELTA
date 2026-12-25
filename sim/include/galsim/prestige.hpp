@@ -122,6 +122,13 @@ inline constexpr std::uint32_t kLoanUnpaid = 21;
 inline constexpr std::uint32_t kForgiveAsked = 22;
 // Opening the castro's reserve to a house (901): a spending like a command.
 inline constexpr std::uint32_t kOpenReserve = 23;
+// Going to their castro on your errand (804; P1495, ADR 0063 §21.25): the
+// trust alone (amount 0). 18: the cattle came home, to the house robbed (the
+// event's object; trust cause 17); 19: ours came back wounded, to every other
+// house (trust cause 18). Recorded by the conflicts at the end of the raid's
+// day, after the prestige ran: applied the next morning.
+inline constexpr std::uint32_t kRaidBack = 18;
+inline constexpr std::uint32_t kRaidWounded = 19;
 // The economy at the close of a season (P671, modos-de-juego §4.10.2 bis;
 // recorded by the prestige as kPrestigeSeason): 11 the houses that reach the
 // winter with their food above lo justo (object = how many); 15 a house that

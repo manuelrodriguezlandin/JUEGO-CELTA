@@ -3195,6 +3195,10 @@ WAR_PARAMETERS = {
     "su_castro_si_audaz": ("multiplicador", 0, 5, "num"),
     "su_castro_si_prudente": ("multiplicador", 0, 5, "num"),
     "su_castro_si_debil": ("multiplicador", 0, 5, "num"),
+    # La 804 tras su medida (ADR 0063 §21.24–§21.25, P1490, P1495).
+    "su_castro_acuden": ("parte", 0, 1, "num"),
+    "su_castro_confianza_vuelve": ("confianza", 0, 100, "int"),
+    "su_castro_confianza_heridos": ("confianza", 0, 100, "int"),
 }
 
 

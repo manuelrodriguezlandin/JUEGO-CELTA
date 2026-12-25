@@ -682,6 +682,9 @@ struct WarParams {
     Fixed raid_yes_bold;                   // su_castro_si_audaz (Antía, technical)
     Fixed raid_yes_cautious;               // su_castro_si_prudente (Antía, technical)
     Fixed raid_yes_weak;                   // su_castro_si_debil (Antía, technical)
+    Fixed raid_turnout;                    // su_castro_acuden (P1490)
+    std::int32_t raid_trust_back = 5;      // su_castro_confianza_vuelve (P1495)
+    std::int32_t raid_trust_wounded = 2;   // su_castro_confianza_heridos (P1495)
 };
 
 struct WarData {
