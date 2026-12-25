@@ -1,0 +1,7 @@
+P1533 (ADR 0063 §21.25.1, Iria §21.26.1): con dos robos, nadie va en dos partidas; la casa robada sale tras lo suyo, y quien cambia de partida se dice.
+opciones: --seed 41 --pruebas --sin-trueque
++ Si no dices nada: Veroblius [31] sale tras ellos al alba con Nicer
++ Si no dices nada: Caturo [10] sale tras ellos al alba con Cilenus
+1 Nicer va ahora tras el robo 2, no tras el 1.
+- Nicer salió con Veroblius [31] tras los que robaron a la casa de Caturo
+- sale tras ellos al alba con Veroblius [31]

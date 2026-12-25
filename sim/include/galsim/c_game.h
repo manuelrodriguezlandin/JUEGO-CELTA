@@ -115,6 +115,7 @@ size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t 
 #define GALSIM_WARNING_THEFT_CASE 101u  /* more is known of a theft against us (who: the case number; P1441) */
 #define GALSIM_WARNING_FIGHT 102u       /* a revenge announced, or one of ours in bed or dead of a fight (P1448) */
 #define GALSIM_WARNING_SITE 103u        /* a house opened its hut: where? (who: the house; P1480) */
+#define GALSIM_WARNING_RAID 104u        /* a party went to their castro (who: the case; P1532) */
 typedef struct galsim_warning {
     int64_t day;    /* the day lived */
     uint64_t who;   /* by cause (0 if none) */

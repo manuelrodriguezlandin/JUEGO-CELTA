@@ -16,15 +16,22 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 > - **No** se quitan Epic Games Launcher ni Epic Online Services, porque los usan los juegos del hermano (Among Us y GTA V).
 > - **Falta, a mano:** borrar `C:\Users\javie\.claude`. Tiene los ajustes y las credenciales de Claude Code, y el PC no deja que una sesión de la nube toque esa carpeta. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
 
+> **26-12-2026: el director pasa a Unreal en su portátil (`LAPTOP-EL4OODVA`).** Lo que hace él está en §1.1 (comprobar e instalar con el script, iniciar sesión en Epic e instalar Unreal) y, al final, abrir en el portátil una **sesión local de Claude Code en `C:\Lethes`** (§0). Claude **no** debe abrirse como administrador: así lo está ahora, y eso impide que la sesión de la nube se conecte a la carpeta (Remote Control lo rechaza) y no hace falta para nada del proyecto. **La sesión local del portátil empieza por §0 y sigue el orden de allí.**
+
 ## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
 
-El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Users\javie\Desktop\Lethes`). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
+El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Lethes` en el portátil; antes, `C:\Users\javie\Desktop\Lethes` en el PC del hermano). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
 
 **Si eres esa sesión:**
 - **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
 - **Cada vez que empieces:**
   1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
-  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §3.10** (el primer vuelo con sonido), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  2. Haz las tareas ⏳ de este archivo en este orden (26-12-2026):
+     1. **§1**, si falta algo de la instalación: `tools\unreal\instalar_portatil.ps1` es repetible y no toca lo que ya está. Si Unreal no está instalado aún, para y díselo al director (lo instala él desde el lanzador de Epic, §1.1 paso 6).
+     2. **§3.1**: núcleo con el preset `unreal` (desde *Developer PowerShell for VS 2026*), `ctest -LE lento`, `validar_unreal.py` y el coste del núcleo en este portátil (`galsim_bench`). Cambia `UE_5.8` por la versión instalada.
+     3. **§3.11**: la primera medida, en baja y, si cumple, en media. Apunta la tarjeta, las cifras y la captura.
+     4. **§3.12 a §3.34, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
+     5. **§4** (las fuentes que la nube no puede abrir, para Iria) y **§7** (arte).
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
   4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
 - **Qué no hacer:**
