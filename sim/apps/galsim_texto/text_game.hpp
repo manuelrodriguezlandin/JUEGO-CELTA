@@ -884,7 +884,18 @@ private:
         std::array<std::int32_t, food_code::kSpecies> lo{};  // {lo}: what came back, or what was taken
         std::array<std::int32_t, food_code::kSpecies> stolen{};
         bool back_part = false;                      // `lo` is what came back, fewer than were taken
+        std::int32_t hurt = 0;                       // P1600: ours wounded in the case (its chase or raid), alive
+        std::vector<PersonId> dead;                  // ... and ours dead of a wound of the case
     };
+    // P1600 (Iria §21.32): « (volvieron 2 heridos); murió Cloutius» of an ended case (empty: none).
+    std::string case_toll_words(const CaseState& st) const;
+    // P1596 (ADR 0063 §21.31.2, Iria §21.32): the relation with a neighbour in words (its
+    // distrust against the data's thresholds, and a revenge open); `why`, with its latest
+    // cause and when it passes.
+    std::string relation_words(std::uint8_t neighbour, bool why) const;
+    std::string case_end_words(const TheftCase& k, const CaseState& st) const;
+    // P1595 (Iria §21.32): up to `most` names, then « y otros {m}» (`others`) or « y {m} más».
+    std::string some_names(const std::vector<PersonId>& ids, std::size_t most, bool others) const;
     CaseState case_state(const TheftCase& k, const ConflictSystem& cs, const World& w) const;
     std::string case_state_reply(const LifeSystem::TalkLine& line, const TheftCase& k, const ConflictSystem& cs, const World& w) const;
     // P1477: the case of a 10g line, when the castro knows today who it was (nullptr otherwise).

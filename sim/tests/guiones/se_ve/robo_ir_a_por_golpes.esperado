@@ -1,9 +1,11 @@
-P1412 (ADR 0063 §21.22): ir a su castro sale mal: golpes, sin la vaca (con su_castro_acuden, ADR 0063 §21.27, ya sin herido: sin la línea de la confianza) y la marca en «robos» con lo que salió (P1532, ADR 0063 §21.28); sin heridos, sin la coletilla.
+P1412 (ADR 0063 §21.22): ir a su castro sale mal: les plantan cara, sin heridos y sin la vaca; sin «a golpes» (P1597), con el −2 de la casa robada (P1598) y la marca en «robos» (P1532); sin heridos, sin la coletilla (ADR 0063 §21.28, §21.33).
 opciones: --seed 10 --pruebas --sin-trueque
-+ «Vamos a por lo nuestro.» Boutius fue con otros cuatro a buscar la vaca al castro de los de abajo. Los recibieron a golpes y tuvieron que volverse sin nada. Eso no lo van a olvidar.
++ «Vamos a por lo nuestro.» Boutius fue con Arquius, Triteus, Caturo y Alluquius a buscar la vaca al castro de los de abajo. Les plantaron cara y tuvieron que volverse sin nada. Eso no lo van a olvidar.
+- recibieron a golpes
++ La casa de Boutius se fía algo menos de ti: fueron porque los mandaste y han vuelto sin nada.
 - Hubo golpes.
 - se fía más de ti
 - Las demás casas se fían algo menos de ti
-+     El 23 de marzo fueron a buscarla al castro de los de abajo: los recibieron a golpes y volvieron sin nada. Ya no se puede volver a ir: queda esperar.
++     El 23 de marzo fueron a buscarla al castro de los de abajo: les plantaron cara y tuvieron que volverse sin nada. Ya no se puede volver a ir: queda esperar.
 + FUERON A POR EL GANADO · La casa de Boutius · la vaca
 - Pueden venir a vengarse

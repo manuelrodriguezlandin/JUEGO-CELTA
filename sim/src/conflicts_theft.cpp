@@ -929,7 +929,7 @@ void ConflictSystem::resolve_raids(World& world) {
     const WarParams& w = neighbours_->war().params;
     const ConflictParams& p = data_.params;
     const std::span<const Person> all = world.people().all();
-    for (const Raid& r : raids_) {
+    for (Raid& r : raids_) {
         if (r.day != today || r.number == 0 || r.number > cases_.size()) continue;
         TheftCase& k = cases_[r.number - 1];
         k.raid = theft_code::kRaidWent;
@@ -938,6 +938,9 @@ void ConflictSystem::resolve_raids(World& world) {
             if (id >= 1 && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == settlement_ && !wounded(id)) party.push_back(id);
         }
         PersonId leader = std::find(party.begin(), party.end(), r.leader) != party.end() ? r.leader : party.empty() ? kNobody : party.front();
+        // P1595: the raid keeps who really went (the parte names them).
+        r.members = party;
+        r.leader = leader;
         Conflict* c = k.conflict != 0 && conflicts_[k.conflict - 1].open() ? &conflicts_[k.conflict - 1] : nullptr;
         const std::array<std::int32_t, food_code::kSpecies> heads = raid_heads(world, k);
         std::uint8_t outcome = theft_code::kRaidClash;

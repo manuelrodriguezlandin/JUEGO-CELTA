@@ -1461,7 +1461,9 @@ void ConflictSystem::read_deaths(World& world) {
         c.witnesses = true;
         c.origin = static_cast<std::int64_t>(index);
         c.life = true;
-        const PersonId house = current_house(world, person);
+        // P1601: the house he lived in (as the mourning), today's head of it.
+        const PersonId lived = agenda_ != nullptr ? agenda_->house_at_death(person) : kNobody;
+        const PersonId house = current_house(world, lived != kNobody ? lived : person);
         if (house == kNobody) continue;
         if (m.neighbour == conflict_value::kNoNeighbour) {
             const PersonId other = current_house(world, m.other);

@@ -113,6 +113,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/food.hpp"
 #include "galsim/agenda.hpp"
 #include "galsim/life.hpp"
@@ -1716,6 +1717,7 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check, bool raid) {
     std::int64_t case_over = 0;   // games with more case stops than cases
     std::int64_t raids_stops = 0;  // P1532: stops by a party gone to their castro
     std::vector<double> war_stops;  // CT-W1 with the 804 (P1532): fights and raids, per year of each game
+    std::array<std::int64_t, 3> raid_trust{};  // P1598: the 804s back with the cattle, with ours wounded, back with nothing
     for (std::int64_t s = 1; s <= seeds; ++s) {
         galsim::text::GameOptions o;
         o.seed = static_cast<std::uint64_t>(s);
@@ -1744,6 +1746,14 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check, bool raid) {
             }
         }
         if (raid) {
+            // P1598: the trust of the 804s you gave (causes 18, 19 and 24 of the event 48).
+            for (const Event& e : game->world().events().between(start + 1, game->world().days_elapsed())) {
+                if (e.kind != event_kind::kPrestigeSpent) continue;
+                const std::uint32_t cause = event_kind::prestige_cause(e.value);
+                if (cause == prestige_code::kRaidBack) ++raid_trust[0];
+                if (cause == prestige_code::kRaidWounded) ++raid_trust[1];
+                if (cause == prestige_code::kRaidFailed) ++raid_trust[2];
+            }
             raids_stops += game->stats().raid_stops;
             war_stops.push_back(static_cast<double>(game->stats().fight_stops + game->stats().raid_stops) / static_cast<double>(years));
         }
@@ -1798,6 +1808,10 @@ int run_w15(std::int64_t seeds, std::int32_t years, bool check, bool raid) {
         std::printf("CT-W1 con la 804 (P1532, «siempre a su castro», sin juzgar): paradas de guerra (venganza, herido y la ida a su castro) "
                     "media %.2f al año (meta <= 1,5); de la ida, %lld en total\n",
                     war_mean, static_cast<long long>(raids_stops));
+        std::printf("  la confianza de las 804 (P1495, P1598, sin juzgar): vuelve el ganado (+5 a la casa) %lld, heridos nuestros (-2 a las demás) %lld, "
+                    "vuelven sin nada (-2 a la casa) %lld, en %lld partidas de %d años\n",
+                    static_cast<long long>(raid_trust[0]), static_cast<long long>(raid_trust[1]), static_cast<long long>(raid_trust[2]),
+                    static_cast<long long>(seeds), years);
     }
     const bool ctw1 = fight_mean <= 1.0 && fight_p90 <= 2.0;
     if (check) {
