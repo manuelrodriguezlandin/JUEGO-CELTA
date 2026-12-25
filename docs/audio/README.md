@@ -269,6 +269,23 @@ Cuatro lechos de **120 s en bucle sin costura** (calma, viento, orballo, lluvia;
 - **Solo grabaciones** CC0 ya anotadas (`fuentes.md` §10) y la interfaz propia; sin síntesis.
 - **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` y `interfaz/ui_pano_abrir.ogg` a `ui_pano_abrir.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_apertura.py <dir> salida.raw`, ganancia hasta −18 LUFS (`ebur128`; +9,2 dB) y `aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`, Vorbis `-q:a 4`.
 
+## El tema de la apertura (`tema-apertura-solo.ogg` y `castrolandin-apertura-con-tema.ogg`, 26-12)
+
+**El tema suave bajo la apertura** (decisión 0089 §2; `sonido.md` §19.7–§19.8): un caramillo de caña y, por debajo, un tarareo de mujer en una sola nota; todo síntesis propia. `castrolandin-apertura-con-tema.ogg` es la apertura de 25-12 con el tema debajo; `tema-apertura-solo.ogg`, el tema solo, con los mismos tiempos.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–5,5 | Nada (A0 y el principio de A1) |
+| 5,5–11 | Primera frase del caramillo, baja (A1, el castro viejo) |
+| 9–14 | Entra el tarareo en re, muy por debajo |
+| 12,4–19 | Segunda frase, la más alta (sol); sigue sin corte tras el corte de imagen a 16 s |
+| 20,3–25 | Tercera frase, la más corta, abajo (A2, la senda) |
+| 28,2–35 | Cuarta frase, que acaba en re (final de A2) |
+| 34–37 | Se apaga todo; desde 37 s, solo el mundo (A3, mucho antes de la croa vacía) |
+
+- **Medida:** con tema, −18,2 LUFS, pico real −5,2 dBFS, LRA 8,2 LU; el tema solo, −18,0 LUFS, −9,0 dBFS y 10,5 LU; sin saturación ni NaN. En la mezcla, el mundo queda **al menos 8,7 LU por encima del tema** en cada ventana de 0,4 s de 5–36 s (mediana 17), medido con una ponderación K aproximada. **No lo he escuchado**: medido por análisis.
+- **Cómo rehacerla:** `python3 -I tema_apertura.py tema.raw` (~10 s); decodificar `castrolandin-apertura-llegada.ogg` a `mundo.raw` (float32 estéreo, 44,1 kHz), sumar `mundo + tema × 10^(−20/20)` y codificar con `volume=0.1dB,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`, Vorbis `-q:a 4`. El tema solo, con `volume=-3dB` y la misma cadena.
+
 ## La primera persona de Una vida: de la croa a la cabaña (`castrolandin-primera-persona-cabana.ogg`, U4a, 25-12)
 
 **Lo que oyes en el cuerpo de tu persona** (`sonido.md` §20). Un atardecer seco de principios de septiembre: vuelves descalzo de la croa con un haz de leña a la espalda, apartas la piel de la puerta, dejas el haz y te sientas junto al hogar. Oyente: la cabeza de tu persona.
