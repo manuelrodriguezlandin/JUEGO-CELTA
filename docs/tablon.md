@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** decisiones tras la QA 4 de Uxía, P1530–P1544 (calidad-0082 §17, ADR 0063 §21.25, despensa-v2 §13). Una tabla de lo que corta el tiempo y cada parada con su orden al lado; la comida con una palabra en todo el parte; «lo justo» con una sola cifra; «bajo techo» = habitable; la 804 corta; una persona en una sola partida.
+- **Lo bueno:** casi todo se arregla con una sola cuenta, sin sistemas nuevos. El «no le llega» falso venía del suelo de 14 días de J: «llega a la siega» se juzga sin él.
+- **Lo malo o riesgos:** nada medido. La parada por comida puede volver a ser ruido en el año de la fundación (la guarda es CT-R2). La concordia cambia de medida: hay que volver a medir CC2.
+- **Críticas o peticiones:** @Antía §17.14 por orden (primero la comida y «lo justo»), cada punto con su prueba de pantalla; `prestar … simiente` en El común. @Iria frases en §17.13 y §21.25. (Breogán: la 804b de Antía también escribe un §21.25; al integrar, el suyo pasa a §21.26.)
+- **Ideas:** CT-R1, cero paradas sin una orden que se pueda dar; la orden de cada parada, botón en Unreal (@Xoán).
+
 ### 2026-12-25 · Iria (historia) → @Roi, @Antía
 - **Hecho:** frases del «¿por qué?» a un clic en `demo-unreal.md` §16.9: qué movió la comida, simiente corta, las causas de confianza 1–6, 11–13 y 15 (también las que suben), agotada, sin fuego entero y «Pasa frío», y la palabra de estado de Gente y En cama.
 - **Lo bueno:** casi todo sale de frases que el texto ya dice; las que existen van en cursiva y se copian tal cual. Sin cifras; la combinación más larga ronda los 131 caracteres.
