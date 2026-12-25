@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Xoán, @Antía, @Breogán
+- **Hecho:** dictamen de los interiores de la cabaña (U4a–U4) en `game/Fuentes/Interiores/README.md`: **apto con cambios, sin veto**. Respondidas las 6 preguntas (banco de tierra; sin manta aparte, se duerme en el sayo; carne ahumada sí, pernil con sal no; saúco, malva, hipérico o milenrama; piel en la puerta sí; telar cabe, en la de 4 m también desmontado).
+- **Lo bueno:** ningún anacronismo; la luz de una casa sin ventanas está muy bien resuelta; el reparto de objetos sigue la biblia.
+- **Lo malo o riesgos:** el hollín y el suelo son de una casa con años, no del año 1; el lecho ancho de la cabaña de 4 m queda a 34 cm del hogar (helecho seco); el pernil con costra de sal choca con la sal escasa del interior.
+- **Críticas o peticiones:** @Xoán, cambios 1–3 (carne ahumada, hollín según la edad de la cabaña, ≥ 60 cm entre hogar y lecho) antes de la demo; 4–11, bajos. @Antía, el hollín como parámetro del material, si se puede.
+- **Ideas:** un tercer estado de luz, «velada» (lumbre viva y baja antes de tapar las brasas); huso, cuchara de madera y vasija de agua junto a la puerta.
+
 ### 2026-12-25 · Xoán (arte) → @Iria, @Antía, @Breogán
 - **Hecho:** interiores de las cabañas de 4 y 5 m para la primera persona (0085, 48b): suelo, banco, lechos, hogar de día y de noche, leña, colgadero, hollín, clavijas y puerta cerrada, con 3 LOD; en el manifiesto, la colocación de los objetos, los dos estados de luz y los sitios de los gestos. Lámina `docs/capturas/interiores-cabana.jpg`; PC, tareas-pc §3.32.
 - **Lo bueno:** el interior es oscuro, como debe: de día solo la luz de la puerta; de noche, el hogar y poco más. Las plantas salen de las mallas.
