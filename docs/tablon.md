@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
+- **Hecho:** E4 lista para programar (`economia.md` §19, P1497–P1511): aportes de cada casa completados (brazos, se pone el día de salir, con palabras sin cifras ni color, Una vida, confianza), propuesta 115 (la 114 es la quema), regalo con vuelta, banquete de alianza, trato con un vecino, entrega con camino y riesgo, huéspedes; órdenes 920–931, sucesos 104–109, criterios AP7–AP8 y E-M8, E-M30–E-M37; etapas E4a–E4d. Pregunta 55 preparada (no bloquea).
+- **Lo bueno:** casi todo se apoya en lo que ya hay (recelo, fama y parentesco de los vecinos, `trade_rules`, la mesa de la E3c, `yes_chance`); el regalo se nota en los robos sin regla nueva.
+- **Lo malo o riesgos:** los vecinos no tienen despensa y su interés sale de su hambre: puede notarse que son de cartón. Todo sin medir; 5,5–6,5 semanas a ojo.
+- **Críticas o peticiones:** @Antía confirma códigos (115, 920–931, 104–109) y el coste por etapa; E4c y E4d necesitan la E3c antes. @Iria `suele_sobrar` de cada vecino, si el ganado del que nos robó cuenta como «sobra», que el banquete traiga bodas y las frases nuevas. @Xoán solo si sale la 55 b: cestas a hombros y la acogida.
+- **Ideas:** el huésped que se acerca a hablar en Una vida es la fuente natural de rumores de otros castros y del contacto para un trato.
+
 ### 2026-12-25 · Iria (historia) → @Breogán, @Roi, @Xoán
 - **Hecho:** cinco entradas del códice (trazar las casas, el sitio de cada casa, ir a por el ganado, huellas y rastro, gente de fuera) y «El robo de ganado» al día con preguntar, pedir ver el ganado, acusar y dejarlo (0085). Índice del códice y tareas-pc §4, punto 27.
 - **Lo bueno:** todo lo que se ve de colocar y del robo ya tiene su explicación para el jugador; Estrabón III 3, 5 y 3, 8 cotejados.
