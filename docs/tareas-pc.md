@@ -52,6 +52,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 
 Lo de §1–§3 de abajo se hizo en el PC del hermano. Para el portátil hay un script que hace casi todo solo: `tools/unreal/instalar_portatil.ps1`. Se puede repetir cuando quieras: lo que ya está instalado no lo toca y nunca borra nada.
 
+> **25-12-2026, noche: resultado de `-SoloComprobar` en el portátil (`LAPTOP-EL4OODVA`): NO LLEGA.** Windows 11 Home 26H2 (26300, verde); i7-1355U, 10 núcleos y 12 hilos (verde); 16 GB (amarillo); **gráfica Intel Iris Xe integrada, 2 GB compartidos (rojo)**; SSD NVMe WD SN560 con 681 GB libres (verde). El script se bajó con `Invoke-WebRequest` (el navegador no lo había guardado en Descargas). Dónde se hace Unreal: pregunta 57 de `pendientes.md`. Instalar sin Unreal para compilar y leer fuentes: pregunta 58 (con `-Forzar -SinEpic`).
+
 ### 1.1 Lo que haces tú (15 minutos de tu tiempo; el resto, esperar)
 
 1. **Enchufa el portátil** a la corriente y conéctalo a internet.

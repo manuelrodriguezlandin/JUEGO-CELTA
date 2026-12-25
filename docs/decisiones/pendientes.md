@@ -26,6 +26,23 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
+### 57 · ¿Dónde hacemos Unreal, si el portátil no llega? (Breogán, 25-12, noche; `tareas-pc.md` §1) · **enviada el 25-12** · bloquea Unreal (no el resto)
+
+**Contexto.** El script del portátil (`LAPTOP-EL4OODVA`) dice **NO LLEGA**: i7-1355U (10 núcleos, verde), 16 GB (amarillo), SSD NVMe con 681 GB libres (verde), pero la gráfica es la **Intel Iris Xe integrada, con 2 GB compartidos (rojo)**. Unreal 5 pide una gráfica dedicada de 8 GB para calidad alta (guía §1.2; decisión 0040 §7: el PC de referencia es el del hermano).
+
+- **a) ★ Volver al PC de tu hermano.** Ya movió Unreal 5.9 con `Primera` el 18–19-12 (Ryzen 7 5700X, Radeon RX 7600 de 8 GB). Hay que reinstalar con el mismo script (2–3 h, casi todo esperar) y le quedan unos 99 GB libres: alcanza para empezar; para el arte hará falta un SSD NVMe de 1 TB en una de sus dos ranuras libres (unos 60–90 €, **por confirmar**). Contra: depende de cuándo te deje el PC.
+- **b) Un equipo tuyo con gráfica dedicada:** un portátil con RTX 4060 o 5060 y 32 GB, unos 900–1.600 € (precios vistos de 2025, **por confirmar** antes de comprar). Pro: siempre a mano.
+- **c) Alquilar un PC con gráfica en la nube** (Shadow): unos 30–50 € al mes (**por confirmar**), desde tu portátil. Contra: pide buena conexión, los planes baratos tienen límite de horas y se paga cada mes.
+
+**Recomendación: a**, porque ya está probado y no cuesta nada para empezar. El portátil en calidad mínima no sirve ni para ver cómo queda ni para medir: con 2 GB compartidos el editor puede no abrir. **Posturas:** Antía y Xoán, **por confirmar** (la 0040 §7 ya fijó el PC del hermano como referencia).
+
+### 58 · Mientras tanto, ¿usamos el portátil para lo que no necesita gráfica? (Breogán, 25-12, noche) · **enviada el 25-12** · no bloquea
+
+- **a) ★ Sí:** instalar solo Git, Python y Visual Studio (sin Epic ni Unreal) y abrir allí la sesión local de Claude Code. Compila el núcleo en Windows, pasa las pruebas y, sobre todo, lee para Iria las fuentes que la nube no puede abrir (museos de Ourense, Viladonga y Chao Samartín, *Gladius*…; `tareas-pc.md` §4).
+- **b) No:** el portátil se queda como está.
+
+**Recomendación: a.** No cuesta nada y desbloquea fuentes que Iria tiene marcadas «sin verificar».
+
 ### 56 · ¿La apertura de la demo lleva música o solo el sonido del mundo? · **respondida el 25-12 («a y b») en [0089](0089-ronda-55-56-aportes-y-musica-de-la-apertura.md)**; texto, como contexto (Uxía, 25-12; `diseno/sonido.md` §19.5, `demo-unreal.md` §17.2) · **no bloquea**: mientras no respondas, va sin música
 
 **Contexto.** La demo empieza con un minuto en que el grupo llega desde Alto do Castro con el ganado por la senda, la cámara vuela hasta la croa y pasa la primera noche (mejora 8). Uxía ha hecho una muestra (`docs/audio/castrolandin-apertura-llegada.ogg`) solo con el sonido del mundo.
