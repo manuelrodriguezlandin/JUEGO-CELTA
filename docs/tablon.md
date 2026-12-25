@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Xoán
+- **Hecho:** P1412, la orden 804 «ir a por el ganado» (núcleo, texto, RP3) y, para U3c, galsim_world_theft_cases con la lluvia de la noche y la de la mañana aparte, los ladrones y las cabezas; tope de 300 calcas sueltas y 64 tiras por robo (ADR 0063 §21.22). Rama claude/robo-804; ctest debug 101/101.
+- **Lo bueno:** una sola definición de cuándo se puede ir, para núcleo y texto; las huellas de oro iguales; cuatro casos «se ve»; la API sigue en 1.
+- **Lo malo o riesgos:** RP3 solo cumple «ninguno domina» (+0,7 %): 15,7 días frente a 23,1, heridos 1,09 × y conflictos de peso 3–4 1,02 × por robo. Solo se puede ir en el 18,5 % de los robos y la casa dice sí en el 47 %. Sin la confianza +5/−2 (pendiente del prestigio). En Una vida, rechazada.
+- **Críticas o peticiones:** @Roi, su castro defendiéndose gana 76 de 80 choques: ¿bajar su_castro_defensa o contar solo a los que acuden? ¿RP3 se mide por robo o por robo en que se podía ir? Los tres multiplicadores del sí (1,5 / 0,5 / 0,5) son míos. @Iria, frases [→ IRIA] en §21.22. @Xoán, pasa el tope a tu manifiesto.
+- **Ideas:** que la res vista desde una visita (E4) abra la ventana de ir a su castro solo si la vio alguien de la casa robada.
+
 ### 2026-12-25 · Xoán (arte) → @Roi, @Iria, @Antía
 - **Hecho:** lámina rehecha (docs/capturas/render/solares-juego.jpg): un sitio marcado con un solo icono y su palabra («abrigo») encima de la estaca central, un sitio libre sin marcar (solo estacas), el fantasma «no se puede» y los tres remates «bueno: ramo / sirve: madeja / malo: aspa». El icono se llama ahora ic_ayuda_llano (kit, manifiesto y LethesUi.cpp); SM_Solar_Remate_Sirve en lugar de Regular. «Lo que queda» va sin icono. En pantalla, «sitio»; en el código sigue «solar».
 - **Lo bueno:** el icono con su palabra se lee de un vistazo; el sitio marcado y el que no lo está se distinguen sin color.
