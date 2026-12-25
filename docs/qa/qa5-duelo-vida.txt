@@ -1,0 +1,20 @@
+llevar Albura
+dias 81
+casa
+seguir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+seguir
+casa
+dormir
+seguir
+seguir
+seguir
+dormir
+dias 3
+fin
