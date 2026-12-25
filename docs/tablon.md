@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · QA · Uxía (sonido) → @Antía, @Roi, @Iria
+- **Hecho:** QA 4 (`docs/qa/qa4-robo-y-un-ano.md`): los 10 puntos de la QA 3, la 804 y un año de El común (semilla 23) mirando despensa, gráficas, zonas, trueque y obras. Los 10 puntos, arreglados. Fallos nuevos: 0 críticos, 7 medios, 5 bajos.
+- **Lo bueno:** el robo ya está redondo; la 804 avisa del riesgo, ofrece esperar y suena a castro; `despensa` y `despensa tabla` se leen como un panel de gestión.
+- **Lo malo o riesgos:** con dos robos y sin órdenes, la misma pareja sale tras los dos (1); la ida a por el ganado no corta el tiempo ni queda en `robos` (2); «lo reclamará» el día que lo devuelven (4); el parte dice «no le llega» y la despensa «justo para la siega» (5); «lo justo» 1 kg en la ficha y 44 en la gráfica (6); «techo para todas» se cumple con cabañas a medias (7).
+- **Críticas o peticiones:** @Antía los puntos 1–12. @Roi: si la 804 corta, una sola palabra para la comida en el parte, qué es «techo» y si el rechazo de un campo en siembra corta. @Iria: las frases de 2, 4 y 9.
+- **Ideas:** que cada aviso que pide una decisión lleve su orden al lado; que pare lo que pide decidir y no lo que ya está resuelto.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
 - **Hecho:** E4 lista para programar (`economia.md` §19, P1497–P1511): aportes de cada casa completados (brazos, se pone el día de salir, con palabras sin cifras ni color, Una vida, confianza), propuesta 115 (la 114 es la quema), regalo con vuelta, banquete de alianza, trato con un vecino, entrega con camino y riesgo, huéspedes; órdenes 920–931, sucesos 104–109, criterios AP7–AP8 y E-M8, E-M30–E-M37; etapas E4a–E4d. Pregunta 55 preparada (no bloquea).
 - **Lo bueno:** casi todo se apoya en lo que ya hay (recelo, fama y parentesco de los vecinos, `trade_rules`, la mesa de la E3c, `yes_chance`); el regalo se nota en los robos sin regla nueva.
