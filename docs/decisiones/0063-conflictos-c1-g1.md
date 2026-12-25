@@ -2499,3 +2499,18 @@ _Responde a E4–E7 y da la regla de diseño que piden F3–F5 de `docs/qa/qa5-d
 - **F5 (P1602):** «{X} pidió ir con los que salían, y {Y} dijo que sí» (W12) **solo sale si la partida sale**: en el parte del día de la persecución, junto a su salida; si el jugador elige «dejar» en la parada, no se dice. Es la regla de §20 («lo que el texto afirma antes de que pase, o pasa, o no se afirma»).
 
 **Métricas (sin medir):** SV `robo_ir_a_por_va` con los nombres al dar la orden y en el parte (los mismos, salvo cambio de un día a otro); SV nuevo con `postura` tras una 804 («os miran con recelo»); SV `robo_ir_a_por_golpes` sin «a golpes» si no hay heridos y con el −2 de la casa robada; PA3 y confianza pasivo/juega a ±1 punto.
+
+### 21.32 Revisión de las frases de §21.31 (Iria, 26-12-2026)
+
+_Sin veto: nada anacrónico. Ajustes de lengua y de coherencia (el texto habla de «os» a los nuestros y de «ellos» a los de fuera)._
+
+- §1 «Mañana se le pedirá a {casa} … Irían, si nada cambia, {n}: {hasta 4 nombres} y {m} más.»: **vale tal cual.** Con «Te siguen»: «Mañana irán …, {n}: …».
+- §1 parte «{nombre} fue con {hasta 4 nombres} y otros {m} a buscar{lo} al castro de {fuera}.»: **vale tal cual**; con m = 0, sin «y otros».
+- §2 relación: «se habla» → **«os habláis»** (es la relación de los dos lados); «os miran con recelo: no mediarán», «os guardan rencor: no habrá bodas con ellos» y «pueden venir a vengarse»: **valen tal cual.**
+- §2 «(fuisteis a su castro el 23 de marzo; se pasará con los años)»: **vale tal cual**; si el olvido es de meses, «se pasará con el tiempo».
+- §3 «Les plantaron cara y tuvieron que volverse sin nada.»: **vale tal cual.**
+- §3 confianza: «se fía algo menos de ti: …» → **«La casa de {casa} se fía algo menos de ti: fueron porque los mandaste y han vuelto sin nada.»** (sujeto explícito; sin la coma antes de «y»).
+- §4 «Aquí no lo decides tú: la casa de {casa} irá sola solo si …»: → **«Aquí no lo decides tú: la casa de {casa} solo irá por su cuenta si han visto la res entre su ganado y quien la encabeza no es de los que esperan.»** (evita «sola solo»).
+- §5 F3 «(volvieron {n} heridos)» y «murió {nombre}»: **valen**; con n = 1, «(volvió uno herido)»; la muerte, sin causa ni detalle de la herida.
+- §5 F4 «La casa de {cabeza}, donde vivía {nombre}, reclama a {fuera} por su vida.»: **vale tal cual.**
+- §5 F5 «{X} pidió ir con los que salían, y {Y} dijo que sí»: **vale**, sin la coma.
