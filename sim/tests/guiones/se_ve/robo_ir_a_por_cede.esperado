@@ -1,0 +1,9 @@
+P1495, P1496 (ADR 0063 §21.24 y §21.27): golpes y al final ceden; la confianza +5 de la casa robada y −2 de las demás.
+opciones: --seed 32 --pruebas --sin-trueque
++ «Vamos a por lo nuestro.» Reburrus fue con otros siete a buscar la vaca al castro de los de abajo. Los recibieron a golpes, pero al final cedieron: la vaca vuelve a casa. Eso no lo van a olvidar.
++ Reburrus trae un corte
+1 La casa de Reburrus se fía más de ti: mandaste a buscar su ganado, y ha vuelto.
+1 Las demás casas se fían algo menos de ti: de su castro han vuelto heridos de los nuestros, y fuiste tú quien los mandó.
+- Hubo golpes.
+- acabaron cediendo
++ acabó: fueron a buscarla a su castro, y los de abajo devolvieron la vaca

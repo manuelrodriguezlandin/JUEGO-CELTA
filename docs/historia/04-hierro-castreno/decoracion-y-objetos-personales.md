@@ -210,6 +210,57 @@ Añadido el 16-12-2026 al revisar la maqueta v3. **Ninguna de estas cifras sale 
 
 **Qué cuelga del cinturón** [RECONSTRUCCIÓN]: la bolsa de los útiles pequeños (§2.1), el cuchillo en su vaina de cuero y, en el trabajo, la hoz. El puñal, solo en quien lo tiene y en ocasiones (`indumentaria` §3.10). Nada de hebillas grandes de metal ni de llaves.
 
+### 2.8 En la mano, gesto a gesto (U2b y U3a; Iria, 25-12-2026)
+
+Para los 12 gestos de la demo (`game/Datos/gestos.json`, `../../diseno/demo-unreal.md` §3 U2-3 y §12.5) y los brazos en primera persona de U4a, que enseñan la herramienta a 40 cm (§15.1). Lo que se lleva y cómo sale de §2.2, §2.7 y de las tablas de herramientas ya citadas; aquí solo se junta por gesto y se marca lo que **no** debe salir. Todo es [RECONSTRUCCIÓN] salvo lo marcado.
+
+| Gesto | En la mano (y en el suelo) | Lo que no | Certeza y de dónde |
+|---|---|---|---|
+| **Moler** | La mano de piedra del molino de vaivén, con las dos manos; de rodillas; al lado, un cuenco o un paño para la harina y el grano en un cesto | Molino rotatorio como norma, mortero de madera grande | Molinos planos en Alto do Castro [CONSENSO] (`../../diseno/demo-unreal.md` §12.5; `economia-dieta-y-calendario.md` §9); rotatorio raro hacia el 300 a. C. [DEBATIDO] |
+| **Acarrear** | Cesto de espalda con correas (lo denso), haz atado a la espalda o la cabeza (leña, brezo, paja), vasija en la cabeza con rodilla de paño (agua), angarillas entre dos (postes, piedra) | Carretilla, carro de radios, cubo de duelas, saco de arpillera | §2.2 y §2.7 de este documento; carro, [SIN VERIFICAR] (`guerra-creencias-y-comercio.md`) |
+| **Cavar** | **Azada de madera** (roble, de horcón: rama y mango de una pieza), que se golpea de arriba abajo; o palo de cavar, que el pie empuja (corregido el 25-12 al revisar U4a) | Pala o azada de hierro (no constan, §2.7), laya de dos púas de hierro, arado (R9) | §2.7; R9 de `../../diseno/demo-unreal.md` §12.2 |
+| **Segar** | **Hoz de hierro** en la derecha, el manojo en la izquierda; corte a media caña o en la espiga; un cesto al lado | Guadaña, hoz dentada moderna con mango de plástico | Hoces de hierro en Galicia desde la hoz de Torroso, s. VII a. C. (Peña Santos 1992: 381) *(leído)*; en Alto do Castro, dos filos de hierro «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71, en `../castros/alto-do-castro.md` §4), no seguro que de hoz |
+| **Cortar leña** | **Hacha de hierro**, poca y cuidada (una por casa o menos); también romper ramas a mano o con la rodilla y cortar tojo con hoz o podón | Sierra, cuña de acero, tajo con hacha clavada de leñador moderno | Hachas de hierro en el Hierro II [RECONSTRUCCIÓN] (`economia-dieta-y-calendario.md` §9); sin sierra (`trabajo-tiempos-y-rendimientos.md` §7.1 bis, punto 6) |
+| **Cuidar el ganado** | Vara larga o cayado; a ratos una honda en la bandolera (pastor) o piedras; un perro mediano | Cencerros, látigo largo, cayado de pastor de crook inglés | Honda en el zurrón, §2.2 [RECONSTRUCCIÓN]; sin cencerros (§12.6 de la demo); perro mediano [CONSENSO] en La Campa Torres (`ganado-rebanos-y-manejo.md`) |
+| **Amasar barro** | Las manos y los pies (pisarlo descalzo, con paja o pelo mezclado); un cesto para llevarlo; agua en una vasija | Paleta de albañil, cubo, cal | Desgrasante de paja, heno, estiércol o pelo [RECONSTRUCCIÓN] (`trabajo-tiempos-y-rendimientos.md` §7.1 bis, tabla); sin cal ni mortero (`indumentaria` §4.5) |
+| **Poner postes** | Postes de roble pelados, cuerdas de fibra o correas para atar cabrios, un mazo y un pisón de madera, cuñas; la azuela de hierro para igualar | Clavos, martillo de acero, sierra, escalera de mano moderna | `trabajo-tiempos-y-rendimientos.md` §7.1 bis, punto 6 (sin clavos ni sierra; escalera de tronco con muescas) |
+| **Cuidar a un niño** | La criatura en brazos, a la cadera o envuelta en un paño o una piel atada al cuerpo; a los mayorcitos, de la mano; quien cuida a menudo hila a la vez | Cuna con balancines, carrito | La criatura envuelta: `indumentaria` §2.4; hilar a la vez es una propuesta (§3.6, la anciana) |
+| **Comer** | **Cuenco** de barro hecho a mano o escudilla de madera; con los dedos, con pan (de bellota buena parte del año, Estrabón III 3, 7) o con cuchara de madera; sentados en el banco junto a la pared o en el suelo | Tenedor, plato llano de torno, vaso de vidrio, mesa alta con sillas | Bancos por edad y rango, pan de bellota: [CONSENSO sobre el texto] (Estrabón III 3, 7); cerámica a mano [CONSENSO] (`oficios-y-artesania.md`); cucharas y escudillas de madera [RECONSTRUCCIÓN] (`oficios-y-artesania.md`, carpintería) |
+| **Sentarse junto al fuego** | Nada o el huso; sentados en el banco de tierra junto a la pared o en el suelo sobre una piel; el fuego en el suelo, sin chimenea | Taburete de tres patas de carpintero, silla con respaldo | Asientos junto a las paredes [CONSENSO sobre el texto] (Estrabón III 3, 7) |
+| **Dormir** | En el suelo, sobre un lecho de helecho, brezo u hoja (paja cuando la haya), **envueltos en el sayo** o el manto; la piel, debajo o encima | Cama alta, almohada de plumas, manta de punto | Lecho de paja y dormir en el sayo [CONSENSO sobre el texto] (Estrabón III 3, 7; `trabajo-tiempos-y-rendimientos.md` §10.4); helecho y brezo en el año 1 [RECONSTRUCCIÓN] |
+
+**Tres precisiones para lo que ya hay en `gestos.json`:**
+1. **«Hacha de ojo a dos manos»** (gesto `cortar_lena`): que el hacha sea de ojo (el mango atraviesa la cabeza) es lo práctico y lo que hará cualquier modelo, pero **no he leído ninguna hacha de hierro castreña publicada con su forma** [SIN VERIFICAR]. Vale como [RECONSTRUCCIÓN]; lo que no vale es un hacha de bronce de talón o de cubo con ataduras, que es del Bronce Final (`../03-bronce.md`, hachas), ni la cabeza de leñador moderna de perfil recto y brillante. Cabeza pequeña, oscura y algo picada.
+2. **«Dormir» con `SM_Piel_Lecho`**: vale, si encima va el sayo como manta; el lecho de diario es vegetal, la piel es un extra de quien la tiene.
+3. **«Cavar» sin objeto**: necesita la laya o azada **de madera** (§2.7); sin ella, el gesto se lee como cavar con las manos.
+
+**En primera persona (U4a):** la hoz, el hacha y el cuchillo se ven a 40 cm. El hierro forjado a mano tiene la superficie **oscura, desigual y con marcas de martillo**, el filo más claro por el afilado; el mango, de madera con la corteza quitada y gastado donde se agarra. Nada de acero pulido ni de remaches [RECONSTRUCCIÓN].
+
+**Tras revisar las mallas de U4a** (`game/Fuentes/Herramientas/README.md`, 25-12-2026): la hoz, con enmangue tubular como la de Torroso (la única gallega que he leído publicada); el hacha, de ojo, y su parte trasera se llama «cotillo», no «talón», para no confundirla con el hacha de talón del Bronce; la *caetra* se sujeta agarrando la propia correa de colgar junto al umbo, sin asa propia, porque Estrabón (III 3, 6, de los lusitanos) la describe colgada con correas [RECONSTRUCCIÓN el agarre]; el cántaro, sin asas.
+
+### 2.9 La luz fuera de casa de noche: la «antorcha» del cercado (U3c; Iria, 25-12-2026)
+
+Responde al hueco de `../../diseno/demo-unreal.md` §12.7 (U3c). La biblia y el diseño dicen «antorchas» en la pelea del cercado (`conflictos.md` §17.12, `demo-unreal.md` §15.6) sin decir de qué son. **No hay ningún hallazgo de antorchas en el Noroeste prerromano que conozca, ni fuente antigua que las describa** [SIN VERIFICAR]: todo lo de aquí es **[RECONSTRUCCIÓN]**, a partir de lo que había a mano y de cómo se despierta una casa de noche.
+
+**Confirmo la propuesta de §12.7, con un orden:**
+
+| Qué | De qué | Certeza y por qué | Cuándo |
+|---|---|---|---|
+| **1. Un tizón del hogar** (lo normal) | Un palo de roble o una rama gruesa de brezo o tojo que ya ardía en el hogar, de 60–80 cm, con la punta en brasa y una llama pequeña que se sopla | [RECONSTRUCCIÓN] firme, por sentido común: un hogar sin chimenea en el suelo (`indumentaria-y-aspecto.md` §5.2) guarda brasas toda la noche bajo la ceniza, y quien sale corriendo de dormir coge lo que ya arde, en segundos. Cada casa lo tiene | Siempre; **con lluvia, casi lo único** |
+| **2. Un manojo de brezo o de tojo seco atado a un palo** (algunos) | Brezo (*Erica*) o tojo (*Ulex*) secos, del montón de leña menuda o de la cama del ganado (§2.2, el haz), prendidos en el hogar | [RECONSTRUCCIÓN]: el brezal y el tojal rodean el castro (`../paleoambiente.md` §2.5) y prenden fácil. Da más llama que el tizón, pero **dura muy poco** (sin dato de cuánto) y hay que reavivarlo o tirarlo | Noches secas; uno o dos en todo el cercado |
+| **3. Paja** | Un puñado retorcido | [RECONSTRUCCIÓN]: arde aún menos; vale para prender, no para alumbrar | Casi nunca |
+
+**Lo que no:**
+- **Tea de pino resinoso:** el pino ya era escaso en el Holoceno medio y reciente de Galicia (`../paleoambiente.md` §2.1, [CONSENSO]: el pino declina con la expansión del robledal); cerca de Castrolandín no hay de dónde sacar tea. La tea de las aldeas gallegas de hoy sale de pinares que en su mayor parte son plantados.
+- **Antorcha de cine:** cabeza envuelta en tela empapada en aceite o pez, llama alta y constante, humo negro. Ni aceite (es mediterráneo) ni pez de pino.
+- **Lámparas fuera de casa:** no conozco ninguna lámpara de barro ni de piedra del Hierro prerromano del Noroeste [SIN VERIFICAR]; las lucernas se asocian a lo romano. Tampoco braseros, soportes en la pared ni hogueras preparadas en el cercado. (Ojo: el «candil de asta de corzo» de La Campa Torres, en `caza-pesca-recoleccion-y-fauna.md`, es la punta de una cuerna, no una lámpara.)
+- **Corteza de abedul:** prende muy bien y hay abedul en la montaña, pero no la tengo documentada como antorcha en la Península [SIN VERIFICAR]. Fuera.
+- **La palabra en el texto:** mejor **«tizón»** o **«tizones»** que «antorcha», que hace pensar en algo preparado (guía de habla). *Facho*, la palabra gallega de la hoguera alta y de la tea de paja, solo la he visto en el título de A. Fraguas, «Notas sobre el fuego en Galicia» (sin leer, escaneado) [SIN VERIFICAR], y en las fiestas de hoy (las *fachas* de Castelo, de varas cubiertas de gamón). No vale como dato del Hierro.
+
+**Para Uxía (cómo suena):** el tizón de roble casi no suena, un siseo y algún chasquido suelto, y sisea fuerte si le cae lluvia. El manojo de brezo crepita seco, rápido y continuo, con chasquidos; al agitarlo da un soplo corto de llama. Las dos cosas solo se oyen de cerca: nada del rugido continuo de las antorchas de las películas.
+
+**Para Xoán (cómo se ve):** el tizón es casi todo brasa roja en la punta de un palo oscuro, con una llama baja amarilla y anaranjada que se aviva al moverlo o al soplarlo. El manojo de brezo da una llama más alta, irregular y corta, que suelta muchas chispas y algo de humo gris claro, y se apaga en brasa. Alumbra solo unos metros: el cercado casi a oscuras, caras y animales iluminados a trozos y sombras que bailan. La luz de la luna, si la hay, pesa más que la de los tizones.
+
 ## Implicaciones para el juego
 
 1. **Interfaz (Xoán):** marcos de granito con **sogueado o trenzado** en el borde, paneles de lana tejida o cuero, botones de madera tallada con **rosetas, trisqueles curvos o círculos**, iconos «grabados» o «estampillados». Los detalles de oro (filigrana, terminales de torques) para lo de prestigio. Sin esvásticas ni tetrasqueles, sin nudos insulares.

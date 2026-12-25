@@ -447,6 +447,9 @@ A ×3 un día dura 3 segundos: nadie puede andar de casa al campo en ese tiempo 
 | DU9 | Ritmo de Una vida | CH1–CH12 y CT7–CT24 cumplen igual que en el texto | `galsim_life_criteria --charla` (no cambia: es el núcleo) |
 | DU10 | Anacronismos | 0 vetos de Iria en U5 | Biblia §6 sobre capturas y vídeo |
 | DU11 | Primer minuto (propuesta) | El director, sin ayuda, abre una ficha, deja correr el tiempo y baja a una persona en ≤ 3 minutos | Prueba con Uxía como jugadora y luego con el director |
+| DU12 | «¿Por qué?» a un clic (§16.6; P1517) | DU12a el director encuentra la causa de ≥ 4 de 5 cosas raras sin preguntar en 5 minutos; DU12b el 100 % de los «¿por qué?» son frases del texto; DU12c toda cifra subrayada da una línea | Partida preparada por Uxía; `texto_porque`; registro de la capa |
+| DU13 | Muertes y nacimientos con presencia (§17.5) | DU13a 0 desapariciones a la vista al morir; DU13b ≥ 90 % de la reunión ante la puerta a mitad de la velada; DU13c nadie de la casa en duelo con gesto de trabajo salvo tareas fijas; DU13d 100 % frases del texto; DU13e el director señala la casa en duelo sin abrir su ficha | Registro de la capa frente a la foto; partida preparada por Uxía |
+| DU14 | La apertura (§17.2, §17.5) | DU14a ≤ 60 s hasta la tarjeta (≤ 45 s en Una vida); DU14b saltar ≤ 1 s; DU14c acaba en el plano A sin salto; DU14d gente y ganado = foto del día 0; DU14e p95 ≤ 33,3 ms en el plano E (la senda) | Cronómetro y registro; `CsvProfile` en el plano E |
 
 ---
 
@@ -556,6 +559,35 @@ Base: `historia/castros/alto-do-castro.md`, con la memoria de 1993 leída a text
 | U3 | Campos de su mes (R8, biblia §3.2); ganado con los tamaños y colores de §3.4 y sin cencerros; matanza sin gore (R10) |
 | U4 | Ropa definitiva; las charlas en pantalla con las mismas frases revisadas (P1034) y sin palabras que delaten otra época (guía de habla) |
 | U5 | Pase completo sobre el vídeo y las 20 capturas; códice de la demo con al menos: cabaña del año 1 (y las dos lecturas de la fundación), la quema (fecha sin fuente), la gaita (licencia, 0032), el castellano (licencia, 0020 §5) y Alto do Castro |
+
+### 12.7 Huecos de la biblia para U2–U5 (Iria, 25-12-2026)
+
+Repaso de lo que piden §3, §15 (con 0085) y §16 frente a lo que dice `docs/historia/`. Por fecha de parada (§15.2). «Lleno hoy» quiere decir escrito hoy, con su certeza; casi todo es [RECONSTRUCCIÓN], porque no hay esqueletos, retratos ni ropa castreña.
+
+| Parada | Qué hace falta | Quién lo usa | Estado en la biblia |
+|---|---|---|---|
+| U2b (19-3) | Las 6 primeras caras (R7): dientes, piel, cejas, pelo y barba por edad y sexo | Xoán | **Lleno hoy:** `indumentaria-y-aspecto.md` §2.12 (tabla por edad, lo que falla en MetaHuman, la barba sin norma y sin el bigote galo de Diodoro V 28, 3) |
+| U2b–U3a (19-3, 30-4) | Qué lleva en la mano cada uno de los 12 gestos y qué no | Xoán (animación y objetos), Antía (`gestos.json`) | **Lleno hoy:** `decoracion-y-objetos-personales.md` §2.8 (tabla por gesto y tres precisiones a `gestos.json`: el hacha de ojo es [SIN VERIFICAR], el lecho con el sayo encima y la laya de madera para «cavar») |
+| U2b | Ropa provisional | Xoán | Ya estaba: `indumentaria-y-aspecto.md` §3 y §6 |
+| U3a (30-4) | Los montones junto a la obra (mejora 1): cómo se apila la leña, la piedra y el barro | Xoán | **Hueco (bajo).** Solo dice dónde se guarda (leña contra la pared, `decoracion-y-objetos-personales.md` §2.5) y que el matorral va en haces (§2.7). Sin fuente posible; lo propongo como reconstrucción cuando Xoán tenga la primera prueba |
+| U3b (28-5) | Dónde se pone una cabaña: el viento, la orientación de la puerta, el abrigo | Roi, Antía, Xoán | **Hueco a medias.** El viento, `paleoambiente.md` §1.3; la orientación de las puertas, [SIN VERIFICAR] (Carballo Arceo 1996, `tareas-pc.md` §4, punto 26). Nada del solar de una cabaña del año 1 (R3) |
+| U3b | Los lindes de los campos pintados | Xoán | Ya estaba: sin lindes ni mojones antes de Roma (`territorio-del-castro.md`); cercados de varas para el ganado de noche (`ganado-rebanos-y-manejo.md`). Si se ve un seto o una cerca de varas alrededor de un campo, es [RECONSTRUCCIÓN] y lo reviso |
+| U3 (25-6) | Interior del plano C, la quema, los campos de su mes | Xoán | Ya estaba: `indumentaria-y-aspecto.md` §5.2; §12.4 de aquí; R8 y `tiempo-anual-y-cosechas.md` |
+| U3c (30-7) | **La luz del cercado de noche**: de qué es una antorcha sin pinos | Xoán, Uxía (el chisporroteo) | **Cerrado (25-12):** `../historia/04-hierro-castreno/decoracion-y-objetos-personales.md` §2.9. Confirmada la propuesta como [RECONSTRUCCIÓN]: lo normal, un **tizón del hogar**; en noches secas, uno o dos **manojos de brezo o tojo** en un palo; nunca tea de pino ni antorcha de cine. En el texto, «tizón» mejor que «antorcha». Con una línea para Uxía (cómo suena) y otra para Xoán (cómo se ve) |
+| U3c | Lucha, huellas, ganado que corre, heridas | Xoán | Ya estaba: §15.6; `indumentaria-y-aspecto.md` §2.6 (huella del zapato); `ganado-rebanos-y-manejo.md`; `salud-medicina-y-curacion.md` §5.2 |
+| U4a (17-9) | Manos y herramientas a 40 cm | Xoán | **Lleno hoy:** manos y uñas en `indumentaria-y-aspecto.md` §2.12; el hierro forjado de cerca en `decoracion-y-objetos-personales.md` §2.8 |
+| U4 (22-10) | Caras de cerca (las de quien habla, la ficha «Tú») | Xoán | **Lleno hoy** (§2.12, la misma tabla) |
+| U4 | Ropa de diario frente a fiesta; mojada; vendas | Xoán (capas del material de la ficha «Tú») | **Lleno hoy:** `indumentaria-y-aspecto.md` §2.13 (la fiesta no es otro traje; la lana mojada; sin capucha ni coroza; vendas de lana, no de lino) |
+| U4 | La embarazada y la que cría: ropa y cómo lleva a la criatura | Xoán (EP1 de Una vida, la escena del parto de §15.6) | **Hueco (bajo).** Solo hay «envuelta en un paño o una piel» (`indumentaria-y-aspecto.md` §2.4) y el portaje de §2.8 |
+| U5 (26-11) | **Una casa en duelo** (mejora 7, `referencias-distancias.md` §4) | Xoán (la escena), Antía (qué se ve y cuánto dura), Uxía (si hay llanto o silencio) | **Cerrado (25-12):** `../historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §3.5, con las analogías (Viriato en Apiano XII 75, comprobado; el velorio gallego, en extracto) y lo que vale cada una. Responde a §17.4, 1–3: «una por casa» además de los parientes, sí; de pie ante la puerta, sin fuego fuera, sí; **el hogar sigue encendido** (el apagado no tiene fuente: de acuerdo con P1545); **ninguna señal visible con base** salvo la casa quieta (ni ropa de luto, que no consta y el sayo de diario ya es negro, ni gestos de duelo de otras culturas); la mañana del rito, con las manos vacías, con la primera luz y juntos. Idea opcional: alguien de una casa pariente entra con una olla tapada |
+| U5 | **La llegada del grupo** desde Alto do Castro (mejora 8): qué llevan, por dónde, en qué estación | Xoán, Antía (la apertura de 60 s), Uxía | **Cerrado (25-12):** `../historia/castros/alto-do-castro.md` §8. El núcleo da el 20 de marzo, unas 28 personas en unas 6 casas y el ganado de cada casa; la senda pisada (no un camino hecho) baja al arroyo del sur, lo vadea y sube; qué lleva cada uno en el primer viaje (tabla), las brasas en una olla como opción sin sentido ritual; el ganado delante (los cerdos, al final o en otro viaje), parientes del castro viejo que ayudan a cargar; las palabras de §17.4, 5. **Aviso para A4:** las casas sin techo duermen en el castro viejo (§3.1 de `un-ano-en-castrolandin.md`) |
+| U5 | El códice de la demo (§12.6) | Iria | Por hacer, como estaba |
+
+**Dos correcciones que salen del repaso:**
+- **§12.5 decía «[CONSENSO: filos de hoz de hierro en Alto do Castro]».** La memoria habla de dos filos de hierro **«de hoz o cuchillo»** (Cobas y Parcero 2006: 68–71, en `../historia/castros/alto-do-castro.md` §4): no es seguro que sean de hoz. Que se segaba con hoz de hierro se apoya en la hoz de Torroso (s. VII a. C.; Peña Santos 1992: 381) y en la tabla de herramientas del Hierro II, como [RECONSTRUCCIÓN] firme. El gesto no cambia. Gravedad baja.
+- **`salud-medicina-y-curacion.md` §5.2 dice «vendar con lino o lana».** El lino está fuera del año 1 ([SIN VERIFICAR] en el Hierro gallego): vendas de lana (`indumentaria-y-aspecto.md` §2.13). Gravedad baja; lo cambio en la próxima pasada del archivo.
+
+**Siguiente que llenaría yo**, por fecha: la antorcha (U3c, julio), la casa en duelo y la llegada (U5, noviembre). Ninguno bloquea U2b ni U3a. **Los tres, cerrados el 25-12** (arriba).
 
 ---
 
@@ -680,6 +712,380 @@ La **53**: cómo encajar lo de 0085 en la demo. Respondida: a, todo en una demo,
 2. **El cierre del año** (baja): a la puerta de casa y sin rito. No hay ninguna fuente de una fiesta de fin de año castreña; nada de hogueras de Samaín ni de nada que lo parezca (`../historia/guia-de-habla.md` §3.7, lista de error).
 3. **Los clips de la lucha corta** (baja): lanza o jabalina, palo, piedras y puñal; la *caetra* solo en algunos de la partida del camino (la de las estatuas de guerreros, con su cronología [DEBATIDO]: `../historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §1). Sin cascos ni corazas por defecto, sin espadas largas y sin filas: se lucha suelto y se retrocede sin vergüenza (César, *BC* I 44, «rari dispersique», analogía lusitana; misma §7). En el cercado de noche, nadie con lanza ni *caetra*: palos, piedras y antorchas (`conflictos.md` §17.12).
 4. **Las herramientas de mano y los interiores** (sin objeción): hoz y hacha de hierro, azada, cántaro, cesto, huso con fusayola, cuchillo y telar caben en un castro del Hierro II (fusayolas y pesas de telar se hallan; el telar vertical de pesas es [RECONSTRUCCIÓN] deducida de ellas, `../historia/04-hierro-castreno/oficios-y-artesania.md` §7). Los **espejos**, fuera, como ya dice §15.3 (no conozco ninguno en un castro del 300 a. C.).
+
+### 15.7 La E4 (lo que se da fuera, tratos con un vecino y huéspedes) y la demo (Roi, 25-12-2026; P1510)
+
+- **Fuera de la demo de Unreal**, siguiendo 0086 (el comercio, en el texto): los aportes de cada casa (0085 §1), los regalos, el banquete de alianza, los tratos con un vecino y los huéspedes (`economia.md` §18–§19) se juegan en `galsim_texto` y llegan a Unreal después de la demo, con el trueque y la pestaña Tratos.
+- **En el núcleo puede estar antes** (la Antía del núcleo; §15.1 ya contaba 1–1,5 semanas para los aportes, que son la mitad de la E4a; la E4 entera, 5,5–6,5 a ojo, `economia.md` §19.13). Con la E4 encendida y sin jugador, el castro de la demo solo recibe 1–3 huéspedes de boda al año; la demo no los dibuja y no cambia nada de lo que se ve.
+- **Pregunta 55** (`pendientes.md`, no bloquea): si el director quiere ver en la demo un regalo de otoño con «lo que pone cada casa» (b, +1,5 semanas de Antía y 0,5 de Xoán, por confirmar: hacia el 10-12-2027) o todo (c). Si sale la b, entra en U3c (otoño) junto al robo: la misma asamblea de otoño y la gente que sale al camino.
+
+## 16. «¿Por qué?» a un clic (Roi, 25-12-2026; P1512–P1518; parada U2b, 19-3-2027)
+
+Es la mejora 2 de `referencias-distancias.md` §4. Todo es de detalle (0020 §2): va como provisional y se enseña en U2b. No cambia ninguna regla; no hay pregunta para el director.
+
+### 16.1 Objetivo y sensación
+
+Que el jugador **nunca se quede con un «¿y esto por qué?»**. Cada cifra o estado que se sale de lo normal (una casa que va justa, una obra que no avanza, una zona sin gente, alguien en cama) dice su causa en una línea, con las palabras del texto. Da sensación de simulación seria (el mundo tiene razones) y de juego honesto (no hay dados escondidos). La referencia de mecánica es la ficha con causa de *Crusader Kings* (`menus.md` §1), pero más corta: una línea, no un desglose.
+
+**Información imperfecta, a propósito:** el «¿por qué?» dice lo que **sabe tu gente**, nunca la verdad del núcleo. Un robo sin averiguar dice «no se sabe quién fue» (como `robos` y `talk_closed`, 0085); la muerte de una criatura, la causa contada (`DeathCauseTable`); la previsión de la siega, lo visto en el campo. Honesto no es omnisciente.
+
+### 16.2 Cómo se ve (P1512)
+
+- **Ratón encima** de una cifra o un estado que tiene causa (0,4 s): aparece **una línea** debajo, en la misma tipografía de la ficha. **Clic:** la línea se queda fija y, si la causa tiene sitio (una casa, una obra, una zona), un nombre subrayado dentro lleva la cámara allí.
+- **Forma:** `estado: causa · causa`. **Como mucho dos causas**, en el orden en que las da el texto (el que más pesa primero, como ya hace la concordia, `concord_words`). Si el texto tiene más, la línea acaba en «…» y el clic abre el panel donde está entero (la despensa de la casa, la obra, Zonas).
+- **Se lee sin color:** empieza siempre por la palabra del estado («Justo por ahora: …», «Sin avanzar: …»); el color, si lo hay, es solo refuerzo.
+- **Sin cifras de más** (0082): solo las que ya dice esa frase del texto («faltan unas 3 cargas en el montón»). Nada de kilos exactos, ids, porcentajes ni nombres de código.
+- **Qué tiene causa se nota:** las cifras con «¿por qué?» llevan un subrayado fino de puntos (Xoán decide el trazo); las que no, nada. **Sin causa, no hay línea:** nunca «sin motivo conocido» ni una línea vacía.
+- **En las tres densidades** (`menus.md` §4.1): también en la limpia, porque es a demanda.
+- **Una vida:** fuera de U2b. Allí la causa la dicen las personas (charlas, «¿cómo estás?»); un globo de «¿por qué?» rompería la vista de persona (P53).
+
+### 16.3 El inventario: qué lleva «¿por qué?» y de dónde sale (P1513)
+
+Lo que ve el jugador de la demo (§2.3, §5.4 y la interfaz del gestor de Xoán, `menus.md` §21.2). **Existe**: la frase ya la escribe el texto hoy. **A medias**: la frase existe pero en otra pantalla o falta escoger cuál. **Nueva**: hay que escribirla (Antía la saca del núcleo; Iria revisa el tono).
+
+| Dónde | Cifra o estado | Causa en el texto de hoy | ¿Existe? |
+|---|---|---|---|
+| Barra | **Comida del castro** (estado y horquilla) | Las casas que van cortas, justas o llegan (`larder_header`) y, si cambió, «Quién tira del total» (`larder_pulls`, las dos primeras filas) | Existe |
+| Barra | **Gente** (número) | Lo último que la cambió: nacimiento, muerte o marcha, con la línea del parte («…, con su pareja», la causa contada) de los últimos 30 días; como mucho dos | A medias: las líneas existen; falta escoger las dos últimas |
+| Barra | **Prestigio y rango** | `rank_progress` (lo que falta para el siguiente y el de abajo) y la voz rival (`rival_words`); si bajó, primero **lo gastado desde el último cierre** (sucesos 48 `kPrestigeSpent` del castro desde el último 49, con la línea de las Novedades: §16.10, P1581) y después las casas «mal» del último cierre con su razón (pasó hambre · sin techo en invierno · encargos · mandaste a su casa) | A medias: el cierre existe (`command_text.cpp`); lo gastado entre cierres es nuevo (§16.10) |
+| Barra | **Concordia** (si entra en los 6 indicadores) | `concord_words`: ya da el nivel y dos causas. Es el modelo de todo el apartado | Existe |
+| Barra | **Meta del año** (U3, mejora 5) | `goal_measure` y `goal_deadline_words` | Existe |
+| Despensa, tarjetas | **Comida** de una cosa o casa | `food_verdict_words` («justo para la siega», «se acaba a mediados de …», «vive al día (…)») y, con histéresis, «(aún …)» | Existe |
+| Despensa, tarjetas | **Ganado** | Las frases del plan del castro (`herd_text.cpp`: «el castro guarda …, porque hay pocas para tanta gente», «no se rehace este año») | Existe |
+| Despensa, tarjetas | **Leña** | Días de leñera frente al invierno y «ya sobra» del acopio (`zones_text.cpp`, `kWhyPlenty` y la línea de `lena_sobra_dias`) | Existe |
+| Despensa, tarjetas | **Montón de la obra** | `pile_demand` con las palabras de `stall_words` (falta material: piedra, roble…) | Existe |
+| Despensa, tarjetas | **Simiente** | Si va corta: «sembró menos» (suceso 95) o lo prestado (simiente prestada, P1067) | Nueva (frases cortas) |
+| Ficha de casa | **Comida** | El veredicto (arriba) y **qué la movió** en los últimos 60 días: le robaron, se quemó la siembra, **la siega le dio poco** (§16.10, P1580), sembró menos, bocas nuevas, prestó | A medias: el veredicto existe; «qué la movió» es nueva (del registro de la casa: 62, 81, 95, 12 `kHarvest`, nacimientos, 90–92; frases en §16.9) |
+| Ficha de casa | **Resentida** (`trust_note`) | Las razones de su último cierre (arriba) y lo que le falta para que se le pase (`command_text.cpp`, P702) | Existe |
+| Ficha de casa | **La confianza bajó entre cierres** | Una frase por causa de confianza que toca la demo: insististe, mandaste, impusiste, la quema que se escapó, lo prestado que no volvió, el perdón, la meta | A medias: solo la quema tiene frase en el texto (`mountain_text.cpp`); las demás, escritas por Iria en §16.9 (c), faltan en el texto |
+| Ficha de casa | **Sin techo / obra de su casa** | `stall_words` de su obra, o «Sin techo y con el invierno encima, no paramos» | Existe |
+| Ficha de casa | **Pasan frío / sin fuego entero** | La leñera corta (`hearths`, días de leña) | A medias: «pasa mucho frío por la noche» existe; el porqué (sin leña en casa) es nuevo |
+| Ficha de persona | **En cama** | El suceso que la tumbó: «ha cogido el catarro de …», «se empapó y ya tose», «mal de pecho, grave», la herida (`war_event_line`), recién parida | Existe (líneas del parte; falta escoger la última de esa persona) |
+| Ficha de persona | **Hambrienta** | El veredicto de su casa (arriba) | Existe |
+| Ficha de persona | **Agotada / muy cansada** | La franja dura de ayer y la noche (frío, vela, la noche fuera de una persecución) | Nueva |
+| Ficha de persona | **Cojea u otra secuela** | La herida que la dejó (suceso 57 fase 3) | Existe |
+| Ficha de persona | **«¿Por qué está aquí?»** (su franja) | El motivo de la agenda: zona y por qué, leña corta, cuidar a una criatura (`minder_of`), perseguir | Nueva. **Fuera de U2b**; deseable en U3a |
+| Ganado (ficha del rebaño) | **Cabezas que faltan / no se rehace** | Las del plan (arriba) y el robo (suceso 62) | Existe |
+| Obras | **Sin avanzar** | `stall_words`: parada por orden, falta material (cuál y cuántas cargas), la casa dijo que no, espera a la estación, falta gente, otra obra | Existe |
+| Zonas | **Pedía N, van M** | `zone_why_words` (en la siega no sobra nadie, no es su tiempo, ya sobra…) | Existe |
+| Zonas | **Parada: sobra** | La línea del acopio que para (raya y días de leña) | Existe |
+| Zonas | **El «no» de un encargo** | `zone_reason_words` con `trust_words` («(se fía de ti, pero no del todo)») | Existe |
+| Monte (en Zonas) | **La quema no salió / se aplazó** | Las líneas del suceso 80 (lluvia, víspera poco seca, poca gente) y `burn_reason` | Existe |
+
+**No llevan «¿por qué?»** (porque no hay causa que contar o ya está a la vista): estación, hora y tiempo; velocidad; días a la asamblea; normas en vigor (el clic abre la Asamblea, donde está cada voto con su razón); los avisos (ya llevan causa, `menus.md` §4.1); el resultado de la asamblea (ya va casa por casa); la edad, los oficios y sus niveles; las cifras sueltas de kilos y cabezas (son lo que hay, no un estado).
+
+**Cuenta:** 26 entradas: 18 existen, 5 a medias y 3 nuevas (una fuera de U2b). Lo nuevo es poco y acotado (§16.5).
+
+### 16.4 Reglas (P1514)
+
+1. **Una sola definición en el texto.** Cada «¿por qué?» es `TextGame::why(cosa, sujeto)` y llama a las funciones de la tabla; Unreal pinta los bytes tal cual (ADR 0045, bloques 3–5: no compone frases). El texto gana también la orden `porque <cosa> <sujeto>` (alias en la ayuda), para que el jugador del texto lo tenga y para las pruebas.
+2. **Solo con causa:** `why` devuelve vacío si el estado es el normal (suficiente, avanza, va la gente pedida, sana). Vacío ⇒ sin subrayado.
+3. **Lo que se sabe:** las mismas reglas que el resto del texto sin `--pruebas` (0082, QA 0082): sin ids, sin «huella», sin cifras que no diga la pantalla, sin nombrar al ladrón que el castro no sabe.
+4. **Corto:** una línea (≤ 140 caracteres; a 1080p cabe en la ficha), ≤ 2 causas unidas con « · »; lo demás, «…».
+5. **Mismo día:** la causa es la del último día cerrado, como la ficha (no se adelanta a lo que pasa en el día en curso).
+
+### 16.5 Para Antía (P1515, P1516)
+
+**La interfaz C** (bloque 3, junto a `galsim_game_sheet`): una función nueva, de solo lectura, que devuelve los bytes de `TextGame::why`:
+
+```c
+#define GALSIM_WHY_BAR_FOOD 0u     /* id 0 */
+#define GALSIM_WHY_BAR_PEOPLE 1u
+#define GALSIM_WHY_BAR_RANK 2u
+#define GALSIM_WHY_BAR_CONCORD 3u
+#define GALSIM_WHY_BAR_GOAL 4u
+#define GALSIM_WHY_LARDER 10u      /* id = household; thing 0-9 as GALSIM_LARDER_THINGS */
+#define GALSIM_WHY_HOUSE_TRUST 11u /* id = household */
+#define GALSIM_WHY_HOUSE_ROOF 12u
+#define GALSIM_WHY_HOUSE_HEARTH 13u
+#define GALSIM_WHY_PERSON 20u      /* id = person; thing = the word (bed, hungry, tired, sequel) */
+#define GALSIM_WHY_HERD 30u        /* id = household */
+#define GALSIM_WHY_WORK 40u        /* id = work */
+#define GALSIM_WHY_ZONE 50u        /* id = zone; thing 0 short of people, 1 plenty, 2 refusal */
+#define GALSIM_WHY_BURN 51u        /* id = site */
+size_t galsim_game_why(galsim_game* game, uint32_t kind, uint32_t id, uint32_t thing, char* out, size_t capacity);
+```
+
+Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y esto es una línea con «vacío = sin causa»; los códigos y su orden los fija Antía. Es una función nueva (no cambia ninguna estructura de `c_api_smoke.c`); si sube `GALSIM_API_VERSION`, lo decide ella. **En el hilo:** las de la barra se publican con la foto de cada día (`FGalSimWorker`, cinco llamadas); las de una ficha, solo con la ficha abierta (`WatchSheets`). El coste se mide con `galsim_bench --texto` (sin presupuesto propio: es lectura a petición).
+
+**Lo nuevo del núcleo y del texto** (frases nuevas, Iria revisa el tono): (a) escoger las dos últimas líneas de gente y de cama de una persona o del castro (sin frases nuevas); (b) «qué movió la comida de la casa» y la simiente corta, del registro de la casa en 60 días, más la siega corta de §16.10; (c) una frase por causa de confianza de la demo (1–6, 11–13, 15); (d) agotada (la franja dura de ayer y la noche); (e) sin fuego entero por la leñera. La (f), «¿por qué está aquí?», queda para U3a.
+
+**La prueba** `texto_porque` (y su gemela `texto_interfaz_porque`):
+1. Juega `un_ano.txt` y `zonas.txt` (y `mando.txt` para el rango y la confianza). Cada día, para cada entrada del inventario y cada sujeto vivo (casas, obras, zonas, la gente en cama o con una palabra), compara `galsim_game_why` con la orden `porque` del texto: **idénticas byte a byte**.
+2. **Es una frase del texto:** cada causa (lo que va tras «estado:», partido por « · ») aparece tal cual en lo que el texto escribió ese día o en la pantalla de su sitio (el parte, `despensa <casa>`, `obra <n>`, `zonas`, `gente`, `ganado`). Una frase nueva de §16.5 entra en su pantalla antes de entrar aquí.
+3. **Forma:** una línea, ≤ 140 caracteres, ≤ 2 causas, sin ids, sin códigos (`k[A-Z]`), sin cifras que no estén en la frase de origen.
+4. **Cobertura:** cada entrada «sí» del inventario da no vacío al menos una vez en el año de los guiones (si un guion no la alcanza, un caso de `se_ve/porque_<cosa>.txt` la fuerza con los ganchos de `--pruebas`).
+5. `validar_unreal.py` ya comprueba que no hay frases en Unreal; nada nuevo allí.
+
+**Coste a ojo (sin medir):** Antía 1–1,5 semanas (la función, `why`, (a)–(e) y la prueba), Iria 0,5 días (frases de (b)–(e)), Xoán 0,5 días (el trazo del subrayado y la línea). Es algo más de la semana de §4 por las frases nuevas; si no cabe, (b)–(e) se caen y su entrada se queda sin subrayado en U2b (la regla 2 lo permite).
+
+### 16.6 Métrica (P1517; DU12 en §8)
+
+- **DU12a · cinco cosas raras:** Uxía prepara una partida (semilla y día) con cinco situaciones: una casa que va justa, una obra parada, una zona sin la gente pedida (en la partida de Uxía, la de piedra; `docs/qa/du12-cinco-cosas-raras.md`), alguien en cama y el rango o la confianza que bajó. El director (antes, Uxía como jugadora) **encuentra la causa de 4 de 5 o más sin preguntar, en 5 minutos** y la dice con sus palabras.
+- **DU12b · honesto:** `texto_porque` en verde: el 100 % de los «¿por qué?» de la interfaz son frases del texto (§16.5, puntos 1–3).
+- **DU12c · cobertura:** en 20 días de U2b con la partida de DU12a, toda cifra subrayada da una línea y ninguna cifra con causa del inventario queda sin subrayar (registro de la capa frente a `galsim_game_why`).
+
+### 16.7 Riesgos
+
+- **Una línea que no cabe** en otro idioma o a menor resolución: se corta en «…» y el clic abre el panel; la prueba mide los 140 caracteres en castellano.
+- **Que la causa mienta por la histéresis** (la casa «aún justa» cuya causa ya pasó): se dice con el «(aún …)» del texto, que ya explica por qué no cambia.
+- **Que diga de más:** la tentación de usar la verdad del núcleo (quién robó, la previsión exacta). La regla 3 y el punto 3 de la prueba lo impiden; Iria lo vigila en U2b.
+- **Que sea casi gratis solo en apariencia:** 7 de 26 entradas necesitan escoger o escribir; por eso van marcadas y la regla 2 deja que lleguen tarde.
+
+### 16.8 Provisionales (en `provisionales.md`)
+
+P1512 (cómo se ve), P1513 (el inventario), P1514 (reglas), P1515 (la función de la interfaz C), P1516 (la prueba), P1517 (DU12), P1518 (Una vida y «¿por qué está aquí?», fuera de U2b), P1580 (la siega corta) y P1581 (lo gastado de prestigio entre cierres), estas dos en §16.10.
+
+### 16.9 Palabras, de Iria (25-12-2026)
+
+Las frases nuevas de (b)–(e) de §16.5, más la simiente corta y la palabra de estado de las entradas que la necesitan. Entre llaves, lo que pone el texto: `{casa}` es «los de Alluquius», como en `concord_words`; `{persona}`, el nombre sin número (`plain_name`); `{tarea}`, `chore_words`; `{cultivo}`, el de `kSownCrop` («escanda», «cebada», «mijo», «panizo», «habas»). Lo que está *en cursiva* ya lo escribe el texto en otra pantalla y se copia tal cual (punto 2 de la prueba); lo demás es nuevo y **entra antes en su pantalla** (el parte, la ficha o `gente`), como pide §16.5. Las variantes de género van con barra (`agotada/agotado`): una sola se escribe.
+
+**Criterios que he seguido.** La palabra del estado, con mayúscula y dos puntos; las causas en minúscula, sin punto final. Cada causa dice un hecho que la gente del castro vio o sabe (quién robó, nunca si no se sabe; el fuego, «de la quema», nunca un número de riesgo). Sin cifras: ni kilos, ni cabezas, ni noches, ni días (la regla de 0082; donde el texto ya da una cifra, como las cargas del montón, se queda en su frase y no se trae aquí). Las frases de confianza hablan desde la casa y del jugador de tú: el jugador tiene que leer qué hizo él. Las medí con 140 caracteres juntando el estado más largo con las dos causas más largas y nombres de nueve letras: la peor da 131 (comida de la casa), así que caben todas.
+
+#### (a) Gente y En cama: solo la palabra del estado
+
+Sin frases nuevas en las causas (son las líneas del parte), pero la línea tiene que empezar por un estado que se lea sin color:
+
+| Entrada | Palabra del estado | Ejemplo |
+|---|---|---|
+| Barra · Gente | «Más que hace un mes:», «Menos que hace un mes:» o, si cambió pero el número es el mismo, «Los mismos que hace un mes:» | *Menos que hace un mes:* murió Ammia (calentura) · Reburrus se fue con su pareja |
+| Ficha de persona · En cama | «En cama:» | En cama: *mal de pecho, grave* |
+
+#### (b) Ficha de casa · Comida: qué la movió
+
+La palabra del estado es el veredicto de siempre con mayúscula (*Justo para la siega*, *Se acaba a mediados de …*, *Vive al día*). Las causas, de lo que pasó en la casa en los últimos 60 días, la que más pesó primero:
+
+| Suceso | Causa |
+|---|---|
+| 62, robo de su ganado | le robaron ganado · si el castro sabe quién: los de {fuera} se llevaron su ganado |
+| 62 con lo devuelto (121, cerrado) | le devolvieron el ganado robado |
+| 81, el fuego en su siembra | el fuego de la quema chamuscó su siembra |
+| 95, sembró menos | *sembró menos {cultivo}: no le quedaba simiente* |
+| Nacimiento en la casa | una boca más: ha nacido {persona} · si son varios: bocas nuevas en casa |
+| Llegada por pareja (mudanza `kUnion` a la casa) | una boca más: ha llegado {persona}, con su pareja |
+| 90, prestó | prestó a {casa} · si fue por la 900: prestó a {casa} porque se lo pediste |
+| 90, dio sin deuda (`kNoReturn`) | dio a {casa}, donde no hay quien pueda trabajar |
+| 90, le prestaron | le prestaron {casa} |
+| 92, devolvió | devolvió lo que debía a {casa} |
+| 901, lo apartado | abriste lo apartado y puso su parte |
+
+Ejemplo: «Justo para la siega: le robaron ganado · prestó a los de Cloutius porque se lo pediste» (88 caracteres).
+
+**Petición a Roi y Antía:** la causa que más mueve la comida de una casa es la **siega corta**, y no está en la lista de Roi. Si hay de dónde sacarla sin decir más de lo que sabe la casa (lo segado frente a lo que esperaba, que ya ve la previsión), propongo «la siega de {cultivo} le dio poco». Sin fuente en el núcleo, mejor no ponerla.
+
+#### Simiente corta (Despensa · tarjetas)
+
+Estado, la palabra de `state_word` con mayúscula (*Escasez*, *Justo por ahora*):
+
+| Suceso | Causa |
+|---|---|
+| 95 | *sembró menos {cultivo}: no le quedaba simiente* |
+| 90 con `kSeed`, se la prestaron | le prestaron simiente de {cultivo} {casa} (y la debe) |
+| 90 con `kSeed`, la prestó ella | prestó simiente de {cultivo} a {casa} |
+
+«(y la debe)» solo mientras la deuda siga abierta.
+
+#### (c) Ficha de casa · La confianza cambió entre cierres
+
+Estado: «Se fía menos de ti:» o «Se fía más de ti:» (también las que suben: el jugador tiene que ver lo que hizo bien). Las causas 7–10 son de Una vida y la 16 no se cuenta (P1399): sin frase.
+
+| Causa | Sentido | Frase |
+|---|---|---|
+| 1 `kInsisted` | baja | volviste a la asamblea con lo que había votado en contra |
+| 2 `kCommanded` | baja | mandaste a {persona} después de que dijera que no |
+| 3 `kImposed` | baja | impusiste lo que había votado en contra |
+| 4 `kHouseWell` | sube | la estación le fue bien: comió, durmió bajo techo y no la cargaste |
+| 5 `kHouseBad` | baja | la estación le fue mal: {la razón del cierre: pasó hambre, sin techo en invierno, encargos, mandaste a su casa} |
+| 6 `kCommandedKin` | baja | mandaste a {persona}, que es de su sangre |
+| 11 `kFireOnYours` | baja | el fuego de la quema que mandaste saltó a su campo · o: prendió su cubierta |
+| 12 `kLoanUnpaid` | baja | prestó porque se lo pediste y no le ha vuelto nada |
+| 13 `kForgiveThanks` | sube | le perdonaron lo que debía porque tú lo pediste |
+| 15 `kGoalMet` | sube | se cumplió la meta del año que elegiste |
+
+Las causas 4 y 5 solo pueden salir en el último cierre; entre cierres, las demás. Si en el mismo tramo hay de las dos (sube y baja), manda el sentido del cambio total y van primero las causas de ese sentido. Ejemplo: «Se fía menos de ti: mandaste a Corollea después de que dijera que no · impusiste lo que había votado en contra» (105).
+
+#### (d) Ficha de persona · Agotada o muy cansada
+
+Estado: «Agotada:»/«Agotado:» o «Muy cansada:»/«Muy cansado:» (las palabras de `needs_note`). Causas de ayer y de la noche, la que más descanso quitó primero:
+
+| De dónde | Causa |
+|---|---|
+| Franja dura de ayer, dos o tres franjas | ayer, {tarea} de sol a sol |
+| Franja dura de ayer, una | ayer, {tarea} toda la mañana · o: toda la tarde |
+| Sitio de dormir sin techo (los de `kSite` salvo «bajo tu techo», «en casa de parientes» y «en el castro viejo») | durmió al raso · durmió en la cabaña a medias · durmió en el abrigo |
+| Frío de la noche | *aterida/aterido de frío por la noche* · *pasa mucho frío por la noche* |
+| Sin fuego entero en su casa | sin fuego en casa por la noche |
+| Vigía (media noche) | le tocó velar media noche |
+| La noche fuera de una persecución (P1188) | pasó la noche fuera, tras el ganado robado |
+| Salud | *tose* · *con calentura* · *convaleciente del mal de pecho* |
+| Herida (57) | no se repone de la herida |
+| Parida | recién parida |
+| Sin causa de ayer (el cansancio que arrastra) | arrastra el cansancio de varios días |
+
+«arrastra el cansancio de varios días» solo si ninguna otra causa de ayer sale: no es una causa más, sino la que queda. Ejemplo: «Agotado: ayer, segar de sol a sol · durmió al raso» (49).
+
+#### (e) Ficha de casa · Sin fuego entero (y Pasa frío)
+
+Estado: «Sin fuego:» (`kFireNone`) o «Fuego pobre:» (`kFirePoor`). Lo primero, siempre, es la leñera; lo segundo, por qué esa casa y no otra:
+
+| De dónde | Causa |
+|---|---|
+| La leñera del castro no llega (`burn_wood`, siempre) | no queda leña en la leñera |
+| Fuego pobre | quema leña verde o tojo, que se va en nada |
+| Sin fuego por el temporal (`kNoFireStorm`) | el temporal la pilló sin leña seca |
+| Sin fuego por falta de brazos (`kNoFireNoArms`) | *no queda nadie sano en casa para traer tojo* |
+| La poca leña va por turnos | la poca leña va por turnos y esta noche no le tocó |
+| La zona de leña sin gente | nadie va a por leña: {`zone_why_words`, p. ej. *en la siega no sobra nadie*} |
+
+Solo dos: la leñera y la que explique esa casa (temporal, brazos o turno, en ese orden); el turno solo si ninguna de las otras. «nadie va a por leña: …» sustituye a «no queda leña en la leñera» cuando la zona de leña está pedida y sin gente, porque dice más. Ejemplo: «Sin fuego: no queda leña en la leñera · el temporal la pilló sin leña seca» (69).
+
+**Pasa frío** (ficha de persona, la palabra que ya existe): «Pasa mucho frío por la noche: sin fuego en casa · duerme sin techo, la casa está a medias» (la segunda, si duerme en la cabaña a medias o al raso).
+
+#### Lo que vigilo
+
+- **Nada de «turno de noche», «estrés», «recursos» ni «moral»**: el registro es el del parte. «Meta del año» se queda porque ya es palabra del juego (0082).
+- **Robo:** solo «los de {fuera} se llevaron su ganado» si el castro lo sabe (suceso 121); si no, «le robaron ganado». Lo mismo vale para el ladrón equivocado: si el castro acusó a otro, la causa no lo corrige.
+- **Tojo, leña verde, panizo, escanda:** de época y de zona; no se cuela «maíz» ni «patata» al copiar cultivos.
+
+
+### 16.10 Las dos causas que faltaban para DU12 (Roi, 25-12-2026; P1580–P1581; sin medir)
+
+Con el texto de hoy, la partida de Uxía da 3–4 de 5. Estas dos cierran la 3 (la casa justa) y la 5 (el prestigio).
+
+**La siega corta (P1580; ficha de casa y tarjeta de comida).**
+- **Dato:** el suceso 12 `kHarvest` (casa, cultivo, kg segados), que ya existe, frente a **lo que esa casa esperaba de ese campo**: la siega por lo bajo de su propia previsión (`sown_floor`/`harvest_forecast` de su campo, el percentil bajo que ya usa la despensa). Es lo que la casa sabe (lo vio crecer, P1194); no se usa nada que ella no vea.
+- **Cuándo sale:** si lo segado queda por debajo de esa raya baja. No mira 60 días como las demás: vale **desde la siega de ese cultivo hasta la siguiente**, porque es lo que explica una casa justa todo el año (en la partida, la siega del 31-VII y la casa justa en marzo). Pesa primero si es el único suceso del año que bajó su comida.
+- **Frase (Iria, §16.9):** «la siega de {cultivo} le dio poco». Con dos cultivos cortos, «la siega le dio poco» (una causa, no dos).
+- **Para Antía:** guardar en la memoria del texto (o de la despensa, que ya va al sobre) la raya baja de cada casa y cultivo el día antes de segar, porque la previsión es derivada y tras segar ya no dice lo que se esperaba. Si sale más barato, la alternativa honesta es comparar con el rendimiento normal del cultivo por hectárea sembrada (`crop_yield` de su campo sin la suerte del año, por debajo del 75 %): peor (no es lo que vio la casa), pero sin memoria nueva. Decide ella; las dos pasan el punto 2 de la prueba si la frase entra antes en `despensa <casa>`.
+
+**Lo gastado de prestigio entre cierres (P1581; barra, Prestigio).**
+- **Dato:** los sucesos 48 `kPrestigeSpent` del castro desde el último cierre (suceso 49), que ya existen con su causa (`prestige_code`). Lo que se lee al revés del registro, sin estado nuevo.
+- **Frase:** «gastaste {n}: {la línea de las Novedades de ese día, corta}», la de más gasto primero, ≤ 2. Para la 10 (mandar): «gastaste 10: mandaste a {persona} después de que dijera que no» (la frase 2 de Iria en §16.9 c). Las demás causas, con la palabra de su Novedad (impusiste, abriste lo apartado, la quema que saltó).
+- **Orden en la línea:** «Prestigio 50 · bajó: gastaste 10: mandaste a Reburrus después de que dijera que no · …» (lo gastado antes que el cierre, porque es lo que el jugador hizo y puede no repetir).
+- **Para Antía:** una línea nueva en la ficha de mando (`command_text.cpp`) que también enseñe la pantalla del prestigio del texto, para que pase el punto 2 de `texto_porque`. Arregla además el fallo 1 de Uxía (las Novedades se pierden al cargar): esta causa ya no depende del parte.
+
+**Métrica:** DU12a con la partida de Uxía: la 3 y la 5 dan no vacío en el día de la partida (con lo de hoy, 3 de 5 tienen causa; con esto, 5 de 5) y cada frase cabe en 140 caracteres.
+
+---
+
+## 17. Las muertes y los nacimientos con presencia, y la apertura de 60 segundos (Roi, 25-12-2026; mejoras 7 y 8; P1545–P1553; sin medir)
+
+_Las mejoras 7 y 8 de `referencias-distancias.md` §4, escritas plano a plano para Antía, Xoán y Uxía. Todo es presentación de lo que el núcleo ya calcula o calculará con lo de §17.3; nada cambia reglas de economía, salvo dónde pasa la velada quien acompaña (P1546, P1548). Detalle, provisional (0020 §2). **La regla de siempre:** Unreal no compone frases; cada palabra en pantalla sale del texto (parte, avisos, fichas, tarjetas). Lo que necesito de Iria va en §17.4 (ella escribe en §12.7)._
+
+**Lo que encontré al prepararlo, y cambia el coste:** el duelo de P854–P856 **está diseñado pero no programado** (no hay actividad `duelo` en `actividades.json` ni nada en la agenda ni en el texto). La mejora 7 se apoya en él, así que suma núcleo (§17.3).
+
+### 17.1 Las muertes y los nacimientos con presencia (mejora 7; U3–U4)
+
+**Objetivo y sensación.** Que una muerte se note en el castro sin abrir ningún panel: una casa quieta, la gente que se acerca a su puerta al caer la tarde, el aviso con su nombre. Y que un nacimiento se note igual de sobrio: alguien entra a ayudar, al día siguiente vienen los parientes. Es lo que nos distingue de *Manor Lords* (cada persona tiene nombre) y cuesta poco, porque casi todo son gestos que ya están en los 12 (estar, sentarse junto al fuego).
+
+**Lo que no se ve nunca** (`CLAUDE.md`, contenido; Iria en `menus-campanas-revision-iria.md` S1.4 y §15.6): ni un cuerpo, ni el parto, ni el rito. Si quien muere es un niño, nada distinto: como nunca hay cuerpo, la regla es la misma para todos (P854).
+
+**El hogar no se apaga (P1545).** La mejora 7 decía «el hogar apagado de una casa en duelo». Lo quito: choca con nuestra propia regla (P854: «el ganado y la lumbre no esperan», siguen el agua, la leña y la cocina) y con la base de Iria para el duelo («llanto contenido, voces bajas **y el fuego**», `sonido.md` §12 y §15.7). Un hogar apagado diría algo que no sabemos y que además contradice la simulación. **La señal es otra:** la casa quieta (nadie de ella trabaja fuera, las herramientas apoyadas en la pared) y la gente ante su puerta la primera tarde. Si Iria encuentra base para otra señal visible, entra (§17.4).
+
+#### Guion de una muerte en El común
+
+| Plano | Cuándo (del núcleo) | Qué se ve | Cámara | Suena (para Uxía) | Lee del núcleo |
+|---|---|---|---|---|---|
+| M1 · el aviso | Día D, el suceso `kDeath` (ya corta «seguir hasta aviso», `common_cuts`, `cut_code::kDeath`) | El aviso a la derecha con la línea del parte («muere Camalus, de 54 años, en Castrolandín…») | Nada se mueve solo; clic en el aviso vuela a la casa (como todos los avisos, `menus.md` §4.1) | Ningún sonido de interfaz (P847, `menus.md` §13: una muerte no lleva aviso sonoro; Uxía `sonido.md` §19, Iria §19.6); sin música | La línea del parte (bloque 3, `galsim_game_report_line`) y el sujeto (`who`) |
+| M2 · quien falta | La noche de D | **Nadie muere a la vista** (P1547): la persona se quita de la escena de noche, dentro de su casa o fuera de cámara (el fundido lejos de DU3b); si cayó fuera (una herida en el choque), simplemente no vuelve con la partida | — | — | La lista de vivos de la foto del día siguiente |
+| M3 · la mañana del rito | D+1, mañana: la casa con `duelo` en `fuera` (P855) | Los de la casa con edad de trabajo salen juntos por la senda, despacio, **con las manos vacías**, y se funden a unos 150 m del parapeto, fuera de cámara. **Sin destino visible** (cambio 2 de Iria a §3.6 ter: «fuera del castro» y nada más) | La de siempre; no hay escena | Pasos, nada más; el castro sigue con su ruido bajado en esa casa | `galsim_world_person_state` (actividad `duelo`, lugar `fuera`) |
+| M4 · la casa quieta | D+1 tarde a D+3 (D+1 en siega, P854) | Los de la casa en `duelo`: sentados junto al hogar dentro o a la puerta si no llueve (gesto `sentarse_fuego`); las tareas fijas siguen (agua, leña, cocina, niños, el turno de pastoreo) con su gesto normal | — | Lo de `sonido.md` §15.7: llanto contenido de alguien de la casa, voces bajas, el fuego; sin música, cuerno ni plañideras | `duelo` en la foto; la ficha de la casa dice «de duelo» (P854) |
+| M5 · la gente ante la puerta | D+1, velada | Los que se juntan (P1546, abajo) llegan andando, se quedan **de pie ante la puerta**, en semicírculo y sin fuego fuera; los de la casa a la puerta o dentro. Sin comida ni bebida a la vista (no es un banquete) | Si el jugador vuela a la casa, la de siempre; la reunión se ve desde la cámara del gestor sin acercarse sola | Pasos y voces que llegan a la puerta (§15.7), murmullo bajo; nada más | `galsim_world_person_state` (`reunirse` en `casa`) y `galsim_world_slot_house` (la casa del muerto); la bandera de casa en duelo (§17.3) para elegir el gesto de pie |
+| M6 · la vuelta al trabajo | El día después del último de duelo | La casa vuelve a su trabajo; nada especial | — | — | El plan de ese día |
+
+**Saltar:** no hay nada que saltar: no corta el tiempo más que el aviso (que ya existía) y todo pasa en el mundo, a la velocidad elegida.
+
+**Quién se junta ante la puerta (P1546).** La velada del primer día de duelo (D+1), la agenda pone a `reunirse` en la casa del muerto (como una visita, §12.13 de `conversacion.md`) a:
+1. **los parientes** de 14 años o más de las otras casas, con la misma regla de parentesco que la visita que viene (P1175: generaciones sumadas ≤ 4);
+2. **una persona por cada otra casa** del castro que no haya mandado ya a un pariente: quien encabeza o, si no puede, el adulto mayor que pueda (Iria lo revisa, §17.4: su base son las visitas de los parientes).
+Fuera: quien está en cama, de vigía, en una partida, en su propio duelo o con una criatura que no puede dejar (P505: va con ella si es lactante). Es solo la velada: **no se pierde trabajo** y el resto del duelo (D+2, D+3) siguen las visitas de Una vida que ya existen (P1175, `visitor_why::kDeath`). Si hay dos muertes en el castro el mismo día, cada casa va a la del pariente más cercano y la «una por casa» a la de más gente.
+
+**En Una vida.** La misma reunión en el mundo; si tu persona es de la casa del muerto, la orden 600 sigue encima (P385): puedes ir a trabajar. Si eres de otra casa y te toca ir (pariente o la de tu casa), la agenda te pone en la puerta como a los demás y la rueda deja «seguir» o «hacer otra cosa». **Sin escena de corte nueva** (las tres de P1427 bastan para la demo).
+
+#### Guion de un nacimiento en El común
+
+| Plano | Cuándo | Qué se ve | Cámara | Suena | Lee del núcleo |
+|---|---|---|---|---|---|
+| N1 · quien ayuda | Día D del parto, tarde | La mujer que asiste (`AgendaSystem::birth_attendant`, ya existe) entra en la casa; la madre no sale en todo el día (`dias_parida`, P1285). Nada del parto | — | Nada fuera; dentro, lo de §15.6 de Iria si la cámara entra | `galsim_world_slot_house` (la casa de la madre para quien acompaña) |
+| N2 · la línea | D | La línea del parte («nace Boutia, hija de …»). **No corta** el tiempo (como hoy); queda en las Novedades y en la crónica si entra | — | — | La línea del parte |
+| N3 · los parientes | D+1, velada (P1548) | Los parientes de 14 o más de otras casas (la regla 1 de P1546, **sin** «una por casa») van a `reunirse` en la casa. Dentro si llueve; a la puerta si no, con la criatura envuelta en brazos de alguien de la casa, nunca de la madre al descubierto | — | Voces algo más altas que en el duelo; el llanto corto de la criatura (`sonido.md`, «Llanto», breve) | Como M5 |
+| N4 · dentro (si la cámara entra) | D y D+1 | Lo de Iria §15.6: casa con poca luz, las mujeres que ayudaron, la criatura envuelta, la madre acostada y tapada. Ni sangre ni el cuerpo de la madre al descubierto | La del interior (vista Z o plano C) | El fuego, voces bajas | — |
+
+**Si la criatura o la madre mueren** (`kChildbirth` o la criatura en sus primeros días): no hay visitas de nacimiento; pasa al guion de la muerte. En **Una vida**, la escena de corte «la vuelta tras algo grande» en su variante del parto (§15.3) ya cubre tu casa, y no se usa si la criatura muere (Iria §15.6).
+
+**La línea en la crónica (P1549).** La crónica (R) es deseable en la demo (§2.3) y su tiempo fue a la mejora 3, así que la línea vive **donde el jugador ya mira**: el aviso (la muerte), las Novedades del parte y la ficha de la casa («de duelo» hasta su último día; P854). Si la crónica entra, las mismas líneas, sin frase nueva. Lo único que falta en el texto es «La casa de {cabeza} guarda duelo» (P854, sin programar).
+
+### 17.2 La apertura de 60 segundos (mejora 8; U5)
+
+**Objetivo y sensación.** La primera impresión: en un minuto, sin leer nada salvo un rótulo, el director sabe **quiénes** son (unas 30 personas con nombre y su ganado), **de dónde** vienen (el castro viejo a la vista), **a dónde** van (un cerro vacío de monte) y **qué tiene que hacer primero** (repartir los sitios de las cabañas). Y la cámara acaba exactamente donde empieza a jugar: sin corte entre «película» y «juego».
+
+**Cuándo se ve (P1550).** Al empezar una partida nueva, tras la estampa de carga (S7); **nunca al cargar** una partida. **Se puede saltar siempre**, también la primera vez: Esc, Espacio o clic, con el rótulo «Saltar» desde el primer segundo; saltar funde en 0,5 s al plano A con la primera tarjeta. Ver la llegada otra vez: opción «Ver la llegada al empezar: sí/no» en Opciones (S13), «sí» por defecto.
+
+**El núcleo, quieto (P1551).** La apertura cuenta el día de la salida (el día 0 de la partida) con la foto del núcleo de ese día: quiénes son (bloque 2: casa, sexo, edad), cuántas cabezas de cada especie lleva cada casa (bloque 1, el rebaño por casa), el tiempo de ese día de verdad (`galsim_world_weather`: si llueve, llegan mojados) y las obras que ya estaban empezadas (`· empezada antes de la salida`). **Es la única coreografía de la demo**: nadie sigue su agenda durante el minuto (DU3 no se mide aquí) y el tiempo del núcleo no avanza hasta la tarjeta.
+
+#### Guion (El común)
+
+| Plano | Dura | Qué se ve | Cámara | Suena (para Uxía) | Lee del núcleo |
+|---|---|---|---|---|---|
+| A0 · el rótulo | 0–4 s | Negro; una línea centrada: la frase de la salida del texto (por ejemplo, «28 personas suben al cerro a fundar Castrolandín; en Alto do Castro quedan …») y debajo la fecha y la estación de la cabecera del parte | — | El lecho de primavera entra desde el silencio | La frase de la salida, **sin** «Semilla …» ni «Escribe «ayuda»…» (§17.3) y la cabecera del parte (`ReportPart::kHeader`) |
+| A1 · el castro viejo | 4–16 s | Alto do Castro con su silueta de §12.3 (anillo de tierra, conos de paja, humo); el grupo sale por su entrada con el ganado delante; los que se quedan, pequeños, a la puerta | Plano general fijo a unos 60 m de altura y 300 m, con un empuje lento | Ganado (sin cencerros, `sonido.md` §1), voces lejanas sin palabras, viento según el día | La foto (gente y rebaños), el tiempo del día |
+| A2 · la senda | 16–34 s (corte desde A1) | A media senda: pasa el grupo, casa por casa, con lo que lleva a cuestas (cestos, haces, aperos: §17.4), los niños, una criatura en brazos; el ganado conducido. Caras de lejos (LOD1), nadie habla a cámara | Travelling lateral bajo, a la altura de una persona y a unos 15 m, que acompaña el paso | Pasos sobre tierra y hierba, pezuñas, una voz que llama al ganado | La foto; la senda es la de `lugar_fuera` hacia su `destino` (`lugares_terreno.json`) |
+| A3 · el cerro vacío | 34–48 s (sin corte) | La cámara se adelanta al grupo, sube y vuela hacia el cerro de Castrolandín: monte, tojo y brezo, la croa sin casas (o con lo empezado antes de la salida) | Vuelo en curva suave, subiendo de 2 a 80 m | El viento del alto; el ganado queda atrás | Las obras de la foto; el monte por trozos y etapas (bloque 1) |
+| A4 · la llegada y la primera noche | 48–56 s | El grupo llega a la croa y deja las cargas; la luz baja; fundido rápido a la **primera noche** (unos 3 s): los fuegos de los abrigos en la croa; fundido al alba | La cámara se posa **exactamente en el plano A** del gestor (cabeceo −10°, horizonte a la vista; §5.3) y ya no se mueve | Las cargas en el suelo; de noche, el fuego y el silencio | La foto; el alba ya es la foto del día 1 |
+| A5 · la primera tarjeta | 56–60 s | Entra la interfaz (barra arriba) y la **tarjeta de colocar** del año 1: «La casa de … va a levantar su cabaña: ¿dónde?», con todas las casas debajo (`construccion.md` §5.8); los solares se marcan en la croa | Plano A; desde aquí, la cámara del jugador | El sonido de tarjeta de `menus.md` §13; el lecho sigue | La tarjeta de colocar (P1480, núcleo por programar) |
+
+**La primera tarjeta es la de colocar, no la de la leña (P1552).** La mejora 8 decía «marcad dónde va la leña», pero se escribió antes de 0085: ahora la primera decisión que da el núcleo es dónde va cada cabaña (el día siguiente a la fundación, P1480), y además es la que se ve en el terreno al que acaba de llegar la cámara. Por eso la apertura incluye la primera noche y acaba al alba del día 1. **El orden de las tarjetas del día 1**, una cada vez: colocar → la asamblea de la fundación (con las metas del año, que van dentro) → la leña: si al cerrar la asamblea no hay ninguna zona de leña, la línea de ayuda de Zonas («marcad dónde va la leña», palabras de Iria) lleva al panel. Así las tres ideas de la mejora están, en el orden en que el juego las pide.
+
+**Una vida (P1553).** Se elige la persona antes (S5). La misma llegada, más corta (**≤ 45 s**: A0, A1 corto, A2 y A3), y en vez de A4–A5 la cámara baja hasta **tu persona andando en el grupo** y entra en sus ojos sin corte (la primera persona por defecto, 0085 §4): los últimos 20 m hasta la croa ya los andas tú. La primera noche pasa como cualquier noche de Una vida y **el primer alba** (la escena de corte de P1427) es la mañana del día 1, saliendo del abrigo, porque aún no hay casa.
+
+**Coste, a ojo (por confirmar):** Antía, la 1 semana de la tabla (cámara por raíles o Sequencer, la coreografía desde la foto, saltar y el empalme con el plano A y con la primera persona); Xoán, sin objetos nuevos si están los de la mejora 1 (cestos y haces) y la silueta de Alto do Castro de U1, más el ganado andando en grupo (la locomoción de §15.1); Uxía, la mezcla de los cinco planos.
+
+### 17.3 Para Antía (lo que el núcleo ya da y lo que falta)
+
+**Ya está:** el suceso `kDeath` y su corte en El común; las líneas «muere …» y «nace …» del parte; `birth_attendant`, `house_at` y `galsim_world_slot_house` (la casa donde está cada uno en cada franja); `dias_parida`; las visitas de Una vida (`draw_visitor`, `visitor_why::kDeath` y `kBirth`), cuya regla de parientes sirve para P1546; la frase de la salida en `TextGame::intro`; la cabecera del parte; el tiempo del día; la gente, los rebaños y las obras de los bloques 1 y 2; `lugar_fuera` con su `destino` en Alto do Castro.
+
+**Falta (núcleo y texto; a ojo, por confirmar):**
+1. **El duelo de P854–P856** tal como está en `un-ano-en-castrolandin.md` §3.6 ter (actividad `duelo` al final de `actividades.json`, la agenda leyendo los `kDeath` de ayer, el «no» seguro «de duelo» de las zonas, la línea «La casa de {cabeza} guarda duelo» y «de duelo» en `gente`; criterios D1–D3). Con su gesto en `gestos.json` (`validar_unreal.py` lo pedirá).
+2. **La reunión ante la puerta (P1546) y la de los parientes tras un nacimiento (P1548):** la agenda, en la velada de D+1, pone `reunirse` en `casa` con la casa del muerto o de la criatura (el mismo camino que una visita: `visit_for`, `house_at`). Parientes bajando desde los antepasados (`Descendants`), nunca recorriendo a todos por persona (ADR 0029). Cambia la huella de oro de la fundación, como el duelo.
+3. **La casa en duelo en la foto:** en `galsim_world_houses`, el último día de duelo de cada casa (0 si no lo está), para elegir el gesto de pie ante la puerta y la ficha. Cambia el tamaño de la estructura (`c_api_smoke.c`; `GALSIM_API_VERSION` si toca).
+4. **La frase de la salida como pieza propia** (`galsim_game_intro` o una parte marcada), sin la semilla ni «Escribe «ayuda»»: los mismos bytes que el texto.
+5. **La línea de la leña del día 1** (P1552): si el texto no tiene ya una ayuda de Zonas que sirva, una línea en `ayuda zonas` (palabras de Iria) que Unreal enseña como tercera tarjeta.
+6. **Criterios en la nube** (en `galsim_agenda_criteria --duelo` o donde veas): J1–J3 de §17.5.
+
+Mi cuenta a ojo: 1–1,5 semanas del núcleo (el duelo era lo grande) y la media semana de Unreal de la tabla para la 7; la semana de Unreal para la 8. Si el núcleo no llega a U3–U4, la 7 se queda en M1, M4 y la línea (el duelo solo), que ya se lee.
+
+### 17.4 Para Iria (en tu §12.7; yo no escribo ahí)
+
+1. **¿Una persona por casa ante la puerta** (P1546, regla 2), o solo los parientes (tu base de `sonido.md` §15.7)? Yo recomiendo una por casa: con 6–7 casas es el castro entero que se entera, y una muerte en un grupo de 30 lo es.
+2. **Cómo están ante la puerta:** de pie, sin fuego fuera, sin comida, al caer la tarde. ¿Algo en contra o algo que añadir? ¿Hay alguna señal visible de una casa en duelo con base (el hogar apagado choca con P854 y con tu «el fuego»)?
+3. **La mañana del rito:** salir con las manos vacías y fundirse a unos 150 m del parapeto. ¿Llevarían algo que se pueda enseñar sin afirmar ningún rito?
+4. **La llegada:** qué llevan a cuestas (cestos, haces, aperos, simiente, ¿el fuego en un recipiente desde el castro viejo?), si el camino entre los dos castros estaría ya marcado, quién va delante (yo pondría el ganado con los del turno de pastoreo) y si los que se quedan salen a la puerta.
+5. **Las palabras:** el rótulo de A0 (la frase del texto vale si te gusta), la línea de ayuda de la leña (P1552) y el rótulo «Saltar».
+
+### 17.5 Métricas para comprobarlo
+
+**En la nube (núcleo; sin medir):**
+- **J1:** tamaño de la reunión ante la puerta: media 6–15 personas; ninguna con menos de 3 en un castro de 25 o más (50 partidas de 10 años).
+- **J2:** nadie en la reunión que esté en cama, de vigía, en una partida o en su propio duelo: 0 casos.
+- **J3:** la reunión no quita trabajo: K1–K11 y C1–C9 como antes del duelo (más D1–D3 de §3.6 ter).
+
+**En el PC (DU13 y DU14 en §8):**
+- **DU13a:** 0 personas que desaparecen a la vista (< 120 m de la cámara) al morir; **DU13b:** ≥ 90 % de los que el núcleo pone en la reunión están ante la puerta a mitad de la velada (como DU3a); **DU13c:** nadie de la casa en duelo con gesto de trabajo salvo las tareas fijas (registro de la capa frente a la foto); **DU13d:** el 100 % de las líneas de muerte, nacimiento y duelo en pantalla son bytes del texto (como DU12b); **DU13e** (sensación): en la partida preparada por Uxía, el director señala la casa en duelo sin abrir su ficha.
+- **DU14a:** de «Nueva partida» (tras la carga) a la tarjeta de colocar, ≤ 60 s en El común y ≤ 45 s hasta tener el control en Una vida; **DU14b:** saltar deja el plano A con la tarjeta en ≤ 1 s; **DU14c:** la cámara acaba en la posición y el cabeceo del plano A sin salto (registro); **DU14d:** personas y cabezas en la senda = las de la foto del día 0; **DU14e:** p95 del fotograma ≤ 33,3 ms en A2 (todo el grupo y el ganado a 15 m; plano nuevo E de `CsvProfile`); **DU14f:** DU11 empieza a contar al acabar la apertura.
+
+### 17.6 Riesgos
+
+- **El duelo sin programar** es el riesgo grande de la 7: sin él, no hay casa quieta. Va antes que el arte.
+- **Que la reunión parezca una fiesta** (mucha gente junta al caer la tarde): de pie, sin fuego fuera, sin comida, el sonido bajo. Si en la primera prueba se lee como fiesta, se quita la «una por casa» antes que tocar el resto.
+- **Que la apertura sea lo más caro por segundo de la demo** (30 personas y su ganado a 15 m de la cámara): por eso A2 es un plano de rendimiento propio (DU14e). Si no llega, A2 se hace más lejos (40 m) antes que quitarlo.
+- **Que A4 parezca un salto** al juntar la llegada y el alba: si el fundido de la primera noche se nota, se alarga a 5 s y A2 se recorta.
+- **Que el orden de las tarjetas del día 1 abrume** (colocar, asamblea, leña): una sola a la vez y la de la leña solo si hace falta. DU11 lo dirá.
+
+### 17.7 Provisionales (en `provisionales.md`) y pregunta
+
+P1545 (el hogar no se apaga), P1546 (quién se junta), P1547 (nadie muere a la vista), P1548 (el nacimiento), P1549 (dónde va la línea), P1550 (cuándo se ve y saltar la apertura), P1551 (el núcleo quieto durante la apertura), P1552 (la primera tarjeta, la de colocar, y el orden del día 1) y P1553 (la apertura en Una vida). **Ninguna cambia el rumbo.** La única pregunta es la 56 de Uxía (música o solo el mundo en la apertura; no bloquea, va sin música mientras tanto). Lo único que se aparta de la tabla de `referencias-distancias.md` §4 es el hogar apagado y la tarjeta de la leña como primera, y las dos por coherencia con lo ya decidido (P854 y 0085).
+
+---
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
 

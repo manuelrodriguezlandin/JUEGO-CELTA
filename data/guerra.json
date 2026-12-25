@@ -1320,7 +1320,34 @@
       "valor": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "El mismo sí × esto si la partida que saldría es más débil que su castro defendiéndose (la fuerza de raid_strength < 1). Valor técnico de Antía, sin medir (ADR 0063 §21.22; para Roi)."
+      "nota": "El mismo sí × esto si la partida que saldría es más débil que los que acuden a defender su castro (la fuerza de raid_strength < 1). Valor técnico de Antía, confirmado por Roi y medido (ADR 0063 §21.24.3, P1494)."
+    },
+    {
+      "id": "su_castro_acuden",
+      "tipo": "parametro",
+      "unidad": "parte",
+      "valor": 0.7,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Ir a su castro: de sus jóvenes (tamaño × jovenes_parte), la parte que acude a defenderlo ese día (mínimo 2); los demás están en el campo, el pasto o el monte, y el robo es asunto de la casa que robó y de sus parientes (Iria §2.2). Una sola cuenta (raid_defenders) para el choque, el sí débil y «Ellos son más». [RECONSTRUCCIÓN] como §17.3.3; la cifra es equilibrio: Roi propuso 0,65 (P1490) y con la regla nueva cedían ellos el 56,6 % de los choques, fuera del 35–55 % de RP3c; con 0,7, el 46,4 % (ADR 0063 §21.25)."
+    },
+    {
+      "id": "su_castro_confianza_vuelve",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Confianza que gana la casa robada si la partida que mandaste a su castro (orden 804) vuelve con el ganado (devuelto al verlos o cedido en el choque). Solo si fue orden. conflictos.md §17.3.3; ADR 0063 §21.24.4 (P1495, Roi)."
+    },
+    {
+      "id": "su_castro_confianza_heridos",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "Confianza que pierde cada una de las demás casas si la partida que mandaste a su castro (orden 804) vuelve con heridos nuestros. Solo si fue orden. conflictos.md §17.3.3; ADR 0063 §21.24.4 (P1495, Roi)."
     }
   ]
 }

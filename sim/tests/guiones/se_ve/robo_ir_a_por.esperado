@@ -1,10 +1,11 @@
-P1412 (ADR 0063 §21.22): «ir-a-por» en la parada del caso, lo que dice al darla, el «no» de la casa en el parte y en «robos».
+P1412 (ADR 0063 §21.22; frases de Iria §21.23, §21.27): «ir-a-por» en la parada del caso, lo que dice al darla, el «no» de la casa en el parte y en «robos».
 opciones: --seed 12 --pruebas --sin-trueque
 + LO QUE SE SABE DEL ROBO · La casa de Mearus · la vaca · la noche del 21 de marzo
 +   Hasta el 20 de abril aún se puede ir a buscarla a su castro: ir-a-por 1. Es lo más rápido, pero lo tomarán como un ataque.
-+ Mañana se le pedirá a la casa de Mearus que vaya con su gente a buscarla a casa de los de más allá de Alto do Castro. Es su ganado: dirá sí o no.
++ Mañana se le pedirá a la casa de Mearus que vaya con su gente al castro de los de más allá de Alto do Castro a buscarla. Es su ganado: dirá sí o no.
 + La otra vía es esperar: la reclamación sigue sola, con un mediador
-+ La casa de Mearus no quiere ir a buscar la vaca a casa de los de más allá de Alto do Castro: «Son más que nosotros, y en su casa.»
++ La casa de Mearus no quiere ir a buscar la vaca al castro de los de más allá de Alto do Castro: «No vamos a arriesgar a los nuestros por esto.»
+- a casa de los de
 +     La casa de Mearus no quiso ir a buscarla a su castro.
 + La casa de Mearus ya dijo que no quería ir.
 - orden 2 («Ir a por lo robado a su castro»): aplicada.

@@ -27,7 +27,15 @@ What the cloud can check before the first build on the PC:
   named is defined, "estar", "trabajar" and the twelve of U3a are there, the tasks and slots of the
   overrides exist (P1322: "por_sitio" by site of data/zonas.json or place), the minimum ages carry the
   gesture done below them (P1323), the cases are the four LethesGestures.cpp reads, and the objects are
-  pieces of game/Fuentes/Objetos (when its manifest is here);
+  pieces of game/Fuentes/Objetos or game/Fuentes/Herramientas (when their manifests are here);
+- the hand tools of the first person (U4a, docs/tareas-pc.md 3.31): every piece of
+  game/Fuentes/Herramientas/manifiesto.json has its three FBX, no collision and at least one grip with a
+  unique socket name, its position and its frame (unit X and Z axes, perpendicular) and the Unreal location
+  (Y flipped) and rotator;
+- the insides of the huts (U4a-U4, docs/tareas-pc.md 3.32): every piece of
+  game/Fuentes/Interiores/manifiesto.json has its three FBX and a state (ambos, dia, noche), the two
+  states are described, and every row of the layout points at a piece of Interiores or Objetos, inside
+  the hut, with the Unreal location (Y flipped);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
@@ -296,6 +304,82 @@ GESTURES_U3A = ("moler", "acarrear", "cavar", "segar", "cuidar_ganado", "cortar_
                 "cuidar_nino", "comer", "sentarse_fuego", "dormir")
 
 
+HERRAMIENTAS = GAME / "Fuentes" / "Herramientas" / "manifiesto.json"
+
+
+def check_hand_tools() -> None:
+    """The hand tools of the first person (tools/render/herramientas_juego.py) and their grip sockets."""
+    if not HERRAMIENTAS.is_file():
+        notes.append(f"{HERRAMIENTAS.relative_to(ROOT)} no está en esta rama: las herramientas de mano no se comprueban")
+        return
+    man = load_json(HERRAMIENTAS)
+    where = HERRAMIENTAS.relative_to(ROOT)
+    for piece in man.get("piezas", []):
+        name = piece.get("nombre", "?")
+        if piece.get("colision") is not False:
+            problem(f"{where}: {name} debe ir sin colisión («colision»: false)")
+        lods = piece.get("lods", [])
+        if len(lods) != 3:
+            problem(f"{where}: {name} tiene {len(lods)} LOD, no 3")
+        for lod in lods:
+            if not (HERRAMIENTAS.parent / lod.get("archivo", "")).is_file():
+                problem(f"{where}: falta {lod.get('archivo')}")
+        grips = piece.get("agarres", [])
+        names = [g.get("socket") for g in grips]
+        if not grips or len(set(names)) != len(names):
+            problem(f"{where}: {name} sin agarres o con sockets repetidos")
+        for g in grips:
+            x, z = g.get("eje_x", [0, 0, 0]), g.get("eje_z", [0, 0, 0])
+            norm = lambda v: sum(c * c for c in v) ** 0.5  # noqa: E731
+            if abs(norm(x) - 1) > 0.01 or abs(norm(z) - 1) > 0.01 or abs(sum(a * b for a, b in zip(x, z))) > 0.01:
+                problem(f"{where}: {name}, socket {g.get('socket')}: eje_x y eje_z deben ser unitarios y perpendiculares")
+            pos, ue = g.get("pos_cm", []), g.get("unreal", {})
+            loc = ue.get("ubicacion_cm", [])
+            if len(pos) != 3 or len(loc) != 3 or loc != [pos[0], -pos[1], pos[2]] or len(ue.get("rotacion", [])) != 3:
+                problem(f"{where}: {name}, socket {g.get('socket')}: «unreal» no casa con pos_cm (Y invertida)")
+
+
+INTERIORES = GAME / "Fuentes" / "Interiores" / "manifiesto.json"
+
+
+def check_interiors() -> None:
+    """The insides of the huts (tools/render/interiores_juego.py): three FBX per piece, the layout pointing at pieces
+    that exist (Interiores or Objetos), inside the hut, and «unreal» matching pos_cm with the Y flipped."""
+    if not INTERIORES.is_file():
+        notes.append(f"{INTERIORES.relative_to(ROOT)} no está en esta rama: los interiores no se comprueban")
+        return
+    man = load_json(INTERIORES)
+    where = INTERIORES.relative_to(ROOT)
+    pieces = {p.get("nombre"): p for p in man.get("piezas", [])}
+    for name, piece in pieces.items():
+        lods = piece.get("lods", [])
+        if len(lods) != 3:
+            problem(f"{where}: {name} tiene {len(lods)} LOD, no 3")
+        for lod in lods:
+            if not (INTERIORES.parent / lod.get("archivo", "")).is_file():
+                problem(f"{where}: falta {lod.get('archivo')}")
+        if piece.get("estado") not in ("ambos", "dia", "noche"):
+            problem(f"{where}: {name}: «estado» debe ser ambos, dia o noche")
+    objects = {p["nombre"] for p in load_json(OBJETOS).get("piezas", [])} if OBJETOS.is_file() else set()
+    states = man.get("estados", {})
+    if set(states) != {"dia", "noche"}:
+        problem(f"{where}: «estados» debe tener dia y noche")
+    for size, rows in man.get("distribucion", {}).items():
+        radius = int(size.lstrip("D")) * 50
+        for row in rows:
+            name, kind = row.get("pieza"), row.get("set")
+            known = pieces if kind == "Interiores" else objects if kind == "Objetos" else None
+            if known is None or (known and name not in known):
+                problem(f"{where}: distribución {size}: {name} no es una pieza de {kind}")
+            pos, ue = row.get("pos_cm", []), row.get("unreal", {})
+            if len(pos) != 3 or ue.get("ubicacion_cm") != [pos[0], -pos[1], pos[2]]:
+                problem(f"{where}: distribución {size}: {name}: «unreal» no casa con pos_cm (Y invertida)")
+            elif (pos[0] ** 2 + pos[1] ** 2) ** 0.5 > radius:
+                problem(f"{where}: distribución {size}: {name} cae fuera de la cabaña")
+            if row.get("estado") not in ("ambos", "dia", "noche"):
+                problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos, dia o noche")
+
+
 def check_gestures() -> None:
     """The activity -> gesture table of the game layer (U2-U3)."""
     if not GESTOS.is_file():
@@ -330,6 +414,8 @@ def check_gestures() -> None:
     pieces = None
     if OBJETOS.is_file():
         pieces = {p["nombre"] for p in load_json(OBJETOS).get("piezas", [])}
+        if HERRAMIENTAS.is_file():
+            pieces |= {p["nombre"] for p in load_json(HERRAMIENTAS).get("piezas", [])}
     else:
         notes.append(f"{OBJETOS.relative_to(ROOT)} no está en esta rama: los objetos de los gestos no se comprueban")
     for gesture in table.get("gestos", []):
@@ -793,6 +879,8 @@ def main() -> int:
     check_huts()
     check_animals()
     check_gestures()
+    check_hand_tools()
+    check_interiors()
     check_fade()
     check_ui_kit()
     check_ui_code()

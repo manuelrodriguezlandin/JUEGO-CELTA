@@ -106,6 +106,7 @@ Todo en `data/despensa.json`, con `certeza: "equilibrio"`; nada tiene fuente ant
 - **Se quedan los de hoy** (cruzar J hacia abajo: «no llega a la siega»; simiente; castro), con su texto y sus reglas (P913, P1018, P1021, P1295; E-M13).
 - **Uno nuevo, al entrar en escasez de comida:** «A la casa de {casa} se le acaba la comida en unas semanas.» (rumor: «Se dice que a la casa de {casa} …»; Una vida: «En casa la comida no dura ni una luna.», porque la voz de la gente no dice «semana», guía de habla) **[Iria, 22-12]**. No sale si esa casa ya tuvo un aviso de comida en los últimos 14 días; cuenta en E-M13.
 - **«Sobra» no avisa** (es una oportunidad, no un peligro: se ve en el panel). Ningún aviso corta el tiempo.
+- **Cambiado por P1536 (QA 4, 25-12):** un aviso sí corta: la casa entra en escasez y no llega a la siega (sustituye a los cortes de P522 por semanas de lo guardado). Los demás siguen sin cortar. Ver `calidad-0082.md` §17.4.
 
 ### 2.7 «Sobra» y el trueque (P1371)
 
@@ -440,3 +441,12 @@ Visto bueno con tres cambios, que acepta Breogán:
 3. **Las categorías:** «Obra» (no «Materiales de obra») y «Oro y adornos» (no «Orfebrería»).
 
 Los demás estados («Escasez», «Justo por ahora», «Suficiente», «Para un año malo») y las frases de §11.3 están bien. Iria no ha leído §2.6, §2.7 y §4.2 en su contexto: se revisan sobre la maqueta.
+
+
+## 13. Tras la QA 4 de Uxía (Roi, 25-12-2026; P1535–P1537)
+
+_Lo completo, en `calidad-0082.md` §17. Aquí, lo que cambia de este documento._
+- **P1535 · Una sola palabra para la comida de una casa en todas las pantallas:** la del estado (exacto, DV1b) y «llega a la siega» o no, con `J₀` (lo justo hasta la siega sin el suelo de 14 días de `dias_minimos_comida`; fuera de los últimos 14 días, J₀ = J). Si llega, nunca fecha; si no, la fecha de P1296, nunca después de la siega. La barra (§2.4), `larder_header`, los avisos (el de «no llega a la siega» sale con J₀, no al cruzar J), la concordia (escasez o justo por ahora frente a sobra con S × 1,05) y las frases de la gente leen lo mismo. J₀ no se enseña como cifra.
+- **P1536 · El corte por comida:** entrar en escasez sin llegar a la siega (cambia la última frase de §2.6).
+- **P1537 · «Lo justo» es J en kilos de verdad, y a su lado siempre la cantidad del estado** (con la bellota, sin reserva ni simiente), con la misma función y el mismo redondeo en ficha, gráfica, tabla, tarjeta y volcado; «← hoy» es hoy; el rótulo de la historia dice «Comida con la bellota»; la proyección que cruza la siega (§4.6) marca la siega, dibuja lo justo como escalón y dice «Tras la siega, lo justo es lo de un año entero: hasta la siega del año que viene.» [→ IRIA].
+- **Criterios:** DS1–DS3 leen también las Novedades, la concordia y las razones de la asamblea: 0 casa-días con «llega» en una pantalla y «no llega» en otra, y 0 con otra palabra de estado.

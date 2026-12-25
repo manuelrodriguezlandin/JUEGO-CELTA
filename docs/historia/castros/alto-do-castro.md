@@ -121,6 +121,59 @@ Fuente: Parcero en Ayán coord. 2002: 65–67; Cobas y Parcero 2006 *(leídos)*.
 - **[RECONSTRUCCIÓN]** Lo que esto aporta al juego: la idea de que la gente de Alto do Castro acaba viviendo en Castrolandín tiene apoyo en los propios excavadores. Lo que no tiene apoyo es la **fecha**. Lo publicado sitúa la ocupación principal de Castrolandín en los ss. I a. C.–I d. C. y una fase anterior "probablemente del siglo II" a. C. (`castrolandin.md` §3). Si la sucesión es literal, el traslado sería hacia los ss. II–I a. C., cuando Alto do Castro entra en su última fase, y no hacia el 300 a. C.
 - **[RECONSTRUCCIÓN]** La partida empieza hacia el 300 a. C. con los dos castros vivos a la vez, por decisión del director (ADR 0009). Es compatible con la fundación de Castrolandín en el s. IV a. C. que defienden después los excavadores de Castrolandín, aún sin publicar en lo leído. El códice debe explicar las dos lecturas: una fundación temprana, que es la del juego, o un traslado tardío desde Alto do Castro.
 
+## 8. La salida del grupo: la llegada de la demo (mejora 8, U5; Iria, 25-12-2026)
+
+Responde al hueco de `../../diseno/demo-unreal.md` §12.7 y a las preguntas 4 y 5 de §17.4 (Roi). Junta lo que estaba repartido por la biblia y lo cuadra con lo que da el núcleo (`create_founding`, ADR 0010). **Ninguna fuente cuenta la salida**: que hubo un traslado desde Alto do Castro lo apuntan los excavadores (§7), pero la fecha, la escena y todo lo de abajo son **[RECONSTRUCCIÓN]**, salvo lo marcado.
+
+### 8.1 Lo que da el núcleo (no se inventa en Unreal)
+
+| Qué | Valor | De dónde | Certeza |
+|---|---|---|---|
+| **Fecha** | El **20 de marzo** (primer día de la primavera del núcleo, día 78) del año de inicio, 300 a. C. en la demo | `create_founding` avanza la historia hasta el primer día de primavera (`calendar.cpp`, `kSpringStart`) | Convención del juego. Que se salga a finales del invierno, con los campos de invierno ya sembrados y los de primavera labrados en febrero, es [RECONSTRUCCIÓN] de `../../diseno/un-ano-en-castrolandin.md` §3.1, revisada por mí el 16-12 |
+| **Quiénes** | Unas **28 personas en familias enteras**, unas 6 casas: 13–19 adultos de 16 a 49 años, 7–12 menores de 12, 0–1 mayores de 60 | `group_size` = 28; medido en §3.1 de `un-ano-en-castrolandin.md` | Tamaño, equilibrio dentro de lo que cabe (§5: 60–70 personas en Alto do Castro) |
+| **Los que se quedan** | Unas 40 (de 70) | `mother_size` = 70 | Dentro del orden de magnitud de Parcero 2000: 92 (§5) |
+| **Ganado** | El de cada casa en la foto (bloque 1). De media, unas 2 vacas o bueyes, 7 ovejas y cabras (60 % ovejas) y 1–2 cerdos por casa: en total, del orden de **una docena de vacunos con 2–3 yuntas, unas 40 ovejas y cabras y una decena de cerdos** | `ganado_inicial_*` de `comida.json` sobre `data/economia.json` | Equilibrio; las especies y su peso relativo, `../04-hierro-castreno/ganado-rebanos-y-manejo.md` |
+| **El tiempo** | El de ese día (`galsim_world_weather`); si llueve, llegan mojados | Núcleo | — |
+
+Lo que el núcleo **no** da y añado aquí: **perros**, 1–2 con el ganado ([CONSENSO] de que había perros, el número es [RECONSTRUCCIÓN]: `ganado-rebanos-y-manejo.md`); **ningún caballo** (0–1 por castro pequeño: mejor ninguno en el grupo, para no dar a entender que el caballo era cosa corriente).
+
+### 8.2 La senda
+
+- **Dónde:** Alto do Castro está a 0,75–0,85 km al SSE de Castrolandín ([CONSENSO], §1 y tabla). La senda del juego es la de `lugar_fuera` (`data/lugares_terreno.json`): unos **18 minutos a pie** hasta la mitad del camino, según el relieve. Baja de Alto do Castro (272 m) al **arroyo del sur**, que corre entre los dos castros a unos 204 m, lo vadea y sube la ladera sur de Castrolandín (croa a 239–245 m): bajar, vadear y subir, así que «suben al cerro» vale para el último tramo.
+- **¿Estaría marcada?** **Sí**, como senda pisada, no como camino hecho: las familias ya trabajaban los campos de esa ladera (`un-ano-en-castrolandin.md` §3.1, «a 750 m, todo es el mismo término») y el ganado ya pastaba allí. Una franja de tierra desnuda y barro de marzo, con charcos y huellas de pezuña, más ancha en el vado. Sin piedras puestas, sin cunetas y sin puente: el arroyo se vadea. [RECONSTRUCCIÓN] por sentido común.
+- **Alrededor:** las terrazas y los campos de Alto do Castro al oeste y al sur del castro viejo (§6; `parcelas_alto`), los campos de cereal de invierno ya verdes en la ladera, monte de tojo y brezo y robledal en la vaguada (`../paleoambiente.md`). Tojo en flor en marzo, sí; robles **sin hoja** o apenas brotando (`../04-hierro-castreno/indumentaria-y-aspecto.md`, «Respuestas a Xoán (año 1)», 5).
+
+### 8.3 Qué lleva cada uno (pregunta 4)
+
+Todo con los recipientes de `../04-hierro-castreno/decoracion-y-objetos-personales.md` §2.2 y los gestos de «acarrear» de §2.8. **Con 800 m de distancia no se lleva todo de una vez:** el grano de 16–20 semanas por casa (`un-ano-en-castrolandin.md` §3.1) pesa demasiado para un solo viaje y se va subiendo los días siguientes (o se queda en el castro viejo, donde duermen las casas sin techo). La apertura enseña **el primer viaje**: lo que hace falta para la primera noche y lo que no se puede dejar.
+
+| Quién | Qué lleva | Certeza |
+|---|---|---|
+| Mujeres y hombres adultos | **Cestos de espalda** con grano y bellota seca; **sacos** de lana o de piel con la **simiente de primavera** (mijo, habas), que se lleva con cuidado y se guarda aparte; **haces de paja larga** de la última cosecha para la cubierta (pálida, no dorada de trigo moderno), de helecho o de brezo para los lechos; **aperos de madera** al hombro (layas, azadas, el arado de madera entero o arrastrado por una yunta); **mantas, pieles y sayos** enrollados | [RECONSTRUCCIÓN] sobre §2.2 y §2.8 de los objetos; la paja, «Respuestas a Xoán (año 1)», 2 |
+| Dos adultos, entre los dos | **Angarillas** con lo pesado: la **base de granito de un molino de vaivén** (Alto do Castro tiene al menos 10, §4) o los primeros postes | [RECONSTRUCCIÓN] |
+| Una mujer o una niña mayor | **Vasijas** de barro tapadas (manteca, agua), en la cabeza con rodilla de paño o a la cadera | [RECONSTRUCCIÓN] por la analogía gallega, con sus límites (§2.3 de los objetos) |
+| Los niños de 6 a 12 | Cargas pequeñas: un cesto de mano, un haz, la mano de piedra del molino, nunca una gallina (no hay gallina en el año 1) | [RECONSTRUCCIÓN] |
+| Una madre o una hermana | La criatura en brazos o atada al cuerpo con un paño | §2.8, «cuidar a un niño» |
+| Los mayores (0–1) | Nada pesado; un cayado | — |
+| Quien lleva el **hacha** y la **hoz** de la casa (poco hierro) | Al cinto o en el cesto, nunca a la vista como arma | §2.8 de los objetos |
+| Del turno de pastoreo | Vara larga, honda, el perro | §2.8, «cuidar el ganado» |
+
+- **El fuego en una olla: sí, como opción.** Llevar **brasas en una olla con ceniza** desde el hogar del castro viejo es lo práctico (encender un fuego de cero cuesta más; cómo lo hacían, a fricción o a golpe, no lo he comprobado [SIN VERIFICAR]) y es barato de enseñar. Es [RECONSTRUCCIÓN] por sentido común; **no tiene fuente** que le dé sentido ritual («el fuego del castro madre»), y el códice no debe dárselo. Encaja con los fuegos de los abrigos de la primera noche (A4).
+- **Lo que no:** carros (el carro está [SIN VERIFICAR] en el Hierro del Noroeste: fuera de la demo), caballos o asnos cargados, alforjas, gallinas, cerámica a torno, armas a la vista (ninguna *caetra*, ninguna lanza salvo, como mucho, una jabalina con el pastor por el lobo), estandartes, música, cuerno, piedra labrada, castañas.
+
+### 8.4 El orden de la marcha (pregunta 4)
+
+- **El ganado delante, con los del turno de pastoreo: de acuerdo.** Las vacas y las ovejas se conducen por delante para no perderlas de vista; detrás de ellas, el perro. Los **cerdos** son difíciles de conducir: o van al final, con alguien que los arrea con una vara, o se dejan para otro viaje. Las yuntas, con el arado, al paso de los bueyes. [RECONSTRUCCIÓN]
+- **Después, las casas, cada una junta**, con los niños entre los adultos y las cargas pesadas detrás, que van más despacio. Sin filas ni orden fijo: un grupo que se estira por la senda y se espera en el vado.
+- **Los que se quedan, a la puerta: sí.** Y algo más defendible todavía: **algunos parientes de Alto do Castro ayudan a llevar cargas** en ese primer viaje y se vuelven. A 800 m y entre familias emparentadas es lo normal; si Antía puede sacar a dos o tres del castro viejo de la foto, mejor. [RECONSTRUCCIÓN]
+- **Nada de despedida solemne:** se van a un cuarto de hora, siguen siendo parientes y vecinos, y las casas sin techo vuelven a dormir abajo esa misma noche (`un-ano-en-castrolandin.md` §3.1). **Ojo con A4 (la primera noche en los abrigos):** según esa regla, las casas sin techo ni abrigo duermen en el castro viejo. Que la apertura enseñe fuegos en la croa la primera noche vale si son los abrigos de ramas de quienes guardan el ganado (§3.1) o los abrigos provisionales (P64); no si da a entender que duermen todos arriba.
+
+### 8.5 Las palabras (pregunta 5)
+
+- **El rótulo de A0:** la frase del texto vale. Una precisión: Alto do Castro (272 m) está **más alto** que la croa de Castrolandín (245 m); «suben al cerro» es verdad del último tramo y se puede dejar. Si se quiere más exacto, el texto podría decir «28 personas salen de Alto do Castro para fundar Castrolandín; allí quedan N». Es cosa de Antía y Roi, no un veto. Debajo, la fecha de la cabecera («20 de marzo de 300 a. C.») y, en el pie o en el códice, «reconstrucción».
+- **La línea de ayuda de la leña (P1552):** «Aún no se ha dicho de dónde se trae la leña: marca una zona de leña.» Va de tú, como el resto de la ayuda de las zonas (`zones_text.cpp`: «marca una zona de leña»).
+- **«Saltar»:** vale; es un rótulo de la interfaz y no habla ninguna persona del mundo.
+
 ## Implicaciones para el juego
 
 1. **Alto do Castro en el 300 a. C.** Es un castro de la fase 2: pequeño, todo habitado, con la defensa del norte ya ampliada, casas circulares, molinos de vaivén, cereal, bellota y algo de metalurgia. La fase 3 empieza hacia el s. II a. C.

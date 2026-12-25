@@ -39,7 +39,13 @@ What it does (it can be run again: it replaces what it made the time before):
 
 The objects of daily life (game/Fuentes/Objetos, tools/render/objetos_juego.py: quern, loom, pottery, sickle,
 axe, baskets and hides) come like the huts, into /Game/Castro/Objetos; the tools held in the hand have no
-collision and their pivot is the grip ("pivote" in the manifest).
+collision and their pivot is the grip ("pivote" in the manifest). The hand tools of the first person
+(game/Fuentes/Herramientas, tools/render/herramientas_juego.py; docs/tareas-pc.md 3.31) come the same way into
+/Game/Castro/Herramientas, without collision; every "agarres" of their manifest must end up as a static mesh socket
+(the FBX brings SOCKET_<name> empties; any socket missing after the import is made from "unreal" of the manifest).
+The insides of the huts (game/Fuentes/Interiores, tools/render/interiores_juego.py; docs/tareas-pc.md 3.32) come the
+same way into /Game/Castro/Interiores (collision only on the bench, "colision" of the manifest); where each piece and
+object goes is the "distribucion" of their manifest, which this script does not place.
 
 The livestock (game/Fuentes/Animales, tools/render/animales_juego.py; docs/tareas-pc.md 3.20) are skeletal meshes:
 for every skeleton of its manifest ("esqueletos") the first mesh is imported as /Game/Castro/Animales/SK_<name>
@@ -74,6 +80,8 @@ SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
         (os.path.join(GAME_DIR, "Fuentes", "Vegetacion"), "/Game/Castro/Vegetacion"),
         (os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro"), "/Game/Castro/AltoDoCastro"),
         (os.path.join(GAME_DIR, "Fuentes", "Objetos"), "/Game/Castro/Objetos"),
+        (os.path.join(GAME_DIR, "Fuentes", "Herramientas"), "/Game/Castro/Herramientas"),
+        (os.path.join(GAME_DIR, "Fuentes", "Interiores"), "/Game/Castro/Interiores"),
         (os.path.join(GAME_DIR, "Fuentes", "Montones"), "/Game/Castro/Montones"),
         (os.path.join(GAME_DIR, "Fuentes", "Campos"), "/Game/Castro/Campos"))
 ANIMALS = (os.path.join(GAME_DIR, "Fuentes", "Animales"), "/Game/Castro/Animales")
@@ -107,13 +115,18 @@ SLOT_LOOK = {
     "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
     "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
     "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
+    # tools/render/interiores_juego.py INT_SLOTS ("brasas" also needs its emissive: docs/tareas-pc.md 3.32)
+    "suelo": ((0.115, 0.085, 0.06), 0.9), "ceniza": ((0.30, 0.29, 0.27), 1.0), "brasas": ((0.02, 0.015, 0.012), 0.8),
+    "helecho": ((0.16, 0.095, 0.045), 0.95), "lana_manta": ((0.075, 0.062, 0.05), 0.95),
+    "hollin": ((0.012, 0.010, 0.009), 0.4), "carne": ((0.09, 0.035, 0.02), 0.55), "hierbas": ((0.10, 0.10, 0.05), 0.9),
+    "cuerda": ((0.13, 0.10, 0.065), 0.9),
     # tools/render/campos_juego.py CROP_SLOTS (roughness; the colours come from "maestro_cultivo" of the manifest)
     "tierra_labor": ((0.11, 0.08, 0.055), 0.95), "maleza": ((0.05, 0.08, 0.03), 0.85),
     "flor_haba": ((0.62, 0.62, 0.58), 0.6), "flor_guisante": ((0.58, 0.52, 0.62), 0.6),
 }
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo",
-                "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho")
+                "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho", "SM_Herr_")
 
 
 class Failure(Exception):
@@ -609,8 +622,9 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
     sizes = set_screen_sizes(mesh, screen_sizes[:len(lods)])
     slots = assign_slots(mesh, instances)
     collision = set_collision(mesh, piece.get("colision", True) and not any(tag in name for tag in NO_COLLISION))
-    unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
     problems = []
+    sockets = ensure_sockets(mesh, piece.get("agarres", []), problems)
+    unreal.EditorAssetLibrary.save_loaded_asset(mesh, False)
     n = lod_count(mesh)
     if n != len(lods):
         problems.append("%s: %d LOD, se esperaban %d" % (name, n, len(lods)))
@@ -621,8 +635,36 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
     have = set(slot_base(s) for s in slots)
     if want != have:
         problems.append("%s: slots %s, se esperaban %s" % (name, sorted(have), sorted(want)))
-    log("%s: %d LOD, slots %s, pantalla %s, colision %s" % (name, n, ",".join(sorted(have)), sizes, collision))
+    log("%s: %d LOD, slots %s, pantalla %s, colision %s%s" % (name, n, ",".join(sorted(have)), sizes, collision,
+                                                         (", sockets %s" % sockets) if sockets else ""))
     return problems
+
+
+def ensure_sockets(mesh, grips, problems):
+    """The grips of a hand tool as static mesh sockets: the FBX importer makes them from the SOCKET_ empties; the
+    ones that did not come in are made here from "unreal" of the manifest (location in cm, roll/pitch/yaw)."""
+    if not grips:
+        return ""
+    made = 0
+    for grip in grips:
+        name = grip["socket"]
+        try:
+            if mesh.find_socket(name) is not None:
+                continue
+            socket = unreal.new_object(unreal.StaticMeshSocket, outer=mesh)
+            socket.set_editor_property("socket_name", name)
+            x, y, z = grip["unreal"]["ubicacion_cm"]
+            roll, pitch, yaw = grip["unreal"]["rotacion"]
+            socket.set_editor_property("relative_location", unreal.Vector(x, y, z))
+            socket.set_editor_property("relative_rotation", unreal.Rotator(roll, pitch, yaw))
+            mesh.add_socket(socket)
+            made += 1
+        except Exception as error:  # noqa: BLE001
+            problems.append("%s: no se pudo crear el socket %s (%s)" % (mesh.get_name(), name, error))
+    missing = [g["socket"] for g in grips if mesh.find_socket(g["socket"]) is None]
+    if missing:
+        problems.append("%s: faltan los sockets %s" % (mesh.get_name(), ", ".join(missing)))
+    return "%d (%d hechos desde el manifiesto)" % (len(grips), made)
 
 
 # ------------------------------------------------------------------------------------------ animals

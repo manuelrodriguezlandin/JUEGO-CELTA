@@ -1,0 +1,11 @@
+# P1490, P1491 (ADR 0063 §21.24 y §21.27): «Ellos son más» al dar la 804 y el «no» de la casa por
+# lo mismo, con los que acuden a defender su castro (raid_defenders, una sola cuenta). Semilla 1,
+# con --pruebas: los de abajo (vecino 2) roban una vaca a la casa de Boutius; nadie sale.
+robo-forzado Reburrus vecino 2
+dia
+perseguir dejar
+dia
+ir-a-por 1
+dia
+robos
+fin

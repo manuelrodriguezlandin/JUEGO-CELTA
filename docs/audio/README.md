@@ -209,3 +209,80 @@ Cuatro lechos de **120 s en bucle sin costura** (calma, viento, orballo, lluvia;
 - **Cómo rehacerlo:** `python3 -I docs/audio/mezcla_u1a.py <rawdir> <tmp>` (vistas previas decodificadas a `<id>.raw`, float32 estéreo 44,1 kHz) y `sh docs/audio/render_u1a.sh <tmp> docs/audio/u1a` (ganancia a su nivel y Vorbis; sin limitador, para no romper el bucle).
 - **Licencias:** `docs/licencias.md` («Lechos y sueltos de U1a»). `lecho_orballo.ogg` lleva **CC BY 4.0** (28136, HerbertBoland): atribución obligatoria.
 - **Crítica propia:** un solo lecho por estado en todo el año; el río es el mismo en los cuatro; vistas previas de 128 kb/s; la calma, sin aves dentro del bucle (las ponen los sueltos, para que a los 2 minutos no se oiga repetir el mismo canto).
+
+## `castrolandin-colocar-sitio.ogg` (U3b, 25-12)
+
+**Colocar en sonido** (`sonido.md` §18.2): una mañana de mayo en la croa. Oyente: el organizador, con la cámara de gestión cerca del suelo.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–4 | El lecho: viento flojo, el río abajo, el mirlo; lejos, un mazo y piedra que se labra, voces bajas sin palabras |
+| 4,5 · 6,3 · 8,2 | **Pasar por encima** de tres sitios marcados: el «tic» del cordel (se puede), muy bajo |
+| 10,2 | **No se puede** (rayado): una estaca sorda que no entra, sin resonancia |
+| 12,4 | **Elegir** el sitio: la estaca que entra, seca y cerca (lo más alto de la interfaz) |
+| 13,6–18,2 | La casa siguiente se enciende en la tarjeta (paño); dos pasadas y elegir |
+| 21–26 | **Pintar** un campo: siete trazos suaves de roce (uno por trazo, nunca seguido) |
+| 27,4 | Confirmar: piedra sobre losa |
+| 29,5–33,5 | Fundido (en el juego, la noche pasa) |
+| 34–58 | **En el mundo, a la mañana siguiente:** pasos, dos de la casa que hablan bajo, la estaca del centro con siete golpes de tronco, el cordel que se tensa alrededor, y otra estaca en el borde, más lejos a la derecha |
+
+- **Duración:** 58 s · Ogg Vorbis, 44,1 kHz, estéreo (0,8 MB). **Nivel:** −21,3 LUFS integrados, pico real −1,7 dBFS, rango de sonoridad 11 LU; sin saturación (factor plano 0) ni NaN; sin más silencio que el corte de 31,5–32,5 s (`ebur128`, `astats`, `silencedetect`). **No la he escuchado**: medida y cribada por análisis.
+- **Solo grabaciones** CC0 y la interfaz propia (`fuentes.md` §9, `docs/licencias.md`). La estaca es un poste golpeado con un tronco en Tierra del Fuego (solo el golpe; las aves de entre golpes, fuera) y el cordel, una cuerda gruesa: marcadores.
+
+## `castrolandin-cercado-robo-pelea.ogg` (U3c, 25-12)
+
+**El robo con pelea en el cercado y el encuentro del alba** (`sonido.md` §18.3–§18.5). Oyente: alguien de la casa robada, junto al cercado; al alba, uno de la partida.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–11 | **La noche de otoño:** viento, el río abajo, los fuegos tapados tras una pared (derecha), el cárabo (2,5), el ganado tranquilo en el cercado |
+| 11 | El perro levanta la cabeza: un gruñido y un ladrido seco, por la derecha |
+| 12,5–18 | **El ganado inquieto**; una vaca muge alto (14); estacas del cercado que se mueven (15,3, 16,1); pezuñas que salen; el perro sigue |
+| 19–23 | **Salen dando voces:** llamadas cortas sin palabras de uno cerca y de dos más que acuden, y **dos mujeres** (20,1 y 21,3); carrera; un **tizón** del hogar que crepita cerca y, al agitarlo (23,2), crece con el soplo del aire |
+| 24–29 | **La pelea corta y confusa** (un asalto): palos que chocan, palos que cortan el aire, dos piedras, gritos cortos (una mujer a 25,3); **alguien cae en la hierba** (28,3) y respira con esfuerzo. Ni lanza ni *caetra* (Iria, `conflictos.md` §17.12) |
+| 27–36 | **El ganado se espanta** hacia la derecha; los ladrones huyen corriendo con parte del rebaño; el perro tras ellos; una vaca robada llama desde lejos (35) |
+| 36–51 | Después: respiraciones, voces bajas sin palabras, el tizón, las vacas que quedan se calman |
+| 51–56 | Corte a negro (en el juego, la noche pasa) |
+| 56–71 | **La partida en el rastro al alba:** petirrojo lejos (en otoño el mirlo no canta), pasos rápidos en hierba mojada, respiración, el perro; el rebaño robado se oye delante (65) |
+| 71–75 | **El encuentro:** todo se para; respiraciones y el ganado |
+| 75–79 | **Sueltan el ganado y huyen** monte arriba: un grito lejos, carreras que se alejan a la derecha, pezuñas que se dispersan |
+| 80–104 | **Dejarlos ir:** la elección de la tarjeta (madera, muy baja), pasos hasta las vacas, una vaca que llama, voces bajas, y el ganado que vuelve hacia la izquierda; el petirrojo |
+
+- **Duración:** 104 s · Ogg Vorbis, 44,1 kHz, estéreo (1,4 MB). **Nivel:** −21,2 LUFS integrados, pico real −2,0 dBFS, rango de sonoridad 14 LU (a propósito: la noche quieta frente a la pelea); sin saturación ni NaN; sin más silencio que el corte de 52,4–56,3 s. **No la he escuchado**: medida y cribada por análisis.
+- **Solo grabaciones** CC0 (`fuentes.md` §9 y anteriores). **v2 tras Iria (`sonido.md` §18.12–§18.13):** los gritos de hombres van al revés, ×0,85, por debajo de 600 Hz y en llamadas cortas; la voz de mujer es un solo grito de estudio (852535); la estaca, sin las aves (seis golpes limpios con paso bajo de 1,2 kHz). Marcadores: los gritos, la voz de mujer, la caída ( un golpe de palo en hierba seca una octava abajo) y el tizón (fuego de leña de chimenea y un palo que corta el aire).
+- **Cómo rehacer las dos:** decodificar las vistas previas a `<id>.raw` y `interfaz/ui_*.ogg` a `ui_*.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_u3.py colocar|cercado <dir> salida.raw` y codificar con `volume=17.7dB` (colocar) o `volume=12.6dB` (cercado) `,aresample=176400,alimiter=limit=0.79:level=false,aresample=44100` y Vorbis `-q:a 4`. Con auriculares: en el cercado, el perro, el robo y la huida a la derecha; al alba, el ganado vuelve hacia la izquierda.
+
+## La apertura de 60 s: la llegada desde Alto do Castro (`castrolandin-apertura-llegada.ogg`, 25-12)
+
+**La apertura de la demo** (`demo-unreal.md` §17.2, `sonido.md` §19.2), un día de calma del 20 de marzo. Oyente: la cámara de Roi, plano a plano.
+
+| Segundos | Qué suena |
+|---|---|
+| 0–4 | **A0:** silencio y entra el lecho de primavera (viento en robles sin hoja); un chochín lejos |
+| 4–16 | **A1, el castro viejo a 300 m:** vacas y ovejas lejos, murmullo sin palabras, una llamada (10,5), un perro (13,2), el petirrojo |
+| 16–34 | **A2, la senda a 15 m** (corte a 16): pezuñas delante, muchos pies en barro, lana, ovejas, una cabra (21), una voz que llama al ganado (22,3), una vaca (24), el arroyo del vado detrás, los cerdos al final (28,5) y la vara en la hierba (30,2) |
+| 34–48 | **A3, el vuelo al cerro:** el grupo se queda atrás; sube el viento del alto con rachas; un chochín en el tojo (38,5) |
+| 48–56 | **A4:** las cargas en el suelo (48,4–50); noche corta: el fuego de los abrigos y un cárabo (52); alba con el petirrojo (54,4) |
+| 56–60 | **A5:** el paño de la tarjeta de colocar (56,6); el lecho sigue |
+
+- **Duración:** 60 s · Ogg Vorbis, 44,1 kHz, estéreo (865 KB). **Nivel:** −18,2 LUFS integrados, pico real −5,4 dBFS, rango de sonoridad 8,3 LU; sin saturación (factor plano 0) ni NaN (`ebur128`, `astats`). **No la he escuchado**: medida por análisis.
+- **Solo grabaciones** CC0 ya anotadas (`fuentes.md` §10) y la interfaz propia; sin síntesis.
+- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` y `interfaz/ui_pano_abrir.ogg` a `ui_pano_abrir.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_apertura.py <dir> salida.raw`, ganancia hasta −18 LUFS (`ebur128`; +9,2 dB) y `aresample=176400,alimiter=limit=0.79:level=false,aresample=44100`, Vorbis `-q:a 4`.
+
+## La primera persona de Una vida: de la croa a la cabaña (`castrolandin-primera-persona-cabana.ogg`, U4a, 25-12)
+
+**Lo que oyes en el cuerpo de tu persona** (`sonido.md` §20). Un atardecer seco de principios de septiembre: vuelves descalzo de la croa con un haz de leña a la espalda, apartas la piel de la puerta, dejas el haz y te sientas junto al hogar. Oyente: la cabeza de tu persona.
+
+| Segundos | Qué |
+|---|---|
+| 0–11 | Tus pasos descalzos en la tierra pisada, tu respiración de carga (sin voz), la lana del sayo; alrededor, el castro: murmullo sin palabras, vaca y ovejas lejos, el petirrojo |
+| 11–13 | La piel de la puerta; lo de fuera se apaga detrás de la pared (−10 dB y sin agudos en 1,5 s) y entra la lumbre de cerca |
+| 13–17 | Tres pasos sordos en el suelo de tierra, el haz que se deja junto a la pared |
+| 17–20 | Sentarse: la lana, el cuerpo en el banco, un suspiro largo |
+| 20–32 | Junto al fuego: crepitar a la derecha, la respiración que se calma, el castro apagado fuera; fundido final |
+
+- **Duración y nivel:** 32,0 s, Ogg Vorbis 44,1 kHz estéreo (451 KB); −18,3 LUFS, pico real −1,4 dBFS, LRA 6,6 LU; sin saturación ni NaN. **No escuchada**, medida por análisis.
+- **Cómo escucharla:** con auriculares; el fuego está a la derecha y tus pasos en el centro.
+- **Fuentes:** solo CC0 (`fuentes.md` §11, `../licencias.md`): 720441 y 734248 (nuevas), 188208, 399540, 512741, 787860, 465699, 163727, 210511, 418425, 440865 y `u1a/lecho_calma.ogg`. Sin síntesis.
+- **Cómo rehacerla:** decodificar las vistas previas a `<id>.raw` y `u1a/lecho_calma.ogg` a `lecho_calma.raw` (float32 estéreo, 44,1 kHz), `python3 -I mezcla_primera_persona.py <dir> salida.raw`, ganancia hasta −18 LUFS (`ebur128`; +11,7 dB) y `aresample=176400,alimiter=limit=0.79:attack=1:release=50:level=false,aresample=44100`, Vorbis `-q:a 4`.
+- **Lo que falla:** dentro, los pasos son los de fuera filtrados; el hogar es una chimenea con tiro (marcador); sentarse no tiene banco de tierra; una sola respiración de hombre (`sonido.md` §20.9).

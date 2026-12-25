@@ -77,3 +77,26 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Informe docs/qa/qa-calidad-0082-2.md (rama claude/uxia-qa-calidad-2). Conductor de Una vida: scratchpad/qa5/v/drive.py (env SAVE=180:nombre, K0 = respuestas ya dadas para repetir tras cargar; el «seen» se vacía cada noche, las charlas se numeran por día).
 - Casos: semilla 42 Reburra (elegir 3) pare el 2-I-299; vigías por defecto de 12–13 (constante en conflicts_plan.cpp); `--sin-trueque` cambia la huella sin línea en el texto.
 - Lección: comprobar cada P «hecha» en pantalla; ESTADO dio por cerrada la calidad con P1304–P1315 a medias.
+
+## QA 4, robo y un año de El común (25-12)
+- Informe docs/qa/qa4-robo-y-un-ano.md (rama claude/uxia-qa4). Los 10 de la QA 3, arreglados. Ayudante: scratchpad/run.sh (nombre, opciones, órdenes → guion y salida).
+- Casos: semilla 23 (`meta 1`, `zona sugerir`, `seguir`, `seguir hasta aviso`) para el año de El común; semilla 41 `robo-forzado 10` (dos robos); semilla 5 `robo-forzado Mearus` + `res-vista 1` + `ir-a-por 1` tras un `dia`.
+- Revisar en la próxima: pareja en dos persecuciones (1), 804 sin corte (2), «lo justo» con dos cifras (6), meta techo con cabañas a medias (7), zonas circulares (8).
+
+## U3b colocar y U3c robo con pelea (25-12)
+- Hecho sonido.md §18 (provisionales U3-1…U3-8 sin número), muestras castrolandin-colocar-sitio.ogg y castrolandin-cercado-robo-pelea.ogg (docs/audio/mezcla_u3.py colocar|cercado). Rama claude/uxia-sonido-u3.
+- Herramientas en scratchpad/tools: fs.sh USER ID (ficha+licencia+raw), fss.sh "consulta" (busca CC0), an.py (golpes), tone.py (tonos 1,5–6 kHz). Freesound da 403 tras ~6 peticiones: esperar 20–30 s.
+- CC0 nuevos: 369816 estaca (solo el golpe: aves patagónicas entre golpes), 664929 cuerda, 574444 palos, 485279 palo en el aire, 480805 gritos (otra lengua: ×0,85 y <800 Hz). 483316 antorcha descartada (voces de rodaje).
+- Mezcla: no usar tame global a 14–20 dB sobre el RMS del total (aplana todo lo puntual al mismo pico); tame a 30 y el limitador. Mirlo no canta en otoño.
+- Tras Iria (§18.12–13): voces ininteligibles = al revés + ×0,85 + <600 Hz + llamadas cortas; mujer CC0 852535 (marcador); voces propias de hombres y mujeres obligatorias antes del 30-7-2027. Comprobar aves también DENTRO del tramo de cada golpe.
+
+## Mejoras 7 y 8 y DU12 (25-12)
+- sonido.md §19 y muestra castrolandin-apertura-llegada.ogg (mezcla_apertura.py, solo caché de scratchpad/wav, sin bajar nada). Provisionales S19-1..6.
+- DU12a: docs/qa/du12-cinco-cosas-raras.{txt,md}, semilla 42 día 359 (14-III-299). Jugar con `cat guion - | galsim_texto`; --cargar pierde novedades, concordia y detalle de obras (fallos pasados a Antía).
+- Buscar sucesos en un año: guion con `dia 3` + `gente` ×120 y awk por fecha (scan42.out). Un encargo sí/no depende del día: probar varios días en paralelo.
+
+## U4a primera persona (25-12)
+- sonido.md §20 (S20-1..6), muestra castrolandin-primera-persona-cabana.ogg (mezcla_primera_persona.py), fuentes.md §11. Rama claude/uxia-primera-persona.
+- CC0 nuevos: 720441 descalzo en tierra (muy limpio, el mejor), 734248 fuego binaural (chimenea: hp 150, marcador). Candidatos: 670305 hierba mojada (botas), 683520 barro, 451861 suelo de tierra calzado.
+- Domar los chasquidos en su pista (tame 16 en el fuego), no en la mezcla: tame global a 30.
+- Pedido a Antía: galsim_world_person_body con rest[3] y wet[3] por franja. El suelo lo pone Unreal (material físico); mojado de galsim_weather streak/dry_run.

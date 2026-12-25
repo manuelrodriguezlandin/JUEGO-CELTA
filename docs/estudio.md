@@ -143,6 +143,8 @@ El uso del director es limitado, así que cada encargo lleva el esfuerzo que pid
 
 ## Parada por uso (petición del director, 15-12)
 
+- **Desde el 25-12 ([0088](decisiones/0088-aprovechar-el-uso-hasta-el-viernes.md)):** el director quiere gastar el uso de la semana hasta el viernes (1-1-2027), con hasta 4–5 encargos a la vez; sin créditos de pago. Lo de abajo sigue para el límite de cinco horas y los créditos extra.
+
 - **El director quiere conservar margen** (en torno al 2 % del uso) para sus cosas. Breogán no ve el porcentaje exacto, pero sí el estado del límite de uso de la sesión (`get_session`, campo `rate_limit_info`).
 - **Breogán lo consulta** al empezar cada vuelta, antes de convocar a un departamento y entre fases de un trabajo largo.
 - **Si el estado deja de ser «allowed»** (aviso de que se acerca el límite), o si la sesión empieza a usar créditos extra (`isUsingOverage`):

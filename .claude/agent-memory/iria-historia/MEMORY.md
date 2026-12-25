@@ -99,3 +99,19 @@ Habla y frases:
 ## Arte de colocar (46a, 24-12)
 - Replanteo con estaca y cordel = [RECONSTRUCCIÓN] sin prueba (el hogar central borraría la huella). Bloqueados también: scarf.scot, 3d-repository.hs-mainz.de; el PDF de Gallaecia (revistas.usc.gal) pasa de 10 MB para WebFetch.
 - En renders e iconos: nada en forma de cruz latina o «+» (se lee cristiano); aspa oblicua. Fibras del cordel: corteza, junco, lana (ortiga sin comprobar en Galicia).
+
+## Huecos de la demo (25-12)
+- Lista viva en `demo-unreal.md` §12.7. Cerrados el 25-12: antorcha (`decoracion…` §2.9, tizón del hogar), duelo (`guerra-creencias…` §3.5, sin señal visible con base; hogar encendido), llegada (`alto-do-castro.md` §8; fundación = 20 de marzo, `kSpringStart`).
+- Perseus responde con `text?doc=App.+Hisp.+12.75` (abreviatura); livius, perseids y estudiosgallegos.revistas.csic.es no resuelven; core.ac.uk da 403.
+- «Candil» en arqueozoología es la punta de la cuerna, no una lámpara.
+- Alto do Castro: los dos filos de hierro son «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71); no decir «hoz» como consenso.
+- Red: pmc.ncbi.nlm.nih.gov y produccioncientifica.usal.es no resuelven; WebFetch de PDFs de revistas a veces guarda el binario: pasarlo por `pdftotext` (hay). LacusCurtius sí responde (Diodoro V 28, 3 leído).
+
+## Gente de fuera (25-12, rama `claude/iria-gente-de-fuera`)
+- Tácito *Germ.* 21 cotejado en The Latin Library (curl funciona): «arcere tecto nefas»; «monstrator hospitii» (al acabarse la comida, el anfitrión lleva al huésped a la casa de al lado). Hospitalidad ≠ admisión: quien esperó la asamblea tuvo techo; «sin techo» solo para el huésped rechazado (P1507).
+- Origen del *castellum* se conserva en las lápidas (Pereira Menaut 1982: 258): el «de fuera» se borra, el origen no. Huecos `{de_donde}`/`{a_donde}` derivados del `habla`.
+
+## Interiores (25-12, rama `claude/iria-interiores`)
+- Estrabón III 3, 7 cotejado en LacusCurtius (Loeb p. 73–75): «sleep on the ground»; «coarse cloaks, in which they sleep, on their beds of litter»; «stationary seats builded around the walls» (asientos fijos y construidos: banco de tierra, no tablas).
+- Pendiente en la biblia: el hacha de hierro dentro de casa de noche (§2.5 la pone bajo el alero); `trabajo…` §10.4 dice «sin paja guardada» el año 1 pero `alto-do-castro.md` §8.3 sube paja para la cubierta: aclarar «sin paja en los lechos».
+- Casa nueva del año 1 = sin hollín (indumentaria §5.1): vigilarlo en todo render de interior.

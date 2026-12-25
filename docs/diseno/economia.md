@@ -187,7 +187,7 @@ Comandos propuestos: `despensa` (la tabla), `despensa <casa>` (la ficha con la l
 1. **Contacto:** o mandas a alguien (encargo «visitar otro castro», `modos-de-juego.md` §7.6), o llega alguien de allí (huésped, mediador, boda). Sin contacto no hay trato.
 2. **Hablar con quien habla por ellos.** En los textos, **«quien habla por Meira»** o **«los mayores de Meira»**, nunca «el jefe» (nota de Iria, `codice/quien-mandaba-en-un-castro.md`). La mesa de §5, con su paciencia y su exigencia.
 3. **Lo apalabrado** queda en espera: «Apalabrado con Meira: 4 ovejas por 160 kg de mijo, a entregar en la luna nueva».
-4. **La asamblea** (decidido: «pasa por asamblea»): en la siguiente asamblea (o en una que convoques, ordenar §4.10.1), el trato es una **propuesta** nueva (**114, «trato con un vecino»**, propuesta; Antía fija el código) con lo que se da y lo que se recibe. Votan las casas: **las que ponen algo** (§6.2) votan por su interés (su aprecio de lo que dan frente a lo que reciben), como las partes de la 113 (P659); las demás, por su confianza y por cómo queda el semáforo del castro.
+4. **La asamblea** (decidido: «pasa por asamblea»): en la siguiente asamblea (o en una que convoques, ordenar §4.10.1), el trato es una **propuesta** nueva (**115, «lo que se pone para fuera»**, clase 3, §19.3: el 114 es ya la quema compartida) con lo que se da y lo que se recibe. Votan las casas: **las que ponen algo** (§6.2) votan por su interés (su aprecio de lo que dan frente a lo que reciben), como las partes de la 113 (P659); las demás, por su confianza y por cómo queda el semáforo del castro.
 5. **Si sale:** alguien lo lleva y lo trae (jornadas y camino; un encargo con riesgo). **Si no sale:** «La asamblea no lo quiere»; con el vecino, −5 de confianza (quedaste mal) salvo que avises antes del día apalabrado.
 - **El tiempo:** como mucho, una estación entre apalabrar y entregar; si pasa, el trato caduca sin castigo.
 
@@ -293,7 +293,7 @@ Tras ADR 0067 el rebaño de la comida ya no se acaba solo, pero sigue bajando po
 - **E1 · La despensa a la vista** (encargo en §15): lo justo y el margen por casa y cosa con lo que ya hay en el núcleo (comida junta, simiente, cabezas, leñera, montón, bellota); producción de hoy y de la semana; `despensa` en el texto. Solo lectura: no cambia ninguna huella.
 - **E2 · Comida por clases** (grano por cultivo, legumbre, carne curada, queso, bellota) y movimientos entre casas (ayuda y deuda, §7.1).
 - **E3 · Trueque dentro del castro** (§7.2) y equivalencias semanales (§4.4).
-- **E4 · Trato con un vecino:** mesa, propuesta 114, entrega con camino y riesgo; regalos y huéspedes.
+- **E4 · Trato con un vecino:** mesa, propuesta 115, entrega con camino y riesgo; regalos y huéspedes; los aportes de cada casa (encargo en §19).
 - **E5 · Oro y orfebrería**, con la investigación de Iria.
 
 ## 10. Métricas para comprobarlo en la simulación (herramienta propuesta: `galsim_economy_criteria`)
@@ -307,7 +307,7 @@ Tras ADR 0067 el rebaño de la comida ya no se acaba solo, pero sigue bajando po
 | E-M5 | Sin ganancia en círculo | Ningún ciclo de tratos (jugador automático que trata en círculo 100 veces) gana más del 5 % de aprecio | Sin medir (E3; regla exacta en §17.9) |
 | E-M6 | Las equivalencias se mueven con sentido | Tras la siega de un año malo, una oveja da 1,3–3 veces menos grano que en agosto–octubre de los años normales (redefinido, P1359, §17.17) | Sin medir (E3) |
 | E-M7 | Trueque sin el jugador | 3–20 tratos al año entre casas en un castro de 30 (revisado en §17.9); ninguna casa acaba con todo | Sin medir (E3) |
-| E-M8 | Tratos con vecinos | Con un jugador automático que trata lo que le falta: 60–85 % de lo apalabrado pasa la asamblea | Sin medir (E4) |
+| E-M8 | Tratos con vecinos | Con un jugador automático que trata lo que le falta: 60–85 % de lo apalabrado pasa la asamblea (completo en §19.10) | Sin medir (E4) |
 | E-M9 | Coste | ≤ 100 ns por persona-día (la semana de trueque, repartida) | Sin medir |
 
 ## 11. Riesgos
@@ -1434,7 +1434,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 
 | Qué se da fuera | Quién pone | Base |
 |---|---|---|
-| **Regalo a un vecino**, **banquete de alianza**, **regalo de una boda de alianza** que acuerde la asamblea, lo que el castro da en un **trato** con otro castro (§6) | Las casas, **según lo que les sobra** (A1), y la que encabeza, más (A3) | Tácito, *Germ.* 15 («ultro ac viritim»); *Germ.* 14; Numancia |
+| **Regalo a un vecino**, **banquete de alianza**, **regalo de una boda de alianza** que acuerde la asamblea, lo que el castro da en un **trato** con otro castro (§6) | Las casas, **según lo que les sobra** (A1), y la que encabeza, más (A3) | Tácito, *Germ.* 15: «ultro ac viritim» (cada uno por su cuenta, aunque allí es lo que se da a los principales) y los regalos de los vecinos «non modo a singulis, sed et publice» (de particulares y de la comunidad); *Germ.* 14; Numancia |
 | **Un pago por una ofensa** (compensación de un conflicto con otro castro) | **La casa culpable**; si no le llega, **sus parientes**; el castro entero **solo si el hecho fue de todos** (A2) | *Germ.* 21 (lo recibe toda la casa); leyes galesas e irlandesas (paga la parentela) |
 | **La dote** | **La casa y sus parientes**, nunca el castro (A4) | *Germ.* 18 |
 
@@ -1448,6 +1448,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 - **El reparto que propone el juego:** la asamblea fija **lo que hace falta** (T, por cosa o en «lo que se suele dar», §17.6). A cada casa se le pide **T × (lo que puede dar ella / lo que pueden dar todas)**, con la casa que encabeza aparte (A3) y con un tope: nunca más de `aporte_tope` (0,6) de lo que puede dar, para que nadie quede en el borde del margen por un regalo. **Si no llega** (T > lo que pueden dar todas × el tope), la propuesta lo dice antes de votar: «Con lo que sobra no llega: faltarían unas dos ovejas.» y te deja bajarlo, esperar a después de la siega o pedirlo igual (entonces alguna casa bajará de «para un año malo»: lo ve en el sondeo).
 - **Cada casa dice lo que pone** («por su cuenta y uno a uno»): lo pedido × su ánimo (`generosity_of`, el carácter que ya usan la ayuda y el trueque: generosa × 1,2, tacaña × 0,8), sin pasar del tope. Lo que no llega lo cubre, si puede, la casa que encabeza; si no, se queda corto y el texto lo dice.
 - **Quien puede y no da** (una casa en «sobra» que pone menos de la mitad de lo que se le pidió): **baja la concordia** (una causa más de P1305, «los de Vecius van sobrados y no han puesto») y **la gente lo comenta** (chisme de M2b). **No** pierde confianza en ti: no es contigo con quien queda mal, es con las demás casas.
+- **Ampliado en §19.2** (brazos, el día de salir, palabras sin cifras ni color, Una vida y la confianza; P1497–P1500).
 - **Lo que llega a cambio** (en un trato, §6.2) se reparte **en proporción a lo que puso cada casa**; lo común (una piedra de molino, sal para todos), a la reserva o al montón.
 
 ### 18.4 A2 · En una compensación, paga la casa culpable (P1422)
@@ -1471,7 +1472,7 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 ### 18.7 Qué ve y hace el jugador
 
 **El común:**
-- **En la asamblea**, la propuesta de dar fuera (regalo, banquete, el trato de §6, el pago de algo de todos) lleva **«Lo que pone cada casa»**: una fila por casa con su estado de la despensa (la forma y el color de P1372), **lo que se le pide** y, tras votar, **lo que pone**. Las que no pueden, en gris con su razón («van justos»). Arriba, lo que hace falta frente a lo que suman. **El reparto ya viene hecho;** tocarlo es opcional: pedir más a una casa es un encargo («¿podéis poner más?», con su sí o no de `yes_chance`), y con «Te siguen», mandar (750) a su precio.
+- **En la asamblea**, la propuesta de dar fuera (regalo, banquete, el trato de §6, el pago de algo de todos) lleva **«Lo que pone cada casa»**: una fila por casa con su estado de la despensa (su palabra, con la forma y el color de P1372), **lo que se le pide** y, tras votar, **lo que pone**, las dos con palabras («mucho», «algo», «poco», «brazos», «nada»; §19.2 punto 3). Las que no pueden, en gris con su razón («van justos»). Arriba, lo que hace falta frente a lo que suman. **El reparto ya viene hecho;** tocarlo es opcional: pedir más a una casa es un encargo («¿podéis poner más?», con su sí o no de `yes_chance`), y con «Te siguen», mandar (750) a su precio.
 - **En el sondeo**, cómo quedaría cada casa después (si alguna baja de estado, se ve antes de votar).
 - **En la despensa,** los aportes van a **Comercio** (la gráfica C de `despensa-v2.md` §4.4) como un movimiento más, por casa.
 - **En el parte:** «Para el regalo a los de abajo (Meira) han puesto: Alluquius, dos ovejas; Vecius, unos 80 kg de cebada; Boutius, una oveja. Los de Burnus y Camalus no ponen: van justos.»
@@ -1529,3 +1530,274 @@ _Decisión del director [0085](../decisiones/0085-ronda-46-48-y-52-aportes-coloc
 | Charla, la casa que encabeza | «Los de Alluquius han puesto, como siempre.» · «Este año los de Alluquius no han puesto. Eso se nota.» |
 | Una persona, del grano | «dos cargas y media de cebada» (nunca kilos en boca de alguien) |
 | La dote, sin llegar | «A la chica de Boutius la dotan con menos de lo que querían: no daba para más.» |
+
+## 19. Encargo E4 para Antía: lo que se da fuera, los tratos con un vecino y los huéspedes (Roi, 25-12-2026; P1497–P1511; provisionales, 0020 §2; sin medir)
+
+_La E4 de §9 («trato con un vecino: mesa, propuesta, entrega con camino y riesgo; regalos y huéspedes») con los aportes de §18 (0085 §1) dentro. Base histórica: Iria, [`almacen-comun-y-comercio-entre-castros.md`](../historia/04-hierro-castreno/almacen-comun-y-comercio-entre-castros.md) §4 y §7 (opción B, con C como riqueza de la casa que encabeza; D, fuera), `intercambio-y-trueque.md` y `cooperacion-y-conflicto.md` §4. **Todo [RECONSTRUCCIÓN] o equilibrio:** del Noroeste no hay nada sobre cómo se trataba entre castros ([CONSENSO sobre la laguna]). Sustituye a §6.1–§6.3 donde se contradigan; §5 (la mesa) y §18 (A1–A4) siguen valiendo con los cambios de §19.2. Nada de esto entra en la demo de Unreal (§19.12, P1510); todo, en el juego de texto._
+
+### 19.1 Qué estaba diseñado y qué faltaba
+
+| Pieza | Estaba | Faltaba (lo pone esta sección) |
+|---|---|---|
+| Los aportes (A1–A4) | §18, con criterios AP1–AP6 y revisión de Iria | La gente (brazos), cuándo se recoge, leerse sin cifras ni color (0082), Una vida con su decisión, la confianza (§19.2) |
+| La propuesta de la asamblea | «114, trato con un vecino» (§6.1) | **El 114 ya es la quema compartida** (`kBurnShared`, M1b). Un código nuevo, **115**, para todo lo que se da fuera (§19.3) |
+| El regalo | Efecto en el recelo y el prestigio 13 (§6.3) | Cuánto vale para el vecino, la vuelta del regalo, cómo llega (§19.4) |
+| El banquete de alianza | Solo nombrado (§18.2) | Reglas (§19.5) |
+| El trato con un vecino | Pasos (§6.1) y la mesa de §5 | **Cómo valora un vecino**, que no tiene despensa en el núcleo; las cosas que se cambian; qué pasa si no cumple (§19.6) |
+| Camino y riesgo | Una fila de §5.2 | Quién lleva, cuánto tarda, qué puede pasar (§19.7) |
+| Huéspedes | Prestigio 14 y una línea (§6.3) | Quién llega, quién acoge, qué come, qué se lleva (§19.8) |
+| Órdenes, sucesos, datos, métricas y etapas | Rango 920–939, E-M8 sin definir del todo | §19.9–§19.11 y «Para Antía, por orden» (§19.13) |
+
+### 19.2 Los aportes: lo que se añade a §18 (P1497–P1500)
+
+**1. La gente también pone: los brazos (P1497).** «No todas las casas pueden aportar lo mismo» no es solo grano y ganado. Todo lo que se da fuera hay que **llevarlo** (§19.7) y un banquete hay que **prepararlo**. Las jornadas se piden a las casas por sus **brazos libres** (adultos que trabajan, de `household_of`), primero a las que **no ponen cosas** porque van justas: así una casa en «justo por ahora» con tres brazos pone su parte en camino y trabajo, y se la nombra con las demás («Los de Burnus no ponen grano: llevan la cesta»). Poner brazos cuenta como aportar para la concordia y la charla; nunca se piden en la siega ni en la siembra de su casa (la agenda ya sabe qué es urgente) ni a una casa con alguien en cama sin otra persona que cuide. **Base:** la *roga* y el trabajo entre casas ([RECONSTRUCCIÓN], `cooperacion-y-conflicto.md`); el porteo a la espalda (`guia-de-habla.md` §4.2, «una carga»).
+
+**2. Se pone el día de salir, no el de votar (P1498).** Entre la asamblea y la entrega pasan días. Lo que pone cada casa se toma **la mañana de la salida** con el estado de ese día: si una casa ha bajado a «suficiente» o menos, **no pone** (sin vergüenza, como en A1) y su parte la cubre la casa que encabeza si puede (A3); si no llega, sale menos y el parte lo dice («Sale menos de lo acordado: los de Vecius ya no podían.»). La cesta nunca deja a nadie por debajo de su margen por un cambio que no vio la asamblea. Lo que se votó y lo que salió quedan los dos en el suceso (para la confianza del vecino, §19.4, y para AP2).
+
+**3. Se lee sin cifras y sin color (P1499; calidad 0082).** Cada fila de «Lo que pone cada casa» dice **con palabras** lo que se le pide y lo que pone: **«mucho»** (≥ 0,4 de lo que puede dar), **«algo»** (0,15–0,4), **«poco»** (< 0,15), **«brazos»** o **«nada: van justos»** (con la palabra de su estado). Las cantidades redondeadas (37a) van **detrás** de la palabra, nunca solas («algo · unos 80 kg de cebada»), y la forma del estado (P1372) acompaña al color, nunca lo sustituye. En boca de la gente, cestos y cargas (§17.8), nunca kilos. Arriba de la tabla, una frase: «Hace falta: unas cuatro ovejas. Con lo que sobra: llega.» / «… no llega: faltarían unas dos ovejas.»
+
+**4. Una vida: tu casa decide lo suyo (P1500).** Cuando la asamblea aprueba algo para fuera, la víspera de la salida a tu casa le llega lo que se le pide (un abordaje de quien habla por el castro o, si no hay nadie, de la casa que encabeza: «Para lo de los de abajo, a vosotros os toca algo: medio cesto de cebada, o que vaya uno a llevarlo.»). Si **encabezas tu casa**, eliges: **nada**, **lo pedido**, **más** (hasta el tope) o **brazos** (vas tú o alguien de tu casa). Si no encabezas, **das tu consejo** como en la ayuda entre parientes (905: ×`consejo_si`/`consejo_no` sobre el ánimo de quien encabeza). Si vas tú a llevarlo, vives el camino y la llegada (§19.7) y, si es un trato, la mesa con quien habla por ellos (§19.6) **en primera persona**: es la forma natural de «llevar a una persona» fuera del castro sin inventar viajes. En la velada, la charla cuenta quién puso y quién no (plantillas nuevas, banco de frases, con las de Iria de §18.12).
+
+**5. La confianza y el prestigio, juntos (con §18 y `modos-de-juego.md` §4.10.2 bis).**
+- **Confianza en ti:** **no se toca por aportar ni por no aportar**: aportar es entre casas (concordia), no contigo. Solo cuando **tú** aprietas: pedir más a una casa (encargo 922) que dice sí y queda por debajo de «para un año malo» → −2 (causa nueva `kAskedTooMuch`); mandarlo (750) cuesta lo de siempre. Y cuando un trato trae algo a quien puso (§19.6): +1 a cada casa que recibe su parte (causa nueva `kShareCame`), una vez por trato.
+- **Concordia** (P1350): «puede y no da» 1 punto la estación (2 si es la casa que encabeza), como dice §18; poner brazos cuenta como dar.
+- **Prestigio** (el tuyo, como quien habla por el castro): 13 (regalo) y 14 (huésped) como están; **15 (acaparar)** se precisa: −3 si sale algo para fuera mientras alguna casa del castro está en **escasez** de comida (la palabra de 0084), aunque ella no ponga nada; el banquete de alianza (§19.5) da lo de la 13 por su valor. Lo que un trato trae al castro no da prestigio por sí (es un cambio, no un regalo).
+
+### 19.3 La propuesta 115, «lo que se pone para fuera» (P1501)
+
+- **Un solo código para todo lo que se da fuera** y se reparte por A1: `kGiveOut` = **115** (detrás de la 114, como ella fuera del bloque 100–112; Antía lo confirma). `p0` = clase: **1 regalo**, **2 banquete de alianza**, **3 trato con un vecino** (lo apalabrado, §19.6), **4 pago de algo de todos** (A2: la incursión aprobada, la quema común, el trato incumplido; con los conflictos de la etapa 5), **5 regalo de una boda de alianza** (A4; con la política, Fase 5). `p1` = vecino; `p2` = qué se da (la cesta: cosa y cuánto, en «lo que se suele dar» si es mixto); `p3` = cuándo sale (0: en cuanto salga la asamblea; 1–30: días).
+- **Una por asamblea** (como las demás: «ya hay una de ese tipo», `kNoRoom`). Se puede **convocar** una asamblea (§4.10.1 de `modos-de-juego.md`) para no esperar a la estación: lo apalabrado vale una estación (§6.1).
+- **Quién vota qué** (§6.1 punto 4, ya decidido «pasa por asamblea»): las casas a las que el reparto pide algo votan por su interés (en un regalo, su ánimo y el recelo con ese vecino; en un trato, su aprecio de lo que dan frente a su parte de lo que llega); las que no ponen, por su confianza y el estado del castro (como cualquier propuesta). **El sondeo enseña antes de votar** el reparto con sus palabras (§19.2 punto 3) y cómo quedaría cada casa.
+- **Sin jugador** (0087, la gente hace lo que haría): el castro propone solo **dos** cosas: devolver un regalo recibido (la correspondencia, §19.4) en la asamblea siguiente si hay de dónde, y acoger huéspedes (§19.8). No propone tratos ni banquetes por su cuenta: eso es lo que llevas tú.
+
+### 19.4 El regalo a un vecino (P1502)
+
+- **Cuánto vale para ellos:** en **días de comida de su castro** = valor de uso de la cesta (las kcal de §17.2; el ganado por su carne y leche, como el trueque) / (gente del vecino × 2 000 kcal). Es la cifra que manda; la mesa la enseña con palabras («un regalo pequeño / bueno / grande para los de abajo»: < 1 día, 1–3, > 3).
+- **Lo que hace:** baja su **recelo** (`NeighbourState::distrust`) −5 si < 1 día, −10 de 1 a 3, −15 si > 3; sube nuestra **fama** ante ellos la mitad de eso; el segundo regalo al mismo vecino en el año, la mitad. Como el robo ya lee recelo y fama (ADR 0063), **un regalo hace menos probable que ese vecino os robe**, sin regla nueva: es la consecuencia visible que buscamos (Iria §4: «con quien hay lazo, hay menos robos»).
+- **Obliga a corresponder** (§6.3; Iria: el regalo de castro a castro obliga, el del huésped no): en los 365 días siguientes el vecino devuelve un regalo de **0,5–1,0** de lo que recibió (uniforme, flujo propio) **si su hambre es < 50** en algún primer día de estación; lo trae su gente como **huéspedes** (§19.8) y lo recibe el castro: va **a las casas que pusieron, en proporción** (A1). Si no corresponde en el año, **pierde fama ante los demás vecinos** (la fama que ya mueven los robos) y nuestro siguiente regalo a ese vecino baja el recelo la mitad. **La vuelta nunca cubre la ida entera:** un regalo cuesta, como pidió el director (matiz 6 de 0058).
+- **Lo que no hace:** no compra la paz con quien tiene un conflicto abierto con nosotros (eso es la compensación o el banquete de paz de `conflictos.md`, 821–822); con recelo ≥ 50, el regalo solo baja la mitad.
+
+### 19.5 El banquete de alianza (P1503)
+
+- **Qué es:** se convida a los de un vecino **aquí**; la comida la ponen las casas por A1 (más brazos para prepararla) y se come ese día: **no hay vuelta** de comida, pero sí de lazo. Lo distingue del banquete de paz de los conflictos (822, cierra un pleito) que **no hay pleito**: se busca el lazo antes de necesitarlo.
+- **Cuánto:** lo que coman ellos y nosotros ese día por encima de lo normal: `banquete_dias` 2 días de comida por cabeza para los que vienen (la mitad de su castro, hasta 30) y 1 día más para el castro entero.
+- **Lo que hace:** recelo −10 a −20 (por el mismo valor en días de su castro, ×1,5 frente al regalo), fama +la mitad, **parentesco con ese vecino +5** (`kinship`, el que ya mueve las bodas: `peso_boda` de `vecinos.json`), y abre la puerta a una **boda** entre los dos castros ese año (×2 en el peso de las uniones con ese vecino durante 365 días; las uniones ya existen en la demografía). Prestigio 13 por su valor.
+- **Cuándo:** solo de **septiembre a diciembre** o en las fiestas del calendario (después de la siega hay de dónde; en primavera, la propuesta avisa: «Ahora no hay de dónde»). **Base:** Tácito, *Germ.* 22 (en el banquete se tratan alianzas y bodas), analogía; Numancia (cada familia pone lo suyo en la fiesta). [RECONSTRUCCIÓN].
+
+### 19.6 El trato con un vecino (P1505–P1506)
+
+**Pasos** (§6.1, con lo que faltaba):
+1. **Contacto (920 «ir a hablar con»):** un encargo a una persona (con su sí o no de `yes_chance`); va y vuelve en el día para los vecinos de escala B (≤ 90 minutos, `minutos` de `vecinos.json`), en dos días para los de fuera (Castrovite, 6–7 h). Trae **lo que les falta y lo que les sobra**, en palabras de estado y con la horquilla de lo que se sabe (37a): más estrecha con parentesco ≥ 50 o si quien fue tiene **Palabra** alta. Lo sabido vale 30 días. También abre contacto **quien llega de allí** (un huésped, §19.8).
+2. **La mesa (921):** la de §5 (dos cestas, cuatro respuestas, paciencia, contraoferta), con **quien habla por ellos** («quien habla por Meira», nunca «el jefe»). En El común la llevas tú, como quien habla por el castro, con la Palabra de quien fue a hablar; en Una vida, si fuiste tú, la llevas en primera persona. Lo que pones en tu cesta es **lo que pueden dar las casas** (A1, con el reparto ya hecho) y lo apartado si hay reserva.
+3. **Lo apalabrado** espera la asamblea (115, clase 3). Caduca a la estación sin castigo; si la asamblea dice que no, −5 de confianza del vecino **salvo que avises** antes del día (922 con p0 «avisar»). Ya decidido en §6.1.
+4. **La entrega:** sale nuestra cesta (§19.7) y llega la suya el mismo día de la llegada; lo que llega va **a quien puso, en proporción** (A1) o, si es de todos (más adelante: una piedra de molino), al montón.
+5. **Si no cumplen** (su hambre ha subido de 60 desde el día de apalabrar): la primera vez piden esperar una estación («Este año no podemos: lo traemos después de la siega.»); si tampoco, **conflicto de peso 1** con ese vecino (la deuda de `conflictos.md` §4.1, causa 2, con un `site` nuevo «trato incumplido») y lo que ya dimos no vuelve solo. **Si no cumplimos nosotros** (la cesta no sale porque nadie podía, §19.2 punto 2), lo mismo al revés: recelo +10 y conflicto de peso 1 en su contra; es «algo de todos» para A2.
+
+**Cómo valora un vecino (P1505).** Los vecinos no tienen despensa en el núcleo (ADR 0063: tamaño, hambre, parentesco, fama, recelo). No la inventamos: su aprecio usa las reglas del trueque (`trade_rules`, valor de uso por la necesidad en tramos) con la necesidad sacada de lo que sí hay:
+- **la comida y la simiente:** por su **hambre** (0–100): ≥ 60, tramo «escasez» (×3); 30–59, «justo»; 10–29, «suficiente»; < 10, «sobra»;
+- **el ganado:** «suficiente» siempre, salvo que nos hayan robado ganado en el año (entonces lo tienen de sobra: Iria lo matiza en el códice) o que les hayan robado a ellos (`last_robbed` en el año: «escasez»);
+- **lo que les suele sobrar:** un campo nuevo en `vecinos.json`, `suele_sobrar` (lista de cosas, `certeza`), que da «sobra» de esa cosa si su hambre es < 30 (p. ej., los del paso, ganado; los de abajo, mijo y habas por la vega). **[→ IRIA]** qué tiene cada vecino, con el relieve y el suelo de su sitio, o vacío donde no haya base;
+- **la exigencia:** `exigencia_base` × (1 + 0,3 × recelo / 50) (§5.2); recelo ≥ 50, no tratan («Con vosotros no tratamos.»); parentesco ≥ 50, −0,1; un regalo nuestro en el año, −0,1; Palabra, como en §5.1.
+
+**Las cosas que se cambian (P1506).** En la E4, **solo las que ya existen en el núcleo**: la comida por clases (grano por cultivo, habas), la simiente y el ganado por especie. **Sal, metal, piedra de molino y cuentas de vidrio** (Iria §3: lo que llega al interior) entran **cuando tengan un uso en el núcleo** (la sal para curar la carne, el hierro para las herramientas de la Fase 2, la piedra de molino para moler): una cosa que solo se cambia y no sirve para nada sería decorado en la cesta. El oro, con la E5.
+
+**Qué decisión da al jugador:** en un año malo propio, cambiar ganado que sobra por grano de un vecino al que le fue mejor (y que os tiene poco recelo porque le regalasteis el otoño pasado); en uno bueno, dar grano por cabezas para rehacer el rebaño tras un robo. La información es imperfecta (lo que trae quien fue a hablar) y el tiempo cuesta (la asamblea, el camino).
+
+### 19.7 La entrega: camino y riesgo (P1504)
+
+- **Quién lleva:** `portadores` = una persona por carga de 30 kg (`carga_kg` de `despensa.json`), una por vaca y una por cada 4 ovejas, cabras o cerdos; mínimo 2. Salen de los **brazos** de §19.2 (primero quien se ofreció, luego las casas que no ponen cosas, luego las demás) y **encabeza** quien habla por el castro (en El común, la persona que elijas con 923; por defecto, la de la casa que encabeza). La agenda los pone en `llevar_fuera` (actividad nueva, lugar `fuera`) las franjas del viaje.
+- **Cuánto tarda:** los vecinos de escala B, ida y vuelta en el día (salen al alba); los de fuera, `minutos` × 2 / 600 días redondeado arriba; de noviembre a febrero, **un día más** a los de fuera (los vados, `monte.md`). El ganado va a pie al paso del más lento.
+- **El riesgo:** la cesta puede **perderse por el camino** (robada) solo si el camino pasa cerca de un vecino que **nos ha robado en el último año o nos tiene recelo ≥ 50**: «cerca» = mismo sector de 45° de `rumbo` que el destino y más cerca que él (`sector_of`, la misma función del rastro). Probabilidad `camino_riesgo` 0,05 por vecino así, ×0,5 con 4 o más portadores, ×1,5 con ganado (se ve de lejos). Sin vecinos así, **ningún riesgo** (los caminos de la comarca no son un campo de batalla: el robo de ganado es raro, ADR 0063). Una cesta perdida abre lo de siempre: es un robo contra nosotros (`kCattleTheft` con el ganado; con grano, un suceso nuevo) y el vecino destinatario **no** recibe nada: el regalo no cuenta ni obliga.
+- **Lo que no:** emboscadas en directo, escoltas armadas ni caravanas. Eso es la guerra (después).
+
+### 19.8 Los huéspedes (P1507)
+
+- **Quién llega:** (a) los que traen la vuelta de un regalo (§19.4); (b) los del vecino de un trato, el día de la entrega; (c) los convidados al banquete (§19.5); (d) un mediador (826, con los conflictos); (e) gente de una boda con un vecino (las uniones que ya hace la demografía: los padres de quien se casa vienen una vez); (f) más adelante, el orfebre de visita (E5) y la gente que pide sitio (0087, después de la demo); diseñada en [`gente-de-fuera.md`](gente-de-fuera.md): espera como huésped de una casa hasta la asamblea, §4.1. Sin tratos ni regalos, **solo e)** y algún d): **1–3 al año**, nada que gestionar.
+- **Quién acoge:** por defecto, **la casa que encabeza** (A3, su «riqueza para acoger», 0085 §1) si no está en escasez ni justo de comida; si no, la casa con más comida por encima de su margen. Puedes cambiarlo con **924 «acoger en»** (encargo a esa casa, con su sí o no). Nunca el castro entero: el huésped es de una casa ([RECONSTRUCCIÓN], Diodoro V 34, 1, celtíberos; Iria §4).
+- **Qué come:** una unidad de consumo por día y huésped de la casa que acoge; se quedan **1 día** los de escala B (llegan y se van), **2–3** los de fuera.
+- **Qué se lleva:** un **regalo pequeño** de la casa que acoge (`regalo_huesped` medio cesto de grano o lo que le sobre, nunca de su margen): **no obliga** (Tácito, *Germ.* 21, «ni se cuentan ni obligan») y da fama ante su vecino (+1).
+- **No acogerlo** (925, o nadie puede): recelo del vecino +5 y prestigio −2 (causa 14). Negar el techo era *nefas* (Tácito, *Germ.* 21): el texto lo dice serio, no como una opción más («Los de Meira se van sin techo. Eso no se olvida.»).
+- **Una vida:** si tu casa acoge, el huésped duerme en tu casa y **se acerca a hablar** (abordajes nuevos: qué cuentan de su castro; es también **contacto** para un trato y la fuente de los rumores «en Meira dan mucho por…»). Si encabezas, decides el regalo al irse (926: nada, pequeño).
+
+### 19.9 Órdenes, sucesos y datos (propuesta; Antía fija los códigos)
+
+**Órdenes** (920–939; `is_economy` o un `is_outside` nuevo; El común las veta Una vida y al revés con `kNotInMode`, salvo lo dicho):
+
+| N.º | Nombre | Modo | Parámetros |
+|---|---|---|---|
+| 920 | `kGoTalk` | El común (encargo) | destino = persona que va; p0 = vecino |
+| 921 | `kNeighbourOffer` | El común (la mesa) | p0 = vecino; p1 = cesta que damos; p2 = cesta que pedimos (como 910, en `trade_good`) |
+| 922 | `kAskMore` | El común (encargo) | destino = casa; p0 = la 115 aprobada; p1 = 1 «poned más» / 2 «avisar al vecino de que no sale» |
+| 923 | `kCarrier` | El común | destino = persona que encabeza la entrega; p0 = la 115 |
+| 924 | `kHost` | El común (encargo) | destino = casa; p0 = el huésped (grupo) |
+| 925 | `kNoHost` | El común | p0 = el huésped |
+| 926 | `kHostGift` | Una vida (encabezas la casa que acoge) | p0 = 0 nada / 1 pequeño |
+| 930 | `kLifeGiveOut` | Una vida | p0 = la 115; p1 = 0 nada / 1 lo pedido / 2 más / 3 brazos (si no encabezas, consejo) |
+| 931 | `kLifeGoTalk` | Una vida | sí/no al encargo de ir a hablar (si te lo piden); la mesa, con las órdenes 912–913 de la E3c y destino el vecino |
+| 927–929, 932–939 | reservadas | | |
+
+**La propuesta:** 115 `kGiveOut` (§19.3), en `is_proposal` y en `asamblea.json` con sus parámetros «libre» (vecino y cesta los pone la orden, como la 114).
+
+**Sucesos** (104–109, lo que queda de la línea 100–109; **la E5 necesitará otra línea**, p. ej. 140–149):
+- **104 `kGiveOutShare`:** lo que pone una casa (casa, cosa, cantidad, lo pedido, brazos), uno por casa y salida.
+- **105 `kGiveOutShort`:** «no llega» (en la asamblea) o «sale menos» (el día de salir), con cuánto falta.
+- **106 `kDelivery`:** sale, llega o se pierde por el camino (vecino, clase, valor en días de su castro, portadores).
+- **107 `kNeighbourGives`:** lo que da un vecino (la vuelta de un regalo, su parte de un trato) y a qué casas va.
+- **108 `kGuest`:** llega, lo acoge (casa), se va (regalo), se va sin techo.
+- **109 `kNeighbourDeal`:** apalabrado, caduca, la asamblea no lo quiere, piden esperar, incumplido (de quién).
+
+**Confianza:** causas nuevas `kAskedTooMuch` (−2) y `kShareCame` (+1) (§19.2 punto 5); 17 y 18 si Antía no tiene otra cosa. **Prestigio:** 13 y 14 (ya en el diseño, huecos libres en `prestige_code`) y 15 precisado.
+
+**Datos** (en `economia.json` o `comida.json`, gemelos del validador; **todos `certeza: "equilibrio"`** salvo lo que diga Iria; nota de los datos: «Sin datos del Noroeste sobre regalos, tratos ni hospitalidad entre castros [CONSENSO sobre la laguna]; analogías: Tácito, *Germ.* 15, 21 y 22; Diodoro V 34, 1; Numancia (Liceras-Garrido et al. 2024)»):
+
+| Dato | Valor | Rango | Qué mueve |
+|---|---|---|---|
+| `aporte_tope`, `encabeza_parte`, `aporte_poco` | 0,6 · 1,5 · 0,5 | (§18.8) | A1, A3 |
+| `aporte_palabras` | [0,15; 0,4] | — | «poco / algo / mucho» (P1499) |
+| `regalo_recelo` | [−5; −10; −15] por [< 1; 1–3; > 3] días de su castro | −3 a −20 | §19.4 |
+| `regalo_vuelta` | 0,5–1,0 | 0,3–1,0 | Lo que devuelve el vecino |
+| `regalo_vuelta_hambre` | 50 | 40–70 | Por encima no puede devolver |
+| `banquete_dias` · `banquete_factor` · `banquete_parentesco` · `banquete_boda` | 2 · 1,5 · +5 · ×2 | — | §19.5 |
+| `vecino_tramos_hambre` | [60; 30; 10] | — | Cómo valora un vecino (§19.6) |
+| `vecino_recelo_exigencia` | 0,3 | 0,2–0,5 | Exigencia con recelo |
+| `apalabrado_dias` | 91 (una estación) | — | §6.1 |
+| `incumple_hambre` | 60 | 50–80 | §19.6 punto 5 |
+| `camino_riesgo` · `camino_portadores` · `camino_ganado` | 0,05 · ×0,5 (≥ 4) · ×1,5 | 0,02–0,10 | §19.7 |
+| `huesped_dias` | 1 (B) · 2–3 (fuera) | — | §19.8 |
+| `regalo_huesped_kg` | 5 (medio cesto) | 3–10 | §19.8 |
+| `huesped_recelo_sin_techo` | +5 | — | §19.8 |
+| `vecinos.json` `suele_sobrar` | lista por vecino | — | **[→ IRIA]**, `certeza` por vecino |
+
+**Estado y partida guardada:** una parte nueva al final del bloque de la comida (o un sistema nuevo detrás de la despensa, registrado **el último**; a elegir por Antía), solo si hay algo: lo apalabrado vivo, lo sabido de cada vecino y su día, las 115 aprobadas que esperan salir, las entregas en camino, las vueltas de regalo pendientes (vecino, valor, día límite) y los huéspedes en casa. Sin nada de eso, ninguna huella cambia. `FoundingOptions::outside` (o el nombre que Antía quiera; lo encienden el texto y `galsim --agenda`; necesita los vecinos) y `--sin-e4`.
+
+### 19.10 Métricas (`galsim_economy_criteria --e4 --comprobar`; P1509)
+
+Tandas: **corta** 100 × 10 años con vecinos y conflictos; **jugadores automáticos** de 20 × 10: «regala cada otoño al vecino de menos recelo», «trata lo que le falta», «banquete cada dos años», «nunca»; **pares** con y sin E4. AP1–AP6 de §18.9 siguen; se añaden:
+
+| N.º | Qué | Objetivo |
+|---|---|---|
+| **AP7** | Brazos | De las casas que ponen brazos, ≥ 70 % no ponían cosas (justas); ninguna pierde una siega o siembra propia por llevar (0) |
+| **AP8** | Se pone el día de salir | Casas que ponen estando ese día en suficiente o menos: 0 (P1498) |
+| **E-M8** | Tratos con vecinos | Con el jugador «trata lo que le falta»: **60–85 %** de lo apalabrado pasa la asamblea; de lo que pasa, ≥ 90 % se entrega por las dos partes; se informa sin juzgar por qué no pasa (las casas que ponen no ganan, confianza) |
+| **E-M30** | El regalo se nota en los robos | «Regala cada otoño» frente a «nunca» (mismas semillas): robos de ese vecino **−20 a −50 %**; los de los demás vecinos, ±10 %. Ni gratis (≥ 50 % de los robos siguen) ni inútil |
+| **E-M31** | El regalo obliga | Con el hambre del vecino < 50, ≥ 60 % de los regalos tienen vuelta en el año; la vuelta, entre 0,5 y 1,0 de lo dado. Ningún regalo devuelve más de lo dado (por construcción) |
+| **E-M32** | Regalar cuesta | Comida del castro al 1-III con «regala cada otoño» por debajo de «nunca» (el coste se ve); hambre en años normales igual (± 0,1 muertes por castro y año, como AP6) |
+| **E-M33** | No es un mercado (fuera) | Lo que entra y sale por tratos con vecinos ≤ **5 %** de lo que come el castro en años normales, ≤ 12 % en los malos (como E-M24) |
+| **E-M34** | Camino | Cestas perdidas ≤ 3 % sin vecinos que robaron en el año; con ellos, 5–15 %; ninguna con 0 vecinos así |
+| **E-M35** | Huéspedes | Sin jugador, 1–3 al año; con «regala» o «trata», 3–8. La casa que acoge nunca baja a escasez por acoger (0) |
+| **E-M36** | Sin E4, lo de antes | Con `--sin-e4`, huella, sucesos y `FoodLedger` idénticos a main en 200 semillas |
+| **E-M37** | Coste | ≤ 20 ns por persona-día repartido; la mesa con un vecino ≤ 1 ms en el texto; nada que recorra a toda la población (solo las casas del castro el día de una 115 o de una entrega) |
+
+### 19.11 Qué tocar si no cumple (en este orden)
+
+- **E-M8 bajo** → mirar por qué no pasa: si las casas que ponen votan en contra, el reparto pide a quien no gana (la clase 3 solo pide a las casas que reciben algo que les falta); si es la confianza, es política y está bien: me lo pasáis. **Alto** (> 85 %): la asamblea no frena nada; `vecino_recelo_exigencia` arriba.
+- **E-M30 fuera** → por abajo, `regalo_recelo` (−5/−10/−15 a −8/−15/−20); por arriba, el contrario. Si el robo no se mueve con el recelo, es de los pesos de los vecinos (ADR 0063), no de aquí: me lo pasáis.
+- **E-M31 bajo** → `regalo_vuelta_hambre` 50 → 60. **E-M33 alto** → la paciencia de quien habla por ellos −1.
+- **E-M34 alto** → `camino_riesgo` 0,05 → 0,03. **E-M35 alto** → las bodas solo traen huéspedes si la casa que se une encabeza una de las dos.
+
+### 19.12 Lo que entra en la demo y lo que va después (P1510)
+
+- **Demo de Unreal: nada de la E4.** Con 0086 («el comercio se queda en el juego de texto y llega a Unreal después de la demo, con el trueque entero»), los aportes, los regalos, los tratos con vecinos y los huéspedes se quedan en el texto hasta después de la demo, junto con la pestaña Tratos. Sí puede estar **en el núcleo** antes (la Antía del núcleo, `demo-unreal.md` §15.1 ya contaba 1–1,5 semanas para los aportes) sin que la demo lo enseñe: con la E4 encendida, el castro sin jugador solo acoge huéspedes de boda (1–3 al año), y la demo no los dibuja. Como cambiaría el alcance de la demo, la otra postura va en la **pregunta 55** (`pendientes.md`), que no bloquea nada.
+- **Orden después de la demo:** E4a → E4b → E4c → E4d (§19.13), luego sal, metal y piedra de molino cuando tengan uso (Fase 2, herramientas), la boda de alianza (Fase 5, política) y el oro (E5).
+
+### 19.13 Para Antía, por orden (P1511; cada etapa compila, pasa sus pruebas y se integra; sin medir; coste a ojo **por confirmar**)
+
+| Etapa | Qué entra | Criterios | A ojo |
+|---|---|---|---|
+| **E4a · Los aportes y el regalo** | La propuesta 115 (clases 1 y 2); el reparto A1–A4 con brazos y el «día de salir» (§18, §19.2); el regalo (§19.4) y el banquete (§19.5) sobre `NeighbourState` (recelo, fama, parentesco); la vuelta del regalo; sucesos 104–107; `--sin-e4`; `galsim_economy_criteria --e4` | AP1–AP8, E-M30–E-M32, E-M36, E-M37 | 1,5–2 semanas |
+| **E4b · La entrega** | Portadores, `llevar_fuera` en la agenda, días de camino, el riesgo (§19.7); órdenes 922–923 | E-M34, AP7 | 1 semana |
+| **E4c · El trato con un vecino** | 920–921, lo sabido de cada vecino, su aprecio (§19.6) con `trade_rules`, lo apalabrado, la clase 3 de la 115, la entrega de las dos partes, el incumplido (con los conflictos); suceso 109 | E-M8, E-M33 | 1,5–2 semanas |
+| **E4d · Los huéspedes y Una vida** | §19.8 (924–926, suceso 108); en Una vida, 930–931, el abordaje de lo que toca a tu casa, la mesa en primera persona con la E3c, las charlas (plantillas nuevas del banco, con Iria); en el texto: «Lo que pone cada casa» en la asamblea y el sondeo, el parte, la ficha del vecino («lo que se sabe de los de abajo») y un guion `sim/tests/guiones/regalo.txt` con huella al repetirlo y al cortarlo con guardar | E-M35, el guion, un caso «se ve» por pantalla nueva | 1,5 semanas |
+| **Total** | | | **5,5–6,5 semanas** de la Antía del núcleo (los aportes de §15.1 de `demo-unreal.md` son la mitad de la E4a) |
+
+- **Antes de la E4a:** la E3c (la mesa de Una vida) debe estar, porque E4c y E4d la usan; si no está, E4a y E4b no la necesitan.
+- **[→ IRIA]:** `suele_sobrar` de cada vecino (§19.6); el ganado del vecino que nos robó como «sobra» (§19.6); las frases nuevas (el «no llega», «sale menos», «se van sin techo», lo que cuenta el huésped, las negativas de quien habla por ellos) con la guía de habla; que el banquete de alianza traiga bodas (§19.5); la cita de *Germ.* 15 corregida en §18.2 (ella lo pidió en §18.12).
+
+### 19.14 Riesgos
+
+- **Un sistema que nadie usa:** si regalar no cambia nada que se vea, no se regala. Por eso E-M30 (el robo baja) y la vuelta del regalo que llega como huésped: dos consecuencias en el parte.
+- **Un sistema que lo resuelve todo:** si un regalo apaga los robos, se regala siempre. Por eso el tope de E-M30 (≥ 50 % siguen) y que la vuelta nunca cubra la ida.
+- **Microgestión:** cada 115 viene con el reparto, los portadores y la casa que acoge ya puestos; tocar cualquiera es opcional. Un regalo son dos clics (proponer y votar).
+- **Vecinos de cartón:** los vecinos no tienen despensa; su aprecio sale de su hambre y de `suele_sobrar`. Si se nota (un vecino que «siempre tiene ganado»), la siguiente vuelta es darles despensa agregada (ADR 0063, escala B), no adornar la mesa.
+- **La casa que encabeza como cajero:** el tope 0,6 también para ella (§18.10) y la acogida solo si no está justa.
+
+### 19.15 Revisión de Iria (25-12-2026; veto histórico de la E4)
+
+**Dictamen: apto con cambios. Sin veto.** Nada de §19 es un anacronismo: no hay moneda, ni mercado, ni téseras, ni «jefe»; las cosas que se cambian son las que ya existen y la sal, el metal y la piedra de molino esperan a tener uso (§19.6, bien). Lo que pido cambiar es de **certeza** (dos afirmaciones que se apoyan en mí y la biblia no dice así) y de **coherencia** (quién acoge a qué huésped). Todo §19 es [RECONSTRUCCIÓN] o equilibrio, como dice su cabecera: del Noroeste prerromano no hay nada sobre regalos, tratos ni hospitalidad entre castros ([CONSENSO sobre la laguna], `almacen-comun-y-comercio-entre-castros.md` §4). Tácito, *Germ.* 21 y 22, **cotejado hoy** en latín (The Latin Library).
+
+| Pieza | Dictamen | Certeza | Fuente y lectura crítica |
+|---|---|---|---|
+| **Los aportes** (§19.2) | Apto | [RECONSTRUCCIÓN] | Como §18.12. Los brazos como aporte encajan con la *roga* y la ayuda por jornadas (`cooperacion-y-conflicto.md` §1–§3). Que se ponga el día de salir es diseño; sin objeción |
+| **El regalo a un vecino** (§19.4) | Apto | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 15: los pueblos vecinos mandan regalos «non modo a singulis, sed et publice». Que un regalo baje los robos sale de «con quien hay lazo, hay menos robos» (almacén §4), que es reconstrucción mía, no un dato |
+| **La vuelta del regalo** (§19.4) | **Apto con cambio 1** | [RECONSTRUCCIÓN] por analogía antropológica | Ninguna fuente antigua dice que el regalo entre comunidades obligue a devolver. Es la idea del don y el contradón (Mauss, *Essai sur le don*, 1925; idea general, sin página: no releído en esta sesión). Tácito dice **lo contrario** para el huésped (*Germ.* 21: «nec data imputant nec acceptis obligantur»). Ver el cambio 1 |
+| **El banquete de alianza** (§19.5) | **Apto con cambio 2** | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 22, cotejado: «de reconciliandis in vicem inimicis et iungendis adfinitatibus […] de pace denique ac bello plerumque in conviviis consultant» (en los banquetes se tratan las paces, **las bodas** y la guerra). Habla de banquetes de los germanos entre ellos, no de un convite a otro pueblo: sirve para «en el banquete se habla de bodas», que es lo que hace el ×2. Estrabón III 3, 7 (banquetes con parientes, [DEBATIDO] su valor); Sastre 2004: 108–109 (banquete de rango solo en los grandes castros tardíos: en Cuntis, convite comunitario y modesto, como §19.5 lo pinta). Septiembre–diciembre encaja con el calendario: mijos en septiembre–octubre y matanza a finales de otoño (`calendario.json`) |
+| **El trato con un vecino** (§19.6) | Apto | [RECONSTRUCCIÓN] | Almacén §4 (de casa a casa entre parientes; lo de todos, por la asamblea y quien habla por el castro, decisión 33). «Quien habla por Meira», nunca «el jefe» (guía §4.4): bien |
+| **La entrega: camino y riesgo** (§19.7) | Apto | [RECONSTRUCCIÓN] | Porteo a la espalda y ganado a pie: sin objeción. Que roben una cesta de **grano** por el camino no tiene ni analogía directa (lo que se roba en las fuentes es ganado); como riesgo raro y solo cerca de quien ya os robó, vale. Que no haya emboscadas ni escoltas es lo correcto |
+| **Los huéspedes** (§19.8) | **Apto con cambio 3** | [RECONSTRUCCIÓN] por analogía | Tácito, *Germ.* 21, cotejado: «Quemcumque mortalium arcere tecto nefas habetur; pro fortuna quisque apparatis epulis excipit» (negar el techo a cualquiera es *nefas*; cada uno lo recibe según sus medios). Diodoro V 34, 1 (los celtíberos se disputan a los forasteros como huéspedes). Que no acogerlo sea ofensa grave y que el regalo al irse no obligue: fiel a Tácito. Que acoja la casa que más tiene, también («pro fortuna») |
+
+**Cambios que pido** (ninguno toca una mecánica; son una línea de texto o de regla):
+
+1. **§19.4, la atribución (media).** «Iria: el regalo de castro a castro obliga, el del huésped no» **no está en la biblia así**. Lo que dice `intercambio-y-trueque.md` §6 es que el regalo al de fuera y la hospitalidad **no se apuntan** (Tácito) y lo que se apunta es la ayuda entre casas. La distinción de §19.4 es razonable y la acepto como **reconstrucción nueva**: el regalo **de todos a todos**, acordado en asamblea, crea una deuda de honor entre los dos castros (Mauss, analogía antropológica); el regalo **de una casa a su huésped** no obliga (Tácito). La he añadido a `almacen-comun-y-comercio-entre-castros.md` §4 con esa certeza. En §19.4 y en el códice: «obliga a corresponder ([RECONSTRUCCIÓN] por analogía antropológica; Tácito dice lo contrario del regalo al huésped)». Ojo también con `cooperacion-y-conflicto.md` (tabla de parámetros: la hospitalidad «obliga a corresponder»), que contradice a `intercambio-y-trueque.md` §6; lo corrijo en la próxima pasada de la biblia: la **hospitalidad** obliga a acoger, no a devolver el regalo.
+2. **§19.5, «o en las fiestas del calendario» (baja).** Las fiestas de invierno están **fuera de `calendario.json` por sin verificar**, y la de los primeros pastos es de primavera, cuando §19.5 mismo dice que no hay de dónde. Quitar el «o en las fiestas»: septiembre–diciembre basta. En pantalla y en boca de la gente, **«convite»** o «convidar a los de abajo» mejor que «banquete de alianza» (este, solo como nombre de la propuesta en la asamblea y en el códice).
+3. **§19.8, quién acoge (media, coherencia).** «Por defecto, la casa que encabeza» vale para los huéspedes **sin lazo** (a, b, c, d). Pero los de una **boda** (e) van a la casa con la que tienen parentesco: los padres de la novia o del novio duermen en la casa donde vive su hija o su hijo, no en la de quien encabeza el castro. Es lo que haría cualquiera y lo que dice Tácito (el huésped es de una casa). Regla: si el huésped tiene parientes en el castro (`kinship` ≤ 4, la misma búsqueda que la herencia), acoge esa casa; si no, la que encabeza. Lo mismo, más adelante, para quien viene a ver a un pariente.
+4. **§18.2, la cita de *Germ.* 15 (hecho).** Ya dice lo que pedí en §18.12; nada más que tocar.
+
+**El ganado del vecino que nos robó como «sobra» (§19.6): no.** Por tres razones:
+- **Por qué se roba:** en la biblia el robo de ganado sale del hambre, de una cuenta pendiente o del prestigio (`cooperacion-y-conflicto.md` §9). Un castro que roba porque le falta no tiene ganado de sobra: dos o tres cabezas robadas no cambian lo que le sobra a un castro de 40 personas.
+- **Las reses se reconocen:** el núcleo ya deja pedir ver el ganado para reconocer la res robada (0085, `ver-ganado`). Que el ladrón ofrezca en una mesa las vacas de la casa robada sería confesar; si vuelven, es devolución o compensación (conflictos 821–822), no trato.
+- **En la mesa:** si el culpable es **sabido**, el recelo ya cierra los tratos («Con vosotros no tratamos», §19.6); si **no se sabe**, el castro no puede saber que ese vecino tiene más ganado.
+- **Propuesta:** el ganado del vecino que nos robó sigue en «suficiente» (lo de siempre). Lo que sí tiene base es el otro lado, que ya está: **a quien le han robado**, «escasez» de ganado en el año. En el códice: «Lo robado no se vuelve a cambiar: o se devuelve o se paga».
+
+**`suele_sobrar` de cada vecino:** la tabla está en `docs/historia/castros/vecinos-de-castrolandin.md` §2.2, para que Antía la pase a `vecinos.json`. En resumen: los del sur (el Lérez) y los de abajo, grano (por sus tierras de valle; Parcero 2000: 83–84); los del monte, ganado; los de más allá del monte (Castrovite), mijo; los de la otra ladera y los del paso, ganado con certeza débil; los del otro lado del río, los del norte y los de la costa, **vacío** de lo que hoy existe en el núcleo (a los de la costa les sobrará la sal cuando la sal tenga uso). El castro viejo es persona a persona: sin `suele_sobrar`.
+
+### 19.16 Palabras, de Iria (25-12-2026)
+
+Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la gente (cestos, cargas, cabezas), los vecinos por su `habla` y el nombre del mapa entre paréntesis la primera vez en el parte. Nada de «jefe», «comercio», «precio», «pagar» un regalo ni «alianza» en boca de nadie (en boca de la gente: «para atarnos con…», «para llevarnos bien con…»).
+
+**La tabla «Lo que pone cada casa» (asamblea y sondeo; P1499):**
+
+| Caso | Palabra en la fila | Ejemplo de la fila |
+|---|---|---|
+| ≥ 0,4 de lo que puede dar | **mucho** | «Alluquius · sobra · mucho · unas dos ovejas» |
+| 0,15–0,4 | **algo** | «Vecius · para un año malo · algo · unos 80 kg de cebada» |
+| < 0,15 | **poco** | «Boutius · para un año malo · poco · medio cesto de mijo» |
+| Pone gente, no cosas | **brazos** | «Burnus · justo por ahora · brazos · uno lleva la carga» |
+| No puede | **nada: van justos** (o «nada: van escasos», con su palabra de estado) | «Camalus · escasez · nada: van escasos» |
+| Arriba de la tabla | | «Hace falta: unas cuatro ovejas. Con lo que sobra: llega.» · «Hace falta: unas cuatro ovejas. Con lo que sobra no llega: faltarían unas dos.» |
+| La propuesta fuera de tiempo (banquete en primavera) | | «Ahora no hay de dónde. Después de la siega, sí.» |
+
+**El parte, el día de salir (§19.2 punto 2, §19.7):**
+
+- «Sale el regalo para los de abajo (Meira): dos ovejas y unas dos cargas de cebada. Lo llevan cuatro; va delante Medamus.»
+- «Sale menos de lo acordado: los de Vecius ya no podían.»
+- «No sale lo acordado para los del paso: nadie podía poner. Habrá que avisarles.»
+- Llegada, mismo día: «Los nuestros vuelven de Meira. Han dejado el regalo; los de abajo lo han recibido bien.»
+- Llegada, de fuera: «Los nuestros vuelven de más allá del monte, tres días después de salir.»
+- Perdido por el camino: «Al pasar cerca de los del paso les han quitado las ovejas a los nuestros. El regalo no ha llegado.» (con grano: «… les han quitado la carga…»).
+
+**La vuelta del regalo (§19.4):**
+
+- Parte: «Han venido los de abajo con un regalo, por lo del otoño: una vaca. Se reparte entre las casas que pusieron.»
+- Charla: «Los de abajo han cumplido. Se ve que se acuerdan.» · «De los del paso, nada todavía. Ya va para un año.»
+- Sin vuelta en el año (parte, una vez): «Los del paso no han devuelto el regalo. Los demás castros lo saben.»
+
+**El banquete, el convite (§19.5):**
+
+- Asamblea: «Convidar a los de abajo después de la siega, para atarnos con ellos.»
+- Parte: «Han venido a comer los de abajo (Meira), unos veinte. Han puesto la comida Alluquius, Vecius y Boutius; Burnus ha ayudado a prepararla.»
+- Charla, al día siguiente: «Se ha hablado de bodas con los de abajo.» · «La hija de Vecius no le quitaba ojo a uno de Meira.»
+
+**Los huéspedes (§19.8):**
+
+- Llegan: «Han llegado tres de los de abajo. Duermen en casa de Alluquius.»
+- De boda: «Han venido los padres de Albura, de los del paso, a ver a su hija. Duermen en casa de Boutius.»
+- Se van: «Los de abajo se van. Alluquius les da medio cesto de mijo para el camino.»
+- Sin techo (serio, sin adorno): «Los de Meira se van sin techo. Eso no se olvida.» · Charla: «Nadie les abrió la puerta. Eso no se hace.»
+- Lo que cuenta el huésped (Una vida, abordajes): «En Meira este año han segado bien.» · «Allí andan cortos de ganado desde lo del invierno.» · «Dicen que los del paso tienen sal de la costa.» (este, solo cuando la sal exista).
+
+**Quien habla por ellos, en la mesa y al contacto (§19.6):**
+
+- «Con vosotros no tratamos.» (recelo alto)
+- «Eso no nos hace falta.» · «Por eso no damos tanto.» · «Este año no podemos: lo traemos después de la siega.» (piden esperar)
+- Incumplido: «Los de abajo no han traído lo apalabrado. Ya van dos veces.»
+- Nosotros incumplimos (lo dicen ellos): «Dijisteis que vendríais. No vinisteis.»

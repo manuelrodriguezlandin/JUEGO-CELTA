@@ -1,0 +1,1695 @@
+{
+ "que": "Herramientas de mano para la primera persona (0085, 48b; demo-unreal.md 15.1, parada U4a): hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo. LOD0 para verlas a 40 cm en la mano; LOD1 y LOD2 cuando las lleva otra persona. Generado por tools/render/herramientas_juego.py.",
+ "certeza": "reconstruccion; lo que es consenso va en «certeza» de cada pieza y las dudas para Iria en «pregunta»",
+ "fuentes": "docs/historia/04-hierro-castreno/decoracion-y-objetos-personales.md 2.3 y 2.7; indumentaria-y-aspecto.md 3.10 y 5; guerra-creencias-y-comercio.md 1; oficios-y-artesania.md 6-7; docs/arte/biblia-visual.md; revisión de Iria en demo-unreal.md 15.6, punto 4",
+ "unidades": "1 unidad = 1 cm (FBX UnitScaleFactor 1); Z arriba; Blender +X = Unreal +X; Unreal invierte la Y: caja_unreal_cm es la que debe dar la importación. Pivote en el agarre principal (Agarre_D, o Agarre_I en la caetra); el cántaro y el cesto, en el suelo.",
+ "agarres_convenio": "Cada agarre es un socket del static mesh: en el FBX, un vacío SOCKET_<nombre> hijo de la malla; en este manifiesto, «pos_cm», «eje_x» y «eje_z» en ejes de Blender y «unreal» (ubicación y rotador roll, pitch, yaw) para crearlo a mano si no llega. X del socket: a lo largo del mango hacia la parte que trabaja (el índice va de ese lado); Z: del eje del mango hacia la palma; Y = Z × X. La mano del personaje se pega al socket con su propio socket de palma (U3a, Antía). «Dedos_D» (huso) es una pinza y «Cabeza» (cántaro) el apoyo en la cabeza.",
+ "proporciones": "Las de la gente del juego: adultos de 155 y 163 cm (indumentaria-y-aspecto.md, tabla de §1); palma de 7,5-8,5 cm de ancho, así que los mangos tienen 2,5-3,6 cm de grueso y entre dos agarres de la misma pieza hay al menos 9 cm.",
+ "canales": {
+  "UV_Metros": "UV0, metros de la superficie real",
+  "UV_Avance": "UV1: en el cántaro y el cesto, u = vuelta y v = altura (0-1); en el resto, sin uso",
+  "Canales": "color de vértice lineal: R oscuro (picaduras de la forja, incisiones, nubes de la cocción, hollín); G barro; B desgaste (filo afilado, mango pulido por la mano, bruñido)"
+ },
+ "slots": {
+  "madera": "roble descortezado y labrado: postes, durmiente, cabrios, leña hendida",
+  "corteza": "roble y avellano con corteza: troncos, horcones, ramas",
+  "ceramica": "cerámica a mano, oscura y bruñida (sin torno, sin estampillar, sin vidriar)",
+  "barro_cocido": "barro cocido claro de las pesas del telar",
+  "hierro": "hierro forjado, gastado, con el filo vivo",
+  "cesteria": "mimbre y varas de avellano tejidas (castaño no)",
+  "cuero": "cuero curtido con corteza de roble: correas, lado de la carne de las pieles",
+  "lana_tejida": "paño de lana en el telar y la urdimbre",
+  "madera_mango": "mango de madera dura (fresno o roble), sin corteza, más oscuro y pulido donde agarra la mano"
+ },
+ "lod_pantalla": [
+  1.0,
+  0.35,
+  0.12
+ ],
+ "nunca": "Ni azadas ni palas de hierro, ni espadas largas, cascos o corazas, ni cerámica a torno, estampillada o vidriada, ni espejos (300 a. C.; Iria, demo-unreal.md 15.6).",
+ "piezas": [
+  {
+   "nombre": "SM_Herr_Hoz",
+   "obra": "herramienta",
+   "ficha": "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm que abraza el mango de madera (asoman 9 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: 34 cm de alto y 29 de ancho.",
+   "certeza": "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y valiosas; enmangue tubular, de la única pieza gallega leída (Torroso; Iria, 25-12); [RECONSTRUCCIÓN] la forma de la hoja, las mellas del filo y las medidas (35-50 cm, 0,25-0,5 kg; decoracion-y-objetos-personales.md 2.7)",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "puño de la mano derecha (el filo hacia +X)",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Hoz_LOD0.fbx",
+     "triangulos": 1192,
+     "vertices": 604,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.7,
+       -1.6,
+       -6.8
+      ],
+      [
+       27.8,
+       1.6,
+       27.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.7,
+       -1.6,
+       -6.8
+      ],
+      [
+       27.8,
+       1.6,
+       27.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Hoz_LOD1.fbx",
+     "triangulos": 412,
+     "vertices": 214,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.7,
+       -1.6,
+       -6.8
+      ],
+      [
+       27.5,
+       1.6,
+       28.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.7,
+       -1.6,
+       -6.8
+      ],
+      [
+       27.5,
+       1.6,
+       28.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Hoz_LOD2.fbx",
+     "triangulos": 204,
+     "vertices": 108,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.7,
+       -1.5,
+       -6.8
+      ],
+      [
+       26.9,
+       1.5,
+       29.7
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.7,
+       -1.5,
+       -6.8
+      ],
+      [
+       26.9,
+       1.5,
+       29.7
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Laguna (Iria, 25-12): no hay hoz castreña del Hierro II publicada con dibujo que se haya leído; la media luna abierta vale como reconstrucción."
+  },
+  {
+   "nombre": "SM_Herr_Hacha",
+   "obra": "herramienta",
+   "ficha": "Hacha de hierro de ojo: cabeza de 15 cm del cotillo al filo, filo de 8,5 cm; mango de 66 cm, oval de 3,6 × 2,7 cm, con ensanche en el extremo y la cuña asomando sobre el ojo.",
+   "certeza": "consenso: hachas de hierro en el Hierro II; [RECONSTRUCCIÓN] el tipo (de ojo, frente a la de cubo o de apéndices), el mango y las medidas (50-70 cm, 1-1,8 kg)",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "puño de atrás (mano derecha), junto al ensanche",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_I",
+     "que": "mano de delante, que se desliza hacia la cabeza",
+     "pos_cm": [
+      0.6,
+      0.0,
+      30.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.6,
+       -0.0,
+       30.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Hacha_LOD0.fbx",
+     "triangulos": 1028,
+     "vertices": 522,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -2.3,
+       -8.0
+      ],
+      [
+       12.8,
+       2.3,
+       58.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -2.3,
+       -8.0
+      ],
+      [
+       12.8,
+       2.3,
+       58.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Hacha_LOD1.fbx",
+     "triangulos": 320,
+     "vertices": 166,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -2.2,
+       -8.0
+      ],
+      [
+       12.8,
+       2.2,
+       58.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -2.2,
+       -8.0
+      ],
+      [
+       12.8,
+       2.2,
+       58.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Hacha_LOD2.fbx",
+     "triangulos": 124,
+     "vertices": 66,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -2.2,
+       -8.0
+      ],
+      [
+       11.8,
+       2.2,
+       58.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -2.2,
+       -8.0
+      ],
+      [
+       11.8,
+       2.2,
+       58.6
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): de ojo, como [RECONSTRUCCIÓN]; de cubo con ataduras, no (recuerda al Bronce Final)."
+  },
+  {
+   "nombre": "SM_Herr_Azada",
+   "obra": "herramienta",
+   "ficha": "Azada de madera de horcón de roble: mango de 112 cm y 3,4 cm de grueso, sin corteza y pulido por las manos; la hoja es la otra rama aplanada, 26 × 9 cm, 2,2 cm de grueso en la raíz y 0,9 en la punta gastada, a 68 grados del mango; barro en la hoja (G).",
+   "certeza": "[RECONSTRUCCIÓN]: azada o laya de madera (Iria, 16-12: sin azadas ni palas de hierro; en el juego, «de madera»); horcón natural por analogía etnográfica",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "mano de atrás, cerca del extremo del mango",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_I",
+     "que": "mano de delante",
+     "pos_cm": [
+      1.08,
+      0.0,
+      42.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       1.08,
+       -0.0,
+       42.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Azada_LOD0.fbx",
+     "triangulos": 1396,
+     "vertices": 704,
+     "slots": [
+      "madera",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.6,
+       -4.4,
+       -30.1
+      ],
+      [
+       26.2,
+       4.4,
+       85.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.6,
+       -4.4,
+       -30.1
+      ],
+      [
+       26.2,
+       4.4,
+       85.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Azada_LOD1.fbx",
+     "triangulos": 336,
+     "vertices": 174,
+     "slots": [
+      "madera",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.6,
+       -4.3,
+       -30.1
+      ],
+      [
+       26.2,
+       4.4,
+       85.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.6,
+       -4.4,
+       -30.1
+      ],
+      [
+       26.2,
+       4.3,
+       85.3
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Azada_LOD2.fbx",
+     "triangulos": 112,
+     "vertices": 60,
+     "slots": [
+      "madera",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.6,
+       -4.4,
+       -30.1
+      ],
+      [
+       26.2,
+       4.4,
+       82.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.6,
+       -4.4,
+       -30.1
+      ],
+      [
+       26.2,
+       4.4,
+       82.6
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): el horcón vale; con azada se golpea de arriba abajo (gesto «cavar»)."
+  },
+  {
+   "nombre": "SM_Herr_Cantaro",
+   "obra": "recipiente",
+   "ficha": "Cántaro del agua a mano, oscuro, con bruñido satinado y desigual y algo asimétrico (boca oval y ladeada): 33 cm de alto, 26 de panza y 16 de boca con el borde vuelto; unos 9-10 L. En el hombro, una banda incisa (dos líneas y un zigzag de 16 dientes). Sin asas: a la cabeza con rodilla de paño, a la cadera o en brazos. La banda va hundida, nunca en relieve.",
+   "certeza": "consenso: cerámica a mano y oscura, con incisión (todo el Hierro), sin torno ni estampillado; [RECONSTRUCCIÓN] la forma, la capacidad y llevarlo a la cabeza (analogía gallega, decoracion-y-objetos-personales.md 2.3); [SIN VERIFICAR] el motivo concreto de la incisión en el 300 a. C.",
+   "pivote": "suelo",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "palma en la panza, lado derecho",
+     "pos_cm": [
+      0.0,
+      -13.5,
+      15.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       13.5,
+       15.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_I",
+     "que": "palma en la panza, lado izquierdo",
+     "pos_cm": [
+      0.0,
+      13.5,
+      15.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -13.5,
+       15.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Cabeza",
+     "que": "el fondo, donde apoya en la rodilla de paño sobre la cabeza",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "eje_z": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -180.0,
+       0.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Cantaro_LOD0.fbx",
+     "triangulos": 15360,
+     "vertices": 7872,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -13.0,
+       -13.1,
+       0.0
+      ],
+      [
+       13.3,
+       13.4,
+       32.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -13.0,
+       -13.4,
+       0.0
+      ],
+      [
+       13.3,
+       13.1,
+       32.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cantaro_LOD1.fbx",
+     "triangulos": 1920,
+     "vertices": 1024,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -13.0,
+       -13.1,
+       0.0
+      ],
+      [
+       13.3,
+       13.4,
+       32.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -13.0,
+       -13.4,
+       0.0
+      ],
+      [
+       13.3,
+       13.1,
+       32.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cantaro_LOD2.fbx",
+     "triangulos": 960,
+     "vertices": 512,
+     "slots": [
+      "ceramica"
+     ],
+     "caja_cm": [
+      [
+       -13.0,
+       -13.1,
+       0.0
+      ],
+      [
+       13.3,
+       13.4,
+       32.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -13.0,
+       -13.4,
+       0.0
+      ],
+      [
+       13.3,
+       13.1,
+       32.6
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): sin asas; el zigzag entre dos líneas incisas vale como [RECONSTRUCCIÓN]."
+  },
+  {
+   "nombre": "SM_Herr_Cesto_Mano",
+   "obra": "recipiente",
+   "ficha": "Cesto de mano redondo de mimbre y varas de avellano, 32 cm de boca y 17 de hondo, con asa de dos varas de avellano retorcidas que sube 21 cm sobre el borde.",
+   "certeza": "[RECONSTRUCCIÓN] (no se conservan cestos castreños; el asa, por analogía etnográfica)",
+   "pivote": "suelo",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "el asa, en el puño (los dedos por debajo)",
+     "pos_cm": [
+      0.0,
+      0.0,
+      37.5
+     ],
+     "eje_x": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "eje_z": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       37.5
+      ],
+      "rotacion": [
+       -180.0,
+       0.0,
+       -90.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Cesto_Mano_LOD0.fbx",
+     "triangulos": 3844,
+     "vertices": 2072,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cesto_Mano_LOD1.fbx",
+     "triangulos": 1504,
+     "vertices": 844,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cesto_Mano_LOD2.fbx",
+     "triangulos": 356,
+     "vertices": 208,
+     "slots": [
+      "cesteria"
+     ],
+     "caja_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -17.0,
+       -17.0,
+       -0.0
+      ],
+      [
+       17.0,
+       17.0,
+       38.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Herr_Huso",
+   "obra": "herramienta",
+   "ficha": "Huso de madera de 28 cm (9 mm en lo más grueso), con muesca arriba para la media vuelta del hilo; fusayola bicónica de barro cocido de 3,6 × 1,8 cm abajo; el ovillo de lana hilada encima y el hilo que sube.",
+   "certeza": "consenso: fusayolas en los castros de todo el Hierro (una pesa de telar en Alto do Castro); [RECONSTRUCCIÓN] el huso de madera, que no se conserva, la forma bicónica y las medidas (25-30 cm, 30-80 g)",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Dedos_D",
+     "que": "pinza del pulgar y el índice en lo alto, para hacerlo girar",
+     "pos_cm": [
+      0.0,
+      0.0,
+      25.5
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       25.5
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_D",
+     "que": "en la mano, sobre el ovillo, para enrollar el hilo",
+     "pos_cm": [
+      0.0,
+      0.0,
+      12.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       12.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Huso_LOD0.fbx",
+     "triangulos": 3648,
+     "vertices": 1940,
+     "slots": [
+      "barro_cocido",
+      "lana_tejida",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       37.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       37.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Huso_LOD1.fbx",
+     "triangulos": 1056,
+     "vertices": 588,
+     "slots": [
+      "barro_cocido",
+      "lana_tejida",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       37.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       37.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Huso_LOD2.fbx",
+     "triangulos": 136,
+     "vertices": 86,
+     "slots": [
+      "barro_cocido",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       28.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.8,
+       -1.8,
+       0.0
+      ],
+      [
+       1.8,
+       1.8,
+       28.0
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): fusayola abajo, como [RECONSTRUCCIÓN] (ningún dato del noroeste decide)."
+  },
+  {
+   "nombre": "SM_Herr_Lanza",
+   "obra": "arma",
+   "ficha": "Lanza o jabalina: asta de fresno de 2,0 m y 2,6 cm, punta de hierro de 23 cm con cubo de 7 cm y clavo, hoja de hoja de laurel de 3,6 cm con nervio; regatón cónico de hierro de 6 cm.",
+   "certeza": "consenso en la iconografía (lanza o jabalina de las estatuas de guerreros, cronología [DEBATIDO]; Estrabón III 3, 6 para los lusitanos); [RECONSTRUCCIÓN] la forma de la punta, el regatón y las medidas",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "mano derecha en el punto de equilibrio (lanzar o clavar)",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_I",
+     "que": "mano de delante, con la lanza a dos manos",
+     "pos_cm": [
+      0.0,
+      0.0,
+      38.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       38.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Lanza_LOD0.fbx",
+     "triangulos": 1668,
+     "vertices": 848,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.9,
+       -1.4,
+       -70.0
+      ],
+      [
+       1.9,
+       1.4,
+       148.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.9,
+       -1.4,
+       -70.0
+      ],
+      [
+       1.9,
+       1.4,
+       148.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Lanza_LOD1.fbx",
+     "triangulos": 564,
+     "vertices": 296,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.9,
+       -1.4,
+       -70.0
+      ],
+      [
+       1.9,
+       1.4,
+       148.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.9,
+       -1.4,
+       -70.0
+      ],
+      [
+       1.9,
+       1.4,
+       148.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Lanza_LOD2.fbx",
+     "triangulos": 276,
+     "vertices": 150,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.9,
+       -1.1,
+       -70.0
+      ],
+      [
+       1.9,
+       1.3,
+       148.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.9,
+       -1.3,
+       -70.0
+      ],
+      [
+       1.9,
+       1.1,
+       148.2
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): esta lanza para la guardia; más adelante, una jabalina de 1,5-1,7 m con la misma punta para el monte, la caza y la fiesta."
+  },
+  {
+   "nombre": "SM_Herr_Caetra",
+   "obra": "arma",
+   "ficha": "Caetra: escudo redondo de 58 cm de madera forrada de cuero, la cara un poco abombada (2,5 cm), umbo de 15 cm forrado de cuero y borde de cuero enrollado; detrás, sin asa propia: la correa de colgar, clavada a los dos lados del umbo, cruza el hueco y el puño la agarra ahí; luego sube al hombro izquierdo (en la malla, floja por la espalda del escudo).",
+   "certeza": "consenso en la iconografía (la caetra de las estatuas, cronología [DEBATIDO]); escudo pequeño colgado con correas (Estrabón III 3, 6, lusitanos; «sin asas ni abrazaderas», [SIN VERIFICAR] hasta cotejarlo); [RECONSTRUCCIÓN] el forro, el umbo y agarrarla por la correa. Códice: «cómo se sujetaba en la mano no lo sabemos; Estrabón dice que iba colgado con correas y sin asas»",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_I",
+     "que": "puño izquierdo sobre la correa de colgar, en el tramo que cruza el hueco del umbo (la correa sigue hasta el hombro)",
+     "pos_cm": [
+      -2.45,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "eje_z": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       -2.45,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -180.0,
+       0.0,
+       -90.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Caetra_LOD0.fbx",
+     "triangulos": 5948,
+     "vertices": 3048,
+     "slots": [
+      "madera",
+      "hierro",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -29.6,
+       -29.6
+      ],
+      [
+       4.8,
+       29.6,
+       29.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -29.6,
+       -29.6
+      ],
+      [
+       4.8,
+       29.6,
+       29.6
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Caetra_LOD1.fbx",
+     "triangulos": 1612,
+     "vertices": 848,
+     "slots": [
+      "madera",
+      "hierro",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -29.5,
+       -29.5
+      ],
+      [
+       4.8,
+       29.5,
+       29.5
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -29.5,
+       -29.5
+      ],
+      [
+       4.8,
+       29.5,
+       29.5
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Caetra_LOD2.fbx",
+     "triangulos": 636,
+     "vertices": 340,
+     "slots": [
+      "madera",
+      "hierro",
+      "cuero"
+     ],
+     "caja_cm": [
+      [
+       -3.2,
+       -29.6,
+       -29.6
+      ],
+      [
+       4.8,
+       29.6,
+       29.6
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -3.2,
+       -29.6,
+       -29.6
+      ],
+      [
+       4.8,
+       29.6,
+       29.6
+      ]
+     ]
+    }
+   ],
+   "pregunta": "Respondida (Iria, 25-12): sin asa propia; el puño agarra la correa de colgar."
+  },
+  {
+   "nombre": "SM_Herr_Cuchillo",
+   "obra": "herramienta",
+   "ficha": "Cuchillo de hierro: hoja de 13 cm y 2,3 de ancho, filo recto que sube a la punta y lomo algo curvo; espiga en cacha de madera de 10 cm (2,5 × 1,9 cm) con virola de hierro.",
+   "certeza": "consenso: filos de hoz o cuchillo de hierro en Alto do Castro; [RECONSTRUCCIÓN] la forma y las medidas (15-25 cm, 0,05-0,2 kg)",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "puño (el filo hacia +X)",
+     "pos_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       0.0,
+       -0.0,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Cuchillo_LOD0.fbx",
+     "triangulos": 616,
+     "vertices": 314,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.3,
+       -0.9,
+       -5.5
+      ],
+      [
+       1.2,
+       1.0,
+       18.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.3,
+       -1.0,
+       -5.5
+      ],
+      [
+       1.2,
+       0.9,
+       18.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cuchillo_LOD1.fbx",
+     "triangulos": 232,
+     "vertices": 122,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.1,
+       -0.9,
+       -5.5
+      ],
+      [
+       1.2,
+       1.0,
+       18.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.1,
+       -1.0,
+       -5.5
+      ],
+      [
+       1.2,
+       0.9,
+       18.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Cuchillo_LOD2.fbx",
+     "triangulos": 132,
+     "vertices": 72,
+     "slots": [
+      "hierro",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -1.2,
+       -0.8,
+       -5.5
+      ],
+      [
+       1.2,
+       0.8,
+       18.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -1.2,
+       -0.8,
+       -5.5
+      ],
+      [
+       1.2,
+       0.8,
+       18.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Herr_Palo",
+   "obra": "herramienta",
+   "ficha": "Palo de pastor y de camino, de avellano: 1,55 m, 3,2 cm al pie y 2,5 arriba, algo torcido, con los nudos de las ramillas y corteza a trozos; pulido donde va la mano y con barro al pie.",
+   "certeza": "[RECONSTRUCCIÓN] (sentido común; el palo es arma de la lucha corta y del cercado, conflictos.md 17.12)",
+   "pivote": "agarre",
+   "colision": false,
+   "tareas": [],
+   "capa": null,
+   "agarres": [
+    {
+     "socket": "Agarre_D",
+     "que": "mano a la altura del pecho, al andar",
+     "pos_cm": [
+      -1.09,
+      -0.36,
+      0.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       -1.09,
+       0.36,
+       0.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    },
+    {
+     "socket": "Agarre_I",
+     "que": "la otra mano, en lo alto, al apoyarse",
+     "pos_cm": [
+      -0.6,
+      -0.71,
+      36.0
+     ],
+     "eje_x": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "eje_z": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "unreal": {
+      "ubicacion_cm": [
+       -0.6,
+       0.71,
+       36.0
+      ],
+      "rotacion": [
+       -0.0,
+       90.0,
+       -0.0
+      ]
+     }
+    }
+   ],
+   "lods": [
+    {
+     "archivo": "SM_Herr_Palo_LOD0.fbx",
+     "triangulos": 948,
+     "vertices": 476,
+     "slots": [
+      "corteza",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -2.6,
+       -2.1,
+       -110.0
+      ],
+      [
+       3.1,
+       2.4,
+       45.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2.6,
+       -2.4,
+       -110.0
+      ],
+      [
+       3.1,
+       2.1,
+       45.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Palo_LOD1.fbx",
+     "triangulos": 234,
+     "vertices": 119,
+     "slots": [
+      "corteza",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -2.5,
+       -1.9,
+       -110.0
+      ],
+      [
+       3.0,
+       2.3,
+       45.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2.5,
+       -2.3,
+       -110.0
+      ],
+      [
+       3.0,
+       1.9,
+       45.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Herr_Palo_LOD2.fbx",
+     "triangulos": 76,
+     "vertices": 40,
+     "slots": [
+      "corteza",
+      "madera_mango"
+     ],
+     "caja_cm": [
+      [
+       -2.6,
+       -1.7,
+       -110.0
+      ],
+      [
+       3.0,
+       2.3,
+       45.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -2.6,
+       -2.3,
+       -110.0
+      ],
+      [
+       3.0,
+       1.7,
+       45.0
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

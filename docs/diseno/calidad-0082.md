@@ -545,3 +545,196 @@ Sin c), R9d (16 de 20) y PA3 siguen sin cumplir en la rama: es lo que falta, y e
 - **P1354:** grupos `siega`, `cosecha_hecha` y `elogio` en el generador, comprobados contra §22 del banco (también la 1 a tu casa y las réplicas); la ayuda en la siega es la respuesta `os_ayudo` de su grupo (`LifeSystem::harvest_help_answer`), y el elogio no tiene el efecto de «No me gusta hablar de los demás». «¿Ha dado bien?» no se ofrece a «Este año {cultivo} nos ha dado {como}.», que ya lo dice. «Ojalá escampe.» pasa a «A ver si escampa.» (la guía de habla no deja «ojalá»). RC3 en `validar_datos.py`. Se ve: `se_ve/charla_grupos`.
 - **P1355:** `testigo` y `oidas` de la tabla de §15.1 (el generador comprueba que reparte todos los textos numerados de cada plantilla) y `sin_sujeto`, que el generador pone solo. RC2 en `--charla`: antes, 331 de 929 veladas de oídas llevaban un texto `oidas`, `sin_sujeto` o `testigo`, y 533 líneas de día eran `testigo` de quien no lo vio; ahora, 0 y 0.
 - **P1310:** tras «pero» baja también la mayúscula con tilde o «Ñ», y `validar_datos.py` no deja que una razón de `asamblea.json` empiece por un nombre propio.
+
+## 17. QA 4: la comida con una sola voz y el ritmo de El común (Roi, 25-12-2026; provisionales P1530–P1545)
+
+_Responde a la QA 4 de Uxía ([`qa4-robo-y-un-ano.md`](../qa/qa4-robo-y-un-ano.md), sobre `825de0e`): 12 fallos, 0 críticos. Todo de detalle (0020 §2): provisional, se enseña en la próxima demo. **Nada medido**: cada regla dice con qué se mide. Lo del robo y la 804 (puntos 1–4) va en ADR 0063 §21.25; lo de la despensa (puntos 5, 6 y 12), resumido en `despensa-v2.md` §13. Ninguna cambia el rumbo: no hay pregunta 56._
+
+**El diagnóstico en una frase.** El robo ya es un sistema redondo; lo que chirría son dos cosas que vienen de antes de la despensa v2 y del robo: **(1) la comida aún se cuenta con medidas viejas en el parte, la cabecera y la concordia** (las semanas de P522, el rojo de E1, `free < just` del prestigio), y **(2) el tiempo corta por reglas sueltas** que se escribieron cada una con su sistema, sin una regla común. Las dos se arreglan sin sistemas nuevos: una sola cuenta para la comida y una sola tabla de paradas.
+
+### 17.1 Qué corta el tiempo: una sola tabla (punto 8, impresión 2; P1530)
+
+La regla de Uxía es buena y ya era la nuestra (P1024: «solo con dilema o daño irreversible»), pero nadie la había escrito en un sitio. **P1530 · Corta el tiempo lo que pide una decisión que pierde valor si esperas, y nada más.** Tres pruebas, las tres a la vez:
+1. **Hay algo que decidir hoy**: al menos una orden del jugador cambia lo que va a pasar (si no hay ninguna orden posible, no es una parada: es una noticia).
+2. **Esperar cuesta**: la ventana se cierra antes de la siguiente parada fija (la víspera de la asamblea), o el daño crece cada día.
+3. **No está resuelto**: al final del día sigue abierto (un robo devuelto ese mismo día, una comida que llega a la siega o un campo que se sembrará igual no paran).
+
+La excepción, una sola: **el resultado de una orden de riesgo que diste tú** (la que puede acabar en golpes: hoy, la 804) corta el día en que se resuelve, aunque ya no quede nada que decidir. Es cerrar el bucle: si mandaste a siete hombres a otro castro, tienes que verlos volver.
+
+**La tabla** (lo que corta los saltos largos, `seguir` y `seguir hasta aviso`; `dia N` y `semana N` siguen parando solo en la víspera y en la noche de un robo, como hoy):
+
+| Parada | Corta | Orden al lado (P1531) | Estado |
+|---|---|---|---|
+| Víspera de la asamblea | los dos | `asamblea`, `proponer` | ya |
+| Robo con partida que preparar (W15) | los dos | `perseguir <robo> ya|juntar|dejar` | ya |
+| Lo que se sabe del robo (P1441), **solo si el caso sigue abierto al final del día** | los dos | la que toque: `acusar`, `ver-ganado`, `ir-a-por`, `dejarlo` | corregir (P1534) |
+| Venganza anunciada, herido grave o muerto nuestro (P1448) | los dos | `postura atentos` | ya |
+| **La ida a por el ganado (804)**: siempre si fue orden tuya; si la casa fue sola, solo con golpes | los dos | con golpes, `postura atentos`; sin ellos, ninguna | **nuevo** (P1532) |
+| Fuego que se escapa; víspera con viento de una quema de lo común | los dos | `no-quemar <sitio>` | ya |
+| **Una casa entra en escasez de comida y no llega a la siega** | los dos | `prestar <casa> <casa>` o `abrir-reserva <casa>` | **nuevo**, sustituye a P522 (P1536) |
+| **Una casa entra en escasez de simiente dentro de su ventana de siembra y ningún pariente se la ha prestado** | los dos | `prestar <casa> <casa> simiente <cultivo>` | **nuevo** (P1538) |
+| Muerte, mal de pecho | solo `seguir hasta aviso` | — | ya (aviso grave, no parada) |
+
+**No cortan** (van al parte, bloque 2 si piden algo, con su orden al lado): el campo rechazado (P1540), la obra parada (P1353), la comida «justa por ahora» que llega a la siega, la pista de un caso que se cerró ese día, el trueque.
+
+- **Una sola definición:** `TextGame::warnings` sigue siendo lo único que corta (`seguir hasta aviso`, Unreal); `follow_to` (`seguir`) usa la misma lista con la marca «parada» frente a «aviso grave». Las paradas del mismo día se juntan en una línea, como hoy.
+- **Por qué así y no más cortes:** en Manor Lords o en Banished el juego para por lo que te pide mover algo, y el silencio entre medias no molesta si lo que para siempre merece la pena. Un corte sin decisión enseña al jugador a darle a «seguir» sin leer: el día que importa, tampoco lo lee.
+
+### 17.2 Cada parada lleva su orden al lado (impresión 3; P1531)
+
+**P1531 · Toda parada de §17.1 y toda línea del bloque 2 del parte que pide una decisión termina con la orden que la resuelve, escrita tal cual se teclea y con los nombres de verdad:** «A la casa de Viriatus no le llega la simiente de escanda. La de Vecius tiene de sobra: «prestar Vecius Viriatus simiente escanda».» Ya lo hace la zona rechazada; se generaliza.
+- **Qué orden se sugiere:** la que el propio juego ya sabe calcular, sin inventar consejo nuevo: quien presta, la casa con más holgura de esa cosa (la misma función que el trueque y la ayuda, `trade_rules`; para la simiente, `seed_lack_spare`); el caso, su número de `robos`; la zona, la casa que no ha dicho «no» a ese sitio (P1540).
+- **Con nombres, nunca ids** fuera de `--pruebas` (QA 0082): la coletilla de hoy, «zona ofrecer 10 57», enseña el id de la casa; pasa a «zona ofrecer 10 Viriatus» (el comando ya acepta nombres o debe aceptarlos).
+- **La orden sugerida, dada tal cual, pasa las comprobaciones del texto** (P686). Si no hay ninguna que pase, no hay parada (§17.1, prueba 1) y la línea no lleva coletilla.
+- **En Unreal**, la coletilla es un botón con la orden ya rellena (Xoán: qué aspecto); el texto es el mismo.
+
+### 17.3 La comida con una sola palabra (punto 5; P1535)
+
+Hoy, la misma casa el mismo día: la cabecera dice «muy justa para la siega» (el rojo de E1), el parte «no le llega la comida hasta la siega» (el aviso de cruzar J), la concordia «no les llega hasta la siega» (`free < just` del prestigio), el corte «le queda comida para dos semanas» (P522) y la despensa «JUSTO POR AHORA · justo para la siega». Cinco cuentas. La causa del caso de Viriatus es el **suelo de 14 días de J** (`dias_minimos_comida`): a 5 días de la siega, con dos semanas de comida, la casa está por debajo de J (estado 2) pero **sí llega**.
+
+**P1535 · De la comida de una casa, en cualquier pantalla, se dicen solo dos cosas, y las dos salen de la despensa:**
+1. **La palabra del estado** (`state_word`, la de la tarjeta: escasez, justo por ahora, suficiente, para un año malo, sobra), la exacta (DV1b).
+2. **Si llega a la siega**, con una sola regla: **llega** si lo que hay cubre lo justo hasta la siega **sin el suelo de 14 días** (`J₀`; fuera de los últimos 14 días, J₀ = J). Si no llega, la fecha de «se acaba a {primeros|mediados|finales} de {mes}» sale de la cantidad entre la flecha (P1296); si la flecha diera una fecha después de la siega, se dice «se acaba justo antes de la siega» (nunca una fecha que contradiga «no llega»). **Si llega, nunca se da fecha.**
+- **Así queda el caso de Uxía:** «Viriatus: justo por ahora · llega a la siega». En la cabecera: «Comida: suficiente · 1 casa justa por ahora (Viriatus, llega a la siega)». Ningún aviso, ningún corte.
+- **Dónde se aplica (todas leen lo mismo):** la barra de arriba (§2.4 de `despensa-v2.md`), la línea «Comida de las casas» (`larder_header`: deja de usar el rojo y «muy justa» de E1; agrupa por estado, de peor a mejor, con la cláusula), los avisos del parte (el aviso de «no llega a la siega» sale solo si la regla 2 dice que no llega, no al cruzar J), la concordia (abajo) y la ficha.
+- **La concordia** (`concord_code::kUnevenHunger`): la causa es **una casa en escasez o justo por ahora mientras otra está en sobra**. El núcleo lo mira con las mismas rayas (J y S = 2 × M) y, como no tiene la histéresis de la despensa, pide **S × 1,05** para contar «sobra» (subir pide pasar la raya × 1,05: así nunca dice «sobra» de una casa que la despensa aún ve en «para un año malo»; por abajo, cruzar J es inmediato en los dos). Hoy pide solo «por encima del margen», así que puede dar algo menos de esa causa: **CC2 se vuelve a medir**. Las palabras, con el estado de cada una: «los de Viriatus van justos por ahora y los de Vecius tienen de sobra» (Iria). «No les llega hasta la siega» solo si la regla 2 dice que no llega.
+- **Lo que dice la gente** (razones de la asamblea, charlas `comida_*`, «A {los_de} no les llega hasta la siega») sigue con su voz, pero **no puede decir que no llega si llega**: la condición de esas frases es la regla 2 (la charla ya lee `food_light`; la luz que lee es la de la regla 2).
+- **«La siega» sin nombre** es la siguiente siega grande (el cereal de invierno); si el horizonte de una casa es otra (el mijo), se dice: «la siega del mijo». P1295 sigue para «la del año que viene».
+- **Las semanas desaparecen del parte** del todo: P522 se va (P1536). Las de la ficha y la asamblea, en días (Iria §12, fila 6: «para unos 60–80 días»).
+
+### 17.4 El corte de la comida (punto 5; P1536)
+
+**P1536 · El corte por comida es uno: una casa entra en escasez (estado 1) y no llega a la siega (regla 2 de P1535).** Una vez por casa cada `food_warn_rearm_days`; y una segunda vez, solo si sigue sin llegar y a 7 días de acabarse no ha recibido préstamo ni reserva. Sustituye a los dos cortes de P522 (14 y 7 días de lo guardado, `food_warn_days`, `food_warn_last_days`), que no miraban la siega ni la leche.
+- **Por qué sí corta** (cambia la última frase de §2.6 de `despensa-v2.md`, «ningún aviso corta el tiempo»): es exactamente lo que pide una decisión con ventana (prestar o abrir la reserva antes de que la casa racione o alguien enferme), y desde la E2 hay orden para ello. Los demás avisos de la despensa (cruzar J, sobra) siguen sin cortar.
+- **Cuántas veces:** sin medir. De mayo a julio, el 12–18 % de las casas está en escasez (medido en D1, §2.2 de `despensa-v2.md`), pero casi todas llegan a la siega con la leche; las que no llegan son pocas. Se mide con CT-R2 (§17.11); si pasa de 4 al año en un castro asentado, se sube a «escasez y se acaba antes de 30 días».
+
+### 17.5 «Lo justo», una sola cifra (punto 6 y 12; P1537)
+
+**P1537 · «Lo justo» de la comida es una cifra: J, en kilos de verdad con el factor de la casa (P1211), y la cantidad que se pone a su lado es siempre la cantidad del estado** (comida que se come, con la bellota, sin reserva ni simiente: la misma que compara `larder_rules::state`). Ficha, gráfica, tabla, tarjeta y volcado la sacan de la misma función y con el mismo redondeo (`see_range` y las reglas de P1440).
+- **El caso de Uxía:** la ficha dice «lo justo: cerca de 1 kg (la bellota ya cuenta)» y la gráfica «44 kg». Una de las dos le quita la bellota a lo justo; las dos pasan a decir lo justo entero y la cantidad con la bellota («unos 50 kg con la bellota · lo justo, unos 44 kg»). Si una pantalla enseña la comida sin bellota (la tabla: «700 kg y 205 kg de bellota»), enseña también el total con que se juzga.
+- **«← hoy» es hoy**, no la foto de la semana: la gráfica pone hoy la misma cifra que la tarjeta (950 frente a 910, punto 12). Las semanas de atrás, su foto (P1212).
+- **El rótulo de la historia** de la ficha dice de qué es: «Comida con la bellota, últimas 8 semanas: …» (no debajo de la bellota, donde parece de ella).
+- **La proyección que cruza la siega** (P1379): cada punto se juzga con las rayas de su día, que es lo correcto, pero hay que decirlo. La gráfica marca la siega («← siega») y añade debajo una línea: «Tras la siega, lo justo es lo de un año entero: hasta la siega del año que viene.» (Iria). «Lo justo» se dibuja como escalón en ese día. Así cuatro veces más comida y «justo por ahora» se entienden juntos.
+- **Una sola forma de redondear** todos los kilos de la comida, también la bellota («unos 43 kg» de una casa y «unos 30» de las demás, punto 12): la misma regla de P1440 en todas las casas.
+
+### 17.6 La simiente que falta (impresión 3; P1538)
+
+**P1538 · `prestar` en El común presta también simiente:** `prestar <casa que da> <casa que recibe> simiente <cultivo>` (la 900 con el cultivo, como ya hace la 903 en Una vida: grano de ese cultivo por encima de la simiente y el margen de quien da, P1067; sin dejarla en rojo). Hoy El común solo presta comida a semanas, y la comida prestada no es del cultivo que falta, así que «no le llega la simiente» era un aviso sin orden.
+- **La parada** (§17.1): la casa entra en escasez de simiente (estado 1: la falta que su comida no cubre) dentro de los `pedir_simiente_dias` antes de su siembra y, tras el repaso semanal de la ayuda entre parientes (`lend_week`, paso 3), nadie se la ha prestado. Una vez por casa, cultivo y siembra. Coletilla con la casa que más tiene de ese cultivo por encima de lo suyo.
+- **Fuera de esa ventana**, la línea va al bloque 2 sin cortar, con la misma coletilla.
+
+### 17.7 «Bajo techo» (punto 7; P1539)
+
+**P1539 · «Bajo techo» es habitable: armazón, cubierta y paredes tejidas** (tareas 5, 7 y 9; `construccion-contrato.md` §4.2). **El manteado del barro y el hogar se hacen viviendo dentro** (la secuencia aprobada con Iria, `construccion.md` §10.1), así que una cabaña a la que solo le falta el barro **sí está bajo techo**. Vivir con parientes que tienen techo también cuenta (K1, `houses_without_roof`). Es la misma definición que ya usan K1, `sin_techo` de la asamblea y la meta: la meta estaba bien; lo que contradice es el texto.
+- **Cabecera:** «8 de 8 casas bajo techo (3 sin acabar)». **Tabla de las casas:** «bajo techo, sin acabar · le falta mantear el barro» en vez de «en su cabaña a medias». «A medias» queda para la que aún no tiene cubierta («en su cabaña a medias · le falta la cubierta»: esa no está bajo techo).
+- **Por qué no la cabaña entera:** realista (se vivía dentro mientras se acababa) y jugable: «techo antes del invierno» es la carrera de verdad del primer año (la que mide K1); acabar el barro es trabajo de invierno, sin prisa. Pedir la cabaña entera haría la meta casi imposible para las casas de uno o dos adultos (sin ayuda, el 16 % no llegaba ni a habitable: medida de la etapa 1 en `construccion-contrato.md`) sin añadir decisión.
+- **Que no quede a medias para siempre:** si una cabaña lleva `obra_parada_dias` sin barro, `obras` ya dice por qué (P1353). No hace falta más.
+
+### 17.8 Los campos que se rechazan (punto 8; P1540)
+
+**P1540 · El rechazo de un campo no corta el tiempo.** Una zona de campo ahorra camino (Z1: de 6,0 a 4,3 min por hora de trabajo) y ordena el monte, pero **no siembra más**: la cosecha sale de la superficie (ADR 0055: «la zona organiza y ahorra camino, pero no siembra más») y «donde caiga» trabaja el campo de la casa igual (las 865 h que vio Uxía). Esperar no cuesta nada que se pierda: no pasa la prueba 2 de §17.1. Cortar por ello sería enseñar al jugador que las paradas no importan.
+- **Lo que sí cambia:** que se vea a tiempo y que se diga lo que cuesta. La línea del rechazo va al bloque 2 de las Novedades del tramo (sale en la siguiente parada, sea cual sea, no solo en la del día): «Vecius no quiere el campo 10 de la vega: le queda lejos. Sin campo propio, su gente trabaja donde caiga, con más camino.» + coletilla (P1531).
+- **El consejo no da vueltas:** nunca se aconseja ofrecer un sitio a una casa con un «no» vigente a ese mismo sitio (`ZonesSystem::open_refusal`, la misma definición que el mando, P685) ni a una con el «no» seguro (`yes_chance`, como los «no» en gris de `encargo`). Si no queda ninguna: «Nadie más quiere ese campo: déjalo, quítalo («zona quitar 10») o mándalo si te siguen.»
+- **`zonas` enseña lo de mañana:** tras `zona sugerir` (o cualquier orden de zona del día), `zonas` añade «Mañana se marcan: …» con lo que va en la cola (las órdenes de mañana ya las descuenta el texto, P686).
+- **Un nombre por casa** en todas las pantallas: el de quien la encabeza (`head_name(house_head)`), también en las zonas («de la casa de Talavia» → «de la casa de Cilenus»).
+- «(el campo de cada casa, en «monte»)» → frase nueva (Iria, §17.13).
+
+### 17.9 Lo demás que pide regla (puntos 9–12; P1541–P1544)
+
+- **P1541 · Una vida (punto 9).** Lo que tu persona supo hoy está en `robos` **esa misma noche** (la noche es el final del día: el 130 de quien fue a preguntar se lee al cerrar el día). Una tarea de mañana y tarde iguales se dice una vez: «preguntar donde viven los de Alto do Castro (todo el día)». **La parada va antes del plan:** al alba, primero lo que decides (perseguir o no) y después «Haces: …». Si encabezas tú, la parada habla en primera del plural («llegáis», «iríais»; Iria).
+- **P1542 · El orden de las Novedades (punto 10).** Dentro de un bloque, lo de una misma historia va en el orden en que pasó (la pelea: «acabó a golpes» antes de «salió con un golpe», con `story_step` como el robo), y las fechas en orden. **«Pidió ir con los que salían» se cuenta con la salida de la partida** (el parte del día siguiente), porque la noche del robo el jugador aún puede cambiar quién va.
+- **P1543 · El trueque (punto 11).** **Una fila por par** de cosas, y la flecha nombra la cosa: «10 kg de escanda → unos 6 kg de cebada · la escanda vale menos». La fila la encabeza la que más se ha movido; la inversa no se enseña.
+- **P1544 · Restos (punto 12).** Las líneas de rutina del bloque 4 (abrigo, catarro, agotados) se juntan desde **dos** del mismo tipo en el mismo tramo (los bloques 1–3 siguen desde tres: ahí cada persona importa). **Una meta ofrecida enseña su avance desde el día en que se ofrece**, nunca desde la fundación: «más ganado · +44 %» antes de elegirla parece cumplida; o es un fallo de la base o la meta no debería ofrecerse (P1349 ya excluye la cumplida hoy). Antía mira cuál.
+
+### 17.10 Cómo se ve (SV, P1346)
+
+Cada P de este apartado se cierra con su caso en `sim/tests/guiones/se_ve/` (los nombres, de Antía):
+
+| P | Semilla y pasos | Debe salir | No debe salir |
+|---|---|---|---|
+| P1535 | 23: `meta 1`, `zona sugerir`, `seguir`, `seguir hasta aviso` (26-VII-300) | «justo por ahora» y «llega a la siega» de Viriatus en la cabecera y en `despensa Viriatus` | «muy justa», «no le llega», «dos semanas» |
+| P1536 | la misma | — | «Se corta el tiempo» por la comida el 26-VII ni el 28-VII |
+| P1537 | la misma: `despensa Viriatus`, `grafica comida Viriatus` | la misma cifra de «lo justo» en las dos; «Tras la siega, lo justo es» | — |
+| P1538 | un año malo con una casa sin simiente (la semilla la busca Antía) | la parada con «prestar … simiente …» | — |
+| P1539 | 23: `meta 1`, `zona sugerir`, `seguir` (20-VI) | «bajo techo, sin acabar» | «en su cabaña a medias · le falta mantear» |
+| P1540 | 23: `zona sugerir`, `zonas`, `seguir` | «Mañana se marcan»; el rechazo en Novedades del tramo con su coletilla; «la casa de Cilenus» en `zonas` | un consejo a una casa que dijo «no» a ese sitio; «Se corta el tiempo» por un campo |
+| P1543 | 23, 26-VII-300: `trueque` | una fila por par | dos «baja» en el mismo par |
+
+### 17.11 Métricas
+
+- **CT-R1 (cero paradas vacías):** jugador pasivo (solo `seguir hasta aviso`), 20 partidas × 3 años: en cada parada de §17.1, la orden de su coletilla pasa las comprobaciones del texto. **0 paradas sin ninguna orden posible** (salvo la excepción de la 804 y los avisos graves). Juzgado.
+- **CT-R2 (el ritmo):** la misma tanda: paradas por año sin contar asambleas, por tipo, año 1–2 y desde el 3.º. Sin juzgar la primera vez; **AVISO** si las de comida y simiente pasan de 4 al año desde el 3.º año (P1536). Junto, los días seguidos sin ninguna parada (Uxía vio 93): se enseña; no se fuerza a bajar, porque un castro asentado y en paz puede estar tranquilo (la pregunta 50 decide si debe tentarte más).
+- **DS1–DS3 ampliados (P1535):** hoy leen la cabecera, la tabla y la barra; añaden las Novedades, la línea de la concordia y las razones de la asamblea: **0 casa-días en que una pantalla diga «no llega» y otra «llega»**, y 0 con una palabra de estado distinta de la de la despensa.
+- **CC2 de nuevo** con la concordia de P1535.
+
+### 17.12 Riesgos
+
+- **La parada de la comida puede volver a ser ruido** en el año de la fundación, que tiene mucha escasez (§2.2 de `despensa-v2.md`: 29–36 % al mes). La guarda es CT-R2 y la cláusula «no llega a la siega»; si aun así sobra, subir a «se acaba antes de 30 días».
+- **J₀ es una segunda raya.** No se enseña nunca como cifra: solo decide «llega / no llega». Si un día se ve como número, vuelven las dos voces.
+- **La coletilla puede empujar:** sugerir siempre una casa que preste es casi decirle al jugador qué hacer. Se acepta porque es la que el juego ya calcula (la de más holgura) y porque Uxía, jugando de nueva, no sabía que podía hacerlo; si en la demo el director la ve como «el juego juega por mí», se quita la casa y queda «prestar <casa> Viriatus».
+
+### 17.13 Para Iria [→ IRIA]
+
+Frases nuevas o cambiadas (en castellano llano, de la voz del juego salvo donde se dice):
+1. **La comida (P1535):** «justo por ahora (llega a la siega)»; «se acaba justo antes de la siega»; la concordia: «los de {casa} van {estado} y los de {casa} tienen de sobra»; «la siega del mijo».
+2. **La gráfica (P1537):** «Tras la siega, lo justo es lo de un año entero: hasta la siega del año que viene.»; «Comida con la bellota, últimas 8 semanas».
+3. **La simiente (P1538):** «A la casa de {casa} no le llega la simiente de {cultivo}. La de {casa} tiene de sobra: «prestar …».»; lo que contesta `prestar … simiente` al darla y al rechazarla (no le falta, la otra no tiene, la dejaría corta).
+4. **El techo (P1539):** «bajo techo, sin acabar · le falta mantear el barro»; «{n} de {n} casas bajo techo ({n} sin acabar)»; «bajo techo (con sus parientes)» si hace falta.
+5. **Los campos (P1540):** «Sin campo propio, su gente trabaja donde caiga, con más camino.»; «Nadie más quiere ese campo: déjalo, quítalo («zona quitar {n}») o mándalo si te siguen.»; «Mañana se marcan: …»; y la frase que sustituye a «(el campo de cada casa, en «monte»)».
+6. **El trueque (P1543):** «{cosa} vale menos» / «vale más».
+7. **Una vida (P1541):** la parada de tu propio robo en primera del plural.
+8. **El robo** (en ADR 0063 §21.25): la parada de la 804 y su marca en `robos`.
+
+### 17.14 Para Antía, por orden (los 12 puntos de la QA 4)
+
+Prioridad por lo que más se nota al jugar el primer año; entre paréntesis, la P y dónde está la regla.
+
+1. **Punto 5, la comida con una palabra y sin el corte de P522** (P1535, P1536; §17.3–§17.4). Lo primero: es lo que Uxía ve en la cabecera nada más llegar. `larder_header`, la barra, los avisos del parte, `concord_cause_words` y la condición de `kUnevenHunger` (S × 1,05), la luz de `food_light`; quitar los cortes `kFoodLow` de P522 y poner el de escasez sin llegar. DS1–DS3 ampliados y CC2.
+2. **Punto 6 y los kilos del 12, «lo justo» una cifra** (P1537; §17.5). Ficha, gráfica, tabla, «← hoy», rótulo de la historia, nota de la siega en la proyección, redondeo único de la bellota.
+3. **Punto 2, la 804 corta y queda en `robos`** (P1532; ADR 0063 §21.25).
+4. **Punto 4, la parada del caso solo con el caso abierto; «se lo reclama»** (P1534; ADR 0063 §21.25).
+5. **Punto 1, una persona en una sola partida** (P1533; ADR 0063 §21.25).
+6. **La tabla de paradas y la coletilla** (P1530, P1531; §17.1–§17.2), con CT-R1 y CT-R2. Incluye la parada de la simiente y `prestar … simiente` (P1538; §17.6).
+7. **Punto 7, «bajo techo, sin acabar»** (P1539; §17.7). Solo texto.
+8. **Punto 8, las zonas** (P1540; §17.8): el rechazo en el tramo, el consejo sin «no», «Mañana se marcan», el nombre de la casa, la coletilla con nombres.
+9. **Punto 9, Una vida** (P1541; §17.9).
+10. **Punto 10, el orden de las Novedades** (P1542; §17.9).
+11. **Punto 11, el trueque** (P1543; §17.9).
+12. **Punto 3, `ir-a-por` en la parada con `res-vista`** (ADR 0063 §21.25, sin regla nueva: P686) y **los restos del 12** (P1544).
+
+Cada uno con su SV (§17.10).
+
+### 17.15 Palabras, de Iria (25-12-2026)
+
+_Registro del texto: de tú, corto, sin cifras de más, sin nombrar a quien el castro no sabe. Las órdenes, tal cual se teclean, entre comillas bajas. Nada que vetar en las reglas: «bajo techo» con el barro por mantear es fiel a cómo se vivía una cabaña de entramado mientras se acababa ([RECONSTRUCCIÓN], analogía etnográfica ya aceptada en `construccion.md` §10.1)._
+
+**1. La comida (P1535).**
+- Cláusula: «justo por ahora (llega a la siega)». Sin la cláusula, nunca se pone «llega».
+- Si no llega: «se acaba a {primeros|mediados|finales} de {mes}»; con la fecha tras la siega: «se acaba justo antes de la siega».
+- Cabecera: «Comida: {estado} · {n} casa(s) {estado} ({casa}, llega a la siega)». Con varias, separadas por «;».
+- Concordia: «Los de {casa} van {justos por ahora | en escasez} y los de {casa} tienen de sobra.» Con «no llega»: «A los de {casa} no les llega hasta la siega y los de {casa} tienen de sobra.»
+- Horizonte que no es el cereal de invierno: «la siega del mijo» (y «la del año que viene», P1295).
+
+**2. La gráfica (P1537).** «Tras la siega, lo justo es ya lo de un año entero, hasta la siega siguiente.» Rótulo: «Comida con la bellota, últimas 8 semanas:». Marca: «← siega».
+
+**3. La simiente (P1538).**
+- Parada y bloque 2: «A la casa de {casa} no le llega la simiente de {cultivo}. La de {casa} tiene de sobra: «prestar {casa} {casa} simiente {cultivo}».»
+- Sin nadie con sobra: «A la casa de {casa} no le llega la simiente de {cultivo}, y nadie tiene de sobra. Sembrará menos.» (sin coletilla; no es parada, P1530 prueba 1).
+- Respuestas de `prestar … simiente`: al darla, «La casa de {casa} presta simiente de {cultivo} a la de {casa}: la devolverá de la siega.»; no le falta, «A la casa de {casa} no le falta simiente de {cultivo}.»; la otra no tiene, «La casa de {casa} no tiene simiente de {cultivo} de sobra.»; la dejaría corta, «Si la presta, la casa de {casa} se queda corta para su propia siembra.»; fuera de tiempo, «Ya no es tiempo de sembrar {cultivo}.»
+
+**4. El techo (P1539).** Tabla: «bajo techo, sin acabar · le falta mantear el barro» (o «· le falta el hogar»). La que no tiene cubierta: «en su cabaña a medias · le falta la cubierta». Cabecera: «{n} de {n} casas bajo techo ({n} sin acabar)». Con parientes: «bajo techo, con sus parientes».
+
+**5. Los campos (P1540).**
+- Rechazo: «{casa} no quiere el campo {n} de {sitio}: le queda lejos. Sin campo propio, su gente trabaja donde caiga, con más camino.» + «Ofréceselo a la casa de {casa}: «zona ofrecer {n} {casa}».»
+- Sin nadie: «Nadie más quiere ese campo. Déjalo, quítalo («zona quitar {n}») o mándalo, si te siguen.»
+- `zonas`: «Mañana se marcan: {lista}.»
+- Sustituye a «(el campo de cada casa, en «monte»)»: «(cada casa trabaja su campo; dónde está, en «monte»)».
+
+**6. El trueque (P1543).** «la {cosa} vale menos» / «la {cosa} vale más» (con el artículo de la cosa: «el mijo vale más»).
+
+**7. Una vida (P1541, QA 4 punto 9).**
+- Parada de tu robo, si encabezas, en primera del plural: «ya: casi seguro que llegáis tarde; si los alcanzáis, iríais {n} contra {n}.» · «juntar: salís más tarde, pero más.» · «dejar: no salís.» Si no encabezas, se queda en tercera («llegan», «irían»).
+- La tarea de todo el día: «Hoy has hecho: preguntar donde viven los de {fuera} (todo el día) · cuidar.»
+- La vuelta de preguntar, esa misma noche en `robos` con la fecha de hoy; sin cambio de frase.
+
+**8. La parada del caso cerrada el mismo día (QA 4 punto 4, P1534).** En las Novedades, en el orden de la historia: «La vieron entre el ganado de {fuera}, y la devolvieron.» Con reclamación anterior: «vuelve a reclamárselo»; sin ella: «se lo reclama». Lo del robo, entero, en ADR 0063 §21.26.

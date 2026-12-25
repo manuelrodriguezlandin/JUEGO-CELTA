@@ -2306,3 +2306,147 @@ _Diseño: `conflictos.md` §17.3.3 y §17.13 (P1412, P1433). Solo con vecinos y 
 De las 281 órdenes, la casa dijo sí 133 (47,3 %); de las que fueron, devolvieron al verlos 53 y hubo choque en 80 (60,2 %, el `su_castro_choque` de los datos), con **4 de 80 en que cedieron ellos** y 93 heridos nuestros en esos choques (1,16 por choque). **RP3 no cumple** salvo «ninguno domina» (+0,7 %): recupera antes, pero 15,7 días no es la mitad de 23,1; y los heridos (1,09 ×) y los conflictos de peso 3–4 (1,02 ×) no llegan al doble **porque se mide por robo y solo se puede ir en el 18 % de ellos**, y de esos va menos de la mitad. Por partida que va: 0,70 heridos nuestros (93 en 133). **Para Roi:** (1) su castro defendiéndose gana el 95 % de los choques (sus jóvenes, 7–15, × 1,3 contra una partida de 5–8): ir solo sale bien cuando devuelven sin pelear; ¿se baja `su_castro_defensa` o se cuentan solo los que acuden ese día? (2) RP3 por robo o por robo en que se podía ir; (3) los tres multiplicadores del sí, míos.
 
 **Huellas de oro:** sin cambios (la prueba de oro pasa; todo corre con vecinos). Lo que sí cambia con vecinos: cada caso guarda su lluvia aparte, así que la huella de una partida con robos lleva la novena parte (ningún `.esperado` fija esas huellas).
+
+### 21.23 Revisión de las frases de la orden 804 (Iria, 25-12-2026)
+
+**Dictamen: apto con cambios menores (ninguno bloquea).** Sin anacronismos, sin rumbo y sin nombrar a quien el castro no sabe: `raid_block` exige el caso sabido antes de decir nada de «ellos», y el comando comprueba `kRaidNotKnown` primero («Aún no se sabe quién fue…»), así que ni siquiera el porqué de «viven lejos» delata al ladrón. Los nombres del vecino son los dichos (`told_speech`: «los de abajo», «los de más allá de Alto do Castro»), ya aprobados en §21.6 y §21.12, y no son rumbos sino nombres de habla. La otra vía al lado («esperar: la reclamación sigue sola, con un mediador; es lenta, pero sin golpes») es justo lo que pedía §21.15: dos caminos sin empujar a ninguno. Lo bueno: el tono es sobrio, la casa decide («Es su ganado: dirá sí o no»), las razones del «no» son de gente de su tiempo y «a menudo hay golpes» es honrado con lo medido (choque en el 60 % de las partidas, RP3).
+
+**Hallazgos** (`sim/apps/galsim_texto/conflicts_text.cpp`):
+1. **Media · «a casa de {fuera}» frente a «a su castro»** (l. 3387–3413, 4380–4383). Se usan las dos para lo mismo; «a casa de los de más allá de Alto do Castro» suena a una sola casa, cuando la partida va al castro entero y quien defiende son sus jóvenes. Propuesta: «a buscar {lo} al castro de {fuera}» en el parte y en lo que dice al darla («…que vaya con su gente al castro de los de abajo a {buscarla}»). Deja «en su casa» solo en la razón «Son más que nosotros, y en su casa.», que en boca de la casa sí es natural.
+2. **Baja · «Los recibieron a golpes, pero acabaron cediendo»** (l. 3421). El sujeto de «cediendo» se lee bien, pero a medias; mejor «Los recibieron a golpes, pero al final cedieron: {lo} vuelve a casa.»
+3. **Baja · «los hombres de 16 a 45»** (l. 4364): es correcto ahora, pero son cifras escritas en el texto que ya están en `guerra.json` (`edad_max` 45, con nota de que son decisión de diseño). Para Antía: leerlas de los datos, como pide la regla de `lookout_age`. No es un problema de historia.
+4. **Baja · «Hubo golpes.»** (l. 3424), la salida sin asalto en el registro: sobria y válida; solo comprobar que no sale nunca en la práctica, porque deja la historia sin final.
+5. «comarca», «mediador», «reclamación», «Vamos a por lo nuestro», «no lo olvidan»: castellano llano sin marca de época (0020 §5). Nada que cambiar.
+
+**De fondo: ¿ir con la gente de la casa a llevarse el ganado al castro del ladrón tiene apoyo?** [RECONSTRUCCIÓN]. No hay fuente directa para el Noroeste. Las analogías que lo sostienen: (a) [CONSENSO, como texto] Estrabón (III, 3, 5 y 3, 7–8) describe a los montañeses del norte como gente que vive del saqueo entre sí y de sus vecinos: lectura romana y justificadora de la conquista, que vale como indicio de que el robo de ganado y su respuesta armada eran corrientes, no como descripción jurídica; (b) [RECONSTRUCCIÓN] el derecho irlandés temprano regula el embargo de ganado (*athgabál*, «distraint») como vía legal para cobrar a quien no paga o no responde, con plazos y testigos (F. Kelly, *A Guide to Early Irish Law*, 1988, cap. sobre el embargo; obra que conozco, sin página verificada aquí); (c) [RECONSTRUCCIÓN] en las sociedades pastoriles bien documentadas, ir a recuperar lo propio en caliente se distingue del ataque por el plazo, que es exactamente lo que hace el límite de un mes. Línea para el códice: *«Que la casa robada vaya con los suyos a recuperar el ganado al castro del ladrón es una reconstrucción: no hay texto que lo cuente aquí, pero se apoya en lo que Estrabón dice, desde Roma, de los robos entre montañeses, y en derechos antiguos como el irlandés, que permitían llevarse ganado de quien debía, con plazos y testigos.»*
+
+### 21.24 La 804 tras su primera medida: la defensa de su castro, RP3, el sí y la confianza (Roi, 25-12-2026; provisionales P1490–P1496)
+
+_Todo de detalle (0020 §2): provisional, se enseña en la próxima demo. Medido con `galsim_conflict_criteria --rp3 --semillas 200 --anios 10` sobre una copia del código en el borrador (solo el rango del cargador de `su_castro_defensa` abierto a < 1 para poder probar) y copias de `data/`; el repositorio no cambia._
+
+**1. La defensa de su castro (P1490, P1491).** Hoy defiende el castro entero: todos sus jóvenes (22 % de 30–70, 7–15) × 1,3 contra una partida de 5–8. Gana el 95 % de los choques, así que ir no es un dilema sino una moneda al aire con `su_castro_choque`: o devuelven sin pelear, o te vuelves con heridos y sin nada. El jugador no tiene nada que mirar antes de decidir (llevar más gente o mejor no cambia casi nada). **Decido contar solo a los que acuden:** `su_castro_acuden` = **0,65** de sus jóvenes (mínimo 2), y el ×1,3 de defender su casa se queda.
+- **Por qué es realista:** la partida llega de día y sin avisar; parte de los hombres está en el campo, el pasto o el monte, y lo que se reclama es asunto de la casa que robó y de sus parientes (Iria §2.2, el mismo principio que decide quién va de nuestro lado). El resto del castro no quiere pelear por el robo de otra casa: es lo que ya modela el 40 % de «devuelven al ver que vais en serio». Contar a los que acuden mantiene la simetría con nuestra partida, que tampoco es el castro entero. [RECONSTRUCCIÓN, como §17.3.3.]
+- **Por qué es divertido:** el choque pasa a ser una apuesta de verdad (ceden ellos la mitad de las veces, más o menos), y la fuerza de nuestra partida pesa: «Te siguen», gente descansada, menos heridos en casa. «Ellos son más» sale cuando de verdad lo son, y entonces la casa dice que no con razón.
+- **Lo que no hago:** bajar `su_castro_defensa` (el cargador no deja bajarlo de 1, y bajarlo dice «defienden peor su casa», que no es la razón) ni dejarlo como está (ir saldría bien solo cuando devuelven sin pelear: un botón que casi nunca compensa).
+
+Medida (el ×1,3 sobre la parte que acude equivale a bajar `su_castro_defensa`; 0,65 × 1,3 ≈ 0,845; robos en que se podía ir, unos 280 de unos 1 540):
+
+| `su_castro_defensa` equivalente | 1,3 (hoy) | 1,0 | **0,845 (P1490)** | 0,8 | 0,65 | 0,5 |
+|---|---|---|---|---|---|---|
+| La casa dice sí | 47 % | 53 % | **59 %** | 61 % | 64 % | 72 % |
+| Choques (de las que van) | 80 (60 %) | 90 (61 %) | **97 (59 %)** | 100 (58 %) | 108 (59 %) | 123 (61 %) |
+| … ceden ellos | 4 (5 %) | 28 (31 %) | **51 (53 %)** | 55 (55 %) | 73 (68 %) | 104 (85 %) |
+| Heridos nuestros por partida que va | 0,70 | 0,70 | **0,61** | 0,60 | 0,49 | 0,37 |
+| Recuperados enteros · días (podía ir) | 58,7 % · 15,7 | 65,7 % · 13,9 | **71,2 % · 11,8** | 72,9 % · 11,6 | 75,8 % · 10,1 | 81,9 % · 7,8 |
+| Venganzas contra nosotros (reclamar: 248) | 275 | 288 | **286** | 290 | 307 | 321 |
+| Ganado al final frente a reclamar | +0,7 % | +0,9 % | **+0,9 %** | +1,1 % | +0,9 % | +1,3 % |
+
+Con «siempre reclamar», en los mismos robos: 53,5 % recuperados enteros en 23,1 días. Con P1490, ir recupera más y antes, a cambio de unos 0,6 heridos por partida, un peso más en el conflicto, el recelo y un 15 % más de venganzas: un dilema con coste a la vista, no un botón que siempre gana. Por debajo de 0,65 ir domina (ceden casi siempre) y no hay apuesta. La cifra exacta con la regla nueva la mide Antía: con menos defensores cambian también cuántos de los suyos se hieren y cuándo huyen, así que puede moverse unos puntos.
+
+**2. RP3 (P1492, P1493).** Medido **por robo** no puede cumplir nunca: solo se puede ir en el 18 % de los robos y la casa va en la mitad, así que cualquier coste se diluye en el 90 % de robos donde las dos políticas juegan igual. Medido por robo en que se podía ir, aún se diluye con los «no» de la casa, que no son el coste de ir sino otra cosa (el sí, abajo). **Decido:**
+- **RP3 compara «por robo al que fue la partida»** («siempre a su castro») **con «por robo en que se podía ir»** («siempre reclamar»), contando **desde el día en que se podía ir** y **en el conflicto del robo y los que nacen de él** (la misma raíz: venganzas, peleas de la reclamación). Así la herida de la persecución de la noche, que comparten las dos, no entra.
+- **Los umbrales siguen:** días hasta tener el ganado ≤ la mitad; heridos nuestros ≥ × 2; conflictos de peso 3–4 ≥ × 2; ganado al final a ±10 % (este, de toda la partida). El ×2 de los conflictos es casi seguro por construcción (la 804 sube un peso): lo dejo como guarda de que la regla sigue puesta.
+- **Tres nuevas, de la partida misma:** **RP3c** ceden ellos en el choque **35–55 %**; **RP3d** heridos nuestros por partida que va **0,4–0,8**; **RP3e** la casa dice sí en el **45–65 %** de las 804. Las venganzas contra nosotros, sin juzgar.
+
+**3. Los multiplicadores del sí (P1494).** **Confirmo los de Antía:** × 1,5 si quien encabeza es audaz, × 0,5 si es prudente, × 0,5 si la partida es más débil que los que acuden. Con P1490 la casa dice sí el 59 % (dentro de RP3e), y el «no» sale por razones que el jugador puede leer (el carácter de quien encabeza, que se ve en `gente`, y «son más que nosotros»). La fuerza del «débil» (`raid_strength`) cuenta a los que acuden, la misma definición que el choque (P1491).
+
+**4. La confianza +5/−2 (P1495).** **Va ahora, en la misma entrega que P1490**, no en la del prestigio. Al hacer que ir salga bien más a menudo, el coste político es el contrapeso que falta: sin él, la única pega visible es la venganza, que llega tarde. Reglas: solo si la 804 fue orden (si la casa fue sola, las otras casas culpan a esa casa, no a quien organiza): **+5** a la casa robada si vuelve el ganado (devuelto al verlos o cedido en el choque); **−2** a cada una de las demás casas si hubo heridos nuestros en la partida. Por el suceso 48, con dos causas nuevas de confianza, como la 900. Las dos líneas, en el parte del día siguiente con las demás de confianza (frase de Iria).
+
+**5. Las frases de Iria (§21.23) (P1496).** Se aplican las cuatro.
+
+**Para Antía, por orden:**
+1. P1490–P1491: `su_castro_acuden` (0,65, parte, rango 0,1–1) en `guerra.json` y su gemela del validador; `raid_defenders` = suelo(tamaño × `jovenes_parte` × `su_castro_acuden`), mínimo 2; la misma función para el choque y para `raid_strength` (el sí débil y «Ellos son más»). `su_castro_defensa` 1,3 se queda.
+2. P1492–P1493: RP3 como el §2 (conflicto del robo y sus hijos por `root`, desde el día en que se podía ir; por partida que va frente a por robo en que se podía ir) y RP3c–RP3e con `--comprobar`; y el recuento de «Hubo golpes.», que debe dar 0.
+3. P1495: las dos causas de confianza (+5 / −2) por el suceso 48, solo con la 804 dada por el jugador; prueba en `test_raid.cpp` (sí con ganado devuelto, −2 con heridos, nada si fue sola).
+4. P1496, el texto (`conflicts_text.cpp`): «a buscar {lo} **al castro de {fuera}**» en el parte y al darla («…que vaya con su gente al castro de {fuera} a {buscarla}»; «Te siguen: mañana {casa} irá con su gente al castro de {fuera} a {buscarla}»); «en su casa» solo en la razón «Son más que nosotros, y en su casa.»; «Los recibieron a golpes, pero **al final cedieron**: {lo} vuelve a casa.»; las edades de «No hay dos que puedan ir» leídas de `guerra.json` (`edad_min`/`edad_max` de los que salen, como `lookout_age`); «Hubo golpes.» queda como red, pero comprobar que nunca sale (debug o el recuento de RP3). Los `.esperado` de `robo_ir_a_por*` con las frases nuevas.
+5. Medir RP3 entero y apuntar la tabla aquí; si RP3c sale fuera de 35–55 %, mover `su_castro_acuden` entre 0,55 y 0,75 y decírmelo.
+
+### 21.25 Tras la QA 4: dos robos, la parada del caso y la 804 que corta (Roi, 25-12-2026; provisionales P1532–P1534)
+
+_Responde a los puntos 1–4 de la QA 4 de Uxía (`docs/qa/qa4-robo-y-un-ano.md`). Todo de detalle (0020 §2), provisional y sin medir. La regla general de las paradas (P1530) y la coletilla con la orden (P1531) están en `calidad-0082.md` §17.1–§17.2; aquí, lo del robo._
+
+**1. Una persona, una partida (punto 1; P1533).** Con dos robos la misma noche, la parada dijo «Nicer con Veroblius» y «Nicer con Caturo», y el parte mandó a los mismos dos tras los dos robos mientras Caturo, el robado, se quedaba en casa. Es la regla de §20 («lo que el texto afirma antes de que pase, o pasa, o no se afirma») rota, y además imposible.
+- **Regla:** nadie va en dos partidas el mismo día. Las partidas se forman **cada casa tras su robo primero**: la casa robada y sus parientes (por cercanía de parentesco, la de `pick_party`) van tras el suyo; quien es pariente de las dos casas va con la más cercana (empate: el robo con más cabezas). Después, los demás llenan la partida más corta, sin pasar de `partida_max`. Encabeza, por defecto, alguien de la casa robada si puede ir (`default_leader` dentro de esa partida). Si a una partida no le quedan dos, queda en «dejar» y la parada lo dice («Para el robo 2 no quedan dos que puedan ir.»).
+- **Una sola definición:** la misma función forma las dos partidas para la parada (`preview`, `stop_chases`) y para la persecución; las órdenes de un robo (`perseguir <robo> …`, `papel`) se aplican sobre ella, y si el jugador mueve a alguien a un robo, sale del otro.
+- **Medir:** en `--perseguir`, con `robo-forzado` doble, 0 personas en dos partidas del mismo día (PL1c ampliado: el «encabeza» por defecto de la parada es el de la partida en las dos).
+
+**2. La parada del caso, solo con el caso abierto (punto 4; P1534).** El 5-X la parada dijo «lo reclamará… ahora con la vaca vista» justo debajo de «la devolvieron». Por P1530 (prueba 3), **la parada del caso (P1441) sale solo si el caso sigue abierto al final del día.** Si se cerró ese día (devuelto, cedido, perdido, P1478), **no corta**, y lo que se supo y cómo acabó van juntos en las Novedades, en el orden de la historia: «La vieron entre el ganado de los de Alto do Castro, y la devolvieron.» (Iria). «Vuelve a reclamárselo» solo si hubo una reclamación antes de ese caso; si no, «se lo reclama». Un caso que se dio por perdido (`dejarlo`) y luego se ve la res: lo decide la regla que ya hay (la res vista abre la reclamación, P1444), pero la frase es «Lo dabais por perdido, pero la han visto entre el ganado de {fuera}: se lo reclama.» y sí corta, porque vuelve a haber algo que decidir.
+
+**3. La 804 corta, y su resultado queda en `robos` (punto 2; P1532).**
+- **Cuándo corta:** al final del día en que se resuelve la ida (el suceso 128), en `seguir` y `seguir hasta aviso`: **siempre si fue orden tuya** (la excepción de P1530: es el resultado de una orden de riesgo que diste, y si avanzaste con un salto largo no lo verías), y **si la casa fue sola, solo si hubo golpes** (heridos de cualquiera de los dos lados: viene una venganza y la orden «postura atentos» tiene sentido). Una casa que fue sola y volvió con lo suyo sin pelear no corta: va al parte. Si el mismo día salta también la parada de P1448 (la venganza anunciada, un herido grave nuestro), es **una sola parada** con las dos líneas (`war_warnings` ya junta).
+- **La línea del corte** (Iria): «Fueron a por {lo} de {casa} al castro de {fuera}: {resultado}.», con los resultados de §21.22 («devolvieron {lo} al ver que iban en serio» · «hubo golpes, pero al final cedieron» · «los recibieron a golpes y volvieron sin nada» · «no quedaban dos que pudieran ir»). Coletilla (P1531): con golpes, «postura atentos»; sin golpes, ninguna.
+- **En `robos`:** la marca del caso deja de ser «El {día} fueron a buscarla a su castro: no lo olvidan.» y dice el resultado y lo que queda abierto: «El {día} fueron a buscarla al castro de {fuera}: los recibieron a golpes y volvieron sin nada. {Fuera} reclaman ahora por los golpes.» (la segunda frase, solo si abrieron reclamación o venganza contra nosotros). Si el caso sigue abierto, debajo solo queda el camino «esperar» (la 804 es una vez por caso); si se cerró, pasa a «ROBOS ACABADOS» con el acabado de §21.22. La confianza de P1495 (+5 / −2) sale en el parte del día siguiente, como ya está decidido.
+- **Medir:** CT-W1 (P1448) con la 804 dentro: el jugador «siempre a su castro» de RP3, media de paradas de guerra ≤ 1,5 al año (sin juzgar la primera vez); y SV con `robo_ir_a_por_golpes` jugado con `seguir hasta aviso`: «Se corta el tiempo» el día de la ida.
+
+**4. `ir-a-por` en la parada con `res-vista` (punto 3).** Sin regla nueva: es P686 (el texto comprueba lo que el núcleo comprobará al aplicar mañana). Si al aplicarla mañana el caso estará sabido, la orden se acepta; si no, la respuesta es «Hasta mañana no se sabe a quién reclamarlo.» (Iria). Solo pasa con la herramienta de `--pruebas`; prioridad baja.
+
+**Para Antía:** puntos 3, 4 y 5 de `calidad-0082.md` §17.14 (la 804, la parada del caso, una persona una partida) y el 12 (este punto 4). **Para Iria:** las frases entre comillas de 1–4.
+
+### 21.26 Palabras de la QA 4 del robo (Iria, 25-12-2026)
+
+_Las frases de §21.25 (1–4). Nunca se nombra a un vecino que el castro no sabe; {fuera} es «los de Alto do Castro» solo cuando se sabe._
+
+1. **Dos robos, una partida por persona:** «Para el robo {n} no quedan dos que puedan ir.» Si el jugador mueve a alguien: «{persona} va ahora tras el robo {n}, no tras el {n}.»
+2. **El caso cerrado el mismo día (no corta):** «La vieron entre el ganado de {fuera}, y la devolvieron.» · cedido: «… y dieron algo por ella.» · perdido: «… pero no la devuelven: se queda así.» Reclamación nueva: «La casa de {casa} se lo reclama.»; con una anterior: «La casa de {casa} vuelve a reclamárselo.» Dado por perdido y vista después (sí corta): «Lo dabais por perdido, pero la han visto entre el ganado de {fuera}: la casa de {casa} se lo reclama.»
+3. **La 804, línea del corte:** «Fueron a por {lo} de la casa de {casa} al castro de {fuera}: {resultado}.» Resultados: «se la devolvieron al ver que iban en serio» · «hubo golpes, pero al final cedieron» · «los recibieron a golpes y volvieron sin nada» · «no quedaban dos que pudieran ir». Con golpes, coletilla: «Pueden venir a vengarse: «postura atentos».»
+   **En `robos`:** «El {día} fueron a buscarla al castro de {fuera}: {resultado}.» y, solo si abrieron algo contra nosotros, «Ahora son ellos los que reclaman, por los golpes.» Si sigue abierto: «Ya no se puede volver a ir: queda esperar.»
+4. **`ir-a-por` antes de saberse:** «Hasta mañana no se sabe a quién reclamárselo.»
+
+Nota de certeza: la ida armada a recuperar ganado y la reclamación por las heridas son [RECONSTRUCCIÓN] por analogía (derecho consuetudinario irlandés y robo de ganado en sociedades pastoriles atlánticas), como el resto de la línea del robo; nada nuevo que añadir al códice.
+
+### 21.27 Hecho tras la medida de Roi: los que acuden, RP3 por partida, la confianza +5/−2 y las frases (Antía, 25-12-2026; rama `claude/robo-804b`)
+
+_Solo con vecinos y conflictos encendidos: las huellas de oro no cambian._
+
+**1. Los que acuden (P1490, P1491).** `su_castro_acuden` en `guerra.json` y su gemela del validador (parte, 0–1). `raid_defenders` = suelo(tamaño × `jovenes_parte` × `su_castro_acuden`), mínimo 2 (antes, mínimo 1 y sin la parte), y es la única cuenta: la usan el choque (`resolve_raids`), `raid_strength` (el sí débil y «Ellos son más») y `raid_party` (los ladrones de la partida). `su_castro_defensa` 1,3 se queda.
+
+**2. El ajuste (punto 5).** Con 0,65, RP3c dio **56,6 %** (56 de 99 choques): un punto por encima. Medí 0,7 y 0,75 con una copia de `data/` (`--datos`): **0,7 → 46,4 %** (45 de 97), 0,75 → 34,4 % (fuera por abajo). **Queda 0,7**, en el centro de la banda; es el único cambio sobre lo que decidió Roi (P1490 decía 0,65).
+
+**3. RP3 tal como P1492–P1493** (`galsim_conflict_criteria --rp3 --semillas 200 --anios 10 --comprobar`, release, 4 min; con 0,7):
+
+| | «Siempre reclamar» (robos en que se podía ir) | «Siempre a su castro» (robos a los que fue la partida) |
+|---|---|---|
+| Robos · en que se podía ir · comparados | 1 544 · 286 · 286 | 1 510 · 279 · 164 |
+| Recuperados enteros · días desde que se podía ir | 53,5 % · 18,0 | 84,8 % · 3,2 |
+| Vuelve de lo robado | 54,7 % | 85,3 % |
+| Heridos nuestros por robo (desde ese día, en el conflicto y sus hijos) | 0,161 | 0,738 (4,6 ×) |
+| Conflictos de peso 3–4 por robo (la reclamación y los nacidos desde ese día) | 1,175 | 1,409 (1,2 ×) |
+| … solo los nacidos desde ese día (sin juzgar) | 0,178 | 0,409 (2,3 ×) |
+| Venganzas contra nosotros (toda la partida, sin juzgar) | 248 | 274 |
+| Ganado al final (vacas ×3, por partida) | 121,4 | 123,2 (+1,5 %) |
+
+De las 279 órdenes, la casa dijo sí 164; devolvieron al verlos 67 y hubo choque en 97 (59,1 %), con 45 en que cedieron ellos; 105 heridos nuestros en esos choques.
+
+| Criterio | Valor | |
+|---|---|---|
+| Días ≤ la mitad | 3,2 frente a 18,0 | cumple |
+| Heridos ≥ × 2 | 4,6 × | cumple |
+| Conflictos de peso 3–4 ≥ × 2 | 1,2 × | **NO CUMPLE** |
+| Ganado a ±10 % | +1,5 % | cumple |
+| RP3c ceden ellos 35–55 % | 46,4 % | cumple |
+| RP3d heridos por partida que va 0,4–0,8 | 0,64 | cumple |
+| RP3e sí 45–65 % | 58,8 % | cumple |
+| «Hubo golpes.» = 0 | 0 (en las dos tandas) | cumple |
+
+**Para Roi: el ×2 de los conflictos no sale «por construcción».** La reclamación del robo entra en las dos tandas, y en «siempre reclamar» ya llega a peso 3–4 en la mayoría (1,175 conflictos pesados por robo, casi todo la reclamación misma): la 804 la sube un peso (el 100 % de las reclamaciones de las partidas que van acaba con más peso que el día en que se podía ir; con reclamar, el 0 %), pero no puede doblar un número que ya está cerca de 1. Contando solo los conflictos de peso 3–4 que nacen desde ese día (venganzas y peleas), da 2,3 × y cumpliría. Dejo el criterio como lo escribiste (`--comprobar` sale con 1) y las dos cifras a la vista; ¿lo cambias a «los nacidos» o a «la reclamación sube de peso»?
+
+**4. La confianza +5/−2 (P1495).** Dos parámetros nuevos, `su_castro_confianza_vuelve` (5) y `su_castro_confianza_heridos` (2), en `guerra.json` y el validador. Al final del día de la partida, solo si fue orden y con el mando encendido, `raid_trust` anota el suceso 48 con importe 0: causa **18 `kRaidBack`** (objeto, la casa robada) si vuelve el ganado (devuelto al verlos o cedido en el choque) y causa **19 `kRaidWounded`** si el choque dejó heridos nuestros (el `clash_ours_of` de su asalto). El prestigio corre antes que los conflictos, así que los lee a la mañana siguiente del registro de ayer, con `ConflictSystem::raid_on(ayer)` de puerta (sin recorrer el registro los demás días): +5 a la casa robada (causa de confianza 17) y −2 a cada una de las demás casas de la asamblea (causa 18). Con la casa sola, nada. Prueba en `test_raid.cpp` (24 semillas con «Te siguen»: 19 con el ganado de vuelta y 11 con heridos; el aviso solo cuando toca, el cambio de confianza al día siguiente, con su signo y su tope, y nada con la casa sola).
+
+**5. Las frases (P1496, Iria §21.23).** «al castro de {fuera}» en el parte (sucesos 127 y 128) y al dar la orden («…que vaya con su gente al castro de {fuera} a {buscarla}»; «Te siguen: mañana {casa} irá con su gente al castro de {fuera} a {buscarla}»); «en su casa» solo en «Son más que nosotros, y en su casa.»; «Los recibieron a golpes, pero al final cedieron: {lo} vuelve a casa.»; las edades de «No hay dos que puedan ir» salen del papel de los que salen de `guerra.json` (`roles[kRoleParty]`, la misma regla que `go_block`). «Hubo golpes.» se queda como red (0 en RP3). He dejado «Ellos son más, y defienden su casa.» como estaba (no es «en su casa», pero si Iria quiere «defienden su castro», es una palabra). **[→ IRIA]** las dos líneas nuevas del parte, el día de la partida (como la del fuego que se escapa): «La casa de {cabeza} se fía más de ti: mandaste a buscar su ganado, y ha vuelto.» y «Las demás casas se fían algo menos de ti: de su castro han vuelto heridos de los nuestros, y fuiste tú quien los mandó.»
+
+**Casos «se ve»:** con los que acuden, en `robo_ir_a_por` (semilla 12) la casa ya no dice «Son más» sino «No vamos a arriesgar a los nuestros por esto.», y en `robo_ir_a_por_golpes` (semilla 10) siguen sin la vaca pero sin herido. Dos nuevos: `robo_ir_a_por_cede` (semilla 32: golpes, al final ceden, cuatro heridos, las dos líneas de la confianza) y `robo_ir_a_por_mas` (semilla 1: «Ellos son más» y el «no» por lo mismo).
+
+**Huellas de oro:** sin cambios. Con vecinos cambia lo que sale de cada choque en su castro (menos defensores), y con mando, el registro de una partida con 804 lleva los sucesos 48 nuevos.
+
+### 21.29 RP3 y los que acuden: criterio (Roi, 25-12-2026; provisionales P1582–P1583)
+
+- **RP3 se cuenta desde el día en que se podía ir (opción a, P1582).** Lo que se pregunta es qué cuesta en enfrentamientos entrar en su castro frente a reclamar; la reclamación del propio robo existe en las dos políticas y solo diluye la diferencia. Así da 2,3× y cumple ≥ 2×. Se descarta «la reclamación sube de peso» (100 % / 0 %) porque mide una definición, no una consecuencia: siempre cumpliría.
+- **`su_castro_acuden` = 0,7 (P1583).** Con 0,65 RP3c da 56,6 % (fuera de 35–55 %), con 0,75 da 34,4 % (fuera); 0,7 da 46,4 %, en el centro, con margen ante el ruido de las semillas. Para el jugador: entrar en su castro sale bien algo menos de la mitad de las veces, un riesgo que se piensa.
+
+### 21.30 Revisión de las frases de §21.27 (Iria, 25-12-2026)
+
+1. **Confianza +5 de la casa robada:** vale tal cual. «La casa de {cabeza} se fía más de ti: mandaste a buscar su ganado, y ha vuelto.»
+2. **Confianza −2 de las demás casas:** cambio. «de su castro» es ambiguo justo después de «Las demás casas» (se lee como el castro de esas casas, el nuestro). Propuesta: «Las demás casas se fían algo menos de ti: mandaste a los nuestros a por el ganado, y han vuelto heridos.» No nombra a nadie, así que vale aunque el parte no diga de dónde.
+3. **«Ellos son más, y defienden su casa.»** → «Ellos son más, y defienden su castro.» Coherente con «al castro de {fuera}» de §21.23 y §21.26; «en su casa» sigue solo en «Son más que nosotros, y en su casa.».
+
+Certeza: sin cambios (la ida a recuperar ganado y su coste en confianza, [RECONSTRUCCIÓN] como el resto de la línea del robo; §21.26). Los casos `robo_ir_a_por_cede` y `robo_ir_a_por_mas` deben cambiar sus agujas con 2 y 3.

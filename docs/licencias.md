@@ -151,6 +151,27 @@ El molino de vaivén, los golpes de cantería y las reverberaciones son **sínte
 
 Retirados de U1a y archivados en `docs/audio/u1a-retirados/` (no se importan en Unreal): `lecho_lluvia_26220.ogg` (26220, Walter_Odington, CC0: grabada desde un tercer piso, con el goteo del canalón) y `corneja_1_56234.ogg`, `corneja_2_56234.ogg` (56234, Q.K., CC0: sin especie ni lugar en la ficha). Siguen siendo CC0; se retiran por la revisión histórica, no por la licencia.
 
+**Muestras de U3b y U3c: colocar un sitio y el robo con pelea en el cercado** (`docs/audio/castrolandin-colocar-sitio.ogg` y `castrolandin-cercado-robo-pelea.ogg`, 2026-12-25; `docs/audio/mezcla_u3.py`; `sonido.md` §18): solo grabaciones CC0 y la interfaz propia de `docs/audio/interfaz/`, sin síntesis. Reutiliza 276294, 446019, 346853, 418425, 535629, 179365, 465699, 231317, 414767, 688869, 163727, 440865, 438152, 770097 y 319208 (ya arriba). Nuevas, con la licencia leída en su página el 2026-12-25 (enlace a `creativecommons.org/publicdomain/zero/1.0/`):
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [369816](https://freesound.org/people/felix.blume/sounds/369816/) «Hammering a wood pole with a wooden log» | felix.blume | CC0 1.0 | Estaca clavada con un tronco (solo 0,25 s de seis golpes, con paso bajo de 1,2 kHz: entre golpes hay aves de Tierra del Fuego) | — |
+| [664929](https://freesound.org/people/vestibule-door/sounds/664929/) «rope leathery creaking.wav» | vestibule-door | CC0 1.0 | El cordel que se tensa (y su «tic» en la interfaz) | — |
+| [574444](https://freesound.org/people/thecrow_br/sounds/574444/) «Staff.mp3» | thecrow_br | CC0 1.0 | Madera contra madera en la pelea (palos) | — |
+| [485279](https://freesound.org/people/Joao_Janz/sounds/485279/) «Wooden Stick Swing 1_4» | Joao_Janz | CC0 1.0 | Palo o tizón que corta el aire | — |
+| [480805](https://freesound.org/people/craigsmith/sounds/480805/) «R15-73-Small Group of Men Shouting.wav» | craigsmith | CC0 1.0 | Gritos sin palabras (al revés, ×0,85, por debajo de 600 Hz y en llamadas cortas) | — |
+| [321669](https://freesound.org/people/darranambler/sounds/321669/) «Heavy Breathing Man/Boy.WAV» | darranambler | CC0 1.0 | Respiración de esfuerzo tras la pelea y en el rastro | — |
+| [852535](https://freesound.org/people/CAT-FOX_ALEX/sounds/852535/) «EarlyFiles-TSR-Yell-Female Yell 2-Single Yell-Oh» | CAT-FOX_ALEX | CC0 1.0 | Llamada de alarma de mujer sin palabras (marcador) | — |
+
+**Muestra de la apertura de 60 s de la demo (mejora 8): la llegada desde Alto do Castro** (`docs/audio/castrolandin-apertura-llegada.ogg`, 2026-12-25; `docs/audio/mezcla_apertura.py`; `sonido.md` §19.3): solo grabaciones CC0 ya anotadas arriba y la interfaz propia (`ui_pano_abrir`), sin síntesis y **sin ninguna fuente nueva**. Usa 276294, 656680, 734533, 418425, 163727, 210511, 581240, 257858, 438152, 231317, 188208, 465699, 454062, 440865, 446019, 319208, 787860, 179365, 414767 y 688869 (CC0 1.0; licencias leídas en su página del 16-12 al 25-12, `docs/audio/fuentes.md`).
+
+**Muestra de la primera persona de Una vida (U4a): de la croa a la cabaña y junto al fuego** (`docs/audio/castrolandin-primera-persona-cabana.ogg`, 2026-12-25; `docs/audio/mezcla_primera_persona.py`; `sonido.md` §20.9): solo grabaciones CC0 y `lecho_calma.ogg` (mezcla propia de CC0, arriba), sin síntesis. Reutiliza 188208, 399540, 512741, 787860, 465699, 163727, 210511, 418425 y 440865 (ya arriba). Nuevas, con la licencia leída en su página el 2026-12-25 (enlace a `creativecommons.org/publicdomain/zero/1.0/`):
+
+| Sonido (Freesound) | Autor | Licencia | Uso | Atribución |
+|---|---|---|---|---|
+| [720441](https://freesound.org/people/bruno.auzet/sounds/720441/) «bare foot on a summer path» | bruno.auzet | CC0 1.0 | Pasos propios descalzos en tierra y hierba seca (fuera) y, filtrados y con sala, en el suelo de tierra de la cabaña | — |
+| [734248](https://freesound.org/people/yfjesse/sounds/734248/) «(binaural) fire crackling» | yfjesse | CC0 1.0 | El hogar de cerca dentro de la cabaña (sin su retumbo bajo 150 Hz) | — |
+
 **Atribución obligatoria de `lecho_orballo.ogg` (CC BY 4.0), en los créditos del juego y de la demo:** «Regen_inhet_Bos_kort.wav» de HerbertBoland, https://freesound.org/people/HerbertBoland/sounds/28136/, licencia https://creativecommons.org/licenses/by/4.0/. Recortado, filtrado, en bucle y mezclado.
 
 ### Retratos y figura de la maqueta v4 (`tools/render/humano.py`, `figura.py`, `retratos.py`, `tu_figura.py`; `docs/maquetas/menus/v4/`, 2026-12-16, decisión 0044)
@@ -190,6 +211,12 @@ Calcas de pezuña de vaca, oveja, cabra y cerdo, de pie descalzo y de zapato baj
 
 ### Solares, cabaña fantasma y capa de pintar (`tools/render/solares_juego.py`, `game/Fuentes/Solares/*.fbx`, `*.png` y `manifiesto.json`; lámina `docs/capturas/render/solares-juego.jpg`; 2026-12-24)
 Estacas, cordel, surco y remates de la estaca central con tres LOD, la cáscara de la cabaña fantasma, el calco del surco, las texturas de la capa de pintar campos y pastos y la lámina: **material propio**, generado por código con Blender (`bpy`), numpy y Pillow, sin recursos de terceros. Los cuatro iconos de la ayuda (`ic_ayuda_llano`, `ic_ayuda_abrigo`, `ic_ayuda_agua`, `ic_ayuda_piedra`) son dibujo propio dentro del kit de la interfaz (`interfaz_kit.py`). Fuentes de la lámina: Marcellus SC y Alegreya Sans (OFL, ya anotadas con el kit).
+
+### Herramientas de mano de la primera persona (`tools/render/herramientas_juego.py`, `game/Fuentes/Herramientas/*.fbx` y `manifiesto.json`; lámina `docs/capturas/herramientas-mano.jpg`; 2026-12-25)
+Hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo con tres LOD y sus sockets de agarre: **material propio**, generado por código con Blender (`bpy`) y numpy, sin texturas, escaneos ni recursos de terceros; las formas salen de la biblia histórica, no de otros juegos. La mano de la lámina es un maniquí propio de tubos (no va al juego). Tipografías de la lámina (solo ahí): Caladea (Apache 2.0) e Inter (SIL OFL 1.1), del sistema.
+
+### Interiores de las cabañas de 4 y 5 m para la primera persona (`tools/render/interiores_juego.py`, `game/Fuentes/Interiores/*.fbx` y `manifiesto.json`; lámina `docs/capturas/interiores-cabana.jpg`; 2026-12-25)
+Suelo, banco corrido, lechos, hogar de día y de noche, leña, colgadero, hollín bajo la cubierta, clavijas y puerta cerrada con tres LOD: **material propio**, generado por código con Blender (`bpy`) y numpy, sin texturas, escaneos ni recursos de terceros; las formas y el sitio de cada cosa salen de la biblia histórica, no de otros juegos. La lámina usa además las mallas propias de las cabañas y los objetos (ya anotadas). Tipografías de la lámina (solo ahí): Caladea (Apache 2.0) e Inter (SIL OFL 1.1), del sistema.
 
 ### Kit de la interfaz para Unreal (`tools/render/interfaz_kit.py`, `tools/render/interfaz_kit/`, `game/Fuentes/Interfaz/*.png`, `svg/` y `manifiesto.json`; `tools/unreal/interfaz_importar.py`; 2026-12-22)
 Marcos, barra, botones, fichas, avisos, rueda, semáforo, iconos y cursor, y las láminas `docs/capturas/interfaz/kit-*.jpg`: **material propio**, SVG escritos por código y pasados a PNG con el Chromium de Playwright (herramienta, no se distribuye con lo que genera), Pillow y numpy. La barra de arriba es el dintel de granito de la maqueta (`motivos.py`, propio); los iconos salen de `maqueta_menus/iconos.svg` (propio) salvo leña, piedra y bellota, nuevos. Las fuentes que usa la interfaz son las de la maqueta, ya anotadas abajo (Marcellus SC, Alegreya Sans y Alegreya, SIL OFL 1.1): se importan en Unreal desde `tools/render/maqueta_menus/fuentes/` con su `OFL-*.txt` al lado, sin cambiarles el nombre. Los fondos de las láminas son renders propios (la previa de U1 y la vista de la persona del año 1) y los retratos, los de la maqueta v4.

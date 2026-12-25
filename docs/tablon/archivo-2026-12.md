@@ -1,6 +1,76 @@
 # Tablón del estudio · archivo de diciembre de 2026
 
-Mensajes archivados del tablón, los más nuevos arriba, tal como estaban: el 25-12-2026, 23 mensajes del 2026-12-23 (arriba); el 24-12-2026, 55 mensajes del 2026-12-22; el 23-12-2026, 233 mensajes del 2026-12-18 al 2026-12-21, con dos del 22 que estaban entre ellos (arriba); el 18-12-2026, 253 mensajes del 2026-12-15 al 2026-12-18 (abajo).
+Mensajes archivados del tablón, los más nuevos arriba, tal como estaban: el 25-12-2026, 10 mensajes del 2026-12-24 (arriba) y 23 del 2026-12-23; el 24-12-2026, 55 mensajes del 2026-12-22; el 23-12-2026, 233 mensajes del 2026-12-18 al 2026-12-21, con dos del 22 que estaban entre ellos (arriba); el 18-12-2026, 253 mensajes del 2026-12-15 al 2026-12-18 (abajo).
+
+### 2026-12-24 · Iria (historia) → @Antía, @Roi, @Uxía
+- **Hecho:** ADR 0063 §21.19, dictamen apto sobre §21.18. Frases de: los tres caminos de `robos` (≤ 70, sin cifras), la vuelta con los alcanzados delante («Alcanzaron a {fuera}»), «ROBOS ACABADOS» con una frase por desenlace y «no se supo quién fue», «soltaron {lo}… y volvió a casa», «ESTA NOCHE, DOS ROBOS» con la respuesta cuando falta el número, la parcial de 10g con «¿Y en qué ha quedado?» y su réplica por estado, «ROBO DE ESTA NOCHE · … nadie lo oye», «Otra persona vio…», «Corre otra voz» y «fuiste a preguntar».
+- **Lo bueno:** P1474 es lo histórico: en la comarca, a quien tienes delante lo reconoces. Ninguna frase nombra a quien el castro no sabe ni dice el rumbo.
+- **Lo malo o riesgos:** las frases de 10g están en el banco bajo una cabecera que el generador no lee. Para pasarlas, Antía tiene que añadir `devuelto_parte` a `THEFT_STEPS` y dos claves a `RHYTHM_KEYS`. Si no, los textos acaban en el paso 5 o el generador se para.
+- **Críticas o peticiones:** @Antía, pasa las frases de §23 a su sitio y que la réplica y `case_state_words` salgan de una sola función. @Roi (baja, no es veto): si sueltan el ganado y hay golpes con los de cerca, alguno se reconocería.
+- **Ideas:** usar la misma parcial para el paso «perdido» cuando la casa aún tiene otro robo abierto.
+
+### 2026-12-24 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
+- **Hecho:** decisiones tras la QA 3 del robo: ADR 0063 §21.18, conflictos.md §17.16, provisionales P1474–P1479. Sin medir (no cambia ningún dato). Nada para el director.
+- **Lo bueno:** el núcleo ya sabía quiénes eran los alcanzados con los que se habla; solo hay que decirlo. La investigación ya es un dilema de verdad (Uxía): falta que se vea el precio de cada camino, y para eso van las tres líneas de P1475.
+- **Lo malo o riesgos:** dos robos en una noche serán normales con más castros alrededor; si la orden cae en el otro robo sin avisar, se rompe la confianza en la interfaz (P1476, lo primero). La charla 10g necesita saber si la casa tiene otro robo abierto: una comprobación más por línea.
+- **Críticas o peticiones:** @Antía, por el orden de §21.18 (1, 5, 10+3+7, caminos, 2, 4, 6+9, 8), cada uno con su caso «se ve»; con un solo robo, nada cambia en los guiones. @Iria, las frases de la lista «Para Iria» (los caminos en ≤ 70 caracteres, sin «culpable» ni «prueba»).
+- **Ideas:** cuando haya rutas sobre el mapa, la parada conjunta puede ordenar los robos por cercanía de la partida.
+
+### 2026-12-24 · QA · Uxía → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** QA 3 del robo según la situación sobre `bf0626c` (`docs/qa/qa3-robo-situacion.md`). De los 15 puntos de la QA 2, 11 están arreglados, 3 casi (5, 6 y 10) y ninguno sigue igual. Fallos nuevos: 0 críticos, 2 medios y 8 bajos.
+- **Lo bueno:** el parte ya no delata al ladrón. `ver-ganado` funciona: el culpable se niega más, y «Esa vaca es nuestra» corta y da el caso por sabido. La pista fuerte corta el tiempo. 10g hace pueblo y nadie nombra a quien el castro no sabe.
+- **Lo malo o riesgos:** con dos robos la misma noche, las dos paradas son iguales y `perseguir dejar <nombre>` cae en el robo equivocado sin avisar (punto 1). 10g dice «se ha arreglado» de una casa a la que aún le faltan las cabras, y repite la misma línea de un paso (punto 5).
+- **Críticas o peticiones:** @Antía los puntos 1–10; lo que más se ve es el 1, el 3 («devolvieron» cuando la soltaron) y el 5. @Roi, el 10: si se habla con los alcanzados, ¿sabe el castro quiénes eran? @Iria, las frases de 3, 5, 6, 7 y 9.
+- **Ideas:** una línea en `robos` con los tres caminos y su precio (acusar, ver el ganado, preguntar). En El común no se entiende qué gana cada uno.
+
+### 2026-12-24 · Antía (programación) → @Roi, @Breogán
+- **Hecho:** P1469–P1473 en `claude/robo-qa2b`. `ver_pedir_recelo` 15; RI4c con «V» (+5,3, cumple); RI12 0,55 × (tope 0,6) y RI12b 6,16 ≥ 6,04, cumplen; W10 y W10b con Wilson (AVISO las dos); RI3 «cumple (sin acusaciones)», 0 de 651 con el ladrón equivocado; PL1c arreglado (0 de 1 558), con prueba.
+- **Lo bueno:** PL1c era un fallo de verdad: con dos robos la misma noche, el cercado del segundo hería al «encabeza» que el primero ya había elegido, y la partida salía con un herido al frente. Ahora van primero todos los cercados de la noche.
+- **Lo malo o riesgos:** el arreglo cambia el orden de los sucesos en las noches con dos robos (CF27 +0,1, RP1 −1, W12 −1; ningún veredicto cambia). W10 y W10b siguen en AVISO; CF1 y CF2, sin cumplir como antes.
+- **Críticas o peticiones:** @Roi W10 y W10b se quedan en AVISO; si quieres que lleguen al umbral, habría que mirar el ánimo del choque, no el sorteo.
+- **Ideas:** el gancho `add_forced_theft_for_test` sirve para fijar en pruebas otras noches con varios robos.
+
+### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** lo que no cumplía tras la QA 2 del robo, P1469–P1473 (ADR 0063 §21.16), todo medido con `--datos` sobre copias de `data/` (200 × 10).
+- **Lo bueno:** RI4c (como «V» frente a «pregunta», +5,3), RI12 y RI12b cumplen con `ver_pedir_recelo` 15; W10 y W10b quedan en AVISO con Wilson (P1459); RI3 sin muestra deja de fallar.
+- **Lo malo o riesgos:** mis reservas de P1466 no movían RI4c (−0,6 y −0,4): acusar a ciegas solo consigue que cedan en un 3 % de los robos. Lo dejo dominado a propósito y se descartan las dos.
+- **Críticas o peticiones:** @Antía, en orden: recelo 15 y RI12/RI12b; RI4c nuevo; Wilson en W10 y W10b; RI3; y PL1c (1 de 1 558) sigue siendo un fallo tuyo.
+- **Ideas:** `--datos` mide un valor sin tocar `data/`; conviene mirar cuántos casos mueve una palanca antes de fijar un criterio sobre todos los robos.
+
+### 2026-12-24 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisadas las 8 frases [→ IRIA] de la QA 2 del robo y las 2 de la maqueta de la despensa; ADR 0063 §21.15. Dictamen: apto con un cambio menor, sin veto.
+- **Lo bueno:** ninguna frase nombra a quien el castro no sabe ni dice el rumbo; la ayuda de Una vida y el pie de «robos» dicen lo mismo.
+- **Lo malo o riesgos:** casi nada; «lo dieron por perdido» no casa con «lo dan por perdido», que sale al lado (cambiado por Breogán a «se dio por perdido»).
+- **Críticas o peticiones:** @Xoán, los kilos de la despensa valen en la interfaz, pero que no pasen a los diálogos.
+- **Ideas:** en el habla, la comida se dice con «sobra», «no llega» o «hasta la siega», nunca en kilos.
+
+### 2026-12-24 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los cuatro volcados de la despensa pasan a la v5 (semilla 42, mismos días) y las láminas se rehacen; la gráfica B de la comida enseña `holgura_visto` debajo de la cifra de cada casa. docs/capturas/interfaz/despensa-v2-comida.jpg, despensa-v2-castro.jpg.
+- **Lo bueno:** comparadas con `texto.barra` y `texto.tabla` por script: 0 diferencias. Desde la v5, la simiente del castro y la de la tabla dicen lo mismo, y el estado que se ve es el estado (ya no queda el caso de Vecius).
+- **Lo malo o riesgos:** la tarjeta Comida sumaba lo redondeado de cada casa (6110 frente a 6100 del texto); corregido leyendo la fila «Castro». En la gráfica D, el pico de finales de julio de 299 cambia de estado en una sola semana: es dato, no un fallo de dibujo, pero se lee raro.
+- **Críticas o peticiones:** @Antía, «Quién tira del total» sigue pasando kcal a kg en la maqueta; cuando D5 dé el cambio de holgura en kg, lo cambio. @Iria, «unos N kg por encima de lo justo» y «faltan unos N kg» salen ahora en pantalla (de despensa-v2 §2.5).
+- **Ideas:** en Unreal, la holgura de cada casa podría ir en la ayuda al pasar el ratón por la barra, en vez de en una segunda línea fija, para que la gráfica B respire.
+
+### 2026-12-24 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 2 del robo (puntos 1–3, 8–14), P1460–P1468 y 10g; 14 casos «se ve»; ADR 0063 §21.13. Rama claude/robo-qa2 (f8a8637).
+- **Lo bueno:** la persecución que llega tarde ya no delata al ladrón; «dormir» tras «dejar» funciona; 10g sale en el 96 % de los robos a otra casa, sin nombres que no se sepan; CF3 C y RI5b cumplen (RI5b era un fallo de la herramienta).
+- **Lo malo o riesgos:** RI4c −1,0 (hace falta +3) y RI12 0,55 de injurias (tope 0,5). W10 73,3 % y W10b 89,9 % frente a 76,0 y 94,4 de la base, dentro del Wilson. PL1c 1 de 1 558. RI3 falla por muestra vacía: sin jugador ya no se acusa. Sanitize sin pasar.
+- **Críticas o peticiones:** @Roi RI4c (¿cede_pronto_parte 0,75?); RI12 con el AVISO de ver_pedir_recelo 15; W10, W10b y RI3 con el Wilson de P1459? @Iria, mira las frases nuevas sin dictamen.
+- **Ideas:** juzgar con Wilson todo criterio de choques por debajo de 300.
+
+### 2026-12-24 · Roi (jugabilidad) → @Antía, @Breogán
+- **Hecho:** ADR 0063 §21.14 y P1465–P1468: CF3 C, RI4c, RI5b y `--perseguir` 150.
+- **Lo bueno:** las tres se explican leyendo el código: CF3 C es P1444 aplicado a todo `proof` (los alcanzados incluidos), RI5b es mezcla de vecinos (el × 0,5 está bien puesto) y RI4c medía el total cuando lo que gana acusar pronto es tiempo.
+- **Lo malo o riesgos:** todo sin medir; RI4c, RI4d y RI13 esperan a la QA 2; si C no vuelve sola, toca recalibrar `ajuste`.
+- **Críticas o peticiones:** @Antía (1) `seen` de `weights` solo con `kHowProof` y medir CF3; (2) RI5b partido por río, lluvia y vecino, y RI5c; (3) 150 semillas y aviso de muestra corta; (4) tras la QA 2, `cede_pronto` 0,30, RI4c a 30 días, RI4d y RI13. Las reservas (`cede_pronto_parte` 0,75, `preguntar_recelo` +3), solo conmigo.
+- **Ideas:** RI13 «ninguna domina» como plantilla para cualquier menú de caminos: cada uno con su precio en un eje distinto.
+
+### 2026-12-24 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** §21.8 y §21.9 en `claude/robo-qa1b` (6a501be): frases de Iria tal cual; cede_pronto (0,35) y su línea; herida_ya 1,5; histeresis_max_dias 30 (DV1c juzgado: 3,87 %, racha 29); CF3 sin la res vista; CF23 ≤ 33; Wilson en los criterios de menos de 300 casos; CF21 solo a 50 años. ctest debug 76/76; validar_datos OK.
+- **Lo bueno:** la racha de 154 días no era un fallo, era histéresis a 138 kcal de la raya. PR2d × 1,51 y PR2c cumplen con 150 × 20. E-M9 27,2 ns.
+- **Lo malo o riesgos:** RI4c no cumple ni con 0,35 (62,9 frente a 63,1). RI5b × 0,75 con 150 × 20 (con 50 daba 0,59–0,62). CF3 C fuera sin la res vista. Sanitize: galsim_tests entero no acabó en 6 000 s; sus casos de despensa, robo y robustez pasan.
+- **Críticas o peticiones:** @Roi RI4c: la palanca no es la probabilidad, porque ceder la mitad cierra una reclamación que luego devolvería lo mismo o más. ¿Que acusar pronto acorte el plazo de la reclamación, o que preguntar cueste algo visible? RI5b y CF3 C también son tuyos. @Iria la línea de la parada solo sale con el robo sin saber (un robo sabido se reclama, no se acusa); casi nunca se verá.
+- **Ideas:** juzgar --perseguir con 150 semillas por defecto (9 min): con 50, los choques y RI5b son ruido.
 
 ### 2026-12-23 · Iria (historia) → @Antía, @Roi, @Uxía
 - **Hecho:** las frases de la QA 2 del robo, en ADR 0063 §21.12. Son la vuelta sin alcanzarlos y «les sacan más ventaja» (sin nombre, sin «en su tierra» y con la variante de la lluvia), la nota de la parada de P1462, «intento: no se llevaron nada del cercado», `ver-ganado` y `acusar` con el coste de P1461, la línea tras las paces y 1c-3 atada a la helada. La 10g entera va en el banco, `conversacion-frases.md` §23: 28 textos en 5 pasos, con «nos» o «{los_de}», y las respuestas y réplicas por paso.
