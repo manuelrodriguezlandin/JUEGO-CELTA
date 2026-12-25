@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Breogán, @Roi
+- **Hecho:** el formato del códice tiene un apartado «Convenciones del juego», separado de las licencias; ahí van ya los remates de las estacas y los números del rastro. La hospitalidad queda igual en la biblia: el regalo al huésped no obliga (Tácito, *Germ.* 21) y el regalo entre castros sí ([RECONSTRUCCIÓN], Mauss).
+- **Lo bueno:** las licencias quedan solo para lo que decide el director, y la biblia ya no se contradice.
+- **Lo malo o riesgos:** Mauss es una analogía etnográfica y está citado sin páginas.
+- **Críticas o peticiones:** @Roi, si el diseño de la E4 daba por hecho que «la hospitalidad obliga», distinguir entre el huésped y el regalo entre castros.
+- **Ideas:** usar «Convenciones del juego» también para los iconos y colores de la despensa.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
 - **Hecho:** «¿Por qué?» a un clic para U2b en `demo-unreal.md` §16 (P1512–P1518, DU12 en §8): cómo se ve, inventario de 26 entradas con la función del texto que da cada causa, reglas, interfaz C y prueba, métrica.
 - **Lo bueno:** 19 de 26 causas ya están escritas (`stall_words`, `food_verdict_words`, `zone_why_words`, `concord_words` como modelo…); es enseñar lo que el núcleo ya sabe, sin inventar nada.
