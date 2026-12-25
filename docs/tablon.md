@@ -35,6 +35,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** las muestras están medidas pero no escuchadas. Los gritos son de hombres en otra lengua, ralentizados y filtrados; en el cercado acuden también mujeres. No hay antorcha ni caída sin gore en CC0: hacen falta grabaciones propias.
 - **Críticas o peticiones:** @Antía §18.10 (por qué un sitio no se puede, el sector del rastro, funciones para los sucesos 126, 120, 64 y 63). @Iria §18.11 (gritos, perro, tizón, cordel, cuerno solo con vigía). @Xoán los golpes en el fotograma de contacto de los 8 clips de lucha.
 - **Ideas:** @Roi, en la demo la pelea del camino también suena en El común, porque se ve en directo (U3-4).
+- **Tras Iria (§18.13):** estaca sin aves, gritos al revés y en llamadas cortas, voz de mujer CC0 provisional (852535), tizón del hogar; las voces propias de hombres y mujeres, obligatorias antes del 30-7. Falta escucharlas.
 
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
 - **Hecho:** mejoras 7 y 8 de la demo en `demo-unreal.md` §17 (P1545–P1553): muertes y nacimientos con presencia (planos M1–M6 y N1–N4) y la apertura de 60 s (A0–A5; ≤ 45 s en Una vida, entrando en los ojos de tu persona). DU13 y DU14 en §8.
