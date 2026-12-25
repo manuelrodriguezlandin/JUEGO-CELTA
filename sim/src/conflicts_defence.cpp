@@ -6,6 +6,7 @@
 #include <cassert>
 #include <cstddef>
 #include <utility>
+#include <vector>
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
@@ -156,7 +157,7 @@ bool ConflictSystem::revenge_against_us_on(const World& world, std::int64_t day)
 // Who goes and who leads (§16.1.3): men of 16-45, sound (no wound, not in bed,
 // rested >= umbral_agotada this morning), the house robbed first, then its kin
 // houses, then the rest, each group by hunting.
-void ConflictSystem::pick_party(const World& world, Chase& chase) const {
+void ConflictSystem::pick_one(const World& world, Chase& chase) const {
     const std::int64_t today = world.days_elapsed();
     const std::span<const Person> all = world.people().all();
     const WarParams& w = neighbours_->war().params;
@@ -286,6 +287,271 @@ void ConflictSystem::pick_party(const World& world, Chase& chase) const {
     chase.slots = static_cast<std::uint8_t>(1U | (chase.delay >= 2 || minutes > w.danger_far_minutes ? 2U : 0U));
 }
 
+// P1533 (§21.25.1): with other thefts the same night, the parties are formed
+// together; alone, as always.
+void ConflictSystem::pick_party(const World& world, Chase& chase) const {
+    std::vector<Chase> night;
+    if (chase.origin >= 0 && total(chase.heads) > 0) {
+        for (const Chase& c : chases_) {
+            if (c.theft_day == chase.theft_day && c.origin >= 0 && c.origin != chase.origin && total(c.heads) > 0) night.push_back(c);
+        }
+    }
+    if (night.empty()) {
+        pick_one(world, chase);
+        return;
+    }
+    night.push_back(chase);
+    assign_night(world, night);
+    chase = night.back();
+}
+
+void ConflictSystem::refresh_night(const World& world, std::int64_t theft_day) {
+    std::vector<Chase*> mine;
+    for (Chase& c : chases_) {
+        if (c.theft_day == theft_day && c.origin >= 0 && total(c.heads) > 0) mine.push_back(&c);
+    }
+    if (mine.size() < 2) return;
+    std::vector<Chase> night;
+    night.reserve(mine.size());
+    for (const Chase* c : mine) night.push_back(*c);
+    assign_night(world, night);
+    for (std::size_t i = 0; i < mine.size(); ++i) *mine[i] = std::move(night[i]);
+}
+
+// One person, one party (P1533, §21.25.1): each house robbed and its kin go
+// after their own theft first (kin of both: the theft with more heads, then
+// the first); the leader by default is of the house robbed if one can go
+// (default_leader within that party), the one given goes with his own; then
+// the rest fill the shortest party up to its size (never over partida_max).
+// A party left without two stays in «dejar».
+void ConflictSystem::assign_night(const World& world, std::vector<Chase>& night) const {
+    const std::int64_t today = world.days_elapsed();
+    const WarParams& w = neighbours_->war().params;
+    const std::size_t k = night.size();
+    for (Chase& c : night) {
+        c.members.clear();
+        c.leader = kNobody;
+        c.can = false;
+    }
+    if (agenda_ == nullptr) return;
+    // The order of priority: more heads first, then the theft first told.
+    std::vector<std::size_t> order(k);
+    for (std::size_t i = 0; i < k; ++i) order[i] = i;
+    std::sort(order.begin(), order.end(), [&night](std::size_t a, std::size_t b) {
+        const std::int32_t ha = total(night[a].heads);
+        const std::int32_t hb = total(night[b].heads);
+        if (ha != hb) return ha > hb;
+        return night[a].origin < night[b].origin;
+    });
+    // The houses of the castro (a few: built once), as pick_one.
+    const std::span<const Person> all = world.people().all();
+    std::vector<std::pair<PersonId, std::vector<PersonId>>> houses;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home != settlement_) continue;
+        const PersonId h = agenda_->household_of(id);
+        if (h == kNobody) continue;
+        auto it = std::find_if(houses.begin(), houses.end(), [h](const auto& e) { return e.first == h; });
+        if (it == houses.end()) {
+            houses.emplace_back(h, std::vector<PersonId>{});
+            it = houses.end() - 1;
+        }
+        it->second.push_back(id);
+    }
+    std::vector<PersonId> robbed(k, kNobody);
+    std::vector<PersonId> robbed_head(k, kNobody);
+    for (std::size_t i = 0; i < k; ++i) {
+        robbed[i] = agenda_->household_of(current_house(world, night[i].house));
+        for (const auto& [h, members] : houses) {
+            if (h == robbed[i] && assembly_ != nullptr) robbed_head[i] = assembly_->head_of(world, members, today);
+        }
+    }
+    struct Candidate {
+        PersonId id = kNobody;
+        std::uint8_t other_role = 0;
+        std::int32_t hunting = 0;
+        std::vector<std::uint8_t> group;
+        std::int32_t pref = -1;  // the theft whose party is his own; -1: none (the rest)
+    };
+    std::vector<Candidate> candidates;
+    for (const auto& [h, members] : houses) {
+        std::vector<std::uint8_t> group(k, 2);
+        const PersonId head = assembly_ != nullptr ? assembly_->head_of(world, members, today) : kNobody;
+        for (std::size_t i = 0; i < k; ++i) {
+            if (h == robbed[i]) {
+                group[i] = 0;
+            } else if (robbed_head[i] != kNobody && head != kNobody && assembly_->related_houses(world, robbed_head[i], head)) {
+                group[i] = 1;
+            }
+        }
+        for (const PersonId id : members) {
+            if (go_block(world, id) != chase_code::kGoes) continue;
+            Candidate c;
+            const std::uint8_t given = roles_.empty() ? war_code::kRoles : role_given(id);
+            c.other_role =
+                given < war_code::kRoles && given != war_code::kRoleParty && given != war_code::kRoleLeader ? 1 : 0;
+            c.hunting = skills_ != nullptr ? skills_->level(id, skill_code::kHunting) : 0;
+            c.id = id;
+            c.group = group;
+            std::uint8_t best = 2;
+            for (std::size_t i = 0; i < k; ++i) best = std::min(best, group[i]);
+            if (best < 2) {
+                for (const std::size_t i : order) {
+                    if (group[i] == best) {
+                        c.pref = static_cast<std::int32_t>(i);
+                        break;
+                    }
+                }
+            }
+            candidates.push_back(std::move(c));
+        }
+    }
+    std::sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
+        if (a.other_role != b.other_role) return a.other_role < b.other_role;
+        if (a.hunting != b.hunting) return a.hunting > b.hunting;
+        return a.id < b.id;
+    });
+    const PersonId cure = healer(world);  // P1092: the last of all
+    const auto in = [](const std::vector<PersonId>& v, PersonId id) { return std::find(v.begin(), v.end(), id) != v.end(); };
+    // The leaders.
+    std::vector<PersonId> taken;
+    const PersonId given = given_leader(world);
+    if (given != kNobody && go_block(world, given) == chase_code::kGoes) {
+        for (const Candidate& c : candidates) {
+            if (c.id != given) continue;
+            const std::size_t g = c.pref >= 0 ? static_cast<std::size_t>(c.pref) : order.front();
+            night[g].leader = given;
+            taken.push_back(given);
+        }
+    }
+    for (const std::size_t i : order) {
+        if (night[i].leader != kNobody) continue;
+        std::vector<PersonId> own_house;
+        std::vector<PersonId> own;
+        std::vector<PersonId> rest;
+        for (const Candidate& c : candidates) {
+            if (in(taken, c.id) || c.id == cure) continue;
+            if (c.pref == static_cast<std::int32_t>(i)) {
+                own.push_back(c.id);
+                if (c.group[i] == 0) own_house.push_back(c.id);
+            } else if (c.pref < 0) {
+                rest.push_back(c.id);
+            }
+        }
+        PersonId lead = default_leader(world, robbed[i], cure, &own_house);
+        if (lead == kNobody) lead = default_leader(world, robbed[i], cure, &own);
+        if (lead == kNobody) lead = default_leader(world, robbed[i], cure, &rest);
+        if (lead == kNobody) lead = !own.empty() ? own.front() : !rest.empty() ? rest.front() : kNobody;
+        night[i].leader = lead;
+        if (lead != kNobody) taken.push_back(lead);
+    }
+    // The modes and the sizes (as pick_one).
+    std::vector<std::int32_t> size(k, 0);
+    for (std::size_t i = 0; i < k; ++i) {
+        Chase& chase = night[i];
+        if (chase.leader == kNobody) {
+            chase.mode = chase_code::kLeave;
+            continue;
+        }
+        if (!chase.ordered) {
+            const std::uint8_t character = character_of(assembly_, world, chase.leader);
+            const bool one_small = total(chase.heads) == 1 && chase.heads[food_code::kCattle] == 0;
+            const bool his = agenda_->household_of(chase.leader) == robbed[i];
+            if (one_small && character == 2) {
+                chase.mode = chase_code::kLeave;
+            } else if (character == 1 || his) {
+                chase.mode = chase_code::kNow;
+            } else {
+                chase.mode = chase_code::kGather;
+            }
+        }
+        if (chase.mode == chase_code::kLeave) continue;
+        std::int32_t n = 0;
+        if (chase.mode == chase_code::kNow) {
+            Rng rng = world.stream(stream_key(kPurposeSize, static_cast<std::uint64_t>(chase.origin),
+                                              static_cast<std::uint64_t>(chase.theft_day)));
+            n = static_cast<std::int32_t>(rng.uniform_int(w.chase_now_min, w.chase_now_max));
+        } else {
+            n = chase.gather > 0 ? chase.gather : w.gather_default;
+        }
+        size[i] = std::clamp(n, 2, std::max(2, w.party_max));
+        chase.members.push_back(chase.leader);
+    }
+    // Own people first, by the priority of the thefts.
+    std::vector<PersonId> used;
+    for (const std::size_t i : order) {
+        if (!night[i].members.empty()) used.push_back(night[i].leader);
+    }
+    for (const std::size_t i : order) {
+        Chase& chase = night[i];
+        std::vector<const Candidate*> own;
+        for (const Candidate& c : candidates) {
+            if (c.pref == static_cast<std::int32_t>(i) && c.id != cure && !in(used, c.id)) own.push_back(&c);
+        }
+        std::stable_sort(own.begin(), own.end(), [i](const Candidate* a, const Candidate* b) { return a->group[i] < b->group[i]; });
+        for (const Candidate* c : own) {
+            // Beyond the size they stay home: they never go after the other theft.
+            if (!chase.members.empty() && static_cast<std::int32_t>(chase.members.size()) < size[i]) {
+                chase.members.push_back(c->id);
+                used.push_back(c->id);
+            }
+        }
+    }
+    // Then the rest (of neither house nor their kin) and quien cura, each to the shortest party.
+    std::vector<PersonId> fill;
+    for (const Candidate& c : candidates) {
+        if (c.pref < 0 && c.id != cure && !in(used, c.id)) fill.push_back(c.id);
+    }
+    if (cure != kNobody && go_block(world, cure) == chase_code::kGoes && !in(used, cure)) fill.push_back(cure);
+    for (const PersonId id : fill) {
+        std::size_t best = k;
+        for (const std::size_t i : order) {
+            const Chase& chase = night[i];
+            if (chase.members.empty() || static_cast<std::int32_t>(chase.members.size()) >= size[i]) continue;
+            // P1092: quien cura only to a party left with fewer than two.
+            if (id == cure && chase.members.size() >= 2) continue;
+            if (best == k || chase.members.size() < night[best].members.size()) best = i;
+        }
+        if (best == k) continue;
+        night[best].members.push_back(id);
+        used.push_back(id);
+    }
+    // A party without two does not go; the others can.
+    for (std::size_t i = 0; i < k; ++i) {
+        Chase& chase = night[i];
+        if (chase.members.empty()) continue;
+        if (chase.members.size() >= 2) {
+            chase.can = true;
+        } else {
+            used.erase(std::remove(used.begin(), used.end(), chase.leader), used.end());
+            chase.members.clear();
+            chase.mode = chase_code::kLeave;
+        }
+    }
+    for (std::size_t i = 0; i < k; ++i) {
+        Chase& chase = night[i];
+        if (!chase.members.empty()) continue;
+        std::int32_t free = 0;
+        for (const Candidate& c : candidates) free += in(used, c.id) ? 0 : 1;
+        chase.can = free >= 2;
+    }
+    for (std::size_t i = 0; i < k; ++i) {
+        Chase& chase = night[i];
+        if (chase.members.empty()) continue;
+        // W12 (stage 4b): who asked to go and was told yes goes too, if not in another party.
+        for (const PartyAsk& a : asks_) {
+            if (a.theft_day == chase.theft_day && a.origin == chase.origin && static_cast<std::int32_t>(chase.members.size()) < w.party_max &&
+                !in(used, a.who) && !all[a.who - 1].is_dead()) {
+                chase.members.push_back(a.who);
+                used.push_back(a.who);
+            }
+        }
+        const Neighbour& n = neighbours_->neighbours().neighbours[chase.neighbour];
+        const std::int32_t minutes = (n.walk_min + n.walk_max) / 2;
+        chase.delay = static_cast<std::uint8_t>((chase.heard ? 0 : 1) + (chase.mode == chase_code::kGather ? w.gather_delay : 0));
+        chase.slots = static_cast<std::uint8_t>(1U | (chase.delay >= 2 || minutes > w.danger_far_minutes ? 2U : 0U));
+    }
+}
+
 // P763, P782: the reach (one definition for the chase and the stop's words, P1095).
 Fixed ConflictSystem::reach_of(const Chase& chase) const {
     const WarParams& w = neighbours_->war().params;
@@ -326,6 +592,22 @@ Chase ConflictSystem::preview(const World& world, const Chase& base, std::uint8_
     return next;
 }
 
+std::vector<Chase> ConflictSystem::preview_night(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const {
+    Chase next = base;
+    next.mode = mode;
+    next.gather = gather;
+    next.ordered = true;
+    std::vector<Chase> night;
+    for (const Chase& c : chases_) {
+        if (c.theft_day == base.theft_day && c.origin >= 0 && total(c.heads) > 0) night.push_back(c.origin == base.origin ? next : c);
+    }
+    if (night.size() >= 2 && defence_on()) assign_night(world, night);
+    for (Chase& c : night) {
+        if (c.mode == chase_code::kLeave) c.members.clear();
+    }
+    return night;
+}
+
 // The thefts against us tonight (the neighbours ran before): the party of tomorrow.
 void ConflictSystem::plan_chases(World& world) {
     const std::int64_t today = world.days_elapsed();
@@ -358,10 +640,24 @@ void ConflictSystem::plan_chases(World& world) {
         if (c.heard) pen(world, c);  // P1411: heard while taking them out of the enclosure
         night.push_back(std::move(c));
     }
+    // P1533: two thefts with heads tonight, their parties formed together.
+    std::size_t with_heads = 0;
+    for (const Chase& c : night) with_heads += total(c.heads) > 0 ? 1U : 0U;
+    if (with_heads >= 2) {
+        std::vector<Chase*> mine;
+        std::vector<Chase> both;
+        for (Chase& c : night) {
+            if (total(c.heads) <= 0) continue;
+            mine.push_back(&c);
+            both.push_back(c);
+        }
+        assign_night(world, both);
+        for (std::size_t i = 0; i < mine.size(); ++i) *mine[i] = std::move(both[i]);
+    }
     for (Chase& c : night) {
         if (total(c.heads) > 0) {
-            pick_party(world, c);
-            ask_to_go(world, c);  // W12 (stage 4b)
+            if (with_heads < 2) pick_party(world, c);
+            ask_to_go(world, c, night);  // W12 (stage 4b)
         } else {
             c.mode = chase_code::kLeave;  // they ran without the cattle: nothing to chase
         }
@@ -414,6 +710,7 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
         }
         if (next.mode == chase_code::kLeave) next.members.clear();
         *chase = std::move(next);
+        refresh_night(world, chase->theft_day);  // P1533: the other party of the night, without those who now go here
         return OrderResult::applied();
     }
     const bool drop_answer = q[0] == chase_code::kLetRun || q[0] == chase_code::kGoAfter;  // 0085 (P1410)
@@ -1087,7 +1384,7 @@ void ConflictSystem::fight_wounds(World& world, Conflict& c, Rng& outer) {
     like.mode = chase_code::kGather;
     like.gather = static_cast<std::uint8_t>(std::max(2, neighbours_->war().params.party_max));
     like.theft_day = today;
-    pick_party(world, like);
+    pick_one(world, like);
     std::vector<PersonId> used;
     for (std::int32_t i = 0; i < count; ++i) {
         if (rng.chance(Fixed::from_raw(Fixed::one().raw() / 2))) {

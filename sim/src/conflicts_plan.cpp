@@ -190,7 +190,8 @@ PersonId ConflictSystem::given_leader(const World& world) const {
     return kNobody;
 }
 
-PersonId ConflictSystem::default_leader(const World& world, PersonId robbed, PersonId exclude) const {
+PersonId ConflictSystem::default_leader(const World& world, PersonId robbed, PersonId exclude,
+                                        const std::vector<PersonId>* among) const {
     if (!defence_on()) return kNobody;
     const std::span<const Person> all = world.people().all();
     const std::int64_t today = world.days_elapsed();
@@ -200,6 +201,7 @@ PersonId ConflictSystem::default_leader(const World& world, PersonId robbed, Per
     const Role& leader = neighbours_->war().roles[war_code::kRoleLeader];
     for (const PersonId id : world.people().living()) {
         if (id == exclude || all[id - 1].home != settlement_) continue;
+        if (among != nullptr && std::find(among->begin(), among->end(), id) == among->end()) continue;
         const std::int64_t age = People::age_years(all[id - 1], today);
         if (age < leader.age_min || (leader.age_max != 0 && age > leader.age_max)) continue;
         const std::uint8_t given = role_given(id);
@@ -306,7 +308,7 @@ void ConflictSystem::prune_plan(const World& world) {
 // W12 (P775, guerra.md §4.2.1): when a party forms, with pedir_sin_jugador the
 // boldest of the women of 16-45 and the people of 14-15 with caza >= 5 who
 // can ask (no sure no) asks the leader; the answer with the rules of P596.
-void ConflictSystem::ask_to_go(World& world, Chase& chase) {
+void ConflictSystem::ask_to_go(World& world, Chase& chase, const std::vector<Chase>& night) {
     using namespace chase_code;
     if (chase.mode == kLeave || chase.members.size() < 2 || chase.leader == kNobody || agenda_ == nullptr) return;
     const WarParams& w = neighbours_->war().params;
@@ -345,6 +347,12 @@ void ConflictSystem::ask_to_go(World& world, Chase& chase) {
         }
         if (std::find(refused.begin(), refused.end(), id) != refused.end()) continue;
         if (std::find(chase.members.begin(), chase.members.end(), id) != chase.members.end()) continue;
+        // P1533: nobody in another party of the same night.
+        if (std::any_of(night.begin(), night.end(), [&chase, id](const Chase& o) {
+                return o.origin != chase.origin && std::find(o.members.begin(), o.members.end(), id) != o.members.end();
+            })) {
+            continue;
+        }
         bool sure_no = false;
         if (p.sex == Sex::Female && demography_ != nullptr) {
             const std::int64_t due = demography_->days_to_birth(id, today);

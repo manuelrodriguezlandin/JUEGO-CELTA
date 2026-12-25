@@ -1,0 +1,26 @@
+# P1541 (calidad-0082 §17.9, QA 4 de Uxía punto 9): Una vida, semilla 9 con --pruebas. Al alba
+# del robo que nadie oyó, la parada va antes de «Haces» y en primera del plural; la tarea de
+# todo el día se dice una vez; lo que oíste al preguntar está en «robos» esa misma noche.
+llevar Veroblius
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+robo-forzado Veroblius
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+preguntar 2 1
+seguir
+seguir
+seguir
+seguir
+seguir
+robos
+fin

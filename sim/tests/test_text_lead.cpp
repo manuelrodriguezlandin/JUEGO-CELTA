@@ -162,7 +162,7 @@ TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone
     const std::string said = run(*leader, {"perseguir ya", "seguir", "seguir", "seguir"});
     CHECK(said.find("Sales tras ellos al alba.") != std::string::npos);
     CHECK(said.find("Esta mañana: perseguir fuera.") != std::string::npos);  // E10
-    CHECK(said.find("Hoy has hecho: perseguir · perseguir") != std::string::npos);  // not «juntar gente»
+    CHECK(said.find("Hoy has hecho: perseguir (todo el día)") != std::string::npos);  // not «juntar gente»; P1541: once
     CHECK(said.find("Saliste tras ellos con ") != std::string::npos);
 
     const std::unique_ptr<text::TextGame> other = text::TextGame::create(o, error);

@@ -426,7 +426,7 @@ std::string TextGame::command_event_line(const Event& e) const {
                 if (event_kind::prestige_cause(e.value) == prestige_code::kRaidBack) {
                     return casa + " se fía más de ti: mandaste a buscar su ganado, y ha vuelto.";
                 }
-                return "Las demás casas se fían algo menos de ti: de su castro han vuelto heridos de los nuestros, y fuiste tú quien los mandó.";
+                return "Las demás casas se fían algo menos de ti: mandaste a los nuestros a por el ganado, y han vuelto heridos.";
             }
             if (event_kind::prestige_cause(e.value) == prestige_code::kAvoidableHunger) {
                 // E2e (P671, cause 16; → Iria): a death by hunger that could be avoided.

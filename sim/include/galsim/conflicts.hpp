@@ -890,6 +890,9 @@ public:
     // and the character of a leader (1 bold, 2 cautious, 0 neither; thirds
     // of the assembly's boldness, as the chase decides).
     Chase preview(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const;
+    // P1533: every party of base's night as that order would leave them (one
+    // person, one party: who moves from one theft to the other).
+    std::vector<Chase> preview_night(const World& world, const Chase& base, std::uint8_t mode, std::uint8_t gather) const;
     Fixed reach_of(const Chase& chase) const;
     Fixed strength_of(const Chase& chase) const;
     // 0085 (P1410): the chance the thieves caught drop the cattle and run,
@@ -897,7 +900,9 @@ public:
     Fixed drop_chance(const Chase& chase, Fixed ours, Fixed theirs) const;
     std::uint8_t character(const World& world, PersonId id) const;
     PersonId given_leader(const World& world) const;
-    PersonId default_leader(const World& world, PersonId robbed, PersonId exclude) const;
+    // `among` (P1533): only of those (the party of one of two thefts tonight).
+    PersonId default_leader(const World& world, PersonId robbed, PersonId exclude,
+                            const std::vector<PersonId>* among = nullptr) const;
     PersonId healer(const World& world) const;
     // W12 (P775): who asked to go with a party and was told yes; they go with it.
     struct PartyAsk {
@@ -1115,7 +1120,15 @@ public:
 private:
     // Stage 4a.
     void plan_chases(World& world);
+    // The party of a theft (§16.1.3). With other thefts the same night
+    // (P1533, §21.25.1) the parties are formed together (assign_night): one
+    // person, one party; pick_one is the party of a theft alone (and of the
+    // 804 and the fights, which are not of a night).
     void pick_party(const World& world, Chase& chase) const;
+    void pick_one(const World& world, Chase& chase) const;
+    void assign_night(const World& world, std::vector<Chase>& night) const;
+    // Forms again every party of the night `theft_day` (after an order 802).
+    void refresh_night(const World& world, std::int64_t theft_day);
     void resolve_chases(World& world);
     void resolve(World& world, Chase& chase);
     // `after`: going after the thieves who dropped the cattle (0085, P1410):
@@ -1152,7 +1165,7 @@ private:
     std::int32_t men_of(const World& world, const std::vector<PersonId>& houses) const;
     // Stage 4b.
     OrderResult on_role(World& world, const Order& order);
-    void ask_to_go(World& world, Chase& chase);
+    void ask_to_go(World& world, Chase& chase, const std::vector<Chase>& night);  // `night`: the other parties (P1533)
     void prune_plan(const World& world);
     bool plan_state() const noexcept { return !roles_.empty() || !asks_.empty(); }
     // 0085: whether the block's seventh part says something.

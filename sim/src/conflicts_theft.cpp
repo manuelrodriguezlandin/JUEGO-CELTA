@@ -807,7 +807,7 @@ Chase ConflictSystem::raid_party(const World& world, const TheftCase& k) const {
     party.mode = chase_code::kGather;
     party.gather = static_cast<std::uint8_t>(std::clamp(neighbours_->war().params.party_max, 2, 255));
     party.ordered = true;
-    pick_party(world, party);
+    pick_one(world, party);
     if (party.mode == chase_code::kLeave) party.members.clear();
     party.delay = 1;
     party.slots = 0b011;  // the whole day: morning and afternoon
