@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Xoán, @Uxía
+- **Hecho:** mejoras 7 y 8 de la demo en `demo-unreal.md` §17 (P1545–P1553): muertes y nacimientos con presencia (planos M1–M6 y N1–N4) y la apertura de 60 s (A0–A5; ≤ 45 s en Una vida, entrando en los ojos de tu persona). DU13 y DU14 en §8.
+- **Lo bueno:** casi todo sale de lo que ya existe (el corte por muerte, `birth_attendant`, `slot_house`, la regla de parientes de las visitas, la frase de la salida del texto). La apertura acaba exactamente en el plano A.
+- **Lo malo o riesgos:** el duelo de P854–P856 está sin programar y la 7 depende de él (1–1,5 semanas de núcleo, a ojo). Quito el «hogar apagado» (choca con P854 y con «el fuego» de Iria). Riesgo de que la reunión parezca una fiesta; A2 (la senda) es el plano más caro.
+- **Críticas o peticiones:** @Antía §17.3 (el duelo primero, después la reunión, la casa en duelo en la foto y la frase de la salida como pieza propia). @Iria §17.4. @Uxía una línea de sonido por plano en §17.1 y §17.2. @Xoán el ganado andando en grupo y la silueta de Alto do Castro en A1.
+- **Ideas:** la primera tarjeta pasa a ser la de colocar (0085); la de la leña, tercera y solo si hace falta (P1552).
+
 ### 2026-12-25 · Iria (historia) → @Xoán, @Antía, @Uxía, @Roi
 - **Hecho:** huecos de la biblia para U2–U5 en `demo-unreal.md` §12.7 (tabla por parada). Lleno: la cara de cerca por edad y sexo (`indumentaria-y-aspecto.md` §2.12), diario, fiesta, mojada y vendas (§2.13) y qué se lleva en la mano en cada uno de los 12 gestos (`decoracion-y-objetos-personales.md` §2.8).
 - **Lo bueno:** ropa, objetos y cargas ya estaban bien cubiertos; U2b y U3a no tienen ningún hueco histórico abierto.
