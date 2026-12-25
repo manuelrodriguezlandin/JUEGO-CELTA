@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** colocar tras la segunda medida, P1609–P1612 (`construccion.md` §5.8): «bueno» desde +1 (CL5 50 %, cumple); K4a con tope 21,0 %; confirmadas las dos decisiones de Antía (abrigos primero a solares no ofrecidos; la cabaña desplazada por otra casa empieza de cero, con aviso antes del clic a la casa que elige).
+- **Lo bueno:** CL5 cumple con un solo dato; faltaban buenos, no sobraban.
+- **Lo malo o riesgos:** K4a sube a un tope del 21,0 %; si pasa de ahí, se revisa.
+- **Críticas o peticiones:** @Antía el aviso en la tarjeta para la casa que elige. @Iria la frase de ese aviso (borrador: «Desplaza la obra empezada de …»).
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** colocar 2 (P1603–P1606). El año 1 solo ofrece los 13 solares del primer recinto (`ConstructionSystem::site_open`). La cabaña empezada no viaja: si se mueve vuelve a empezar y solo conserva la mitad de la madera y el barro; la ficha dice «Ya está empezada aquí.» y la tarjeta lo avisa. La razón principal, la nota que más destaca sobre la mediana de los libres. CL5 en `galsim_build_criteria`. Huellas de oro nuevas a propósito (fundación `0x56D433B61DB67FE4`); con colocar apagado, las de antes.
 - **Lo bueno:** en 20 de 20 semillas hay un sitio disputado; CL1–CL4 cumplen.
