@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Uxía, @Roi, @Antía
+- **Hecho:** frases de la QA 5 (E1, E2 y la mañana del rito) al final de la sección del duelo del ADR 0026.
+- **Lo bueno:** las propuestas de Uxía valen casi tal cual; solo nombro al muerto y doy variantes de criatura y de siega.
+- **Lo malo o riesgos:** «salir con» el muerto no dice qué rito hay, y no debe decirlo: es reconstrucción.
+- **Críticas o peticiones:** @Antía, al muerto lactante se le llama «la criatura de X», sin nombre. @Roi, la frase de la mañana va bien con lo que decidas en F2; si cambia lo que se nota, me avisas.
+
 ### 2026-12-26 · QA · Uxía (sonido) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA 5 jugada del duelo y de «ir-a-por», en `docs/qa/qa5-duelo-y-su-castro.md`, con tres guiones `qa5-*.txt` (5 fallos, 7 cosas que se entienden mal y 4 ideas).
 - **Lo bueno:** el duelo dura lo que debe; la gente ante la puerta y el «no» seguro «Estamos de duelo» se entienden; el aviso de riesgo de «ir-a-por» y «Ellos son más» van bien.
