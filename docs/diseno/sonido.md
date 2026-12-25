@@ -892,3 +892,150 @@ int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather
 3. **Río (446019): sin carretera.** Mismo análisis sobre los 63 s: sin subidas de más de 6 dB en ninguna banda (un coche o un camión las daría), sin zumbido fijo, y los graves de 30–120 Hz 22 dB por debajo de los medios (el ruido de una carretera cercana llena justo esa zona). Lo que destaca son reclamos de aves entre 1,5 y 6 kHz (16–23 s y silbidos de 3,5 kHz cada 10 s), que los lechos ya cortan con el paso bajo de 2–3,5 kHz y bajan 14–26 dB.
 4. **Lo que importa ahora `sonido_primera.py`:** 4 lechos (con la nueva lluvia) y 8 sueltos (3 truenos, 3 petirrojos, 2 cárabos). Comprobado con un `unreal` de pega: 12 archivos aunque se deje un `corneja_1.ogg` en la carpeta.
 
+
+---
+
+## 18. U3b, colocar, y U3c, el robo con pelea (demo de Unreal; Uxía, 25-12-2026)
+
+Encargo de Breogán para dos paradas de la demo que aún no tenían sonido: **U3b · colocar** (vie 28-5-2027) y **U3c · el robo** (vie 30-7-2027) (`demo-unreal.md` §15.2). Se apoya en `construccion.md` §5.8 (colocar, palabras de Iria en §5.8.2), `conflictos.md` §17.3, §17.7 y §17.12 (el robo según la situación y la revisión de Iria) y ADR 0063 §21.2 y §21.22 (el cercado de noche, suceso 126, y `galsim_theft_case`). **No cambia nada de diseño:** el sonido lee lo que el núcleo ya da y lo que Unreal ya va a dibujar. Mis provisionales van con nombre de trabajo **U3-1 a U3-8** (Breogán les da número al integrar). Niveles, distancias y tiempos son **[ingeniería]**.
+
+**Muestras** (medidas, **no escuchadas**; guion y crítica en `docs/audio/README.md`):
+- [`docs/audio/castrolandin-colocar-sitio.ogg`](../audio/castrolandin-colocar-sitio.ogg) (58 s): pasar por encima de los sitios, uno donde no cabe, elegir dos, pintar un campo y, a la mañana siguiente, la casa que estaquilla su sitio en el mundo.
+- [`docs/audio/castrolandin-cercado-robo-pelea.ogg`](../audio/castrolandin-cercado-robo-pelea.ogg) (104 s): la noche de otoño en el cercado, el ganado inquieto, la casa que sale gritando, la pelea corta a oscuras, el ganado que se espanta y huyen con parte; al alba, la partida en el rastro, el encuentro (sueltan y huyen), «Dejarlos ir» y la vuelta con las vacas.
+
+### 18.1 Reglas de esta línea
+
+1. **Todo §15.1 sigue valiendo:** el sonido no sabe más que el castro (un robo que nadie oye suena como una noche cualquiera), la hora del robo la elige la presentación, nada de gore sonoro (P841), solo las armas de la biblia, ninguna música dentro del mundo y la banda sonora callada desde el aviso hasta que se cierra la tarjeta.
+2. **En el cercado, nadie lleva lanza ni *caetra*** (Iria, `conflictos.md` §17.12): salen de dormir con palos, piedras, un tizón del hogar o una herramienta. Suena **madera contra madera, golpes sordos y piedras**; nunca el golpe de un escudo. La lanza y la *caetra* (golpe sordo de madera y cuero, sin metal, §15.10) son de la partida que sale al camino, y solo de algunos.
+3. **Voces sin palabras (0020; provisional U3-1).** Los gritos del cercado y del encuentro son exclamaciones sin palabras inteligibles: ni castellano ni ninguna lengua inventada. Las frases de Iria («¡Al cercado! ¡Se llevan las vacas!», «Al veros, sueltan el ganado…») van en el texto del parte y de las tarjetas, nunca dichas. Acuden **hombres y mujeres** de la casa (Iria, §17.12): las voces del cercado deben mezclar las dos (la muestra solo tiene hombres: falta grabarlo).
+4. **El cuerno, solo si hay vigía** (U3-2). Con vigía esa noche (bit 4 del suceso 126), el vigía da los dos toques cortos de §15.2 antes de los gritos; sin vigía, el aviso es solo la casa que grita y los perros (§15.1 regla 6: «si el vigía no lleva cuerno, el aviso es solo eso»).
+5. **Colocar suena a la cosa, sin tonos (P250; U3-3).** La interfaz de colocar sigue en la capa G, pero con el material de lo que se ve: el cordel y la estaca de los solares de Xoán. **El sonido no dice si un sitio es bueno, sirve o malo** (eso lo dicen el remate y la ficha, que se leen sin color, §5.8): si sonara distinto, se elegiría de oído sin leer la razón. Lo único que suena distinto es **lo imposible** (el rayado).
+6. **Fauna de la estación.** El robo de la demo es de otoño (`conflictos.md` §17.7): cárabo de noche; al alba, petirrojo (canta en otoño), **sin mirlo** (canta de febrero a julio). Colocar es en mayo: mirlo y petirrojo. Ninguna gallina ni ave de fuera de la biblia (§4).
+
+### 18.2 U3b · colocar (`construccion.md` §5.8)
+
+| Momento | Qué suena | Capa · nivel | Notas |
+|---|---|---|---|
+| Sale la tarjeta «¿dónde?» (corta el tiempo una vez) | El paño (`ui_pano_abrir`) | G · −14 | El mundo sigue sonando a −4 dB (P252): mañana de mayo, la croa trabajando lejos. La banda sonora no se calla: es planear, no un suceso |
+| Elegir una casa en la tarjeta | Madera (`ui_madera_elegir`) | G · −20 | Igual que cualquier opción (§13.1) |
+| Pasar por encima de un sitio que **se puede** (bueno, sirve o malo; marcado o no) | Un «tic» corto del cordel que se tensa | G · −28 (−32 los no marcados) | El mismo para los tres estados (regla 5). Como mucho uno cada 150 ms: al barrer con el ratón no hace ráfaga |
+| Pasar por encima de uno que **no se puede** (rayado) | Nada | — | La línea «Aquí no cabe la cabaña.» basta |
+| Clic en uno que **no se puede** | Una estaca sorda que no entra (golpe apagado, sin resonancia, por debajo de 400 Hz) | G · −12 | Ni zumbido ni tono de error (P250) |
+| Clic en uno que se puede: **elegido** | La estaca que entra: golpe seco de madera en tierra, cerca | G · −4 | Lo más alto de colocar: cierra la decisión. Si la tarjeta pasa a la casa siguiente, el paño 1 s después |
+| No hacer nada ese día | Nada | — | Cada casa va a su primer marcado (§5.8, paso 1) |
+| **Pintar** campos y pastos (mejora 6) | Un roce suave al empezar cada trazo (variantes de `ui_rueda_roce`), nunca seguido mientras se arrastra | G · −31 | Borrar, el mismo roce más grave. Confirmar, la piedra (`ui_piedra_confirmar`, −10). Pintar no lleva sonido del mundo |
+| **Al día siguiente, en el mundo** (la obra se abre: suceso 18) | Los de la casa en el sitio: pasos, voces bajas sin palabras, la estaca del centro con 5–8 golpes de mazo o de tronco, el cordel que se desenrolla y se tensa alrededor, otra estaca en el borde | C · −8 (golpes), −22 (cordel) | Solo de cerca (franjas 1–2 de §14); de lejos, un golpe más en la croa trabajando. Después, los sonidos de obra de siempre (§5) |
+
+- **Nada más en colocar:** la ayuda (`ayuda solares`) y la ficha se abren con el paño de siempre; ningún sonido por el icono de la razón.
+
+### 18.3 U3c · la noche del robo en el cercado (`conflictos.md` §17.3.1; suceso 126)
+
+| Momento | Qué suena | Capa | Notas |
+|---|---|---|---|
+| La noche, antes | Lecho de noche de otoño (viento, río, fuegos tapados tras las paredes), el cárabo, el ganado tranquilo en el cercado (pezuñas sueltas, rumia, un mugido bajo), el perro echado | A, C, E | Como §15.2. Las noches normales tienen sus sobresaltos sueltos (regla 1 de §15.1) |
+| **Robo oído** (suceso 62 con «oídos») | En 5–8 s: el perro gruñe y ladra seco desde el lado por donde vienen; **el ganado inquieto** (pezuñas que se mueven a la vez, un mugido alto y cerca); **las estacas del cercado** que se mueven o caen (madera contra madera, sordo); pezuñas que empiezan a salir | E, C | El lado, el del rastro (§18.7). Con vigía: carrera del vigía y el cuerno (regla 4) |
+| La casa sale | **Gritos sin palabras** de uno cerca y luego de dos o tres que acuden (tantos como `defenders`, hasta 4 voces); puertas de madera, carreras en barro, otros perros; **un tizón** del hogar que crepita y corta el aire | D, C | Hombres y mujeres (regla 3) |
+| **Huyen sin el ganado** (126 = huyen) | Carreras que se alejan (hacia el lado del rastro, perdiendo agudos), el perro tras ellos; el ganado se calma poco a poco; voces que bajan | C, E, D | El final más común (55 %) |
+| **Huyen con parte** (126 = parte) | Lo mismo, y **pezuñas que se alejan** con ellos y una vaca robada que llama desde lejos; las que quedan llaman y nadie contesta | E | Sigue la persecución de siempre (§15.3) |
+| **Pelea corta y confusa** (126 = pelea; le sigue el 64 con 1 asalto) | Una ráfaga de **3–6 s**: palos que chocan, palos que cortan el aire, una o dos piedras, gritos cortos, carreras cortas; **cada herido** (sucesos 57 del asalto) es un quejido corto y **alguien que cae en la hierba**, sin golpe de carne | C 8, D 8 | Sin lanza ni *caetra* (regla 2). Fondo −6 dB |
+| Quién cede (64, `yielded`) | **Ceden ellos:** sus voces y carreras se alejan, el ganado se queda. **Cedemos:** nuestras voces retroceden y **el ganado se espanta** y se va con ellos | D, E | Lo dice el 64; la presentación lo pone al final de la ráfaga |
+| **El ganado se espanta** (en la pelea o al salir) | Pezuñas a la carrera que se dispersan, mugidos altos, el perro | E 6 | Las 4 especies con su voz (vaca pequeña +1,5 semitonos, §4.1) |
+| Después | Respiraciones de esfuerzo, voces bajas sin palabras, el tizón, el ganado que se calma | D, C, E | Con un herido, §15.6 (quien cura) |
+| **Robo no oído** | Nada: la noche suena como cualquier otra; al alba, el cercado medio vacío (§15.4) | — | Regla 1 de §15.1 |
+
+### 18.4 U3c · la partida al alba y el encuentro (`conflictos.md` §17.3.2; sucesos 63, 120, 64)
+
+| Momento | Qué suena | Notas |
+|---|---|---|
+| La partida sale al alba (63) | Pasos rápidos en hierba mojada, respiraciones, el perro que tira; pocas voces, bajas | Con el tiempo acelerado, el aviso de la parada del robo lo corta (P776) |
+| **El rastro** (`galsim_theft_case::dawn`) | Rastro claro: el perro tira y gime con ganas. **Lluvia** (`GALSIM_TRAIL_RAIN`): pasos en barro, el perro olfatea, se para y gime, sin tirar. **Río** (`GALSIM_TRAIL_RIVER`): el río crece en la mezcla y el perro pierde el olor en la orilla. **Hacia varios** (`SEVERAL`): el perro duda entre dos lados | Es el sonido de las huellas que borra la lluvia: lo que ve el director en el barro, el perro lo dice al oído |
+| Se acercan | **El rebaño robado se oye antes de verse:** pezuñas, mugidos, varas en la maleza | Delante, en el lado del rastro |
+| **El encuentro** (120) | Todo se para 2–3 s: respiraciones, el ganado | La tarjeta se abre con el paño; el mundo **no se congela** (P254): respiraciones y ganado en bucle bajo, −4 dB |
+| **Sueltan y huyen** (`kTheyDrop`) | Un grito lejos, carreras que se alejan monte arriba, pezuñas que se dispersan y se calman | El final más común (50–75 %) |
+| «Dejarlos ir» (`kLetRun`) | Madera de la tarjeta; pasos hasta las vacas, una que llama y otra que contesta, voces bajas; el ganado arreado hacia casa | Lo que recoge la muestra |
+| «Ir tras ellos» (`kGoAfter`) | Carrera fuerte; **no se les alcanza:** los pasos aflojan, respiraciones, nada más. **Se les alcanza:** un asalto (abajo) con ellos ya sin ganado | Resultado en el 120 (`after`) |
+| **Se plantan** (`kTheyStand`) | Silencio tenso; voces bajas de los dos grupos; luego la 803: **pelear** (asaltos), **hablar** (voces de los dos lados, bajas, y un mugido), **asustar** (voces fuertes y golpes en las *caetrae* o en el suelo, §15.5), **dejarlo** (pasos que se van, el ganado que se aleja) | Como §15.5 |
+| **Se reconocen** (`kTheyRecognise`) | Voces de los dos grupos que se calman; nadie levanta el palo | «Se habla» |
+| **El choque** (64; en el camino) | Por asaltos (§15.5): ráfagas de 3–6 s con **astas de lanza y palos** (madera contra madera), golpes sordos en la *caetra* (madera y cuero), piedras; entre asaltos, jadeos y voces que se llaman; cada herido, un quejido corto y una caída | En U3c la pelea se ve en directo (0086, 54 a): por eso suena en El común, no solo en Una vida (cambia §15.5 para la demo; U3-4) |
+
+### 18.5 U3c · la vuelta y lo que se sabe
+
+- **La vuelta con el ganado:** el arreo que entra por el camino, las estacas del cercado que se abren y se cierran, la casa que sale, voces bajas; **las vacas del cercado y las que vuelven se llaman** unas a otras. La banda sonora vuelve al cerrar la tarjeta (§15.1 regla 5). Con heridos, §15.6; con un muerto, §15.7 (la banda sonora no vuelve en todo el día).
+- **La vuelta sin el ganado:** pasos lentos, sin voces; la vaca que quedó en el cercado sigue llamando (§15.4).
+- **La investigación** (tarjetas, fichas, huellas en el barro): sin sonidos nuevos. Las tarjetas, con el paño; una pista nueva no suena (el aviso del caso corta el tiempo con su línea, como un aviso más). Las huellas suenan solo si alguien camina por ellas (pasos en barro de siempre).
+
+### 18.6 Qué corta qué y niveles (sobre §7.2–§7.4 y §15.8)
+
+| Situación | Banda sonora | Resto del mundo | Interfaz |
+|---|---|---|---|
+| Colocar (la tarjeta, elegir, pintar) | Sigue | −4 dB con la tarjeta abierta (P252) | Capa G, niveles de §18.2 |
+| La casa estaquilla su sitio | Sigue | Normal | — |
+| Robo oído hasta que se cierra «Lo que pasó» | **Callada** (fundido de 1 s) | El robo es suceso: lo de §18.3 va por encima de todo; corta la aceleración | Paño, nada más |
+| Pelea (cercado o camino) | Callada | Fondo (capa A) −6 dB; el ganado (E) −3 dB bajo los gritos | — |
+| Tarjeta del encuentro abierta | Callada | −4 dB, sin congelar (P254) | Paño y madera |
+| Vuelta con un muerto | Callada todo el día | Capa C del entorno −6 dB (§15.8) | Ninguna, ni el paño (P847) |
+
+**Prioridades cuando faltan voces:** golpes y caídas de la pelea > gritos > ganado que se espanta > perro > pasos > lecho. En colocar, la estaca elegida > el «tic» > el roce de pintar.
+
+### 18.7 Lo que viene del núcleo y lo que pide a Unreal
+
+**Del núcleo (ya existe; el sonido no pide nada nuevo para sonar):**
+
+| Dato | Para qué |
+|---|---|
+| Suceso 18 `kWorkOpened` (con la obra y su sitio, `galsim_world` bloque de obras) | La escena de estaquillar al día siguiente de elegir |
+| Suceso 62 `kCattleTheft` (`TheftValue`: oídos, ladrones, cabezas por especie) | Si la noche se rompe o no; cuántas pezuñas y de qué especies |
+| Suceso 126 `kPenTheft` (`pen_value`: huyen, parte o pelea; vigía; `defenders`; cabezas) | El final de la noche; cuántas voces acuden; el cuerno |
+| Suceso 64 `kClash` (`clash_value`: asaltos, quién cede, heridos de cada lado, cabezas que vuelven) | Cuántas ráfagas, cuántas caídas, quién se aleja |
+| Sucesos 57 `kWound` | Un quejido y una caída por herido |
+| Suceso 63 `kChase` (quién va, alcanzados) y 120 `kThievesChoice` (`choice_value`: sueltan, se plantan, se reconocen; nuestra respuesta; ir tras ellos) | La partida, el encuentro y su final |
+| `galsim_world_theft_cases` (`dawn`, `night_rain`, `morning_rain`, `thieves`, `heads`) | El perro en el rastro (§18.4) |
+| `galsim_world_weather` (lluvia y viento de la noche) | El lecho de esa noche (§17) |
+
+**Lo que pone Unreal (presentación, sin tocar la simulación):** la hora del robo dentro de la noche (semilla y día, como §15.1); dónde está el cercado y qué casas acuden (las fuentes de voz salen de ahí); las pezuñas pegadas a los animales que corren (el «ganado que corre» de Xoán, `animales_juego.py`), no un sonido suelto; el tizón pegado a la mano de quien lo lleva; el momento de cada asalto dentro de la animación de la lucha corta (los 8 clips de Xoán: amagar, golpear, parar, empujón, caer, levantarse, retroceder, espantar el ganado), con los golpes en el fotograma del contacto; el «tic» de colocar limitado a uno cada 150 ms.
+
+### 18.8 Presupuesto de voces y memoria (sobre las 48 de §7.2)
+
+| Escena | Voces | Reparto |
+|---|---|---|
+| Colocar | ~8 | A 3 (lecho de mayo), C 2 (la croa lejos), G 2 (interfaz), E 1 (ave) |
+| La casa estaquilla | ~10 | A 3, C 4 (estaca, cordel, pasos), D 2, E 1 |
+| Noche en el cercado, antes | ~8 | Como §15.8 |
+| **Pelea en el cercado** | **~27** | A 2, C 8 (palos, piedras, caídas, tizón, carreras), D 8 (gritos, respiraciones), E 6 (ganado que se espanta, perro), G 2, B 1 |
+| Encuentro y choque en el camino | ~22 | Como §15.5 |
+| Vuelta con el ganado | ~14 | A 3, C 3, D 3, E 5 |
+
+Todo dentro de las 48. **Memoria:** unos 18 sonidos nuevos con 3–6 variantes (estaca, estaca sorda, «tic», cordel, roce de pintar; estacas del cercado, palos, palo en el aire, piedra, caída, gritos sin palabras de hombre y de mujer, tizón, ganado que se espanta, perro que olfatea y gime), unos **5–7 MB** comprimidos, cortos en memoria; ningún lecho nuevo (los de noche y alba de §15 y §17).
+
+### 18.9 Qué hay y qué falta (fuentes en `docs/audio/fuentes.md` §9)
+
+| Sonido | Estado |
+|---|---|
+| Lechos, perro, cárabo, petirrojo, mirlo, vaca, pezuñas, carreras, murmullo sin palabras, fuego, mazo, interfaz | Ya en la biblioteca (CC0 y propio) |
+| Estaca clavada con un tronco | 369816 (CC0, nuevo): solo el golpe, porque entre golpes hay aves de Tierra del Fuego |
+| Cordel que se tensa | 664929 (CC0, nuevo): cuerda gruesa, marcador |
+| Palos que chocan, palo en el aire | 574444 y 485279 (CC0, nuevos) |
+| Gritos sin palabras | 480805 (CC0, nuevo): hombres en otra lengua, ralentizado y bajo 800 Hz; marcador |
+| Respiración de esfuerzo | 321669 (CC0, ya candidato en §15.9) |
+| Tizón o antorcha que se agita, persona que cae en la hierba, gritos de mujeres, estacas de un cercado que caen, ganado pequeño que se espanta, perro que pierde el rastro, cordel de lino, estaca de roble en tierra de la croa | **Faltan**: grabación propia (`tareas-pc.md` §6). La antorcha de Freesound (483316) lleva voces de rodaje en toda la toma; la caída solo existe como foley de puñetazos, que P841 prohíbe |
+
+**Crítica de las muestras:** la estaca es un poste grande golpeado con un tronco (suena más grave que una estaca de cabaña); el «tic» del cordel es un crujido de cuerda gruesa, quizá demasiado parecido al cuero de la rueda (§13); los gritos son solo de hombres y, filtrados, suenan apagados, como desde detrás de una pared; la caída es un palo en hierba una octava abajo; el tizón es fuego de leña cercano, sin el soplo de una llama que se mueve; las pezuñas siguen saliendo del mismo trozo de 9 s (como en §15.9) y el arreo de vuelta se nota repetido. La pelea dura 5 s y se entiende como pelea, pero le faltan cuerpos: empujones, ropa, pies que resbalan. Rango de sonoridad de 11 y 14 LU, a propósito.
+
+### 18.10 Para Antía (interfaz C, cuando programe U3b y U3c)
+
+1. **Colocar:** en la estructura por solar que ya pide `construccion.md` §5.8.1 punto 5, el **motivo de «no se puede»** (0 se puede, 1 no cabe, 2 ocupado por una obra aprobada hoy) en su propio campo: es lo único que el sonido distingue. El estado (bueno, sirve, malo) no lo usa el sonido.
+2. **El lado del rastro:** un byte en `galsim_theft_case` (de los `reserved`, sin cambiar el tamaño) con el **sector del rastro al alba** (0–7, los de 45° de `sector_of`; `0xFF` si no hay rastro o va hacia varios). Con él suenan hacia el mismo lado las pezuñas que se alejan de noche y el rebaño del alba. No dice quién fue: es lo que ve cualquiera en el barro. Si dice más de lo que sabe el castro (un robo no oído con rastro borrado), que valga `0xFF`.
+3. **Decodificar los sucesos en C:** Unreal no incluye las cabeceras de C++, así que necesita leer los valores empaquetados de 126 (`pen_value`), 120 (`choice_value`), 64 (`clash_value`) y 63 en C11. Propuesta: funciones `static inline` en `c_frontend.h` (`galsim_fe_read_pen`, `galsim_fe_read_choice`, `galsim_fe_read_clash`, `galsim_fe_read_chase`) con estructuras sin relleno, y una prueba que compare con los empaquetadores del núcleo (como `c_frontend_sequence`). Si el bloque 3 ya da algo equivalente para dibujar la pelea, que el sonido lea lo mismo: **una sola definición** para imagen y sonido.
+4. **Nada más del núcleo:** la hora del robo, las posiciones y el momento de cada golpe son de la presentación (§18.7). Presupuesto de §18.8 pendiente de que lo confirmes con las 48 voces.
+
+### 18.11 Para Iria (revisión)
+
+1. **Gritos y voces** (media): exclamaciones sin palabras de hombres y mujeres en el cercado y en el encuentro. ¿Vale que las frases de §17.12 queden solo en el texto? ¿Hay algo que no deba sonar (un alarido «de guerra» que parezca de película)?
+2. **El perro** (baja): en el cercado (echado junto al ganado, ladra al oír), tras los ladrones y en la partida siguiendo el rastro (tira, olfatea, pierde el olor con la lluvia o en el río). ¿Hay base para perros de guarda y de rastro en el castro, o se queda en guarda del ganado (§4.1)?
+3. **El tizón o la antorcha** (baja): ¿de qué? Propongo **un tizón del hogar** (un leño encendido) y no una antorcha preparada, porque salen de dormir. Si había antorchas de resina o de paja atada, me dices de qué para grabarlas.
+4. **Estacas y cordel para marcar la cabaña** (baja): estacas de madera clavadas con un mazo de madera y un cordel tenso para trazar el círculo, [RECONSTRUCCIÓN]. ¿De qué sería el cordel (lino, fibra vegetal, una tira de cuero)? Cambia el sonido al tensarlo.
+5. **El cuerno** (baja): solo con vigía esa noche (regla 4); sin vigía, gritos y perros. ¿Te vale?
+6. **Instrumentos:** ninguno. Ni en el cercado, ni en el encuentro, ni en la vuelta con el ganado (sin canto de vuelta ni de victoria).
+7. **Fauna** (baja): petirrojo en el alba de otoño y sin mirlo (regla 6); cárabo de noche. Colocar en mayo, con mirlo y petirrojo.
+
+**Provisionales de esta sección** (nombre de trabajo; Breogán las numera): **U3-1** voces sin palabras y frases solo en el texto · **U3-2** cuerno solo con vigía · **U3-3** colocar sin distinguir el estado del sitio por el sonido · **U3-4** la pelea del camino suena también en El común en la demo · **U3-5** la casa estaquilla el día que se abre la obra · **U3-6** el perro dice el estado del rastro · **U3-7** niveles y prioridades de §18.6 · **U3-8** presupuesto de §18.8.

@@ -217,3 +217,22 @@ Licencia **leída en la página de cada sonido** el 18-12 (enlace a `creativecom
 | [484610](https://freesound.org/people/SpaceJoe/sounds/484610/) | Trimming a Tree.wav | SpaceJoe | CC0 1.0 | Descartado | 459 s sin decir con qué se corta (podría ser una herramienta moderna) |
 
 **Falta (grabación propia, `tareas-pc.md` §6):** tojo y brezo ardiendo, golpes de rama verde contra la llama y el suelo, hoz o podadera en tojo, pasos en ceniza, paja larga de cubierta que arde y se hunde, curruca rabilarga (no hay CC0 en Freesound), viento en un tojal cerrado. **Desde la v2 (revisión de Iria):** tierra echada con pala de madera sobre brasas, soplido sobre una brasa en una vasija de barro y brezo seco que prende, palo o vara contra paja de cubierta, agua de una vasija de barro sobre paja, voces de aviso adultas sin palabras (en Freesound no hay ninguna de estas en CC0 que sea lo que dice; las de arriba son marcadores). Búsquedas sin resultado útil: «blowing on fire», «blow embers», «beating hay», «hitting straw», «shovel dirt throw», «straw burning» (solo 846861).
+
+## 9. Colocar y el robo con pelea en el cercado (Uxía, 25-12; `sonido.md` §18)
+
+Licencia **leída en la página de cada sonido** el 25-12 (enlace a `creativecommons.org/publicdomain/zero/1.0/`). Buscador sin cuenta con filtro CC0. Cribados por análisis (tonos de 1,5–6 kHz sobre la mediana local, golpes por envolvente), **no escuchados**.
+
+| Id | Título | Autor | Licencia | Uso | Notas |
+|---|---|---|---|---|---|
+| [369816](https://freesound.org/people/felix.blume/sounds/369816/) | Hammering a wood pole with a wooden log | felix.blume | CC0 1.0 | **Estaca clavada con un tronco** (colocar) | Río Grande, Tierra del Fuego; 118 s, un golpe cada ~1,9 s. **Entre golpes hay aves** (tonos de 2–3,6 kHz que suben, 51 de 63 tramos tonales lejos de los golpes): solo se usan los 0,3 s que siguen a cada golpe (4,36…26,14 s) |
+| [664929](https://freesound.org/people/vestibule-door/sounds/664929/) | rope leathery creaking.wav | vestibule-door | CC0 1.0 | **Cordel que se tensa**; su «tic» corto, el «se puede» de la interfaz | 5,4 s y muy bajo (−67 dB RMS): crujidos en 2,3–4,0 s. Es una cuerda gruesa: marcador de un cordel |
+| [574444](https://freesound.org/people/thecrow_br/sounds/574444/) | Staff.mp3 | thecrow_br | CC0 1.0 | **Madera contra madera** en la pelea | «Quarterstaff hit», 1,9 s, seis golpes (0,16, 0,40, 0,96, 1,18, 1,40, 1,58 s) |
+| [485279](https://freesound.org/people/Joao_Janz/sounds/485279/) | Wooden Stick Swing 1_4 | Joao_Janz | CC0 1.0 | Palo o tizón que corta el aire | 0,56 s |
+| [480805](https://freesound.org/people/craigsmith/sounds/480805/) | R15-73-Small Group of Men Shouting.wav | craigsmith | CC0 1.0 | **Gritos sin palabras** (cercado, encuentro) | «Not in English. Outdoors.» Lleva palabras de alguna lengua: ralentizado ×0,85 y por debajo de 800 Hz (como §6 y 454062) para que no se entienda ninguna sílaba. **Solo hombres**: en el cercado acuden también mujeres (Iria, `conflictos.md` §17.12) → grabación propia con voces mezcladas |
+| [321669](https://freesound.org/people/darranambler/sounds/321669/) | Heavy Breathing Man/Boy.WAV | darranambler | CC0 1.0 | Respiración de esfuerzo | Era candidato en §7; ya en uso |
+| [483316](https://freesound.org/people/craigsmith/sounds/483316/) | R09-74-Fire Torch.wav | craigsmith | CC0 1.0 | **Descartado** | La ficha dice «director talking throughout»: voces de rodaje en toda la toma |
+| [177253](https://freesound.org/people/JosephSardin/sounds/177253/) | Cow moos | JosephSardin | CC0 1.0 | No usado esta vez | Ya en §1; Freesound respondió 403 al bajarla de nuevo: la vaca es 163727 (procesada, §4.1) |
+
+**Búsquedas sin resultado útil:** «twine string pull», «body fall grass» (solo puñetazos de foley y crujidos de hueso, que P841 prohíbe), «torch fire whoosh» (efectos de magia).
+
+**Falta (grabación propia, `tareas-pc.md` §6):** estaca de roble clavada con un mazo de madera en tierra de la croa, cordel de lino o de fibra vegetal que se desenrolla y se tensa entre dos estacas, tizón o antorcha de la época que se agita (→ Iria: de qué), palos de roble que chocan y golpean el suelo, una piedra lanzada que cae en tierra y en paja, una persona que cae en la hierba (sin golpe de carne), gritos sin palabras de hombres y mujeres al aire libre, de noche, a varias distancias, ganado pequeño que se espanta en un cercado de estacas y la vaca que llama a las otras.
