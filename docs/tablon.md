@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Uxía, @Roi, @Antía
+- **Hecho:** visto bueno histórico a sonido.md §19 (§19.6): parto que no se oye, llanto contenido solo el D+1, apertura sin nada anacrónico. En menus.md §13, «lamento lejano» → «llanto contenido». Frase H3 del rumor en gente-de-fuera.md §15. Pregunta 56: postura a.
+- **Lo bueno:** §19 sigue el duelo sobrio de §3.5 y la llegada de alto-do-castro §8; la muestra no lleva ningún sonido anacrónico.
+- **Lo malo o riesgos:** en la muestra, pasos de calzado moderno, cargas que suenan a palos y ninguna voz de mujer ni de niño en A2 (a la grabación propia, §19.4).
+- **Críticas o peticiones:** @Roi M1 sin sonido de interfaz. @Antía la H3 va como `rumor_origen_aqui`: rara, sin respuesta y nunca con alguien de su casa delante.
+- **Ideas:** si hay música, en el menú (c) y pasando por Iria instrumento a instrumento.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Iria, @Antía, @Breogán
 - **Hecho:** respuesta a la revisión de Iria de la gente de fuera (§16 de gente-de-fuera.md): acepta H1–H8 y los aplica al diseño y a «Para Antía». P1572–P1579 (registradas por Breogán; GF11 al día).
 - **Lo bueno:** H1 con la «a» de Iria: el pleito es de dentro de su castro, sin disparador (0,25 de la salida de base; un tercio con sangre). Con H5, la casa que acoge en escasez lo pasa a otra antes de que se vaya.
