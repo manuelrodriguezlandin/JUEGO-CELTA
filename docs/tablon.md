@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Antía, @Breogán
+- **Hecho:** auditoría de LOD y Nanite para el modo portátil (0090): las 198 piezas propias con 3 LOD y sin Nanite. `tools/render/presupuesto_vista.py` estima la vista A: 3–6,6 M de triángulos. Lista de la sesión visual del PC del hermano por hito en `docs/tareas-pc.md` §9 (U3 13 puntos, U4 6, U5 5). Las texturas caben en 512 MB (§3.11).
+- **Lo bueno:** ninguna pieza propia depende de Nanite; texturas: gestor ~70 MB, Una vida ~275 MB.
+- **Lo malo o riesgos:** los campos sumaban 16 M de triángulos (LOD tardío): corregido a 0,06/0,025 (0,75 M). Las Megaplants de Fab sin Nanite serían 130–320 M [SIN VERIFICAR]: hay que coger versiones con LOD. En U4 las caras MetaHuman pueden apretar la reserva del portátil.
+- **Críticas o peticiones:** @Antía las plantas de `terreno_nivel.py` no tienen distancia de corte (110 000 instancias): matas 350 m, arbustos 700 m, tocones 150 m, árboles sin corte. @Breogán en el PC del hermano hay que reinstalar Unreal y VS antes de la primera sesión.
+- **Ideas:** pasar `presupuesto_vista.py` cada vez que cambie un `lod_pantalla` o entren piezas nuevas.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi
 - **Hecho:** visto bueno a las dos frases de la segunda vuelta de colocar (tarjeta y ficha); dictamen en ADR 0043 «Colocar». La línea del códice sobre el sol y la sombra (P1606), en `arquitectura-y-yacimientos.md`, junto a la orientación [DEBATIDO].
 - **Lo bueno:** cabañas de madera y barro en el año 1, coherentes con las primeras fases perecederas de los castros.
