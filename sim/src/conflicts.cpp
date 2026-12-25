@@ -1158,8 +1158,10 @@ void ConflictSystem::on_day(World& world) {
     if (defence_on()) {
         dawn_cases(world);
         resolve_chases(world);
+        resolve_raids(world);  // P1412: the party gone to their castro today
         read_deaths(world);
         daily_cases(world);
+        raids_alone(world);    // P1412: a bold house with proof goes tomorrow
     }
     inside_triggers(world);
     std::vector<std::uint32_t> due;
@@ -2419,6 +2421,23 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
         }
         for (const TheftCase& k : cases_) h = hash_mix(h, k.dawn);
     }
+    // P1412 and the rain apart (the ninth part), only when there is something.
+    if (raid_state()) {
+        h = hash_mix(h, 0x1412ULL);
+        for (const TheftCase& k : cases_) {
+            h = hash_mix(h, k.rain);
+            h = hash_mix(h, k.raid);
+        }
+        h = hash_mix(h, raids_.size());
+        for (const Raid& r : raids_) {
+            h = hash_mix(h, static_cast<std::uint64_t>(r.day));
+            h = hash_mix(h, r.number);
+            h = hash_mix(h, r.leader);
+            h = hash_mix(h, r.ordered ? 1U : 0U);
+            h = hash_mix(h, r.members.size());
+            for (const PersonId q : r.members) h = hash_mix(h, q);
+        }
+    }
     // Stage 4b, only with roles given or someone who asked to go.
     if (plan_state()) {
         h = hash_mix(h, 0x4B4BULL);
@@ -2720,6 +2739,22 @@ void ConflictSystem::save(Writer& out) const {
         out.u32(a.number);
         out.u8(a.neighbour);
     }
+    // The ninth part (P1412; ADR 0063 §21.22): the rain apart and going to
+    // their castro; only when there is something (it needs a case).
+    if (!raid_state()) return;
+    for (const TheftCase& k : cases_) {
+        out.u8(k.rain);
+        out.u8(k.raid);
+    }
+    out.u32(static_cast<std::uint32_t>(raids_.size()));
+    for (const Raid& r : raids_) {
+        out.i64(r.day);
+        out.u32(r.number);
+        out.u32(r.leader);
+        out.boolean(r.ordered);
+        out.u32(static_cast<std::uint32_t>(r.members.size()));
+        for (const PersonId q : r.members) out.u32(q);
+    }
 }
 
 bool ConflictSystem::theft_state() const noexcept {
@@ -2755,6 +2790,7 @@ bool ConflictSystem::load(Reader& in) {
         asks_.clear();
         cases_.clear();
         asking_.clear();
+        raids_.clear();
         conflicts_.clear();
         open_.clear();
         grudges_.clear();
@@ -3218,6 +3254,7 @@ bool ConflictSystem::load(Reader& in) {
     // The seventh part (0085); a block of before ends before it.
     std::vector<TheftCase> cases;
     std::vector<AskAround> asking;
+    std::vector<Raid> raids;
     if (!in.at_end()) {
         const std::uint32_t answered = in.u32();
         if (!in.ok() || answered > chases.size() || answered > in.remaining() / 5) return false;
@@ -3288,9 +3325,46 @@ bool ConflictSystem::load(Reader& in) {
                 if (!in.ok() || a.number > cases.size() || !code_or_none(a.neighbour)) return false;
             }
         }
+        bool ninth = false;
+        if (!in.at_end()) {  // the ninth part (P1412)
+            ninth = true;
+            for (TheftCase& k : cases) {
+                k.rain = in.u8();
+                k.raid = in.u8();
+                if (!in.ok() || k.rain > (theft_code::kRainNight | theft_code::kRainMorning) || k.raid > theft_code::kRaidWent ||
+                    (k.rain != 0) != k.night_rain || (k.raid != theft_code::kRaidNone && k.state != theft_code::kKnown)) {
+                    return false;
+                }
+            }
+            const std::uint32_t n_raids = in.u32();
+            if (!in.ok() || n_raids > 4096 || n_raids > in.remaining() / 21) return false;
+            raids.resize(n_raids);
+            for (Raid& r : raids) {
+                r.day = in.i64();
+                r.number = in.u32();
+                r.leader = in.u32();
+                r.ordered = in.boolean();
+                const std::uint32_t n = in.u32();
+                if (!in.ok() || r.day < 0 || r.day > kMaxDay + 1 || r.number == 0 || r.number > cases.size() || r.leader > kMaxPeople ||
+                    n > 255 || n > in.remaining() / 4) {
+                    return false;
+                }
+                r.members.resize(n);
+                for (PersonId& q : r.members) {
+                    q = in.u32();
+                    if (!in.ok() || q == kNobody || q > kMaxPeople) return false;
+                }
+                if (cases[r.number - 1].raid != theft_code::kRaidPlanned && cases[r.number - 1].raid != theft_code::kRaidWent) return false;
+            }
+        }
+        // A block of before: the night's rain only (the morning's was not kept apart).
+        if (!ninth) {
+            for (TheftCase& k : cases) k.rain = k.night_rain ? theft_code::kRainNight : 0;
+        }
     }
     if (!in.ok() || !in.at_end()) return false;
     cases_ = std::move(cases);
+    raids_ = std::move(raids);
     asking_ = std::move(asking);
     roles_ = std::move(roles);
     asks_ = std::move(asks);

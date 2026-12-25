@@ -116,6 +116,10 @@ std::uint8_t ConflictSystem::party_slots(PersonId id, std::int64_t day) const no
             mask = static_cast<std::uint8_t>(mask | c.slots);
         }
     }
+    // P1412: a party gone to their castro, the whole day.
+    for (const Raid& r : raids_) {
+        if (r.day == day && std::find(r.members.begin(), r.members.end(), id) != r.members.end()) mask = static_cast<std::uint8_t>(mask | 0b011U);
+    }
     return mask;
 }
 
@@ -375,6 +379,7 @@ void ConflictSystem::plan_chases(World& world) {
 
 OrderResult ConflictSystem::on_order(World& world, const Order& order) {
     if (order.kind == order_kind::kRole) return on_role(world, order);
+    if (order.kind == order_kind::kRaid) return on_raid(world, order);  // P1412
     if (order_kind::is_theft(order.kind)) return on_theft_order(world, order);  // 0085
     if (order.kind != order_kind::kChase && order.kind != order_kind::kEncounter) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
@@ -884,7 +889,8 @@ std::uint8_t ConflictSystem::clash(World& world, Chase& chase, Conflict* c, Fixe
     for (std::size_t i = 0; i < fighters.size(); ++i) {
         if (hit[i]) wound_person(world, fighters[i], scale, chase.neighbour, kNobody, cid, rng);
     }
-    const std::uint8_t thieves_flag = chase.delay == 0 ? 1 : 2;
+    // P1412: going to their castro, their dead defended their own (no «robaban»).
+    const std::uint8_t thieves_flag = raid_clash_ ? 0 : chase.delay == 0 ? 1 : 2;
     for (std::int32_t i = 0; i < hit_theirs; ++i) {
         wound_theirs(world, scale, chase.neighbour, chase.house, cid, thieves_flag, static_cast<std::int64_t>(clash_event), rng);
     }

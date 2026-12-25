@@ -1124,7 +1124,9 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
         case event_kind::kAccusation:
         case event_kind::kShowHerd:
         case event_kind::kCaseClosed:
-        case event_kind::kAskBack: return theft_case_line(e, *source, w);
+        case event_kind::kAskBack:
+        case event_kind::kRaidAnswer:  // P1412
+        case event_kind::kRaid: return theft_case_line(e, *source, w);
         case event_kind::kStanceChange: {
             if (static_cast<SettlementId>(e.subject) != castro_) return {};
             const auto stance = static_cast<std::uint8_t>(e.object);
@@ -3083,18 +3085,13 @@ std::string see_it(const Heads& heads) {
     return std::string(all_feminine(heads) ? (many ? "verlas" : "verla") : (many ? "verlos" : "verlo"));
 }
 
-Heads case_heads(const World& w, const TheftCase& k) {
-    const std::span<const Event> log = w.events().events();
-    if (k.origin < 0 || static_cast<std::size_t>(k.origin) >= log.size()) return {};
-    // P1460: if they ran from the enclosure with part, the case is of that part.
-    for (const Event& e : w.events().between(k.day, k.day)) {
-        if (e.kind == event_kind::kPenTheft && e.subject == k.house && chase_code::pen_outcome_of(e.value) == chase_code::kPenPart) {
-            Heads part{};
-            for (std::size_t s = 0; s < part.size(); ++s) part[s] = chase_code::pen_carried_of(e.value, s);
-            return part;
-        }
-    }
-    return theft_heads(TheftValue::unpack(log[static_cast<std::size_t>(k.origin)].value));
+// P1460: one definition in the core (the C interface reads it too).
+Heads case_heads(const World& w, const TheftCase& k) { return ConflictSystem::case_heads(w, k); }
+
+// {buscarla}: «buscarla», «buscarlo», «buscarlas», «buscarlos» for {lo} (P1412).
+std::string fetch_it(const Heads& heads) {
+    const bool many = count(heads) > 1;
+    return std::string(all_feminine(heads) ? (many ? "buscarlas" : "buscarla") : (many ? "buscarlos" : "buscarlo"));
 }
 
 std::uint32_t number_in(const Event& e) { return static_cast<std::uint32_t>(static_cast<std::uint64_t>(e.value) >> 32); }
@@ -3379,6 +3376,52 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             }
             if (answer == theft_code::kAskNoNew) return head + "Allí dicen que no ha entrado ganado nuevo.»";
             return head + "Allí nadie sabe nada.»";
+        }
+        case event_kind::kRaidAnswer: {
+            // P1412 (Antía's words, for Iria; «Vamos a por lo nuestro» is Iria's, §17.12).
+            const std::string fuera = them(e.object);
+            const std::string taken = the_heads(case_heads(w, *k));
+            switch (theft_code::raid_what_of(e.value)) {
+                case theft_code::kRaidYes:
+                    if (theft_code::raid_ordered_of(e.value)) return {};  // the raid of the same day tells it
+                    return "En " + casa + " no quieren esperar a la reclamación: «Vamos a por lo nuestro.» Mañana irán a buscar " +
+                           taken + " a casa de " + fuera + ".";
+                case theft_code::kRaidWeak:
+                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera +
+                           ": «Son más que nosotros, y en su casa.»";
+                case theft_code::kRaidCautious:
+                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera +
+                           ": «No vamos a arriesgar a los nuestros por esto.»";
+                default:
+                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera + ": prefiere esperar a la reclamación.";
+            }
+        }
+        case event_kind::kRaid: {
+            // P1412 (Antía's words, for Iria; the last sentence is Iria's, §17.12).
+            const std::string fuera = them(e.object);
+            const std::string taken = the_heads(case_heads(w, *k));
+            const std::uint8_t what = theft_code::raid_what_of(e.value);
+            if (what == theft_code::kRaidNobody) {
+                return capital(casa) + " quería ir a buscar " + taken + " a casa de " + fuera + ", pero no quedaban dos que pudieran ir.";
+            }
+            if (what == theft_code::kRaidNothing) return {};
+            const std::int32_t others = std::max(0, theft_code::raid_went_of(e.value) - 1);
+            const std::string leader = e.subject >= 1 && e.subject <= w.people().size() ? unique_name(static_cast<PersonId>(e.subject))
+                                                                                         : std::string("Alguien");
+            const std::string head = (theft_code::raid_ordered_of(e.value) ? std::string("«Vamos a por lo nuestro.» ") : std::string()) +
+                                     leader + (others > 0 ? " fue con otros " + number_word(others, false) : std::string(" fue")) +
+                                     " a buscar " + taken + " a casa de " + fuera + ". ";
+            const std::string never = " Eso no lo van a olvidar.";
+            if (what == theft_code::kRaidGaveBack) return head + "Al ver que iban en serio, devolvieron " + taken + "." + never;
+            for (std::size_t i = static_cast<std::size_t>(&e - log.data()) + 1; i < log.size() && log[i].day == e.day; ++i) {
+                if (log[i].kind != event_kind::kClash || log[i].object != e.object) continue;
+                if (chase_code::clash_yielded_of(log[i].value) == chase_code::kTheirsYield) {
+                    return head + "Los recibieron a golpes, pero acabaron cediendo: " + taken + (count(case_heads(w, *k)) > 1 ? " vuelven" : " vuelve") +
+                           " a casa." + never;
+                }
+                return head + "Los recibieron a golpes y tuvieron que volverse sin nada." + never;
+            }
+            return head + "Hubo golpes." + never;
         }
         case event_kind::kCaseClosed: {
             const std::uint8_t why = theft_code::act_of(e.value);
@@ -3777,6 +3820,8 @@ void TextGame::show_case_stop(std::ostream& out) const {
             if (const std::string line = theft_case_line(log[i], *conflicts_, world_); !line.empty()) out << "  " << when << line << "\n";
         }
         out << "  " << case_future_line(*k, *conflicts_, world_, today) << "\n";
+        // P1412: «ir a por ella», while it still fits in its days.
+        if (const std::string line = raid_until_line(*k, today + 1); !line.empty()) out << "  " << line << "\n";
         // P1456 (Iria §21.9.1): while an accusation would still be early, nobody is accused and it is
         // not known yet (a known theft is claimed, not accused).
         bool castro = false;
@@ -3955,6 +4000,19 @@ std::vector<std::string> TextGame::case_marks(const TheftCase& k) const {
     std::vector<std::string> marks;
     const NeighbourData& nd = neighbours_->neighbours();
     const std::int64_t today = world_.days_elapsed();
+    // P1412 (Antía's words, for Iria): going to their castro (when it came
+    // back from there, the end says it already).
+    const bool raided = k.raid == theft_code::kRaidWent && case_state(k, *conflicts_, world_).end == CaseEnd::kRaided;
+    for (const Event& e : world_.events().between(k.day, raided ? k.day - 1 : today)) {
+        if (number_in(e) != k.number) continue;
+        if (e.kind == event_kind::kRaidAnswer && theft_code::raid_what_of(e.value) != theft_code::kRaidYes) {
+            marks.push_back(capital(case_house(k.house)) + " no quiso ir a " + fetch_it(case_heads(world_, k)) + " a su castro.");
+        } else if (e.kind == event_kind::kRaid && theft_code::raid_what_of(e.value) != theft_code::kRaidNothing &&
+                   theft_code::raid_what_of(e.value) != theft_code::kRaidNobody) {
+            marks.push_back("El " + day_month(world_.config().start_year, e.day) + " fueron a " + fetch_it(case_heads(world_, k)) +
+                            " a su castro: no lo olvidan.");
+        }
+    }
     std::uint16_t told = 0;
     for (const Event& e : world_.events().between(k.day, today)) {
         if (e.kind != event_kind::kAccusation || number_in(e) != k.number || theft_code::act_of(e.value) == theft_code::kCeded ||
@@ -4055,6 +4113,16 @@ TextGame::CaseState TextGame::case_state(const TheftCase& k, const ConflictSyste
             return st;
         }
     }
+    if (c != nullptr && !c->open() && c->outcome == conflict_code::kRecovered && k.raid == theft_code::kRaidWent) {
+        // P1412: it came back from their castro (given back, or won).
+        for (const Event& e : w.events().between(k.day, w.days_elapsed())) {
+            if (e.kind == event_kind::kRaid && number_in(e) == k.number && e.day >= c->closed && e.day <= c->closed &&
+                (theft_code::raid_what_of(e.value) == theft_code::kRaidGaveBack || theft_code::raid_what_of(e.value) == theft_code::kRaidClash)) {
+                st.end = CaseEnd::kRaided;
+                return st;
+            }
+        }
+    }
     if (c != nullptr && !c->open()) {
         switch (c->outcome) {
             case conflict_code::kAgreement: st.end = CaseEnd::kBack; break;
@@ -4102,6 +4170,7 @@ std::string TextGame::case_state_words(const TheftCase& k) const {
                    (st.end == CaseEnd::kClaimOutsiders ? "; lo reclamarán por medio de quien trata con ellos" : "; la reclamación sigue");
         case CaseEnd::kBack: return "acabó: " + fuera + " devolvieron " + lo;
         case CaseEnd::kRecovered: return "acabó: los alcanzaron y " + fuera + " devolvieron " + lo;
+        case CaseEnd::kRaided: return "acabó: fueron a " + fetch_it(st.stolen) + " a su castro, y " + fuera + " devolvieron " + lo;  // P1412, Antía
         case CaseEnd::kCompensation: return "acabó: " + fuera + " dieron algo por " + stolen;
         case CaseEnd::kCeded: return "acabó: " + fuera + ", sin reconocer nada, devolvieron " + lo;
         case CaseEnd::kFight: return "acabó: hubo golpes con " + fuera + ", y " + stolen + (many ? " no volvieron" : " no volvió");
@@ -4147,7 +4216,8 @@ std::string TextGame::case_state_reply(const LifeSystem::TalkLine& line, const T
         case CaseEnd::kClaim: i = house ? 1 : 0; break;
         case CaseEnd::kClaimOutsiders: i = house ? 3 : 2; break;
         case CaseEnd::kBack:
-        case CaseEnd::kRecovered: i = 4; break;
+        case CaseEnd::kRecovered:
+        case CaseEnd::kRaided: i = 4; break;
         case CaseEnd::kClaimPart: i = house ? 6 : 5; break;
         case CaseEnd::kCeded: i = 7; break;
         case CaseEnd::kCompensation: i = 8; break;
@@ -4191,6 +4261,128 @@ void TextGame::theft_help(std::ostream& out) const {
         out << "  acusar <robo> <vecino> · ver-ganado <robo> <vecino> · preguntar <persona> <robo> <vecino> · dejarlo <robo>\n";
     }
     out << theft_paths_words();
+    if (!vida()) {
+        out << "  ir-a-por <robo> con el robo ya sabido, hasta un mes después: la casa robada va a buscarlo a su castro\n"
+            << raid_paths_words();
+    }
+}
+
+// P1412 (Antía's words, for Iria): until when it can still go (empty if it cannot).
+std::string TextGame::raid_until_line(const TheftCase& k, std::int64_t day) const {
+    if (vida() || conflicts_->raid_block(world_, k, day) != theft_code::kRaidCan) return {};
+    const std::int64_t last = k.day + neighbours_->war().params.raid_days;
+    return "Hasta el " + day_month(world_.config().start_year, last) + " aún se puede ir a " + fetch_it(case_heads(world_, k)) +
+           " a su castro: ir-a-por " + std::to_string(k.number) + ". Es lo más rápido, pero lo tomarán como un ataque.";
+}
+
+// P1412: the two paths once it is known (Antía's words, for Iria; <= 70 characters each).
+std::string TextGame::raid_paths_words() const {
+    return "  Dos caminos para lo que ya se sabe:\n"
+           "    ir-a-por: a su castro, de día; rápido; a menudo hay golpes\n"
+           "    esperar: la reclamación sigue sola, con mediador; lenta, sin golpes\n";
+}
+
+void TextGame::seen_test_hook(std::span<const std::string_view> words, std::ostream& out) {
+    if (!theft_cases_on() || words.size() != 1) {
+        out << "(pruebas) «res-vista <robo>»: hoy alguien de la casa robada ve la res entre el ganado de quien se la llevó"
+               " (se sabe quién fue, con la res vista; no se guarda ni se repite).\n";
+        return;
+    }
+    std::uint32_t number = 0;
+    for (const char ch : words[0]) number = ch >= '0' && ch <= '9' && number < 99999 ? number * 10 + static_cast<std::uint32_t>(ch - '0') : 0;
+    const TheftCase* k = conflicts_->theft_case(number);
+    if (k == nullptr || k->phase == theft_code::kClosed) {
+        out << "(pruebas) No hay ningún robo abierto con ese número («robos»).\n";
+        return;
+    }
+    if (!conflicts_->clue_for_test(world_, number, theft_code::kClueHerd, k->thief)) {
+        out << "(pruebas) Ese robo ya no se puede averiguar.\n";
+        return;
+    }
+    out << "(pruebas) Hoy en " << conflict_house(k->house) << " han visto " << the_beast(case_heads(world_, *k)) << " entre el ganado de "
+        << people(told_speech(neighbours_->neighbours(), k->thief)) << ".\n";
+}
+
+// «ir-a-por <robo>» (P1412, the order 804): an errand to the house robbed.
+void TextGame::raid_command(std::span<const std::string_view> words, std::ostream& out) {
+    if (!theft_cases_on()) {
+        out << "Sin los vecinos no hay robos que averiguar (la partida se empezó con --sin-vecinos).\n";
+        return;
+    }
+    if (vida()) {
+        out << "En Una vida no se decide ir a buscar el ganado a otro castro: lo decide quien encabeza la casa robada, y va"
+               " si es audaz y han visto la res.\n";
+        return;
+    }
+    if (words.size() != 1) {
+        out << "ir-a-por <robo>   (los robos, con «robos»)\n";
+        return;
+    }
+    std::int64_t number = 0;
+    for (const char ch : words[0]) {
+        if (ch < '0' || ch > '9' || number > 99999) {
+            number = -1;
+            break;
+        }
+        number = number * 10 + (ch - '0');
+    }
+    const TheftCase* k = number > 0 ? conflicts_->theft_case(static_cast<std::uint32_t>(number)) : nullptr;
+    if (k == nullptr) {
+        out << "No hay ningún robo con ese número («robos» los enseña).\n";
+        return;
+    }
+    const NeighbourData& nd = neighbours_->neighbours();
+    const std::int64_t today = world_.days_elapsed();
+    const std::string casa = conflict_house(k->house);
+    const std::string fuera = people(told_speech(nd, k->thief));
+    const Heads heads = case_heads(world_, *k);
+    switch (conflicts_->raid_block(world_, *k, today + 1)) {
+        case theft_code::kRaidCan: break;
+        case theft_code::kRaidNotKnown:
+            out << "Aún no se sabe quién fue: no se puede ir a " << fetch_it(heads)
+                << " a ningún castro. Con una sospecha, se acusa («acusar»).\n";
+            return;
+        case theft_code::kRaidFar:
+            out << capital(fuera) << " viven lejos, fuera de la comarca: nadie va a " << fetch_it(heads) << " a su tierra. "
+                << capital(casa) << " lo reclamará por medio de quien trata con ellos.\n";
+            return;
+        case theft_code::kRaidLate:
+            out << "Ha pasado más de un mes desde el robo: ir ahora a " << fetch_it(heads)
+                << " por la fuerza ya no es recuperar lo robado, es atacar. Queda la reclamación.\n";
+            return;
+        case theft_code::kRaidNothingLeft: out << "De ese robo ya no queda nada que reclamar.\n"; return;
+        case theft_code::kRaidDone:
+            out << (k->raid == theft_code::kRaidRefused ? capital(casa) + " ya dijo que no quería ir."
+                                                         : capital(casa) + " ya fue a " + fetch_it(heads) + " a su castro.")
+                << "\n";
+            return;
+        default: out << "La casa robada ya no está en el castro.\n"; return;
+    }
+    const Chase party = conflicts_->raid_party(world_, *k);
+    if (!party.can || party.members.size() < 2) {
+        out << "No hay dos que puedan ir: los hombres de 16 a 45 están heridos, en cama o cansados.\n";
+        return;
+    }
+    OrderRequest request;
+    request.day = today + 1;
+    request.kind = order_kind::kRaid;
+    request.target = k->house;
+    request.params[0] = k->number;
+    if (world_.submit_order(request) == kNoOrder) {
+        out << "La cola no admite esa orden.\n";
+        return;
+    }
+    record_order(request);
+    (void)write_record(out);
+    if (followed()) {
+        out << "Te siguen: mañana " << casa << " irá con su gente a " << fetch_it(heads) << " a casa de " << fuera << ".";
+    } else {
+        out << "Mañana se le pedirá a " << casa << " que vaya con su gente a " << fetch_it(heads) << " a casa de " << fuera
+            << ". Es su ganado: dirá sí o no.";
+    }
+    out << " Entrar en su tierra lo tomarán como un ataque: a menudo hay golpes, y aunque salga bien, no lo olvidarán.";
+    if (conflicts_->raid_strength(world_, *k, party) < Fixed::one()) out << " Ellos son más, y defienden su casa.";
+    out << "\nLa otra vía es esperar: la reclamación sigue sola, con un mediador; es lenta, pero sin golpes.\n";
 }
 
 // `robos` (0085; P1442, P1445, P1446, P1450): the cases not found out, with
@@ -4300,13 +4492,20 @@ void TextGame::show_thefts(std::ostream& out) const {
         return k.state == theft_code::kKnown && k.phase != theft_code::kLetBe && c != nullptr && c->open();
     };
     bool known = false;
+    bool raid = false;
     for (const TheftCase& k : conflicts_->theft_cases()) {
         if (!ours(k) || !claim_goes_on(k)) continue;
         if (!known) out << "ROBOS SABIDOS · la reclamación sigue\n";
         known = true;
         out << head_line(k) << case_state_words(k) << "\n";
+        // P1412: until when it can still go to their castro.
+        if (const std::string line = raid_until_line(k, today + 1); !line.empty()) {
+            out << "    " << line << "\n";
+            raid = true;
+        }
         for (const std::string& m : case_marks(k)) out << "    " << m << "\n";
     }
+    if (raid && !vida()) out << raid_paths_words();
     // Point 8: ended in the last year (by the day it ended, or was given up),
     // and P1460 the attempts at the enclosure (no case: nothing to recover),
     // in the order of their nights.
@@ -4356,6 +4555,8 @@ std::uint8_t TextGame::story_step(std::uint32_t kind) noexcept {
         case event_kind::kPenTheft: return 2;
         case event_kind::kChase:
         case event_kind::kThievesChoice:
+        case event_kind::kRaidAnswer:  // P1412: going to their castro, as a chase
+        case event_kind::kRaid:
         case event_kind::kClash: return 3;
         case event_kind::kWound: return 4;
         case event_kind::kConflictOpened:
@@ -4403,7 +4604,9 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
         case event_kind::kAccusation:
         case event_kind::kShowHerd:
         case event_kind::kCaseClosed:
-        case event_kind::kAskBack: return number_in(e);
+        case event_kind::kAskBack:
+        case event_kind::kRaidAnswer:
+        case event_kind::kRaid: return number_in(e);
         case event_kind::kChase:
         case event_kind::kThievesChoice: return by_conflict(number_in(e));
         case event_kind::kWound: return by_conflict(chase_code::wound_conflict_of(e.value));

@@ -833,6 +833,15 @@ private:
     bool theft_known_on(const ConflictSystem& cs, const World& w, std::uint32_t conflict, std::int64_t day) const;
     std::string theft_case_line(const Event& e, const ConflictSystem& cs, const World& w) const;
     void theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
+    // P1412 (ADR 0063 §21.22): «ir-a-por <robo>», the order 804; the line that
+    // says until when it can still go (empty if it cannot), and its two paths.
+    void raid_command(std::span<const std::string_view> words, std::ostream& out);
+    std::string raid_until_line(const TheftCase& k, std::int64_t day) const;
+    std::string raid_paths_words() const;
+    // --pruebas: «res-vista <robo>», the beast of an open case seen today in
+    // the thieves' herd (ConflictSystem::clue_for_test; changes the world
+    // outside the orders, like «robo-forzado»).
+    void seen_test_hook(std::span<const std::string_view> words, std::ostream& out);
     bool theft_cases_on() const noexcept;
     std::string case_house(PersonId house) const;
     bool act_ordered(std::int64_t day, std::uint32_t kind) const;
@@ -844,7 +853,8 @@ private:
     // «¿Y en qué ha quedado?» of 10g (case_state_reply).
     enum class CaseEnd : std::uint8_t {
         kOpen, kClaim, kClaimOutsiders, kClaimPart, kBack, kRecovered, kCeded, kCompensation, kFight, kFade, kOath,
-        kShunning, kBreak, kSettled, kLetBe, kDropped, kDroppedCaught, kExpired, kOther
+        kShunning, kBreak, kSettled, kLetBe, kDropped, kDroppedCaught, kExpired, kOther,
+        kRaided  // P1412: they went to their castro and it came back
     };
     struct CaseState {
         CaseEnd end = CaseEnd::kOpen;

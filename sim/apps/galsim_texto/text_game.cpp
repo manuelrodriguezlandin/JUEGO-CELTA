@@ -352,6 +352,7 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
     if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
+    if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
     return "tipo " + std::to_string(kind);
 }
 
@@ -1281,6 +1282,8 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kShowHerd:
             case event_kind::kCaseClosed:
             case event_kind::kAskBack:  // P1443
+            case event_kind::kRaidAnswer:  // P1412
+            case event_kind::kRaid:
                 if (std::find(in_stop.begin(), in_stop.end(), static_cast<std::size_t>(&e - log_base)) != in_stop.end()) break;
                 // Stage 4 of C1 (§16.5): each line once a day (two of theirs wounded say it once).
                 if (const std::string line = war_event_line(e); !line.empty() &&
@@ -1411,6 +1414,7 @@ void TextGame::report(std::ostream& final_out) {
                 if (order_kind::is_command(static_cast<std::uint32_t>(e.value))) break;   // the errand's or the imposition's line
                 // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
                 // P1443: preguntar too (its line is the one who comes back), save with --pruebas.
+                if (static_cast<std::uint32_t>(e.value) == order_kind::kRaid) break;  // P1412: the house's answer (127) says it
                 if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
                     (static_cast<std::uint32_t>(e.value) != order_kind::kAskAround || !options_.details)) {
                     break;
@@ -3521,6 +3525,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                            "  robos          lo que se sabe de cada robo, con su número; con él y el del vecino («ayuda robos»):\n"
                            "  acusar <robo> <vecino> · ver-ganado <robo> <vecino> · dejarlo <robo>\n"
                            "  preguntar <persona> <robo> <vecino>   pasa el día fuera, preguntando donde viven ellos\n"
+                           "  ir-a-por <robo>   con el robo sabido y en su mes, la casa robada va a buscarlo a su castro\n"
                            "  plan           quién encabeza, quién sale, quién vela y quién cura si vienen («(por defecto)»: lo que sale solo)\n"
                            "  papel <persona> <papel>   salen, vigia, cura, avisa, encabeza, puerta, ganado, refugio o defecto\n"
                          : "")
@@ -3678,6 +3683,14 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "robos" || command == "acusar" || command == "ver-ganado" || command == "ver_ganado" || command == "preguntar" ||
         command == "dejarlo") {
         theft_command(command == "ver_ganado" ? std::string("ver-ganado") : command, rest, out);  // 0085 (P1413-P1417)
+        return true;
+    }
+    if (command == "ir-a-por" || command == "ir_a_por") {
+        raid_command(rest, out);  // P1412 (ADR 0063 §21.22)
+        return true;
+    }
+    if (command == "res-vista" && options_.details) {
+        seen_test_hook(rest, out);  // P1412: the beast seen today (only --pruebas)
         return true;
     }
     if (command == "postura" || command == "perseguir" || command == "encuentro" || command == "plan" || command == "papel") {

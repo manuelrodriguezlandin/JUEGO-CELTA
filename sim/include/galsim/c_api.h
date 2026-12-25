@@ -595,6 +595,52 @@ uint32_t galsim_world_person_skills(const galsim_world* world, uint32_t person, 
 /* Identifier of a skill code (e.g. "alfareria"), contract of galsim_world_person_name. */
 size_t galsim_world_skill_label(const galsim_world* world, uint32_t skill, char* out, size_t capacity);
 
+/* The thefts against the castro as the castro knows them (decision 0085,
+ * conflictos.md §17; ADR 0063 §21.22), for the scene of the theft (U3c): the
+ * footprints at dawn (game/Fuentes/Huellas/manifiesto.json, "estado_del_rastro")
+ * and how many people and beasts left them. Never who robbed: the text says it
+ * when the castro knows it. A pure read of the last day simulated. */
+#define GALSIM_TRAIL_ONE 0u          /* the trail goes to one neighbour only */
+#define GALSIM_TRAIL_CAUGHT 1u       /* (not at dawn) */
+#define GALSIM_TRAIL_PROOF 2u        /* (not at dawn) */
+#define GALSIM_TRAIL_NARROWED 3u     /* (not at dawn) */
+#define GALSIM_TRAIL_RAIN 4u         /* the rain wiped it */
+#define GALSIM_TRAIL_RIVER 5u        /* lost in the river */
+#define GALSIM_TRAIL_NOT_FOLLOWED 6u /* nobody followed it (the prints are there) */
+#define GALSIM_TRAIL_SEVERAL 7u      /* towards several neighbours */
+#define GALSIM_TRAIL_UNREAD 0xFFu    /* a game saved before the trail was kept */
+#define GALSIM_CASE_KNOWN 0u         /* «sabido» */
+#define GALSIM_CASE_SUSPECTED 1u     /* «sospecha» */
+#define GALSIM_CASE_UNKNOWN 2u       /* «no se sabe» */
+#define GALSIM_CASE_OPEN 0u          /* phase: still investigated */
+#define GALSIM_CASE_LET_BE 1u        /* given up (the beast seen may still come) */
+#define GALSIM_CASE_CLOSED 2u
+#define GALSIM_RAID_NONE 0u          /* going to their castro (P1412, order 804): never asked */
+#define GALSIM_RAID_STAYED 1u        /* the house alone did not go */
+#define GALSIM_RAID_REFUSED 2u       /* the house said no to the errand */
+#define GALSIM_RAID_PLANNED 3u       /* going */
+#define GALSIM_RAID_WENT 4u          /* gone (the report says how) */
+
+typedef struct galsim_theft_case {
+    int64_t day;          /* the night of the theft (days elapsed) */
+    uint32_t number;      /* 1, 2, ...: the number of «robos» */
+    uint32_t house;       /* a member of the house robbed, as the conflicts name it */
+    uint8_t dawn;         /* GALSIM_TRAIL_...: the trail at dawn */
+    uint8_t night_rain;   /* 1: it rained the night of the theft */
+    uint8_t morning_rain; /* 1: it rained the morning after (with either, the prints are not fresh) */
+    uint8_t thieves;      /* how many thieves (0: unknown) */
+    uint8_t heard;        /* 1: they were heard at night */
+    uint8_t state;        /* GALSIM_CASE_KNOWN... today */
+    uint8_t phase;        /* GALSIM_CASE_OPEN... */
+    uint8_t raid;         /* GALSIM_RAID_... */
+    uint8_t heads[4];     /* the heads that left the enclosure: cattle, sheep, goats, pigs */
+    uint8_t reserved[4];
+} galsim_theft_case;
+
+/* Writes up to `capacity` cases (in number order) and returns how many there
+ * are; 0 without the neighbours and the conflicts. */
+uint32_t galsim_world_theft_cases(const galsim_world* world, galsim_theft_case* out, uint32_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

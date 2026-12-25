@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -337,4 +338,46 @@ TEST_CASE("c_frontend.h is valid C++ and maps the day to the agenda slots (ADR 0
     CHECK(galsim_fe_read_person(nullptr, 1, 0, &person) == 0);
     char error[8] = "";
     CHECK(galsim_fe_start(1, nullptr, error, sizeof error) == nullptr);
+}
+
+TEST_CASE("C API: the thefts against the castro for the footprints of U3c (ADR 0063 §21.22)") {
+    char error[256] = {};
+    galsim_world* world = galsim_world_create_game(5, galsim::from_bce(300), 70, 28, GALSIM_GAME_NEIGHBOURS | GALSIM_GAME_CONFLICTS,
+                                                   GALSIM_DATA_DIR, error, sizeof error);
+    REQUIRE_MESSAGE(world != nullptr, error);
+    std::uint32_t count = 0;
+    for (int year = 0; year < 8 && count < 3; ++year) {
+        galsim_world_step_days(world, 365);
+        count = galsim_world_theft_cases(world, nullptr, 0);
+    }
+    REQUIRE(count > 0);
+    std::vector<galsim_theft_case> cases(count);
+    std::memset(cases.data(), 0xAB, cases.size() * sizeof(galsim_theft_case));
+    CHECK(galsim_world_theft_cases(world, cases.data(), count) == count);
+    std::int64_t last = -1;
+    for (std::uint32_t i = 0; i < count; ++i) {
+        const galsim_theft_case& k = cases[i];
+        CHECK(k.number == i + 1);
+        CHECK(k.day >= last);
+        last = k.day;
+        CHECK(k.house != 0u);
+        CHECK(k.thieves >= 1u);
+        CHECK(k.thieves <= 10u);
+        CHECK(k.heard <= 1u);
+        CHECK(k.night_rain <= 1u);
+        CHECK(k.morning_rain <= 1u);
+        CHECK((k.dawn <= GALSIM_TRAIL_SEVERAL || k.dawn == GALSIM_TRAIL_UNREAD));
+        if (k.dawn == GALSIM_TRAIL_RAIN) CHECK((k.night_rain | k.morning_rain) == 1u);
+        CHECK(k.state <= GALSIM_CASE_UNKNOWN);
+        CHECK(k.phase <= GALSIM_CASE_CLOSED);
+        CHECK(k.raid <= GALSIM_RAID_WENT);
+        CHECK(k.heads[0] + k.heads[1] + k.heads[2] + k.heads[3] > 0);
+        CHECK(k.reserved[0] == 0u);
+    }
+    // Fewer than there are: only `capacity` written, the count all the same.
+    galsim_theft_case one[2];
+    std::memset(one, 0xAB, sizeof one);
+    CHECK(galsim_world_theft_cases(world, one, 1) == count);
+    CHECK(one[1].reserved[0] == 0xABu);
+    galsim_world_destroy(world);
 }

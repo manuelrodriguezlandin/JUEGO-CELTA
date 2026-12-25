@@ -444,6 +444,14 @@ constexpr ParamSlot<WarParams> kWarParameters[] = {
     {"cercado_edad_min", "anios", &WarParams::pen_age_min, nullptr, 10, 30},
     {"cercado_edad_max", "anios", &WarParams::pen_age_max, nullptr, 30, 90},
     {"cercado_animo", "multiplicador", nullptr, &WarParams::pen_morale, 0, 1},
+    {"ir_su_castro_dias", "dias", &WarParams::raid_days, nullptr, 0, 365},
+    {"su_castro_choque", "parte", nullptr, &WarParams::raid_clash, 0, 1},
+    {"su_castro_defensa", "multiplicador", nullptr, &WarParams::raid_defence, 1, 5},
+    {"su_castro_recelo", "recelo", &WarParams::raid_distrust, nullptr, 0, 100},
+    {"ir_sin_jugador", "parte", nullptr, &WarParams::raid_alone, 0, 1},
+    {"su_castro_si_audaz", "multiplicador", nullptr, &WarParams::raid_yes_bold, 0, 5},
+    {"su_castro_si_prudente", "multiplicador", nullptr, &WarParams::raid_yes_cautious, 0, 5},
+    {"su_castro_si_debil", "multiplicador", nullptr, &WarParams::raid_yes_weak, 0, 5},
 };
 
 template <class P, std::size_t N>

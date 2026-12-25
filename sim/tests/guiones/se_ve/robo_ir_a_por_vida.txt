@@ -1,0 +1,4 @@
+# P1412 (ADR 0063 §21.22): en Una vida, ir a por el ganado a su castro no es del jugador.
+elegir 1
+ir-a-por 1
+fin

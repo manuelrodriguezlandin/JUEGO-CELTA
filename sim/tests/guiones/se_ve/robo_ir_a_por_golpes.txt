@@ -1,0 +1,11 @@
+# P1412 (ADR 0063 §21.22): la partida que va a su castro y vuelve a golpes. Semilla 10, con
+# --pruebas: los de abajo (vecino 2) roban una vaca a la casa de Boutius; nadie sale; se
+# sabe al alba. Van cinco y su castro defiende lo suyo: vuelven sin la vaca y con un herido.
+robo-forzado Reburrus vecino 2
+dia
+perseguir dejar
+dia
+ir-a-por 1
+dia
+robos
+fin

@@ -140,11 +140,17 @@ inline constexpr std::uint32_t kFirstCommand = 750;
 inline constexpr std::uint32_t kLastCommand = 759;
 // Reserved for C1 + G1 (ADR 0063 §3): not designed for the world yet (rejected
 // as kUnknownKind) until the stage that brings their system.
-// G1, stage 4 (P664): stance, role, chase, encounter (804-809 reserved).
+// G1, stage 4 (P664): stance, role, chase, encounter (805-809 reserved).
 inline constexpr std::uint32_t kStance = 800;
 inline constexpr std::uint32_t kRole = 801;
 inline constexpr std::uint32_t kChase = 802;
 inline constexpr std::uint32_t kEncounter = 803;
+// 0085 §3 (conflictos.md §17.3.3, P1412; ConflictSystem, only with the
+// neighbours on): «ir a por lo robado», an errand to the house robbed to go
+// and fetch the cattle from the thieves' castro. Target a member of the house
+// robbed; p0 the case (0: the newest known one of that house). Una vida: not
+// of the mode (kNotInMode).
+inline constexpr std::uint32_t kRaid = 804;
 inline constexpr std::uint32_t kFirstWar = 800;
 inline constexpr std::uint32_t kLastWar = 809;
 // El común, stage 5: mediate, pay, feast, stand firm, settle, command to
@@ -203,7 +209,7 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
            is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
-           kind == kEncounter || is_economy(kind) || is_theft(kind);
+           kind == kEncounter || kind == kRaid || is_economy(kind) || is_theft(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

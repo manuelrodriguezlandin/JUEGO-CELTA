@@ -419,7 +419,18 @@ inline constexpr std::uint32_t kCaseClosed = 125;
 // fight: its clash, 64, follows it, with the wounds). Recorded the night of
 // the theft, after the 62 and before the trail.
 inline constexpr std::uint32_t kPenTheft = 126;
-// 127-129 reserved: going to their castro (P1412).
+// Going to their castro (P1412, order 804 or the house alone).
+// kRaidAnswer: the house robbed answers the errand (or decides alone to go):
+// subject = the house robbed, object = the neighbour, value =
+// theft_code::raid_answer_value (the answer, ordered, the chance of yes in
+// thousandths, the case number).
+inline constexpr std::uint32_t kRaidAnswer = 127;
+// kRaid: the party went to their castro (the end of its day): subject = the
+// leader (0 if nobody could go), object = the neighbour, value =
+// theft_code::raid_value (what happened, ordered, how many went, the case
+// number). With kRaidClash, the clash (64) follows it, with the wounds.
+inline constexpr std::uint32_t kRaid = 128;
+// 129 reserved.
 inline constexpr std::uint32_t kLastTheftEvent = 129;
 // 130-139: the investigation after its QA 1 (ADR 0063 §21.5).
 // kAskBack (P1443): the one who went to ask (order 829) comes back at the end

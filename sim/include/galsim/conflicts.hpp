@@ -467,6 +467,53 @@ constexpr std::int64_t act_value(std::uint8_t what, std::uint32_t number) noexce
     return static_cast<std::int64_t>(std::uint64_t{what} | std::uint64_t{number} << 32);
 }
 constexpr std::uint8_t act_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xFF); }
+// Going to their castro (conflictos.md §17.3.3, P1412; order 804). The answer
+// of the house robbed (event 127):
+inline constexpr std::uint8_t kRaidYes = 0;
+inline constexpr std::uint8_t kRaidRather = 1;    // the draw: «no quieren»
+inline constexpr std::uint8_t kRaidWeak = 2;      // the draw, and their castro is stronger than the party
+inline constexpr std::uint8_t kRaidCautious = 3;  // the draw, with a cautious head
+// What happened (event 128).
+inline constexpr std::uint8_t kRaidGaveBack = 0;  // they gave it back on seeing them come in earnest
+inline constexpr std::uint8_t kRaidClash = 1;     // their castro defended it: the clash (64) follows
+inline constexpr std::uint8_t kRaidNobody = 2;    // fewer than two could still go that day
+inline constexpr std::uint8_t kRaidNothing = 3;   // nothing left to claim that day
+// Why an order 804 cannot be given (ConflictSystem::raid_block; one
+// definition for the core and the text).
+inline constexpr std::uint8_t kRaidCan = 0;
+inline constexpr std::uint8_t kRaidNoCase = 1;       // the house robbed is not of the castro any more
+inline constexpr std::uint8_t kRaidNotKnown = 2;     // not known who it was (with a suspicion, accuse: P1433)
+inline constexpr std::uint8_t kRaidFar = 3;          // outsiders, or a castro of scale C: days away
+inline constexpr std::uint8_t kRaidLate = 4;         // past ir_su_castro_dias
+inline constexpr std::uint8_t kRaidNothingLeft = 5;  // nothing to claim (all back, or the claim closed)
+inline constexpr std::uint8_t kRaidDone = 6;         // asked or gone already (once a case)
+// TheftCase::raid.
+inline constexpr std::uint8_t kRaidNone = 0;
+inline constexpr std::uint8_t kRaidStayed = 1;   // the house alone did not go (P1412): an 804 may still ask
+inline constexpr std::uint8_t kRaidRefused = 2;  // the house said no to the 804
+inline constexpr std::uint8_t kRaidPlanned = 3;  // going (its Raid in raids())
+inline constexpr std::uint8_t kRaidWent = 4;     // gone (its event 128 says how)
+// Event 127 value: the answer (bits 0-3), ordered (4), the chance of yes in
+// thousandths (16-31), the case number (32-63).
+constexpr std::int64_t raid_answer_value(std::uint8_t answer, bool ordered, std::int32_t permille, std::uint32_t number) noexcept {
+    const std::uint64_t p = permille < 0 ? 0 : permille > 1000 ? 1000 : static_cast<std::uint64_t>(permille);
+    return static_cast<std::int64_t>(std::uint64_t{answer & 0xFU} | std::uint64_t{ordered ? 1U : 0U} << 4 | p << 16 |
+                                     std::uint64_t{number} << 32);
+}
+// Event 128 value: what happened (bits 0-3), ordered (4), how many went
+// (8-15), the case number (32-63).
+constexpr std::int64_t raid_value(std::uint8_t outcome, bool ordered, std::int32_t went, std::uint32_t number) noexcept {
+    const std::uint64_t n = went < 0 ? 0 : went > 255 ? 255 : static_cast<std::uint64_t>(went);
+    return static_cast<std::int64_t>(std::uint64_t{outcome & 0xFU} | std::uint64_t{ordered ? 1U : 0U} << 4 | n << 8 |
+                                     std::uint64_t{number} << 32);
+}
+constexpr std::uint8_t raid_what_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }  // the answer, or what happened
+constexpr bool raid_ordered_of(std::int64_t v) noexcept { return ((v >> 4) & 1) != 0; }
+constexpr std::int32_t raid_permille_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 16) & 0xFFFF); }
+constexpr std::int32_t raid_went_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 8) & 0xFF); }
+// TheftCase::rain.
+inline constexpr std::uint8_t kRainNight = 1;    // it rained the night of the theft
+inline constexpr std::uint8_t kRainMorning = 2;  // it rained the morning after
 }  // namespace theft_code
 
 // A theft against us as the castro knows it (0085; the block's seventh part).
@@ -491,7 +538,23 @@ struct TheftCase {
     std::int64_t asked_until = -1;
     std::int64_t closed = -1;
     std::uint8_t dawn = theft_code::kHowUnread;  // the trail at dawn (P1447; the eighth part)
+    // The ninth part (P1412 and the C interface of U3c): the rain of the night
+    // and of the morning after apart (theft_code::kRain...; night_rain is
+    // either), and going to their castro (theft_code::kRaidNone...).
+    std::uint8_t rain = 0;
+    std::uint8_t raid = theft_code::kRaidNone;
     friend bool operator==(const TheftCase&, const TheftCase&) = default;
+};
+
+// Going to their castro (P1412; the block's ninth part): the party out on
+// `day` (morning and afternoon), resolved at the end of that day.
+struct Raid {
+    std::int64_t day = 0;
+    std::uint32_t number = 0;          // the case
+    PersonId leader = kNobody;
+    std::vector<PersonId> members;     // in the order they were chosen
+    bool ordered = false;              // an order 804 (else the house alone)
+    friend bool operator==(const Raid&, const Raid&) = default;
 };
 
 // An order 829 (0085, P1414): who goes to ask, and on what day (the agenda
@@ -889,6 +952,31 @@ public:
     // Test hook: a clue of `clue` for case `number` today (as if drawn):
     // kClueHerd is the proof, kClueRumour points at `neighbour`.
     bool clue_for_test(World& world, std::uint32_t number, std::uint8_t clue, std::uint8_t neighbour);
+    // What a case is of (P1460): the heads that left the enclosure (part of
+    // them if they ran with part), from the theft's events. One definition for
+    // the text and the C interface.
+    static std::array<std::int32_t, food_code::kSpecies> case_heads(const World& world, const TheftCase& k);
+
+    // ---- going to their castro (conflictos.md §17.3.3, P1412; order 804).
+    std::span<const Raid> raids() const noexcept { return raids_; }
+    // Whether an 804 can be given for case `k` to go on `day`
+    // (theft_code::kRaidCan, or why not), without the party: known, a castro
+    // of scale B, within ir_su_castro_dias, something still claimed, once.
+    std::uint8_t raid_block(const World& world, const TheftCase& k, std::int64_t day) const;
+    // The party that would go today (as the chase picks it, up to
+    // partida_max; `can` false with fewer than two), and the heads still
+    // claimed by the house robbed. Read-only.
+    Chase raid_party(const World& world, const TheftCase& k) const;
+    std::array<std::int32_t, food_code::kSpecies> raid_heads(const World& world, const TheftCase& k) const;
+    // The strength of that party against their castro defending itself (ours
+    // / theirs, without the draw: their hunting at its mean) and the chance
+    // the house says yes to the errand (the zones' yes of its head ×
+    // su_castro_si_audaz / _prudente × su_castro_si_debil if weaker).
+    Fixed raid_strength(const World& world, const TheftCase& k, const Chase& party) const;
+    Fixed raid_yes(const World& world, const TheftCase& k, const Chase& party) const;
+    // The criteria's «siempre reclamar» (RP3): the house robbed never goes
+    // alone. Not state (like FoodSystem::set_lending).
+    void set_raids_alone(bool on) noexcept { raids_alone_ = on; }
 
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
@@ -1077,6 +1165,13 @@ private:
     void show_herd(World& world, TheftCase& k, std::uint8_t neighbour);
     void let_be(World& world, TheftCase& k);
     OrderResult on_theft_order(World& world, const Order& order);
+    // P1412 (conflicts_theft.cpp).
+    OrderResult on_raid(World& world, const Order& order);
+    void start_raid(World& world, TheftCase& k, std::int64_t day, const Chase& party, bool ordered);
+    void raids_alone(World& world);
+    void resolve_raids(World& world);
+    std::int32_t raid_defenders(std::uint8_t neighbour) const;
+    bool raid_state() const noexcept;
     TheftCase* case_for(PersonId house, std::int64_t number);
     std::int32_t contacts(std::uint8_t neighbour) const;
 
@@ -1156,6 +1251,9 @@ private:
     // 0085 (the block's seventh part, only when there is something).
     std::vector<TheftCase> cases_;   // by number
     std::vector<AskAround> asking_;  // orders 829 of today and later
+    std::vector<Raid> raids_;        // P1412 (the ninth part): out today or tomorrow, and today's resolved
+    bool raids_alone_ = true;        // not state: RP3's «siempre reclamar» switches it off
+    bool raid_clash_ = false;        // scratch: clash() of a raid (their dead are defenders, not thieves)
     // Stage 4a (the block's third part).
     std::vector<Chase> chases_;          // prepared for tomorrow, and those out today until resolved
     std::vector<WoundOut> wounds_;       // of outputs_day_

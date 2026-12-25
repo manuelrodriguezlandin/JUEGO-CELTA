@@ -1344,6 +1344,44 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = 
         original.step_days(1);
         REQUIRE(!setup.conflicts->roles_given().empty());
         REQUIRE(!setup.needs->sequels().empty());
+        // P1412: a theft by a castro of scale B, known by the beast seen, and
+        // the party gone to their castro (the conflicts' ninth part, with its raid).
+        const NeighbourData& nd = setup.neighbours->neighbours();
+        std::uint8_t near = neighbour_code::kCount;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount && near == neighbour_code::kCount; ++n) {
+            if (nd.neighbours[n].kind != neighbour_code::kGroup && nd.neighbours[n].scale == conflict_scale::kB &&
+                setup.neighbours->exists(original, n, original.date().year)) {
+                near = n;
+            }
+        }
+        PersonId cows = kNobody;
+        for (const HouseFood& h : setup.food->houses(original, setup.founded)) {
+            if (cows == kNobody && h.heads[food_code::kCattle].floor_int() >= 1) cows = h.house;
+        }
+        REQUIRE(near != neighbour_code::kCount);
+        REQUIRE(cows != kNobody);
+        setup.neighbours->force_theft_for_test(cows, false, near);
+        original.step_days(1);
+        const std::uint32_t number = static_cast<std::uint32_t>(setup.conflicts->theft_cases().size());
+        REQUIRE(number > 0);
+        OrderRequest leave;
+        leave.day = original.days_elapsed() + 1;
+        leave.kind = order_kind::kChase;
+        leave.target = cows;
+        leave.params[0] = chase_code::kLeave;
+        (void)original.submit_order(leave);
+        original.step_days(1);
+        if (setup.conflicts->theft_cases()[number - 1].phase != theft_code::kClosed) {
+            REQUIRE(setup.conflicts->clue_for_test(original, number, theft_code::kClueHerd, near));
+        }
+        OrderRequest raid;
+        raid.day = original.days_elapsed() + 1;
+        raid.kind = order_kind::kRaid;
+        raid.target = cows;
+        raid.params[0] = number;
+        REQUIRE(original.submit_order(raid) != kNoOrder);
+        original.step_days(1);
+        REQUIRE(!setup.conflicts->raids().empty());
     }
     REQUIRE(setup.conflicts->has_state());
     CHECK(open());

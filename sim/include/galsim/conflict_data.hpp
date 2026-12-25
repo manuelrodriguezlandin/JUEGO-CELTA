@@ -673,6 +673,15 @@ struct WarParams {
     std::int32_t pen_age_min = 16;         // cercado_edad_min
     std::int32_t pen_age_max = 60;         // cercado_edad_max
     Fixed pen_morale;                      // cercado_animo (P1435)
+    // Going to their castro (conflictos.md §17.3.3, P1412; order 804).
+    std::int32_t raid_days = 30;           // ir_su_castro_dias
+    Fixed raid_clash;                      // su_castro_choque
+    Fixed raid_defence;                    // su_castro_defensa
+    std::int32_t raid_distrust = 40;       // su_castro_recelo
+    Fixed raid_alone;                      // ir_sin_jugador
+    Fixed raid_yes_bold;                   // su_castro_si_audaz (Antía, technical)
+    Fixed raid_yes_cautious;               // su_castro_si_prudente (Antía, technical)
+    Fixed raid_yes_weak;                   // su_castro_si_debil (Antía, technical)
 };
 
 struct WarData {

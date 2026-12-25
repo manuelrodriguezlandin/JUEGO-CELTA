@@ -57,6 +57,11 @@ _Static_assert(sizeof(galsim_mountain_node) == 32, "galsim_mountain_node layout 
 _Static_assert(offsetof(galsim_mountain_node, kind) == 20, "galsim_mountain_node layout changed");
 _Static_assert(offsetof(galsim_mountain_node, reserved) == 28, "galsim_mountain_node layout changed");
 _Static_assert(sizeof(galsim_person_state) == 44, "galsim_person_state layout changed");
+_Static_assert(sizeof(galsim_theft_case) == 32, "galsim_theft_case layout changed");
+_Static_assert(offsetof(galsim_theft_case, number) == 8, "galsim_theft_case layout changed");
+_Static_assert(offsetof(galsim_theft_case, dawn) == 16, "galsim_theft_case layout changed");
+_Static_assert(offsetof(galsim_theft_case, heads) == 24, "galsim_theft_case layout changed");
+_Static_assert(offsetof(galsim_theft_case, reserved) == 28, "galsim_theft_case layout changed");
 _Static_assert(offsetof(galsim_person_state, minder) == 4, "galsim_person_state layout changed");
 _Static_assert(offsetof(galsim_person_state, has_needs) == 28, "galsim_person_state layout changed");
 _Static_assert(offsetof(galsim_person_state, site) == 40, "galsim_person_state layout changed");
@@ -183,6 +188,7 @@ int main(void) {
         EXPECT(galsim_world_person_state(bare, 1u, &state) == 0 && state.reserved[0] == 0xABu);
         EXPECT(galsim_world_person_skills(bare, 1u, levels, 4u) == 0u && levels[0] == 7u);
         EXPECT(galsim_world_skill_label(bare, 0u, label, sizeof label) == 0u);
+        EXPECT(galsim_world_theft_cases(bare, NULL, 0u) == 0u); /* no neighbours: no thefts (ADR 0063 §21.22) */
     }
     galsim_world_destroy(bare);
 

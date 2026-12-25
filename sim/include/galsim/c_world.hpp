@@ -26,6 +26,8 @@ struct galsim_world {
     galsim::SkillsSystem* skills = nullptr;
     galsim::ZonesSystem* zones = nullptr;
     galsim::MountainSystem* mountain = nullptr;
+    // The thefts against the castro (ADR 0063 §21.22, U3c): read only; null without the conflicts.
+    galsim::ConflictSystem* conflicts = nullptr;
 
     void set_systems(const galsim::CastroSetup& setup) noexcept {
         demography = setup.demography;
@@ -38,5 +40,6 @@ struct galsim_world {
         skills = setup.skills;
         zones = setup.zones;
         mountain = setup.mountain;
+        conflicts = setup.conflicts;
     }
 };

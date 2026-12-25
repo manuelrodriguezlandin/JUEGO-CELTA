@@ -1423,6 +1423,14 @@ void AgendaSystem::plan_today(const World& world) {
                 assign(m, c.slots, chase_activity_, out_place_);
             }
         }
+        // P1412: a party gone to their castro, morning and afternoon (perseguir in «fuera»).
+        for (const Raid& r : conflicts_->raids()) {
+            if (r.day != today) continue;
+            for (const PersonId m : r.members) {
+                if (m == kNobody || m > all.size() || !facts[m].planned || !free_in(m, 0b011)) continue;
+                assign(m, 0b011, chase_activity_, out_place_);
+            }
+        }
     }
     // 0085 (order 829, P1414): who goes to ask in another castro, out the
     // morning and the afternoon; back for the evening.

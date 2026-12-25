@@ -889,7 +889,8 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                kind == event_kind::kStanceChange ||
                kind == event_kind::kAskToGo || kind == event_kind::kWound || kind == event_kind::kTheftKnowledge ||
                kind == event_kind::kTheftClue || kind == event_kind::kAccusation || kind == event_kind::kShowHerd ||
-               kind == event_kind::kCaseClosed || kind == event_kind::kAskBack;
+               kind == event_kind::kCaseClosed || kind == event_kind::kAskBack || kind == event_kind::kRaidAnswer ||
+               kind == event_kind::kRaid;
     };
     for (std::size_t i = copy_events_from_; i < events.size(); ++i) {
         const Event& e = events[i];
@@ -1672,6 +1673,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     if (vida() && (command == "robos" || command == "acusar" || command == "ver-ganado" || command == "ver_ganado" ||
                    command == "preguntar" || command == "dejarlo")) {
         theft_command(command == "ver_ganado" ? std::string("ver-ganado") : command, rest, out);  // P1449
+        return true;
+    }
+    if (vida() && (command == "ir-a-por" || command == "ir_a_por")) {
+        raid_command(rest, out);  // P1412: not of Una vida (it says why)
         return true;
     }
     if (vida() && command == "robo-forzado" && options_.details) {

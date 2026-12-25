@@ -1,0 +1,15 @@
+# P1412 (ADR 0063 §21.22): ir a por el ganado a su castro, la parada y el «no» de la casa.
+# Semilla 12, con --pruebas: los de más allá de Alto do Castro (vecino 3) roban una vaca a
+# la casa de Mearus; nadie sale; al pedirles que saquen su ganado, la vaca está: se sabe con
+# la res vista y la parada del caso dice hasta cuándo se puede ir. La casa dice que no.
+robo-forzado Reburrus vecino 3
+dia
+perseguir dejar
+dia
+ver-ganado 1 3
+dia
+ir-a-por 1
+dia
+robos
+ir-a-por 1
+fin
