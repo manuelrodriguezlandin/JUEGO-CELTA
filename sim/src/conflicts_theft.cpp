@@ -964,7 +964,7 @@ void ConflictSystem::resolve_raids(World& world) {
             return_heads(world, c, k.house, k.thief, heads);
             Conflict& back = conflicts_[cid - 1];
             if (back.open() && total(back.stolen()) == total(back.chased)) close(world, back, conflict_code::kRecovered);
-            raid_trust(world, k, r.ordered, true, false);
+            raid_trust(world, k, r.ordered, true, false, false);
             continue;
         }
         world.record_event(event_kind::kRaid, leader, k.thief,
@@ -1004,7 +1004,7 @@ void ConflictSystem::resolve_raids(World& world) {
         const std::span<const Event> log = world.events().events();
         const bool hurt = clash_event < log.size() && log[clash_event].kind == event_kind::kClash &&
                           chase_code::clash_ours_of(log[clash_event].value) > 0;
-        raid_trust(world, k, r.ordered, yielded == chase_code::kTheirsYield, hurt);
+        raid_trust(world, k, r.ordered, yielded == chase_code::kTheirsYield, hurt, yielded != chase_code::kTheirsYield);
     }
 }
 
@@ -1012,7 +1012,7 @@ void ConflictSystem::resolve_raids(World& world) {
 // house robbed if the cattle comes home and -2 to each other house if ours
 // came back wounded. Event 48 with amount 0 (the trust alone, like the 900):
 // the prestige applies it the next morning (its day ran before ours).
-void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt) {
+void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt, bool failed) {
     if (!ordered || prestige_ == nullptr || !prestige_->enabled_for(settlement_)) return;
     const PersonId house = current_house(world, k.house);
     if (house == kNobody) return;
@@ -1022,10 +1022,14 @@ void ConflictSystem::raid_trust(World& world, const TheftCase& k, bool ordered, 
     if (hurt) {
         world.record_event(event_kind::kPrestigeSpent, settlement_, house, event_kind::prestige_value(0, prestige_code::kRaidWounded));
     }
+    if (failed) {  // P1598
+        world.record_event(event_kind::kPrestigeSpent, settlement_, house, event_kind::prestige_value(0, prestige_code::kRaidFailed));
+    }
 }
 
 std::int32_t ConflictSystem::raid_trust_back() const noexcept { return neighbours_->war().params.raid_trust_back; }
 std::int32_t ConflictSystem::raid_trust_wounded() const noexcept { return neighbours_->war().params.raid_trust_wounded; }
+std::int32_t ConflictSystem::raid_trust_failed() const noexcept { return neighbours_->war().params.raid_trust_failed; }
 
 bool ConflictSystem::raid_state() const noexcept {
     return !raids_.empty() ||

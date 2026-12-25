@@ -417,7 +417,8 @@ std::string TextGame::command_event_line(const Event& e) const {
         case event_kind::kPrestigeSpent: {
             if (event_kind::prestige_cause(e.value) == prestige_code::kBurnEscaped) return mountain_prestige_line(e);
             if (event_kind::prestige_cause(e.value) == prestige_code::kRaidBack ||
-                event_kind::prestige_cause(e.value) == prestige_code::kRaidWounded) {
+                event_kind::prestige_cause(e.value) == prestige_code::kRaidWounded ||
+                event_kind::prestige_cause(e.value) == prestige_code::kRaidFailed) {
                 // P1495 (ADR 0063 §21.27; Antía's words, → IRIA): the trust of an 804
                 // you gave, told the day of the raid (applied the next morning).
                 if (static_cast<SettlementId>(e.subject) != castro_ || e.object == kNobody || e.object > world_.people().size()) return {};
@@ -425,6 +426,9 @@ std::string TextGame::command_event_line(const Event& e) const {
                 const std::string casa = "La casa de " + plain_name(head != kNobody ? head : static_cast<PersonId>(e.object));
                 if (event_kind::prestige_cause(e.value) == prestige_code::kRaidBack) {
                     return casa + " se fía más de ti: mandaste a buscar su ganado, y ha vuelto.";
+                }
+                if (event_kind::prestige_cause(e.value) == prestige_code::kRaidFailed) {  // P1598 (Iria, ADR 0063 §21.31.3)
+                    return casa + " se fía algo menos de ti: fueron porque los mandaste y han vuelto sin nada.";
                 }
                 return "Las demás casas se fían algo menos de ti: mandaste a los nuestros a por el ganado, y han vuelto heridos.";
             }

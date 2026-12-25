@@ -731,7 +731,26 @@ std::string TextGame::life_conflict_line(const Event& e, const Conflict& c, cons
     const std::string dead = c.ours_complain ? life_dead_name(c, lived) : std::string();
     const std::string whose = c.ours_complain ? (dead.empty() ? std::string("uno de los nuestros") : dead) : "uno de los suyos";
     if (e.kind == event_kind::kConflictOpened) {
-        if (c.ours_complain) return capital(casa) + " reclama " + to(fuera) + " por la vida de " + whose + ".";
+        if (c.ours_complain) {
+            // QA 5 of Uxía, F4 (Antía's words, for Iria): without kin in the house he lived in
+            // (as the herd's heir, P692: generations summed <= 4), it claims as the house he lived in.
+            const std::span<const Event> all = lived.events().events();
+            PersonId who = kNobody;
+            if (c.origin >= 0 && static_cast<std::size_t>(c.origin) < all.size() && all[static_cast<std::size_t>(c.origin)].kind == event_kind::kDeath) {
+                who = static_cast<PersonId>(all[static_cast<std::size_t>(c.origin)].subject);
+            }
+            bool kin = who == kNobody || agenda_ == nullptr;
+            if (!kin) {
+                const Ancestry mine(lived.people(), who, Ancestry::kMaxDepth);
+                for (const PersonId q : lived.people().living()) {
+                    if (agenda_->household_of(q) != c.house) continue;
+                    const std::optional<Kinship> k = kinship(mine, Ancestry(lived.people(), q, Ancestry::kMaxDepth));
+                    if ((k && k->up_a + k->up_b <= 4) || (demography_ != nullptr && demography_->partner_of(who) == q)) kin = true;
+                }
+            }
+            if (!kin && !dead.empty()) return capital(casa) + ", donde vivía " + dead + ", reclama " + to(fuera) + " por su vida.";
+            return capital(casa) + " reclama " + to(fuera) + " por la vida de " + whose + ".";
+        }
         return capital(fuera) + " reclaman a " + casa + " por la vida de uno de los suyos" +
                (c.thieves != 0 ? ", aunque venía a robar." : ".");
     }
@@ -4338,7 +4357,30 @@ std::string TextGame::case_state_words(const TheftCase& k) const {
                    (st.end == CaseEnd::kClaimOutsiders ? "; lo reclamarán por medio de quien trata con ellos" : "; la reclamación sigue");
         case CaseEnd::kBack: return "acabó: " + fuera + " devolvieron " + lo;
         case CaseEnd::kRecovered: return "acabó: los alcanzaron y " + fuera + " devolvieron " + lo;
-        case CaseEnd::kRaided: return "acabó: fueron a " + fetch_it(st.stolen) + " a su castro, y " + fuera + " devolvieron " + lo;  // P1412, Antía
+        case CaseEnd::kRaided: {
+            // P1412; QA 5 of Uxía, F3 (Antía's words, for Iria): with blows, and with our dead, said.
+            std::string how;
+            std::vector<std::string> dead;
+            for (const Event& e : world_.events().between(k.day, world_.days_elapsed())) {
+                if (e.kind == event_kind::kRaid && number_in(e) == k.number && how.empty()) {
+                    bool blows = false;
+                    how = raid_result_words(e, k, world_, blows);
+                }
+                if (e.kind == event_kind::kWound && e.subject != 0 && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal &&
+                    k.conflict != 0 && chase_code::wound_conflict_of(e.value) == k.conflict && k.raid == theft_code::kRaidWent) {
+                    for (const Event& f : world_.events().between(e.day, world_.days_elapsed())) {
+                        if (f.kind == event_kind::kDeath && f.subject == e.subject && f.value == death_cause::kViolence) {
+                            dead.push_back(unique_name(static_cast<PersonId>(e.subject)));
+                            break;
+                        }
+                    }
+                }
+            }
+            std::string line = "acabó: fueron a " + fetch_it(st.stolen) + " al castro de " + fuera + ": " +
+                               (how.empty() ? fuera + " devolvieron " + lo : how);
+            if (!dead.empty()) line += dead.size() == 1 ? "; " + dead[0] + " murió de la herida" : "; " + join(dead) + " murieron de las heridas";
+            return line;
+        }
         case CaseEnd::kCompensation: return "acabó: " + fuera + " dieron algo por " + stolen;
         case CaseEnd::kCeded: return "acabó: " + fuera + ", sin reconocer nada, devolvieron " + lo;
         case CaseEnd::kFight: return "acabó: hubo golpes con " + fuera + ", y " + stolen + (many ? " no volvieron" : " no volvió");

@@ -991,6 +991,7 @@ public:
     // The trust of P1495 (su_castro_confianza_vuelve, _heridos).
     std::int32_t raid_trust_back() const noexcept;
     std::int32_t raid_trust_wounded() const noexcept;
+    std::int32_t raid_trust_failed() const noexcept;  // P1598
 
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
@@ -1193,7 +1194,7 @@ private:
     void raids_alone(World& world);
     void resolve_raids(World& world);
     std::int32_t raid_defenders(std::uint8_t neighbour) const;
-    void raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt);
+    void raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt, bool failed);
     bool raid_state() const noexcept;
     TheftCase* case_for(PersonId house, std::int64_t number);
     std::int32_t contacts(std::uint8_t neighbour) const;
