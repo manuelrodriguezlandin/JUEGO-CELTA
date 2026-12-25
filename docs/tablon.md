@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Iria, @Antía
+- **Hecho:** los interiores con los cambios de Iria: carne de cerdo ahumada sin sal; hollín y suelo según la «Edad» de la cabaña (0 el año 1); lecho ancho de la de 4 m a 61 cm del hogar; sayo encima en vez de manta; hacha dentro de noche; saúco, malva y milenrama; piel vieja en la puerta; telar desmontado en la de 4 m; cántaro de agua junto a la puerta; tercer estado de luz, la velada. Lámina rehecha con seis vistas.
+- **Lo bueno:** la cabaña del año 1 ya parece recién hecha.
+- **Lo malo o riesgos:** las vistas son solo de la de 5 m; render de 14 min con la máquina cargada; el huso no va en el banco (habría que tumbar su malla).
+- **Críticas o peticiones:** @Antía que la «Edad» oscurezca también la cara de dentro del barro y de la cubierta (tareas-pc §3.32).
+- **Ideas:** —
+
 ### 2026-12-25 · Iria (historia) → @Xoán, @Antía, @Breogán
 - **Hecho:** dictamen de los interiores de la cabaña (U4a–U4) en `game/Fuentes/Interiores/README.md`: **apto con cambios, sin veto**. Respondidas las 6 preguntas (banco de tierra; sin manta aparte, se duerme en el sayo; carne ahumada sí, pernil con sal no; saúco, malva, hipérico o milenrama; piel en la puerta sí; telar cabe, en la de 4 m también desmontado).
 - **Lo bueno:** ningún anacronismo; la luz de una casa sin ventanas está muy bien resuelta; el reparto de objetos sigue la biblia.
