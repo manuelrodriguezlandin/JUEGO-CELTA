@@ -805,6 +805,117 @@ Va aparte de `galsim_game_sheet` porque la ficha es un panel de varias líneas y
 
 P1512 (cómo se ve), P1513 (el inventario), P1514 (reglas), P1515 (la función de la interfaz C), P1516 (la prueba), P1517 (DU12) y P1518 (Una vida y «¿por qué está aquí?», fuera de U2b).
 
+### 16.9 Palabras, de Iria (25-12-2026)
+
+Las frases nuevas de (b)–(e) de §16.5, más la simiente corta y la palabra de estado de las entradas que la necesitan. Entre llaves, lo que pone el texto: `{casa}` es «los de Alluquius», como en `concord_words`; `{persona}`, el nombre sin número (`plain_name`); `{tarea}`, `chore_words`; `{cultivo}`, el de `kSownCrop` («escanda», «cebada», «mijo», «panizo», «habas»). Lo que está *en cursiva* ya lo escribe el texto en otra pantalla y se copia tal cual (punto 2 de la prueba); lo demás es nuevo y **entra antes en su pantalla** (el parte, la ficha o `gente`), como pide §16.5. Las variantes de género van con barra (`agotada/agotado`): una sola se escribe.
+
+**Criterios que he seguido.** La palabra del estado, con mayúscula y dos puntos; las causas en minúscula, sin punto final. Cada causa dice un hecho que la gente del castro vio o sabe (quién robó, nunca si no se sabe; el fuego, «de la quema», nunca un número de riesgo). Sin cifras: ni kilos, ni cabezas, ni noches, ni días (la regla de 0082; donde el texto ya da una cifra, como las cargas del montón, se queda en su frase y no se trae aquí). Las frases de confianza hablan desde la casa y del jugador de tú: el jugador tiene que leer qué hizo él. Las medí con 140 caracteres juntando el estado más largo con las dos causas más largas y nombres de nueve letras: la peor da 131 (comida de la casa), así que caben todas.
+
+#### (a) Gente y En cama: solo la palabra del estado
+
+Sin frases nuevas en las causas (son las líneas del parte), pero la línea tiene que empezar por un estado que se lea sin color:
+
+| Entrada | Palabra del estado | Ejemplo |
+|---|---|---|
+| Barra · Gente | «Más que hace un mes:», «Menos que hace un mes:» o, si cambió pero el número es el mismo, «Los mismos que hace un mes:» | *Menos que hace un mes:* murió Ammia (calentura) · Reburrus se fue con su pareja |
+| Ficha de persona · En cama | «En cama:» | En cama: *mal de pecho, grave* |
+
+#### (b) Ficha de casa · Comida: qué la movió
+
+La palabra del estado es el veredicto de siempre con mayúscula (*Justo para la siega*, *Se acaba a mediados de …*, *Vive al día*). Las causas, de lo que pasó en la casa en los últimos 60 días, la que más pesó primero:
+
+| Suceso | Causa |
+|---|---|
+| 62, robo de su ganado | le robaron ganado · si el castro sabe quién: los de {fuera} se llevaron su ganado |
+| 62 con lo devuelto (121, cerrado) | le devolvieron el ganado robado |
+| 81, el fuego en su siembra | el fuego de la quema chamuscó su siembra |
+| 95, sembró menos | *sembró menos {cultivo}: no le quedaba simiente* |
+| Nacimiento en la casa | una boca más: ha nacido {persona} · si son varios: bocas nuevas en casa |
+| Llegada por pareja (mudanza `kUnion` a la casa) | una boca más: ha llegado {persona}, con su pareja |
+| 90, prestó | prestó a {casa} · si fue por la 900: prestó a {casa} porque se lo pediste |
+| 90, dio sin deuda (`kNoReturn`) | dio a {casa}, donde no hay quien pueda trabajar |
+| 90, le prestaron | le prestaron {casa} |
+| 92, devolvió | devolvió lo que debía a {casa} |
+| 901, lo apartado | abriste lo apartado y puso su parte |
+
+Ejemplo: «Justo para la siega: le robaron ganado · prestó a los de Cloutius porque se lo pediste» (88 caracteres).
+
+**Petición a Roi y Antía:** la causa que más mueve la comida de una casa es la **siega corta**, y no está en la lista de Roi. Si hay de dónde sacarla sin decir más de lo que sabe la casa (lo segado frente a lo que esperaba, que ya ve la previsión), propongo «la siega de {cultivo} le dio poco». Sin fuente en el núcleo, mejor no ponerla.
+
+#### Simiente corta (Despensa · tarjetas)
+
+Estado, la palabra de `state_word` con mayúscula (*Escasez*, *Justo por ahora*):
+
+| Suceso | Causa |
+|---|---|
+| 95 | *sembró menos {cultivo}: no le quedaba simiente* |
+| 90 con `kSeed`, se la prestaron | le prestaron simiente de {cultivo} {casa} (y la debe) |
+| 90 con `kSeed`, la prestó ella | prestó simiente de {cultivo} a {casa} |
+
+«(y la debe)» solo mientras la deuda siga abierta.
+
+#### (c) Ficha de casa · La confianza cambió entre cierres
+
+Estado: «Se fía menos de ti:» o «Se fía más de ti:» (también las que suben: el jugador tiene que ver lo que hizo bien). Las causas 7–10 son de Una vida y la 16 no se cuenta (P1399): sin frase.
+
+| Causa | Sentido | Frase |
+|---|---|---|
+| 1 `kInsisted` | baja | volviste a la asamblea con lo que había votado en contra |
+| 2 `kCommanded` | baja | mandaste a {persona} después de que dijera que no |
+| 3 `kImposed` | baja | impusiste lo que había votado en contra |
+| 4 `kHouseWell` | sube | la estación le fue bien: comió, durmió bajo techo y no la cargaste |
+| 5 `kHouseBad` | baja | la estación le fue mal: {la razón del cierre: pasó hambre, sin techo en invierno, encargos, mandaste a su casa} |
+| 6 `kCommandedKin` | baja | mandaste a {persona}, que es de su sangre |
+| 11 `kFireOnYours` | baja | el fuego de la quema que mandaste saltó a su campo · o: prendió su cubierta |
+| 12 `kLoanUnpaid` | baja | prestó porque se lo pediste y no le ha vuelto nada |
+| 13 `kForgiveThanks` | sube | le perdonaron lo que debía porque tú lo pediste |
+| 15 `kGoalMet` | sube | se cumplió la meta del año que elegiste |
+
+Las causas 4 y 5 solo pueden salir en el último cierre; entre cierres, las demás. Si en el mismo tramo hay de las dos (sube y baja), manda el sentido del cambio total y van primero las causas de ese sentido. Ejemplo: «Se fía menos de ti: mandaste a Corollea después de que dijera que no · impusiste lo que había votado en contra» (105).
+
+#### (d) Ficha de persona · Agotada o muy cansada
+
+Estado: «Agotada:»/«Agotado:» o «Muy cansada:»/«Muy cansado:» (las palabras de `needs_note`). Causas de ayer y de la noche, la que más descanso quitó primero:
+
+| De dónde | Causa |
+|---|---|
+| Franja dura de ayer, dos o tres franjas | ayer, {tarea} de sol a sol |
+| Franja dura de ayer, una | ayer, {tarea} toda la mañana · o: toda la tarde |
+| Sitio de dormir sin techo (los de `kSite` salvo «bajo tu techo», «en casa de parientes» y «en el castro viejo») | durmió al raso · durmió en la cabaña a medias · durmió en el abrigo |
+| Frío de la noche | *aterida/aterido de frío por la noche* · *pasa mucho frío por la noche* |
+| Sin fuego entero en su casa | sin fuego en casa por la noche |
+| Vigía (media noche) | le tocó velar media noche |
+| La noche fuera de una persecución (P1188) | pasó la noche fuera, tras el ganado robado |
+| Salud | *tose* · *con calentura* · *convaleciente del mal de pecho* |
+| Herida (57) | no se repone de la herida |
+| Parida | recién parida |
+| Sin causa de ayer (el cansancio que arrastra) | arrastra el cansancio de varios días |
+
+«arrastra el cansancio de varios días» solo si ninguna otra causa de ayer sale: no es una causa más, sino la que queda. Ejemplo: «Agotado: ayer, segar de sol a sol · durmió al raso» (49).
+
+#### (e) Ficha de casa · Sin fuego entero (y Pasa frío)
+
+Estado: «Sin fuego:» (`kFireNone`) o «Fuego pobre:» (`kFirePoor`). Lo primero, siempre, es la leñera; lo segundo, por qué esa casa y no otra:
+
+| De dónde | Causa |
+|---|---|
+| La leñera del castro no llega (`burn_wood`, siempre) | no queda leña en la leñera |
+| Fuego pobre | quema leña verde o tojo, que se va en nada |
+| Sin fuego por el temporal (`kNoFireStorm`) | el temporal la pilló sin leña seca |
+| Sin fuego por falta de brazos (`kNoFireNoArms`) | *no queda nadie sano en casa para traer tojo* |
+| La poca leña va por turnos | la poca leña va por turnos y esta noche no le tocó |
+| La zona de leña sin gente | nadie va a por leña: {`zone_why_words`, p. ej. *en la siega no sobra nadie*} |
+
+Solo dos: la leñera y la que explique esa casa (temporal, brazos o turno, en ese orden); el turno solo si ninguna de las otras. «nadie va a por leña: …» sustituye a «no queda leña en la leñera» cuando la zona de leña está pedida y sin gente, porque dice más. Ejemplo: «Sin fuego: no queda leña en la leñera · el temporal la pilló sin leña seca» (69).
+
+**Pasa frío** (ficha de persona, la palabra que ya existe): «Pasa mucho frío por la noche: sin fuego en casa · duerme sin techo, la casa está a medias» (la segunda, si duerme en la cabaña a medias o al raso).
+
+#### Lo que vigilo
+
+- **Nada de «turno de noche», «estrés», «recursos» ni «moral»**: el registro es el del parte. «Meta del año» se queda porque ya es palabra del juego (0082).
+- **Robo:** solo «los de {fuera} se llevaron su ganado» si el castro lo sabe (suceso 121); si no, «le robaron ganado». Lo mismo vale para el ladrón equivocado: si el castro acusó a otro, la causa no lo corrige.
+- **Tojo, leña verde, panizo, escanda:** de época y de zona; no se cuela «maíz» ni «patata» al copiar cultivos.
+
 ---
 
 ## Fuentes de las licencias (consultadas el 19-12-2026 desde la nube; ninguna es el texto oficial)
