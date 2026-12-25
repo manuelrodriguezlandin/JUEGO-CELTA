@@ -16,6 +16,9 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/talk.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
@@ -395,4 +398,89 @@ TEST_CASE("Mourning: with dias_duelo 0 the founding is the one of before (the go
     // test_golden.cpp, «Golden founding of Castrolandín», before the mourning.
     CHECK(setup.world->state_hash() == 0x105530E0FE80C2D5ULL);
     std::filesystem::remove_all(dir);
+}
+
+TEST_CASE("Mourning in Una vida: no gossip, work, assembly nor disputes while her house mourns (P1591, D6)") {
+    std::size_t mourning_days = 0;
+    std::size_t talks = 0;
+    for (const std::uint64_t seed : {3ULL, 11ULL, 17ULL, 29ULL}) {
+        CAPTURE(seed);
+        FoundingOptions options;
+        options.mode = play_mode::kLife;
+        FoundingSetup setup = create_founding(seed, from_bce(300), kDataDir, options);
+        REQUIRE_MESSAGE(setup, setup.error);
+        World& world = *setup.world;
+        PersonId led = kNobody;
+        for (const PersonId id : world.people().living()) {
+            if (setup.life->can_lead(world, id) && People::age_years(world.people().all()[id - 1], world.days_elapsed()) >= 20) {
+                led = id;
+                break;
+            }
+        }
+        REQUIRE(led != kNobody);
+        OrderRequest lead;
+        lead.day = world.days_elapsed() + 1;
+        lead.kind = order_kind::kPersonLead;
+        lead.target = led;
+        REQUIRE(world.submit_order(lead) != kNoOrder);
+        world.step_days(30);
+        REQUIRE(setup.life->led() == led);
+        // Someone else of her house dies tonight.
+        PersonId dead = kNobody;
+        for (const PersonId m : house_members(world, *setup.agenda, led)) {
+            if (m != led) dead = m;
+        }
+        REQUIRE(dead != kNobody);
+        REQUIRE(setup.demography->kill(world, dead, death_cause::kBackground));
+        for (int d = 0; d < 4; ++d) {
+            world.step_days(1);
+            const std::int64_t today = world.days_elapsed();
+            if (setup.agenda->mourning(led, today) == nullptr) continue;
+            ++mourning_days;
+            for (const Event& e : world.events().between(today, today)) {
+                if (e.kind != event_kind::kTalk) continue;
+                ++talks;
+                const std::uint8_t topic = talk_topic_of(e.value);
+                CHECK(topic != talk_topic::kWork);
+                CHECK(topic != talk_topic::kAssembly);
+                CHECK(topic != talk_topic::kGossip);
+                CHECK(topic != talk_topic::kDispute);
+            }
+        }
+    }
+    CHECK(mourning_days >= 8);
+    MESSAGE("mourning days lived: " << mourning_days << ", chats in them: " << talks);
+}
+
+TEST_CASE("After a birth, the child's kin of other houses gather in its house the next evening (P1548)") {
+    FoundingSetup setup = create_founding(17, from_bce(300), kDataDir);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& world = *setup.world;
+    const AgendaSystem& agenda = *setup.agenda;
+    std::size_t visitors = 0;
+    for (int day = 0; day < 3 * kDaysPerYear; ++day) {
+        world.step_days(1);
+        const std::int64_t today = world.days_elapsed();
+        for (const PersonId id : world.people().living()) {
+            const PersonId house = agenda.birth_visit_of(id);
+            if (house == kNobody) continue;
+            const SlotPlan* p = agenda.plan(id, kEvening);
+            REQUIRE(p != nullptr);
+            CHECK(agenda.house_at(id, kEvening) == house);
+            CHECK(agenda.household_of(id) != house);
+            CHECK(agenda.mourning(id, today) == nullptr);
+            if (People::age_years(world.people().all()[id - 1], today) < agenda.data().params.work_age) continue;  // with its mother
+            CHECK(p->activity == code_of(agenda.data(), "reunirse"));
+            CHECK(People::age_years(world.people().all()[id - 1], today) >= agenda.data().params.wake_age);
+            // A child of this house born yesterday.
+            bool born = false;
+            for (const Event& e : world.events().between(today - 1, today - 1)) {
+                born = born || (e.kind == event_kind::kBirth && agenda.household_of(static_cast<PersonId>(e.object)) == house);
+            }
+            CHECK(born);
+            ++visitors;
+        }
+    }
+    CHECK(visitors > 0);
+    MESSAGE("visitors after a birth in 3 years: " << visitors);
 }

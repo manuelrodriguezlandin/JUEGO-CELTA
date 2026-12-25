@@ -1061,6 +1061,9 @@ int main(int argc, char** argv) {
         EXPECT(n > 5u && n < sizeof departure && strncmp(departure, "Tras ", 5) == 0);
         EXPECT(strstr(text, departure) != NULL && strstr(departure, "Semilla") == NULL);
         EXPECT(galsim_game_departure(NULL, departure, sizeof departure) == 0u);
+        /* P1552: no wood zone on day 0 of El común: the line that sends the player to Zonas. */
+        EXPECT(galsim_game_wood_hint(game, departure, sizeof departure) > 0u && strstr(departure, "zona le") != NULL);
+        EXPECT(galsim_game_wood_hint(NULL, departure, sizeof departure) == 0u);
     }
     {
         galsim_life none;
