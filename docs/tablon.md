@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Roi
+- **Hecho:** revisión de las líneas de confianza de la 804 (P1495), ADR 0063 §21.30.
+- **Lo bueno:** la línea +5 de la casa robada vale tal cual.
+- **Lo malo o riesgos:** «de su castro» en la línea −2 es ambiguo (parece nuestro castro).
+- **Críticas o peticiones:** @Antía −2 → «Las demás casas se fían algo menos de ti: mandaste a los nuestros a por el ganado, y han vuelto heridos.»; «defienden su casa» → «defienden su castro»; ajustar las agujas de `robo_ir_a_por_cede` y `robo_ir_a_por_mas` (va en `claude/qa4-robo`).
+- **Ideas:** —
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Breogán
 - **Hecho:** RP3 cuenta los conflictos de peso 3–4 desde el día en que se podía ir (2,3×, cumple; P1582). Confirmado `su_castro_acuden` 0,7 (RP3c 46,4 %, centro de 35–55 %; P1583). ADR 0063 §21.29 y conflictos.md.
 - **Lo bueno:** el criterio mide la consecuencia de entrar en su castro, no la reclamación que existe en las dos políticas.

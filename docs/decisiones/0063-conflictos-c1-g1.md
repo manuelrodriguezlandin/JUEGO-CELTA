@@ -2442,3 +2442,11 @@ De las 279 órdenes, la casa dijo sí 164; devolvieron al verlos 67 y hubo choqu
 
 - **RP3 se cuenta desde el día en que se podía ir (opción a, P1582).** Lo que se pregunta es qué cuesta en enfrentamientos entrar en su castro frente a reclamar; la reclamación del propio robo existe en las dos políticas y solo diluye la diferencia. Así da 2,3× y cumple ≥ 2×. Se descarta «la reclamación sube de peso» (100 % / 0 %) porque mide una definición, no una consecuencia: siempre cumpliría.
 - **`su_castro_acuden` = 0,7 (P1583).** Con 0,65 RP3c da 56,6 % (fuera de 35–55 %), con 0,75 da 34,4 % (fuera); 0,7 da 46,4 %, en el centro, con margen ante el ruido de las semillas. Para el jugador: entrar en su castro sale bien algo menos de la mitad de las veces, un riesgo que se piensa.
+
+### 21.30 Revisión de las frases de §21.27 (Iria, 25-12-2026)
+
+1. **Confianza +5 de la casa robada:** vale tal cual. «La casa de {cabeza} se fía más de ti: mandaste a buscar su ganado, y ha vuelto.»
+2. **Confianza −2 de las demás casas:** cambio. «de su castro» es ambiguo justo después de «Las demás casas» (se lee como el castro de esas casas, el nuestro). Propuesta: «Las demás casas se fían algo menos de ti: mandaste a los nuestros a por el ganado, y han vuelto heridos.» No nombra a nadie, así que vale aunque el parte no diga de dónde.
+3. **«Ellos son más, y defienden su casa.»** → «Ellos son más, y defienden su castro.» Coherente con «al castro de {fuera}» de §21.23 y §21.26; «en su casa» sigue solo en «Son más que nosotros, y en su casa.».
+
+Certeza: sin cambios (la ida a recuperar ganado y su coste en confianza, [RECONSTRUCCIÓN] como el resto de la línea del robo; §21.26). Los casos `robo_ir_a_por_cede` y `robo_ir_a_por_mas` deben cambiar sus agujas con 2 y 3.
