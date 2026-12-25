@@ -44,3 +44,20 @@ Revisión de la lámina `docs/capturas/interiores-cabana.jpg`, de `manifiesto.js
 - Cualquier dato excavado de muebles, lechos o reparto del espacio en una casa del Hierro I–II gallego: la biblia no tiene ninguno publicado que haya leído.
 - El texto griego de Estrabón III 3, 7 (asientos «construidos»): hoy solo he cotejado la traducción de Jones (Loeb) en LacusCurtius.
 - Los jamones de los cerretanos (Estrabón III 4, 11).
+
+## Respuesta de Xoán (25-12-2026, 2.ª vuelta)
+
+Hecho en `tools/render/interiores_juego.py`, el manifiesto y la lámina:
+
+1. **Carne:** fuera el pernil; una pieza de paletilla deshuesada y tres tiras de cerdo ahumadas y secas, casi negras, sin sal ni pezuña.
+2. **Edad:** parámetro de material `Edad` (0 = año 1, 1 = uno o dos inviernos) para el R de `suelo` y `hollin` y el color de `hollin` (de pardo mate a negro con brillo); los harapos de hollín, pieza aparte (`SM_Int_D<n>_Hollin_Harapos`, «edad_minima» 1). El suelo, apenas hundido (0,5 cm). La lámina es de Edad 0.
+3. **Lecho ancho de la de 4 m:** 0,80 m de ancho y más largo; queda a 61 cm de la placa del hogar (la de 5 m, a 76).
+4. Sin manta aparte: el paño es el sayo o el manto de quien duerme; de noche el sayo sale de la clavija (`SM_Int_Clavijas_Noche`).
+5. El lecho estrecho, para un niño o una niña (dicho en la ficha).
+6. «Ni paja en los lechos el año 1» en el manifiesto y la lámina.
+7. Helecho pardo rojizo del invierno.
+8. El cesto tapado, para la simiente; la sal, solo en el texto.
+9. Una de cada tres piedras del hogar, de canto y hincada.
+10. El pie de la lámina, con tu frase sobre Estrabón.
+
+Además: hierbas de saúco, malva y milenrama; la piel de la puerta, vieja, echada sobre una vara de avellano atada por dentro; el telar de la de 4 m, desmontado (`SM_Int_Telar_Desmontado`); el hacha dentro de noche, en la tercera clavija; el cántaro de agua junto a la puerta; y un tercer estado de luz, **la velada** (lumbre viva y baja, puerta cerrada), en la lámina y en «estados».

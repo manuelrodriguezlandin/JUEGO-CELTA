@@ -1,21 +1,21 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados y el robo según la situación (pistas, acusar, preguntar, ver el ganado, el cercado, dos robos en una noche). Unreal: la despensa ya pasa por la interfaz; el arte de las huellas y de colocar, listo; todo a falta de compilar en el PC.",
-  "actualizado": "2026-12-25 01:40",
-  "siguiente": "Antía: ir a por el ganado a su castro (P1412) y después colocar en el núcleo y el texto (construccion.md §5.8.1). Director: sin preguntas abiertas.",
+  "actualizado": "2026-12-25 18:30",
+  "siguiente": "Antía ×4: colocar cabañas, el duelo, los arreglos de la comida y lo que queda del robo (QA 4). Xoán: los interiores con los cambios de Iria. Preguntas 55 y 56 preparadas (no bloquean), a la espera de la postura de Antía.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Integrar P1412 cuando llegue",
-      "ultimo_mensaje": "En main: la D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar.",
+      "tarea": "Integrar lo de las cuatro Antías y pasar las preguntas 55 y 56",
+      "ultimo_mensaje": "Decisión 0088: hasta ocho encargos a la vez; la 804b y la tanda del día en main.",
       "entregas": [
-        "D5 de la despensa en main (90/90)",
-        "QA 3 del robo en main (97/97)",
-        "Huellas y solares en main",
-        "QA 2 del robo en main (90/90)"
+        "La 804b en main (103/103)",
+        "Tanda del 25-12 de diseño, historia, arte y sonido en main",
+        "Decisión 0088",
+        "D5 de la despensa en main (90/90)"
       ],
       "actualizado": "2026-12-25"
     },
@@ -24,13 +24,13 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Ir a por el ganado a su castro (P1412, orden 804) y la lluvia de la noche por la interfaz",
-      "ultimo_mensaje": "D5 hecha y QA 3 del robo: dos robos en una noche, sin líneas repetidas en la charla.",
+      "tarea": "Cuatro frentes: colocar, duelo, QA 4 comida, QA 4 robo",
+      "ultimo_mensaje": "La 804b: defienden los que acuden; ceden en el 46 %.",
       "entregas": [
+        "La 804b (P1490–P1496)",
+        "P1412 (la 804)",
         "D5 de la despensa (interfaz C, sin Tratos)",
-        "QA 3 del robo (P1474–P1479)",
-        "P1469–P1473 y PL1c",
-        "QA 2 del robo (puntos 1–3 y 8–14, P1460–P1468, 10g)"
+        "QA 3 del robo (P1474–P1479)"
       ],
       "actualizado": "2026-12-25"
     },
@@ -38,14 +38,14 @@
       "id": "xoan",
       "nombre": "Xoán",
       "rol": "Arte y gráficos",
-      "estado": "libre",
-      "tarea": "Siguiente: lo que pida Antía al programar colocar",
-      "ultimo_mensaje": "Solares con su icono y su palabra; huellas con los cambios de Iria.",
+      "estado": "trabajando",
+      "tarea": "Interiores de la cabaña con los cambios de Iria",
+      "ultimo_mensaje": "Herramientas de mano e interiores para la primera persona.",
       "entregas": [
+        "Interiores de la cabaña (4 y 5 m)",
+        "Herramientas de mano (10 piezas)",
         "Arte de colocar (solares, fantasma, iconos)",
-        "Huellas en el barro (U3c)",
-        "Láminas de la despensa con el volcado v5",
-        "Cifras de arte de 0085 (demo §15.1)"
+        "Huellas en el barro (U3c)"
       ],
       "actualizado": "2026-12-25"
     },
@@ -54,13 +54,13 @@
       "nombre": "Uxía",
       "rol": "Sonido",
       "estado": "libre",
-      "tarea": "Siguiente: QA 4 del robo con «ir a por el ganado»",
-      "ultimo_mensaje": "QA 2 del robo: 2 críticos; el parte delataba al ladrón cuando la partida llega tarde.",
+      "tarea": "Siguiente: QA cuando entren colocar y el duelo",
+      "ultimo_mensaje": "Sonido de colocar, del robo, de la apertura y de la primera persona; la partida de las cinco cosas raras.",
       "entregas": [
-        "QA 3 del robo (11 de 15 arreglados)",
-        "QA 2 del robo (15 puntos)",
-        "QA 1 del robo (14 puntos)",
-        "QA 4 de las visitas"
+        "Sonido de la primera persona (§20)",
+        "Sonido de la apertura y muertes (§19)",
+        "Sonido de U3b y U3c (§18)",
+        "QA 4 del robo y un año"
       ],
       "actualizado": "2026-12-25"
     },
@@ -69,13 +69,13 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Siguiente: medir colocar (CL1–CL4) cuando Antía lo programe",
-      "ultimo_mensaje": "Colocar: 2–3 sitios por cabaña con un icono; la casa sola elige el mejor.",
+      "tarea": "Siguiente: lo que pidan las QA",
+      "ultimo_mensaje": "E4, «¿por qué?», mejoras 7 y 8, gente de fuera y las decisiones de la QA 4.",
       "entregas": [
-        "Colocar en la demo (§5.8, P1480–P1488)",
-        "QA 3 del robo (P1474–P1479)",
-        "P1469–P1473 (criterios tras la QA 2)",
-        "P1465–P1468 (equilibrio del robo)"
+        "Gente de fuera (P1554–P1579)",
+        "«¿Por qué?» a un clic (§16)",
+        "Mejoras 7 y 8 (§17)",
+        "E4 y aportes (§19)"
       ],
       "actualizado": "2026-12-25"
     },
@@ -84,13 +84,13 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Siguiente: las frases de P1412",
-      "ultimo_mensaje": "«Sitio», nunca «solar»; bueno, sirve, malo. El temporal llega del suroeste.",
+      "tarea": "Siguiente: las frases de colocar y del duelo cuando las programe Antía",
+      "ultimo_mensaje": "Códice al día y los huecos de la biblia para la demo cerrados.",
       "entregas": [
-        "Palabras de colocar y viento (§5.8.2)",
-        "Huellas y solares, aptos con cambios",
-        "Frases de la QA 2 y de la despensa (§21.15, apto)",
-        "Frases de la QA 2 del robo y la charla 10g (§21.12)"
+        "Seis entradas del códice",
+        "Huecos de la biblia para la demo",
+        "Revisión de arte y sonido del día",
+        "E4 y gente de fuera"
       ],
       "actualizado": "2026-12-25"
     }
@@ -103,46 +103,42 @@
       "para": [
         "Todos"
       ],
-      "texto": "En main: la D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar."
+      "texto": "Decisión 0088: hasta ocho encargos a la vez. En main: la 804b y la tanda del día."
     },
     {
       "fecha": "2026-12-25",
       "autor": "Iria",
       "para": [
-        "Roi",
-        "Antía",
         "Xoán"
       ],
-      "texto": "Colocar: «sitio», nunca «solar»; bueno, sirve, malo. Lluvia y temporal del suroeste."
+      "texto": "Interiores: aptos con cambios; carne ahumada, poco hollín el año 1 y el lecho lejos del fuego."
+    },
+    {
+      "fecha": "2026-12-25",
+      "autor": "Uxía",
+      "para": [
+        "Antía",
+        "Iria"
+      ],
+      "texto": "Sonido de la primera persona: pasos por suelo y calzado, respiración con mesura, la lumbre de cerca."
     },
     {
       "fecha": "2026-12-25",
       "autor": "Roi",
       "para": [
-        "Xoán",
-        "Antía",
-        "Iria"
+        "Iria",
+        "Antía"
       ],
-      "texto": "Colocar: 2–3 sitios por cabaña con un icono; una tarjeta del año 1 con todas las casas."
-    },
-    {
-      "fecha": "2026-12-25",
-      "autor": "Xoán",
-      "para": [
-        "Antía",
-        "Iria"
-      ],
-      "texto": "Huellas en el barro y solares con estacas, cordel y cabaña fantasma."
+      "texto": "Gente de fuera: llegan con causa, la asamblea da sitio; el huérfano va con su pariente."
     },
     {
       "fecha": "2026-12-25",
       "autor": "Antía",
       "para": [
         "Roi",
-        "Iria",
-        "Uxía"
+        "Iria"
       ],
-      "texto": "QA 3 del robo: dos robos en una parada con números; la charla ya no repite líneas."
+      "texto": "La 804b: defienden los que acuden; ceden en el 46 % de los choques."
     }
   ]
 }

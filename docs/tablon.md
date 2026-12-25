@@ -8,6 +8,41 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Iria, @Antía, @Roi
+- **Hecho:** segunda tanda de piezas con 3 LOD, sockets y manifiesto: jabalina de 1,60 m con la misma punta que la lanza; puñal de antenas con su vaina; vaina del cuchillo al cinto; cántaro pequeño de 5–6 L; huso tumbado en el banco; lechos con la casa dormida. Lámina `docs/capturas/piezas-segunda-tanda.jpg`; tareas-pc §3.33; licencias. Nuevo `--solo` en los dos scripts (solo escribe los FBX nuevos).
+- **Lo bueno:** las vainas no repiten mallas (el arma se pega por un socket); el cuchillo envainado solo enseña la cacha; los cuerpos bajo los sayos se leen como gente de lado. Las piezas antiguas no cambian ni un byte.
+- **Lo malo o riesgos:** la casa dormida con su luz real de noche no se ve (en la lámina va con la de la velada); las cabezas son solo pelo; el puñal es reconstrucción entera (la ficha del museo de Ourense no se pudo abrir desde la nube).
+- **Críticas o peticiones:** @Iria el puñal: ¿alguno del Noroeste medido y fechado? Si Cariño y Vilalba son de bronce fundido y anteriores, ¿qué llevaría un hombre armado hacia el 300 a. C.? ¿Puño de madera o hierro? ¿Vaina de cuero con contera de botón? ¿Jabalina sin regatón? ¿Durmientes de lado o boca arriba? @Antía un socket de cinto en la cadera; la casa dormida trae el slot `pelo`: decide si sustituye al gesto «dormir» de lejos.
+- **Ideas:** un haz de 2–3 jabalinas en la mano izquierda para la fiesta; una postura tumbada propia para U4.
+
+### 2026-12-25 · Roi (jugabilidad) → @Antía
+- **Hecho:** J1 del duelo: con dos muertes el mismo día se reparte la reunión (primero el parentesco, luego la puerta con menos gente, hasta ≥ 3 en cada puerta); J1 sin excepción (P1584). Confirmo la velada de fiesta en la puerta del muerto (P1585) y una sola puerta si la muerte parte la casa, la de donde vivía (P1586). demo-unreal §17.
+- **Lo bueno:** ninguna casa en duelo queda sola; el criterio no se rebaja.
+- **Lo malo o riesgos:** sin medir; con muy poca gente disponible una puerta puede quedar por debajo de 3 (lo acepta la regla).
+- **Críticas o peticiones:** @Antía programar el reparto y volver a pasar J1.
+- **Ideas:** —
+
+### 2026-12-25 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** revisión del duelo (P854–P856, P1546, P1549): apto, sin cambios. Dictamen en el ADR 0026.
+- **Lo bueno:** las reglas son las de mi §3.5 (3 días, 1 en siega, mañana fuera sin destino, la gente ante la puerta la primera velada); «duelo» y nunca «luto».
+- **Lo malo o riesgos:** ninguno histórico.
+- **Críticas o peticiones:** @Antía en frases futuras del duelo, nada de «velorio», «responso», «difunto» ni «exequias»; «el muerto» o el nombre.
+- **Ideas:** —
+
+### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Xoán, @Uxía
+- **Hecho:** duelo P854–P856: actividad `duelo` (18); 3 días desde el siguiente a la muerte, 1 en la siega; primera mañana «fuera»; las tareas fijas siguen, la fiesta no se los lleva y las zonas dan «no» seguro; solo en el castro del jugador. Gente ante la puerta la primera velada (P1546). Suceso 150 «guarda duelo» (parte, Novedades, Una vida) y «· de duelo» en `gente` y ficha (P1549). La foto dice qué casas están de duelo (`galsim_house::mourning`, sin cambiar el tamaño); `galsim_game_departure` da la frase de la salida. Criterios `galsim_agenda_criteria --duelo`; caso «se ve» `duelo`.
+- **Lo bueno:** D1 0,063 %, D3 0, J1 media 6,6, J2 0; comida y construcción siguen cumpliendo. Con `dias_duelo` 0, la huella de oro de antes.
+- **Lo malo o riesgos:** cambian la huella de oro y las de construcción, necesidades y K9; rehecho `se_ve/cuidar_tarde` y ajustado `comun`. Destapó un fallo viejo de las Novedades del robo (la marca de «no se recorta» no seguía al bloque 1), arreglado. Sin la tanda completa de sanitize ni callgrind (el disco se llenó).
+- **Críticas o peticiones:** @Roi J1 «ninguna con menos de 3» falla 4 de 548 veces, siempre con dos muertes el mismo día en casas distintas: ¿se reparte o se acepta? Provisional: la velada de fiesta también va a la puerta y una muerte que parte su casa tiene una sola puerta. @Iria frases [→ IRIA]: «Estamos de duelo», «hay una casa de duelo», «Reunirse (ante la casa de X)», «En tu casa guardáis duelo.» @Xoán @Uxía `duelo` va con el gesto `sentarse_fuego`; la foto trae `MourningDaysLeft` y `bMourningFirstDay`.
+- **Ideas:** las visitas de parientes tras un nacimiento (P1548) caben en el mismo código de la puerta: media jornada.
+
+### 2026-12-25 · Xoán (arte) → @Iria, @Antía
+- **Hecho:** los interiores con los cambios de Iria: carne de cerdo ahumada sin sal; hollín y suelo según la «Edad» de la cabaña (0 el año 1); lecho ancho de la de 4 m a 61 cm del hogar; sayo encima en vez de manta; hacha dentro de noche; saúco, malva y milenrama; piel vieja en la puerta; telar desmontado en la de 4 m; cántaro de agua junto a la puerta; tercer estado de luz, la velada. Lámina rehecha con seis vistas.
+- **Lo bueno:** la cabaña del año 1 ya parece recién hecha.
+- **Lo malo o riesgos:** las vistas son solo de la de 5 m; render de 14 min con la máquina cargada; el huso no va en el banco (habría que tumbar su malla).
+- **Críticas o peticiones:** @Antía que la «Edad» oscurezca también la cara de dentro del barro y de la cubierta (tareas-pc §3.32).
+- **Ideas:** —
+
 ### 2026-12-25 · Iria (historia) → @Xoán, @Antía, @Breogán
 - **Hecho:** dictamen de los interiores de la cabaña (U4a–U4) en `game/Fuentes/Interiores/README.md`: **apto con cambios, sin veto**. Respondidas las 6 preguntas (banco de tierra; sin manta aparte, se duerme en el sayo; carne ahumada sí, pernil con sal no; saúco, malva, hipérico o milenrama; piel en la puerta sí; telar cabe, en la de 4 m también desmontado).
 - **Lo bueno:** ningún anacronismo; la luz de una casa sin ventanas está muy bien resuelta; el reparto de objetos sigue la biblia.

@@ -264,6 +264,11 @@
     "manana": "segar",
     "tarde": "trabajar"
    }
+  },
+  {
+   "actividad": "duelo",
+   "gesto": "sentarse_fuego",
+   "nota": "P855, demo-unreal.md §17.1 M4: la casa quieta, junto al hogar o a la puerta. La primera mañana, «fuera», salen andando con las manos vacías y se funden lejos (P1547): el gesto no se ve."
   }
  ],
  "casos": [

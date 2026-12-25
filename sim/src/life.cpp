@@ -221,6 +221,7 @@ LifeSystem::LifeSystem(LifeData data, const AgendaSystem* agenda, const Assembly
         act_chase_ = act("perseguir");
         act_watch_ = act("vigilar_noche");
         act_meet_ = act("reunirse");
+        act_mourn_ = act("duelo");
         place_fields_ = place("campos");
         place_wood_ = place("bosque");
         place_out_ = place("fuera");

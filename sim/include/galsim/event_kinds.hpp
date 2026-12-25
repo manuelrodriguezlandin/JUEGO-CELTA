@@ -438,6 +438,13 @@ inline constexpr std::uint32_t kLastTheftEvent = 129;
 // theft_code::act_value (kAskSeen, kAskNoNew, kAskNothing; the case number).
 inline constexpr std::uint32_t kAskBack = 130;
 inline constexpr std::uint32_t kLastInvestigationEvent = 139;
+// 150-154: the mourning of a house (P854-P856, agenda.hpp).
+// kMourning: the first day of a house's mourning (the agenda, after its plan):
+// subject = the dead, object = who heads the house (AssemblySystem::head_of;
+// else its lowest member in mourning), value = the last day of the mourning
+// as planned that day (the harvest may end it before).
+inline constexpr std::uint32_t kMourning = 150;
+inline constexpr std::uint32_t kLastMourningEvent = 154;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

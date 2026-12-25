@@ -1515,6 +1515,11 @@ ZonesSystem::Answer ZonesSystem::errand_answer(const World& world, PersonId id, 
         a.reason = kIll;
         return a;
     }
+    // P855: in mourning today or tomorrow (the day the errand would start), a sure no.
+    if (agenda_->mourning(id, today) != nullptr || agenda_->mourning(id, today + 1) != nullptr) {
+        a.reason = kMourning;
+        return a;
+    }
     if (needs_ != nullptr && needs_->person(id) != nullptr && needs_->person(id)->rest < needs_->data().params.level_exhausted) {
         a.reason = kTired;
         return a;

@@ -117,6 +117,7 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
                 EXPECT(GALSIM_LINE_BLOCK(info.flags) >= last_block);
                 last_block = GALSIM_LINE_BLOCK(info.flags);
                 EXPECT(((info.flags & GALSIM_LINE_KEPT) != 0) == (GALSIM_LINE_BLOCK(info.flags) == 1u));
+                if (((info.flags & GALSIM_LINE_KEPT) != 0) != (GALSIM_LINE_BLOCK(info.flags) == 1u)) fprintf(stderr, "kept/block: %s\n", line);
                 EXPECT((info.flags & GALSIM_LINE_SHOWN) != 0 || GALSIM_LINE_BLOCK(info.flags) == 4u);
                 /* Who it is about: a person of the world, or a house by its household id. */
                 if (info.who != 0u) {
@@ -1111,6 +1112,14 @@ int main(int argc, char** argv) {
     check_report(game, (read_text(game, text), text), &t);
     check_sites(game);
     {
+        /* demo-unreal.md §17.3, 4: the sentence of the departure, the bytes of the intro without the seed. */
+        char departure[512];
+        const size_t n = galsim_game_departure(game, departure, sizeof departure);
+        EXPECT(n > 5u && n < sizeof departure && strncmp(departure, "Tras ", 5) == 0);
+        EXPECT(strstr(text, departure) != NULL && strstr(departure, "Semilla") == NULL);
+        EXPECT(galsim_game_departure(NULL, departure, sizeof departure) == 0u);
+    }
+    {
         galsim_life none;
         galsim_view no_view;
         EXPECT(galsim_game_life(game, &none) == 0 && galsim_game_life_world(game) == NULL);
@@ -1242,6 +1251,7 @@ int main(int argc, char** argv) {
         resumed = galsim_game_load(save, save_size, GALSIM_DATA_DIR, error, sizeof error);
         EXPECT(resumed != NULL);
         if (resumed != NULL) {
+            EXPECT(galsim_game_departure(resumed, NULL, 0) == 0u);  /* no opening for a loaded game (P1550) */
             EXPECT(galsim_game_execute(game, "parte") == 1 && galsim_game_execute(resumed, "parte") == 1);
             for (day = 0; day < 30; ++day) {
                 size_t n;

@@ -51,12 +51,23 @@
 // Restrictions: the last stretch of a pregnancy and the days after a birth, no
 // strength tasks and only near home; with a baby under a year, only near home.
 //
+// Mourning (P854-P856, un-ano-en-castrolandin.md §3.6 ter): the members of
+// edad_trabajo or more of the house of someone who died in the player's
+// castro (the house the dead had in the last plan) are in mourning dias_duelo
+// days from the day after the death (dias_duelo_faena in the harvest). After
+// the fixed tasks, every slot still free is "duelo" at home; the morning of
+// the first day "fuera" (the rite, without a place). A feast does not take
+// them. The evening of the first day the dead's kin of other houses and one
+// person of every other house gather at its door (P1546, "reunirse" at home,
+// house_at gives the dead's house).
+//
 // Determinism: draws come from streams keyed by (purpose, settlement or person,
 // day); people, families and settlements are visited in id order.
 
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -69,6 +80,7 @@
 
 namespace galsim {
 
+class AssemblySystem;
 class ConflictSystem;
 class ConstructionSystem;
 class DemographySystem;
@@ -266,6 +278,10 @@ struct AgendaParams {
     std::int32_t hearth_age = 12;               // years: a woman or girl keeps the hearth (P83)
     std::int32_t max_host_kinship = 4;          // generations up_a + up_b to a host kinswoman (P83)
     Fixed combine_threshold;               // 0..1
+    std::int32_t mourning_days = 0;             // dias_duelo (P854): 0 = no mourning at all
+    std::int32_t mourning_harvest_days = 0;     // dias_duelo_faena: in the harvest
+    std::int32_t wake_age = 14;                 // edad_reunion_duelo (P1546): kin at the door from this age
+    std::int32_t wake_kinship = 4;              // parentesco_reunion_duelo: up_a + up_b to the dead
 };
 
 class AgendaData {
@@ -403,6 +419,10 @@ public:
     // wood runners) to «rozar» at the field's place (purpose 10). Derived,
     // not saved: who and for which field (field order, then person).
     void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+    // The assembly (owned by the same world, may be null): the player's castro
+    // (mourning is only kept there) and who heads a house (head_of, the one
+    // who goes to the door of a house in mourning, P1546). Read only.
+    void set_assembly(const AssemblySystem* assembly) noexcept { assembly_ = assembly; }
     // M1b: a field with «rozar ya» (721) also in the afternoon, and the paths
     // to open (722; `path`, field = the site) with adults of the castro.
     struct Clearer {
@@ -419,6 +439,38 @@ public:
     std::span<const PersonId> burners() const noexcept { return burners_; }
     bool wood_runner(PersonId id) const noexcept;
     bool has_state() const noexcept override { return enabled_; }
+
+    // Mourning (P854-P856). State, saved after the plans only when there is
+    // some (worlds without a death keep their saves and hashes): one entry per
+    // person in mourning, ascending ids, kept until its last day has passed.
+    struct Mourner {
+        PersonId person = kNobody;
+        PersonId dead = kNobody;  // the last death mourned
+        std::int64_t first = 0;   // the day after the death: the rite in the morning, the gathering in the evening
+        std::int64_t last = 0;    // the last day (shortened by the harvest: dias_duelo_faena)
+        friend bool operator==(const Mourner&, const Mourner&) = default;
+    };
+    std::span<const Mourner> mourners() const noexcept { return mourners_; }
+    // The person's mourning if `day` lies in it (first <= day <= last), else nullptr.
+    const Mourner* mourning(PersonId id, std::int64_t day) const noexcept;
+    // A house in mourning on the planned day (derived from the plan, not
+    // saved; household id of the planned day): its first and last days and the
+    // dead. nullptr if it is not in mourning.
+    struct MourningHouse {
+        PersonId house = kNobody;
+        PersonId dead = kNobody;
+        std::int64_t first = 0;
+        std::int64_t last = 0;
+    };
+    const MourningHouse* house_mourning(PersonId house) const noexcept;
+    std::span<const MourningHouse> mourning_houses() const noexcept { return mourning_houses_; }
+    // P1546: the house in mourning at whose door `id` gathers this evening
+    // (household id of the planned day), or kNobody. Derived, not saved;
+    // house_at gives it for the evening.
+    PersonId wake_of(PersonId id) const noexcept;
+    // Whether `day` is a harvest day for the mourning (month VII-IX with
+    // segar_trillar in season): mourning lasts dias_duelo_faena there.
+    bool harvest_day(std::int32_t day_of_year) const noexcept;
 
     // Plans today for every living person with a home (replaces the plan).
     void plan_today(const World& world);
@@ -489,6 +541,13 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
+    const AssemblySystem* assembly_ = nullptr;
+    std::vector<Mourner> mourners_;                 // state (P854): ascending person ids
+    std::vector<MourningHouse> mourning_houses_;    // derived, not saved: ascending house ids
+    std::vector<PersonId> wake_;                    // derived, not saved (P1546); index = PersonId - 1
+    bool households_loaded_ = false;                // household_ came with the save (rebuild_households keeps it)
+    void capture_deaths(const World& world, std::int64_t today);
+    void rebuild_mourning_houses(const World& world);
     std::vector<Clearer> clearers_;  // derived, not saved (ADR 0075)
     std::vector<PersonId> burners_;  // derived, not saved (M1b)
     bool enabled_ = false;
@@ -516,6 +575,9 @@ private:
     std::uint8_t explore_activity_ = agenda_code::kNone;  // "explorar": asking in another castro (0085, order 829)
     std::uint8_t clear_activity_ = agenda_code::kNone;  // "rozar" (ADR 0075)
     std::uint8_t burn_activity_ = agenda_code::kNone;   // "quemar" (M1b)
+    std::uint8_t mourn_activity_ = agenda_code::kNone;  // "duelo" (P855)
+    std::uint8_t gather_activity_ = agenda_code::kNone; // "reunirse" (P1546)
+    std::uint8_t reap_activity_ = agenda_code::kNone;   // "segar_trillar" (the harvest of P854)
     std::uint8_t croa_place_ = agenda_code::kNone;
     std::uint8_t out_place_ = agenda_code::kNone;      // "fuera"
     PersonId watcher_ = kNobody;

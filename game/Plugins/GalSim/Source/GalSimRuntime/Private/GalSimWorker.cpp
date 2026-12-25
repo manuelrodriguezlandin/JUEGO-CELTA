@@ -468,6 +468,8 @@ void FGalSimWorker::PublishBlocks(FGalSimSnapshot& Snapshot)
 		Out.Hearth = In.hearth <= GALSIM_HEARTH_NONE ? static_cast<EGalSimHearth>(In.hearth) : EGalSimHearth::Full;
 		Out.PastureSite = In.pasture_site == GALSIM_NO_SITE ? -1 : static_cast<int32>(In.pasture_site);
 		Out.PastureSiteLabel = In.pasture_site == GALSIM_NO_SITE ? NAME_None : SiteName(In.pasture_site);
+		Out.MourningDaysLeft = static_cast<int32>(In.mourning & 0x7Fu);
+		Out.bMourningFirstDay = (In.mourning & GALSIM_MOURNING_FIRST) != 0u;
 	}
 
 	TArray<galsim_mountain_node> Nodes;

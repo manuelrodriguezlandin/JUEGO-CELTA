@@ -533,6 +533,11 @@ typedef struct galsim_view {
 int galsim_game_view(const galsim_game* game, galsim_view* out);
 size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t index, char* out, size_t capacity);
 
+/* The sentence of the departure (the opening's title card, demo-unreal.md
+ * §17.3, 4): the bytes of the intro's second line without «Semilla N. » nor
+ * the tries of --pruebas; 0 for a loaded game. */
+size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity);
+
 /*
  * Colocar (construccion.md 5.8, P1480-P1489; decision 0085, 46a): where each house
  * raises its hut. The houses with a hut to place today (the card of the report,
