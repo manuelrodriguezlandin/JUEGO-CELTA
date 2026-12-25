@@ -1499,6 +1499,8 @@ void AgendaSystem::plan_today(const World& world) {
     for (const Feast& f : data_.feasts) {
         if (f.month == month && f.day == mday) feast = &f;
     }
+    // Who is in mourning today in the player's castro (P1588: nothing done «meanwhile»).
+    std::vector<std::uint8_t> in_mourning(mourning_houses_.empty() ? 0 : all.size() + 1, 0);
 
     // ---- settlements, in id order
     for (const Settlement& settlement : world.settlements().all()) {
@@ -1513,6 +1515,30 @@ void AgendaSystem::plan_today(const World& world) {
             if (families[i].home == settlement.id) local_families.push_back(i);
         }
         if (residents.empty()) continue;
+
+        // ---- the morning of the rite (P1587): the whole house of working age goes out with
+        // the dead, also who had a fixed task that morning (it goes to the afternoon of the
+        // house below, or another house takes it: the herding turn passes, the children go to a
+        // kinswoman, P505); only who is in bed (already at home) or wounded stays. A baby at the
+        // breast goes with its mother (mind_children).
+        std::vector<PersonId> rite_houses;  // households in their rite this morning
+        if (settlement.id == mourning_castro && !mourning_houses_.empty() && out_place_ != kNone) {
+            for (const Mourner& m : mourners_) {
+                if (m.first != today || m.last < today || !facts[m.person].planned) continue;
+                const Facts& f = facts[m.person];
+                if (all[m.person - 1].home != settlement.id || f.age < params.work_age) continue;
+                rite_houses.push_back(household_[m.person - 1]);
+                SlotPlan& slot = plans_[m.person - 1][kMorning];
+                if (slot.activity != kNone) continue;  // in bed, lying in, out with a party, on an errand
+                if (needs_ != nullptr && needs_->enabled_for(settlement.id) && needs_->wounded(m.person)) continue;
+                slot.activity = mourn_activity_;
+                slot.place = out_place_;
+                slot.secondary = kRest;
+                in_mourning[m.person] = 1;
+            }
+            std::sort(rite_houses.begin(), rite_houses.end());
+            rite_houses.erase(std::unique(rite_houses.begin(), rite_houses.end()), rite_houses.end());
+        }
 
         Rng rng = world.stream(stream_key(kPurposeDemand, settlement.id, static_cast<std::uint64_t>(today)));
         for (std::size_t d = 0; d < data_.demands.size(); ++d) {
@@ -1567,6 +1593,14 @@ void AgendaSystem::plan_today(const World& world) {
                             continue;
                         }
                     }
+                    // P1587: a house at its rite this morning does that morning's task in the afternoon.
+                    if (demand.slot_mask == (1U << kMorning) && !rite_houses.empty() &&
+                        std::binary_search(rite_houses.begin(), rite_houses.end(), family.members.front())) {
+                        AgendaDemand later = demand;
+                        later.slot_mask = static_cast<std::uint8_t>(1U << kAfternoon);
+                        fill_demand(later, family.members, demand.per_house, rng);
+                        continue;
+                    }
                     fill_demand(demand, family.members, demand.per_house, rng);
                 }
             }
@@ -1580,12 +1614,16 @@ void AgendaSystem::plan_today(const World& world) {
             for (const Mourner& m : mourners_) {
                 if (m.first > today || m.last < today || !facts[m.person].planned) continue;
                 if (all[m.person - 1].home != settlement.id || facts[m.person].age < params.work_age) continue;
+                in_mourning[m.person] = 1;
                 for (std::size_t s = 0; s < kSlots; ++s) {
                     SlotPlan& slot = plans_[m.person - 1][s];
+                    if (slot.activity == mourn_activity_ && slot.place == out_place_) {
+                        free_[m.person - 1] = static_cast<std::uint8_t>(free_[m.person - 1] | (1U << s));  // the rite (P1587)
+                        continue;
+                    }
                     if (slot.activity != kNone) continue;
-                    const bool rite = s == kMorning && m.first == today && out_place_ != kNone && !facts[m.person].near_home_only;
                     slot.activity = mourn_activity_;
-                    slot.place = rite ? out_place_ : kHome;
+                    slot.place = kHome;
                     slot.secondary = kRest;
                     free_[m.person - 1] = static_cast<std::uint8_t>(free_[m.person - 1] | (1U << s));
                 }
@@ -1715,8 +1753,9 @@ void AgendaSystem::plan_today(const World& world) {
                 }
             }
         }
-        // Secondary activities done at the same time (none on a feast day).
-        for (std::size_t s = 0; s < kSlots && feast == nullptr; ++s) {
+        // Secondary activities done at the same time (none on a feast day, nor in mourning: P1588).
+        const bool mourns = !in_mourning.empty() && in_mourning[id] != 0;
+        for (std::size_t s = 0; s < kSlots && feast == nullptr && !mourns; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             for (const ActivityCombination& c : data_.combinations) {
                 if (c.primary != slot.activity || !has_slot(c.slot_mask, s)) continue;
@@ -2589,6 +2628,8 @@ void AgendaSystem::plan_today(const World& world) {
                     if (!with_mother) continue;
                     const SlotPlan& hers = plans_[p.mother - 1][s];
                     if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+                    // P1587: a baby at the breast goes with its mother out to the rite.
+                    if (nursing && hers.activity == mourn_activity_ && hers.place == out_place_) slot.place = out_place_;
                     if (nursing && hers.activity != kNone && hers.place == slot.place) minder = p.mother;
                     if (!nursing || minder != kNobody) continue;
                 }
