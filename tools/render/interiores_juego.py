@@ -54,10 +54,12 @@ INT_SLOTS = {
     "ceniza": ("ceniza fría del hogar, gris clara y fina", (0.30, 0.29, 0.27), 1.0),
     "brasas": ("brasas de roble: negro por fuera, emisivo naranja donde B > 0 (B = cuánto brilla)", (0.02, 0.015, 0.012), 0.8),
     "carbon": ("madera quemada: carbón negro y agrietado", (0.018, 0.016, 0.015), 0.9),
-    "helecho": ("helecho y brezo secos del lecho (sin paja el año 1)", (0.16, 0.095, 0.045), 0.95),
-    "lana_manta": ("manta o sayo de lana sin teñir, parda o gris, gastada", (0.075, 0.062, 0.05), 0.95),
-    "hollin": ("hollín brillante de alquitrán bajo la cubierta y en harapos colgando", (0.012, 0.010, 0.009), 0.4),
-    "carne": ("carne curada y ahumada, casi negra por fuera", (0.09, 0.035, 0.02), 0.55),
+    "helecho": ("helecho seco del invierno, pardo rojizo y quebradizo, y brezo leñoso con la flor seca (sin paja en "
+                "los lechos el año 1; en verano, algo de helecho verde)", (0.17, 0.085, 0.04), 0.95),
+    "lana_manta": ("el sayo o el manto de lana sin teñir de quien duerme, pardo o gris, gastado", (0.075, 0.062, 0.05), 0.95),
+    "hollin": ("puntas del brezo de la cubierta vistas desde dentro: con Edad 0 (año 1) pardas y mates como la "
+               "cubierta; con Edad 1 (dos inviernos) negras y brillantes de alquitrán", (0.085, 0.06, 0.042), 0.9),
+    "carne": ("carne de cerdo ahumada y seca, casi negra por fuera, sin costra de sal", (0.07, 0.03, 0.018), 0.6),
     "hierbas": ("manojos de hierbas secas colgadas", (0.10, 0.10, 0.05), 0.9),
     "cuerda": ("cordel retorcido de fibra vegetal o tira de cuero", (0.13, 0.10, 0.065), 0.9),
 }
@@ -89,8 +91,8 @@ def rad(d):
 # looking out, +Y is the left. The loom by the light of the door, the bench on the left, the beds at the back, the
 # jars, baskets and quern on the right, the firewood by the hearth.
 LAYOUT = {
-    4: dict(loom=37, pegs=63, bench=(66, 150), beds=[("ancha", 157, 232, 1.10), ("estrecha", 236, 289, 0.70)],
-            jars=[(299, 0.30), (315, 0.30)], lidded=(306, 0.75), quern=336, basket=(330, 1.18), wood=(292, 1.02),
+    4: dict(loom=37, pegs=63, bench=(66, 150), beds=[("ancha", 155, 238, 0.80), ("estrecha", 241, 295, 0.70)],
+            jars=[(303, 0.30), (318, 0.30)], lidded=(310, 0.75), quern=336, basket=(330, 1.18), wood=(292, 1.02),
             back_basket=(153, 1.30), pot_day=(80, 0.70), bowls=[(100, 0.22), (118, 0.22)], skin=(194, 1.42)),
     5: dict(loom=34, pegs=57, bench=(60, 146), beds=[("ancha", 152, 210, 1.15), ("estrecha", 213, 254, 0.72)],
             jars=[(266, 0.31), (281, 0.31), (296, 0.31)], lidded=(288, 0.80), quern=334, basket=(325, 1.33),
@@ -236,7 +238,7 @@ def floor(D):
             z = 0.006 * math.sin(3.1 * x + ph[0]) * math.sin(2.7 * y + ph[1])
             if lod == 0:
                 z += 0.003 * math.sin(11 * x + ph[2]) * math.sin(13 * y + ph[3])
-            return z - 0.012 * path(x, y) * min(1.0, math.hypot(x, y) / 0.8)
+            return z - 0.005 * path(x, y) * min(1.0, math.hypot(x, y) / 0.8)     # the first summer: hardly worn
 
         def col(x, y):
             r = math.hypot(x, y)
@@ -368,6 +370,16 @@ def hearth(state):
         for k in range(nst):
             a = 2 * math.pi * k / nst + float(rng.normal(0, 0.07))
             r = float(rng.uniform(0.085, 0.125))
+            edge = k % 3 == 1          # some set on edge, driven into the floor (Iria, 25-12, the Castrolandin model)
+            if edge:
+                c = polar(0.64, a, r * 0.55)
+                rr = (r * 0.42, r * 1.25, r * 1.05)
+                # blob axes are x, y, z of the world: turn the thin side radial by building it then rotating
+                sub_m = cj.Mesh()
+                cj.blob(sub_m, (0, 0, 0), rr, "piedra", rng, sub=(2, 1, 0)[lod], rough=0.45, flat_bottom=False,
+                        col=(0.55 + 0.3 * (math.cos(a) < 0), 0.25, float(rng.uniform(0.3, 0.7))))
+                merge(m, sub_m, rot_z(math.degrees(a)), c - np.array([0, 0, r * 0.25]))
+                continue
             cj.blob(m, polar(0.64, a, r * 0.22), (r * 0.95, r * 1.3, r * 0.62), "piedra", rng,
                     sub=(2, 1, 0)[lod], rough=0.45,
                     col=(0.55 + 0.3 * (math.cos(a) < 0), 0.25, float(rng.uniform(0.3, 0.7))))
@@ -592,7 +604,9 @@ def hanging_pole(D):
         def cord(top, bottom):
             cj.tube(m, [top, bottom], 0.004, 3, "cuerda", col=(0.5, 0.0, 0.5), caps=False)
 
-        for t in (0.17, 0.27, 0.86):          # herb bundles, heads down
+        # herb bundles, heads down (Iria, 25-12): elder flower, mallow and yarrow, dry and faded at the end of
+        # winter; nothing that reads as rosemary, rue, sage, bay or lavender
+        for t, herb in ((0.17, "sauco"), (0.27, "malva"), (0.86, "milenrama")):
             top = at(t)
             tie = top - np.array([0, 0, 0.14])
             cord(top, tie)
@@ -605,35 +619,46 @@ def hanging_pole(D):
                 mid = tie + (tip - tie) * 0.5 + np.array([0.3 * spread * math.cos(a), 0.3 * spread * math.sin(a), 0])
                 cj.tube(m, [tie + np.array([0, 0, 0.05]), mid, tip], [0.004, 0.003, 0.0015], 3, "hierbas",
                         col=(0.2, 0.0, float(rng.uniform(0.2, 0.8))), caps=False)
-                if lod == 0 and k % 2 == 0:   # dry leaves along the stem
-                    for q in (0.55, 0.8):
+                if lod == 0 and herb == "malva" and k % 2 == 0:   # round dry leaves along the stem
+                    for q in (0.5, 0.78):
                         lp = tie + (tip - tie) * q
-                        strip(m, [lp, lp + np.array([0.02 * math.cos(a), 0.02 * math.sin(a), -0.035])],
-                              [0.012, 0.002], np.array([-math.sin(a), math.cos(a), 0.0]), "hierbas",
-                              (0.2, 0.0, float(rng.uniform(0.3, 0.7))))
+                        out = np.array([math.cos(a), math.sin(a), 0.0])
+                        strip(m, [lp, lp + out * 0.018 + np.array([0, 0, -0.012]), lp + out * 0.03 + np.array([0, 0, -0.03])],
+                              [0.006, 0.03, 0.008], np.array([-math.sin(a), math.cos(a), 0.0]), "hierbas",
+                              (0.3, 0.0, float(rng.uniform(0.2, 0.5))))
+                elif lod == 0 and herb in ("sauco", "milenrama"):     # the flat flower heads, at the tips (down)
+                    w = 0.035 if herb == "sauco" else 0.02
+                    strip(m, [tip + np.array([-w / 2 * math.cos(a), -w / 2 * math.sin(a), 0.004]),
+                              tip + np.array([w / 2 * math.cos(a), w / 2 * math.sin(a), 0.004])],
+                          w * 0.9, np.array([0, 0, 1.0]), "hierbas", (0.0, 0.0, 0.85 if herb == "sauco" else 0.7))
             cj.tube(m, [tie + np.array([0, 0, 0.03]), tie - np.array([0, 0, 0.02])], 0.03, (6, 4, 3)[lod],
                     "cuerda", col=(0.3, 0.0, 0.5))
-        # the ham: a cured pork leg hung by the shank, smoked almost black, salt bloom paler on the skin side (B)
+        # smoked pork, no salt crust and no trotter (Iria, 25-12: salt is scarce inland; the meat keeps by smoke): a
+        # boned piece of shoulder hung by a cord through a slit, and three dry strips. Few: it is the end of winter.
         top = at(0.45)
-        hock = top - np.array([0, 0, 0.12])
-        cord(top, hock)
-        sides = (12, 7, 5)[lod]
-        prof = [(0.0, 0.0), (0.025, 0.01), (0.03, 0.08), (0.05, 0.14), (0.10, 0.25), (0.12, 0.34), (0.11, 0.42),
-                (0.07, 0.47), (0.0, 0.49)]
-        if lod == 2:
-            prof = [prof[0], prof[2], prof[5], prof[7], prof[8]]
-        ring_ids = []
-        for r, z in prof:
-            ring_ids.append([m.vert(hock + np.array([r * math.cos(2 * math.pi * s / sides) * 0.75,
-                                                     r * math.sin(2 * math.pi * s / sides) +
-                                                     (0.02 * r / 0.12 if s < sides / 2 else 0), -z]),
-                                    (0.2, 0.0, 0.3 + 0.5 * (s < sides / 2))) for s in range(sides)])
-        for i in range(len(prof) - 1):
-            for s in range(sides):
-                s1 = (s + 1) % sides
-                q = [ring_ids[i][s], ring_ids[i + 1][s], ring_ids[i + 1][s1], ring_ids[i][s1]]
-                m.face(q, "carne", [(s * 0.05, prof[i][1]), (s * 0.05, prof[i + 1][1]),
-                                    ((s + 1) * 0.05, prof[i + 1][1]), ((s + 1) * 0.05, prof[i][1])])
+        hang = top - np.array([0, 0, 0.10])
+        cord(top, hang)
+        side = np.cross(d, [0, 0, 1.0])
+        nu, nv = (8, 3, 2)[lod], (6, 3, 2)[lod]
+        bumps = rng.uniform(-1, 1, (nu + 1, nv + 1))
+
+        def slab(i, j, front):
+            u, v = i / nu - 0.5, j / nv
+            w = 0.21 * (0.75 + 0.25 * math.sin(math.pi * v)) * (1 - 0.15 * v)
+            th = 0.035 * math.sin(math.pi * min(max(i / nu, 0.02), 0.98)) ** 0.5 * math.sin(math.pi * min(max(v, 0.04), 0.96)) ** 0.5
+            th += 0.004 * bumps[i, j] * (lod == 0)
+            return hang + d * (u * w) + side * (front * th + 0.01 * math.sin(3 * v)) - np.array([0, 0, 0.30 * v])
+        for front, flip in ((1, False), (-1, True)):
+            m.grid(lambda i, j, front=front: slab(i, j, front), nu, nv, "carne",
+                   lambda i, j: (0.21 * i / nu, 0.30 * j / nv), None,
+                   lambda i, j: (0.35 + 0.2 * (j == 0), 0.0, 0.25 + 0.1 * math.sin(i + j)), flip=flip)
+        for k, t in enumerate((0.51, 0.535, 0.56)):
+            top = at(t)
+            cord(top, top - np.array([0, 0, 0.06]))
+            L = float(rng.uniform(0.22, 0.34))
+            p0 = top - np.array([0, 0, 0.06])
+            strip(m, [p0, p0 + np.array([0, 0, -L * 0.5]) + side * 0.01, p0 + np.array([0, 0, -L]) + side * 0.02],
+                  [0.035, 0.03, 0.022], side, "carne", (0.4, 0.0, 0.25))
         # two skeins of wool, hung over the pole: long twisted loops
         for t in (0.60, 0.67):
             top = at(t) + np.array([0, 0, 0.03])
@@ -684,17 +709,18 @@ def roof_under(D, a, s, lod):
     return p, n_out, S, (run - Rc) / cb
 
 
-def soot(D):
+def soot(D, rags=False):
     def build(lod, rng):
-        """What the smoke leaves under the thatch, seen from inside: the ends of the heather stems poking down
-        between the battens, black and glossy with tar (denser near the top, where the smoke stays), and rags of soot
-        hanging from the top third. The underside of the Cubierta piece is already dark (its R); this adds the
-        relief that a smooth cone lacks at 1-2 m."""
+        """Under the thatch, seen from inside. Without rags: the ends of the heather stems poking down between the
+        battens (the relief a smooth cone lacks at 1-2 m); their slot «hollin» darkens with the age of the hut (material
+        parameter Edad: 0 the year 1, heather brown and matte; 1 after two winters, black and glossy with tar, more
+        towards the top, R). With rags: the rags of soot hanging from the top third, only for an old hut (Iria, 25-12:
+        the year 1 hut is new)."""
         m = cj.Mesh()
         Ri, Rc, Ro, apex = dims(D)
         _p, _n, S, s_wall = roof_under(D, 0.0, 0.0, lod)
         area = math.pi * (Rc ** 2) / math.cos(math.radians(cj.PITCH_DEG))
-        n_t = int(area * (34, 10, 0)[lod])
+        n_t = 0 if rags else (int(area * (34, 10, 0)[lod]) or 40)     # LOD2: a few, so it is not empty
         for _ in range(n_t):
             s = s_wall + (S - 0.25 - s_wall) * math.sqrt(float(rng.uniform()))  # uniform over the cone
             a = float(rng.uniform(0, 2 * math.pi))
@@ -703,7 +729,7 @@ def soot(D):
             d = -n_out * 0.55 + np.array([0, 0, -0.45]) + rng.normal(0, 0.25, 3)
             L = float(rng.uniform(0.04, 0.13))
             spike(m, p + n_out * 0.012, d, L, 0.005, "hollin", (0.6 + 0.4 * t, 0.0, float(rng.uniform(0.2, 0.9))))
-        n_rag = (26, 10, 5)[lod]
+        n_rag = (26, 10, 5)[lod] if rags else 0
         for _ in range(n_rag):
             s = S - 0.25 - (S - s_wall) * 0.45 * float(rng.uniform()) ** 0.7
             a = float(rng.uniform(0, 2 * math.pi))
@@ -721,7 +747,13 @@ def soot(D):
 PEGS = [(-0.27, 1.44, "zurron"), (-0.09, 1.50, "cuerda"), (0.09, 1.47, "sayo"), (0.27, 1.42, "hoz")]
 
 
-def pegs(lod, rng):
+def pegs_night(lod, rng):
+    """The pegs at night: the sayo is on the bed (people sleep in it, Strabo III 3, 7); the axe comes inside and hangs
+    on the third peg (SM_Hacha of Objetos, by the layout)."""
+    return pegs(lod, rng, sayo=False)
+
+
+def pegs(lod, rng, sayo=True):
     """Four wooden pegs driven into the wall (the posts and the daub) at 1.4-1.5 m, for what is used every day: the
     leather satchel, a coil of cord, the sayo folded over, and the sickle (SM_Hoz of Objetos, placed by the layout on
     the fourth peg). Pivot on the floor at the face of the wall; +X goes into the room, Y along the wall."""
@@ -751,6 +783,8 @@ def pegs(lod, rng):
         pts = [t + np.array([0.012 * k - 0.02, rr * math.sin(q), -rr * (1 - math.cos(q)) - 0.005])
                for q in np.linspace(0, 2 * math.pi, npt + 1)]
         cj.tube(m, pts, 0.007, 3, "cuerda", col=(0.2, 0.0, 0.4 + 0.1 * k), caps=False)
+    if not sayo:
+        return m
     # the sayo folded over its peg: two hanging sheets of dark wool with folds, the front a little shorter
     t = tips["sayo"] + np.array([-0.04, 0, 0.012])
     nu, nv = (8, 4, 2)[lod], (10, 5, 2)[lod]
@@ -792,32 +826,68 @@ def closed_door(D):
             for flip in (False, True):
                 m.grid(lambda i, j: np.array([x, -W / 2 + W * i, 0.05 + (Hd - 0.1) * j]), 1, 1, "varas",
                        lambda i, j: (W * i, Hd * j), col=lambda i, j: (0.1, 0.2, 0.5), flip=flip)
-        # the sheepskin over the top, inside: draped, hanging to about 0.8 m
+        # an old, worn sheepskin over a hazel pole tied inside above the gap (Iria, 25-12: hung, never nailed; the
+        # good skins go to the beds): it folds over the pole and hangs to about 0.8 m, ragged at the foot, bald patches
+        xp, zp = x - 0.09, Hd + 0.07
+        cj.tube(m, [(xp + 0.02, -0.58, zp + 0.01), (xp, 0.0, zp - 0.01), (xp + 0.02, 0.58, zp + 0.01)], 0.022,
+                (6, 5, 4)[lod], "corteza", col=(0.4, 0.0, 0.5))
+        if lod < 2:
+            for yy in (-0.50, 0.50):
+                turns = [np.array([xp + 0.02, yy + 0.008 * t, zp]) + 0.03 * np.array([math.cos(t), 0, math.sin(t)])
+                         for t in np.linspace(0, 2 * math.pi * 3, 24)]
+                cj.tube(m, turns, 0.005, 3, "cuerda", col=(0.4, 0.0, 0.5), caps=False)
         nu, nv = (10, 4, 2)[lod], (12, 5, 2)[lod]
+        rag = rng.uniform(0.0, 0.12, nu + 1)
 
         def P(i, j):
             u, v = i / nu, j / nv
-            y = -0.42 + 0.84 * u
+            y = -0.40 + 0.80 * u
             lump = 0.02 * math.sin(5 * u * math.pi) * (0.3 + v) if lod < 2 else 0.0
-            if v < 0.15:
-                xx = x + 0.06 - 0.10 * (v / 0.15)
-                zz = Hd + 0.04 * math.sin(math.pi * v / 0.15)
+            if v < 0.12:                               # the short flap over the pole, towards the door
+                q = v / 0.12
+                xx = xp + 0.04 * math.cos(math.pi * q) + 0.0
+                zz = zp - 0.12 * (1 - q) + 0.035 * math.sin(math.pi * q)
             else:
-                xx = x - 0.045 - lump - 0.01 * v
-                zz = Hd - (v - 0.15) / 0.85 * (0.78 + 0.08 * math.sin(math.pi * u * 2 + 1))
-            return np.array([xx, y * (1 - 0.15 * v), zz])
+                xx = xp - 0.035 - lump - 0.01 * v
+                zz = zp - (v - 0.12) / 0.88 * (0.80 - rag[i] + 0.06 * math.sin(math.pi * u * 2 + 1))
+            return np.array([xx, y * (1 - 0.12 * v), zz])
         for flip, slot in ((True, "piel"), (False, "cuero")):
             m.grid(lambda i, j, flip=flip: P(i, j) + np.array([0.004 * (1 if not flip else -1), 0, 0]), nu, nv, slot,
-                   lambda i, j: (0.84 * i / nu, 0.9 * j / nv), None, lambda i, j: (0.15, 0.0, 0.5), flip=flip)
+                   lambda i, j: (0.80 * i / nu, 0.9 * j / nv), None,
+                   lambda i, j: (0.5, 0.15, 0.25 + 0.25 * math.sin(i * 2.1 + j * 1.3) ** 2), flip=flip)
         return m
     return build
 
 
+# ------------------------------------------------------------------------------------------------ loom (taken down)
+def loom_down(lod, rng):
+    """The loom of the 4 m hut, taken down (Iria, 25-12: in the year 1, with the building and the sowing, and to
+    leave the way free): the two uprights and the cloth beam leaning on the wall, the rolled cloth tied to the beam, the
+    weights in a basket at their foot. Pivot on the floor at the face of the wall; +X into the room, Y along it."""
+    m = cj.Mesh()
+    for y, top_y in ((-0.22, -0.30), (0.18, 0.26)):
+        oj.pole(m, np.array([0.30, y, 0.0]), np.array([-0.03, top_y, 1.68]), 0.04, lod)
+    oj.pole(m, np.array([0.22, -0.42, 0.0]), np.array([-0.02, -0.52, 1.38]), 0.045, lod)
+    cj.tube(m, [np.array([0.11, -0.47, 0.70]), np.array([0.10, -0.47, 0.98])], 0.06, (10, 6, 4)[lod], "lana_tejida",
+            col=(0.1, 0.0, 0.5))
+    b = oj.basket("redondo")(lod, rng)
+    merge(m, b, np.eye(3), np.array([0.40, 0.45, 0.0]), scale=0.85)
+    nw = (14, 8, 4)[lod]
+    for k in range(nw):
+        a = 2 * math.pi * k / nw
+        r = 0.05 + 0.08 * (k % 3) / 2
+        c = np.array([0.40 + r * math.cos(a), 0.45 + r * math.sin(a), 0.11 + 0.025 * (k % 2)])
+        oj.box_loft(m, [(c, (math.cos(a), math.sin(a), 0), 0.022, (0, 0, 1), 0.016),
+                        (c + np.array([-math.sin(a), math.cos(a), 0]) * 0.12,
+                         (math.cos(a), math.sin(a), 0), 0.012, (0, 0, 1), 0.01)], "barro_cocido")
+    return m
+
+
 # ------------------------------------------------------------------------------------------------ catalogue
 def piece(name, build, tipo, ficha, certeza, pregunta=None, pivote="centro de la cabaña", estado="ambos",
-          diametro=None, sustituye=None):
+          diametro=None, sustituye=None, edad_minima=None):
     return dict(name=name, build=build, tipo=tipo, ficha=ficha, certeza=certeza, pregunta=pregunta, pivote=pivote,
-                estado=estado, diametro=diametro, sustituye=sustituye)
+                estado=estado, diametro=diametro, sustituye=sustituye, edad_minima=edad_minima)
 
 
 def catalogue():
@@ -827,9 +897,10 @@ def catalogue():
         b0, b1 = LAYOUT[D]["bench"]
         out += [
             piece("SM_Int_D%d_Suelo" % D, floor(D), "suelo",
-                  "Suelo de tierra apisonada de la cabaña de %d m, un disco de %.2f m que entra bajo el barro: hundido y "
-                  "más oscuro en el paso de la puerta al hogar (R), ceniza barrida alrededor del hogar (G), briznas de "
-                  "helecho y brezo junto a los lechos y en la puerta (LOD0)." % (D, 2 * (Ri + 0.07)),
+                  "Suelo de tierra apisonada de la cabaña de %d m, un disco de %.2f m que entra bajo el barro: apenas "
+                  "hundido el primer verano en el paso de la puerta al hogar; lo pisado y tiznado va en R, que el "
+                  "material escala con Edad (0 el año 1, poco; 1 tras dos inviernos); ceniza barrida alrededor del "
+                  "hogar (G), briznas de helecho y brezo junto a los lechos y en la puerta (LOD0)." % (D, 2 * (Ri + 0.07)),
                   "[RECONSTRUCCIÓN] sobre hallazgos comunes: suelo de tierra apisonada o arcilla "
                   "(arquitectura-y-yacimientos.md 3.2)", diametro=D),
             piece("SM_Int_D%d_Banco" % D, bench(D), "banco",
@@ -840,47 +911,63 @@ def catalogue():
                   "[CONSENSO sobre el texto]: bancos corridos junto a la pared para comer por edad y rango (Estrabón "
                   "III 3, 7); [RECONSTRUCCIÓN] el material (tierra, piedra o madera según la biblia), las medidas y el "
                   "bordillo",
-                  "Para Iria: en una cabaña perecedera del año 1, ¿banco de tierra con bordillo de piedras (lo que hay a "
-                  "mano y se hace en un día) o banco de tablas sobre estacas? Lo dejo de tierra.", diametro=D),
+                  "Respondida (Iria, 25-12): de tierra con bordillo; «stationary seats builded around the walls» "
+                  "(Estrabón III 3, 7): fijos y construidos, no muebles; tablas sin sierra, mucho trabajo el año 1.",
+                  diametro=D),
             piece("SM_Int_D%d_Yacijas" % D, beds(D), "lechos",
                   "Lechos de la casa en el suelo, al fondo, contra la pared: %s. Colchón de helecho y brezo de 15-17 cm, "
-                  "con frondes y tallos sueltos en los bordes (LOD0) y una manta de lana parda echada encima. La piel "
-                  "de oveja es SM_Piel_Lecho (Objetos), colocada por la distribución."
-                  % "; ".join("%s de %.2f × %.0f° (%d-%d°)" % (k, w, d1 - d0, d0, d1) for k, d0, d1, w in LAYOUT[D]["beds"]),
-                  "[CONSENSO sobre el texto]: lechos de hojarasca en el suelo y dormir envueltos en el sayo (Estrabón "
-                  "III 3, 7); [RECONSTRUCCIÓN] helecho y brezo en el año 1 (sin paja guardada), el tamaño y el sitio",
-                  "Para Iria: ¿un lecho ancho para los padres y los pequeños y otro estrecho para el mayor, o cada uno "
-                  "el suyo? ¿La manta de lana además del sayo, o solo el sayo?", diametro=D),
+                  "con frondes y tallos sueltos en los bordes (LOD0), pardo del invierno, y encima el sayo o el manto de "
+                  "quien duerme (no una manta aparte). El ancho, para la pareja con la criatura y los pequeños, a %d cm "
+                  "o más de la placa del hogar (el helecho seco prende); el estrecho, de 1,5 m, para un niño o una niña. "
+                  "La piel de oveja es SM_Piel_Lecho (Objetos), colocada por la distribución."
+                  % ("; ".join("%s de %.2f × %.0f° (%d-%d°)" % (k, w, d1 - d0, d0, d1) for k, d0, d1, w in LAYOUT[D]["beds"]),
+                     round(100 * (Ri - 0.03 - LAYOUT[D]["beds"][0][3] - 0.56))),
+                  "[CONSENSO sobre el texto]: lechos de hoja o rama en el suelo y dormir en el sayo, de los montañeses "
+                  "del norte en general (Estrabón III 3, 7, desde Roma); [RECONSTRUCCIÓN] helecho y brezo en el año 1, "
+                  "el reparto, el tamaño y el sitio",
+                  "Respondida (Iria, 25-12): reparto sin fuente; propuesta: pareja y pequeños en el ancho, el mayor o un "
+                  "pariente en el estrecho (si es adulto, de 1,75 m o más). Sin manta aparte.", diametro=D),
             piece("SM_Int_D%d_Colgadero" % D, hanging_pole(D), "colgadero",
                   "Vara de avellano atada bajo dos cabrios a %.1f m, de lado a lado junto al hogar (del lado del banco), "
-                  "con lo que cuelga de cordeles: un pernil curado ahumándose, tres manojos de hierbas boca abajo, dos "
-                  "madejas de lana y un cesto tapado pequeño (fuera del alcance de los ratones). Lo más bajo queda a "
-                  "%.2f m." % (POLE_Z, hanging_low(D)),
-                  "[RECONSTRUCCIÓN] débil (decoracion-y-objetos-personales.md 2.5: varas cruzadas sobre el hogar para "
-                  "secar; colgado de las vigas, carne ahumándose, hierbas, cestos y madejas)",
-                  "Para Iria: ¿qué hierbas? (no las nombro); ¿cabe un pernil curado en marzo del año 1, traído del castro "
-                  "viejo, o mejor tiras de carne o nada?", diametro=D),
+                  "con lo que cuelga de cordeles: una pieza de paletilla de cerdo deshuesada y tres tiras, ahumadas y "
+                  "secas, sin sal (pocas: es el final del invierno); tres manojos secos y descoloridos boca abajo (flor "
+                  "de saúco, malva, milenrama), dos madejas de lana y un cesto tapado pequeño (fuera del alcance de los "
+                  "ratones). Lo más bajo queda a %.2f m." % (POLE_Z, hanging_low(D)),
+                  "[RECONSTRUCCIÓN] débil (decoracion-y-objetos-personales.md 2.5); carne ahumada: reconstrucción (la "
+                  "sal, escasa en el interior); las hierbas, con resto en Crastoeiro (saúco, malva) o autóctonas "
+                  "(milenrama), su uso no consta",
+                  "Respondida (Iria, 25-12): nada de pernil con sal ni pezuña; ninguna hierba de huerto (romero, ruda, "
+                  "salvia, laurel, lavanda).", diametro=D),
             piece("SM_Int_D%d_Hollin" % D, soot(D), "hollin",
-                  "Lo que deja el humo bajo la cubierta, visto desde dentro: puntas de los tallos de brezo asomando "
-                  "entre las varas, negras y brillantes de alquitrán (más espesas arriba, donde se queda el humo), y "
-                  "harapos de hollín colgando del tercio alto. Material de dos caras.",
-                  "[RECONSTRUCCIÓN]: sin chimenea, el humo sale por la cubierta (arquitectura-y-yacimientos.md 3.2); "
-                  "el hollín, por lógica", diametro=D),
+                  "Bajo la cubierta, visto desde dentro: las puntas de los tallos de brezo asomando entre las varas. "
+                  "Su color lo da la edad de la cabaña (parámetro Edad del material): el año 1, pardas y mates como la "
+                  "cubierta, con solo un pardeado del vértice; tras uno o dos inviernos, negras y brillantes de "
+                  "alquitrán, más arriba (R). Material de dos caras.",
+                  "[RECONSTRUCCIÓN]: sin chimenea, el humo sale por la cubierta (arquitectura-y-yacimientos.md 3.2) y "
+                  "el hollín se acumula con el tiempo (indumentaria-y-aspecto.md 5.1: la casa nueva, madera sin "
+                  "ennegrecer)", diametro=D, edad_minima=0),
+            piece("SM_Int_D%d_Hollin_Harapos" % D, soot(D, rags=True), "hollin",
+                  "Harapos de hollín colgando del tercio alto de la cubierta: solo en una cabaña con uno o dos "
+                  "inviernos de humo (no el año 1).",
+                  "[RECONSTRUCCIÓN] por lógica", diametro=D, edad_minima=1),
             piece("SM_Int_D%d_Puerta_Cerrada" % D, closed_door(D), "puerta",
-                  "La puerta de noche: el zarzo encajado en el hueco por dentro y una piel de oveja colgada encima, "
-                  "contra la corriente; con el mismo umbral de roble que SM_Vivienda_D%d_Puerta." % D,
+                  "La puerta de noche: el zarzo encajado en el hueco por dentro y, contra la corriente, una piel de oveja "
+                  "vieja y gastada echada sobre una vara de avellano atada por dentro encima del hueco (colgada, nunca "
+                  "clavada); con el mismo umbral de roble que SM_Vivienda_D%d_Puerta." % D,
                   "[RECONSTRUCCIÓN]: puerta de zarzo como la de la cabaña; la piel, por analogía",
-                  "Para Iria: ¿la piel colgada por dentro de la puerta vale, o solo el zarzo?", estado="noche",
+                  "Respondida (Iria, 25-12): sí, vieja (las buenas van a los lechos) y de una vara.", estado="velada+noche",
                   diametro=D, sustituye="SM_Vivienda_D%d_Puerta" % D),
         ]
     out += [
         piece("SM_Int_Lar_Dia", hearth("dia"), "hogar",
-              "El hogar de día, para verlo a 1 m: placa de barro de 56 cm con grietas, 12 piedras del campo alrededor, "
+              "El hogar de día y de la velada, para verlo a 1 m: placa de barro de 56 cm con grietas, 12 piedras del "
+              "campo alrededor (una de cada tres de canto y clavada), "
               "cama de ceniza y las brasas abiertas, con cuatro leños metidos en estrella, quemados y encendidos por la "
               "punta. Sin llamas altas: es lumbre de cocinar a fuego lento.",
               "[RECONSTRUCCIÓN] sobre hallazgos comunes: hogar en el suelo, placa de arcilla con piedras alrededor, "
               "sin chimenea (indumentaria-y-aspecto.md 5.2)",
-              pivote="centro del hogar = centro de la cabaña", estado="dia", sustituye="SM_Vivienda_D4_Hogar, SM_Vivienda_D5_Hogar"),
+              pivote="centro del hogar = centro de la cabaña", estado="dia+velada",
+              sustituye="SM_Vivienda_D4_Hogar, SM_Vivienda_D5_Hogar"),
         piece("SM_Int_Lar_Noche", hearth("noche"), "hogar",
               "El hogar de noche: las brasas tapadas con un montón de ceniza (algunas asoman y brillan poco al pie) y "
               "dos leños apartados, fríos, para encender por la mañana sin hacer fuego nuevo.",
@@ -897,6 +984,18 @@ def catalogue():
               "sayo doblado encima y la hoz (SM_Hoz de Objetos, en la cuarta, colocada por la distribución).",
               "[RECONSTRUCCIÓN] (decoracion-y-objetos-personales.md 2.5: clavijas de madera, sin clavos de hierro; "
               "las herramientas de metal, pocas, a la vista junto a la puerta)",
+              pivote="suelo, en la cara de la pared; +X hacia dentro de la cabaña", estado="dia+velada"),
+        piece("SM_Int_Clavijas_Noche", pegs_night, "clavijas",
+              "Las clavijas de noche: el sayo no está (se duerme en él, en el lecho); el hacha de hierro de la casa "
+              "entra y cuelga de la tercera (SM_Hacha de Objetos, por la distribución).",
+              "[CONSENSO sobre el texto] dormir en el sayo (Estrabón III 3, 7); [RECONSTRUCCIÓN] el hacha dentro de "
+              "noche (Iria, 25-12: pieza valiosa)",
+              pivote="suelo, en la cara de la pared; +X hacia dentro de la cabaña", estado="noche"),
+        piece("SM_Int_Telar_Desmontado", loom_down, "telar",
+              "El telar de la cabaña de 4 m, desmontado: los dos largueros de 1,7 m y el enjulio apoyados en la pared, "
+              "el paño enrollado atado al enjulio y las pesas de barro en un cesto al pie. Deja libre el paso de la "
+              "puerta (en la de 5 m va montado, SM_Telar).",
+              "[RECONSTRUCCIÓN] deducida de las pesas (oficios-y-artesania.md 7); desmontado el año 1 (Iria, 25-12)",
               pivote="suelo, en la cara de la pared; +X hacia dentro de la cabaña"),
     ]
     return out
@@ -916,25 +1015,40 @@ def placements(D):
                         estado=estado, que=que))
     for p in ("Suelo", "Banco", "Yacijas", "Colgadero", "Hollin"):
         add("SM_Int_D%d_%s" % (D, p), "Interiores", 0.0, 0.0, yaw=0, que="con la cabaña")
-    add("SM_Int_D%d_Puerta_Cerrada" % D, "Interiores", 0.0, 0.0, yaw=0, estado="noche",
+    add("SM_Int_D%d_Hollin_Harapos" % D, "Interiores", 0.0, 0.0, yaw=0,
+        que="solo con Edad 1 (una cabaña con uno o dos inviernos); el año 1, no")
+    add("SM_Int_D%d_Puerta_Cerrada" % D, "Interiores", 0.0, 0.0, yaw=0, estado="velada+noche",
         que="en lugar de SM_Vivienda_D%d_Puerta" % D)
-    add("SM_Int_Lar_Dia", "Interiores", 0.0, 0.0, yaw=0, estado="dia", que="en lugar de SM_Vivienda_D%d_Hogar" % D)
+    add("SM_Int_Lar_Dia", "Interiores", 0.0, 0.0, yaw=0, estado="dia+velada",
+        que="en lugar de SM_Vivienda_D%d_Hogar" % D)
     add("SM_Int_Lar_Noche", "Interiores", 0.0, 0.0, yaw=0, estado="noche", que="en lugar de SM_Vivienda_D%d_Hogar" % D)
-    # the loom: its top leans on the wall (local -X outwards), the weaver stands on the +X side (towards the centre)
-    add("SM_Telar", "Objetos", Ri - 0.50, L["loom"], yaw=L["loom"] + 180, que="junto a la luz de la puerta")
-    add("SM_Int_Clavijas", "Interiores", Ri - 0.012, L["pegs"], yaw=L["pegs"] + 180, que="en la pared")
+    # the loom: its top leans on the wall (local -X outwards), the weaver stands on the +X side (towards the centre);
+    # in the 4 m hut, taken down (Iria, 25-12)
+    if D == 4:
+        add("SM_Int_Telar_Desmontado", "Interiores", Ri - 0.012, L["loom"], yaw=L["loom"] + 180,
+            que="desmontado contra la pared, junto a la puerta")
+    else:
+        add("SM_Telar", "Objetos", Ri - 0.50, L["loom"], yaw=L["loom"] + 180, que="junto a la luz de la puerta")
+    for name, estado in (("SM_Int_Clavijas", "dia+velada"), ("SM_Int_Clavijas_Noche", "noche")):
+        add(name, "Interiores", Ri - 0.012, L["pegs"], yaw=L["pegs"] + 180, estado=estado, que="en la pared")
     pa = rad(L["pegs"])
-    y_h, z_h = PEGS[3][0], PEGS[3][1]
     inward = np.array([-math.cos(pa), -math.sin(pa)])
     along = np.array([-math.sin(pa), math.cos(pa)]) * -1
-    hp = np.array([math.cos(pa), math.sin(pa)]) * (Ri - 0.012) + inward * 0.07 + along * y_h
-    out.append(dict(pieza="SM_Hoz", set="Objetos", x=float(hp[0]), y=float(hp[1]), z=z_h - 0.21,
-                    yaw=(L["pegs"] + 90) % 360, estado="ambos", que="colgada de la cuarta clavija (la hoja hacia la pared)"))
+    for k, name, drop, estado, que in ((3, "SM_Hoz", 0.21, "ambos", "colgada de la cuarta clavija (la hoja hacia la pared)"),
+                                       (2, "SM_Hacha", 0.08, "noche", "de noche, dentro, colgada de la tercera clavija")):
+        y_h, z_h = PEGS[k][0], PEGS[k][1]
+        hp = np.array([math.cos(pa), math.sin(pa)]) * (Ri - 0.012) + inward * 0.07 + along * y_h
+        out.append(dict(pieza=name, set="Objetos", x=float(hp[0]), y=float(hp[1]),
+                        z=z_h - drop - (0.42 if name == "SM_Hacha" else 0.0),
+                        yaw=(L["pegs"] + 90) % 360, estado=estado, que=que))
+    add("SM_Herr_Cantaro", "Herramientas", Ri - 0.25, 18 if D == 4 else 345,
+        que="el agua subida de la ladera, junto a la puerta")
     add("SM_Piel_Lecho", "Objetos", L["skin"][1], L["skin"][0], z=0.16, yaw=L["skin"][0] + 90,
         que="sobre el lecho ancho")
     for a_deg, inset in L["jars"]:
         add("SM_Vasija_Grande", "Objetos", Ri - inset, a_deg, que="grano, contra la pared")
-    add("SM_Cesto_Tapado", "Objetos", Ri - L["lidded"][1], L["lidded"][0], que="semilla o sal, delante de las vasijas")
+    add("SM_Cesto_Tapado", "Objetos", Ri - L["lidded"][1], L["lidded"][0],
+        que="la simiente, delante de las vasijas (la sal, si la hay, poca y en una vasija pequeña tapada)")
     add("SM_Molino_Vaiven", "Objetos", Ri - 0.36, L["quern"], yaw=L["quern"] + 180,
         que="se muele de rodillas mirando a la pared (lado +X del molino hacia el centro)")
     add("SM_Cesto", "Objetos", L["basket"][1], L["basket"][0], que="el grano para moler")
@@ -942,7 +1056,7 @@ def placements(D):
     add("SM_Int_Lena", "Interiores", L["wood"][1], L["wood"][0], yaw=L["wood"][0] + 90, que="junto al hogar")
     add("SM_Cesto_Espalda", "Objetos", L["back_basket"][1], L["back_basket"][0], yaw=L["back_basket"][0] + 180,
         que="en el suelo, al final del banco")
-    add("SM_Olla", "Objetos", L["pot_day"][1], L["pot_day"][0], z=0.06, estado="dia", que="arrimada a las brasas")
+    add("SM_Olla", "Objetos", L["pot_day"][1], L["pot_day"][0], z=0.06, estado="dia+velada", que="arrimada a las brasas")
     add("SM_Olla", "Objetos", Ri - 0.25, L["bench"][0] + 10, z=BENCH_H - 0.01, estado="noche", que="en el banco")
     for a_deg, inset in L["bowls"]:
         add("SM_Cuenco", "Objetos", Ri - inset, a_deg, z=BENCH_H - 0.01, que="en el banco")
@@ -977,8 +1091,14 @@ def build_all():
 
 
 def objects_built():
-    return {p["name"]: [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"]))) for lod in LODS]
-            for p in oj.catalogue()}
+    """The meshes of game/Fuentes/Objetos and of the hand tools the layout uses (for the sheet and the plans)."""
+    import herramientas_juego as hj
+    out = {p["name"]: [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"]))) for lod in LODS]
+           for p in oj.catalogue()}
+    for p in hj.catalogue():
+        if p["name"] == "SM_Herr_Cantaro":
+            out[p["name"]] = [p["build"](lod, np.random.default_rng(cj.seed_of(p["name"])))[0] for lod in LODS]
+    return out
 
 
 STATES = {
@@ -1000,6 +1120,20 @@ STATES = {
         "exposicion": "Exposición manual o con el mínimo y el máximo de la autoexposición cerca (EV100 de 4 a 7 "
                       "dentro, a ojo): el hueco de la puerta debe quemarse un poco y el fondo quedar oscuro, como el ojo "
                       "al entrar desde el sol.",
+    },
+    "velada": {
+        "que": "La velada, entre la cena y el sueño: la lumbre viva y baja (sin llamas de hoguera), la puerta cerrada. "
+               "Es la única luz con la que se ve la cara de quien vela; el banco y la gente sentada, a medias; el "
+               "fondo, oscuro. Cuando se acuestan, se tapan las brasas (estado noche). Idea de Iria (25-12), "
+               "[RECONSTRUCCIÓN, etnografía general].",
+        "piezas": "SM_Int_D<n>_Puerta_Cerrada y SM_Int_Lar_Dia",
+        "luces": [
+            {"tipo": "puntual", "donde_cm": [0, 0, 28], "color_k": 1600, "intensidad_lm": 90, "radio_fuente_cm": 20,
+             "atenuacion_cm": 400, "sombras": True,
+             "que": "La lumbre viva y baja: parpadeo más vivo que el de día (±12 %, 0,5-3 Hz), sin otra luz."},
+        ],
+        "niebla": "Como de día.",
+        "exposicion": "Entre la del día y la de la noche: el hogar y las caras cerca de él se leen; lo lejano, no.",
     },
     "noche": {
         "que": "De noche solo con la lumbre: las brasas tapadas, la puerta cerrada. Se ve el hogar, la cara de quien "
@@ -1046,11 +1180,15 @@ def write_all(built):
                     "UV_Avance": "UV1: sin uso aquí (0)",
                     "Canales": "color de vértice lineal: R hollín u oscuro (paso pisado, tizne), G ceniza o barro, "
                                "B variación; en «brasas», B = cuánto brilla (emisivo = B × naranja × intensidad del "
-                               "estado), y en «carne», B claro = la cara de la piel con la sal"},
+                               "estado). Parámetro de material «Edad» (0 = la cabaña del año 1, recién hecha; 1 = tras uno o dos "
+                               "inviernos de humo): escala el R de «suelo» y «hollin» y el color de «hollin» (de pardo "
+                               "mate a negro con brillo); también debería escalar el R de la cara de dentro del barro y "
+                               "de la cubierta (Antía). Las piezas con «edad_minima» 1 solo salen con Edad 1."},
         "slots": {s: cj.SLOTS[s][0] for s in used},
         "lod_pantalla": list(cj.LOD_SCREEN),
-        "nunca": "Ni chimenea, ni ventanas, ni velas o lucernas, ni mesa alta con sillas, ni cama alta, ni paja el "
-                 "año 1 (el lecho es de helecho y brezo), ni hórreo, ni maíz, patata o gallinas en ningún cesto, ni "
+        "nunca": "Ni chimenea, ni ventanas, ni velas o lucernas, ni mesa alta con sillas, ni cama alta, ni paja en "
+                 "los lechos el año 1 (la que se sube va a la cubierta; el lecho es de helecho y brezo), ni salazones "
+                 "ni hierbas de huerto (romero, ruda, salvia, laurel, lavanda), ni ratas, ni hórreo, ni maíz, patata o gallinas en ningún cesto, ni "
                  "calderos o clavos de hierro, ni espejos (300 a. C.; biblia y demo-unreal.md 15.6).",
         "estados": STATES,
         "piezas": [],
@@ -1063,6 +1201,8 @@ def write_all(built):
                  "tareas": [], "capa": None, "lods": []}
         if p["diametro"]:
             entry["diametro_m"] = p["diametro"]
+        if p["edad_minima"] is not None:
+            entry["edad_minima"] = p["edad_minima"]
         if p["sustituye"]:
             entry["sustituye"] = p["sustituye"]
         if p["pregunta"]:
@@ -1125,10 +1265,10 @@ def comprobar():
 # ------------------------------------------------------------------------------------------------- sheet
 VIEW_D = 5          # the views of the sheet are inside the 5 m hut; the plans show both
 VIEWS = [
-    dict(name="puerta", eye=(2.30, -0.12, 1.50), look=(-2.0, 0.45, 0.85), lens=17, exposure={"dia": 2.3, "noche": 2.2},
+    dict(name="puerta", eye=(2.30, -0.12, 1.50), look=(-2.0, 0.45, 0.85), lens=17, exposure={"dia": 2.3, "velada": 1.4, "noche": 2.2},
          caption="Desde la puerta (de pie, ojos a 1,50 m)"),
-    dict(name="banco", eye=(-1.25, 1.80, 1.08), look=(1.6, -0.9, 0.62), lens=17, exposure={"dia": 0.8, "noche": 1.8},
-         caption="Desde el banco (sentado, ojos a 1,08 m), hacia la puerta y el telar"),
+    dict(name="banco", eye=(-1.25, 1.80, 1.08), look=(1.6, -0.9, 0.62), lens=17, exposure={"dia": 0.8, "velada": 1.0, "noche": 1.8},
+         caption="Desde el banco (sentado, ojos a 1,08 m)"),
 ]
 
 
@@ -1138,13 +1278,13 @@ def shell_meshes(D, state):
     for layer, fn in (("Postes", cj.hut_posts), ("Barro", cj.hut_daub), ("Cubierta", cj.hut_roof)):
         name = "SM_Vivienda_D%d_%s" % (D, layer)
         out.append((name, fn(D, 0, np.random.default_rng(cj.seed_of(name)))))
-    if state == "dia":
+    if state == "dia":       # by night and in the evening the door is SM_Int_D<n>_Puerta_Cerrada (the layout)
         name = "SM_Vivienda_D%d_Puerta" % D
         out.append((name, cj.hut_door(D, 0, np.random.default_rng(cj.seed_of(name)))))
     return out
 
 
-def preview_materials(state):
+def preview_materials(state, edad=0.0):
     """cj.materials plus the looks the library materials will do in Unreal: embers emissive by B, glossy soot and
     burnished pottery."""
     mats = cj.materials()
@@ -1160,7 +1300,7 @@ def preview_materials(state):
     nt.links.new(sep.outputs[2], k.inputs[0])
     s = nt.nodes.new("ShaderNodeMath")
     s.operation = "MULTIPLY"
-    s.inputs[1].default_value = 2.2 if state == "dia" else 1.6
+    s.inputs[1].default_value = 1.6 if state == "noche" else 2.2
     nt.links.new(k.outputs[0], s.inputs[0])
     bsdf.inputs["Emission Color"].default_value = (1.0, 0.24, 0.035, 1.0)
     nt.links.new(s.outputs[0], bsdf.inputs["Emission Strength"])
@@ -1168,10 +1308,18 @@ def preview_materials(state):
         mats["brasas"].cycles.emission_sampling = "NONE"
     except Exception:  # noqa: BLE001
         pass
-    for slot, rough in (("hollin", 0.35), ("ceramica", 0.5), ("carne", 0.45)):
+    for slot, rough in (("hollin", 0.9 - 0.55 * edad), ("ceramica", 0.5), ("carne", 0.5)):
         for nd in mats[slot].node_tree.nodes:
             if nd.type == "BSDF_PRINCIPLED":
                 nd.inputs["Roughness"].default_value = rough
+    # Edad: how much of R (trodden, soot) shows on the floor and the thatch ends, and the colour of the soot
+    for slot in ("suelo", "hollin"):
+        for nd in mats[slot].node_tree.nodes:
+            if nd.type == "MATH" and nd.operation == "MULTIPLY_ADD" and abs(nd.inputs[1].default_value + 0.6) < 1e-6:
+                nd.inputs[1].default_value = -0.6 * (0.3 + 0.7 * edad)
+            if slot == "hollin" and nd.type == "RGB":
+                a, b = np.array(cj.SLOTS["hollin"][1]), np.array((0.012, 0.010, 0.009))
+                nd.outputs[0].default_value = (*(a + (b - a) * edad), 1.0)
     return mats
 
 
@@ -1204,7 +1352,7 @@ def smoke_volume(sc, D, state):
     nt.links.new(tc.outputs["Object"], sepz.inputs[0])
     mr = nt.nodes.new("ShaderNodeMapRange")
     mr.interpolation_type = "SMOOTHSTEP"
-    k = 1.0 if state == "dia" else 0.6
+    k = 0.6 if state == "noche" else 1.0
     mr.inputs["From Min"].default_value = 1.7 - apex / 2
     mr.inputs["From Max"].default_value = 3.3 - apex / 2
     mr.inputs["To Min"].default_value = 0.055 * k
@@ -1219,6 +1367,16 @@ def smoke_volume(sc, D, state):
         pass
     ob.visible_shadow = False
     return ob
+
+
+EDAD_LAMINA = 0.0      # the sheet shows the hut of the year 1
+
+
+def shown(q, state, edad):
+    """A row of the layout in this state and at this age of the hut."""
+    if q["estado"] != "ambos" and state not in q["estado"].split("+"):
+        return False
+    return not (q["pieza"].endswith("_Harapos") and edad < 1)
 
 
 def render_view(built, objs, view, state, res, samples, threads, out):
@@ -1246,7 +1404,7 @@ def render_view(built, objs, view, state, res, samples, threads, out):
     else:
         bg.inputs[0].default_value = (0.006, 0.008, 0.014, 1)
         bg.inputs[1].default_value = 1.0
-    mats = preview_materials(state)
+    mats = preview_materials(state, EDAD_LAMINA)
     ground = bpy.data.materials.new("fuera")
     ground.use_nodes = True
     ground.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.13, 0.11, 0.075, 1)
@@ -1260,18 +1418,18 @@ def render_view(built, objs, view, state, res, samples, threads, out):
     by = {p["name"]: meshes for p, meshes in built}
     by.update(objs)
     for q in placements(D):
-        if q["estado"] not in ("ambos", state):
+        if not shown(q, state, EDAD_LAMINA):
             continue
         place_mesh(q["pieza"], by[q["pieza"]][0], mats, q["x"], q["y"], q["z"], q["yaw"])
     smoke_volume(sc, D, state)
     # the embers' light: by day over the open embers; by night three small ones at the foot of the ash mound,
     # where the banked embers peek out (one over the mound lights its top like a lamp)
-    lights = [((0, 0, 0.30), 3.0, 0.18)] if state == "dia" else \
+    lights = [((0, 0, 0.30), 3.0, 0.18)] if state == "dia" else [((0, 0, 0.28), 7.0, 0.2)] if state == "velada" else \
         [((0.36 * math.cos(rad(a)), 0.36 * math.sin(rad(a)), 0.10), 1.3, 0.16) for a in (40, 160, 280)]
     for k, (loc, energy, size) in enumerate(lights):
         light = bpy.data.lights.new("brasas%d" % k, "POINT")
         light.energy = energy
-        light.color = (1.0, 0.36, 0.1) if state == "dia" else (1.0, 0.27, 0.06)
+        light.color = (1.0, 0.27, 0.06) if state == "noche" else (1.0, 0.36, 0.1)
         light.shadow_soft_size = size
         lo = bpy.data.objects.new("brasas%d" % k, light)
         lo.location = loc
@@ -1301,7 +1459,7 @@ def render_view(built, objs, view, state, res, samples, threads, out):
 
 
 # ----------------------------------------------------------------------------------------- the plan
-LABELS = {"SM_Telar": "telar", "SM_Int_Clavijas": "clavijas", "SM_Hoz": "hoz", "SM_Piel_Lecho": "piel",
+LABELS = {"SM_Telar": "telar", "SM_Int_Telar_Desmontado": "telar desmontado", "SM_Herr_Cantaro": "cántaro de agua", "SM_Int_Clavijas": "clavijas", "SM_Hoz": "hoz", "SM_Piel_Lecho": "piel",
           "SM_Vasija_Grande": "vasija", "SM_Cesto_Tapado": "cesto tapado", "SM_Molino_Vaiven": "molino",
           "SM_Cesto": "cesto", "SM_Cuenco": "cuenco", "SM_Int_Lena": "leña", "SM_Cesto_Espalda": "cesto de espalda",
           "SM_Olla": "olla"}
@@ -1378,7 +1536,7 @@ def plan(D, built, objs, scale_px, legend):
     d.text((x - d.textlength(t, font=small) / 2, y - 8), t, font=small, fill=ink)
     # the free pieces
     for q in placements(D):
-        if q["estado"] == "noche" or q["pieza"] not in LABELS:
+        if not shown(q, "dia", 0.0) or q["pieza"] not in LABELS:
             continue
         m = by[q["pieza"]][1]
         V = np.asarray(m.v)[:, :2]
@@ -1449,59 +1607,73 @@ def font(name, size):
     return ImageFont.load_default()
 
 
+STATE_WORDS = {"dia": "de día, puerta abierta", "velada": "la velada, lumbre viva y baja",
+               "noche": "de noche, brasas tapadas"}
+
+
 def compose(renders, plans, legend, out_path):
+    """renders: [(path, caption)] in rows of three (day, evening, night)."""
     from PIL import Image, ImageDraw
     W, pad = 2400, 40
-    rw = (W - 3 * pad) // 2
+    rw = (W - 4 * pad) // 3
     rh = rw * 9 // 16
     ph = max(p.size[1] for p in plans)
-    notes_h = 380
-    H = 170 + 2 * (rh + 60) + 70 + ph + notes_h
+    rows = (len(renders) + 2) // 3
+    H = 170 + rows * (rh + 60) + 70 + ph + 420
     out = Image.new("RGB", (W, H), (22, 20, 18))
     d = ImageDraw.Draw(out)
-    d.text((pad, 22), "Dentro de la cabaña del año 1 · de día con la puerta abierta y de noche con la lumbre",
+    d.text((pad, 22), "Dentro de la cabaña del año 1 · de día, en la velada y de noche",
            font=font("Caladea-Bold", 50), fill=(236, 228, 214))
-    d.text((pad, 88), "Render de Blender en la nube con las mallas del juego (game/Fuentes/Interiores, Cabanas y Objetos) y "
-           "materiales provisionales por canal: NO es Unreal. Cabaña de 5 m; óptica de 17 mm, como en primera persona.",
+    d.text((pad, 88), "Render de Blender en la nube con las mallas del juego (game/Fuentes/Interiores, Cabanas, Objetos y "
+           "Herramientas) y materiales provisionales por canal: NO es Unreal. Cabaña de 5 m recién hecha (Edad 0); 17 mm.",
            font=font("Caladea-Italic", 27), fill=(196, 186, 168))
-    d.text((pad, 124), "El interior oscuro es lo realista: sin ventanas, la luz entra por la puerta; de noche, solo las brasas "
-           "tapadas. Ni la gente ni el humo que se mueve están aquí.", font=font("Caladea-Italic", 27), fill=(196, 186, 168))
+    d.text((pad, 124), "El interior oscuro es lo realista: sin ventanas, la luz entra por la puerta; en la velada, la lumbre "
+           "baja; de noche, solo las brasas tapadas. Ni la gente ni el humo que se mueve están aquí.",
+           font=font("Caladea-Italic", 27), fill=(196, 186, 168))
     y = 170
-    small = font("Inter-Regular", 21)
+    small = font("Inter-Regular", 20)
     lab = font("Inter-SemiBold", 24)
-    for row in range(2):
-        for col in range(2):
-            path, cap = renders[row * 2 + col]
+    for r in range(rows):
+        for c in range(3):
+            if r * 3 + c >= len(renders):
+                break
+            path, cap = renders[r * 3 + c]
             img = Image.open(path).convert("RGB").resize((rw, rh))
-            x = pad + col * (rw + pad)
+            x = pad + c * (rw + pad)
             out.paste(img, (x, y))
             d.text((x, y + rh + 8), cap, font=small, fill=(206, 196, 178))
         y += rh + 60
-    d.text((pad, y), "Planta acotada (dibujada desde las mallas; metros). La puerta, a la derecha; su orientación real está "
-           "sin verificar.", font=lab, fill=(214, 204, 186))
+    d.text((pad, y), "Planta acotada (desde las mallas; metros; de día). La puerta, a la derecha (orientación real sin "
+           "verificar); las vistas del banco miran a ella y al telar.", font=lab, fill=(214, 204, 186))
     y += 46
     x = pad
     for p in plans:
         out.paste(p, (x, y))
         x += p.size[0] + pad
     ly = y + 10
-    d.text((x, ly), "Objetos (game/Fuentes/Objetos e Interiores)", font=lab, fill=(214, 204, 186))
+    d.text((x, ly), "Objetos", font=lab, fill=(214, 204, 186))
     ly += 40
     for k, name in enumerate(legend):
         d.text((x, ly), "%d  %s" % (k + 1, name), font=small, fill=(206, 196, 178))
-        ly += 32
+        ly += 30
+    ly += 16
+    for line in ("De noche: el sayo pasa de la clavija", "al lecho y el hacha entra y cuelga", "de la tercera clavija."):
+        d.text((x, ly), line, font=small, fill=(176, 166, 148))
+        ly += 28
     y += ph + 30
     notes = [
-        "CONSENSO sobre el texto (Estrabón III 3, 7): bancos corridos junto a la pared para comer por edad y rango; lechos de hojarasca en el "
-        "suelo, dormir envueltos en el sayo. CONSENSO: molino de vaivén,",
-        "cerámica a mano y oscura, grano dentro de casa (Alto do Castro); pesas de telar y fusayolas en los castros. RECONSTRUCCIÓN: el hogar "
-        "en el suelo con placa de barro y piedras, sin chimenea; el banco de tierra con",
-        "bordillo de piedras; helecho y brezo en el lecho el año 1 (sin paja); el telar vertical de pesas junto a la luz de la puerta; las "
-        "clavijas de madera; la vara del colgadero con el pernil, las hierbas y las madejas (débil);",
-        "la piel colgada en la puerta de noche; el sitio de cada cosa; las brasas tapadas de noche (etnografía). Sin chimenea, ventanas, "
-        "lucernas, mesas, camas altas, hierro abundante ni espejos. Preguntas para Iria en el manifiesto.",
-        "Mallas propias (tools/render/interiores_juego.py), LOD0 a 1 m, LOD1 a 5 m y LOD2 desde la puerta; la distribución de los objetos y "
-        "los sitios de los gestos, en el manifiesto. Nada sale de otros juegos.",
+        "Lechos de hoja o rama en el suelo y dormir en el sayo; asientos construidos junto a las paredes, por edad y rango: lo dice "
+        "Estrabón (III 3, 7) de los montañeses del norte en general, desde Roma.",
+        "CONSENSO: molino de vaivén, cerámica a mano y oscura, grano dentro de casa (Alto do Castro); pesas de telar y fusayolas en los "
+        "castros. RECONSTRUCCIÓN: el hogar en el suelo con placa de barro y piedras (algunas",
+        "hincadas), sin chimenea; el banco de tierra con bordillo; helecho y brezo secos en los lechos el año 1 (sin paja en ellos); el "
+        "lecho ancho a 61-76 cm o más de la placa del hogar; el telar de pesas junto a la puerta",
+        "(desmontado en la de 4 m); las clavijas; la vara con carne de cerdo ahumada sin sal y manojos de saúco, malva y milenrama (débil); "
+        "la piel vieja en la puerta de noche; la velada; el sitio de cada cosa.",
+        "La cabaña es nueva: hollín y suelo pisado los da el parámetro Edad del material (0 aquí). Sin chimenea, ventanas, lucernas, "
+        "mesas, camas altas, salazones, hierro de más ni espejos. Dictamen de Iria: game/Fuentes/Interiores/README.md.",
+        "Mallas propias (tools/render/interiores_juego.py), LOD0 a 1 m, LOD1 a 5 m y LOD2 desde la puerta; la distribución, los estados de "
+        "luz y los sitios de los gestos, en el manifiesto. Nada sale de otros juegos.",
     ]
     for line in notes:
         d.text((pad, y), line, font=font("Inter-Regular", 21), fill=(190, 180, 162))
@@ -1510,21 +1682,26 @@ def compose(renders, plans, legend, out_path):
     out.save(out_path, quality=88)
 
 
-def lamina(built, prueba, threads, tmp):
+def render_list(tmp):
+    caps = {v["name"]: v["caption"] for v in VIEWS}
+    return [(v["name"], st, os.path.join(tmp, "int_%s_%s.png" % (v["name"], st)),
+             "%s · %s" % (caps[v["name"]], STATE_WORDS[st])) for v in VIEWS for st in ("dia", "velada", "noche")]
+
+
+def lamina(built, prueba, threads, tmp, solo=None):
     os.makedirs(tmp, exist_ok=True)
     objs = objects_built()
-    res = (560, 315) if prueba else (960, 540)
+    res = (480, 270) if prueba else (800, 450)
     samples = 16 if prueba else 24
-    renders = []
-    for view in VIEWS:
-        for state, word in (("dia", "de día, puerta abierta"), ("noche", "de noche, solo las brasas tapadas")):
-            out = os.path.join(tmp, "int_%s_%s.png" % (view["name"], state))
-            render_view(built, objs, view, state, res, samples, threads, out)
-            renders.append((out, "%s · %s" % (view["caption"], word)))
-    order = [renders[0], renders[2], renders[1], renders[3]]    # day on top, night below
+    todo = render_list(tmp)
+    for name, st, out, _cap in todo:
+        if solo and "%s_%s" % (name, st) not in solo:
+            continue
+        view = next(v for v in VIEWS if v["name"] == name)
+        render_view(built, objs, view, st, res, samples, threads, out)
     legend = []
     plans = [plan(D, built, objs, 104, legend) for D in SIZES]
-    compose(order, plans, legend, SHEET)
+    compose([(out, cap) for _n, _s, out, cap in todo], plans, legend, SHEET)
     print("lámina:", SHEET)
 
 
@@ -1534,6 +1711,7 @@ def main(argv):
     ap.add_argument("--prueba", action="store_true", help="the sheet small and at 16 samples")
     ap.add_argument("--solo-lamina", action="store_true", help="do not write the FBX (only the sheet)")
     ap.add_argument("--solo-planta", action="store_true", help="only redo the plans with the renders already in --tmp")
+    ap.add_argument("--vistas", help="only these renders, e.g. banco_noche,puerta_dia (the rest from --tmp)")
     ap.add_argument("--comprobar", action="store_true")
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--tmp", default=os.environ.get("LAMINA_TMP", "/tmp/interiores"))
@@ -1546,18 +1724,10 @@ def main(argv):
     if not (args.solo_lamina or args.solo_planta):
         write_all(built)
         ok = comprobar()
-    if args.lamina or args.solo_planta:
-        if args.solo_planta:
-            objs = objects_built()
-            legend = []
-            plans = [plan(D, built, objs, 104, legend) for D in SIZES]
-            names = [("puerta", "dia"), ("banco", "dia"), ("puerta", "noche"), ("banco", "noche")]
-            caps = {v["name"]: v["caption"] for v in VIEWS}
-            words = {"dia": "de día, puerta abierta", "noche": "de noche, solo las brasas tapadas"}
-            compose([(os.path.join(args.tmp, "int_%s_%s.png" % (v, s)), "%s · %s" % (caps[v], words[s]))
-                     for v, s in names], plans, legend, SHEET)
-        else:
-            lamina(built, args.prueba, args.threads, args.tmp)
+    if args.solo_planta:
+        lamina(built, args.prueba, args.threads, args.tmp, solo={"ninguna"})
+    elif args.lamina:
+        lamina(built, args.prueba, args.threads, args.tmp, solo=set(args.vistas.split(",")) if args.vistas else None)
     return 0 if ok else 1
 
 
