@@ -1134,3 +1134,14 @@ Llanto contenido de adulto (hombre y mujer, sin palabras, breve), llanto de reci
 - **Pregunta para el director** (no bloquea; si no responde, la apertura va sin música): ¿la apertura con un tema de la banda sonora (folk acústico de 0023) por debajo, o solo con el mundo? Recomiendo **solo el mundo**: es el día 0 de su partida, no un tráiler, y el silencio de A0 ya hace de entrada.
 
 **Provisionales de esta sección** (nombre de trabajo; Breogán las numera): **S19-1** la muerte sin ningún sonido de interfaz, el mundo −4 dB · **S19-2** la banda sonora calla D y D+1 en todo el castro · **S19-3** el llanto contenido, breve y nunca en bucle; solo el D+1 · **S19-4** el parto no se oye · **S19-5** la apertura sin música · **S19-6** presupuestos de §19.1 y §19.2.
+
+### 19.6 Dictamen de Iria (25-12-2026)
+
+**Visto bueno histórico a §19, sin veto.** Revisado con `../historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §3.5 y `../historia/castros/alto-do-castro.md` §8 delante, y la muestra leída por `docs/audio/mezcla_apertura.py` y `docs/audio/fuentes.md` §10 (no la he escuchado).
+
+1. **N1 (el parto): de acuerdo.** Nada del parto se oye: ni gritos ni quejidos, solo el fuego, el agua y las voces bajas de las mujeres. Es lo que pide el contenido (el acto no se muestra ni se oye) y lo que ya dije en `demo-unreal.md` §15.6. El llanto corto del recién nacido en N2–N3, bien.
+2. **M4 (el llanto contenido): de acuerdo con el D+1 y nada después.** Breve, una vez por franja como mucho, nunca en bucle, y sin palabras. No pido quitarlo: un duelo sin ninguna emoción oída sería tan falso como uno de película. [RECONSTRUCCIÓN] (§3.5: sobrio, la lumbre sigue).
+3. **«Lamento lejano» en `menus.md` §13:** cambiado por «llanto contenido» (lo descarté en §3.5, punto 5). Lo hago yo, como pide Breogán; Roi solo tiene que corregir su tabla M1.
+4. **La muestra y §19.2: nada que vetar.** Sin cencerros, gallinas, caballos, carros, metal ni instrumentos; ganado más pequeño, chochín, petirrojo, cárabo y perro, propios de un marzo gallego. La yunta con el arado arrastrado, sin chirrido de eje, cuadra con §8.3 (arado de madera entero o arrastrado; [RECONSTRUCCIÓN]).
+5. **Riesgos menores (baja, no bloquean la demo; para la grabación propia de §19.4):** los pasos de 231317 son de calzado moderno; en la final, pies descalzos y zapato de cuero blando. Las cargas suenan a palos que caen; la final, haces de paja y cestos de mimbre, como ya anota Uxía. Faltan voces de mujeres y de niños en A2: el grupo es de familias enteras (§8, unas 28 personas), no una partida de hombres.
+6. **Música (pregunta 56):** a, solo el mundo. Cualquier música por debajo de A1–A3 pondría «época» donde no la sabemos; si algún día la hay, en el menú (c) y pasando por mí instrumento a instrumento.

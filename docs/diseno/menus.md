@@ -616,7 +616,7 @@ Lo que contiene cada pantalla está en `campanas.md` §2 y §3. Aquí, solo su f
 Capa G de `sonido.md` (2 voces). Propuesta (provisional, P198):
 - **Sonidos de materia, cortos y bajos:** madera contra madera al elegir, el roce de un paño al abrir un panel, una piedra pequeña al confirmar. Nada de campanillas ni tonos electrónicos.
 - **La banda sonora** en el inicio y en la estampa de carga, con la paleta de P170 (Uxía); en la pausa, se baja y queda el ambiente del mundo congelado, muy bajo.
-- **Avisos:** los que piden algo (asamblea, dilema) con el **cuerno dentro del mundo** cuando tiene sentido (la asamblea, idea de Iria); los demás, sin sonido o con un toque de interfaz muy suave. Un nacimiento o una muerte se oyen en el mundo (llanto, lamento lejano), no con un tono de interfaz.
+- **Avisos:** los que piden algo (asamblea, dilema) con el **cuerno dentro del mundo** cuando tiene sentido (la asamblea, idea de Iria); los demás, sin sonido o con un toque de interfaz muy suave. Un nacimiento o una muerte se oyen en el mundo (llanto de la criatura, llanto contenido; Iria, `sonido.md` §19.6), no con un tono de interfaz.
 - **En modo persona** no hay sonidos de interfaz salvo la rueda (un roce) y el guardado.
 
 ## 14. Lo que debe revisar Iria (revisado el 16-12: apto con cambios, sin veto)

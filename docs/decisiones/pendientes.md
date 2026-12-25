@@ -34,7 +34,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Un tema de folk por debajo,** suave, que se apaga al llegar a la croa. Pro: más emoción. Contra: hay que componerlo o encontrarlo con licencia clara, y cualquier instrumento tiene que pasar por Iria (no hay gaita en el Hierro, ver el códice).
 - **c) Música solo en el menú,** antes de empezar, y la apertura sin ella.
 
-**Recomendación: a** (o c si quieres música en el menú). **Posturas:** Uxía, a. Roi, Iria, Antía y Xoán: **por confirmar**.
+**Recomendación: a** (o c si quieres música en el menú). **Posturas:** Uxía, a. Iria, a: no sabemos qué música sonaba en el Hierro del Noroeste, y por debajo del día 0 pondría una época inventada; si la hay, en el menú (c). Roi, Antía y Xoán: **por confirmar**.
 
 ### 55 · ¿Se ve en la demo de Unreal lo que pone cada casa para fuera? (Roi, 25-12; `diseno/economia.md` §19.12) · **no bloquea**: Antía puede programar la E4 en el núcleo sea cual sea la respuesta
 
