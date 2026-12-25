@@ -396,7 +396,7 @@ bool play(std::uint64_t seed, std::int64_t years, bool bad, bool detail, Totals&
                         classes += s.larder->class_grams(h, k) > 0 ? 1 : 0;
                     }
                     ++t.kinds_checks;
-                    const std::int64_t diff = kinds_sum - s.larder->food_kg(h);
+                    const std::int64_t diff = kinds_sum - s.larder->grain_kg(h);  // «de qué» is without the acorns (P1537)
                     t.kinds_fails += (diff < 0 ? -diff : diff) > classes ? 1 : 0;
                     for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
                         if (h.area_m2[crop] <= 0) continue;
@@ -748,20 +748,12 @@ struct DsTotals {
     std::int64_t ds3_lines = 0;         // lines of the larder from the harvest day on (seen)
     std::int64_t vive = 0;              // cells «vive al día» (shown, for the report)
     std::int64_t header_short = 0;      // houses the header puts in «se acaba antes»
+    // QA 4 (P1535, §17.11): every screen against rule 2 (LarderHouse::reaches_harvest) and the table's word.
+    std::int64_t reach_said = 0;        // «llega» / «no llega» said of a house (header, concord, news)
+    std::int64_t reach_wrong = 0;       // ... against reaches_harvest
+    std::int64_t word_wrong = 0;        // a state word (header group, concord) other than the table's
+    std::int64_t unnamed = 0;           // a house in escasez or justo por ahora the header does not name
 };
-
-// The name of the house is preceded by «: », «, » or « y » in a list of the header.
-bool listed(std::string_view part, std::string_view name, bool paren) {
-    for (std::size_t at = part.find(name); at != std::string_view::npos; at = part.find(name, at + 1)) {
-        const std::string_view before = part.substr(0, at);
-        if (!(before.ends_with(": ") || before.ends_with(", ") || before.ends_with(" y "))) continue;
-        const std::string_view after = part.substr(at + name.size());
-        if (paren ? after.starts_with(" (") : (after.empty() || after.starts_with(",") || after.starts_with(" y ") || after.starts_with("."))) {
-            return true;
-        }
-    }
-    return false;
-}
 
 bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
     text::GameOptions o;
@@ -797,19 +789,55 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
         for (std::size_t at = 0; at < header.size();) {
             const std::size_t nl = header.find('\n', at);
             const std::string_view l(header.data() + at, (nl == std::string::npos ? header.size() : nl) - at);
-            if (l.starts_with("Comida de las casas de ")) line = l;
+            if (l.starts_with("Comida: ")) line = l;
             at = nl == std::string::npos ? header.size() : nl + 1;
         }
-        std::string_view short_part;
-        std::string_view tight_part;
+        // P1535: the header «Comida: {estado} · {n} casa(s) en escasez (A, clause; B, clause) · {n} casa(s) justa(s) por ahora (…)».
+        struct Named {
+            std::string name;
+            bool scarce = false;
+            bool reaches = false;
+        };
+        std::vector<Named> named;
         for (std::size_t at = 0; at < line.size();) {
             std::size_t next = line.find(" · ", at);
             if (next == std::string_view::npos) next = line.size();
             const std::string_view part = line.substr(at, next - at);
-            if (part.find("se acaba antes de ") != std::string_view::npos) short_part = part;
-            if (part.find("muy justa") != std::string_view::npos) tight_part = part;
+            const std::size_t open = part.find(" (");
+            const bool scarce = part.find(" en escasez (") != std::string_view::npos;
+            if (open != std::string_view::npos && (scarce || part.find(" por ahora (") != std::string_view::npos)) {
+                std::string_view inner = part.substr(open + 2);
+                if (inner.ends_with(").")) inner.remove_suffix(2);
+                if (inner.ends_with(")")) inner.remove_suffix(1);
+                for (std::size_t a = 0; a <= inner.size();) {
+                    std::size_t b = inner.find("; ", a);
+                    if (b == std::string_view::npos) b = inner.size();
+                    const std::string_view entry = inner.substr(a, b - a);
+                    const std::size_t comma = entry.rfind(", ");
+                    if (comma != std::string_view::npos) {
+                        named.push_back({std::string(entry.substr(0, comma)), scarce, entry.substr(comma + 2).starts_with("llega a ")});
+                    }
+                    a = b + 2;
+                }
+            }
             at = next + std::strlen(" · ");
         }
+        // The core's rule 2 of each house by the name every screen gives it.
+        std::map<std::string, bool> reach_of;
+        if (const LarderSystem* larder = game->bridge_systems().larder; larder != nullptr) {
+            for (const LarderHouse& h : larder->houses(game->castro())) reach_of[game->larder_house_label(h.house)] = h.reaches_harvest();
+        }
+        const auto said_reach = [&](const std::string& name, bool reaches, std::string_view where) {
+            const auto it = reach_of.find(name);
+            if (it == reach_of.end()) return;
+            ++t.reach_said;
+            if (it->second != reaches) {
+                ++t.reach_wrong;
+                if (detail) std::printf("  DS1 día %lld (%.*s): %s %s\n", static_cast<long long>(today), static_cast<int>(where.size()), where.data(),
+                                        name.c_str(), reaches ? "llega" : "no llega");
+            }
+        };
+        for (const Named& n : named) said_reach(n.name, n.reaches, "cabecera");
         // The table's rows: the name before « (», the first light word is the food's.
         std::int64_t table_red = 0;
         bool in_rows = false;
@@ -853,14 +881,17 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
                 if (detail) std::printf("  DS2 día %lld: %.*s\n", static_cast<long long>(today), static_cast<int>(row.size()), row.data());
             }
             t.vive += cell.find("vive al día") != std::string_view::npos ? 1 : 0;
-            const bool short_of = listed(short_part, name, true) || listed(tight_part, name, false);
-            t.header_short += listed(short_part, name, true) ? 1 : 0;
-            if (short_of && green) ++t.ds1_short_green;
-            if (!short_of && red) {
-                ++t.ds1_reach_red;
+            // P1535: a house in escasez or justo por ahora is named in its group; one named is so.
+            const auto in_header = std::find_if(named.begin(), named.end(), [&](const Named& n) { return n.name == name; });
+            const bool sure = word.find("¿") == std::string_view::npos;
+            t.header_short += in_header != named.end() ? 1 : 0;
+            if (in_header != named.end() && green) ++t.ds1_short_green;
+            if (in_header == named.end() && red && sure) {
+                ++t.unnamed;
                 if (detail) std::printf("  DS1 día %lld: %.*s | %.*s\n", static_cast<long long>(today), static_cast<int>(line.size()),
                                         line.data(), static_cast<int>(row.size()), row.data());
             }
+            if (in_header != named.end() && red && sure && in_header->scarce != (word.find("ESCASEZ") != std::string_view::npos)) ++t.word_wrong;
         }
         // The bar counts the houses in «escasez» and «va justa / van justas por ahora» of the same column.
         std::int64_t bar_red = 0;
@@ -874,6 +905,26 @@ bool play_ds(std::uint64_t seed, std::int64_t years, DsTotals& t, bool detail) {
             }
         }
         if (bar_red != table_red) ++t.ds1_bar;
+        // P1535: the concord and the news of today against rule 2 (the parte of «dia» is in the sink).
+        const std::string parte = sink.str();
+        for (std::size_t at = parte.find("los de "); at != std::string::npos; at = parte.find("los de ", at + 1)) {
+            const std::size_t end_name = parte.find_first_of(" ", at + 7);
+            if (end_name == std::string::npos) break;
+            const std::string name = parte.substr(at + 7, end_name - at - 7);
+            const std::string_view rest = std::string_view(parte).substr(end_name);
+            if (rest.starts_with(" no les llega hasta")) said_reach(name, false, "concordia");
+            if (rest.starts_with(" van justos por ahora") || rest.starts_with(" van en escasez")) said_reach(name, true, "concordia");
+        }
+        for (const auto& [day, l] : game->larder_lines_text(today, today)) {
+            for (const char* start : {"A la casa de ", "La casa de "}) {
+                if (!l.starts_with(start)) continue;
+                const std::size_t from = std::strlen(start);
+                for (const char* verb : {" no le llega la comida hasta", " está en escasez, pero llega", " está en escasez y no le llega"}) {
+                    const std::size_t v = l.find(verb, from);
+                    if (v != std::string::npos) said_reach(l.substr(from, v - from), std::string_view(verb).find("pero llega") != std::string_view::npos, "novedades");
+                }
+            }
+        }
         // DS3: from the harvest day to the end of the year, «la siega» says which.
         if (after_harvest) {
             for (const auto& [day, l] : game->larder_lines_text(today, today)) {
@@ -914,10 +965,12 @@ int main_ds(std::int64_t seeds, std::int64_t years, bool check, std::int64_t det
         std::printf("  %-5s %s  %s\n", id, pass ? "CUMPLE  " : "NO CUMPLE", text.c_str());
         ok = ok && pass;
     };
-    judge(t.ds1_short_green == 0 && t.ds1_reach_red == 0 && t.ds1_bar == 0, "DS1",
-          "cabecera «se acaba antes» con la casa en verde: " + std::to_string(t.ds1_short_green) + "; «llega» en ROJO: " +
-              std::to_string(t.ds1_reach_red) + "; días con la barra contando otros rojos: " + std::to_string(t.ds1_bar) +
-              " (objetivo 0; casas en «se acaba antes»: " + std::to_string(t.header_short) + ")");
+    judge(t.ds1_short_green == 0 && t.unnamed == 0 && t.word_wrong == 0 && t.reach_wrong == 0 && t.ds1_bar == 0, "DS1",
+          "cabecera con una casa nombrada que la tabla da por encima de justo: " + std::to_string(t.ds1_short_green) +
+              "; casas en escasez o justo por ahora sin nombrar: " + std::to_string(t.unnamed) + "; palabra distinta de la de la tabla: " +
+              std::to_string(t.word_wrong) + "; «llega»/«no llega» contra la regla de la siega (cabecera, concordia, novedades): " +
+              std::to_string(t.reach_wrong) + " de " + std::to_string(t.reach_said) + "; días con la barra contando otras casas: " +
+              std::to_string(t.ds1_bar) + " (objetivo 0; casas nombradas: " + std::to_string(t.header_short) + "; P1535)");
     judge(t.ds2 == 0, "DS2", "celdas «casi nada» que no están en ROJO: " + std::to_string(t.ds2) + " (objetivo 0; «vive al día»: " +
                                  std::to_string(t.vive) + ")");
     judge(t.ds3 == 0, "DS3", "desde la siega, «la siega» sin «del año que viene» (avisos, cabecera y barra): " + std::to_string(t.ds3) +

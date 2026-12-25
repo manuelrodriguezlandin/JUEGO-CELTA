@@ -104,6 +104,7 @@ private:
 namespace galsim {
 int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
                   bool m2b_long);
+int rhythm_criteria(int seeds, int years, const std::string& data_dir, bool check);  // --ritmo: CT-R1, CT-R2 (calidad-0082 §17.11)
 }
 namespace {
 
@@ -272,6 +273,7 @@ int main(int argc, char** argv) {
     // larder on; never the command); --sin-mundo, as before (all of them off).
     bool played = true;
     bool m2b_long = false;
+    bool common_rhythm = false;  // --ritmo: CT-R1 and CT-R2 (QA 4, calidad-0082 §17.11)
     bool seeds_given = false, years_given = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
@@ -288,6 +290,8 @@ int main(int argc, char** argv) {
             m2b_long = true;
         } else if (std::strcmp(argv[i], "--vecinos") == 0) {
             neighbours = true;
+        } else if (std::strcmp(argv[i], "--ritmo") == 0) {
+            common_rhythm = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--sin-mundo") == 0) {
@@ -303,7 +307,7 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--datos DIR]\n");
             return 2;
         }
     }
@@ -312,12 +316,13 @@ int main(int argc, char** argv) {
         if (!seeds_given) seeds = 20;
         if (!years_given) years = 6;
     }
+    if (common_rhythm) return galsim::rhythm_criteria(seeds, years_given ? years : 3, data_dir, check);
     if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played, m2b_long);  // M2 (conversacion.md §12.5)
     if (neighbours) return run_uv1(seeds, years, data_dir, check);
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
-    std::array<std::int64_t, 16> by_kind{};
+    std::array<std::int64_t, 32> by_kind{};
     double r1_min = 1e9;
     double r1_max = 0;
     // P1217: El común as galsim_texto plays it (neighbours, conflicts, mountain, larder and the
@@ -357,10 +362,11 @@ int main(int argc, char** argv) {
     const double r1 = static_cast<double>(cut_days) / (static_cast<double>(seeds) * years);
     std::printf("R1  El común%s, días con corte por año: media %.1f (de %.1f a %.1f; objetivo 8-20) %s\n", played ? " con el mundo (P1217)" : " sin el mundo",
                 r1, r1_min, r1_max, r1 >= 8 && r1 <= 20 ? "CUMPLE" : "FUERA DE RANGO (desglose abajo, a Roi)");
-    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld · casas con poca comida %lld (P522) · robos con partida %lld"
-                " · fuego que se escapa %lld · vísperas de quema %lld (en %d partidas de %d años)\n",
+    std::printf("    muertes %lld · males de pecho %lld · vísperas de asamblea %lld · casas en escasez que no llegan a la siega %lld (P1536)"
+                " · sin simiente %lld (P1538) · robos con partida %lld · fuego que se escapa %lld · vísperas de quema %lld (en %d partidas de %d años)\n",
                 static_cast<long long>(by_kind[cut_code::kDeath]), static_cast<long long>(by_kind[cut_code::kChestIll]),
                 static_cast<long long>(by_kind[cut_code::kAssemblyEve]), static_cast<long long>(by_kind[cut_code::kFoodLow]),
+                static_cast<long long>(by_kind[cut_code::kSeedLow]),
                 static_cast<long long>(by_kind[0]), static_cast<long long>(by_kind[cut_code::kFireEscape]),
                 static_cast<long long>(by_kind[cut_code::kBurnEve]), seeds, years);
 
@@ -372,7 +378,7 @@ int main(int argc, char** argv) {
     std::int64_t approaches = 0;
     std::int64_t quiet_days = 0;
     std::int64_t max_day = 0;
-    std::array<std::int64_t, 16> kinds{};
+    std::array<std::int64_t, 32> kinds{};
     std::array<std::int64_t, approach_code::kMotives> motives{};
     // P546 and P547.
     std::int64_t helps = 0;

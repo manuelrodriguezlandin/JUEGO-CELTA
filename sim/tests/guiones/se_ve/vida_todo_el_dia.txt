@@ -1,0 +1,9 @@
+# QA 4 (calidad-0082 §17.9, P1541): en la noche de Una vida, la misma tarea de mañana y tarde se dice una vez, «(todo el día)».
+# Semilla 9, sin vecinos: Veroblius pastorea mañana y tarde el 24 de marzo y descansa en la velada.
+llevar Veroblius
+dias 3
+seguir
+seguir
+seguir
+seguir
+fin

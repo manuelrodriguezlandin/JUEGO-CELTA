@@ -15,8 +15,10 @@
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/skills.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -879,6 +881,14 @@ Concord PrestigeSystem::concord(const World& world, SettlementId settlement) con
     }
     if (food_ != nullptr && food_->enabled_for(settlement)) {
         const CastroCover cover = food_->cover_today(world, settlement, false);
+        // QA 4 (calidad-0082 §17.3, P1535): «sobra» with the larder's raya S (trade_rules::spare_line),
+        // passed by x (1 + histeresis) as the larder asks to rise: never «sobra» of a house the larder
+        // still sees «para un año malo»; below J is at once in both.
+        const Fixed rise = food_->larder_data() != nullptr ? food_->larder_data()->params.hysteresis : Fixed::lit(0.05);
+        const auto spare_seen = [&](std::int64_t margin) {
+            const std::int64_t s = trade_rules::spare_line(margin);
+            return s + food_classes::mul_div(s, rise.raw(), std::int64_t{1} << Fixed::kFracBits);
+        };
         // The house furthest below lo justo (by days of its need) and the one furthest above its margin.
         std::size_t low = cover.size();
         std::size_t high = cover.size();
@@ -893,7 +903,7 @@ Concord PrestigeSystem::concord(const World& world, SettlementId settlement) con
                     low = g;
                     low_days = days;
                 }
-            } else if (stores > cover.margin[g]) {
+            } else if (cover.free[g] >= spare_seen(cover.margin[g])) {
                 const std::int64_t days = (stores - cover.margin[g]) / need;
                 if (high == cover.size() || days > high_days) {
                     high = g;

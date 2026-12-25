@@ -73,8 +73,8 @@ TEST_CASE("Despensa v2 D0: «despensa exportar» writes the larder of today as J
         REQUIRE(food != nullptr);
         // The rows of the core: lo justo <= el margen.
         CHECK(*food->find("lo_justo_kcal")->as_int() <= *food->find("margen_kcal")->as_int());
-        // The kilos of the classes add up to «Comida» (±1 kg each, P1200).
-        std::int64_t kg = 0;
+        // The kilos of the classes and of the acorns add up to «Comida» (±1 kg each, P1200, P1537).
+        std::int64_t kg = *food->find("bellota_kg")->as_int();
         for (const char* k : {"escanda", "cebada", "mijo", "panizo", "habas", "carne"}) kg += *food->find("por_clase_kg")->find(k)->as_int();
         CHECK(std::abs(kg - *food->find("kg")->as_int()) <= 6);
         // The history: historia_dias days at most, consecutive, ending today, the last = today's food.

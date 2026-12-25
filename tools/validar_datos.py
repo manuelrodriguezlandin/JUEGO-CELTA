@@ -2313,7 +2313,6 @@ LIFE_PARAMETERS = {
     "p_como_esta": ("probabilidad", 0, 1, "num"), "p_comida": ("probabilidad", 0, 1, "num"),
     "p_ayuda": ("probabilidad", 0, 1, "num"), "p_charla": ("probabilidad", 0, 1, "num"),
     "charlas_que_cortan": ("charlas", 0, 3, "int"),
-    "aviso_comida_dias": ("dias", 0, 120, "int"),
     "aviso_comida_dias_ultimo": ("dias", 0, 120, "int"),
     "aviso_comida_rearme": ("dias", 0, 365, "int"),
     "ayuda_dias_misma_persona": ("dias", 0, 60, "int"),

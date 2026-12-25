@@ -1,0 +1,12 @@
+# QA 4 (calidad-0082 §17.9, P1542): en las Novedades, lo de una pelea va en el orden en que pasó: acabó a golpes y luego quién salió herido.
+# Semilla 23 con meta 1 y zona sugerir: la pelea entre Colupata y Apana del 23-V-299 sale en el parte del 20-VI-299.
+meta 1
+zona sugerir
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+fin

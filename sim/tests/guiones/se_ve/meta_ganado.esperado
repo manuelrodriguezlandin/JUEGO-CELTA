@@ -1,6 +1,7 @@
-P1399 a) (calidad-0082.md §16.9) and Iria's words: «más ganado» shows its target as «(la meta: +8 %)».
+P1399 a) (calidad-0082.md §16.9) and Iria's words: «más ganado» shows its target as «(la meta: +8 %)». QA 4 (P1544, §17.9): before this year's slaughter it shows only the target, never a % that looks met.
 opciones: --seed 42
 + ) más ganado · 
-+ (cuenta tras la matanza; la meta: +8 %), al cerrar el otoño
++ más ganado · se cuenta tras la matanza (la meta: +8 % de cabezas por boca sobre el otoño pasado), al cerrar el otoño
 - , de +8 %
 - , de +20 %
+~ más ganado · [+−][0-9]+ %

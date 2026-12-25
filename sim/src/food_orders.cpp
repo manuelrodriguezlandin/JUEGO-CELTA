@@ -47,6 +47,53 @@ std::int64_t FoodSystem::just_kcal(const World& world, SettlementId sid, const H
     return std::max(need * to_harvest - floor.kcal - floor.milk - floor.meat, need * min_days);
 }
 
+std::int64_t FoodSystem::lend_can(const World& world, SettlementId sid, const HouseFood& a, const HouseFood& b, std::size_t crop) const {
+    if (&a == &b || a.house == b.house || house_bond(world, a.members, b.members) == 0) return 0;  // P1281: only between kin
+    const std::int64_t above = a.food + a.acorns - just_kcal(world, sid, a, world.days_elapsed());
+    if (crop < kCrops) {
+        // P1538: the grain of that crop above its own seed and margin (P1067), never below its lo justo.
+        const std::int64_t want = seed_lack(world, sid, b, crop);
+        return want <= 0 ? 0 : std::max<std::int64_t>(0, std::min({above, seed_lack_spare(world, sid, a, crop).second, want}));
+    }
+    std::int64_t store = 0;
+    for (std::size_t k = 0; k < kClasses; ++k) {
+        if (((static_cast<unsigned>(kStoreMask) >> k) & 1U) != 0) store += std::max<std::int64_t>(0, a.classes[k]);
+    }
+    return std::max<std::int64_t>(0, std::min(above, store));
+}
+
+PersonId FoodSystem::lend_suggestion(const World& world, SettlementId sid, std::span<const HouseFood> hs, PersonId b, std::size_t crop) const {
+    const HouseFood* to = nullptr;
+    for (const HouseFood& h : hs) to = h.house == b ? &h : to;
+    if (to == nullptr) return kNobody;
+    PersonId best = kNobody;
+    std::int64_t most = 0;
+    for (const HouseFood& h : hs) {
+        if (&h == to) continue;
+        const std::int64_t can = lend_can(world, sid, h, *to, crop);
+        if (can > most) {
+            most = can;
+            best = h.house;
+        }
+    }
+    return best;
+}
+
+bool FoodSystem::in_seed_ask_window(const World& world, std::size_t crop) const {
+    const FoodParams& p = data_.params;
+    if (p.seed_ask_days <= 0 || crop >= kCrops) return false;
+    const std::int32_t sow = crop == kBean ? p.day_sow_beans : crop == kMillet || crop == kFoxtail ? p.day_sow_millets : p.day_sow_winter;
+    const std::int32_t until = (sow - world.date().day_of_year + kDaysPerYear) % kDaysPerYear;
+    return until > 0 && until <= p.seed_ask_days;  // as lend_week's step 3
+}
+
+bool FoodSystem::reserve_possible(const World& world, SettlementId sid, std::span<const HouseFood> hs, PersonId b) const {
+    std::int64_t kept = 0;
+    for (const HouseFood& h : hs) kept += h.house == b ? 0 : std::max<std::int64_t>(0, h.reserve);
+    return kept > 0 && prestige_ != nullptr &&
+           prestige_->can_spend(world, sid, data_.params.reserve_cost, prestige_code::kHeard) == order_reason::kNone;
+}
+
 std::int64_t FoodSystem::margin_line(std::int64_t just, std::int64_t need_day, std::int64_t reserve_weeks) const {
     const Fixed food_margin = larder_ != nullptr ? larder_->params.food_margin : Fixed::lit(0.25);
     return just + std::max(food_classes::mul_div(just, food_margin.raw(), std::int64_t{1} << Fixed::kFracBits),
@@ -495,31 +542,34 @@ OrderResult FoodSystem::economy_order(World& world, const Order& order) {
     }
 
     // 900: A lends B up to A's lo justo (not only above its margin: the
-    // player's lever and risk), as much as p1 weeks of B's need.
+    // player's lever and risk), as much as p1 weeks of B's need; with p2 =
+    // crop + 1 (P1538), the seed of that crop B lacks (p1 is then 0).
     const std::int64_t weeks = order.params[1];
-    if (weeks < 1 || weeks > 8 || order.params[2] != 0 || order.params[3] != 0) {
+    const std::int64_t crop_p = order.params[2];
+    if (crop_p < 0 || crop_p > static_cast<std::int64_t>(kCrops) || order.params[3] != 0 ||
+        (crop_p == 0 ? weeks < 1 || weeks > 8 : weeks != 0)) {
         return OrderResult::rejected(order_reason::kInvalidParams);
     }
-    std::int64_t store = 0;
-    for (std::size_t k = 0; k < kClasses; ++k) {
-        if (((static_cast<unsigned>(kStoreMask) >> k) & 1U) != 0) store += std::max<std::int64_t>(0, a->classes[k]);
-    }
-    const std::int64_t can = std::min(a->food + a->acorns - just_kcal(world, sid, *a, today), store);
-    if (can <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // the sure «no» (§16.5)
-    const std::int64_t want = weeks * 7 * b->need_day;
-    if (want <= 0) return OrderResult::rejected(order_reason::kNotPossible);
+    const bool seed = crop_p > 0;
+    const std::size_t crop = seed ? static_cast<std::size_t>(crop_p - 1) : kCrops;
     // P1281 (ADR 0080): only between kin; the others trade (E3).
     const std::uint8_t grade = house_bond(world, a->members, b->members);
     if (grade == 0) return OrderResult::rejected(order_reason::kNoBond);
+    const std::int64_t can = lend_can(world, sid, *a, *b, crop);
+    if (can <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // the sure «no» (§16.5)
+    const std::int64_t want = seed ? can : weeks * 7 * b->need_day;
+    if (want <= 0) return OrderResult::rejected(order_reason::kNotPossible);
     const Fixed base = grade == 1 ? p.yes_grade1 : p.yes_grade2;
     const Fixed yes = std::min(base * errand_trust(world, a->members, today), Fixed::one());
     if (!rng.chance(yes)) {
         world.record_event(event_kind::kLoanRefused, a->house, b->house, loan_value::pack(want, loan_value::kErrandNo));
         return OrderResult::applied();
     }
-    const auto [given, cls] = give_store(a->members, b->members.front(), std::min(can, want), kStoreMask);
+    const auto mask = seed ? static_cast<std::uint8_t>(1U << crop) : kStoreMask;
+    const auto [given, cls] = give_store(a->members, b->members.front(), std::min(can, want), mask);
     if (given <= 0) return OrderResult::rejected(order_reason::kNotPossible);
-    world.record_event(event_kind::kLoan, a->house, b->house, loan_value::pack(given, cls, grade, loan_value::kOrdered));
+    world.record_event(event_kind::kLoan, a->house, b->house,
+                       loan_value::pack(given, cls, grade, seed ? loan_value::kOrderedSeed : loan_value::kOrdered));
     Debt debt;
     debt.id = next_debt_++;
     debt.settlement = sid;

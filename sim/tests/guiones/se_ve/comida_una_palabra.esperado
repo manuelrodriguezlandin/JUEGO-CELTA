@@ -1,0 +1,19 @@
+QA 4 (P1535, P1536, P1537): la cabecera, la concordia, la ficha y la gráfica dicen de Viriatus lo mismo que la despensa (justo por ahora, llega a la siega) y una sola cifra de lo justo, la de la ficha.
+opciones: --seed 23
++ Comida: sobra · 1 casa justa por ahora (Viriatus, llega a la siega).
++ Concordia: tensa (los de Viriatus van justos por ahora y los de Apana tienen de sobra)
++ JUSTO POR AHORA   baja 2 kg al día · llega a la siega
++ Comida     unos 43 kg con la bellota
++ lo justo: unos 44 kg (hasta la siega, en 5 días)
++ lo justo hoy: unos 44 kg · el margen: unos 55 kg
++ 43                 ← hoy
++ ← siega
++ Tras la siega, lo justo es ya lo de un año entero, hasta la siega siguiente.
++ Comida con la bellota, últimas 8 semanas:
+- muy justa
+- no le llega
+- no les llega
+- dos semanas
+- les queda para
+- la bellota ya cuenta
+~ Se corta el tiempo[^)]*comida

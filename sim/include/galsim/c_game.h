@@ -109,9 +109,10 @@ size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t 
 #define GALSIM_WARNING_DEATH 7u         /* someone of the castro died (who: the person) */
 #define GALSIM_WARNING_CHEST 8u         /* a mal de pecho (who: the person) */
 #define GALSIM_WARNING_ASSEMBLY_EVE 9u  /* tomorrow is the assembly */
-#define GALSIM_WARNING_FOOD_LOW 10u     /* a house has food for `detail` days (who: the house) */
+#define GALSIM_WARNING_FOOD_LOW 10u     /* a house in escasez that does not reach the harvest (P1536; detail 1 first, 2 again; who: the house) */
 #define GALSIM_WARNING_FIRE 13u         /* the fire of a burn escaped (who: the house that answers) */
 #define GALSIM_WARNING_BURN_EVE 14u     /* the eve of a common burn */
+#define GALSIM_WARNING_SEED_LOW 16u     /* a house short of the seed of crop `detail` in its sowing window (P1538; who: the house) */
 #define GALSIM_WARNING_THEFT 100u       /* tonight they took cattle */
 #define GALSIM_WARNING_THEFT_CASE 101u  /* more is known of a theft against us (who: the case number; P1441) */
 #define GALSIM_WARNING_FIGHT 102u       /* a revenge announced, or one of ours in bed or dead of a fight (P1448) */

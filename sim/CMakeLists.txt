@@ -130,7 +130,7 @@ if(GALSIM_BUILD_CLI)
   target_link_libraries(galsim_build_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_build_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the two ways of playing (ADR 0053): galsim_life_criteria --comprobar.
-  add_executable(galsim_life_criteria apps/life_criteria/main.cpp apps/life_criteria/talk_criteria.cpp)
+  add_executable(galsim_life_criteria apps/life_criteria/main.cpp apps/life_criteria/talk_criteria.cpp apps/life_criteria/rhythm_criteria.cpp)
   target_link_libraries(galsim_life_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_life_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the needs (ADR 0047): galsim_needs_criteria --comprobar.
@@ -301,7 +301,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12)
+    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -557,7 +557,7 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/despensa.txt
         -DBASE=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/un_ano.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_despensa
-        "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;no le llega la comida hasta la siega;COMIDA · CASTROLANDÍN;COMIDA DEL CASTRO · el último mes y el que viene;el mes que viene (sin contar robos;EL CASTRO EN CONJUNTO · comida;Quién tira del total;COMIDA DE LA CASA DE REBURRUS"
+        "-DNEEDLES=DESPENSA DE CASTROLANDÍN;CASA DE REBURRUS;LO COMÚN DE CASTROLANDÍN;Despensa: ;lo justo: ;llega la comida hasta la siega;COMIDA · CASTROLANDÍN;COMIDA DEL CASTRO · el último mes y el que viene;el mes que viene (sin contar robos;EL CASTRO EN CONJUNTO · comida;Quién tira del total;COMIDA DE LA CASA DE REBURRUS"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_despensa.cmake)
 
     # The debts of El común (E2d, ADR 0079): the year of un_ano.txt with a loan

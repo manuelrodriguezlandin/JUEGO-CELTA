@@ -1,0 +1,4 @@
+QA 4 (P1541, Iria §17.15 7): «Hoy has hecho: pastorear (todo el día) · descansar.», nunca la misma tarea dos veces seguidas.
+opciones: --seed 9 --modo vida --sin-vecinos
++ Hoy has hecho: pastorear (todo el día) · descansar.
+- Hoy has hecho: pastorear · pastorear

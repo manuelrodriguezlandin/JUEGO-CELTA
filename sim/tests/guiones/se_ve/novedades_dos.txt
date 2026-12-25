@@ -1,0 +1,9 @@
+# QA 4 (calidad-0082 §17.9, P1544): las líneas de rutina del bloque 4 se juntan desde dos del mismo tipo en el mismo tramo.
+# Semilla 42, sin órdenes: en la semana del 21 al 27 de abril dos casas pasan a dormir bajo su techo.
+semana
+semana
+semana
+semana
+semana
+semana
+fin

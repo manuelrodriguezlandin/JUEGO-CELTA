@@ -1,0 +1,9 @@
+# QA 4 (calidad-0082 §17.1, §17.2, §17.4; P1530, P1531, P1536): una casa en escasez que no llega a la siega corta el tiempo, con la orden al lado, y la orden pasa.
+# Semilla 5: el quinto «seguir hasta aviso» se corta por Medamus (abril de 299); se da la orden tal cual la sugiere.
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+prestar Camalus Medamus
+fin

@@ -11,6 +11,9 @@
 proponer techo b
 meta 1
 encargo 43 explorar monte 3
+# QA 4 de la comida (calidad-0082 §17.3): la concordia mira la sobra con la raya S de la despensa y
+# mueve el sorteo; Boutius avisa a los parientes (sale después) y la partida sigue alcanzándolos.
+papel 59 avisa
 plan
 # Calidad 0082 (moler, trabajo de fuerza, cambia la agenda): Alluquius encabeza, para que la
 # persecución siga alcanzándolos.

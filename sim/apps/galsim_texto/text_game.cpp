@@ -1189,9 +1189,9 @@ void TextGame::report(std::ostream& final_out) {
             }
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
-                lines.push_back(when + "en la casa de " + plain_name(e.subject) +
-                                " ven que la comida no llega a la siega (les queda para " + days_band(e.value * 7 / 10) +
-                                "): racionan y tiran de la bellota.");
+                // P1535: the house's caution, never «no llega» against the larder's rule ([→ IRIA]).
+                lines.push_back(when + "en la casa de " + plain_name(e.subject) + " racionan y tiran de la bellota, por si no llegan a " +
+                                harvest_words(e.day) + ".");
                 break;
             case event_kind::kSeedEaten:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
@@ -3025,7 +3025,7 @@ std::string TextGame::sleeps_text(PersonId member, const ConstructionSystem* fro
             return w != nullptr && w->owner != kNobody ? "con la casa de " + plain_name(w->owner) : "con parientes";
         }
         // The same words as the night's parte (needs_code sites; QA 4 of Uxía, 1).
-        case build_code::kOwnHabitable: return "en su cabaña a medias";
+        case build_code::kOwnHabitable: return "bajo techo, sin acabar";  // P1539 (Iria, calidad-0082 §17.15 4)
         case build_code::kOwnFinished: return "bajo su techo";
         default: return "-";
     }
@@ -3616,6 +3616,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  deudas                lo que unas casas deben a otras: cuánto, desde cuándo y si está vencido\n"
                "  trueque               lo que se suele dar en el castro por cada cosa y lo que se mueve entre las casas\n"
                "  prestar <casa> <casa> [semanas]   pide a la primera casa que preste a la segunda (1-8 semanas; 4 si no dices)\n"
+               "  prestar <casa> <casa> simiente <cultivo>   pide a la primera casa simiente de ese cultivo para la segunda\n"
                "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  abrir-reserva <casa> [semanas]    da a esa casa de lo que han apartado las demás (norma de la reserva; cuesta prestigio)\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"

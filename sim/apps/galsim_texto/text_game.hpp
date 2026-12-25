@@ -536,6 +536,13 @@ private:
     // «perdonar <casa a la que se debe> <casa que debe>» (902).
     void debt_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     void reserve_command(std::span<const std::string_view> words, std::ostream& out);
+    // QA 4 (calidad-0082 §17.2, P1531, P1538): the order beside a food stop, as it is typed and
+    // passing the checks of `prestar` and `abrir-reserva` (FoodSystem::lend_suggestion,
+    // reserve_possible): «prestar A B» / «abrir-reserva B»; with a crop, «La de A tiene de sobra:
+    // «prestar A B simiente <cultivo>».» Empty if no order passes. `house_typed`: a house as
+    // `prestar` finds it (the name; the number when two heads share it).
+    std::string food_hint(PersonId house, std::size_t crop = food_code::kCrops) const;
+    std::string house_typed(PersonId house) const;
     // E2d, Una vida (§16.6, P1279; §20 of the bank): the request of a kin house to hers (approach
     // kLend) and its three answers (905); «pedir <casa> [semanas | simiente <cultivo>]» (903),
     // «devolver <casa> [porcentaje]» (904) and «perdonar <casa>» (906). `lend_fill` fills {cosa},
@@ -747,8 +754,12 @@ private:
     // Calidad 0082 e (goals_text.cpp): the goals of the year and the concord (P1349, P1350).
     std::string concord_bar() const;
     std::string goal_bar() const;
-    std::string concord_words(const Concord& concord) const;
-    std::string concord_cause_words(std::uint8_t kind, PersonId a, PersonId b) const;
+    std::string concord_words(const Concord& concord, std::int64_t day = -1) const;
+    // `day`: of an event line (-1: today); P1535 reads the larder only for today.
+    // P1540: «Ofréceselo a la casa de X: «zona ofrecer n X».», or «Nadie más quiere ese campo…».
+    std::string field_offer_hint(const Zone& z, PersonId refused) const;
+    std::int64_t roof_unfinished() const;  // P1539: houses under their own roof not finished yet
+    std::string concord_cause_words(std::uint8_t kind, PersonId a, PersonId b, std::int64_t day = -1) const;
     std::string goal_measure(const GoalProgress& goal) const;
     std::string goal_deadline_words(const GoalProgress& goal) const;
     void show_goal_offer(std::ostream& out) const;
@@ -1050,8 +1061,9 @@ private:
         bool known = true;         // false: «¿SUFICIENTE?» (a range across two states)
         bool almost = false;       // «casi nada» stored (real kilos)
         bool still = false;        // P1440: the figures said already pass the word: «(aún …)» on the card
-        std::int64_t runs_out = -1;  // red: the world day it runs out at full ration
-        bool tight = false;        // red, but that day is not before the harvest (hysteresis, the minimum days)
+        bool reaches = true;       // P1535: LarderHouse::reaches_harvest (rule 2, «llega a la siega»)
+        std::int64_t runs_out = -1;  // it does not reach: the world day it runs out (the amount over the arrow, P1296)
+        bool tight = false;        // it does not reach, but that day falls after the harvest: «se acaba justo antes de la siega»
         std::string cell;          // the table's «Comida» cell, without the colour
         std::string covers;        // what keeps it going with almost nothing: «la leche», «la bellota»...
     };
