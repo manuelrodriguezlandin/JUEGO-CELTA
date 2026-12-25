@@ -1,6 +1,6 @@
 # ¿Dónde ponía cada casa su sitio dentro del castro?
 
-> Entrada del códice, v0 (25-12-2026), decisión 0085 (46a, colocar). Pendiente de revisión de Iria en otra instancia.
+> Entrada del códice, v0 (25-12-2026), decisión 0085 (46a, colocar). Revisada por Iria en otra instancia (25-12-2026).
 
 ## En pocas palabras
 
@@ -11,9 +11,9 @@
 
 ## Lo que se sabe
 
-- **Por qué se elegía el sitio del castro.** En la cuenca media del Ulla, vecina de la de Cuntis, un estudio de los castros encuentra que en la gran mayoría la puerta da a las tierras de cultivo, y en muchos además a la zona de más vista. Ese estudio **no menciona el viento ni el sol** (Carballo Arceo 1990).
+- **Hacia dónde mira el castro.** En la cuenca media del Ulla, vecina de la del Umia, donde está Cuntis, un estudio de los castros encuentra que en nueve de cada diez la puerta da a las tierras de cultivo, y en ocho de cada diez además a la zona de más vista. Ese estudio **no menciona el viento ni el sol** (Carballo Arceo 1990).
 - **El clima de hoy.** En las Rías Baixas y su interior, las lluvias de otoño e invierno llegan con los frentes del Atlántico, sobre todo con viento del **suroeste**. El verano trae el nordés, seco y fresco.
-- **La muralla de Castrolandín.** El castro tiene un parapeto, un muro de tierra y piedra alrededor, de unos 7 m, **salvo por el oeste**, donde la ladera cae fuerte hacia el valle (Ayán, coord., 2002).
+- **La muralla de Castrolandín.** El castro está rodeado por un parapeto, un gran terraplén de tierra (en el juego, «la muralla»), de unos 7 m de alto de media, **salvo por el oeste**, donde la ladera cae fuerte hacia el valle (Ayán, coord., 2002).
 - **El sol de invierno.** Es geometría: en Cuntis, a mediodía del día más corto del año, el sol sube unos 24°, y un muro da sombra hasta algo más del doble de su altura.
 
 ## Lo que se discute
@@ -30,7 +30,7 @@
 
 ## Fuentes
 
-- Carballo Arceo, X. (1990), sobre los castros de la cuenca media del Ulla, *Trabajos de Prehistoria*, pp. 185–186. Leído entero.
+- Carballo Arceo, L. X. (1990), «Los castros de la cuenca media del río Ulla y sus relaciones», *Trabajos de Prehistoria* 47, pp. 161–199; lo citado, en pp. 185–186 (el 92 % y el 82 %). Leído entero; cotejado otra vez en el PDF de la revista el 25-12-2026.
 - Ayán Vila, X. M. (coord.) (2002), sobre Castrolandín, p. 51. Leído en parte (ficha completa en la biblia).
 - El viento del suroeste en las Rías Baixas: lo dicen la Delegación de AEMET en Galicia (2017) y un estudio de la revista *Ciencias Marinas*, pero **solo hemos podido leer extractos**, no los textos enteros. Es lo que dice toda la climatología general de Galicia; la cita exacta está pendiente.
 - El debate de las puertas, a través de la biblia del estudio (Alberro y González Ruibal; ficha allí).
@@ -41,3 +41,7 @@
 - Diseño: `docs/diseno/construccion.md` §5.8 (criterios y su peso) y §5.8.2 (palabras).
 - [SIN VERIFICAR]: la cita de AEMET y de *Ciencias Marinas*, una rosa de vientos de una estación cercana a Cuntis y la altura del parapeto por dentro (los 7 m serían por fuera). Pendiente en `docs/tareas-pc.md` §4, punto 26.
 - La cifra de sombra (unas 2,2 veces la altura) no se da al jugador en número; la ficha dice «a la sombra de la muralla».
+
+### Estado de la revisión (dentro de «Para el estudio»)
+
+Apta con cambios (hechos). Iria, en otra instancia, 25-12-2026: cotejado Carballo Arceo (1990), pp. 185–186, en el PDF de *Trabajos de Prehistoria*: la puerta coincide con las tierras de cultivo «por lo menos en un 92 %» y además con la mayor visibilidad en un 82 %; no habla del viento ni del sol (dicho bien). Corregido: el parapeto era «muro de tierra y piedra» de «unos 7 m» sin decir de qué; Ayán (2002: 51) da un parapeto de tierra de unos 7 m **de alto** de media, y la muralla de piedra encima solo la da la divulgación (`castrolandin.md`, [SIN VERIFICAR]). Cuntis está en la cuenca del Umia, no en una «cuenca de Cuntis». Ficha completa de Carballo. El sol de invierno (unos 24° a 42,6° N; sombra de unas 2,2–2,3 veces la altura) está bien calculado. Coincide con `construccion.md` §5.8 (cuatro criterios; el abrigo, viento y sol juntos).

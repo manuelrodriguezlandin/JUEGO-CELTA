@@ -1,6 +1,6 @@
 # ¿Cómo se trazaba una casa redonda antes de levantarla?
 
-> Entrada del códice, v0 (25-12-2026), decisión 0085 (46a, colocar). Pendiente de revisión de Iria en otra instancia.
+> Entrada del códice, v0 (25-12-2026), decisión 0085 (46a, colocar). Revisada por Iria en otra instancia (25-12-2026).
 
 ## En pocas palabras
 
@@ -17,12 +17,12 @@
 
 - **La estaca y el cordel.** Clavar una estaca donde irá el centro, atarle un cordel de la medida del radio y dar la vuelta es la manera más sencilla de sacar un círculo regular sin ningún instrumento. Que no se haya encontrado ese agujero central no dice nada: en el centro de la casa van el hogar y, en algunas casas redondas de la península, un poste que sostiene el tejado, y cualquiera de los dos lo borraría.
 - **El surco.** Una raya en la tierra hecha con un palo, siguiendo el cordel, es justo la línea por la que luego se abren la zanja y los agujeros de los postes. Encaja con lo que se excava, pero nadie lo ha visto.
-- **Los materiales.** Estacas de madera con su corteza y cordel de fibra vegetal o de lana torcida: todo lo que había a mano en un castro hacia el 300 a. C. Nada de metal, clavos ni cuerda de cáñamo.
+- **Los materiales.** Estacas de madera con su corteza y cordel de fibra vegetal o de lana torcida: todo lo que había a mano en un castro hacia el 300 a. C. Sin clavos ni piezas de metal: para marcar el suelo no hacen falta.
 - **Las medidas** de las cabañas del juego (4 y 5 m por dentro) son las de la biblia del estudio para las cabañas de la fundación.
 
 ## Licencias creativas
 
-- **Los remates de las estacas** (ramo, madeja y estaca atravesada) son **una convención del juego**, como un icono, no una costumbre castreña. Poner un ramo en una casa es una costumbre de nuestra época y se hace al **acabar** la obra, no al empezarla; el juego no la presenta como antigua. No hace falta una decisión del director porque no finge ser historia: es parte de la interfaz.
+- **Los remates de las estacas** (ramo, madeja y estaca atravesada) son **una convención del juego**, como un icono, no una costumbre castreña. Poner un ramo en una casa es una costumbre de nuestra época y se hace al **acabar** la obra, no al empezarla; el juego no la presenta como antigua. No finge ser historia: es parte de la interfaz con la que eliges el sitio, que el director aprobó en la decisión 0085 (46a). Las formas de los remates son de detalle y provisionales hasta la demo (0020 §2).
 
 ## Fuentes
 
@@ -35,3 +35,7 @@
 - Biblia: `docs/historia/04-hierro-castreno/arquitectura-y-yacimientos.md` («Lagunas»).
 - [SIN VERIFICAR]: el corte circular en la roca de Moura y la fase I de Castrolandín con cabañas perecederas (fuente divulgativa). Pendiente en `docs/tareas-pc.md` §4, punto 25. Si se confirma un agujero central o una zanja perimetral, entra en «Lo que se sabe».
 - Datos: los solares de `data/construccion.json`; diseño `docs/diseno/construccion.md` §5.8.
+
+### Estado de la revisión (dentro de «Para el estudio»)
+
+Apta con cambios (hechos). Iria, en otra instancia, 25-12-2026: quitada la «cuerda de cáñamo» (la biblia no tiene ningún dato del cáñamo en los castros, ni a favor ni en contra, y la frase daba a entender que se sabe que no lo había); la licencia de los remates enlaza ahora 0085 (46a) y 0020 §2, como pide el `README.md`. Etiquetas, medidas (4–5 m, dentro del rango de `castrolandin.md` y de la biblia general) y tono, bien.
