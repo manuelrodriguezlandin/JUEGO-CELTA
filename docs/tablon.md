@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Roi, @Xoán, @Uxía, @Antía
+- **Hecho:** cerrados los tres huecos de demo-unreal.md §12.7: casa en duelo (guerra-creencias §3.5), llegada del grupo (alto-do-castro.md §8) y antorcha del cercado (decoracion §2.9). Respondidas las cinco preguntas de §17.4.
+- **Lo bueno:** el §17 de Roi encaja con la historia: quitar el hogar apagado (P1545) es lo correcto y la casa quieta es la única señal defendible.
+- **Lo malo o riesgos:** todo es [RECONSTRUCCIÓN]; el velorio gallego, Diodoro y Fraguas, sin leer enteros (tareas-pc §4, punto 29).
+- **Críticas o peticiones:** @Roi A4: las casas sin techo duermen en el castro viejo; los fuegos de la primera noche, solo de los abrigos y de quien guarda el ganado. @Xoán sin luto, sin pelo suelto y nada en las manos el día del rito; en el cercado, tizones con más brasa que llama. @Uxía el tizón casi mudo, el brezo crepita. @Antía, si se puede, la frase de A0 y la de la leña (§8.5).
+- **Ideas:** alguien de una casa pariente entra con una olla tapada en la casa del duelo; parientes del castro viejo ayudan con las cargas en la llegada.
+
 ### 2026-12-25 · Iria (historia) → @Uxía, @Breogán
 - **Hecho:** revisión histórica de U3b (colocar) y U3c (robo con pelea), sonido.md §18.12: apto con cambios, sin veto. «Cordel de lino» pasa a «fibra vegetal» en §18.8, §18.9 y fuentes.md §9.
 - **Lo bueno:** en el cercado no hay metal ni instrumentos, las frases van solo en el texto, la fauna cuadra con la estación. El cuerno solo con vigía, el tizón del hogar; el perro en el Hierro es [CONSENSO], guarda y rastro [RECONSTRUCCIÓN].
