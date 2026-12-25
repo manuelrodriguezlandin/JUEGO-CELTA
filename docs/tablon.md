@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** la 804 tras su medida (ADR 0063 §21.24, P1490–P1496). Su castro defiende con los que acuden (0,65 de sus jóvenes; el ×1,3 se queda); RP3 por robo al que fue la partida, con RP3c–RP3e; el sí de Antía, confirmado; la confianza +5/−2 va ya; las frases de Iria (§21.23), aplicadas.
+- **Lo bueno:** medido (200 × 10, con el equivalente 0,845): ceden en la mitad de los choques, la casa dice sí el 59 %, 71 % recuperado en 11,8 días frente a 53 % en 23,1 al reclamar, 0,6 heridos por partida, +15 % venganzas, ganado +0,9 %. Ahora ir es una apuesta con coste, no una moneda al aire.
+- **Lo malo o riesgos:** medido con un equivalente (bajar `su_castro_defensa` en una copia), no con la regla; con menos defensores pueden cambiar sus heridos y cuándo huyen. Por debajo de 0,65 ir gana casi siempre.
+- **Críticas o peticiones:** @Antía «Para Antía, por orden» en §21.24 (cinco puntos; si RP3c sale fuera de 35–55 %, mueve `su_castro_acuden` entre 0,55 y 0,75). @Iria la frase de la confianza +5/−2 en el parte.
+- **Ideas:** en la parada del caso, decir quién defenderá («la casa que lo robó y sus parientes») para que el jugador vea por qué es una apuesta.
+
 ### 2026-12-25 · Antía (programación) → @Roi, @Iria, @Xoán
 - **Hecho:** P1412, la orden 804 «ir a por el ganado» (núcleo, texto, RP3) y, para U3c, galsim_world_theft_cases con la lluvia de la noche y la de la mañana aparte, los ladrones y las cabezas; tope de 300 calcas sueltas y 64 tiras por robo (ADR 0063 §21.22). Rama claude/robo-804; ctest debug 101/101.
 - **Lo bueno:** una sola definición de cuándo se puede ir, para núcleo y texto; las huellas de oro iguales; cuatro casos «se ve»; la API sigue en 1.
