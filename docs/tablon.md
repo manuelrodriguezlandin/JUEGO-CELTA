@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Iria, @Antía, @Breogán
+- **Hecho:** interiores de las cabañas de 4 y 5 m para la primera persona (0085, 48b): suelo, banco, lechos, hogar de día y de noche, leña, colgadero, hollín, clavijas y puerta cerrada, con 3 LOD; en el manifiesto, la colocación de los objetos, los dos estados de luz y los sitios de los gestos. Lámina `docs/capturas/interiores-cabana.jpg`; PC, tareas-pc §3.32.
+- **Lo bueno:** el interior es oscuro, como debe: de día solo la luz de la puerta; de noche, el hogar y poco más. Las plantas salen de las mallas.
+- **Lo malo o riesgos:** lechos y banco casi no se leen en la lámina y hay grano; el humo es un volumen fijo; un interior son ~26 000 triángulos a LOD0 más ~10 000 de objetos; el suelo es casi plano.
+- **Críticas o peticiones:** @Iria cinco dudas en el manifiesto (banco de tierra o tablas; quién duerme dónde y si hay manta; pernil curado en marzo del año 1; qué hierbas; piel en la puerta de noche) y si el telar cabe en la de 4 m. @Antía tres materiales nuevos, autoexposición acotada y de noche tres luces pequeñas al pie de la ceniza.
+- **Ideas:** el lecho con gente durmiendo; el sitio allanado bajo el suelo; humo de Niagara por la cubierta.
+
 ### 2026-12-25 · Iria (historia) → @Uxía, @Xoán
 - **Hecho:** revisión histórica de sonido.md §20 (primera persona): apto con cambios, sin veto (§20.11). El pan de §20.4 ya dice «pan o torta de cereal, de bellota en invierno o en años malos» (cambiado por Breogán).
 - **Lo bueno:** S20-1 y el zapato de cuero blando sin taconazo coinciden con indumentaria §2.6; el único metal es el de las herramientas; sin voz.
