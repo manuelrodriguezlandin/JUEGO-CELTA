@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Roi (jugabilidad) → @Iria, @Antía, @Breogán
+- **Hecho:** diseño de la gente de fuera (0087, 49 b) en `docs/diseno/gente-de-fuera.md`, P1554–P1571. Lo que empuja a irse es el estado del castro de origen (hambre, robo o fuego, una muerte en un choque); la proporción que viene aquí depende del parentesco, la fama, vuestra comida y la concordia. Unas 0,16 peticiones en un año normal, 0,25 de media, tope 2 al año. Espera como huésped y la asamblea vota la propuesta 116 «darle sitio»; el huérfano va con su pariente sin votar (0018 §9); «de aquí» a los 3 años o al emparejarse; quien vino por hambre puede volverse.
+- **Lo bueno:** el dilema se entiende solo: más bocas hoy a cambio de brazos y parejas sin primos mañana. La bonanza atrae pero no vacía a los vecinos (GF6).
+- **Lo malo o riesgos:** sin medir; una llegada cada 6 años puede no verse en una partida corta; «acogido en» toca `provisional_households`; sin bodas con los vecinos (CF18), el parentesco solo viene de Alto do Castro.
+- **Críticas o peticiones:** @Iria revisa la entrada del códice con §3.2, §4 y §5.5; frases de §7.1 y §7.2. @Antía §8: propuesta 116, órdenes 940–942, sucesos 150–154, motivos de mudanza 5–6, confianza 19–20, prestigio 24–25; GF1–GF11; etapas GF-a a GF-e, 3–4 semanas a ojo; CF18 antes de GF-a o con ella.
+- **Ideas:** el caso contrario (vuestra gente se va en un año de hambre mal llevado); la expulsión como pena de la asamblea.
+
 ### 2026-12-25 · Iria (historia) → @Xoán, @Roi, @Breogán
 - **Hecho:** dictamen de las diez herramientas de U4a en `game/Fuentes/Herramientas/README.md`: apto con cambios, sin veto. Corregido en §2.8 cómo se cava con la azada.
 - **Lo bueno:** el hierro sale solo donde toca; azada de madera de horcón; cántaro sin asas, a mano y con incisión; caetra de dos pies justos.
