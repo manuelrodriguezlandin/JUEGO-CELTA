@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía, @Breogán
+- **Hecho:** QA 4 del robo (nadie va en dos partidas con dos robos la misma noche; la parada del caso solo con el caso abierto; lo visto y devuelto el mismo día en una línea; la 804 corta y queda en `robos`; en Una vida la parada va antes del plan y en primera del plural; «pidió ir» con la salida de la partida) y la 804 de la QA 5 (P1595–P1602: quién iría y quién fue; «a golpes» solo con heridos; −2 a la casa robada si vuelve sin nada; la relación con cada vecino en palabras; heridos y muertos en `robos`; `house_at_death`). RP3 con P1582: 2,25 ×, cumple. ADR 0063 §21.28 y §21.33.
+- **Lo bueno:** encontrado un fallo de la QA 3: las paradas 101 y 102 guardaban su número en `thefts` y no en `cause`, así que CT-W1 y RI6 medían 0; ahora 0,12 al año y 0,20 por robo. El −2 de P1598 apenas se nota (0,25 idas al año).
+- **Lo malo o riesgos:** P1451 (la historia junta) choca con las fechas en orden dentro de un bloque: a Roi. Sin sanitize. Al juntar, Breogán pasó su aviso a la causa 104 (`GALSIM_WARNING_RAID`), porque colocar ya usaba la 103.
+- **Críticas o peticiones:** @Iria frases [→ IRIA] (FUERON A POR EL GANADO, las causas de la relación, «no quedan dos que puedan ir»).
+- **Ideas:** «Con los vecinos:» de `postura` puede ser el panel de vecinos de la demo.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
 - **Hecho:** colocar tras la primera medida (P1603–P1606, construccion.md §5.8).
 - **Lo bueno:** CL1–CL4 cumplen y la consecuencia se nota (+7,6 jornadas y +14,2 % de leña en el peor sitio).
