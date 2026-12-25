@@ -121,6 +121,20 @@ constexpr ParamSlot kBuildParameters[] = {
     ip("croa_semieje_x_dm", "dm", &BP::croa_x_dm, 10, 100000),
     ip("croa_semieje_y_dm", "dm", &BP::croa_y_dm, 10, 100000),
     ip("obra_parada_dias", "dias", &BP::stall_days, 1, 120),
+    fp("sitio_llano_pct", "porcentaje", &BP::site_flat_pct, 0, 100),
+    fp("sitio_cuesta_pct", "porcentaje", &BP::site_steep_pct, 0, 100),
+    fp("sitio_agua_cerca_min", "minutos", &BP::site_water_near_min, 0, 60),
+    fp("sitio_agua_lejos_min", "minutos", &BP::site_water_far_min, 0, 60),
+    fp("sitio_piedra_cerca_min", "minutos", &BP::site_stone_near_min, 0, 60),
+    fp("sitio_piedra_lejos_min", "minutos", &BP::site_stone_far_min, 0, 60),
+    ip("sitio_muchas_bocas", "personas", &BP::site_many_mouths, 1, 100),
+    ip("sitio_bueno_nota", "nota", &BP::site_good_value, -10, 10),
+    ip("sitio_malo_nota", "nota", &BP::site_bad_value, -10, 10),
+    fp("sitio_allanar_jornadas", "jornadas", &BP::site_level_days, 0, 20),
+    fp("sitio_acarreo_jornadas", "jornadas", &BP::site_haul_days, 0, 100),
+    ip("sitio_lena_abrigo_pct", "porcentaje", &BP::site_wood_pct, 0, 40),
+    fp("sitio_agua_turno_pct", "porcentaje", &BP::site_water_turn_pct, 0, 20),
+    ip("sitio_elegir_dias", "dias", &BP::site_choose_days, 1, 30),
 };
 
 struct Rec {
@@ -440,6 +454,18 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
                 return r.where + ": \"capacidad_m2_persona\" must be in 0.5..20";
             }
         }
+        // P1484 (§5.8): the tasks that take a solar's extra workdays (a house only).
+        for (const auto& [key, slot] : {std::pair<std::string_view, std::uint8_t*>{"sitio_allanar", &w.level_task},
+                                        std::pair<std::string_view, std::uint8_t*>{"sitio_acarreo", &w.haul_task}}) {
+            const json::Value* named = v.find(key);
+            if (named == nullptr) continue;
+            const std::size_t k = index_of(data.tasks, text_of(named));
+            const auto pos = std::find(w.tasks.begin(), w.tasks.end(), k);
+            if (w.cls != kHouse || k == SIZE_MAX || pos == w.tasks.end()) {
+                return r.where + ": \"" + std::string(key) + "\" must be a task of a house";
+            }
+            *slot = static_cast<std::uint8_t>(pos - w.tasks.begin());
+        }
         if (w.cls == kHouse) {
             const json::Value* comp = v.find("componentes");
             std::string error = parse_component(comp, "cubierta", r.where, w, data, w.roof);
@@ -466,6 +492,29 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
             !int_in(r.value->find("y_dm"), -100000, 100000, s.y_dm) ||
             !int_in(r.value->find("diametro_max_dm"), 1, 1000, s.max_diameter_dm)) {
             return r.where + ": a site needs \"castro\", \"x_dm\", \"y_dm\" and \"diametro_max_dm\"";
+        }
+        s.id = r.id;
+        // "sitio" (P1488): the four data baked from the relief.
+        const json::Value* site = r.value->find("sitio");
+        if (site == nullptr || !site->is_object() ||
+            !fixed_in(site->find("pendiente_pct"), Fixed::zero(), Fixed::from_int(100), s.slope_pct) ||
+            !int_in(site->find("abrigo"), -2, 2, s.shelter) ||
+            !fixed_in(site->find("agua_min"), Fixed::zero(), Fixed::from_int(600), s.water_min) ||
+            !fixed_in(site->find("piedra_min"), Fixed::zero(), Fixed::from_int(600), s.stone_min)) {
+            return r.where + ": \"sitio\" needs pendiente_pct 0-100, abrigo -2..2, agua_min and piedra_min 0-600";
+        }
+        if (const json::Value* by = site->find("abrigo_por")) {
+            const std::string why = text_of(by);
+            s.shelter_by = why == "sol"       ? solar_code::kBySun
+                           : why == "muralla" ? solar_code::kByWall
+                           : why == "lluvia"  ? solar_code::kByRain
+                           : why == "borde"   ? solar_code::kByEdge
+                           : why == "sombra"  ? solar_code::kByShade
+                                              : solar_code::kByNone;
+            const bool favour = s.shelter_by == solar_code::kBySun || s.shelter_by == solar_code::kByWall || s.shelter_by == solar_code::kByRain;
+            if (s.shelter_by == solar_code::kByNone || s.shelter == 0 || favour != (s.shelter > 0)) {
+                return r.where + ": \"abrigo_por\" must be sol, muralla or lluvia (abrigo > 0) or borde or sombra (< 0)";
+            }
         }
         data.sites.push_back(std::move(s));
     }
@@ -525,6 +574,10 @@ std::string parse(const json::Value& document, const AgendaData& agenda, const S
     }
     const BuildParams& bp = data.params;
     if (bp.initial_min > bp.initial_max || bp.storm_min > bp.storm_max) return "construccion: minimums must not pass maximums";
+    if (bp.site_flat_pct > bp.site_steep_pct || bp.site_water_near_min > bp.site_water_far_min ||
+        bp.site_stone_near_min > bp.site_stone_far_min || bp.site_bad_value >= bp.site_good_value) {
+        return "construccion: sitio_llano_pct <= sitio_cuesta_pct, cerca <= lejos and sitio_malo_nota < sitio_bueno_nota";
+    }
     if (!(bp.roof_gone <= bp.roof_repair_urgent && bp.roof_repair_urgent <= bp.roof_repair)) {
         return "construccion: cubierta_sin_techo <= cubierta_reparar_urgente <= cubierta_reparar";
     }

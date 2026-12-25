@@ -324,18 +324,20 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 
 
 // Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
-// said «encuentro hablar». Seed 4 (seed 34 until the QA 4 of the food and the mourning, calidad-0082 §17.16: the concord's
-// «sobra» and the cuts move the log; seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
+// said «encuentro hablar». Seed 34 (seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
 // to her moves the chats and the log; seed 34 until the QA 2 of the theft, ADR 0063 §21.13: the new
 // cases, clues and 10g move the log; seed 62 until ADR 0063 §21.5, the investigation's QA 1; seed 11 until P1411 and P1432, the enclosure and the clue of the speech,
 // moved the log of the thefts; seed 9 until P1403, the pile's line with no work, moved the agenda again; seed 2 until P1352, the stores that stop), the first card: at each theft she leads («dias» stops there),
 // «perseguir ya» and «encuentro hablar»; the party that reaches the thieves talks with them (found
 // by playing the seeds from 1; seed 18 of calidad 0082c changed with calidad 0082 d, B2: a death
 // told once changes the chats and, with them, the castro; seed 4 of calidad 0082 d changed with
-// calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
+// calidad 0082 e: the slaughter's event 77 moves the draws of the thefts; seed 34 of calidad 0082 e changed
+// with the mourning and the QA 5 of the theft: the claim for a life by the house he lived in, P1601).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(4, true), error);
+    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.
+    text::GameOptions o = lead_options(51, true);
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
     bool talked = false;
@@ -349,5 +351,3 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     MESSAGE("thefts she led: " << stops);
     CHECK(talked);
 }
-
-

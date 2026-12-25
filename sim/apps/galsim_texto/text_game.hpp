@@ -154,7 +154,8 @@ public:
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
     // 4: the day «el castro viejo» was first named (P1316).
-    static constexpr std::uint32_t kSaveVersion = 5;  // 5: the larder's memory after the world (despensa v2, D2)
+    // 5: the larder's memory after the world (despensa v2, D2).
+    static constexpr std::uint32_t kSaveVersion = 6;  // 6: whether colocar is on (FoundingOptions::sites, P1487)
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -184,6 +185,7 @@ public:
         std::int64_t theft_stops = 0;        // W15: the time of El común stopped by a theft (ADR 0063 §16.2.4)
         std::int64_t case_stops = 0;         // P1441: ... by what is known of a theft
         std::int64_t fight_stops = 0;        // P1448 (CT-W1): ... by a revenge announced or one of ours hurt in a fight
+        std::int64_t raid_stops = 0;         // P1532: ... by a party gone to their castro (with fight_stops in CT-W1)
         std::int64_t relays = 0;             // P1191: lives that ended (death or leaving) in Una vida
         std::int64_t relay_ends = 0;         // ... with nobody of her house nor her blood (VM2, shown)
         std::int64_t third_person = 0;       // TP1 (Iria, QA 4): a chat naming her, its speaker or her house as another's
@@ -254,6 +256,8 @@ public:
     };
     static constexpr std::uint32_t kWarningTheftCase = 101;  // P1441: more is known of a theft (who: the case)
     static constexpr std::uint32_t kWarningFight = 102;      // P1448: a revenge announced, one of ours in bed or dead of a fight
+    static constexpr std::uint32_t kWarningSite = 103;       // P1480: a house will raise its hut (who: the house)
+    static constexpr std::uint32_t kWarningRaid = 104;       // P1532: a party went to their castro (who: the case)
     std::vector<Warning> warnings(bool mountain_only) const;
     // ---- block 5, Una vida (c_game.cpp, bridge_text.cpp): the last view of a slot or
     // of the night, as show_slot and show_night wrote it, with the end of each part
@@ -296,6 +300,33 @@ public:
     bool house_sheet(PersonId house, std::ostream& out) const;
     bool larder_sheet(PersonId house, std::ostream& out) const;  // «despensa <casa>» by household id
     bool herd_sheet(PersonId house, std::ostream& out) const;    // «ganado» of one house, by household id
+    // ---- Colocar (construccion.md §5.8, P1480-P1489; sites_text.cpp). The huts that an order
+    // given today can still site (ConstructionSystem::in_site_window of tomorrow), in work order:
+    // the card of the report, «sitios» and Unreal read this one list.
+    struct SiteCardLine {
+        PersonId house = kNobody;          // household id
+        WorkId work = kNoWork;
+        std::int32_t members = 0;
+        std::int32_t children = 0;         // under work_age
+        std::size_t prefers = solar_code::kNoSite;  // its first marked, without the choices sent today
+        std::size_t next = solar_code::kNoSite;     // its first marked once another house chose that one
+        PersonId taken_by = kNobody;       // the house that was given its favourite today
+        PersonId same_as = kNobody;        // an earlier house of the card with the same favourite
+        std::size_t chosen = solar_code::kNoSite;   // given today (order 404 for tomorrow)
+        std::uint8_t chosen_state = solar_code::kFair;
+        std::uint8_t chosen_reason = solar_code::kNoReason;
+    };
+    std::vector<SiteCardLine> site_card() const;
+    bool site_card_founding() const;  // the huts of the card are those of the arrival (the card of the year 1)
+    // A house's solars as the text says them: provisional (the other huts of the card do not take
+    // their place) and with the choices sent today for other houses taken (`chosen_by`, the house).
+    std::vector<ConstructionSystem::SiteValue> site_view(PersonId house, std::vector<PersonId>* chosen_by = nullptr) const;
+    // The sheet of a solar for a house (the ficha on hover; Iria §5.8.2, 4). False if none.
+    bool site_sheet(PersonId house, std::size_t site, std::ostream& out) const;
+    // The words on a stake: the main reason («llano», «abrigo», «agua», «piedra», «lo que queda»)
+    // and the state («bueno», «sirve», «malo»).
+    static std::string site_reason_word(std::uint8_t reason);
+    static std::string site_state_word(std::uint8_t state);
     // The world and its systems, for the read-only view of galsim_game_world.
     World& bridge_world() noexcept { return world_; }
     CastroSetup bridge_systems() const;
@@ -461,7 +492,7 @@ public:
     static constexpr std::int64_t kMaxGameDays = 1000 * kDaysPerYear;
 
     // P1095 (Iria §20.11.2): the five steps of the chance to catch the thieves (PR3).
-    static std::string reach_words(Fixed reach);
+    static std::string reach_words(Fixed reach, bool we = false);  // `we`: she leads (P1541, «llegáis»)
 
 private:
     TextGame(const GameOptions& options, FoundingSetup&& setup);
@@ -811,10 +842,25 @@ private:
         std::vector<std::size_t> events;  // the case's events of the day (told in the stop, not in the news)
     };
     std::vector<CaseStop> case_stops(const ConflictSystem& cs, const World& w, std::int64_t day) const;
+    // P1532 (§21.25.3): the day a party went to their castro (event 128) stops,
+    // always after an 804 of yours, after the house alone only with wounds; its
+    // line (Iria §21.26.3), whether blows came (the coletilla) and the case.
+    struct RaidStop {
+        std::uint32_t number = 0;
+        std::string line;
+        bool blows = false;
+    };
+    std::vector<RaidStop> raid_stops(const World& w, std::int64_t day) const;
+    void show_raid_stop(std::ostream& out) const;
+    // «se la devolvieron al ver que iban en serio»…: what came of a raid (event 128), and the wounds of its clash.
+    std::string raid_result_words(const Event& e, const TheftCase& k, const World& w, bool& blows) const;
     // `cs` and `w`: the copy of the day lived (Una vida's night); by default the real world.
     std::uint32_t story_of(const Event& e, std::size_t index, const ConflictSystem* cs = nullptr, const World* w = nullptr) const;
     // QA 2 of the theft, point 10: the place of an event's line in its day (NewsLine::step).
-    static std::uint8_t story_step(std::uint32_t kind) noexcept;
+    // P1542: a fight between houses of ours is a story too (kInsideStory | conflict, its
+    // closing and its wounds of that day); there «acabó a golpes» goes before the wounds.
+    static constexpr std::uint32_t kInsideStory = 0x80000000U;
+    static std::uint8_t story_step(std::uint32_t kind, std::uint32_t story = 0) noexcept;
     std::string asking_words(PersonId id) const;  // QA 2 of the theft, point 14
     std::string sworn_close_line(const Event& e, const Conflict& c, const ConflictSystem& source, const World& lived) const;
     std::string case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const;
@@ -834,7 +880,7 @@ private:
     // `night`: told the night of the theft (false: at dawn, P1186; El común, true).
     std::string stop_default_lines(const Chase& c, bool you, const World& w, const ConflictSystem& cs,
                                    const AgendaSystem* ag, bool night = true) const;
-    std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs) const;
+    std::string stop_risk_lines(const Chase& c, const World& world, const ConflictSystem& cs, bool we = false) const;
     std::int64_t forced_theft_day_ = -1;  // the day of the last «robo-forzado» (P1476: a second one adds a theft)
     bool forced_stop_ = false;  // the report after a «seguir» stopped by a forced «dejar» (P1084)
     // The parte's line of events 57 and 62-66 (empty: nothing, or said elsewhere).
@@ -859,7 +905,8 @@ private:
     bool theft_cases_on() const noexcept;
     std::string case_house(PersonId house) const;
     bool act_ordered(std::int64_t day, std::uint32_t kind) const;
-    std::string case_short_line(const Event& e, const TheftCase& k) const;
+    // `from`: the world of `e` (Una vida's night: the copy of the day lived, P1541); by default the real one.
+    std::string case_short_line(const Event& e, const TheftCase& k, const World* from = nullptr) const;
     std::vector<std::string> case_marks(const TheftCase& k) const;
     std::string case_state_words(const TheftCase& k) const;
     // P1474, P1477, P1478 (Iria §21.19.3, §21.19.5): how a case known or ended goes, one
@@ -877,7 +924,18 @@ private:
         std::array<std::int32_t, food_code::kSpecies> lo{};  // {lo}: what came back, or what was taken
         std::array<std::int32_t, food_code::kSpecies> stolen{};
         bool back_part = false;                      // `lo` is what came back, fewer than were taken
+        std::int32_t hurt = 0;                       // P1600: ours wounded in the case (its chase or raid), alive
+        std::vector<PersonId> dead;                  // ... and ours dead of a wound of the case
     };
+    // P1600 (Iria §21.32): « (volvieron 2 heridos); murió Cloutius» of an ended case (empty: none).
+    std::string case_toll_words(const CaseState& st) const;
+    // P1596 (ADR 0063 §21.31.2, Iria §21.32): the relation with a neighbour in words (its
+    // distrust against the data's thresholds, and a revenge open); `why`, with its latest
+    // cause and when it passes.
+    std::string relation_words(std::uint8_t neighbour, bool why) const;
+    std::string case_end_words(const TheftCase& k, const CaseState& st) const;
+    // P1595 (Iria §21.32): up to `most` names, then « y otros {m}» (`others`) or « y {m} más».
+    std::string some_names(const std::vector<PersonId>& ids, std::size_t most, bool others) const;
     CaseState case_state(const TheftCase& k, const ConflictSystem& cs, const World& w) const;
     std::string case_state_reply(const LifeSystem::TalkLine& line, const TheftCase& k, const ConflictSystem& cs, const World& w) const;
     // P1477: the case of a 10g line, when the castro knows today who it was (nullptr otherwise).
@@ -885,6 +943,17 @@ private:
     void show_thefts(std::ostream& out) const;
     std::string theft_paths_words() const;  // P1475 (Iria §21.19.1): the three ways to find out who it was
     void theft_help(std::ostream& out) const;  // «ayuda robos»
+    // Colocar (sites_text.cpp): the orders sent today of kind 404 (work, solar), the card in the
+    // report, «sitios [<casa>] [<n.º>]», «sitio <casa> <n.º>», «ayuda sitios» and the stop of
+    // «seguir hasta aviso» (a hut opened today after the year 1).
+    bool sites_on() const noexcept;
+    std::vector<std::pair<WorkId, std::size_t>> sites_sent() const;
+    void show_site_card(std::ostream& out) const;
+    void show_sites(std::span<const std::string_view> words, std::ostream& out) const;
+    void site_command(std::span<const std::string_view> words, std::ostream& out);
+    void sites_help(std::ostream& out) const;
+    std::vector<Warning> site_warnings() const;
+    std::string site_house_words(PersonId house) const;  // «Casa de Boutia»
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
     std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;

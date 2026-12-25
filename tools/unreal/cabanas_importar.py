@@ -114,6 +114,8 @@ SLOT_LOOK = {
     # tools/render/objetos_juego.py OBJ_SLOTS
     "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
     "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
+    # tools/render/herramientas_juego.py (bronze hilt and sheath fittings of the dagger)
+    "bronce": ((0.30, 0.20, 0.08), 0.45),
     "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
     # tools/render/interiores_juego.py INT_SLOTS ("brasas" also needs its emissive: docs/tareas-pc.md 3.32)
     "suelo": ((0.115, 0.085, 0.06), 0.9), "ceniza": ((0.30, 0.29, 0.27), 1.0), "brasas": ((0.02, 0.015, 0.012), 0.8),

@@ -410,6 +410,10 @@ struct CastroZones {
     // without a full fire for the next night (sorted by house; the rest have
     // it) and the counters since enabled.
     std::int32_t houses = 0;
+    // Derived (not saved; rebuilt after loading): the houses at the last burn, each weighted by
+    // the wood its solar asks in the high-use months (ConstructionSystem::winter_wood_factor;
+    // construccion.md §5.8, P1484). With every factor 1 it is `houses`.
+    Fixed winter_houses;
     std::vector<std::pair<PersonId, std::uint8_t>> hearths;  // (house, kFirePoor or kFireNone)
     std::int64_t run_minutes = 0;   // minutes (work and walk) of whoever went for wood on their own
     std::int64_t run_slots = 0;
@@ -437,6 +441,7 @@ public:
     // 700-703 (zones), 710-711 (errands) and 750 (command an errand, with a prestige system).
     OrderResult on_order(World& world, const Order& order) override;
     bool has_state() const noexcept override { return !castros_.empty(); }
+    void after_load(const World& world) override;  // CastroZones::winter_houses
 
     // Switches the counting on for a castro (FoundingOptions::zones; the first
     // zone or errand order does it too). False if already on or unknown.
@@ -613,6 +618,14 @@ private:
     void new_season(World& world, CastroZones& c, std::int32_t season, std::int32_t year);
     // Sets the wood of the next night aside for each house (P510).
     void burn_wood(World& world, CastroZones& c, std::int32_t month);
+    // The houses of a castro (named by their lowest member, sorted) with their members and the
+    // factor of their wood in the high-use months (P1484).
+    struct WoodHouse {
+        PersonId house = kNobody;
+        bool arms = false;
+        Fixed factor = Fixed::one();
+    };
+    std::vector<WoodHouse> wood_houses(const World& world, const CastroZones& c) const;
     void update_plenty(World& world, CastroZones& c, std::int32_t month);
     void grow(Fixed& stock, const ZoneKind& kind, Fixed cap) const;
     Fixed cap_of(const Zone& zone) const noexcept;

@@ -48,6 +48,8 @@ SHEET = os.path.join(ROOT, "docs", "capturas", "herramientas-mano.jpg")
 cj.SLOTS.update({
     "madera_mango": ("mango de madera dura (fresno o roble), sin corteza, más oscuro y pulido donde agarra la mano",
                      (0.26, 0.17, 0.09), 0.7),
+    "bronce": ("bronce fundido, dorado oscuro gastado con pátina en los huecos; brillante donde roza la mano",
+               (0.30, 0.20, 0.08), 0.45),
 })
 LODS = cj.LODS
 SIDES = {0: 1.0, 1: 0.5, 2: 0.25}
@@ -717,41 +719,40 @@ def javelin(lod, rng):
 
 
 def dagger(lod, rng):
-    """Antenna dagger (puñal de antenas) of the Hierro II of the Northwest, as a reconstruction: iron blade of 22 cm,
-    4.4 cm wide at the base and almost triangular, with a midrib; guard whose arms drop towards the blade in a kink
-    (as the museum describes the Vilalba type); grip of 9 cm, wood over the tang with an iron ring in the middle;
-    pommel bar with the two short antennae curving up and out, ending in knobs. 35 cm in all. Grip along Z, blade above,
-    edges to +-X."""
+    """Antenna dagger (puñal de antenas) of the Northwest, as a reconstruction (Iria, 26-12): hilt of cast bronze in
+    one piece (guard dropping towards the blade in a kink, grip with a ring in the middle, pommel bar with the two
+    antennae curving up and out, ending in knobs) and an iron blade of 18.5 cm, 5.6 cm wide at the base, almost
+    triangular, with a midrib. 29 cm in all. Grip along Z, blade above, edges to +-X."""
     m = cj.Mesh()
-    # grip: wooden plates over the tang, oval 2.4 x 1.8 cm, a little waisted
-    zs = np.linspace(-0.046, 0.046, ns(10, lod, 3))
-    r = np.interp(zs, [-0.046, -0.03, 0.0, 0.03, 0.046], [0.0115, 0.0120, 0.0108, 0.0120, 0.0118])
-    rod(m, [(0, 0, z) for z in zs], list(r), list(r * 0.75), ns(14, lod, 6), rng=rng, noise=0.02, twist_ref=(1, 0, 0),
-        col=lambda k, s: wood_col([(-0.045, 0.045)], 0.1)(k, s, zs[k]))
-    rod(m, [(0, 0, -0.004), (0, 0, 0.0), (0, 0, 0.004)], [0.0116, 0.0122, 0.0116], [0.0088, 0.0094, 0.0088],
-        ns(14, lod, 6), slot="hierro", col=lambda k, s: (0.4, 0.0, 0.6), twist_ref=(1, 0, 0))
-    # guard: a flat bar whose arms drop towards the blade in a kink
+    # grip: cast bronze, oval 2.3 x 1.7 cm, a little waisted; B worn bright where the hand holds it
+    zs = np.linspace(-0.040, 0.040, ns(10, lod, 3))
+    r = np.interp(zs, [-0.040, -0.026, 0.0, 0.026, 0.040], [0.0110, 0.0115, 0.0104, 0.0115, 0.0112])
+    rod(m, [(0, 0, z) for z in zs], list(r), list(r * 0.75), ns(14, lod, 6), slot="bronce", twist_ref=(1, 0, 0),
+        col=lambda k, s: (0.30 if k in (0, len(zs) - 1) else 0.15, 0.0, 0.85 if 0 < k < len(zs) - 1 else 0.5))
+    rod(m, [(0, 0, -0.004), (0, 0, 0.0), (0, 0, 0.004)], [0.0112, 0.0120, 0.0112], [0.0085, 0.0092, 0.0085],
+        ns(14, lod, 6), slot="bronce", col=lambda k, s: (0.45, 0.0, 0.6), twist_ref=(1, 0, 0))
+    # guard: a flat bar whose arms drop towards the blade in a kink (5.8 cm, over the 5.6 cm of the blade)
     gs = ns(10, lod, 5)
-    guard = [(-0.030, 0, 0.061), (-0.027, 0, 0.053), (-0.019, 0, 0.049), (0.0, 0, 0.047), (0.019, 0, 0.049),
-             (0.027, 0, 0.053), (0.030, 0, 0.061)]
+    guard = [(-0.031, 0, 0.052), (-0.028, 0, 0.045), (-0.020, 0, 0.042), (0.0, 0, 0.040), (0.020, 0, 0.042),
+             (0.028, 0, 0.045), (0.031, 0, 0.052)]
     rod(m, guard, [0.0026, 0.0034, 0.0040, 0.0045, 0.0040, 0.0034, 0.0026], [0.0030, 0.0040, 0.0050, 0.0060,
-        0.0050, 0.0040, 0.0030], gs, slot="hierro", col=lambda k, s: (0.45, 0.0, 0.5))
+        0.0050, 0.0040, 0.0030], gs, slot="bronce", col=lambda k, s: (0.5, 0.0, 0.5))
     # pommel bar and antennae, ending in knobs
-    ant = [(-0.0275, 0, -0.0735), (-0.0262, 0, -0.0665), (-0.0195, 0, -0.0585), (-0.009, 0, -0.0535), (0.0, 0, -0.052),
-           (0.009, 0, -0.0535), (0.0195, 0, -0.0585), (0.0262, 0, -0.0665), (0.0275, 0, -0.0735)]
-    rod(m, ant, [0.0026, 0.0030, 0.0034, 0.0042, 0.0046, 0.0042, 0.0034, 0.0030, 0.0026], None, gs, slot="hierro",
-        col=lambda k, s: (0.5, 0.0, 0.55 + 0.3 * (k in (3, 4, 5))))
+    ant = [(-0.0255, 0, -0.0655), (-0.0242, 0, -0.0590), (-0.0180, 0, -0.0515), (-0.008, 0, -0.0470), (0.0, 0, -0.046),
+           (0.008, 0, -0.0470), (0.0180, 0, -0.0515), (0.0242, 0, -0.0590), (0.0255, 0, -0.0655)]
+    rod(m, ant, [0.0026, 0.0030, 0.0034, 0.0042, 0.0046, 0.0042, 0.0034, 0.0030, 0.0026], None, gs, slot="bronce",
+        col=lambda k, s: (0.55, 0.0, 0.55 + 0.3 * (k in (3, 4, 5))))
     for sx in (-1, 1):
-        c = np.array([sx * 0.0281, 0.0, -0.0778])
+        c = np.array([sx * 0.0261, 0.0, -0.0698])
         d = unit([sx * 0.15, 0, -1.0])
         kz = [-0.0048, -0.0035, 0.0, 0.0035, 0.0052]
-        cj.tube(m, [c + d * z for z in kz], [0.0016, 0.0036, 0.0050, 0.0036, 0.0006], ns(10, lod, 5), "hierro",
-                col=(0.3, 0.0, 0.8))
+        cj.tube(m, [c + d * z for z in kz], [0.0016, 0.0036, 0.0050, 0.0036, 0.0006], ns(10, lod, 5), "bronce",
+                col=(0.3, 0.0, 0.85))
     # blade: two halves round a midrib, nearly triangular
     nb = ns(22, lod, 6)
     t = np.linspace(0, 1, nb)
-    zb = 0.050 + 0.222 * t
-    half = 0.022 * (1 - t) ** 0.85 * (1 + 0.06 * np.sin(np.pi * t)) + 0.0008
+    zb = 0.043 + 0.175 * t
+    half = 0.0272 * (1 - t) ** 1.0 * (1 + 0.05 * np.sin(np.pi * t)) + 0.0008
     rib = 0.0062 * (1 - t) + 0.0016
     for s in (1, -1):
         blade(m, [(0, 0, z) for z in zb], [(s * hw, 0, z) for hw, z in zip(half, zb)], rib, bevel=0.40, rng=rng,
@@ -843,31 +844,32 @@ def knife_sheath(lod, rng):
 
 
 def dagger_sheath(lod, rng):
-    """The dagger's sheath: wood covered with leather, the mouth flared to take the guard, an iron chape knob at the
-    point; a loop at the back for the belt. Hangs point-down from the mouth (z = 0); SM_Herr_Punal goes in at the
-    socket «Punal»."""
+    """The dagger's sheath: wood covered with leather, with a bronze chape knob at the point and a bronze sheet band
+    at the mouth, matching the hilt (Iria, 26-12: Cuadrado's Iberian analogy and Taramundi, not verified); a leather
+    loop at the back for the belt. Hangs point-down from the mouth (z = 0); SM_Herr_Punal goes in at the socket
+    «Punal»."""
     m = cj.Mesh()
-    L = 0.236
-    piv = 0.052
+    L = 0.191
+    piv = 0.045
 
-    def tb(d):
-        return float(np.clip((piv + d - 0.050) / 0.222, 0, 1))
+    def tb(d):                       # blade parameter of the dagger at depth d (see dagger())
+        return float(np.clip((piv + d - 0.043) / 0.175, 0, 1))
 
-    outline = lambda d: (0.0, 0.022 * (1 - tb(d)) ** 0.85 * (1 + 0.06 * math.sin(math.pi * tb(d))) + 0.0048  # noqa: E731
+    outline = lambda d: (0.0, 0.0272 * (1 - tb(d)) * (1 + 0.05 * math.sin(math.pi * tb(d))) + 0.0048  # noqa: E731
                          + 0.012 * max(0.0, 1 - d / 0.028) ** 2)
     hy_of = lambda d: 0.0075 - 0.0030 * min(1.0, d / L) + 0.0035 * max(0.0, 1 - d / 0.028)  # noqa: E731
     sheath(m, lod, rng, L, outline, hy_of, tip_r=0.004)
-    # the iron chape: a small knob at the point
+    # the bronze chape: a small knob at the point
     f0 = len(m.f)
     oj.lathe(m, [(0.0, -L - 0.013), (0.0050, -L - 0.010), (0.0062, -L - 0.005), (0.0050, -L + 0.001),
-                 (0.0, -L + 0.002)], ns(14, lod, 6), "hierro", rng, jitter=0.0,
-             col=lambda rr, z, a: (0.35, 0.05, 0.6))
+                 (0.0, -L + 0.002)], ns(14, lod, 6), "bronce", rng, jitter=0.0,
+             col=lambda rr, z, a: (0.35, 0.05, 0.7))
     orient_closed(m, f0)
-    # a leather band at the mouth (the edge of the covering, folded over)
+    # the bronze mouth: a sheet band round the mouth, a little proud of the leather
     cx, hx = outline(0.004)
-    rings = [rr_section((cx, 0, z), (1, 0, 0), hx + 0.0012, (0, 1, 0), hy_of(0.004) + 0.0012, n=ns(16, lod, 6),
-                        round_=0.55) for z in (0.0015, -0.012)]
-    loft(m, rings, "cuero", lambda k, s: (0.25, 0.0, 0.8))
+    rings = [rr_section((cx, 0, z), (1, 0, 0), hx + 0.0014, (0, 1, 0), hy_of(0.004) + 0.0014, n=ns(16, lod, 6),
+                        round_=0.55) for z in (0.0015, -0.014)]
+    loft(m, rings, "bronce", lambda k, s: (0.35, 0.0, 0.8))
     belt_loop(m, lod, 0.0, hy_of(0.03), -0.055, 0.004, width=0.022)
     socks = [("Cinto", (0.0, -hy_of(0.03) - 0.006, -0.026), (1, 0, 0), (0, 1, 0),
               "el cinto pasa por la presilla: X a lo largo del cinto, Z del cinto hacia fuera del cuerpo (la vaina)"),
@@ -1018,24 +1020,24 @@ def catalogue():
               "25-12), la misma punta y el pie sin hierro",
               "¿Vale el pie del asta sin regatón (ahorra hierro), o la jabalina lo llevaba como la lanza?"),
         piece("SM_Herr_Punal", dagger, "arma",
-              "Puñal de antenas: hoja de hierro de 22 cm, 4,4 cm en la base y casi triangular, con nervio; guarda de "
-              "brazos que bajan hacia la hoja en quiebro; puño de 9 cm de cachas de madera sobre la espiga con un anillo "
-              "de hierro en medio; pomo de barra con las dos antenas que suben y se abren y acaban en botones. 35 cm en "
-              "total. Para la fiesta y la lucha corta; el día a día va con el cuchillo (Iria, 25-12).",
+              "Puñal de antenas: empuñadura de bronce fundido de una pieza (guarda de brazos que bajan hacia la hoja "
+              "en quiebro, puño de 8 cm con un anillo en medio y pomo de barra con las dos antenas que suben y se abren "
+              "y acaban en botones), de color dorado oscuro gastado; hoja de hierro de 18 cm, 5,6 cm en la base y casi "
+              "triangular, con nervio. 30 cm en total. Para la fiesta y la lucha corta; el día a día va con el cuchillo "
+              "(Iria, 25-12).",
               "consenso: el puñal de antenas es característico del Noroeste, con tipos propios (Cariño, Vilalba; "
-              "guerra-creencias-y-comercio.md 1.1); [DEBATIDO] su cronología (el tipo Cariño se parece a espadas del "
-              "Bronce Final); [RECONSTRUCCIÓN] la forma concreta, el material del puño, el hierro y las medidas: no hay "
-              "en la biblia ninguna pieza medida ni dibujada",
-              "Para Iria: (1) ¿hay un puñal de antenas del Noroeste medido y fechado que podamos seguir (forma, largo, "
-              "puño)? (2) Si los tipos Cariño y Vilalba son de bronce fundido y anteriores, ¿qué llevaría un hombre "
-              "armado hacia el 300 a. C.: un puñal de antenas de hierro como este, otro tipo o solo el cuchillo? "
-              "(3) ¿Puño de madera sobre espiga o todo de hierro?"),
+              "guerra-creencias-y-comercio.md 1.1); [DEBATIDO] su cronología; [SIN VERIFICAR, con indicios] el puño de "
+              "bronce con hoja de hierro (extractos de Taramundi, Viladonga y Ourense que coinciden; Iria, 26-12); "
+              "[RECONSTRUCCIÓN] la forma concreta y las medidas (Taramundi 24,3 cm [SIN VERIFICAR]; ibéricos 30-34 cm, "
+              "Cuadrado)",
+              None),
         piece("SM_Herr_Punal_Vaina", dagger_sheath, "vaina",
-              "Vaina del puñal, al cinto: madera forrada de cuero, la boca abierta para recibir la guarda, un botón de "
-              "hierro en la contera y una presilla de cuero detrás para el cinto; 25 cm. El puñal entra en el socket "
+              "Vaina del puñal, al cinto: madera forrada de cuero, con contera de botón y embocadura de chapa de bronce, "
+              "a juego con el puño, y una presilla de cuero detrás para el cinto; 21 cm. El puñal entra en el socket "
               "«Punal» (sin el puñal, la vaina vacía).",
-              "[RECONSTRUCCIÓN] completa: no hay en la biblia ninguna vaina del Noroeste descrita",
-              "¿Vaina de cuero y madera con contera de botón, o se conocen vainas metálicas en el Noroeste?",
+              "analogía ibérica (Cuadrado, leída) y Taramundi [SIN VERIFICAR]; [RECONSTRUCCIÓN] la madera, el cuero y "
+              "la presilla",
+              None,
               pivote="la boca de la vaina, en su centro; cuelga hacia -Z"),
         piece("SM_Herr_Cuchillo_Vaina", knife_sheath, "vaina",
               "Vaina del cuchillo, al cinto: cuero doblado alrededor de la hoja y cosido por el lado del filo con un "
@@ -1250,8 +1252,12 @@ def hand_ref(m, pos, x, z, r_grip, fdir, forearm=0.24, open_=0.0):
 
 
 def set_iron_look(mats):
-    """Preview only: iron metallic and the burnished pottery glossier (the library materials do this in Unreal)."""
-    for slot, rgb, metal, rough in (("hierro", (0.16, 0.145, 0.13), 0.8, 0.42), ("ceramica", (0.05, 0.042, 0.034), 0.0, 0.62)):
+    """Preview only: iron and bronze metallic and the burnished pottery glossier (the library materials do this in
+    Unreal)."""
+    for slot, rgb, metal, rough in (("hierro", (0.16, 0.145, 0.13), 0.8, 0.42), ("ceramica", (0.05, 0.042, 0.034), 0.0, 0.62),
+                                    ("bronce", (0.36, 0.24, 0.10), 0.85, 0.40)):
+        if slot not in mats:
+            continue
         nt = mats[slot].node_tree
         for nd in nt.nodes:
             if nd.type == "RGB":

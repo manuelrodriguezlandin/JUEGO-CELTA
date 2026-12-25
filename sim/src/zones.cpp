@@ -676,6 +676,7 @@ bool ZonesSystem::enable(World& world, SettlementId settlement) {
         const PersonId h = agenda_ != nullptr ? agenda_->household_of(id) : kNobody;
         if (all[id - 1].home == settlement && (h == id || h == kNobody)) ++c.houses;
     }
+    c.winter_houses = Fixed::from_int(c.houses);
     const ZoneKind& wood = data_.kinds[kWood];
     const std::int32_t month = month_of(world.date().day_of_year);
     const bool high = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
@@ -1229,35 +1230,64 @@ void ZonesSystem::on_day(World& world) {
 
 // ------------------------------------------------------------------ the woodpile (P510)
 
-void ZonesSystem::burn_wood(World& world, CastroZones& c, std::int32_t month) {
+std::vector<ZonesSystem::WoodHouse> ZonesSystem::wood_houses(const World& world, const CastroZones& c) const {
     const ZoneKind& wood = data_.kinds[kWood];
-    c.hearths.clear();
-    if (wood.high_use_mask == 0) return;
     const std::span<const Person> all = world.people().all();
     const std::int64_t today = world.days_elapsed();
     // The houses (named by their lowest member) and whether someone of
     // edad_min of the wood and not in bed is in each, to bring gorse.
-    std::vector<std::pair<PersonId, bool>> members;
+    struct Member {
+        PersonId house;
+        PersonId id;
+        bool arms;
+    };
+    std::vector<Member> members;
     for (const PersonId id : world.people().living()) {
         if (all[id - 1].home != c.id) continue;
         const PersonId h = agenda_ != nullptr && agenda_->household_of(id) != kNobody ? agenda_->household_of(id) : id;
         const bool arms = People::age_years(all[id - 1], today) >= wood.min_age && (needs_ == nullptr || !needs_->bedridden(id));
-        members.emplace_back(h, arms);
+        members.push_back(Member{h, id, arms});
     }
-    std::sort(members.begin(), members.end());
-    std::vector<std::pair<PersonId, bool>> houses;
-    for (const auto& [h, arms] : members) {
-        if (houses.empty() || houses.back().first != h) {
-            houses.emplace_back(h, arms);
-        } else if (arms) {
-            houses.back().second = true;
+    std::sort(members.begin(), members.end(), [](const Member& a, const Member& b) {
+        return a.house != b.house ? a.house < b.house : a.id < b.id;
+    });
+    std::vector<WoodHouse> houses;
+    std::vector<PersonId> ids;
+    for (std::size_t i = 0; i < members.size(); ++i) {
+        if (houses.empty() || houses.back().house != members[i].house) houses.push_back(WoodHouse{members[i].house, false, Fixed::one()});
+        houses.back().arms = houses.back().arms || members[i].arms;
+        ids.push_back(members[i].id);
+        if (i + 1 == members.size() || members[i + 1].house != members[i].house) {
+            if (construction_ != nullptr) houses.back().factor = construction_->winter_wood_factor(ids);  // P1484
+            ids.clear();
         }
     }
+    return houses;
+}
+
+void ZonesSystem::after_load(const World& world) {
+    for (CastroZones& c : castros_) {
+        c.winter_houses = Fixed::zero();
+        for (const WoodHouse& h : wood_houses(world, c)) c.winter_houses += h.factor;
+    }
+}
+
+void ZonesSystem::burn_wood(World& world, CastroZones& c, std::int32_t month) {
+    const ZoneKind& wood = data_.kinds[kWood];
+    c.hearths.clear();
+    if (wood.high_use_mask == 0) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<WoodHouse> houses = wood_houses(world, c);
     c.houses = static_cast<std::int32_t>(houses.size());
+    c.winter_houses = Fixed::zero();
+    for (const WoodHouse& h : houses) c.winter_houses += h.factor;
     const bool high = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
     const Fixed per_house = high ? wood.use_high : wood.use_low;
     if (houses.empty() || per_house <= Fixed::zero()) return;
-    const Fixed use = per_house * Fixed::from_int(c.houses);
+    // In the high-use months each house burns as its solar asks (P1484; 1 without one).
+    const auto use_of = [&](const WoodHouse& h) { return high ? per_house * h.factor : per_house; };
+    Fixed use;
+    for (const WoodHouse& h : houses) use += use_of(h);
     if (c.wood >= use) {
         c.wood -= use;
         c.wood_burnt += use;
@@ -1266,7 +1296,14 @@ void ZonesSystem::burn_wood(World& world, CastroZones& c, std::int32_t month) {
     // Short: the wood covers some houses fully (in turns, from a house that
     // changes every day); the others burn what they find (poor fire) or, with
     // a storm this afternoon or nobody to bring gorse, go without fire.
-    const std::int64_t covered = (c.wood / per_house).floor_int();
+    const auto n = static_cast<std::int64_t>(houses.size());
+    const std::int64_t start = today % n;
+    std::int64_t covered = 0;
+    for (Fixed taken; covered < n; ++covered) {
+        const Fixed u = use_of(houses[static_cast<std::size_t>((start + covered) % n)]);
+        if (taken + u > c.wood) break;
+        taken += u;
+    }
     c.wood_burnt += c.wood;
     c.wood = Fixed::zero();
     bool storm = false;
@@ -1275,12 +1312,10 @@ void ZonesSystem::burn_wood(World& world, CastroZones& c, std::int32_t month) {
         // A storm in the afternoon, when the gorse would be brought.
         storm = w.rain[agenda_code::kAfternoon] == weather_code::kStorm;
     }
-    const auto n = static_cast<std::int64_t>(houses.size());
-    const std::int64_t start = today % n;
     for (std::int64_t i = covered; i < n; ++i) {
-        const auto& [h, arms] = houses[static_cast<std::size_t>((start + i) % n)];
-        const bool none = storm || !arms;
-        c.hearths.emplace_back(h, none ? kFireNone : kFirePoor);
+        const WoodHouse& h = houses[static_cast<std::size_t>((start + i) % n)];
+        const bool none = storm || !h.arms;
+        c.hearths.emplace_back(h.house, none ? kFireNone : kFirePoor);
     }
     std::sort(c.hearths.begin(), c.hearths.end());
     for (const auto& [h, level] : c.hearths) {
@@ -1307,7 +1342,9 @@ std::int64_t ZonesSystem::wood_days(SettlementId settlement, std::int32_t month)
     const ZoneKind& wood = data_.kinds[kWood];
     if (c == nullptr || c->houses <= 0 || wood.high_use_mask == 0 || month < 0 || month > 11) return -1;
     const bool high = ((static_cast<unsigned>(wood.high_use_mask) >> month) & 1U) != 0;
-    const Fixed per_day = (high ? wood.use_high : wood.use_low) * Fixed::from_int(c->houses);
+    // The high-use months with each house's solar (P1484): the weight of the last burn.
+    const Fixed houses = high && c->winter_houses > Fixed::zero() ? c->winter_houses : Fixed::from_int(c->houses);
+    const Fixed per_day = (high ? wood.use_high : wood.use_low) * houses;
     if (per_day <= Fixed::zero()) return -1;
     return (c->wood / per_day).floor_int();
 }

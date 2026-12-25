@@ -1,0 +1,9 @@
+# P1533 (ADR 0063 §21.25.1): dos robos la misma noche, una persona en una sola partida. Semilla
+# 41 con --pruebas: roban a la casa de Veroblius y a la de Caturo. Cada casa robada sale tras
+# lo suyo; al dejar el robo 1, Nicer pasa a la partida del 2.
+robo-forzado 10
+dia
+perseguir 2 juntar 8
+perseguir 1 dejar
+dia
+fin

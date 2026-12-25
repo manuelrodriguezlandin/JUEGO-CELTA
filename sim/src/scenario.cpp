@@ -449,6 +449,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         for (const PersonId id : group) (void)world.move_person(id, founded, event_kind::move_reason::kFounding);
         if (options.skills) systems.skills->enable(world, founded);
         systems.assembly->set_player_settlement(founded);
+        systems.construction->set_sites(options.sites);  // P1487 (not saved: only the criteria's «before» turns it off)
         if (options.construction && options.agenda) systems.construction->enable(world, founded);
         if (options.agenda) {
             systems.agenda->set_enabled(true);

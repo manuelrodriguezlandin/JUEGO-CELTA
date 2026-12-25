@@ -339,6 +339,13 @@ SOLAR PARA LA CASA DE BOUTIA · bueno (ramo)
 - **El viento sin dato:** la dirección dominante está [SIN VERIFICAR]; hasta que Iria la dé, el abrigo es el del parapeto y el sol, y así se dice en el códice.
 - **Malo frente a «no se puede»:** si el aspa y el rayado se confunden en la primera prueba, el aspa pasa a la ficha y el terreno solo enseña el rayado.
 
+**Tras la primera medida de Antía** (Roi, 25-12-2026; provisionales P1603–P1606, sin medir). CL1–CL4 cumplen, pero con 28 solares todas las casas del año 1 tienen un sitio bueno (172 de 172): no hay nada que repartir justo cuando la demo lo enseña.
+- **Año 1, solo los solares del primer recinto** (P1603): la tarjeta de la fundación ofrece los 13 de P319 (el castro crece desde dentro, P1275); los otros 15 se abren a partir del año 2. No se tocan los umbrales: el problema es la abundancia, no la nota. Si con 13 siguen saliendo buenos para todas, entonces sube «bueno» a valor ≥ +3 (una sola palanca cada vez).
+- **CL5 (nueva):** en el año 1, en al menos 14 de 20 semillas, dos o más casas tienen el mismo primer marcado, y la mediana de casas con un sitio bueno libre al llegar su turno de la tarjeta queda entre el 40 y el 80 %.
+- **La cabaña empezada (P37) no viaja** (P1604): las de la fundación llegan en su solar, y la ficha lo dice como razón a favor sin icono («Ya está empezada aquí»). Si el jugador la cambia de sitio, la obra empieza de cero en el nuevo solar (con su desbroce y su allanado) y la madera y la piedra ya puestas vuelven al montón a la mitad; las jornadas se pierden. La tarjeta lo avisa en una línea antes del clic. Así mover es un dilema con coste visible, no un truco gratis.
+- **Piedra** (P1605): la razón principal pasa a ser la nota a favor en la que **ese solar destaca más frente a los demás libres** (su nota menos la mediana de los libres); al empate, el orden de la tabla. La piedra sale cuando de verdad distingue al sitio. Si aun así no sale nunca, se queda en la ficha y en la consecuencia, sin icono: no se inventan diferencias.
+- **Sol y sombra** (P1606): no se fuerzan. En la demo el abrigo es del relieve y del viento; «sol» y «sombra» quedan para cuando se coloque en cualquier punto de la croa (§5.6). El códice lo dice.
+
 #### 5.8.1 Para Antía (lo programa después; no ahora)
 
 **Lo que ya hay:** los 13 solares de `construccion.json` (`tipo: solar`, `x_dm`, `y_dm`, `diametro_max_dm`), `ConstructionSystem::find_site` (el primer solar libre de la lista) y `site_free`, la orden 400 con su sitio (`sugerir-obra <casa> cabaña x y` en el texto) y, como modelo de «la ayuda propone», `ZonesSystem::suggested()` y `zona sugerir`. No hay ninguna valoración de sitios.

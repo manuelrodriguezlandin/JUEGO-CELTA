@@ -155,6 +155,34 @@ inline constexpr std::uint8_t kOtherWork = 6;  // the house is on another work t
 constexpr bool fixable(std::uint8_t why) noexcept { return why == kMaterial || why == kPeople; }
 }  // namespace stall_code
 
+// The site of a hut (construccion.md §5.8, P1480-P1489; ADR 0043 «Colocar»): the
+// four criteria of a solar, its state for a house and why. Never renumber.
+namespace solar_code {
+// Criteria, in the order of the table of §5.8 (the tie of the main reason, P1486).
+inline constexpr std::uint8_t kNoteSlope = 0;    // «llano»
+inline constexpr std::uint8_t kNoteShelter = 1;  // «abrigo»
+inline constexpr std::uint8_t kNoteWater = 2;    // «agua»
+inline constexpr std::uint8_t kNoteStone = 3;    // «piedra»
+inline constexpr std::size_t kCriteria = 4;
+inline constexpr std::uint8_t kNoReason = 0xFF;  // nothing in favour: «lo que queda»
+// State of a solar for a house (P1485): ramo, madeja, aspa.
+inline constexpr std::uint8_t kGood = 0;  // «bueno»
+inline constexpr std::uint8_t kFair = 1;  // «sirve»
+inline constexpr std::uint8_t kBad = 2;   // «malo»
+// Whether a solar can take the hut (§4.2): the hatching, not a state.
+inline constexpr std::uint8_t kFree = 0;
+inline constexpr std::uint8_t kTooSmall = 1;  // «Aquí no cabe la cabaña.»
+inline constexpr std::uint8_t kTaken = 2;     // «Aquí ya se va a levantar otra.» (or a hut stands)
+// Where the shelter of a solar comes from ("abrigo_por", paleoambiente.md §1.3).
+inline constexpr std::uint8_t kByNone = 0;
+inline constexpr std::uint8_t kBySun = 1;    // against the north parapet: out of the cold wind, the sun on the door
+inline constexpr std::uint8_t kByWall = 2;   // against the east parapet
+inline constexpr std::uint8_t kByRain = 3;   // the east half: the croa between it and the rain wind
+inline constexpr std::uint8_t kByEdge = 4;   // the west edge without parapet
+inline constexpr std::uint8_t kByShade = 5;  // the shade of the south parapet in midwinter
+inline constexpr std::size_t kNoSite = SIZE_MAX;
+}  // namespace solar_code
+
 // Test order that forces the norm 100 without a vote (criteria tools):
 // target = settlement, params = {p0, p1}.
 inline constexpr std::uint32_t kTestBuildNorm = order_kind::kTestFirst + 0x0B00U;
@@ -234,13 +262,24 @@ struct BuildWorkDef {
     std::int32_t life_max_days = 0;
     Fixed m2_per_person;
     bool uses_cover = false;
+    // A house (P1484, §5.8): the positions of the tasks that take the site's extra
+    // workdays: levelling a slope ("sitio_allanar") and hauling stone ("sitio_acarreo").
+    std::uint8_t level_task = 0xFF;
+    std::uint8_t haul_task = 0xFF;
 };
 
 struct BuildSite {
+    std::string id;
     std::string castro;
     std::int32_t x_dm = 0;
     std::int32_t y_dm = 0;
     std::int32_t max_diameter_dm = 0;
+    // "sitio" (P1488): baked from the relief by tools/render/lugares_terreno.py --hornear-sitios.
+    Fixed slope_pct;                                // rise across the circle / its diameter, %
+    std::int32_t shelter = 0;                       // -2..+2
+    std::uint8_t shelter_by = solar_code::kByNone;   // where it comes from
+    Fixed water_min;                                // minutes on foot from the water, loaded
+    Fixed stone_min;                                // minutes on foot from the stone, loaded
 };
 
 // Named parameters ("parametro" records; kBuildParameters in construction.cpp and
@@ -275,6 +314,21 @@ struct BuildParams {
     std::int32_t croa_x_dm = 465;
     std::int32_t croa_y_dm = 275;
     std::int32_t stall_days = 14;  // P1353: days without advance before the report says why
+    // The site of a hut (§5.8, P1484-P1487; equilibrio, sin medir).
+    Fixed site_flat_pct;        // slope <= this: «llano», +1
+    Fixed site_steep_pct;       // slope > this: «hay que allanar», -1
+    Fixed site_water_near_min;  // minutes over the castro's nearest solar <= this: +1
+    Fixed site_water_far_min;   // >= this: -1
+    Fixed site_stone_near_min;
+    Fixed site_stone_far_min;
+    std::int32_t site_many_mouths = 7;  // people: the water counts double
+    std::int32_t site_good_value = 2;   // value >= this and no note at -2: bueno
+    std::int32_t site_bad_value = -1;   // value <= this, or a note at -2: malo
+    Fixed site_level_days;              // workdays to level, per point of slope over site_flat_pct
+    Fixed site_haul_days;               // workdays of hauling, per minute over the castro's nearest stone
+    std::int32_t site_wood_pct = 6;     // % less (more) wood in the high-use months per point of shelter
+    Fixed site_water_turn_pct;          // % of a turn of «agua y leña» per person and minute over the nearest water
+    std::int32_t site_choose_days = 1;  // a hut can be sited by order 404 until opened + this
 };
 
 class ConstructionData {
@@ -505,6 +559,54 @@ public:
     // kin (campaign P267), on the last day processed.
     std::int32_t houses_without_roof(const World& world, SettlementId settlement) const;
 
+    // ---- The site of a hut (construccion.md §5.8, P1480-P1489).
+    // One solar for one house: whether it can take the hut, its four notes, value, state, the
+    // main reason and its place among the house's marked ones (1-3, 0 none).
+    struct SiteValue {
+        std::size_t site = solar_code::kNoSite;  // index in ConstructionData::sites
+        std::uint8_t free = solar_code::kFree;
+        WorkId work = kNoWork;                   // kTaken: the work on it
+        std::array<std::int32_t, solar_code::kCriteria> notes{};
+        std::int32_t value = 0;
+        std::uint8_t state = solar_code::kFair;
+        std::uint8_t reason = solar_code::kNoReason;
+        std::uint8_t rank = 0;
+    };
+    // The one definition the house that chooses alone (find_site), the text and Unreal read:
+    // the solars of `settlement`'s castro in list order, valued for the house of `member` (its
+    // mouths: the water) and a hut of `diameter_dm`. The house's own hut never takes its
+    // solar; with `provisional`, neither do the huts of other houses still in their window of
+    // order 404 (the card of the year 1: «querían el mismo»). The solars of `also_taken` (the
+    // choices of other houses the text has sent for tomorrow) count as taken. Read only.
+    std::vector<SiteValue> site_values(const World& world, SettlementId settlement, PersonId member,
+                                       std::int32_t diameter_dm, bool provisional,
+                                       std::span<const std::size_t> also_taken = {}) const;
+    // The solar (index in ConstructionData::sites) at a work's place, or solar_code::kNoSite.
+    std::size_t site_of(const Work& work) const noexcept;
+    // Whether a hut can still be sited by order 404 on `day` (built, not begun before its
+    // window: opened + sitio_elegir_dias).
+    bool in_site_window(const Work& work, std::int64_t day) const noexcept;
+    // The house's hut in its window on `day` (lowest id), or nullptr.
+    const Work* window_hut(const World& world, PersonId member, std::int64_t day) const;
+    // The extra workdays a solar puts on a hut (levelling and hauling, P1484), for the sheet
+    // and the criteria.
+    Fixed site_level_days(std::size_t site) const noexcept;
+    Fixed site_haul_days(std::size_t site) const noexcept;
+    // The minutes of the castro's nearest solar to the water and to the stone.
+    Fixed nearest_water(std::string_view castro) const noexcept;
+    Fixed nearest_stone(std::string_view castro) const noexcept;
+    // The consequences the others read, from the solar of the house's dwelling (where it sleeps,
+    // PersonState::sleeps_in, if it is a hut on a solar): the factor of the wood of the
+    // high-use months (the zones, burn_wood: 1 - shelter x sitio_lena_abrigo_pct) and the
+    // chance of one more turn of «agua y leña» (the agenda). 1 and 0 without a solar.
+    Fixed winter_wood_factor(std::span<const PersonId> members) const noexcept;
+    Fixed water_turn_chance(std::span<const PersonId> members) const noexcept;
+
+    // The «before» of colocar for the criteria (galsim_build_criteria --colocar): false, every hut
+    // to the first free solar and no solar weighs. Not state (not saved): on by default.
+    void set_sites(bool on) noexcept { sites_ = on; }
+    bool sites() const noexcept { return sites_; }
+
     // Queries.
     std::span<const Work> works() const noexcept { return works_; }
     const Work* find(WorkId id) const noexcept;
@@ -569,6 +671,16 @@ private:
                      std::int32_t y_dm, std::int32_t diameter_dm, std::int32_t door_deg, std::uint8_t cover);
     bool find_site(const World& world, SettlementId settlement, std::int32_t diameter_dm, std::int32_t& x,
                    std::int32_t& y) const;
+    // P1487: the house's first marked solar (site_values), else the rings of find_site.
+    bool find_house_site(const World& world, SettlementId settlement, PersonId member, std::int32_t diameter_dm,
+                         std::int32_t& x, std::int32_t& y) const;
+    // The castro of a settlement in the solars' list (by name, letters folded; else the first).
+    std::string site_castro(const World& world, SettlementId settlement) const;
+    // Moves the extra workdays of a hut from the solar `from` to the solar `to` (kNoSite: none).
+    void move_site_hours(Work& work, std::size_t from, std::size_t to) const;
+    // Order 404 (P1487): the hut in its window goes to the solar; a provisional hut there goes
+    // to its next marked one.
+    OrderResult site_order(World& world, const Order& order);
     bool site_free(SettlementId settlement, std::int32_t x, std::int32_t y, std::int32_t diameter_dm,
                    WorkId ignore) const;
     void update_housing(World& world, SettlementId settlement, std::int64_t today);
@@ -602,6 +714,10 @@ private:
     std::int64_t worked_day_ = -1;
     Stats stats_;
     mutable std::vector<std::pair<std::uint64_t, std::int8_t>> kin_cache_;  // (a, b) -> gens or -1; sorted
+    bool sites_ = true;  // set_sites (not state)
+    // Order 404 (derived, only while the orders of one day apply): the huts sited today.
+    std::int64_t sited_day_ = -1;
+    std::vector<WorkId> sited_;
     // Scratch buffers.
     std::vector<House> houses_;
     std::vector<std::uint32_t> house_of_;

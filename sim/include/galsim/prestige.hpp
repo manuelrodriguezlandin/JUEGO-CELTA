@@ -129,6 +129,9 @@ inline constexpr std::uint32_t kOpenReserve = 23;
 // day, after the prestige ran: applied the next morning.
 inline constexpr std::uint32_t kRaidBack = 18;
 inline constexpr std::uint32_t kRaidWounded = 19;
+// P1598 (ADR 0063 §21.31): your 804 came back with nothing (the clash, and ours
+// gave way): the house robbed (the event's object; trust cause 19).
+inline constexpr std::uint32_t kRaidFailed = 24;
 // The economy at the close of a season (P671, modos-de-juego §4.10.2 bis;
 // recorded by the prestige as kPrestigeSeason): 11 the houses that reach the
 // winter with their food above lo justo (object = how many); 15 a house that

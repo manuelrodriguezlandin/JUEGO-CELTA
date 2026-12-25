@@ -1,0 +1,17 @@
+# QA 5 de Uxía (F3–F5, P1595–P1602; ADR 0063 §21.31): semilla 32, se deja ir a los ladrones, la
+# 804 va a su castro con golpes y al final ceden; Cloutius muere de la herida dos días después.
+robo-forzado Reburrus vecino 2
+dia
+perseguir dejar
+dia
+gente
+ir-a-por 1
+dia
+gente
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+robos
+postura
+fin

@@ -115,6 +115,10 @@ struct FoundingOptions {
     // departure: every house arrives with its hut partly done (P37) and sleeps
     // where P314 says. Batch reports may leave it off (it needs the agenda).
     bool construction = true;
+    // Colocar (construccion.md §5.8, P1480-P1489): each hut goes to its house's first marked
+    // solar and the solar weighs (levelling, hauling, wood, water). False only for the «before»
+    // of the criteria (galsim_build_criteria --colocar): the first free solar and no weight.
+    bool sites = true;
     // Switch the needs of ADR 0047 on for the new castro at the departure:
     // everyone's rest and the cold of their night (decision 0046). Batch
     // reports may leave them off (then nobody tires and the food, the

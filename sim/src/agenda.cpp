@@ -331,6 +331,7 @@ std::string parse_combination(const json::Value& record, const std::string& wher
 std::string parse_demand(const json::Value& record, const std::string& where, AgendaData& data) {
     AgendaDemand demand;
     demand.id = text_of(record.find("id"));
+    demand.water = demand.id == "agua_y_lena";  // the water of each day (construccion.md §5.8, P1484)
     if (demand.id.empty()) return where + ": missing \"id\"";
     if (data.demands.size() >= kMaxDemands) return where + ": too many demands";
     for (const AgendaDemand& other : data.demands) {
@@ -1022,6 +1023,14 @@ void AgendaSystem::plan_today(const World& world) {
 
     // The deaths since the last plan, each with the house it had in that plan
     // (P856): before the houses of today replace those of yesterday.
+    dead_houses_.clear();
+    if (planned_day_ >= 0 && planned_day_ <= today && !household_.empty()) {
+        for (const Event& e : world.events().between(planned_day_, today)) {
+            if (e.kind == event_kind::kDeath && e.subject != kNobody && e.subject <= household_.size() && household_[e.subject - 1] != kNobody) {
+                dead_houses_.emplace_back(static_cast<PersonId>(e.subject), household_[e.subject - 1]);
+            }
+        }
+    }
     capture_deaths(world, today);
     households_loaded_ = false;
     plans_.assign(all.size(), DayPlan{});
@@ -1555,17 +1564,25 @@ void AgendaSystem::plan_today(const World& world) {
                                                     (demand.needs_arms && !family.arms))) {
                         continue;
                     }
+                    std::int32_t count = demand.per_house;
                     if (demand.people_per_turn > 0) {
                         // The host grinds and fetches for its guests too.
                         const std::int64_t guests = (demand.needs_hearth ? family.guests_hearth : 0) +
                                                     (demand.needs_arms ? family.guests_arms : 0);
                         const auto size = static_cast<std::int64_t>(family.members.size()) + guests;
                         // True with probability size / people_per_turn (exact, integers only).
-                        if (size < demand.people_per_turn && rng.uniform_int(1, demand.people_per_turn) > size) {
-                            continue;
+                        const bool turn = size >= demand.people_per_turn || rng.uniform_int(1, demand.people_per_turn) <= size;
+                        // P1484 (construccion.md §5.8): the water far from the solar where the house
+                        // sleeps, one more turn now and then (no draw without it).
+                        bool more = false;
+                        if (demand.water && construction_ != nullptr) {
+                            const Fixed chance = construction_->water_turn_chance(family.members);
+                            more = chance > Fixed::zero() && rng.chance(chance);
                         }
+                        if (!turn && !more) continue;
+                        count = (turn ? demand.per_house : 0) + (more ? 1 : 0);
                     }
-                    fill_demand(demand, family.members, demand.per_house, rng);
+                    fill_demand(demand, family.members, count, rng);
                 }
             }
         }
@@ -2950,6 +2967,13 @@ void AgendaSystem::plan_today(const World& world) {
     }
 }
 
+PersonId AgendaSystem::house_at_death(PersonId dead) const noexcept {
+    for (const auto& [who, house] : dead_houses_) {
+        if (who == dead) return house;
+    }
+    return kNobody;
+}
+
 void AgendaSystem::capture_deaths(const World& world, std::int64_t today) {
     const AgendaParams& params = data_.params;
     if (params.mourning_days <= 0 || mourn_activity_ == kNone) {
@@ -2971,7 +2995,7 @@ void AgendaSystem::capture_deaths(const World& world, std::int64_t today) {
         const PersonId dead = e.subject;
         // In the last plan: dead after it (on its day) or today before this one.
         // Who died before the last plan has no house in it (counted then).
-        const PersonId house = household_[dead - 1];
+        const PersonId house = house_at_death(dead);  // P1601: one definition
         if (house == kNobody || all[dead - 1].home != castro) continue;
         const std::int64_t first = e.day + 1;
         const auto doy = static_cast<std::int32_t>(

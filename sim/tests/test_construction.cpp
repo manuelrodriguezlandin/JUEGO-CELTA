@@ -429,3 +429,198 @@ TEST_CASE("Two huts in one house without a kin house to take one: it waits unwor
     world.step_days(1);
     CHECK(world.orders().find(refused)->status == OrderStatus::kRejected);
 }
+
+// ---- Colocar (construccion.md §5.8, P1480-P1489).
+
+namespace {
+
+PersonId house_of_work(const FoundingSetup& s, const ConstructionSystem::Work& w) {
+    return s.agenda->household_of(w.owner) != kNobody ? s.agenda->household_of(w.owner) : w.owner;
+}
+
+std::vector<WorkId> window_huts(const FoundingSetup& s, std::int64_t day) {
+    std::vector<WorkId> huts;
+    for (const auto& w : s.construction->works()) {
+        if (w.settlement == s.founded && s.construction->in_site_window(w, day)) huts.push_back(w.id);
+    }
+    return huts;
+}
+
+OrderId send_site(World& world, WorkId hut, std::size_t site) {
+    OrderRequest r;
+    r.day = world.days_elapsed() + 1;
+    r.kind = order_kind::kWorkSite;
+    r.target = hut;
+    r.params[0] = static_cast<std::int64_t>(site + 1);
+    return world.submit_order(r);
+}
+
+}  // namespace
+
+TEST_CASE("Colocar: the four data of each solar load, and broken ones are rejected (P1488)") {
+    const Inputs& in = inputs();
+    const ConstructionLoadResult loaded =
+        load_construction(kDataDir + "/construccion.json", in.agenda, in.skills, in.farming, in.epochs);
+    REQUIRE_MESSAGE(loaded, loaded.error);
+    const ConstructionData& data = *loaded.data;
+    REQUIRE_FALSE(data.sites.empty());
+    for (const BuildSite& s : data.sites) {
+        CHECK(s.slope_pct >= Fixed::zero());
+        CHECK(s.slope_pct <= Fixed::from_int(15));  // P1274: the solars were placed at 15 % or less
+        CHECK(s.shelter >= -2);
+        CHECK(s.shelter <= 2);
+        CHECK(s.water_min > Fixed::zero());
+        CHECK(s.stone_min > Fixed::zero());
+    }
+    CHECK(data.works[0].level_task < data.works[0].tasks.size());
+    CHECK(data.works[0].haul_task < data.works[0].tasks.size());
+    CHECK(data.params.site_flat_pct <= data.params.site_steep_pct);
+    // A solar without its "sitio", a shelter out of range, a reason against with a shelter in favour,
+    // a task of another work and the thresholds the wrong way round are rejected.
+    CHECK_FALSE(load_edited("\"sitio\": {\"pendiente_pct\": 9.5, \"abrigo\": 0,", "\"otro\": {\"pendiente_pct\": 9.5, \"abrigo\": 0,"));
+    CHECK_FALSE(load_edited("\"sitio\": {\"pendiente_pct\": 9.5, \"abrigo\": 0,", "\"sitio\": {\"pendiente_pct\": 9.5, \"abrigo\": 3,"));
+    CHECK_FALSE(load_edited("\"abrigo\": 1, \"abrigo_por\": \"lluvia\"", "\"abrigo\": 1, \"abrigo_por\": \"borde\""));
+    CHECK_FALSE(load_edited("\"sitio_acarreo\": \"suelo_hogar\"", "\"sitio_acarreo\": \"abrigo_armar\""));
+    CHECK_FALSE(load_edited("\"id\": \"sitio_malo_nota\",\n      \"tipo\": \"parametro\",\n      \"valor\": -1,",
+                            "\"id\": \"sitio_malo_nota\",\n      \"tipo\": \"parametro\",\n      \"valor\": 5,"));
+}
+
+TEST_CASE("Colocar: each house has one first marked solar and the hut of the founding stands on it (P1486, P1487)") {
+    for (const std::uint64_t seed : {1ULL, 7ULL, 42ULL}) {
+        CAPTURE(seed);
+        FoundingSetup setup = founding(seed);
+        const World& world = *setup.world;
+        const ConstructionSystem& c = *setup.construction;
+        const std::vector<WorkId> huts = window_huts(setup, world.days_elapsed() + 1);
+        REQUIRE_FALSE(huts.empty());
+        for (const WorkId id : huts) {
+            const ConstructionSystem::Work& w = *c.find(id);
+            // Without the other huts of the card (provisional) the first one marked is the house's
+            // favourite; with them (as the house chose alone, in order), the hut is on its first marked.
+            const std::vector<ConstructionSystem::SiteValue> alone = c.site_values(world, setup.founded, house_of_work(setup, w), w.diameter_dm, false);
+            std::size_t firsts = 0;
+            std::size_t marked = 0;
+            for (const auto& v : alone) {
+                firsts += v.rank == 1 ? 1U : 0U;
+                marked += v.rank > 0 ? 1U : 0U;
+                CHECK((v.rank == 0 || v.free == solar_code::kFree));
+                if (v.state == solar_code::kGood) CHECK(v.value >= c.data().params.site_good_value);
+                if (v.reason != solar_code::kNoReason) CHECK(v.notes[v.reason] > 0);
+            }
+            CHECK(firsts == 1);
+            CHECK(marked >= 2);
+            CHECK(marked <= 3);
+            CHECK(c.site_of(w) != solar_code::kNoSite);
+        }
+        // The first house of the card sits on its favourite.
+        const ConstructionSystem::Work& first = *c.find(huts.front());
+        for (const auto& v : c.site_values(world, setup.founded, house_of_work(setup, first), first.diameter_dm, true)) {
+            if (v.rank == 1) CHECK(v.site == c.site_of(first));
+        }
+    }
+}
+
+TEST_CASE("Colocar: order 404 gives a solar in the window, moves the provisional hut there and says no out of it") {
+    FoundingSetup setup = founding(42);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const std::vector<WorkId> huts = window_huts(setup, world.days_elapsed() + 1);
+    REQUIRE(huts.size() >= 3);
+    const WorkId a = huts.front();
+    const WorkId b = huts[1];
+    const std::size_t of_a = c.site_of(*c.find(a));
+    const std::size_t of_b = c.site_of(*c.find(b));
+    REQUIRE(of_a != solar_code::kNoSite);
+    // B takes A's solar: A goes to its next one; a second order for A's old solar to another hut says no.
+    const OrderId give = send_site(world, b, of_a);
+    const OrderId again = send_site(world, huts.back(), of_a);
+    // A solar of no castro, an order with other parameters and a shelter are refused.
+    OrderRequest bad;
+    bad.day = world.days_elapsed() + 1;
+    bad.kind = order_kind::kWorkSite;
+    bad.target = a;
+    bad.params[0] = 999;
+    const OrderId out_of_range = world.submit_order(bad);
+    world.step_days(1);
+    CHECK(world.orders().find(give)->status == OrderStatus::kApplied);
+    CHECK(world.orders().find(again)->status == OrderStatus::kRejected);
+    CHECK(world.orders().find(out_of_range)->reason == order_reason::kInvalidParams);
+    CHECK(c.site_of(*c.find(b)) == of_a);
+    CHECK(c.site_of(*c.find(a)) != of_a);
+    CHECK(c.site_of(*c.find(a)) != solar_code::kNoSite);
+    (void)of_b;
+    // Out of the window (the day after its day), nothing moves.
+    const OrderId late = send_site(world, a, of_b);
+    world.step_days(1);
+    CHECK(world.orders().find(late)->reason == order_reason::kInvalidTarget);
+}
+
+TEST_CASE("Colocar: the solar weighs, deterministic and saved: workdays, wood and water (P1484)") {
+    FoundingSetup setup = founding(42);
+    const ConstructionSystem& c = *setup.construction;
+    const ConstructionData& data = c.data();
+    // The extra workdays of a solar: levelling over sitio_llano_pct, hauling over the nearest stone.
+    std::size_t steep = solar_code::kNoSite;
+    std::size_t flat = solar_code::kNoSite;
+    const std::vector<WorkId> card = window_huts(setup, setup.world->days_elapsed() + 1);
+    REQUIRE_FALSE(card.empty());
+    const ConstructionSystem::Work& hut = *c.find(card.front());
+    for (const auto& v : c.site_values(*setup.world, setup.founded, house_of_work(setup, hut), hut.diameter_dm, true)) {
+        if (v.free != solar_code::kFree) continue;  // a steep solar no shelter took
+        if (data.sites[v.site].slope_pct > data.params.site_steep_pct && steep == solar_code::kNoSite) steep = v.site;
+        if (data.sites[v.site].slope_pct <= data.params.site_flat_pct && flat == solar_code::kNoSite) flat = v.site;
+    }
+    REQUIRE(steep != solar_code::kNoSite);
+    REQUIRE(flat != solar_code::kNoSite);
+    CHECK(c.site_level_days(steep) > Fixed::zero());
+    CHECK(c.site_level_days(flat) == Fixed::zero());
+    // The hut of the first house on the steep solar (order 404) takes those workdays on its levelling task.
+    World& world = *setup.world;
+    const std::vector<WorkId> huts = window_huts(setup, world.days_elapsed() + 1);
+    REQUIRE_FALSE(huts.empty());
+    const ConstructionSystem::Work before = *c.find(huts.front());
+    const std::size_t from = c.site_of(before);
+    REQUIRE(send_site(world, huts.front(), steep) != kNoOrder);
+    FoundingSetup twin = founding(42);
+    REQUIRE(send_site(*twin.world, huts.front(), steep) != kNoOrder);
+    world.step_days(1);
+    const ConstructionSystem::Work& after = *c.find(huts.front());
+    REQUIRE(c.site_of(after) == steep);
+    const std::uint8_t level = data.works[after.type].level_task;
+    const Fixed hours = Fixed::from_int(data.params.hours_per_day);
+    CHECK(after.tasks[level].required ==
+          before.tasks[level].required + (c.site_level_days(steep) - c.site_level_days(from)) * hours);
+    // Determinism, and save, load and continue identically.
+    twin.world->step_days(1);
+    CHECK(twin.world->state_hash() == world.state_hash());
+    world.step_days(200);
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 5;
+    World restored(config);
+    const CastroSetup systems = setup_castro(restored, 0, kDataDir);
+    REQUIRE(systems);
+    REQUIRE(restored.load(save));
+    CHECK(restored.state_hash() == world.state_hash());
+    world.step_days(200);
+    restored.step_days(200);
+    twin.world->step_days(400);
+    CHECK(restored.state_hash() == world.state_hash());
+    CHECK(twin.world->state_hash() == world.state_hash());
+    // Wood and water from the solar where a house sleeps (its own hut).
+    bool wood = false;
+    for (const PersonId id : world.people().living()) {
+        const ConstructionSystem::PersonState* s = c.person(id);
+        if (s == nullptr || s->sleeps_in == kNoWork) continue;
+        const ConstructionSystem::Work& w = *c.find(s->sleeps_in);
+        const std::size_t site = c.site_of(w);
+        if (data.works[w.type].cls != build_code::kHouse || site == solar_code::kNoSite) continue;
+        const PersonId members[] = {id};
+        const Fixed expected = Fixed::one() - Fixed::ratio(std::int64_t{data.sites[site].shelter} * data.params.site_wood_pct, 100);
+        CHECK(c.winter_wood_factor(members) == expected);
+        const Fixed over = data.sites[site].water_min - c.nearest_water(data.sites[site].castro);
+        CHECK((c.water_turn_chance(members) > Fixed::zero()) == (over > Fixed::zero()));
+        wood = true;
+    }
+    CHECK(wood);
+}
