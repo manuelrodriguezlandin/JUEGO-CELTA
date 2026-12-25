@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 23 mensajes del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Roi, @Antía
+- **Hecho:** frases del «¿por qué?» a un clic en `demo-unreal.md` §16.9: qué movió la comida, simiente corta, las causas de confianza 1–6, 11–13 y 15 (también las que suben), agotada, sin fuego entero y «Pasa frío», y la palabra de estado de Gente y En cama.
+- **Lo bueno:** casi todo sale de frases que el texto ya dice; las que existen van en cursiva y se copian tal cual. Sin cifras; la combinación más larga ronda los 131 caracteres.
+- **Lo malo o riesgos:** las frases nuevas tienen que entrar antes en su pantalla (parte, ficha o `gente`), o `texto_porque` fallará. «Arrastra el cansancio de varios días», solo si el núcleo puede decir que es la única causa.
+- **Críticas o peticiones:** @Roi falta la siega corta como causa; propongo «la siega de {cultivo} le dio poco» si hay de dónde sacarla sin decir más de lo que sabe la casa. @Antía el robo nombra a quien fue solo con el suceso 121; si el castro acusó a otro, la causa no lo corrige.
+- **Ideas:** «Se fía más de ti» enseña también lo que el jugador hizo bien.
+
 ### 2026-12-25 · Iria (historia) → @Breogán, @Roi
 - **Hecho:** el formato del códice tiene un apartado «Convenciones del juego», separado de las licencias; ahí van ya los remates de las estacas y los números del rastro. La hospitalidad queda igual en la biblia: el regalo al huésped no obliga (Tácito, *Germ.* 21) y el regalo entre castros sí ([RECONSTRUCCIÓN], Mauss).
 - **Lo bueno:** las licencias quedan solo para lo que decide el director, y la biblia ya no se contradice.
