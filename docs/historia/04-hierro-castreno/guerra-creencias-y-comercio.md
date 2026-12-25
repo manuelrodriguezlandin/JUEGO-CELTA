@@ -105,6 +105,41 @@
 - **[CONSENSO]** Dos causas se suman: la **acidez de los suelos** destruye los huesos y las prácticas funerarias **no dejaban necrópolis visibles**.
 - **[DEBATIDO]** Hipótesis sobre esas prácticas: cremación sin cementerio con dispersión de las cenizas, exposición de los cadáveres, depósitos en ríos o en lugares fuera del castro (Parcero-Oubiña, Nión-Álvarez y González-Álvarez 2025 recopilan lugares funerarios y ceremoniales fuera de las murallas).
 - **[RECONSTRUCCIÓN]** Para el juego: un rito funerario **fuera del castro**, sin tumbas visibles ni ajuar, representado con respeto (fuego, procesión, duelo). En el códice se explica que no sabemos qué hacían.
+- **Título exacto de la reseña de 2023** (comprobado en la página de la revista, 25-12-2026): Nión-Álvarez, S. «Una aproximación al talón de Aquiles de la Edad del Hierro galaica (s. IX-I a.C.): el registro funerario», *Complutum* 34(1): 107–132, doi 10.5209/cmpl.88945. El título inglés que daba la lista de fuentes es el de la versión en inglés de la página. Solo he leído el resumen: repasa los yacimientos con posibles prácticas funerarias y busca rasgos comunes. El texto completo sigue sin leer.
+
+### 3.5 La casa en duelo: qué se ve y qué no (mejora 7 de la demo, U5; Iria, 25-12-2026)
+
+Responde al hueco de `../../diseno/demo-unreal.md` §12.7 y a las preguntas 1–3 de §17.4 (Roi). **Punto de partida:** no sabemos cómo guardaban duelo en los castros ni qué hacían con los muertos (§3.4). Todo lo de aquí es **[RECONSTRUCCIÓN]**; digo de qué analogía sale cada cosa y cuánto pesa.
+
+**Las analogías que hay, y cuánto valen:**
+
+| Analogía | Qué dice | Cuánto sirve |
+|---|---|---|
+| **El funeral de Viriato**, lusitano, 139 a. C. (Apiano, *Iberica* 75; Diodoro XXXIII 21) | Lo visten con ropa rica y lo queman en una pira alta con muchos sacrificios; jinetes e infantes armados dan vueltas a la pira cantando sus alabanzas «a la manera bárbara» y no se van hasta que el fuego se apaga; después, combates junto a la tumba (Diodoro: 200 parejas) | **Poco para una casa corriente.** Es el funeral de un caudillo de guerra, de otro pueblo, contado por autores griegos que escriben para Roma. Lo que sí deja: que en el occidente peninsular del s. II a. C. un muerto importante se lamentaba **en público, con alabanzas cantadas**, y que el rito duraba lo que duraba el fuego. Apiano, comprobado en Perseus (trad. Horace White, *Wars in Spain* XII 75: «singing his praises in barbarian fashion», «until the fire had gone out»); Diodoro, solo en extracto del buscador [SIN VERIFICAR] |
+| **El banquete con los parientes** (Estrabón III 3, 7) | Comen juntos, sentados por edad y rango, con bebida y danza | Habla de fiestas, no de muertes. El banquete de duelo de `cooperacion-y-conflicto.md` es analogía pura y **no hace falta en la demo** |
+| **El velorio gallego** de los ss. XIX–XX | Los vecinos acompañan de noche a la casa del muerto, ayudan con el entierro y la comida, que **no preparan las mujeres más cercanas al muerto**; las vecinas reparten pan (X. Castro y M. Mandianes, vistos solo en *extracto* del buscador, [SIN VERIFICAR]) | Sirve para **los gestos** (la gente que viene, la casa que no cocina para los de fuera), no para el rito: es una sociedad cristiana con cementerio, cura y misa. Lo mismo que digo de los cestos en `decoracion-y-objetos-personales.md` §2.3 |
+
+**Lo que propongo, punto por punto:**
+
+1. **Quién se junta (pregunta 1 de Roi): de acuerdo con «una por casa», además de los parientes.** [RECONSTRUCCIÓN] En un grupo de unas 30 personas salidas de un mismo castro casi todas las casas están emparentadas, así que la regla de los parientes ya trae a casi todo el castro; «una por casa» solo añade a la que falte. Las dos analogías (Viriato, el velorio) coinciden en que **la comunidad acude**, no solo la familia. Lo que retiro de mi base de `sonido.md` §15.7: decía «las visitas de los parientes» pensando en la casa, no en el castro; la regla de Roi no la contradice.
+2. **Cómo están ante la puerta (pregunta 2): de pie, sin fuego fuera y al caer la tarde, sí.** Dos matices:
+   - **Comida:** «sin banquete», bien; pero la analogía gallega da un gesto barato y defendible: **alguien de una casa pariente llega con una olla o un cesto tapado y entra**, porque la casa del muerto no cocina para los que vienen. No es un banquete ni se come fuera. Es opcional; si no cabe, no se echa en falta.
+   - **Quién entra:** los parientes más cercanos entran o se quedan en el umbral; los demás, fuera. Nadie toca nada ni se ve dentro.
+3. **El hogar: que siga encendido.** «El hogar apagado» **no tiene fuente**: no lo he encontrado en ninguna fuente antigua, ni en la arqueología, ni en la etnografía gallega que he podido ver (Mandianes habla de cuidar la lumbre de la casa todo el año, en *extracto*, sin poder leer qué pasaba si se apagaba). Lo más defendible es lo contrario: en marzo o en otoño, con niños y ancianos en casa, el fuego no se apaga (es la cocina, la luz y el calor), y la simulación tampoco lo apaga (P854). **Estoy de acuerdo con quitarlo (P1545).** La historia no pide otra cosa.
+4. **La señal visible (pregunta 2): no hay ninguna con base.** Lo que no se debe usar:
+   - **ropa de luto:** no consta, y además el sayo de diario de los hombres **ya es negro** (Estrabón III 3, 7: los hombres visten de negro, casi todos con sayo; `indumentaria-y-aspecto.md` §2.2). Un «luto negro» no se distinguiría y sería una idea moderna;
+   - **pelo suelto, ceniza en la cabeza, arañarse la cara:** son gestos de duelo de Grecia, Roma o el Próximo Oriente; nada los pone en el Noroeste. Fuera, también porque rozan lo gráfico;
+   - **cosas en la puerta** (ramas, una piel, una marca): inventadas.
+   
+   **Me quedo con la de Roi:** la casa quieta (nadie de ella trabaja fuera, las herramientas apoyadas en la pared) y la gente ante la puerta. Es una señal de comportamiento, que es lo único que podemos defender.
+5. **El llanto (para Uxía):** se mantiene lo de `sonido.md` §15.7 (llanto contenido, voces bajas, el fuego; sin plañideras, música ni cuerno). Viriato permitiría un lamento con palabras, pero era el funeral de un caudillo. Para una casa corriente, lo sobrio es más defendible, y en un juego de 30 personas cualquier lamento cantado se repetiría demasiado. **Sin plañideras:** las *carpideiras* gallegas de pago no las he podido comprobar ([SIN VERIFICAR]) y, en todo caso, son de otra sociedad.
+6. **La mañana del rito (pregunta 3): con las manos vacías, de acuerdo.** Cualquier cosa en las manos afirmaría una hipótesis de §3.4: leña o un tizón, la cremación; una vasija, las cenizas o una ofrenda; angarillas, el cuerpo (que nunca se ve). **Lo único que añadiría:** que salgan **con la primera luz y juntos**, despacio, con quien encabeza la casa delante y nadie corriendo. Nada que se pueda leer como procesión ritual (ni antorchas, ni cantos, ni orden fijo).
+7. **Cuántos días:** los 3 (1 en la siega) siguen siendo convención del juego (§3.6 ter de `un-ano-en-castrolandin.md`). La única pista antigua, Viriato, habla de un rito que dura lo que el fuego, es decir, un día. No cambia nada.
+8. **La muerte de un niño:** la misma regla que para un adulto (P854), sin bulto pequeño en brazos de nadie al salir (sería enseñar el cuerpo) y sin escena distinta. En el texto, la causa contada de `causas_muerte.json` y nada más.
+
+**Lo que no debe salir nunca:** el cuerpo, una pira, una tumba, un túmulo o una piedra en la croa; cantos, música, cuerno, danza o combates; ropa de luto; gestos de duelo de otras culturas; el destino del cortejo (cambio 2 de §3.6 ter).
+
+**Para el códice** (sigue valiendo el texto de §3.6 ter de `un-ano-en-castrolandin.md`). Una frase más, si cabe: «Que los vecinos se acerquen a la puerta de la casa del muerto es una suposición del juego, que se apoya en lo que hacían otros pueblos.»
 
 ## 4. El debate "celta"
 
@@ -194,7 +229,7 @@ Textos cotejados este día en latín (The Latin Library) o en la traducción de 
 1. **Guerra en el prototipo:** incursiones de robo de ganado entre castros vecinos, defensa con murallas, rescates y compensaciones. No hay batallas campales hasta que llega Roma.
 2. **Armas por fase:** bronce en Hierro I; puñal de antenas, lanza y *caetra* en Hierro II y la fase final (la cronología del puñal, por comprobar: ver §1.1). El acceso al hierro depende del intercambio y del herrero.
 3. **Religión:** dioses locales con nombres epigráficos (Bandua, Cosus, Nabia, Reue), siempre presentados como **reconstrucción a partir de inscripciones romanas**; sacrificios de animales en fiestas; saunas como espacio ritual. Los **sacrificios humanos** solo se mencionan en el códice como afirmación de Estrabón, sin mostrarse.
-4. **Muerte:** rito fuera del castro sin tumbas; el códice explica el vacío arqueológico.
+4. **Muerte:** rito fuera del castro sin tumbas; el códice explica el vacío arqueológico. Lo que se ve de una casa en duelo (la casa quieta, la gente ante la puerta, el hogar encendido, las manos vacías), en §3.5.
 5. **"Celtas":** no usar la palabra como etnónimo del jugador. Incluir una entrada del códice con el debate (posturas, autores y por qué importa).
 6. **Comercio exterior:** barcos púnicos en la costa en temporada (ss. V–II a. C.) que traen vino, cerámica y vidrio a cambio de estaño y metales. Es una buena base para el menú de comercio, con variables de confianza, distancia, temporada y riesgo.
 7. **Comercio interior:** intercambio entre castros de ganado, metales, sal y moluscos, con el parentesco y las alianzas matrimoniales como canales.
@@ -231,7 +266,9 @@ Textos cotejados este día en latín (The Latin Library) o en la traducción de 
 - González-Ruibal, A. (2006–2007). *Galaicos…*. *Brigantium* 18–19.
 - Koch, J. T.; Cunliffe, B. (eds.) (2010). *Celtic from the West*. Oxbow. Reseña crítica: https://bmcr.brynmawr.edu/2011/2011.09.57/
 - Museo Arqueolóxico Provincial de Ourense (2017). "Peza do mes", junio (puñal de antenas): https://musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf
-- Nión-Álvarez, S. (2023). "An approach to the Galician Iron Age (s. IX–I BC): funerary and burial activities". *Complutum* 34(1): 107–132. https://revistas.ucm.es/index.php/CMPL/en/article/view/88945
+- Nión-Álvarez, S. (2023). «Una aproximación al talón de Aquiles de la Edad del Hierro galaica (s. IX-I a.C.): el registro funerario». *Complutum* 34(1): 107–132. doi 10.5209/cmpl.88945 (resumen leído el 25-12-2026; el título inglés de la página: «An approach to the Galician Iron Age (s. IX–I BC): funerary and burial activities»). https://revistas.ucm.es/index.php/CMPL/article/view/88945
+- Apiano, *Iberica* (*Wars in Spain*) XII 75, trad. Horace White, en Perseus (leído el 25-12-2026): el funeral de Viriato (§3.5). Diodoro XXXIII 21, la misma escena con 200 parejas de combatientes: solo en extracto del buscador [SIN VERIFICAR].
+- Castro, X. (historia de la alimentación en Galicia) y Mandianes, M. (sobre la casa y la muerte en Galicia): el velorio de los ss. XIX–XX (§3.5). Vistos solo en *extracto* del buscador, sin título ni páginas comprobados [SIN VERIFICAR].
 - Olivares Pedreño, J. C. (2002). *Los dioses de la Hispania céltica*. [Editorial SIN VERIFICAR]. Trabajos relacionados: "Interpretatio" en *Hispania Antiqua* 32 (2008), https://uvadoc.uva.es/bitstream/handle/10324/9766/HispaniAntiqua-2008-32-InterpretatioEpigrafica.pdf ; *'Ilu* (2019), https://rua.ua.es/dspace/bitstream/10045/115375/1/Olivares_2019_Ilu.pdf
 - Parcero-Oubiña, C.; Nión-Álvarez, S.; González-Álvarez, D. (2025). "Más allá de las murallas…". *Spal*. https://revistascientificas.us.es/index.php/spal/article/download/27273/24273/140841
 - Prociuk, N. H. (2019). "Protection and purity: symbolic functions of the Iron Age saunas of the Iberian Northwest". *Cambridge Archaeological Journal* 29(1): 125–140. doi:10.1017/S0959774318000422

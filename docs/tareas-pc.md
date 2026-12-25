@@ -1134,6 +1134,11 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - Veiga-Rilo, Martínez Cortizas y López-Costas (2024), *Archaeological and Anthropological Sciences* (en PubMed Central, PMC11446571): salud oral medieval en Pontevedra; comprobar el 64 % de caries (22/34) y qué dice del desgaste y del mijo;
    - el estudio de antropología dental de la población de Cogotas I (43 individuos de 18 yacimientos, según el extracto del buscador; registro en `produccioncientifica.usal.es/documentos/63f4230eeb62043acb9acf3f`): caries, desgaste y piezas perdidas por edad y sexo, como analogía del Bronce de la Meseta;
    - cualquier estudio dental de un esqueleto del Hierro del Noroeste (Asturias o el norte de Portugal), para cerrar lo que se dice de la barba (Diodoro V 28, 3 ya se leyó en LacusCurtius: es de los galos).
+29. La casa en duelo y la antorcha (Iria, 25-12-2026: `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §3.5 y `decoracion-y-objetos-personales.md` §2.9). Bloqueados desde la nube: `livius.org`, `perseids.org`, `estudiosgallegos.revistas.csic.es` y `core.ac.uk` (403). Leer:
+   - Diodoro XXXIII 21 (el funeral de Viriato, las 200 parejas), en Perseus o LacusCurtius;
+   - el artículo de *Estudios Gallegos* (CSIC) sobre el velorio y la lumbre de la casa (M. Mandianes, según el buscador; descarga 305/311/310) y el de X. Castro sobre la comida del velorio (CORE 61917979): qué pasaba con el fuego de la casa del muerto, quién cocinaba y cuántos días;
+   - la tesis de N. Figueira Dieste, «Velorio, condución e duelo na aldea galega» (USC), por lo mismo;
+   - A. Fraguas Fraguas, «Notas sobre el fuego en Galicia» (el buscador lo asocia a un PDF escaneado de revistas.usal.es, la revista con el ISSN de *Zephyrus*, descarga 2542/2585/7080; sin confirmar que sea ese artículo; hay que leerlo con OCR o a la vista): si habla de antorchas de paja o brezo para andar de noche (*fachos*).
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
