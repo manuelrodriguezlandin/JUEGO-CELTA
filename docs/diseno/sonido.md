@@ -384,6 +384,7 @@ Datos para la entrada «La gaita: una licencia creativa» (quizá mejor «La gai
 - El oyente va en la cabeza de la persona: sus pasos según el suelo y el tiempo, su respiración (más fuerte con cansancio o frío), el roce de su ropa de lana y su propio trabajo en primer plano.
 - Lo que la persona no ve se oye: guía hacia el ganado que se escapa o el perro que avisa.
 - Al entrar en una casa, el mundo de fuera se apaga en 1–2 s (la muestra lo hace en el segundo 66).
+- **Desarrollado en §20** (U4a, 25-12-2026).
 
 ## 12. Respuestas de Iria (16-12)
 
@@ -1145,3 +1146,162 @@ Llanto contenido de adulto (hombre y mujer, sin palabras, breve), llanto de reci
 4. **La muestra y §19.2: nada que vetar.** Sin cencerros, gallinas, caballos, carros, metal ni instrumentos; ganado más pequeño, chochín, petirrojo, cárabo y perro, propios de un marzo gallego. La yunta con el arado arrastrado, sin chirrido de eje, cuadra con §8.3 (arado de madera entero o arrastrado; [RECONSTRUCCIÓN]).
 5. **Riesgos menores (baja, no bloquean la demo; para la grabación propia de §19.4):** los pasos de 231317 son de calzado moderno; en la final, pies descalzos y zapato de cuero blando. Las cargas suenan a palos que caen; la final, haces de paja y cestos de mimbre, como ya anota Uxía. Faltan voces de mujeres y de niños en A2: el grupo es de familias enteras (§8, unas 28 personas), no una partida de hombres.
 6. **Música (pregunta 56):** a, solo el mundo. Cualquier música por debajo de A1–A3 pondría «época» donde no la sabemos; si algún día la hay, en el menú (c) y pasando por mí instrumento a instrumento.
+
+## 20. La primera persona de Una vida: lo que se oye en el cuerpo de tu persona (U4a; Uxía, 25-12-2026)
+
+Para la parada U4a de `demo-unreal.md` (§3 U4 y §15.2: Tab ≤ 1 s, brazos y manos con los gestos, V a tercera persona, la rueda) y la primera persona por defecto de 0085 §4 y `modos-de-juego.md` §5.5. Desarrolla el esbozo de §11 y lo que me pide `primera-persona.md` §13 («Uxía»). La base histórica es la biblia: el calzado y la ropa mojada (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.6 y §2.13), lo que se lleva en la mano en cada gesto (`decoracion-y-objetos-personales.md` §2.8) y las herramientas de Xoán con el dictamen de Iria (`game/Fuentes/Herramientas/README.md`). Capas, alcances y presupuesto, los de §7 y §14.
+
+### 20.1 Reglas
+
+1. **El oyente va en la cabeza** de tu persona, a la altura de sus ojos (`primera-persona.md` §6: 1,55 m ella, 1,63 m él de media). Lo suyo suena **dentro**: centrado, seco, sin distancia ni aire (§7.1), con un poco de cuerpo en los graves, como se oye uno a sí mismo.
+2. **Sutil y nada de película** (`primera-persona.md` §13): ni gruñidos, ni jadeos de esfuerzo con voz, ni latidos, ni zumbidos de «poca vida», ni golpes exagerados. Lo de tu cuerpo va **por debajo del mundo**: si el jugador se fija en sus pasos más que en la lluvia, está mal mezclado.
+3. **Lo que se oye dice cómo está** (`primera-persona.md` §10, sin barras): el cansancio en la respiración y en el paso, el frío en la respiración corta, la cojera en el ritmo, la ropa mojada en su peso. Solo cuando hay algo que decir; en reposo, tu cuerpo calla.
+4. **Lo que lleva en la mano suena con el gesto** y con nada más: si la mano no se ve agarrándolo, no suena. Ningún metal que no sea hierro de hoz, hacha o cuchillo (Iria, `Herramientas/README.md`).
+5. **Nada de voz propia con palabras** (0020): tu persona no habla sola ni comenta. Lo que dice en una charla va en subtítulo (sin voz en U4a, `primera-persona.md` §9).
+
+### 20.2 Los pasos propios
+
+**Qué suelo pisa: lo pone Unreal.** Cada capa del terreno y cada malla pisable lleva su material físico (*Physical Material*, el material que el motor consulta en la pisada), y el pie toca con un aviso de la animación (*anim notify*, la marca en la animación del momento en que el pie apoya), no con un temporizador: así el paso cae siempre con el pie que se ve. **Lo mojado: del núcleo.** El mismo material suena distinto según la lluvia de la franja y los días sin llover (`galsim_weather`: `rain`, `streak`, `dry_run`, que ya están).
+
+| Suelo (material físico) | Dónde | Descalzo | Calzado (zapato de cuero blando, sin suela cosida ni clavos) | Mojado (llueve, o menos de 2 días sin lluvia) |
+|---|---|---|---|---|
+| **Tierra pisada** | La croa, entre casas, sendas | Planta blanda, sordo, casi sin agudos; algún grano de arena | Un poco más de roce (el cuero arrugado), sin taconazo | Pasa a **barro** si `streak` ≥ 2 o `dry_run` ≤ 1 |
+| **Barro** | Croa y sendas con lluvia, el vado, los cercados | Chapoteo corto, succión al levantar el pie | Chapoteo y el cuero empapado que chasquea; más lento | Charcos: salpicadura |
+| **Losa y granito** | Peñas, el umbral, la cantera, el lecho del arroyo | Casi nada: la planta en la piedra, un roce | Golpe blando del cuero en la piedra, nunca un taconazo | Resbala: más roce, algún paso corto |
+| **Hierba** | Campos, prados, bordes | Roce de tallos, blando | Roce y aplastado | **Hierba mojada**: roce húmedo y agua que salpica a la pierna |
+| **Monte** (tojo, brezo, xesta) | El monte que vuelve (`monte.md`), sendas del monte | Rama que cruje y raspa; tu persona va más despacio | Lo mismo con el cuero arañado | El tojo mojado suena menos y se pega |
+| **Hojarasca y robledal** | El bosque, el otoño | Hoja seca que cruje, rama pequeña | Igual, más fuerte | Hoja mojada: blanda, sin crujido |
+| **Suelo de la cabaña** | Dentro: tierra apisonada con helecho o brezo por encima (`decoracion…` §2.8, dormir) | Muy sordo, algo de helecho | Igual, algo más de roce | Nunca mojado; el barro que trae el pie se oye los 3–4 primeros pasos |
+| **Agua** | El vado, el arroyo | Chapoteo hasta el tobillo, el agua contra la pierna | Igual, y el zapato que chapotea al salir | — |
+
+**Descalzo o calzado** (indumentaria §2.6, [RECONSTRUCCIÓN]): **descalzo** en el trabajo de verano, cerca de casa y dentro de casa, y los niños casi siempre; **calzado** para el monte, de noche y en otoño e invierno lejos de casa. Propuesta para Unreal (S20-1, la revisa Iria): una función de la estación, el sitio de la franja (`galsim_life::site`, casa o fuera), la franja (de noche, calzado) y la edad (menores de 12, descalzos salvo en invierno en el monte), igual cada día para la misma persona. **Una sola regla para lo que se ve y lo que se oye:** los pies de tu persona se ven al mirar abajo (`primera-persona.md` §6), así que Xoán y yo leemos la misma tabla (`game/Datos/calzado.json`, por hacer; S20-1).
+
+**Lo que cambia el paso:**
+- **Andar, correr y cargar** (la carga es `acarrear`, `cuidar` con criatura en brazos, o el haz en la mano): correr acorta el paso y le da más golpe (+3 dB); cargar lo hace más lento y más pesado (+1,5 dB y algo más de graves por debajo de 300 Hz, no más volumen).
+- **El cansancio** (§20.3): con el descanso bajo, el paso arrastra un poco (un roce después de cada pisada, −8 dB).
+- **La cojera** (`GALSIM_SEQUEL_LAME` de `galsim_person_state::sequels`): un pie apoya más corto y el otro arrastra; el ritmo deja de ser parejo. Es la única cosa que el jugador oye siempre de su cuerpo, porque es para siempre.
+- **El barro en el pie** al entrar a la cabaña: los 3–4 primeros pasos dentro llevan el barro (ver tabla).
+
+**Variedad:** al menos **8 variantes** por suelo y por pie (descalzo o calzado), sin repetir la misma dos veces seguidas, con ±1 semitono y ±2 dB al azar (§7.2). **Nivel:** −24 dB bajo la referencia de §7.3 al andar; nunca por encima del lecho de lluvia.
+
+### 20.3 La respiración y el esfuerzo, con mesura
+
+**De dónde sale:** el descanso de tu persona (0–100) que deja la noche y gasta el día (`NeedsSystem`, ADR 0047), con sus dos umbrales de la agenda: por debajo de **35**, cansada; por debajo de **15**, agotada (`morning_level`). Hoy la interfaz C solo da la palabra del final del día (`galsim_person_state::tired`); para la primera persona hace falta el nivel de cada franja (Para Antía, abajo). Además: el frío (`cold_word`, la helada de `galsim_weather::frost`), la salud (`health`: catarro y mal de pecho dan **tos**, `in_bed` la deja en cama) y lo que hace la franja (`galsim_life::activity`).
+
+| Estado | Qué se oye | Cuándo | Nivel |
+|---|---|---|---|
+| En reposo, descansada (≥ 35) | **Nada.** | Andando, de pie, sentada | — |
+| Al cargar, cavar, cortar leña, moler o subir una cuesta | Respiración por la nariz, algo más honda, sin voz | Solo mientras dura el esfuerzo y 5–8 s después | −30 dB |
+| Al correr | Respiración por la boca, rápida; al parar, se calma en 10–15 s | Correr, la persecución | −26 dB |
+| Cansada (15–35) | La misma respiración, con algún suspiro largo al parar o al sentarse (sin voz) | Cualquier esfuerzo; un suspiro como mucho cada 2 minutos | −29 dB |
+| Agotada (< 15) | Respiración pesada al menor esfuerzo; los gestos más lentos (la animación, no el sonido) | Siempre que se mueve | −27 dB |
+| Frío (helada o frío de anoche) | Respiración corta y entrecortada por la nariz al empezar la mañana; si para, un temblor de mandíbula muy suave | La mañana, fuera de casa | −31 dB |
+| Catarro o mal de pecho | **Tos** de vez en cuando (una o dos toses, nunca seguidas en bucle); con mal de pecho, más honda y con la respiración ronca al esfuerzo | Cada 1–3 minutos con catarro; cada 30–60 s con mal de pecho | −24 dB |
+| Hambre (`hungry`, `hunger_days`) | Las tripas, muy rara vez (una vez cada 5–10 minutos de juego en la mañana con hambre) | Solo de mañana, en silencio | −34 dB |
+| Golpe de la herramienta | **Un soplo sin voz** al soltar el golpe fuerte (hacha, azada, mazo), no en cada golpe: uno de cada 3–4 | Con el aviso de la animación | −30 dB |
+
+**Lo que no:** nada de «¡uf!», «¡ah!», gruñidos, gemidos ni jadeos sonoros (eso es la voz, y la voz no está en U4a); nada de latido del corazón ni pitido de oídos.
+
+**Por persona:** cuatro juegos de respiración (mujer, hombre, persona mayor, muchacho o muchacha de 12–15), elegidos por `galsim_fe_person::sex` y `age_years`. En la muestra solo hay uno de hombre (512741).
+
+### 20.4 Las manos y las herramientas en los 12 gestos
+
+Lo que se lleva en la mano, de `decoracion-y-objetos-personales.md` §2.8; las mallas, de `game/Fuentes/Herramientas/`. **Cada sonido va en el aviso de la animación del gesto** (el filo que entra, la piedra que va y vuelve), nunca en bucle con su propio reloj. En primera persona la herramienta está a 40 cm del oyente: se oye la madera del mango en la mano, no solo el golpe.
+
+| Gesto | En la mano | Qué suena de cerca | La destreza (P70) |
+|---|---|---|---|
+| **Moler** (de rodillas) | La mano de piedra del molino de vaivén, con las dos manos | La piedra que va y vuelve sobre la muela (granito sobre granito, áspero), el grano que cruje debajo, la harina que cae al paño; las rodillas en la piel o el suelo al cambiar de postura | Sin destreza: el ritmo parejo; si el jugador va muy deprisa, el roce se vuelve irregular |
+| **Acarrear** | Cesto de espalda con correas, haz atado a la espalda, **cántaro** a la cabeza con la rodilla de paño, o angarillas entre dos | El cesto que cruje a cada paso (mimbre), las correas; el haz que roza la espalda y alguna rama que suena; el agua que se mueve en el cántaro (y al llenarlo en el río, el gorgoteo y el barro de la orilla); al dejar la carga, el golpe sordo en el suelo | — |
+| **Cavar** | **Azada de madera** de horcón (se golpea de arriba abajo) o palo de cavar (lo empuja el pie) | La madera que entra en la tierra (golpe sordo, sin metal), terrones que caen, una raíz que se rompe; el pie en el palo | — |
+| **Segar** | **Hoz de hierro** (enmangue tubular) en la derecha, el manojo en la izquierda | El puñado de mies agarrado (roce seco), el corte de la hoz (un «chas» corto y limpio), las espigas que se dejan en el cesto | **El punto justo suena limpio**: un corte entero; a destiempo, un corte en dos tiempos con los tallos que se resisten. Sin campanitas ni tonos (`primera-persona.md` §8) |
+| **Cuidar el ganado** | Vara de avellano (1,55 m), a ratos la honda | La vara en la hierba o en la grupa de una vaca (golpe blando), el animal que responde (§4); llamadas sin palabras (0020) | — |
+| **Cortar leña** | **Hacha de hierro** de ojo, a dos manos | El silbido corto del hacha, el golpe en el roble (seco si está seco, sordo si está verde), la astilla que salta, el mango que vibra en la mano; romper ramas con la rodilla, el chasquido | **El buen golpe abre la madera** (golpe seco y la madera que se raja); el malo resbala (golpe de lado y un roce). La diferencia está en el sonido y en la animación, no en la interfaz |
+| **Amasar barro** | Las manos y los pies, el cesto, el agua en una vasija | El barro pisado (succión), las manos que lo aprietan contra el zarzo (palmada húmeda), el agua que se vierte | — |
+| **Poner postes** | Postes de roble, mazo y pisón de madera, cuñas, cuerda o correa, la azuela | El mazo de madera en la cabeza del poste (golpe grave y hueco), el pisón en la tierra del hoyo, la cuerda que se tensa y cruje (664929, §18), la azuela que levanta virutas | — |
+| **Cuidar a un niño** | La criatura en brazos, a la cadera o envuelta; a menudo el huso a la vez | La criatura que respira, gorjea y alguna vez llora corto (nunca en bucle, §19); el paño o la piel que la envuelve; si hila, el huso | — |
+| **Comer** | Cuenco de barro a mano o escudilla de madera; los dedos, el pan o la torta de cereal (de bellota en invierno o en años malos; Iria §20.11) o la cuchara de madera | La cuchara de madera contra el barro (golpe sordo, nunca metal), el pan que se parte, el cuenco que se posa en el banco; masticar **solo si se para a escucharse**: −36 dB y sin primeros planos | — |
+| **Sentarse junto al fuego** | Nada o el huso | El cuerpo en el banco de tierra o en la piel (la lana que se dobla), el fuego delante (§20.6); si hila, el huso | — |
+| **Dormir** | El lecho de helecho o brezo, el sayo encima (la piel, quien la tiene) | El helecho que cruje al echarse y al darse la vuelta, la lana del sayo que se ajusta; luego la casa de noche (fuego bajo, la respiración de los demás, la lluvia en la paja si llueve) | — |
+
+**Hilar** (no está en los 12, pero lo hace media casa a la vez que otra cosa): el huso que gira con un zumbido suave de madera y barro (la fusayola) y la hebra que se estira. **Coger y dejar** la herramienta (`primera-persona.md` §7): un roce de la madera en la mano, y al dejarla, su golpe en el suelo o en el banco.
+
+### 20.5 La ropa
+
+**Seca:** el roce de la lana del sayo o del vestido con cada paso y cada gesto (188208), muy bajo (−32 dB), más con el sayo puesto que con la túnica sola; el cinturón de cuero apenas. **Nada de tintineo**: la fíbula de bronce no suena.
+
+**Mojada** (indumentaria §2.13: la lana se oscurece, pesa más y cuelga, apelmazada): el roce pierde agudos y se vuelve más grave y más lento; al parar, alguna **gota** que cae del borde del sayo o del pelo; si va calzada, el cuero empapado en cada paso (§20.2); si va descalza, nada más que los pies. **De dónde sale:** llueve en la franja (`galsim_weather::rain`) y tu persona está fuera; mientras no esté seca (bajo techo junto al fuego, una franja), la ropa sigue mojada, como en el núcleo (`wet`). Al entrar en casa: el sayo que se quita y se cuelga junto al hogar (un roce pesado y el golpe blando en la pared o en el palo); al día siguiente, aún húmeda (§2.13), un poco más grave que seca.
+
+### 20.6 Dentro de la cabaña
+
+- **La pared** (§7.1): al cruzar el umbral, lo de fuera pierde los agudos por encima de unos 900 Hz y 10 dB en **1,5 s**, sin corte; al salir, al revés. La puerta es una piel colgada o un zarzo (Iria §12): roce de cuero o de madera, nunca un chirrido metálico.
+- **La lumbre cerca:** el hogar es una fuente en su sitio, en el suelo, en el centro de la casa: crepitar continuo, algún chasquido, la leña que se asienta; más alto al echar leña o avivarlo; de noche, solo brasas (un siseo muy bajo). Lo oyes moverse alrededor al girar la cabeza. No hay chimenea: nada de tiro ni de rugido de estufa.
+- **La sala:** pequeña, de tierra, zarzo y paja: reverberación muy corta y sorda (unos 0,4–0,5 s, sin agudos). Tu voz, tus pasos y el cuenco suenan cerca y secos.
+- **La lluvia en la paja, encima de la cabeza** (`primera-persona.md` §13): con lluvia, un lecho blando y grave arriba, distinto del de fuera; con chubasco, más alto y con alguna gota que cae dentro cerca del poste. Con orballo, casi nada.
+- **Los de casa:** sus voces cerca y sin palabras si no hablan contigo (§6), la criatura, el que duerme; el ganado si comparte la casa (no en el año 1: está en el cercado).
+
+### 20.7 Al cambiar de vista: Tab, V, la rueda y «seguir»
+
+| Cambio | Qué pasa con el sonido |
+|---|---|
+| **Tab a la vista de gestor** (≤ 1 s de corte, más un vuelo de 2–3 s que se puede saltar) | Lo de tu persona (pasos, respiración, ropa, manos) se funde a nada en **0,8 s** (§14.4) y no vuelve aunque la cámara pase cerca de ella: ya es una persona más, con sus sonidos de capa C. El oyente sube con la cámara y los lechos se cruzan en 3 s según la altura (§14.1); si estaba dentro de casa, el filtro de la pared se abre en 1,5 s al salir la cámara. **El mundo no se para** (U4 criterio 1): nada se corta ni vuelve a empezar (§14.3, bucles virtuales) |
+| **Tab de vuelta a la persona** | Al revés: el mundo se acerca con el vuelo y, al llegar a los ojos, entra la capa de tu persona en 0,8 s, con el paso que lleve en ese momento |
+| **V a tercera persona** (cámara al hombro, 3–5 m) | El oyente pasa a la cámara, pero **lo de tu persona se calcula desde su cuerpo**: sus pasos y sus manos bajan 4 dB y se colocan en el espacio (ya no están dentro de la cabeza); la respiración desaparece salvo la tos y la del agotamiento, que bajan 6 dB; la ropa, fuera. Dentro o fuera de casa lo decide **dónde está el cuerpo**, no la cámara (que puede quedar al otro lado del umbral) |
+| **La rueda (Q)** | El mundo baja 4 dB mientras está abierta (como el panel, §15.8); el roce de cuero al abrir (`ui_rueda_roce`, §13.1) y la madera al elegir. No se para nada |
+| **«Seguir con la tarea» (F)**, el tiempo deprisa | La capa de tu persona se calla en 0,8 s y queda **el sonido del trabajo como lecho** (la azada o la hoz en bucle suave, §14.3), con los lechos del tiempo siguiendo la hora; cuando algo corta (alguien se acerca, llueve), todo vuelve a tiempo normal en 0,8 s |
+
+### 20.8 Qué lee del núcleo, qué pone Unreal y el presupuesto
+
+| Dato | De dónde | Ya existe |
+|---|---|---|
+| Quién eres, la franja, la actividad, el sitio, si visitas | `galsim_game_life` (`person`, `slot`, `activity`, `site`, `visiting`) | Sí (bloque 5) |
+| En qué casa estás | `galsim_fe_person::at_house` | Sí |
+| Sexo y edad (juego de respiración, pies de niño) | `galsim_fe_person::sex`, `age_years` | Sí |
+| Lluvia de la franja, helada, viento, días seguidos con y sin lluvia | `galsim_weather` (`rain`, `frost`, `wind`, `streak`, `dry_run`) | Sí (U1a) |
+| Cansancio, frío, mojado, salud, cama, heridas, secuelas (cojera), hambre | `galsim_person_state` | Sí, pero **el cansancio y el mojado son los del final del día** |
+| **El descanso al empezar cada franja (0–100)** y **si acaba la franja mojada** | `NeedsSystem::level_today` y el mojarse de la franja | **No** (Para Antía, 1) |
+| Qué suelo pisa | Material físico de Unreal (capas del terreno de Xoán) | Unreal |
+| Descalzo o calzado | `game/Datos/calzado.json` (S20-1), leído por Unreal para los pies y el sonido | Por hacer (Unreal) |
+| Cuándo apoya el pie, cuándo entra el filo | Avisos de la animación (*anim notify*) de cada gesto | Unreal (con Xoán) |
+| Dentro o fuera, la puerta | Volúmenes de la cabaña (*Audio Volume*, el volumen que aplica el filtro de la pared) | Unreal |
+
+**En Unreal (MetaSounds):** un MetaSound por familia (pasos, respiración, ropa, manos) con sus entradas (suelo, mojado, calzado, carga, cansancio, frío, velocidad); los pasos y las manos los lanzan los avisos de la animación; la respiración y la ropa son fuentes continuas que el MetaSound sube o calla según las entradas. Todo con fundidos de 0,8 s (§14.4).
+
+**Presupuesto de voces.** En primera persona la capa G (interfaz y primera persona) sube de 2 a **6** voces: pasos 2 (el paso que acaba y el que empieza), respiración 1, ropa 1, manos y herramienta 2 (el golpe y el roce). Salen de la capa C (16 → 12), porque dentro de la cabeza se oyen muchas menos fuentes de trabajo sueltas que desde la Calle: **el total sigue en 48** (§7.2). Peor caso: cargar leña bajo un chubasco en la croa (G 6, A 4, B 2, C 12, D 4, E 4 = 32). **Memoria:** pasos 8 suelos × 2 (descalzo y calzado) × 8 variantes de unos 0,4 s y 3 estados mojados ≈ **1 MB**; respiración 4 juegos × 6 estados × 10–20 s ≈ **2 MB**; manos de los 12 gestos y el huso, 6 variantes de cada sonido ≈ **1 MB**; ropa seca y mojada ≈ **0,3 MB**. Unos **4–5 MB** comprimidos en memoria, todo corto; nada en *streaming* salvo los lechos de §17.
+
+### 20.9 La muestra: `docs/audio/castrolandin-primera-persona-cabana.ogg`
+
+- **Qué es:** 32 s de un atardecer seco de principios de septiembre. Tu persona (un hombre: la respiración es de hombre) vuelve **descalzo** de la croa con un **haz de leña a la espalda**, aparta la **piel de la puerta**, entra, deja el haz junto a la pared y se **sienta en el banco** junto al hogar. Fuera: el lecho de calma de U1a, el murmullo sin palabras de la croa a unos 30 m, una vaca pequeña y ovejas lejos, el petirrojo (que vuelve a cantar en septiembre) y un perro muy lejos. A los 11,2 s, la puerta: lo de fuera pierde agudos y 10 dB en 1,5 s y entra la lumbre de cerca a la derecha; dentro, tres pasos sordos con la sala corta, el haz, la lana al sentarse, un suspiro largo y luego solo el fuego y la respiración que se calma.
+- **Cómo se hace:** `docs/audio/mezcla_primera_persona.py` (numpy, semilla fija) con las vistas previas decodificadas a `<id>.raw`; ganancia hasta −18 LUFS, limitador sobremuestreado a 176,4 kHz y Vorbis `-q:a 4`, como siempre. Solo CC0 (`docs/audio/fuentes.md` §11 y `docs/licencias.md`); nada de síntesis.
+- **Medida:** 32,0 s, 44,1 kHz, estéreo (451 KB); −18,3 LUFS integrados, pico real −1,4 dBFS, rango de sonoridad 6,6 LU; sin saturación (factor plano 0) ni NaN (`ebur128` y `astats` de ffmpeg). Por tramos, RMS: fuera −21,2 dBFS, la puerta −24,5, los pasos de dentro −25,0, sentarse −23,3, junto al fuego −22,2. Los chasquidos más cercanos del fuego, domados en su pista (no en la mezcla entera). **No la he escuchado**: medida por análisis, como las de §18 y §19.
+- **Fuentes:** pasos descalzos 720441 (nuevo), hogar 734248 (nuevo), lana 188208, cuero 399540 (la piel de la puerta), respiración 512741, haz 787860, murmullo 465699, vaca 163727 (+1,5 semitonos), ovejas 210511, petirrojo 418425, perro 440865, `lecho_calma`.
+- **Crítica:** los pasos descalzos son buenos (tierra y hierba seca de cerca, sin fondo), pero dentro son los mismos filtrados, no un suelo de tierra con helecho; el hogar es **una chimenea con tiro** de una cabaña de troncos, no un fuego en el suelo con el humo saliendo por la paja (suena más encerrado y más grave de lo que sería); el haz que se deja es el de palos que caen (787860), como en la apertura; **sentarse** es lana y un golpe grave sacado de un paso, sin banco de tierra; la respiración es una sola voz de hombre adulto. Sirve para juzgar el arco (fuera, la puerta, la lumbre, el cuerpo que se calma) y los niveles de lo propio frente al mundo, no los sonidos uno a uno. La grabación que falta está en `fuentes.md` §11.
+
+### 20.10 Para Antía, Iria y Xoán
+
+**Para Antía** (interfaz C; nada del núcleo cambia de comportamiento):
+1. **El cuerpo de tu persona por franja:** una lectura pura nueva, por ejemplo `galsim_world_person_body(mundo, persona, galsim_person_body*)`, con `uint8_t rest[3]` (el descanso al empezar mañana, tarde y velada: `NeedsSystem::level_today`, el mismo que ya lee la vida) y `uint8_t wet[3]` (si acaba cada franja mojada, si el núcleo lo calcula por franja; si no, me vale la lluvia de la franja y yo pongo el «bajo techo» en Unreal). Con estructura fija sin relleno en `c_api_smoke.c`, como los bloques 1 y 2; leída de `galsim_game_life_world` para la franja que se vive. Es lo único que falta: lo demás (franja, actividad, sitio, casa, sexo, edad, tiempo, salud, secuelas) ya está.
+2. **El paso de «seguir» (F):** que la foto diga cuándo corre el tiempo deprisa y cuándo vuelve, para fundir la capa de la persona (§20.7). Si ya lo sabe el `FGalSimWorker` por el reloj (`GalSimClock.h`), no hace falta nada del núcleo.
+3. **Presupuesto:** la capa G sube a 6 voces en primera persona, a cuenta de la C (§20.8); el total sigue en 48. Unos 4–5 MB más en memoria. Si el presupuesto que fijaste no lo permite, dímelo y recorto variantes.
+
+**Para Iria:**
+1. **La regla del calzado** (S20-1, §20.2): descalzo en verano, cerca de casa y dentro; calzado en el monte, de noche y en otoño e invierno lejos de casa; menores de 12, descalzos salvo en invierno en el monte. ¿Vale como lectura de §2.6?
+2. **El zapato que suena:** cuero blando, sin suela cosida ni clavos (§2.6): un roce, nunca un taconazo. ¿De acuerdo?
+3. **La muestra:** descalzo a principios de septiembre cerca de casa, el haz de leña a la espalda, una piel colgada como puerta, sentarse en un banco de tierra junto a la pared (Estrabón III 3, 7, para los banquetes; a diario, [RECONSTRUCCIÓN] de §2.8). El petirrojo cantando en septiembre. ¿Algo que vetar?
+4. **Comer:** cuchara de madera contra el cuenco de barro y el pan que se parte (§2.8). ¿Y los dedos en el cuenco, sin sonido? Lo dejo así salvo que digas otra cosa.
+5. **Hilar:** el zumbido del huso con fusayola de barro. ¿Algún dato del peso de las fusayolas de la zona que cambie el tono (más pesada, más grave y lenta)?
+
+**Para Xoán:** cada capa del terreno y cada malla pisable de la cabaña con su material físico (los ocho suelos de §20.2), y los avisos de pie y de filo en las animaciones de los 12 gestos y de andar, correr y cargar. Y los pies: si van descalzos o calzados lo dice la misma tabla que el sonido (S20-1).
+
+### 20.11 Dictamen histórico (Iria, 25-12-2026): **apto con cambios**
+
+Sin veto. Revisado §20 entero, la mezcla y `fuentes.md` §11 (la muestra no la he escuchado).
+
+1. **S20-1, descalzo o calzado: vale.** Es la lectura de `indumentaria-y-aspecto.md` §2.6 y su tabla (descalzos casi todos en el trabajo de verano, pocos en invierno; zapato de noche, en el monte y con frío). Que conste como [RECONSTRUCCIÓN]: no se conserva ningún zapato castreño y Estrabón (III 3, 6–7) no habla del calzado; la analogía es etnográfica y centroeuropea (Dürrnberg). Un matiz: los niños, «descalzos casi todo el año» (indumentaria, los niños), así que la excepción de menores de 12 en invierno puede ampliarse a todo desplazamiento lejos de casa con helada, no solo al monte. Detalle; queda a criterio de Uxía y Xoán.
+2. **El zapato: de acuerdo.** Cuero blando de una pieza, sin suela cosida, tacón ni clavos: roce y golpe blando, nunca taconazo. Los clavos en la suela (*caligae*) serían romanos y posteriores: fuera.
+3. **La muestra: sin nada que vetar** en lo que se pretende (descalzo a primeros de septiembre cerca de casa, el haz a la espalda, la piel colgada, el banco corrido junto a la pared y el petirrojo, que canta en otoño). Dos condiciones, ya señaladas por Uxía: **(a)** el hogar de 734248 es una chimenea con tiro, y en la casa castreña no hay chimenea (el humo sale por la paja): no puede pasar a un recurso final ni a una demo pública; como marcador de trabajo, sí. **(b)** El banco: Estrabón (III 3, 7) lo describe para comer sentados por edad y rango; para el uso diario es [RECONSTRUCCIÓN] (`decoracion-y-objetos-personales.md` §2.8), y así debe decirlo el códice si se cita.
+4. **Comer: con un cambio.** Pan sí hubo: Estrabón habla de pan de bellota y la arqueología da molinos de vaivén y cereal (trigo, cebada, mijo) dominante, con la bellota de complemento (`economia-dieta-y-calendario.md` §1 y §3). Lo que hay que corregir es la tabla de §20.4: **«pan (de bellota buena parte del año)» exagera** a Estrabón frente a lo que da la arqueología; mejor «pan o torta de cereal, y de bellota en invierno o en años malos» (gravedad media). En septiembre, recién segado, el pan sería de cereal. La cuchara de madera y los dedos en el cuenco son [RECONSTRUCCIÓN] (no se conserva madera); lo de dejar los dedos sin sonido me parece bien. Cuenco de barro hecho a mano: correcto para el 300 a. C. Gachas y caldos en el cuenco son lo más probable [RECONSTRUCCIÓN].
+5. **Fusayolas: no tengo dato zonal verificado** de su peso. La biblia solo da el huso con fusayola en 30–80 g como [RECONSTRUCCIÓN] (`decoracion…`, tabla de §2.8) y fusayolas de piedra y de barro [SIN VERIFICAR] para Castrolandín. Mantén el zumbido de madera y barro, sin cambiar el tono por ahora; si un día queréis afinarlo, me lo pides como investigación (catálogos de fusayolas de Santa Trega o San Cibrao de Las).
+
+**Resto de §20, sin anacronismos.** Metal solo en hoz, hacha y cuchillo de hierro; fíbula sin tintineo; puerta de piel o zarzo sin chirrido metálico; sin chimenea en la descripción; ganado fuera de la casa en el año 1; sin voz ni gore. Bien hecho.
+
+**Provisionales de esta sección** (nombre de trabajo; Breogán las numera): **S20-1** la regla de descalzo o calzado, una sola tabla para la imagen y el sonido · **S20-2** lo de tu cuerpo, por debajo del mundo (pasos −24 dB, respiración −30 dB) y callado en reposo · **S20-3** sin voz en el esfuerzo: solo un soplo sin voz en uno de cada 3–4 golpes fuertes · **S20-4** la destreza se oye en el corte y el golpe, sin tonos de interfaz · **S20-5** en tercera persona, lo tuyo desde el cuerpo, −4 dB, sin respiración salvo tos y agotamiento · **S20-6** la capa G a 6 voces en primera persona, a cuenta de la C.

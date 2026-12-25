@@ -32,6 +32,10 @@ What the cloud can check before the first build on the PC:
   game/Fuentes/Herramientas/manifiesto.json has its three FBX, no collision and at least one grip with a
   unique socket name, its position and its frame (unit X and Z axes, perpendicular) and the Unreal location
   (Y flipped) and rotator;
+- the insides of the huts (U4a-U4, docs/tareas-pc.md 3.32): every piece of
+  game/Fuentes/Interiores/manifiesto.json has its three FBX and a state (ambos, dia, noche), the two
+  states are described, and every row of the layout points at a piece of Interiores, Objetos or Herramientas, inside
+  the hut, with the Unreal location (Y flipped);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
@@ -333,6 +337,56 @@ def check_hand_tools() -> None:
             loc = ue.get("ubicacion_cm", [])
             if len(pos) != 3 or len(loc) != 3 or loc != [pos[0], -pos[1], pos[2]] or len(ue.get("rotacion", [])) != 3:
                 problem(f"{where}: {name}, socket {g.get('socket')}: «unreal» no casa con pos_cm (Y invertida)")
+
+
+INTERIORES = GAME / "Fuentes" / "Interiores" / "manifiesto.json"
+
+
+def good_state(state) -> bool:
+    """«ambos» or some of dia, velada, noche joined with + (the light states of the insides)."""
+    if state == "ambos":
+        return True
+    parts = str(state).split("+")
+    return bool(parts) and len(set(parts)) == len(parts) and set(parts) <= {"dia", "velada", "noche"}
+
+
+def check_interiors() -> None:
+    """The insides of the huts (tools/render/interiores_juego.py): three FBX per piece, the layout pointing at pieces
+    that exist (Interiores or Objetos), inside the hut, and «unreal» matching pos_cm with the Y flipped."""
+    if not INTERIORES.is_file():
+        notes.append(f"{INTERIORES.relative_to(ROOT)} no está en esta rama: los interiores no se comprueban")
+        return
+    man = load_json(INTERIORES)
+    where = INTERIORES.relative_to(ROOT)
+    pieces = {p.get("nombre"): p for p in man.get("piezas", [])}
+    for name, piece in pieces.items():
+        lods = piece.get("lods", [])
+        if len(lods) != 3:
+            problem(f"{where}: {name} tiene {len(lods)} LOD, no 3")
+        for lod in lods:
+            if not (INTERIORES.parent / lod.get("archivo", "")).is_file():
+                problem(f"{where}: falta {lod.get('archivo')}")
+        if not good_state(piece.get("estado")):
+            problem(f"{where}: {name}: «estado» debe ser ambos o dia, velada y noche unidos con +")
+    objects = {p["nombre"] for p in load_json(OBJETOS).get("piezas", [])} if OBJETOS.is_file() else set()
+    tools = {p["nombre"] for p in load_json(HERRAMIENTAS).get("piezas", [])} if HERRAMIENTAS.is_file() else set()
+    states = man.get("estados", {})
+    if not {"dia", "noche"} <= set(states) or not set(states) <= {"dia", "velada", "noche"}:
+        problem(f"{where}: «estados» debe tener dia y noche (y velada, si acaso)")
+    for size, rows in man.get("distribucion", {}).items():
+        radius = int(size.lstrip("D")) * 50
+        for row in rows:
+            name, kind = row.get("pieza"), row.get("set")
+            known = {"Interiores": pieces, "Objetos": objects, "Herramientas": tools}.get(kind)
+            if known is None or (known and name not in known):
+                problem(f"{where}: distribución {size}: {name} no es una pieza de {kind}")
+            pos, ue = row.get("pos_cm", []), row.get("unreal", {})
+            if len(pos) != 3 or ue.get("ubicacion_cm") != [pos[0], -pos[1], pos[2]]:
+                problem(f"{where}: distribución {size}: {name}: «unreal» no casa con pos_cm (Y invertida)")
+            elif (pos[0] ** 2 + pos[1] ** 2) ** 0.5 > radius:
+                problem(f"{where}: distribución {size}: {name} cae fuera de la cabaña")
+            if not good_state(row.get("estado")):
+                problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos o dia, velada y noche con +")
 
 
 def check_gestures() -> None:
@@ -835,6 +889,7 @@ def main() -> int:
     check_animals()
     check_gestures()
     check_hand_tools()
+    check_interiors()
     check_fade()
     check_ui_kit()
     check_ui_code()

@@ -418,7 +418,10 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the conflicts (ADR 0063 §11), off: u32 name length, "conflicts", u64 size 0.
     // Then the mountain (ADR 0075), off: u32 name length, "mountain", u64 size 0.
     // Last, the larder (ADR 0076), never any state: u32 name length, "larder", u64 size 0.
-    REQUIRE(first + count * 9 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
+    // Since P856 the plans are followed by the houses of the plan (u32 count, count u32) and,
+    // only with someone in mourning, the mourning (none here).
+    REQUIRE(setup.agenda->mourners().empty());
+    REQUIRE(first + count * 9 + 4 + count * 4 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
                 4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
@@ -457,6 +460,12 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
         CHECK(refused(bad));
         bad = save;
         put_le(bad, blob + 1, static_cast<std::uint64_t>(-5), 8);  // a day before the start
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, first + count * 9 + 4, count + 1, 4);  // a house of the plan that is nobody (P856)
+        CHECK(refused(bad));
+        bad = save;
+        put_le(bad, first + count * 9, count - 1, 4);  // fewer houses than plans
         CHECK(refused(bad));
     }
     SUBCASE("a different morning is a different hash") {
@@ -497,6 +506,87 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
 
 // The assembly (ADR 0028) saves its houses and decisions: a corrupt blob is
 // refused or still runs.
+TEST_CASE("Corrupt mourning in an agenda block is rejected or still runs (P854-P856)") {
+    FoundingSetup setup = create_founding(17, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    original.step_days(40);
+    // A death in a house with people of working age: the mourning starts tomorrow.
+    PersonId dead = kNobody;
+    for (const PersonId id : original.people().living()) {
+        if (original.people().all()[id - 1].home != setup.founded) continue;
+        if (People::age_years(original.people().all()[id - 1], original.days_elapsed()) < 20) continue;
+        std::size_t others = 0;
+        for (const PersonId m : original.people().living()) {
+            others += m != id && setup.agenda->household_of(m) == setup.agenda->household_of(id) ? 1U : 0U;
+        }
+        if (others >= 2) {
+            dead = id;
+            break;
+        }
+    }
+    REQUIRE(dead != kNobody);
+    REQUIRE(setup.demography->kill(original, dead, death_cause::kBackground));
+    original.step_days(1);
+    REQUIRE_FALSE(setup.agenda->mourners().empty());
+    const std::vector<std::byte> save = original.save();
+
+    const std::string name(setup.agenda->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    const std::size_t count = get_u32(save, blob + 9);
+    // The mourning: after the plans (9 bytes each) and the houses (4 + 4 each).
+    const std::size_t mourning = blob + 13 + count * 9 + 4 + count * 4;
+    const std::size_t entries = get_u32(save, mourning);
+    REQUIRE(entries == setup.agenda->mourners().size());
+    const std::size_t end = mourning + 4 + entries * 24;
+
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    put_le(bad, mourning, 0, 4);  // a mourning section without anyone
+    CHECK(refused(bad));
+    bad = save;
+    put_le(bad, mourning + 4 + 8, static_cast<std::uint64_t>(-1), 8);  // a first day before the start
+    CHECK(refused(bad));
+    bad = save;
+    put_le(bad, mourning + 4, 0, 4);  // nobody mourns
+    CHECK(refused(bad));
+    Rng rng(854);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(mourning), static_cast<std::int64_t>(end) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(10);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt mourning: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt assemblies in a save are rejected or still run") {
     FoundingSetup setup = create_founding(91, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);

@@ -110,3 +110,8 @@ Habla y frases:
 ## Gente de fuera (25-12, rama `claude/iria-gente-de-fuera`)
 - Tácito *Germ.* 21 cotejado en The Latin Library (curl funciona): «arcere tecto nefas»; «monstrator hospitii» (al acabarse la comida, el anfitrión lleva al huésped a la casa de al lado). Hospitalidad ≠ admisión: quien esperó la asamblea tuvo techo; «sin techo» solo para el huésped rechazado (P1507).
 - Origen del *castellum* se conserva en las lápidas (Pereira Menaut 1982: 258): el «de fuera» se borra, el origen no. Huecos `{de_donde}`/`{a_donde}` derivados del `habla`.
+
+## Interiores (25-12, rama `claude/iria-interiores`)
+- Estrabón III 3, 7 cotejado en LacusCurtius (Loeb p. 73–75): «sleep on the ground»; «coarse cloaks, in which they sleep, on their beds of litter»; «stationary seats builded around the walls» (asientos fijos y construidos: banco de tierra, no tablas).
+- Pendiente en la biblia: el hacha de hierro dentro de casa de noche (§2.5 la pone bajo el alero); `trabajo…` §10.4 dice «sin paja guardada» el año 1 pero `alto-do-castro.md` §8.3 sube paja para la cubierta: aclarar «sin paja en los lechos».
+- Casa nueva del año 1 = sin hollín (indumentaria §5.1): vigilarlo en todo render de interior.

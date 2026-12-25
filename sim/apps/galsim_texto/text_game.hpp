@@ -114,6 +114,9 @@ public:
     // Welcome text and the first report (the day of the arrival, or the day a
     // loaded game was saved).
     void intro(std::ostream& out);
+    // The sentence of the departure as intro writes it, without the seed nor the tries of
+    // --pruebas (demo-unreal.md §17.3, 4: the opening's title card); empty for a loaded game.
+    std::string departure_line() const;
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
     // Closing lines: final date, state hash, where the orders are and how to
@@ -1162,6 +1165,9 @@ private:
     SettlementId castro_ = kNoSettlement;
     std::int64_t start_day_ = 0;
     std::uint32_t attempts_ = 0;
+    std::string departure_history_;  // «Tras N años de historia de …» (constructor)
+    std::string departure_rest_;     // «, N personas suben al cerro …; en … quedan N.»
+    bool from_save_ = false;         // made by load(): no departure line
     std::int64_t reported_until_ = 0;  // last day whose events were reported
     std::vector<std::uint8_t> today_shown_;  // activities of the last report (empty: none yet)
     std::vector<ScriptedOrder> recorded_;
