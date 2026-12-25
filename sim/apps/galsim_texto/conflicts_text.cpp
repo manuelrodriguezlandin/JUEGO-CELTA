@@ -3385,15 +3385,15 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                 case theft_code::kRaidYes:
                     if (theft_code::raid_ordered_of(e.value)) return {};  // the raid of the same day tells it
                     return "En " + casa + " no quieren esperar a la reclamación: «Vamos a por lo nuestro.» Mañana irán a buscar " +
-                           taken + " a casa de " + fuera + ".";
+                           taken + " al castro de " + fuera + ".";
                 case theft_code::kRaidWeak:
-                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera +
+                    return capital(casa) + " no quiere ir a buscar " + taken + " al castro de " + fuera +
                            ": «Son más que nosotros, y en su casa.»";
                 case theft_code::kRaidCautious:
-                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera +
+                    return capital(casa) + " no quiere ir a buscar " + taken + " al castro de " + fuera +
                            ": «No vamos a arriesgar a los nuestros por esto.»";
                 default:
-                    return capital(casa) + " no quiere ir a buscar " + taken + " a casa de " + fuera + ": prefiere esperar a la reclamación.";
+                    return capital(casa) + " no quiere ir a buscar " + taken + " al castro de " + fuera + ": prefiere esperar a la reclamación.";
             }
         }
         case event_kind::kRaid: {
@@ -3402,7 +3402,7 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
             const std::string taken = the_heads(case_heads(w, *k));
             const std::uint8_t what = theft_code::raid_what_of(e.value);
             if (what == theft_code::kRaidNobody) {
-                return capital(casa) + " quería ir a buscar " + taken + " a casa de " + fuera + ", pero no quedaban dos que pudieran ir.";
+                return capital(casa) + " quería ir a buscar " + taken + " al castro de " + fuera + ", pero no quedaban dos que pudieran ir.";
             }
             if (what == theft_code::kRaidNothing) return {};
             const std::int32_t others = std::max(0, theft_code::raid_went_of(e.value) - 1);
@@ -3410,13 +3410,13 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
                                                                                          : std::string("Alguien");
             const std::string head = (theft_code::raid_ordered_of(e.value) ? std::string("«Vamos a por lo nuestro.» ") : std::string()) +
                                      leader + (others > 0 ? " fue con otros " + number_word(others, false) : std::string(" fue")) +
-                                     " a buscar " + taken + " a casa de " + fuera + ". ";
+                                     " a buscar " + taken + " al castro de " + fuera + ". ";
             const std::string never = " Eso no lo van a olvidar.";
             if (what == theft_code::kRaidGaveBack) return head + "Al ver que iban en serio, devolvieron " + taken + "." + never;
             for (std::size_t i = static_cast<std::size_t>(&e - log.data()) + 1; i < log.size() && log[i].day == e.day; ++i) {
                 if (log[i].kind != event_kind::kClash || log[i].object != e.object) continue;
                 if (chase_code::clash_yielded_of(log[i].value) == chase_code::kTheirsYield) {
-                    return head + "Los recibieron a golpes, pero acabaron cediendo: " + taken + (count(case_heads(w, *k)) > 1 ? " vuelven" : " vuelve") +
+                    return head + "Los recibieron a golpes, pero al final cedieron: " + taken + (count(case_heads(w, *k)) > 1 ? " vuelven" : " vuelve") +
                            " a casa." + never;
                 }
                 return head + "Los recibieron a golpes y tuvieron que volverse sin nada." + never;
@@ -4361,7 +4361,9 @@ void TextGame::raid_command(std::span<const std::string_view> words, std::ostrea
     }
     const Chase party = conflicts_->raid_party(world_, *k);
     if (!party.can || party.members.size() < 2) {
-        out << "No hay dos que puedan ir: los hombres de 16 a 45 están heridos, en cama o cansados.\n";
+        // Iria §21.23.3: the ages of los que salen, from guerra.json (as lookout_age).
+        const Role& r = neighbours_->war().roles[war_code::kRoleParty];
+        out << "No hay dos que puedan ir: los hombres de " << r.age_min << " a " << r.age_max << " están heridos, en cama o cansados.\n";
         return;
     }
     OrderRequest request;
@@ -4376,9 +4378,9 @@ void TextGame::raid_command(std::span<const std::string_view> words, std::ostrea
     record_order(request);
     (void)write_record(out);
     if (followed()) {
-        out << "Te siguen: mañana " << casa << " irá con su gente a " << fetch_it(heads) << " a casa de " << fuera << ".";
+        out << "Te siguen: mañana " << casa << " irá con su gente al castro de " << fuera << " a " << fetch_it(heads) << ".";
     } else {
-        out << "Mañana se le pedirá a " << casa << " que vaya con su gente a " << fetch_it(heads) << " a casa de " << fuera
+        out << "Mañana se le pedirá a " << casa << " que vaya con su gente al castro de " << fuera << " a " << fetch_it(heads)
             << ". Es su ganado: dirá sí o no.";
     }
     out << " Entrar en su tierra lo tomarán como un ataque: a menudo hay golpes, y aunque salga bien, no lo olvidarán.";

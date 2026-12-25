@@ -83,6 +83,7 @@
 // and Fixed; one stream per conflict and day, and per trigger (tag CNFL);
 // conflicts in id order.
 
+#include <algorithm>
 #include <array>
 #include <limits>
 #include <cstdint>
@@ -977,6 +978,14 @@ public:
     // The criteria's «siempre reclamar» (RP3): the house robbed never goes
     // alone. Not state (like FoodSystem::set_lending).
     void set_raids_alone(bool on) noexcept { raids_alone_ = on; }
+    // P1495: a party sent with an 804 resolved on `day` (its trust events are
+    // that day's; the prestige reads them the next morning).
+    bool raid_on(std::int64_t day) const noexcept {
+        return std::any_of(raids_.begin(), raids_.end(), [day](const Raid& r) { return r.day == day && r.ordered; });
+    }
+    // The trust of P1495 (su_castro_confianza_vuelve, _heridos).
+    std::int32_t raid_trust_back() const noexcept;
+    std::int32_t raid_trust_wounded() const noexcept;
 
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
@@ -1171,6 +1180,7 @@ private:
     void raids_alone(World& world);
     void resolve_raids(World& world);
     std::int32_t raid_defenders(std::uint8_t neighbour) const;
+    void raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt);
     bool raid_state() const noexcept;
     TheftCase* case_for(PersonId house, std::int64_t number);
     std::int32_t contacts(std::uint8_t neighbour) const;

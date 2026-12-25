@@ -240,6 +240,95 @@ TEST_CASE("P1412: the raid with «Te siguen»: they give it back or defend it; a
     CHECK(gave + clashes > 0);
 }
 
+TEST_CASE("P1495: an 804 of yours, +5 to the house robbed if the cattle comes home, -2 to the others if ours are hurt; nothing if it went alone") {
+    const std::int32_t back_trust = 5;
+    const std::int32_t hurt_trust = 2;
+    std::int32_t backs = 0;
+    std::int32_t hurts = 0;
+    for (std::uint64_t seed = 1; seed <= 24; ++seed) {
+        FoundingSetup s = defended(seed, play_mode::kCommon, true);
+        REQUIRE(s.neighbours->war().params.raid_trust_back == back_trust);
+        REQUIRE(s.neighbours->war().params.raid_trust_wounded == hurt_trust);
+        const std::uint32_t number = known_case(s, true);
+        if (number == 0) continue;
+        REQUIRE(s.prestige->set_test_rank(s.founded, prestige_code::kFollowed, 60));
+        const TheftCase& k = s.conflicts->theft_cases()[number - 1];
+        const PersonId robbed = k.house;
+        REQUIRE(s.world->submit_order(order(*s.world, order_kind::kRaid, robbed, number)) != kNoOrder);
+        s.world->step_days(1);
+        const std::int64_t day = s.world->days_elapsed();
+        std::uint8_t outcome = 0xFF;
+        bool came_back = false;
+        bool hurt = false;
+        bool said_back = false;
+        bool said_hurt = false;
+        for (const Event& e : s.world->events().between(day, day)) {
+            if (e.kind == event_kind::kRaid) {
+                outcome = theft_code::raid_what_of(e.value);
+                came_back = came_back || outcome == theft_code::kRaidGaveBack;
+            }
+            if (e.kind == event_kind::kClash && e.object == k.thief) {
+                came_back = came_back || chase_code::clash_yielded_of(e.value) == chase_code::kTheirsYield;
+                hurt = hurt || chase_code::clash_ours_of(e.value) > 0;
+            }
+            if (e.kind == event_kind::kPrestigeSpent) {
+                CHECK(event_kind::prestige_amount(e.value) == 0);
+                said_back = said_back || event_kind::prestige_cause(e.value) == prestige_code::kRaidBack;
+                said_hurt = said_hurt || event_kind::prestige_cause(e.value) == prestige_code::kRaidWounded;
+            }
+        }
+        if (outcome == theft_code::kRaidNobody || outcome == theft_code::kRaidNothing) continue;
+        CHECK(said_back == came_back);
+        CHECK(said_hurt == hurt);
+        // The prestige applies it the next morning.
+        s.world->step_days(1);
+        bool trust_back = false;
+        std::int32_t trust_hurt = 0;
+        for (const Event& e : s.world->events().between(day + 1, day + 1)) {
+            if (e.kind != event_kind::kTrustChange) continue;
+            const std::int32_t delta = event_kind::trust_delta(e.value);
+            if (event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kRaidBack) {
+                CHECK(delta > 0);
+                CHECK(delta <= back_trust);
+                CHECK(s.agenda->household_of(e.subject) == s.agenda->household_of(robbed));
+                trust_back = true;
+            }
+            if (event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kRaidWounded) {
+                CHECK(delta < 0);
+                CHECK(delta >= -hurt_trust);
+                CHECK(s.agenda->household_of(e.subject) != s.agenda->household_of(robbed));
+                ++trust_hurt;
+            }
+        }
+        CHECK(trust_back == came_back);
+        if (!hurt) CHECK(trust_hurt == 0);
+        backs += trust_back ? 1 : 0;
+        hurts += trust_hurt > 0 ? 1 : 0;
+    }
+    MESSAGE("804 of yours: " << backs << " with the cattle home (+5), " << hurts << " with ours hurt (-2 to the others)");
+    CHECK(backs > 0);
+    CHECK(hurts > 0);
+    // The house alone (no order): no trust of P1495.
+    std::int32_t alone = 0;
+    for (std::uint64_t seed = 1; seed <= 10; ++seed) {
+        FoundingSetup s = defended(seed, play_mode::kCommon, true);
+        if (known_case(s, true) == 0) continue;
+        s.world->step_days(4);
+        for (const Event& e : s.world->events().events()) {
+            alone += e.kind == event_kind::kRaid && !theft_code::raid_ordered_of(e.value) ? 1 : 0;
+            if (e.kind == event_kind::kPrestigeSpent) {
+                CHECK(event_kind::prestige_cause(e.value) != prestige_code::kRaidBack);
+                CHECK(event_kind::prestige_cause(e.value) != prestige_code::kRaidWounded);
+            }
+            if (e.kind == event_kind::kTrustChange) {
+                CHECK(event_kind::trust_cause_of(e.value) != event_kind::trust_cause::kRaidBack);
+                CHECK(event_kind::trust_cause_of(e.value) != event_kind::trust_cause::kRaidWounded);
+            }
+        }
+    }
+    MESSAGE("raids alone with the command on: " << alone);
+}
+
 TEST_CASE("P1412: save and load the day of a raid and the day after; deterministic") {
     FoundingSetup a = defended(5, play_mode::kCommon, true);
     FoundingSetup b = defended(5, play_mode::kCommon, true);

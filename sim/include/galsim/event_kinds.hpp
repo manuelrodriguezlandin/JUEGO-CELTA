@@ -521,6 +521,9 @@ inline constexpr std::uint32_t kGoalMet = 15;       // the goal of the year you 
 // P1399 c): with the command on, no house starts above techo_pasivo_confianza
 // (recorded once, on the day it is enabled; not told in the report).
 inline constexpr std::uint32_t kFoundingCap = 16;
+// Going to their castro on your errand (804; P1495; recorded by the prestige system).
+inline constexpr std::uint32_t kRaidBack = 17;     // the cattle came home: the house robbed
+inline constexpr std::uint32_t kRaidWounded = 18;  // ours came back wounded: every other house
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {
