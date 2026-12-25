@@ -16,15 +16,22 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 > - **No** se quitan Epic Games Launcher ni Epic Online Services, porque los usan los juegos del hermano (Among Us y GTA V).
 > - **Falta, a mano:** borrar `C:\Users\javie\.claude`. Tiene los ajustes y las credenciales de Claude Code, y el PC no deja que una sesión de la nube toque esa carpeta. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
 
+> **26-12-2026: el director pasa a Unreal en su portátil (`LAPTOP-EL4OODVA`).** Lo que hace él está en §1.1 (comprobar e instalar con el script, iniciar sesión en Epic e instalar Unreal) y, al final, abrir en el portátil una **sesión local de Claude Code en `C:\Lethes`** (§0). Claude **no** debe abrirse como administrador: así lo está ahora, y eso impide que la sesión de la nube se conecte a la carpeta (Remote Control lo rechaza) y no hace falta para nada del proyecto. **La sesión local del portátil empieza por §0 y sigue el orden de allí.**
+
 ## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
 
-El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Users\javie\Desktop\Lethes`). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
+El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las órdenes que llegan desde la sesión de la nube piden siempre «Permitir una vez» (§3.8). Por eso, el trabajo de Unreal lo hace una **sesión de Claude Code que corre en el propio PC**, abierta por el director en la aplicación de Claude (pestaña Code, carpeta `C:\Lethes` en el portátil; antes, `C:\Users\javie\Desktop\Lethes` en el PC del hermano). En una sesión local valen las reglas de `.claude/settings.local.json` del PC y las de `.claude/settings.json` del repositorio, así que no pregunta.
 
 **Si eres esa sesión:**
 - **Quién eres:** el brazo del estudio en el PC, no el productor. Breogán, el productor, sigue en la nube y es quien habla con el director, integra en main y decide. Tú ejecutas lo de este archivo.
 - **Cada vez que empieces:**
   1. `git fetch origin` y `git checkout --detach origin/main`. Si hay cambios del editor en `game/Config`, primero `git stash push -u -m "editor-ini-<fecha>" -- game/Config`.
-  2. Haz las tareas ⏳ de este archivo en este orden: **primero §7, puntos 1, 3 y 7** (licencias e inventario de especies en Fab; la demo los necesita para enero, ADR 0078), **después §3.10** (el primer vuelo con sonido), **después §4** (las fuentes que la nube no puede abrir, para Iria) y luego las nuevas que vaya añadiendo el estudio. Si una tarea pide recompilar el núcleo, el CMake está en `C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`, porque `cmake` no está en el PATH.
+  2. Haz las tareas ⏳ de este archivo en este orden (26-12-2026):
+     1. **§1**, si falta algo de la instalación: `tools\unreal\instalar_portatil.ps1` es repetible y no toca lo que ya está. Si Unreal no está instalado aún, para y díselo al director (lo instala él desde el lanzador de Epic, §1.1 paso 6).
+     2. **§3.1**: núcleo con el preset `unreal` (desde *Developer PowerShell for VS 2026*), `ctest -LE lento`, `validar_unreal.py` y el coste del núcleo en este portátil (`galsim_bench`). Cambia `UE_5.8` por la versión instalada.
+     3. **§3.11**: la primera medida, en baja y, si cumple, en media. Apunta la tarjeta, las cifras y la captura.
+     4. **§3.12 a §3.34, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
+     5. **§4** (las fuentes que la nube no puede abrir, para Iria) y **§7** (arte).
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
   4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
 - **Qué no hacer:**
@@ -1037,6 +1044,24 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** que el puñal envainado asome solo desde la guarda y el cuchillo solo con la cacha, sin atravesar la vaina; que la vaina no se meta en la pierna al andar; que la jabalina en la mano quede equilibrada (pivote a 93 cm del pie); que el huso apoye en el banco sin flotar; que la casa dormida, de noche y con la exposición acotada, se lea como gente bajo los sayos y no como bultos (en la lámina, con la luz de la velada, se lee a medias). Coste: la casa dormida a LOD0 son 12 900 (D4) y 14 100 (D5) triángulos, unos 5 800–6 400 más que los lechos solos.
 
+### 3.34 ⏳ Por compilar en el PC: los sitios de las cabañas por la interfaz C (U3b, colocar; Antía, 25-12-2026; rama `claude/colocar`)
+
+**Qué es:** la parte de núcleo de U3b (`construccion.md` §5.8, P1480–P1489). El día que una casa abre su cabaña (en el año 1, todas el día de la llegada), la foto trae las casas de la tarjeta y, para cada una, todos los solares del castro con su estado (bueno, sirve, malo), su razón principal (llano, abrigo, agua, piedra o ninguna), su puesto entre los marcados (1–3), si está libre y la ficha de pasar por encima, en palabras del texto (`FGalSimSitesView`, `UGalSimSubsystem::GetSites`). Elegir es `SendCommand("sitio <casa> <n.º>")`. **Todavía no se ve nada nuevo:** las estacas, el remate y el icono con su palabra como widget sobre la estaca central (lo que pide Xoán) se montan con su arte de §3.30.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/colocar`, o `main` cuando esté integrada):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Relieve ano1 -Calidad baja -Jugar -SegundosJuego 120
+```
+Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae `galsim_game_sites`, `galsim_game_site_houses`, `galsim_game_site_sheet` y `galsim_game_site_label`.
+
+**Qué mirar:**
+1. **Que compile** el plugin: `GalSimTypes.h` (`FGalSimSitePlot`, `FGalSimSitesView`), `GalSimWorker` (`PublishSites`) y `GalSimSubsystem` (`GetSites`).
+2. En el primer día, `GetSites().Houses` trae las casas de la fundación y `Plots` sus solares (28 por casa en Castrolandín); un día después, vacío. El tiempo de lectura de la foto (`GetLastReadMilliseconds`) sube solo ese día.
+3. Apunta el resultado en una rama `claude/pc-colocar`.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
@@ -1058,7 +1083,7 @@ Para una sesión de Claude Code en el PC del director (no hace falta que el dire
    - Luján, «Language and writing among the Lusitanians» (2019), en `docta.ucm.es` (bloqueado), y Luján (2009) en `www.racv.es/files/07_Lujan.pdf` (no respondió) y Dialnet 3155550 (cortó la conexión): si el lusitano es o no celta;
    - la inscripción de Portas (Pontevedra) del mapa 2 de Vallejo (2021): qué forma indígena conserva (EDH o HEpOL);
    - (16-12) composición de la leche de vaca, oveja y cabra y de la carne (kcal por litro y por kilo) en la base del USDA o en las tablas de la FAO, para `un-ano-en-castrolandin.md` §3.7; y McConnell et al. (2020), *PNAS* 117: 15443–15449 (`www.pnas.org`, bloqueado), para la fecha del Okmok (P7);
-   - arqueología musical: el TFG de arqueología del sonido de la Hispania céltica (`zaguan.unizar.es/record/85113`), Jiménez Pasalodos (2021) en `uvadoc.uva.es`, `ler.letras.up.pt/uploads/ficheiros/12937.pdf` y Downey (1993) sobre las trompas irlandesas (`historicbrass.org`), todos bloqueados; buscar en ellos cualquier instrumento sonoro de un castro del Noroeste.
+   - arqueología musical: el TFG de arqueología del sonido de la Hispania céltica (`zaguan.unizar.es/record/85113`), Jiménez Pasalodos (2021) en `uvadoc.uva.es`, `ler.letras.up.pt/uploads/ficheiros/12937.pdf` y Downey (1993) sobre las trompas irlandesas (`historicbrass.org`), todos bloqueados; buscar en ellos cualquier instrumento sonoro de un castro del Noroeste. Añadidos el 26-12-2026 (Iria, `04-hierro-castreno/musica-y-sonido-instrumental.md` §5): la tabla de silbatos de asta de la II Edad del Hierro de *Kobie* Anejo 13 (`www.bizkaia.eus/fitxategiak/04/ondarea/Kobie/PDF/6/Kobie_Anejo_13_web_5.pdf`) y la ficha de Purser sobre el puente de lira de High Pasture Cave (`pure.uhi.ac.uk`, fecha y lectura).
    - (18-12) energía y composición de la bellota de *Quercus robur* seca y pelada (kcal por kilo, almidón, grasa, tanino), para `kcal_por_kg_bellota` de E2 (`diseno/economia.md` §15.13, punto 3): un análisis publicado de la especie (revistas de ciencia animal o de alimentos; desde la nube no se abrió ninguno; `mail.pakbs.org` no resuelve).
 
 **Actualización del 15-12-2026:** ya se leen desde la nube LacusCurtius (`penelope.uchicago.edu`), Perseus (`www.perseus.tufts.edu`), The Latin Library y la.wikisource.org, así que los textos clásicos del punto 4 se pueden cotejar allí; livius.org y topostext.org siguen bloqueados.
@@ -1175,6 +1200,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - el artículo de *Estudios Gallegos* (CSIC) sobre el velorio y la lumbre de la casa (M. Mandianes, según el buscador; descarga 305/311/310) y el de X. Castro sobre la comida del velorio (CORE 61917979): qué pasaba con el fuego de la casa del muerto, quién cocinaba y cuántos días;
    - la tesis de N. Figueira Dieste, «Velorio, condución e duelo na aldea galega» (USC), por lo mismo;
    - A. Fraguas Fraguas, «Notas sobre el fuego en Galicia» (el buscador lo asocia a un PDF escaneado de revistas.usal.es, la revista con el ISSN de *Zephyrus*, descarga 2542/2585/7080; sin confirmar que sea ese artículo; hay que leerlo con OCR o a la vista): si habla de antorchas de paja o brezo para andar de noche (*fachos*).
+30. Puñal de antenas del Noroeste (Iria, 26-12-2026; segunda tanda de piezas de Xoán, `game/Fuentes/Herramientas/README.md` «Segunda tanda», y `historia/04-hierro-castreno/guerra-creencias-y-comercio.md` §1.1). Bloqueados desde la nube:
+   - la «Peza do mes» de junio de 2017 del Museo de Ourense (`musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_06_esp.pdf`): tipos Cariño y Vilalba, material del puño y de la hoja, cronología;
+   - la ficha del puñal de antenas de Viladonga (`viladonga.xunta.gal/en/museo/coleccions/pezas/antenna-dagger`);
+   - el catálogo del Museo do Chao Samartín (Villa et al. 2009, fichas 6 y 20–43, en `www.castrosdeasturias.es/descargas/`): el puñal de Taramundi, 243 mm, puño y contera de bronce y hoja de hierro, según el extracto;
+   - un artículo de *Gladius* (`gladius.revistas.csic.es`, descarga 56/57/57) que el buscador da sobre el tema;
+   - y, si se encuentra, la monografía de A. Veiga sobre los puñales de antenas galaico-asturianos (1980, según el extracto).
+   Sirven para fijar el puño (de bronce o de hierro), el largo y si hay alguno fechado hacia el 300 a. C.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

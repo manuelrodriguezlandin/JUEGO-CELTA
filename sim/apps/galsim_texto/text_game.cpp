@@ -130,6 +130,8 @@ constexpr KindInfo kCatalog[] = {
     {order_kind::kWorkForeman, "dirige", "Quién dirige una obra", "cuando quieras", "sujeto: la obra; p0 la persona"},
     {order_kind::kWorkPause, "pausa-obra", "Pausar, seguir o dejar una obra", "cuando quieras",
      "sujeto: la obra; p0 0 pausar, 1 seguir, 2 dejar"},
+    {order_kind::kWorkSite, "sitio", "El sitio de la cabaña de una casa", "el día que abre su cabaña",
+     "sujeto: la cabaña (obra); p0 el número del sitio"},
     {order_kind::kPersonSlot, "franja", "Lo que hizo la persona que llevas en una franja", "modo persona",
      "sujeto: la persona; p0 franja (0-2), p1 actividad, p2 lugar, p3 minutos (0 = toda)"},
     {order_kind::kPersonMeal, "comida", "Lo que come la persona que llevas", "modo persona",
@@ -443,7 +445,8 @@ std::vector<std::byte> TextGame::save() const {
     const std::vector<std::byte> larder = larder_ != nullptr ? larder_->save_memory() : std::vector<std::byte>{};
     out.u64(larder.size());
     out.raw(larder);
-    // Version 6 (DU12a): the last day as the text reads it, out of the world's
+    out.u8(options_.founding.sites ? 1 : 0);  // version 6: colocar (P1487; off only for the tests of before)
+    // Version 7 (DU12a): the last day as the text reads it, out of the world's
     // save and hash (the food's groups, the construction's day and the zone of
     // each person and slot, empty without them), and the start of the last report and the table «Hoy» compared with.
     const std::vector<std::byte> food_day = food_ != nullptr ? food_->save_day() : std::vector<std::byte>{};
@@ -535,12 +538,22 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         larder_memory = in.ok() && larder_size <= in.remaining() ? in.raw(static_cast<std::size_t>(larder_size))
                                                                  : std::span<const std::byte>{};
     }
+    if (version >= 6) {
+        const std::uint8_t sites = in.u8();
+        if (sites > 1) {
+            error = kDamaged;
+            return nullptr;
+        }
+        loaded.founding.sites = sites == 1;
+    } else {
+        loaded.founding.sites = true;
+    }
     std::span<const std::byte> food_day;
     std::span<const std::byte> build_day;
     std::span<const std::byte> zone_day;
     std::int64_t report_from = -1;
     std::vector<std::uint8_t> shown_before;
-    if (version >= 6) {
+    if (version >= 7) {
         const auto block = [&in]() {
             const std::uint64_t size = in.u64();
             if (!in.ok() || size > in.remaining()) {
@@ -585,12 +598,13 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         error = "no puedo leer los datos del juego: " + systems.error;
         return nullptr;
     }
+    systems.construction->set_sites(loaded.founding.sites);  // before loading: the zones read it after (P1484)
     if (!world.load(core)) {
         error = "no se puede cargar: el archivo está dañado o se guardó con otros datos del juego (data/)";
         return nullptr;
     }
     systems.agenda->rebuild_households(world);  // derived, not in the save («de la casa de …» after loading)
-    // Version 6 (DU12a): the last day as the text read it, given back to the food
+    // Version 7 (DU12a): the last day as the text read it, given back to the food
     // the construction and the zones (the concord in the header, the cause in «obras», «hoy:» in «zonas»).
     if ((!food_day.empty() && (systems.food == nullptr || !systems.food->load_day(world, food_day))) ||
         (!build_day.empty() && (systems.construction == nullptr || !systems.construction->load_day(world, build_day))) ||
@@ -640,7 +654,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
-    // Version 6 (DU12a): the last report written again from its first day, with
+    // Version 7 (DU12a): the last report written again from its first day, with
     // the table «Hoy» compared with (the food's and construction's day, above).
     // Kept as read, so that saving a loaded game gives the same bytes.
     game->report_from_ = report_from;
@@ -1552,7 +1566,7 @@ void TextGame::report(std::ostream& final_out) {
             step.resize(lines.size(), 0);
             for (std::size_t i = lines_before; i < lines.size(); ++i) {
                 story[i] = st;
-                step[i] = story_step(e.kind);
+                step[i] = story_step(e.kind, st);
             }
         }
     }
@@ -1775,6 +1789,8 @@ void TextGame::report(std::ostream& final_out) {
     mark(ReportPart::kEve);
     show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
     show_case_stop(out);   // P1441: what is known of a theft
+    show_site_card(out);   // P1480: the huts to place (construccion.md §5.8)
+    show_raid_stop(out);   // P1532: a party went to their castro
     mark(ReportPart::kTheft);
     parts.text = std::move(out).str();
     final_out << parts.text;
@@ -3560,6 +3576,19 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         theft_help(out);  // P1475
         return true;
     }
+    if ((command == "ayuda" || command == "?") && !rest.empty() &&
+        (lower_ascii(rest[0]) == "sitios" || lower_ascii(rest[0]) == "solares")) {
+        sites_help(out);  // P1480 (§5.8.2, 6)
+        return true;
+    }
+    if (command == "sitios" || command == "solares") {  // «solares», the design's name (never on screen)
+        show_sites(rest, out);
+        return true;
+    }
+    if (command == "sitio") {
+        site_command(rest, out);
+        return true;
+    }
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
@@ -3596,6 +3625,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  encargo <persona> quemar|rozar   pide a su casa que queme su campo cerrado, o que lo roce ya\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
+               "  sitios [<casa>] [<n.º>]   dónde levanta cada casa su cabaña: sus sitios y la ficha de uno («ayuda sitios»)\n"
+               "  sitio <casa> <n.º>        le da ese sitio, el día que abre su cabaña\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
                "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
@@ -3872,7 +3903,8 @@ void TextGame::finish(std::ostream& out) {
             << options_.founding.mother_size << " --grupo " << options_.founding.group_size << " --historia "
             << options_.founding.history_years << (vida() ? " --modo vida" : "")
             << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "")
-            << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "") << " --repetir " << options_.record_path << " --dias " << day()
+            << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "")
+            << (construction_ != nullptr && !construction_->sites() ? " --sin-colocar" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }
 }

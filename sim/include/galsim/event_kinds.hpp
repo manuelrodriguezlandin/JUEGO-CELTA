@@ -531,6 +531,7 @@ inline constexpr std::uint32_t kFoundingCap = 16;
 // Going to their castro on your errand (804; P1495; recorded by the prestige system).
 inline constexpr std::uint32_t kRaidBack = 17;     // the cattle came home: the house robbed
 inline constexpr std::uint32_t kRaidWounded = 18;  // ours came back wounded: every other house
+inline constexpr std::uint32_t kRaidFailed = 19;   // P1598: your 804 came back with nothing: the house robbed
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

@@ -25,9 +25,10 @@ using namespace galsim;
 
 namespace {
 
-std::unique_ptr<text::TextGame> new_game(std::uint64_t seed = 42) {
+std::unique_ptr<text::TextGame> new_game(std::uint64_t seed = 42, bool sites = true) {
     text::GameOptions o;
     o.seed = seed;
+    o.founding.sites = sites;
     o.data_dir = GALSIM_DATA_DIR;
     std::string error;
     std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
@@ -204,7 +205,9 @@ TEST_CASE("V6: the person who does not eat goes hungry like anyone else") {
 
 TEST_CASE("V7: three nights awake exhaust; two good nights bring her back") {
     std::ostringstream out;
-    std::unique_ptr<text::TextGame> game = new_game();
+    // Colocar off (P1487): the days of this woman were found before it; with it her third day is
+    // light (the agenda rests her, P380) and the third night costs less. Colocar is not what it checks.
+    std::unique_ptr<text::TextGame> game = new_game(42, false);
     run(*game, {"dia 40"}, out);
     const PersonId id = adult(game->world(), static_cast<int>(Sex::Female));
     REQUIRE(id != kNobody);

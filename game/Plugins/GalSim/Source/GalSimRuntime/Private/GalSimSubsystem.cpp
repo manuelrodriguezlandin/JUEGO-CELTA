@@ -442,6 +442,11 @@ FGalSimLarderView UGalSimSubsystem::GetLarderView() const
 	return Snapshot.IsValid() ? Snapshot->LarderView : FGalSimLarderView();
 }
 
+FGalSimSitesView UGalSimSubsystem::GetSites() const
+{
+	return Snapshot.IsValid() ? Snapshot->Sites : FGalSimSitesView();
+}
+
 bool UGalSimSubsystem::GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const
 {
 	if (!Snapshot.IsValid())

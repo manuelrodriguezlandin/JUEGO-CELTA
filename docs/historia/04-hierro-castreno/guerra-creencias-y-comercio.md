@@ -39,6 +39,19 @@
   - El Museo Arqueolóxico de Ourense propone que el tipo deriva de modelos del occidente francés y de los puñales hallstátticos del **Nordeste** peninsular, con desarrollos paralelos (el texto consultado dice "Noroeste", probablemente una errata; [SIN VERIFICAR], no se ha podido abrir la ficha del museo).
   - **[SIN VERIFICAR]** Según extractos del mismo museo, el tipo **Cariño** se parece a espadas del Bronce Final (tipo "lengua de carpa", Sa Idda). Antes de reservar el puñal de antenas a Hierro II conviene comprobar su cronología.
   - La evolución peninsular de estas armas la estudió E. Cuadrado.
+  - **Cómo es un puñal de antenas del Noroeste (revisión del 26-12-2026, segunda tanda de piezas):**
+    - **[SIN VERIFICAR, con indicios]** Puño **metálico de bronce fundido**, no de madera. Tres extractos de buscador de tres museos distintos, que no se han podido abrir, coinciden en ello:
+      - Ourense: hoja y empuñadura «se funden por separado»;
+      - Chao Samartín (Asturias): un puñal de Taramundi de **243 × 30 × 6 mm**, con empuñadura de bronce, hoja de hierro y contera de bronce, fechado solo en la «Edad del Hierro»;
+      - Viladonga: la cronología del tipo va de finales del Bronce a época romana.
+    - **[SIN VERIFICAR]** El puñal de «A Cidade» de Caneiro, fechado a finales del s. I a. C. Los tres museos y la ficha de Ourense siguen bloqueados (`tareas-pc.md` §4, punto 30).
+    - **[DEBATIDO]** Hacia el 300 a. C. Si el tipo Cariño es del Bronce Final y el tipo dura hasta Roma, un puñal de antenas de puño de bronce y hoja de hierro es plausible en el Hierro II, pero no hay ninguno fechado con seguridad en esa época. La alternativa prudente es que el hombre corriente solo lleve el cuchillo.
+    - **[CONSENSO sobre el texto] (leído), analogía de fuera del Noroeste.** Cuadrado (*Zephyrus* XIV) publica dos puñales de antenas **de hierro** de El Cigarralejo (Mula, Murcia), fechados por cerámica ática en c. 400–375 y 360–340 a. C.:
+      - miden 30 y 34 cm (hoja de 20,5 y 23,5 cm; empuñadura de 7,5 y 9 cm), algo hinchados por la corrosión;
+      - la hoja es triangular y con estrías;
+      - el puño es de hierro, forjado junto con la cruz o aparte, con un anillo saliente en medio, y las antenas son «atrofiadas», con botones;
+      - la funda es una **bolsa plana de cuero** con cantoneras de hierro en U, embocadura de chapa, **contera de botón** (redondeada o bilobulada) y anillas de suspensión.
+    - **[RECONSTRUCCIÓN]** Ninguno de los ejemplos (ni el ibérico ni el asturiano) tiene cachas de madera, así que el puño de madera queda sin apoyo.
 - **[CONSENSO sobre el texto]** Estrabón (III 3, 6) describe el armamento de los **lusitanos** (cotejado en Loeb): escudo pequeño, de unos dos pies, cóncavo por delante y colgado con correas; puñal o cuchillo; la mayoría con corazas de lino y unos pocos de malla; cascos; grebas en la infantería; varias jabalinas, y algunos lanza con punta de bronce. **[DEBATIDO]** Se suele extender a los pueblos del norte.
 - **[SIN VERIFICAR]** **Honda**: uso probable como arma de caza y de guerra (cantos o glandes de piedra), sin referencia comprobada para el Noroeste. Los glandes de **plomo** del Noroeste son sobre todo **romanos**.
 
@@ -257,7 +270,7 @@ Textos cotejados este día en latín (The Latin Library) o en la traducción de 
 - Armada Pita, X.-L. (2002). "El debate sobre los celtas y la etnicidad del noroeste peninsular. Una revisión crítica y algunas propuestas". *ArqueoWeb* 4(2). https://webs.ucm.es/info/arqueoweb/pdf/4-2/armada.pdf [año deducido del volumen].
 - Bermejo Barrera, J. C. (1982). Estudio sobre la religión de los pueblos del norte, citado a propósito del supuesto ateísmo galaico. [Título exacto SIN VERIFICAR].
 - *BSAA* 51 (1985). "Nuevas armas del Bronce Final halladas en Galicia". https://uvadoc.uva.es/bitstream/10324/10670/1/BSAA-1985-51-NuevasArmasBronceFinalHalladasGalicia.pdf [autoría SIN VERIFICAR].
-- Cuadrado, E. Puñales de antenas en territorio ibérico. *Zephyrus*. https://revistas.usal.es/uno/index.php/0514-7336/article/download/1395/1464/2577 [año SIN VERIFICAR].
+- Cuadrado, E. Puñales de antenas en territorio ibérico. *Zephyrus* XIV, pp. 17 y ss. https://revistas.usal.es/uno/index.php/0514-7336/article/download/1395/1464/2577 (leído el 26-12-2026: El Cigarralejo, tumbas 204 y 277). El año, c. 1963, se deduce del volumen y de una cita interna de 1963; el PDF no lo trae [SIN VERIFICAR].
 - Díaz Santana, B. Sobre el celtismo como mito en la historiografía gallega. *ArqueoWeb* 4(1). https://webs.ucm.es/info/arqueoweb/pdf/4-1/diazsantana.pdf
 - Fernández Calo, M. (2016). Artículo en *Gallaecia* 35. https://revistas.usc.gal/index.php/gallaecia/article/view/3884/4610 [título SIN VERIFICAR].
 - González Álvarez, D. (2011). Crítica del término "cultura castreña". [Referencia completa SIN VERIFICAR].

@@ -241,7 +241,7 @@ TEST_CASE("Without the skills nothing changes and the system stays out of the ha
     // 0x63B7A74A2DBCDA8E until P1194 (the noise of each crop in four parts, the looks at the field; ADR 0079).
     // 0xDF1BBD5D9CFC85F3 until P1197 (grain and beans eaten together; only the classes change; ADR 0079).
     // 0xA8A1EB4139CF6202 until E2c (the seed from its own crop and the milk of the day not rationed, P1196; ADR 0079).
-    CHECK(golden.world->state_hash() == 0xC1E75DFF80C3652EULL);  // 0x154FDECADC4F486C until calidad 0082 e (event 77, P1302)
+    CHECK(golden.world->state_hash() == 0x670D3A8C4294D725ULL);  // 0xC1E75DFF80C3652E until the mourning of the house (P854-P856), 0x154FDECADC4F486C until calidad 0082 e (event 77, P1302)
 }
 
 TEST_CASE("Forgetting: a year of grace, then a level every three years, never more than two (P131)") {

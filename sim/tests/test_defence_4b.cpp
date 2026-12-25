@@ -506,3 +506,54 @@ TEST_CASE("P1473: two thefts heard the same night: no party leaves with a leader
     }
     CHECK(hit > 0);  // the case happened at least once
 }
+
+TEST_CASE("P1533: two thefts the same night: one person, one party, the house robbed after its own") {
+    std::int32_t nights = 0;
+    std::int32_t own_led = 0;
+    for (std::uint64_t seed = 1; seed <= 8; ++seed) {
+        FoundingSetup s = defended(seed);
+        World& w = *s.world;
+        ConflictSystem& cs = *s.conflicts;
+        w.step_days(30);
+        for (int night = 0; night < 6; ++night) {
+            std::vector<PersonId> robbed;
+            for (const HouseFood& h : s.food->houses(w, s.founded)) {
+                if (robbed.size() < 2 && h.heads[food_code::kCattle].floor_int() >= 1) robbed.push_back(h.house);
+            }
+            if (robbed.size() < 2) break;
+            s.neighbours->force_theft_for_test(robbed[0], false);  // not heard: their parties always form
+            s.neighbours->add_forced_theft_for_test(robbed[1], false);
+            w.step_days(1);
+            std::vector<const Chase*> tonight;
+            for (const Chase& ch : cs.chases()) {
+                if (ch.theft_day == w.days_elapsed() && ch.heads[food_code::kCattle] > 0) tonight.push_back(&ch);
+            }
+            if (tonight.size() == 2) {
+                ++nights;
+                for (const PersonId id : tonight[0]->members) {
+                    CHECK(std::find(tonight[1]->members.begin(), tonight[1]->members.end(), id) == tonight[1]->members.end());
+                }
+                for (const Chase* ch : tonight) {
+                    if (ch->members.empty()) continue;
+                    CHECK(std::find(ch->members.begin(), ch->members.end(), ch->leader) != ch->members.end());
+                    // The stop shows the same party (preview is the same function).
+                    const Chase p = cs.preview(w, *ch, ch->mode, ch->gather);
+                    CHECK(p.leader == ch->leader);
+                    CHECK(p.members == ch->members);
+                    const PersonId house = s.agenda->household_of(ch->house);
+                    own_led += s.agenda->household_of(ch->leader) == house ? 1 : 0;
+                    // Someone of the house robbed who could go goes after its own theft, never after the other.
+                    const Chase* other = ch == tonight[0] ? tonight[1] : tonight[0];
+                    for (const PersonId id : other->members) {
+                        if (s.agenda->household_of(id) == house && s.agenda->household_of(other->house) != house) {
+                            CHECK(std::find(ch->members.begin(), ch->members.end(), id) != ch->members.end());
+                        }
+                    }
+                }
+            }
+            w.step_days(3);  // the parties come back
+        }
+    }
+    CHECK(nights > 0);
+    CHECK(own_led > 0);
+}

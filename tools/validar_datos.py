@@ -1597,7 +1597,18 @@ CONSTRUCTION_PARAMETERS = {
     "calidad_recordada_desde": ("nivel", 0, 10, "int"), "separacion_obras_dm": ("dm", 0, 1000, "int"),
     "croa_semieje_x_dm": ("dm", 10, 100000, "int"), "croa_semieje_y_dm": ("dm", 10, 100000, "int"),
     "obra_parada_dias": ("dias", 1, 120, "int"),
+    # The site of a hut (construccion.md §5.8, P1484-P1488).
+    "sitio_llano_pct": ("porcentaje", 0, 100, "num"), "sitio_cuesta_pct": ("porcentaje", 0, 100, "num"),
+    "sitio_agua_cerca_min": ("minutos", 0, 60, "num"), "sitio_agua_lejos_min": ("minutos", 0, 60, "num"),
+    "sitio_piedra_cerca_min": ("minutos", 0, 60, "num"), "sitio_piedra_lejos_min": ("minutos", 0, 60, "num"),
+    "sitio_muchas_bocas": ("personas", 1, 100, "int"), "sitio_bueno_nota": ("nota", -10, 10, "int"),
+    "sitio_malo_nota": ("nota", -10, 10, "int"), "sitio_allanar_jornadas": ("jornadas", 0, 20, "num"),
+    "sitio_acarreo_jornadas": ("jornadas", 0, 100, "num"), "sitio_lena_abrigo_pct": ("porcentaje", 0, 40, "int"),
+    "sitio_agua_turno_pct": ("porcentaje", 0, 20, "num"), "sitio_elegir_dias": ("dias", 1, 30, "int"),
 }
+# "abrigo_por" of a solar's "sitio" (paleoambiente.md §1.3): in favour and against.
+SITE_SHELTER_FOR = {"sol", "muralla", "lluvia"}
+SITE_SHELTER_AGAINST = {"borde", "sombra"}
 CONSTRUCTION_TYPES = {"obra", "tarea", "material", "fuente", "herramienta", "solar", "meses", "norma", "parametro"}
 CONSTRUCTION_CLASSES = {"casa", "abrigo", "reparacion", "comun"}
 CONSTRUCTION_SCALES = {"fija", "perimetro", "superficie"}
@@ -1730,6 +1741,9 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
             listed = rec.get(key)
             if not isinstance(listed, list) or any(t not in work_tasks for t in listed):
                 errors.append(f"{where}: '{key}' debe ser una lista de tareas de la obra")
+        for key in ("sitio_allanar", "sitio_acarreo"):  # P1484: the tasks that take a solar's extra workdays
+            if key in rec and (cls != "casa" or rec[key] not in work_tasks):
+                errors.append(f"{where}: '{key}' debe ser una tarea de una obra de clase casa")
         if cls in ("casa", "abrigo"):
             if not rec.get("habitable_tras"):
                 errors.append(f"{where}: una casa o un abrigo necesita 'habitable_tras'")
@@ -1768,6 +1782,20 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
         num(where, rec, "x_dm", -100000, 100000, True)
         num(where, rec, "y_dm", -100000, 100000, True)
         num(where, rec, "diametro_max_dm", 1, 1000, True)
+        site = rec.get("sitio")  # P1488: baked by tools/render/lugares_terreno.py --hornear-sitios
+        if not isinstance(site, dict):
+            errors.append(f"{where}: falta el objeto 'sitio' (pendiente, abrigo, agua y piedra; P1488)")
+            continue
+        num(where, site, "pendiente_pct", 0, 100)
+        shelter = num(where, site, "abrigo", -2, 2, True)
+        num(where, site, "agua_min", 0, 600)
+        num(where, site, "piedra_min", 0, 600)
+        by = site.get("abrigo_por")
+        if by is not None and shelter is not None and not (
+                (by in SITE_SHELTER_FOR and shelter > 0) or (by in SITE_SHELTER_AGAINST and shelter < 0)):
+            errors.append(f"{where}: 'abrigo_por' es sol, muralla o lluvia con abrigo > 0, o borde o sombra con abrigo < 0")
+        if site.get("certeza") not in VALID_CERTAINTY:
+            errors.append(f"{where}: 'sitio.certeza' debe ser una de {sorted(VALID_CERTAINTY)}")
     seen_months = set()
     for where, rec in by_type["meses"]:
         if rec.get("id") not in CONSTRUCTION_MONTHS:
@@ -1789,6 +1817,11 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
     for pid in CONSTRUCTION_PARAMETERS:
         if pid not in seen:
             errors.append(f"{rel}: falta el parámetro {pid!r}")
+    if seen.get("sitio_llano_pct", 0) > seen.get("sitio_cuesta_pct", 100) or \
+            seen.get("sitio_agua_cerca_min", 0) > seen.get("sitio_agua_lejos_min", 60) or \
+            seen.get("sitio_piedra_cerca_min", 0) > seen.get("sitio_piedra_lejos_min", 60) or \
+            seen.get("sitio_malo_nota", -1) >= seen.get("sitio_bueno_nota", 2):
+        errors.append(f"{rel}: sitio_llano_pct <= sitio_cuesta_pct, cerca <= lejos y sitio_malo_nota < sitio_bueno_nota")
     if seen.get("inicial_minimo", 0) > seen.get("inicial_maximo", 1) or \
             seen.get("temporal_dano_minimo", 0) > seen.get("temporal_dano_maximo", 1):
         errors.append(f"{rel}: los mínimos deben ser <= los máximos")
@@ -3200,6 +3233,7 @@ WAR_PARAMETERS = {
     "su_castro_acuden": ("parte", 0, 1, "num"),
     "su_castro_confianza_vuelve": ("confianza", 0, 100, "int"),
     "su_castro_confianza_heridos": ("confianza", 0, 100, "int"),
+    "su_castro_confianza_fracaso": ("confianza", 0, 100, "int"),
 }
 
 

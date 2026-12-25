@@ -70,6 +70,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "galsim/farming.hpp"
@@ -236,6 +237,7 @@ struct AgendaDemand {
     std::int32_t people_per_turn = 0;   // house: falls with chance size / this (capped at 1); 0 = every day
     bool needs_hearth = false;          // house: "hogar" (done by the host for a family with no hearth)
     bool needs_arms = false;            // house: "brazos" (done by the host for a family with no arms)
+    bool water = false;                 // "agua_y_lena": the construction adds a turn for a solar far from the water
 };
 
 struct CapacityBand {
@@ -450,6 +452,12 @@ public:
         friend bool operator==(const Mourner&, const Mourner&) = default;
     };
     std::span<const Mourner> mourners() const noexcept { return mourners_; }
+    // P1601 (ADR 0063 §21.31.5): the house of someone who died since the last
+    // plan, the one he lived in (his provisional house in that plan): one
+    // definition for the mourning, the wake and the claim for his life.
+    // Derived, not saved (filled at the start of each plan from the saved
+    // houses); kNobody if he did not die in that window.
+    PersonId house_at_death(PersonId dead) const noexcept;
     // The person's mourning if `day` lies in it (first <= day <= last), else nullptr.
     const Mourner* mourning(PersonId id, std::int64_t day) const noexcept;
     // A house in mourning on the planned day (derived from the plan, not
@@ -542,6 +550,7 @@ private:
     const MountainSystem* mountain_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     std::vector<Mourner> mourners_;                 // state (P854): ascending person ids
+    std::vector<std::pair<PersonId, PersonId>> dead_houses_;  // derived (P1601): who died since the last plan, and his house in it
     std::vector<MourningHouse> mourning_houses_;    // derived, not saved: ascending house ids
     std::vector<PersonId> wake_;                    // derived, not saved (P1546); index = PersonId - 1
     bool households_loaded_ = false;                // household_ came with the save (rebuild_households keeps it)

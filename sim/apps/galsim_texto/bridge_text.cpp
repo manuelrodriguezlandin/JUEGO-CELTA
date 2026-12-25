@@ -29,6 +29,10 @@ std::vector<TextGame::Warning> TextGame::warnings(bool mountain_only) const {
     // W15 (ADR 0063 §16.2.4): a theft stops the time at the end of its day; also a forced «dejar» (P1084);
     // what is known of a theft (P1441) and the fights not decided (P1448).
     for (Warning& w : war_warnings(true)) found.push_back(std::move(w));
+    // P1480: a house opened its hut today (after the year 1): «seguir hasta aviso» stops once.
+    if (!mountain_only) {
+        for (Warning& w : site_warnings()) found.push_back(std::move(w));
+    }
     return found;
 }
 

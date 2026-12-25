@@ -6,7 +6,7 @@
 // enter the world's save nor its hash, and the next day rebuilds them before
 // anyone reads them. But the text reads them between days (the concord in the
 // header, «obras», «hoy:» of «zonas», the cover of the larder), so a game loaded at the day it was
-// saved lost them. The text game keeps these bytes in its envelope (version 6)
+// saved lost them. The text game keeps these bytes in its envelope (version 7)
 // and gives them back after World::load; nothing here changes the game.
 
 #include <algorithm>

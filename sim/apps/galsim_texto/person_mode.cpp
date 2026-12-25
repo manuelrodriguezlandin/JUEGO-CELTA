@@ -245,6 +245,8 @@ bool TextGame::rebuild_copy() {
         }
         // P1163: the replies of the day lived read the light the player sees (the real world's larder).
         if (copy_systems_.life != nullptr) copy_systems_.life->set_larder(larder_);
+        // Colocar is not state (P1487): the copy weighs the solars as the real world does.
+        copy_systems_.construction->set_sites(options_.founding.sites);
     }
     // The cache is for a day and a queue: an order given after the last copy
     // (the 802 of the theft stop, QA 1 of the 4b in the text, Q1) must be in it.
@@ -554,6 +556,15 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         mark(ViewPart::kScene);
         return;
     }
+    // P1541 (QA 4, point 9): at dawn, the stop of last night's theft she leads goes before the
+    // plan: first what she decides, then «Haces: …».
+    const bool stop_first = slot_ == agenda_code::kMorning && vida() && lead_stop().chase != nullptr;
+    if (stop_first) {
+        if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
+        view.lead_stop = true;
+        show_lead_stop(out);
+        out << "\n";
+    }
     // P1166: the cut before leaving for a visit: where she goes and how to stay; the rest of the
     // evening (who is there, the thanks, the chats) comes with «seguir».
     if (visit_leaving_ && slot_ != agenda_code::kEvening) visit_leaving_ = false;
@@ -681,9 +692,9 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         for (const std::string& line : work_no_task_lines()) out << line << "\n";
         // Stage 4b (ADR 0063 §16.2.4): she goes with the party of last night's theft.
         if (const std::string line = party_dawn_line(); !line.empty()) out << line << "\n";
-        if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
-        view.lead_stop = lead_stop().chase != nullptr;
-        show_lead_stop(out);  // P1100: last night's theft, if she leads the party
+        if (!stop_first) {
+            if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
+        }
     }
     mark(ViewPart::kDawn);
     // How she is: the level at the start of this slot, the meals, last night.
@@ -818,7 +829,12 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         }
         const bool same = std::all_of(did.begin(), did.end(), [&](const std::string& x) { return x == did[0]; });
         out << "Hoy has hecho:";
-        for (std::size_t s = 0; s < (same ? 1 : agenda_code::kSlots); ++s) out << (s == 0 ? " " : " · ") << did[s];
+        // P1541 (Iria §17.15.7): morning and afternoon the same, once: «… (todo el día)».
+        const bool day_long = !same && agenda_code::kSlots >= 2 && did[0] == did[1];
+        for (std::size_t s = 0; s < (same ? 1 : agenda_code::kSlots); ++s) {
+            if (day_long && s == 1) continue;
+            out << (s == 0 ? " " : " · ") << did[s] << (day_long && s == 0 ? " (todo el día)" : "");
+        }
         out << ".\n";
         // With parto_casa: another woman of her house gave birth today.
         const std::span<const Person> all = copy.people().all();
@@ -940,7 +956,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
             others_story.resize(others.size() - 1, 0);
             others_story.push_back(story_of(e, i, copy_systems_.conflicts, &copy));
             others_step.resize(others.size() - 1, 0);
-            others_step.push_back(story_step(e.kind));
+            others_step.push_back(story_step(e.kind, others_story.back()));
         }
         if (ours) {
             // P1099 (§20.6), E5 of Uxía's QA 2: in order: the theft, the stance,

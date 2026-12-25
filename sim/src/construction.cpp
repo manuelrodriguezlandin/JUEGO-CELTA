@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
+#include <limits>
 #include <utility>
 
 #include "galsim/assembly.hpp"
@@ -288,8 +289,7 @@ bool ConstructionSystem::site_free(SettlementId settlement, std::int32_t x, std:
     return true;
 }
 
-bool ConstructionSystem::find_site(const World& world, SettlementId settlement, std::int32_t diameter_dm, std::int32_t& x,
-                                   std::int32_t& y) const {
+std::string ConstructionSystem::site_castro(const World& world, SettlementId settlement) const {
     // The plots of this castro (by name, letters folded), else of the first castro listed.
     const Settlement* s = world.settlements().find(settlement);
     std::string name;
@@ -303,6 +303,258 @@ bool ConstructionSystem::find_site(const World& world, SettlementId settlement, 
     for (const BuildSite& site : data_.sites) {
         if (site.castro == name) castro = name;
     }
+    return castro;
+}
+
+// ------------------------------------------------------------------ the site of a hut (§5.8, P1480-P1489)
+
+std::size_t ConstructionSystem::site_of(const Work& work) const noexcept {
+    for (std::size_t i = 0; i < data_.sites.size(); ++i) {
+        if (data_.sites[i].x_dm == work.x_dm && data_.sites[i].y_dm == work.y_dm) return i;
+    }
+    return solar_code::kNoSite;
+}
+
+bool ConstructionSystem::in_site_window(const Work& work, std::int64_t day) const noexcept {
+    return work.status == kBuilding && data_.works[work.type].cls == kHouse && day >= work.opened &&
+           day <= work.opened + data_.params.site_choose_days && !is_dwelling(work);
+}
+
+const ConstructionSystem::Work* ConstructionSystem::window_hut(const World& world, PersonId member, std::int64_t day) const {
+    if (agenda_ == nullptr || member == kNobody || member > world.people().size()) return nullptr;
+    const PersonId house = agenda_->household_of(member) != kNobody ? agenda_->household_of(member) : member;
+    for (const Work& w : works_) {
+        if (!in_site_window(w, day) || w.owner == kNobody || w.owner > world.people().size()) continue;
+        const PersonId of = agenda_->household_of(w.owner) != kNobody ? agenda_->household_of(w.owner) : w.owner;
+        if (of == house) return &w;
+    }
+    return nullptr;
+}
+
+Fixed ConstructionSystem::nearest_water(std::string_view castro) const noexcept {
+    Fixed best = Fixed::from_int(-1);
+    for (const BuildSite& s : data_.sites) {
+        if (s.castro == castro && (best < Fixed::zero() || s.water_min < best)) best = s.water_min;
+    }
+    return std::max(best, Fixed::zero());
+}
+
+Fixed ConstructionSystem::nearest_stone(std::string_view castro) const noexcept {
+    Fixed best = Fixed::from_int(-1);
+    for (const BuildSite& s : data_.sites) {
+        if (s.castro == castro && (best < Fixed::zero() || s.stone_min < best)) best = s.stone_min;
+    }
+    return std::max(best, Fixed::zero());
+}
+
+Fixed ConstructionSystem::site_level_days(std::size_t site) const noexcept {
+    if (site >= data_.sites.size() || !sites_) return Fixed::zero();
+    const Fixed over = data_.sites[site].slope_pct - data_.params.site_flat_pct;
+    return over > Fixed::zero() ? over * data_.params.site_level_days : Fixed::zero();
+}
+
+Fixed ConstructionSystem::site_haul_days(std::size_t site) const noexcept {
+    if (site >= data_.sites.size() || !sites_) return Fixed::zero();
+    const Fixed over = data_.sites[site].stone_min - nearest_stone(data_.sites[site].castro);
+    return over > Fixed::zero() ? over * data_.params.site_haul_days : Fixed::zero();
+}
+
+void ConstructionSystem::move_site_hours(Work& work, std::size_t from, std::size_t to) const {
+    if (from == to || work.type >= data_.works.size()) return;
+    const BuildWorkDef& def = data_.works[work.type];
+    const Fixed hours = Fixed::from_int(data_.params.hours_per_day);
+    const auto shift = [&](std::uint8_t pos, Fixed before, Fixed after) {
+        if (pos >= work.tasks.size() || before == after) return;
+        TaskState& t = work.tasks[pos];
+        t.required = std::max(Fixed::zero(), t.required + (after - before) * hours);
+        if (t.done > t.required) t.done = t.required;
+    };
+    shift(def.level_task, site_level_days(from), site_level_days(to));
+    shift(def.haul_task, site_haul_days(from), site_haul_days(to));
+}
+
+std::vector<ConstructionSystem::SiteValue> ConstructionSystem::site_values(const World& world, SettlementId settlement,
+                                                                          PersonId member, std::int32_t diameter_dm,
+                                                                          bool provisional,
+                                                                          std::span<const std::size_t> also_taken) const {
+    std::vector<SiteValue> out;
+    const std::string castro = site_castro(world, settlement);
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    // The house: its mouths (the water) and its own hut in the window (never in its way).
+    std::int32_t mouths = 0;
+    PersonId house = member;
+    if (agenda_ != nullptr && member != kNobody && member <= all.size() && agenda_->household_of(member) != kNobody) {
+        house = agenda_->household_of(member);
+    }
+    for (const PersonId id : world.people().living()) {
+        const PersonId of = agenda_ != nullptr && agenda_->household_of(id) != kNobody ? agenda_->household_of(id) : id;
+        if (all[id - 1].home == settlement && of == house) ++mouths;
+    }
+    const Work* own = window_hut(world, member, today + 1);
+    if (own == nullptr) own = window_hut(world, member, today);
+    const BuildParams& p = data_.params;
+    const Fixed water0 = nearest_water(castro);
+    const Fixed stone0 = nearest_stone(castro);
+    const auto near_far = [](Fixed over, Fixed near, Fixed far) { return over <= near ? 1 : over >= far ? -1 : 0; };
+    for (std::size_t i = 0; i < data_.sites.size(); ++i) {
+        const BuildSite& s = data_.sites[i];
+        if (s.castro != castro) continue;
+        SiteValue v;
+        v.site = i;
+        if (s.max_diameter_dm < diameter_dm) v.free = solar_code::kTooSmall;
+        if (v.free == solar_code::kFree && std::find(also_taken.begin(), also_taken.end(), i) != also_taken.end()) {
+            v.free = solar_code::kTaken;
+        }
+        for (const Work& w : works_) {
+            if (v.free != solar_code::kFree) break;
+            if (w.settlement != settlement || w.status == kClosed || data_.works[w.type].cls == kRepair) continue;
+            if (own != nullptr && w.id == own->id) continue;
+            if (provisional && in_site_window(w, today + 1)) continue;  // the orders of today apply tomorrow
+            const std::int64_t dx = std::int64_t{s.x_dm} - w.x_dm;
+            const std::int64_t dy = std::int64_t{s.y_dm} - w.y_dm;
+            const std::int64_t reach = (std::int64_t{diameter_dm} + w.diameter_dm) / 2 + p.gap_dm;
+            if (dx * dx + dy * dy < reach * reach) {
+                v.free = solar_code::kTaken;
+                v.work = w.id;
+            }
+        }
+        v.notes[solar_code::kNoteSlope] = s.slope_pct <= p.site_flat_pct ? 1 : s.slope_pct > p.site_steep_pct ? -1 : 0;
+        v.notes[solar_code::kNoteShelter] = s.shelter;
+        v.notes[solar_code::kNoteWater] = near_far(s.water_min - water0, p.site_water_near_min, p.site_water_far_min) *
+                                         (mouths >= p.site_many_mouths ? 2 : 1);
+        v.notes[solar_code::kNoteStone] = near_far(s.stone_min - stone0, p.site_stone_near_min, p.site_stone_far_min);
+        bool deep = false;
+        for (std::size_t k = 0; k < solar_code::kCriteria; ++k) {
+            v.value += v.notes[k];
+            deep = deep || v.notes[k] <= -2;
+            if (v.notes[k] > 0 && (v.reason == solar_code::kNoReason || v.notes[k] > v.notes[v.reason])) {
+                v.reason = static_cast<std::uint8_t>(k);
+            }
+        }
+        v.state = deep || v.value <= p.site_bad_value ? solar_code::kBad
+                  : v.value >= p.site_good_value     ? solar_code::kGood
+                                                     : solar_code::kFair;
+        out.push_back(v);
+    }
+    // The marked ones (P1486): the 3 of most value among the free, list order on a tie; 2 if
+    // the third is bad and the first two are not.
+    std::vector<std::size_t> order;
+    for (std::size_t k = 0; k < out.size(); ++k) {
+        if (out[k].free == solar_code::kFree) order.push_back(k);
+    }
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return out[a].value > out[b].value; });
+    std::size_t marked = std::min<std::size_t>(3, order.size());
+    if (marked == 3 && out[order[2]].state == solar_code::kBad && out[order[0]].state != solar_code::kBad &&
+        out[order[1]].state != solar_code::kBad) {
+        marked = 2;
+    }
+    for (std::size_t k = 0; k < marked; ++k) out[order[k]].rank = static_cast<std::uint8_t>(k + 1);
+    return out;
+}
+
+bool ConstructionSystem::find_house_site(const World& world, SettlementId settlement, PersonId member,
+                                         std::int32_t diameter_dm, std::int32_t& x, std::int32_t& y) const {
+    if (!sites_) return find_site(world, settlement, diameter_dm, x, y);
+    for (const SiteValue& v : site_values(world, settlement, member, diameter_dm, false)) {
+        if (v.rank != 1) continue;
+        x = data_.sites[v.site].x_dm;
+        y = data_.sites[v.site].y_dm;
+        return true;
+    }
+    return find_site(world, settlement, diameter_dm, x, y);
+}
+
+Fixed ConstructionSystem::winter_wood_factor(std::span<const PersonId> members) const noexcept {
+    if (!sites_) return Fixed::one();
+    for (const PersonId id : members) {
+        const PersonState* s = person(id);
+        if (s == nullptr || s->sleeps_in == kNoWork || s->sleeps_in > works_.size()) continue;
+        const Work& w = works_[s->sleeps_in - 1];
+        if (data_.works[w.type].cls != kHouse) return Fixed::one();
+        const std::size_t site = site_of(w);
+        if (site == solar_code::kNoSite) return Fixed::one();
+        const Fixed f = Fixed::one() - Fixed::ratio(std::int64_t{data_.sites[site].shelter} * data_.params.site_wood_pct, 100);
+        return std::max(f, Fixed::zero());
+    }
+    return Fixed::one();
+}
+
+Fixed ConstructionSystem::water_turn_chance(std::span<const PersonId> members) const noexcept {
+    if (!sites_) return Fixed::zero();
+    for (const PersonId id : members) {
+        const PersonState* s = person(id);
+        if (s == nullptr || s->sleeps_in == kNoWork || s->sleeps_in > works_.size()) continue;
+        const Work& w = works_[s->sleeps_in - 1];
+        if (data_.works[w.type].cls != kHouse) return Fixed::zero();
+        const std::size_t site = site_of(w);
+        if (site == solar_code::kNoSite) return Fixed::zero();
+        const Fixed over = data_.sites[site].water_min - nearest_water(data_.sites[site].castro);
+        if (over <= Fixed::zero()) return Fixed::zero();
+        const Fixed chance = over * data_.params.site_water_turn_pct * Fixed::from_int(static_cast<std::int32_t>(members.size())) /
+                             Fixed::from_int(100);
+        return std::min(chance, Fixed::one());
+    }
+    return Fixed::zero();
+}
+
+OrderResult ConstructionSystem::site_order(World& world, const Order& order) {
+    const std::int64_t today = world.days_elapsed();
+    if (order.target == kNoWork || order.target > works_.size()) return OrderResult::rejected(order_reason::kInvalidTarget);
+    Work& w = works_[order.target - 1];
+    if (!enabled_for(w.settlement) || !in_site_window(w, today)) return OrderResult::rejected(order_reason::kInvalidTarget);
+    if (order.params[0] < 1 || order.params[0] > static_cast<std::int64_t>(data_.sites.size()) || order.params[1] != 0 ||
+        order.params[2] != 0 || order.params[3] != 0) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    const auto site = static_cast<std::size_t>(order.params[0] - 1);
+    const BuildSite& s = data_.sites[site];
+    if (s.castro != site_castro(world, w.settlement) || s.max_diameter_dm < w.diameter_dm) {
+        return OrderResult::rejected(order_reason::kNotPossible);
+    }
+    if (sited_day_ != today) {
+        sited_day_ = today;
+        sited_.clear();
+    }
+    // What stands there: a provisional hut (in its window, not sited today) moves on; anything else says no.
+    std::vector<WorkId> displaced;
+    for (const Work& o : works_) {
+        if (o.id == w.id || o.settlement != w.settlement || o.status == kClosed || data_.works[o.type].cls == kRepair) continue;
+        const std::int64_t dx = std::int64_t{s.x_dm} - o.x_dm;
+        const std::int64_t dy = std::int64_t{s.y_dm} - o.y_dm;
+        const std::int64_t reach = (std::int64_t{w.diameter_dm} + o.diameter_dm) / 2 + data_.params.gap_dm;
+        if (dx * dx + dy * dy >= reach * reach) continue;
+        if (!in_site_window(o, today) || std::find(sited_.begin(), sited_.end(), o.id) != sited_.end()) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
+        displaced.push_back(o.id);
+    }
+    move_site_hours(w, site_of(w), site);
+    w.x_dm = s.x_dm;
+    w.y_dm = s.y_dm;
+    sited_.push_back(w.id);
+    for (const WorkId id : displaced) {
+        Work& o = works_[id - 1];
+        const std::size_t from = site_of(o);
+        std::int32_t x = o.x_dm;
+        std::int32_t y = o.y_dm;
+        // Out of its own way while it looks (find_site's rings count every work).
+        o.x_dm = std::numeric_limits<std::int32_t>::min() / 4;
+        o.y_dm = o.x_dm;
+        if (!find_house_site(world, o.settlement, o.owner, o.diameter_dm, x, y)) {
+            x = s.x_dm;  // nowhere: it stays (never happens with the rings inside the croa)
+            y = s.y_dm;
+        }
+        o.x_dm = x;
+        o.y_dm = y;
+        move_site_hours(o, from, site_of(o));
+    }
+    return OrderResult::applied();
+}
+
+bool ConstructionSystem::find_site(const World& world, SettlementId settlement, std::int32_t diameter_dm, std::int32_t& x,
+                                   std::int32_t& y) const {
+    const std::string castro = site_castro(world, settlement);
     for (const BuildSite& site : data_.sites) {
         if (site.castro != castro || site.max_diameter_dm < diameter_dm) continue;
         if (site_free(settlement, site.x_dm, site.y_dm, diameter_dm, kNoWork)) {
@@ -368,6 +620,7 @@ WorkId ConstructionSystem::open_work(World& world, std::uint8_t type, Settlement
         s.required = task.days * scale * Fixed::from_int(data_.params.hours_per_day);
         w.tasks.push_back(s);
     }
+    if (def.cls == kHouse) move_site_hours(w, solar_code::kNoSite, site_of(w));  // P1484: levelling and hauling
     works_.push_back(std::move(w));
     world.record_event(event_kind::kWorkOpened, works_.back().id, owner, static_cast<std::int64_t>(type) + 1);
     return works_.back().id;
@@ -559,9 +812,12 @@ bool ConstructionSystem::enable(World& world, SettlementId settlement) {
         if (!has_adult) continue;
         std::int32_t x = 0;
         std::int32_t y = 0;
-        (void)find_site(world, settlement, hut->diameter_default_dm, x, y);
+        (void)find_house_site(world, settlement, house.ref, hut->diameter_default_dm, x, y);  // P1487
         const WorkId id = open_work(world, hut_type, settlement, house.ref, x, y, 0, 0, kNoMaterial);
         Work& w = works_[id - 1];
+        // The part done before the start is of the hut itself; the site's extra workdays come on top.
+        const std::size_t site = site_of(w);
+        move_site_hours(w, site, solar_code::kNoSite);
         // The part done before the start (P37), tasks in order.
         Rng rng = world.stream(stream_key(kPurposeInitial, house.ref));
         const BuildParams& p = data_.params;
@@ -582,6 +838,7 @@ bool ConstructionSystem::enable(World& world, SettlementId settlement) {
             t.quality = take * contribution_quality(level, false);
             left -= take;
         }
+        move_site_hours(w, solar_code::kNoSite, site);
     }
     // Where each house sleeps from today (P314).
     update_housing(world, settlement, today);
@@ -685,7 +942,7 @@ void ConstructionSystem::update_housing(World& world, SettlementId settlement, s
         if (needs && !building) {
             std::int32_t x = 0;
             std::int32_t y = 0;
-            (void)find_site(world, settlement, data_.works[hut_type].diameter_default_dm, x, y);
+            (void)find_house_site(world, settlement, house.ref, data_.works[hut_type].diameter_default_dm, x, y);  // P1487
             open_work(world, hut_type, settlement, house.ref, x, y, 0, 0, kNoMaterial);
         }
     }
@@ -1408,10 +1665,15 @@ OrderResult ConstructionSystem::on_order(World& world, const Order& order) {
             r.urgent_repair = works_[target_work - 1].roof < p.roof_repair_urgent;
             return OrderResult::applied();
         }
-        if (!given && !find_site(world, settlement, diameter, x, y)) return OrderResult::rejected(order_reason::kNotPossible);
+        if (!given && !(def.cls == kHouse ? find_house_site(world, settlement, house.ref, diameter, x, y)
+                                          : find_site(world, settlement, diameter, x, y))) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
         open_work(world, type, settlement, house.ref, x, y, diameter, door, cover);
         return OrderResult::applied();
     }
+
+    if (order.kind == order_kind::kWorkSite) return site_order(world, order);  // P1487
 
     // 401-403: the target is a work.
     if (order.target == kNoWork || order.target > works_.size()) return OrderResult::rejected(order_reason::kInvalidTarget);
