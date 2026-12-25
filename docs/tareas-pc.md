@@ -16,6 +16,8 @@ Estado: ⏳ pendiente · ✅ hecho · 💤 todavía no hace falta
 > - **No** se quitan Epic Games Launcher ni Epic Online Services, porque los usan los juegos del hermano (Among Us y GTA V).
 > - **Falta, a mano:** borrar `C:\Users\javie\.claude`. Tiene los ajustes y las credenciales de Claude Code, y el PC no deja que una sesión de la nube toque esa carpeta. Lo que sigue en este archivo valía para javi. Para el portátil hay que comprobar el hardware (§1) y rehacer la instalación (§2–§3) con lo aprendido.
 
+> **25-12-2026, noche: decisión [0090](decisiones/0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md).** El portátil da NO LLEGA por la gráfica (Iris Xe), pero el director decide **desarrollar Unreal en él en lo mínimo** y **jugar y afinar lo visual en el PC de su hermano**. Por eso el script se lanza con **`-Forzar`** (instala también Epic; Unreal lo instala él desde el lanzador). La primera medida (§3.11) va en calidad baja con el modo portátil de `primera.ps1` (DirectX 11 y resolución pequeña, en cuanto lo suba Antía); no se juzga el aspecto ni se mide la fluidez de la demo en el portátil.
+
 > **26-12-2026: el director pasa a Unreal en su portátil (`LAPTOP-EL4OODVA`).** Lo que hace él está en §1.1 (comprobar e instalar con el script, iniciar sesión en Epic e instalar Unreal) y, al final, abrir en el portátil una **sesión local de Claude Code en `C:\Lethes`** (§0). Claude **no** debe abrirse como administrador: así lo está ahora, y eso impide que la sesión de la nube se conecte a la carpeta (Remote Control lo rechaza) y no hace falta para nada del proyecto. **La sesión local del portátil empieza por §0 y sigue el orden de allí.**
 
 ## 0. La sesión de Claude Code que trabaja en el PC (desde el 19-12-2026)
