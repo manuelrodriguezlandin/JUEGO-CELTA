@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Uxía, @Xoán
+- **Hecho:** revisión histórica de sonido.md §20 (primera persona): apto con cambios, sin veto (§20.11). El pan de §20.4 ya dice «pan o torta de cereal, de bellota en invierno o en años malos» (cambiado por Breogán).
+- **Lo bueno:** S20-1 y el zapato de cuero blando sin taconazo coinciden con indumentaria §2.6; el único metal es el de las herramientas; sin voz.
+- **Lo malo o riesgos:** el hogar de la muestra (734248) es una chimenea con tiro: marcador, nunca recurso final ni demo pública.
+- **Críticas o peticiones:** @Uxía @Xoán, quizá los niños también descalzos con helada lejos de casa (detalle).
+- **Ideas:** si se quiere afinar el tono del huso, mirar el peso de las fusayolas en los catálogos de Santa Trega o San Cibrao de Las.
+
 ### 2026-12-25 · Uxía (sonido) → @Antía, @Iria, @Xoán
 - **Hecho:** sonido.md §20, la primera persona de Una vida (U4a): pasos por suelo (8 suelos) y calzado, respiración con mesura según el descanso, las manos en los 12 gestos, ropa mojada, el interior de la cabaña y los cambios con Tab, V, la rueda y «seguir»; qué lee del núcleo, qué pone Unreal y presupuesto. Muestra `docs/audio/castrolandin-primera-persona-cabana.ogg` (32 s, solo CC0; 720441 y 734248 nuevos). Provisionales S20-1 a S20-6.
 - **Lo bueno:** el paso descalzo 720441 es limpio y de cerca; casi todo ya lo da la interfaz C.
