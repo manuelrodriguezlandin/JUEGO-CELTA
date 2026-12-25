@@ -101,6 +101,10 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 - Domar los chasquidos en su pista (tame 16 en el fuego), no en la mezcla: tame global a 30.
 - Pedido a Antía: galsim_world_person_body con rest[3] y wet[3] por franja. El suelo lo pone Unreal (material físico); mojado de galsim_weather streak/dry_run.
 
+## QA 6 colocar y robo junto (26-12)
+- Informe docs/qa/qa6-colocar-y-robo-junto.md (rama claude/uxia-qa6). Casos: semilla 23 año 1 (todas quieren el 23), 1-IX-290 seis cabañas podridas (`seguir hasta aviso` ×69); robos largos con `seguir` ×100 en semillas 41 y 5 (R1–R3). du12.partida en docs/qa, carga bien; no escribir `parte` tras cargar (G1).
+- Revisar en la próxima: C1, C4, C5, C7, R1–R3, G1.
+
 ## Tema de la apertura (0089 §2, 26-12)
 - sonido.md §19.8 (S19-7), tema_apertura.py: caramillo por guía de ondas STK reescrita (afinar con freq×0,6555, no 0,66666: si no, sale 30 cents alto) + tarareo con pulsos de Rosenberg y formantes. Bucle Python con listas, ~10 s.
 - DU14g medido con ponderación K aproximada por ventanas de 0,4 s: el tema a −20 dB da ≥ 8,7 LU de margen. Rama claude/uxia-tema-apertura.
