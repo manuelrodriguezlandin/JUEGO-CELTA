@@ -154,7 +154,10 @@ public:
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
     // 4: the day «el castro viejo» was first named (P1316).
-    static constexpr std::uint32_t kSaveVersion = 5;  // 5: the larder's memory after the world (despensa v2, D2)
+    // 5: the larder's memory after the world (despensa v2, D2).
+    // 6: the last day as the text read it (DU12a): the food's groups, the
+    // construction's day and the zone of each person and slot, and where the last report started and the table it compared with.
+    static constexpr std::uint32_t kSaveVersion = 6;
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -1152,6 +1155,10 @@ private:
     bool from_save_ = false;         // made by load(): no departure line
     std::int64_t reported_until_ = 0;  // last day whose events were reported
     std::vector<std::uint8_t> today_shown_;  // activities of the last report (empty: none yet)
+    // DU12a (envelope version 6): the first day of the last report's news and the
+    // table it compared «Hoy» with, so that a loaded game writes that report again.
+    std::int64_t report_from_ = -1;
+    std::vector<std::uint8_t> report_shown_before_;
     std::vector<ScriptedOrder> recorded_;
     bool record_failed_ = false;
     std::string loaded_from_;  // the save this game was loaded from (empty: a new game)

@@ -1844,10 +1844,13 @@ TEST_CASE("A corrupt memory of the larder is refused or still runs (despensa v2,
     const std::vector<std::byte> save = game->save();
     Rng rng(33);
     int refused = 0;
+    // The memory goes after the world's save (version 5); the last day of the
+    // text follows it (version 6, DU12a): find it, flip a byte of it and reseal.
+    const auto found = std::search(save.begin(), save.end(), good.begin(), good.end());
+    REQUIRE(found != save.end());
+    const auto from = static_cast<std::size_t>(found - save.begin());
     for (int i = 0; i < 80; ++i) {
-        // The memory is the end of the envelope: flip a byte of it and reseal.
         std::vector<std::byte> bad = save;
-        const std::size_t from = save.size() - 8 - good.size();
         const auto at = from + static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(good.size()) - 1));
         bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
         const std::uint64_t sum = text::TextGame::checksum(std::span<const std::byte>(bad).first(bad.size() - 8));
@@ -1866,6 +1869,49 @@ TEST_CASE("A corrupt memory of the larder is refused or still runs (despensa v2,
         CHECK(loaded->execute("despensa", played));
     }
     MESSAGE("corrupt larder memories: " << refused << " of 80 refused");
+}
+
+TEST_CASE("A corrupt last day of the text is refused or still runs (DU12a, ADR 0033)") {
+    // The food's groups, the construction's day, the zones of the day and the
+    // start of the last report: the envelope after the larder's memory (version 6).
+    text::GameOptions options;
+    options.seed = 94;
+    options.data_dir = GALSIM_DATA_DIR;
+    std::string error;
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(options, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    REQUIRE(game->execute("zona sugerir", out));
+    REQUIRE(game->execute("semana 3", out));
+    const std::vector<std::byte> memory = game->larder_view()->save_memory();
+    const std::vector<std::byte> save = game->save();
+    const auto found = std::search(save.begin(), save.end(), memory.begin(), memory.end());
+    REQUIRE(found != save.end());
+    const auto from = static_cast<std::size_t>(found - save.begin()) + memory.size();
+    REQUIRE(from + 8 < save.size());
+    Rng rng(34);
+    int refused = 0;
+    for (int i = 0; i < 120; ++i) {
+        std::vector<std::byte> bad = save;
+        const auto at = from + static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(save.size() - 8 - from) - 1));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        const std::uint64_t sum = text::TextGame::checksum(std::span<const std::byte>(bad).first(bad.size() - 8));
+        put_le(bad, bad.size() - 8, sum, 8);
+        INFO("mutation " << i << " at byte " << at);
+        const std::unique_ptr<text::TextGame> loaded = text::TextGame::load(options, bad, error);
+        if (loaded == nullptr) {
+            CHECK_FALSE(error.empty());
+            ++refused;
+            continue;
+        }
+        std::ostringstream played;
+        loaded->intro(played);  // the last report written again from its first day
+        for (const char* command : {"novedades", "obras", "zonas", "despensa", "gente", "parte", "dia", "obras", "zonas"}) {
+            CHECK(loaded->execute(command, played));
+        }
+    }
+    MESSAGE("corrupt last days of the text: " << refused << " of 120 refused");
+    CHECK(refused > 0);
 }
 
 TEST_CASE("Corrupt games through the C bridge are rejected or still read (ADR 0045 block 3)") {

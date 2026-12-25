@@ -516,6 +516,13 @@ public:
     const Assignment* task_of(PersonId id, std::size_t slot) const noexcept;
     std::span<const Assignment> today() const noexcept { return today_; }
     std::int64_t worked_day() const noexcept { return worked_day_; }
+    // DU12a (ADR 0033): the last day processed (its day, tasks, pile taken and
+    // pile short) as bytes, out of the world's save and hash, for the text's
+    // envelope: a loaded game says why a work stalls as without cutting.
+    // load_day rejects bytes that do not fit the loaded `world` and then keeps
+    // nothing (day_memory.cpp).
+    std::vector<std::byte> save_day() const;
+    bool load_day(const World& world, std::span<const std::byte> bytes);
     // Progress of a work, 0..1000 (effective hours done / required).
     std::int32_t progress(const Work& work) const noexcept;
     // Progress toward habitable, 0..1000.
