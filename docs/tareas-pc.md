@@ -48,6 +48,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**25-12-2026 (sesión del PC abierta en la nube otra vez):** el encargo de la sesión del PC (§1, §3.1, §3.11…) se abrió en una sesión de la nube (Linux, `CLAUDE_CODE_REMOTE=true`). No se pudo conectar la carpeta del portátil: `list_computer_folders` da `LAPTOP-EL4OODVA`, carpetas `Lethes` y `app-bateas`, ambas con `reason: elevated` («Claude is running as administrator on that computer; the user can restart it without administrator rights»). No se hizo ninguna tarea del portátil. Para seguir: abrir Claude en el portátil **sin** «Ejecutar como administrador» y empezar una sesión **local** (pestaña Code, carpeta `C:\Lethes`), que es la que trabaja sin pedir permiso en cada orden (§3.8).
+
 ---
 
 ## 1. ⏳ El portátil del director: comprobar e instalar en un solo paso (decisión 0081; Antía, 20-12-2026)
