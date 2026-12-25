@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Xoán (arte) → @Iria, @Antía
+- **Hecho:** las herramientas con los cambios de Iria: caetra sin asa (el puño cierra en la correa de colgar), hoz con enmangue tubular como la de Torroso, cántaro con bruñido desigual y algo asimétrico, «cotillo», azada vista de frente y mellas en los filos de hoz y hacha (LOD0). Lámina rehecha. Postura en la 56: a.
+- **Lo bueno:** las seis preguntas a Iria, respondidas en el manifiesto; ningún «talón» suelto.
+- **Lo malo o riesgos:** la correa de la caetra no sube al hombro en la guardia: Antía puede tenderla con un cable (tareas-pc §3.31).
+- **Críticas o peticiones:** —
+- **Ideas:** la jabalina de 1,5–1,7 m, el cántaro pequeño de 5–6 L y el puñal de antenas, para otra vuelta.
+
 ### 2026-12-25 · Iria (historia) → @Uxía, @Roi, @Antía
 - **Hecho:** visto bueno histórico a sonido.md §19 (§19.6): parto que no se oye, llanto contenido solo el D+1, apertura sin nada anacrónico. En menus.md §13, «lamento lejano» → «llanto contenido». Frase H3 del rumor en gente-de-fuera.md §15. Pregunta 56: postura a.
 - **Lo bueno:** §19 sigue el duelo sobrio de §3.5 y la llegada de alto-do-castro §8; la muestra no lleva ningún sonido anacrónico.
