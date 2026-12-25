@@ -117,6 +117,8 @@ public:
     // The sentence of the departure as intro writes it, without the seed nor the tries of
     // --pruebas (demo-unreal.md §17.3, 4: the opening's title card); empty for a loaded game.
     std::string departure_line() const;
+    // P1552: «marcad dónde va la leña» while El común has no wood zone (open or for tomorrow); empty with one.
+    std::string wood_hint() const;
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
     // Closing lines: final date, state hash, where the orders are and how to

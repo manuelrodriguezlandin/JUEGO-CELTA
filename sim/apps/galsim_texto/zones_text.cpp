@@ -393,8 +393,9 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
     if (words.empty()) {
         out << "Zonas: «zona <tipo> <lugar o sitio> [casa] [gente N]». Tipos: campo, pasto, leña, caza, pesca,\n"
                "recolección, piedra. También: «zona sugerir» (la ayuda pinta una zona de cada y un campo por casa),\n"
-               "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n"
-               "Sitios del valle (minutos a pie, tamaño, para qué valen):\n";
+               "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n";
+        if (const std::string hint = wood_hint(); !hint.empty()) out << hint << "\n";  // P1552
+        out << "Sitios del valle (minutos a pie, tamaño, para qué valen):\n";
         for (const ZoneSite& s : d.sites) {
             out << "  " << capital(s.name) << ": " << s.minutes << " min, ";
             if (((s.kinds >> kFish) & 1U) != 0) {
@@ -632,11 +633,26 @@ std::int64_t TextGame::house_day_kcal() const {
     return n > 0 ? sum / n : 0;
 }
 
+// P1552 (demo-unreal.md §17.2, §17.3 point 5): the line that sends the player to mark where the
+// firewood is cut, while El común has no wood zone (open, or marked for tomorrow). The third card
+// of day 1 in Unreal (galsim_game_wood_hint); empty with one. [→ IRIA] the words.
+std::string TextGame::wood_hint() const {
+    if (zones_ == nullptr || vida() || castro_ == kNoSettlement) return {};
+    for (const Zone& z : zones_->zones()) {
+        if (z.open && z.settlement == castro_ && z.kind == kWood) return {};
+    }
+    for (const Order& o : world_.orders().all()) {
+        if (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.params[0] == kWood) return {};
+    }
+    return "Nadie corta leña para el castro: marcad dónde va la leña («zona leña monte»).";
+}
+
 void TextGame::show_zones(std::ostream& out) const {
     const ZonesData& d = zones_->data();
     const std::int64_t hd = house_day_kcal();
     const CastroZones* c = zones_->castro(castro_);
     const auto named = [&](PersonId id) { return name_of(id); };
+    if (const std::string hint = wood_hint(); !hint.empty()) out << hint << "\n";  // P1552
     if (c == nullptr) {
         bool coming = false;
         for (const Order& o : world_.orders().all()) {

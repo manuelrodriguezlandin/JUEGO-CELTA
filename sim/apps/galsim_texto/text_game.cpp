@@ -3490,6 +3490,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         theft_help(out);  // P1475
         return true;
     }
+    if ((command == "ayuda" || command == "?") && !rest.empty() && lower_ascii(rest[0]) == "zonas" && zones_ != nullptr && !vida()) {
+        zone_command("zona", {}, out);  // the zones' help, with the line of the firewood (P1552)
+        return true;
+    }
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
