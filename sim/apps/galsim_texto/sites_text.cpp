@@ -98,11 +98,11 @@ std::string note_line(std::uint8_t k, std::int32_t note, std::uint8_t by, bool m
             const std::string tail = favour ? (strong ? "menos leña en invierno." : "algo menos de leña en invierno.")
                                             : (strong ? "mucha más leña en invierno." : "más leña en invierno.");
             switch (by) {
-                case solar_code::kByWall: return "Al abrigo de la muralla: " + tail;
+                case solar_code::kByWall: return "Al abrigo del parapeto: " + tail;
                 case solar_code::kBySun: return "De cara al sol: " + tail;
                 case solar_code::kByRain: return "Resguardado de donde viene la lluvia: " + tail;
                 case solar_code::kByEdge: return "En el borde, de cara a la lluvia: " + tail;
-                case solar_code::kByShade: return "A la sombra de la muralla en invierno: " + tail;
+                case solar_code::kByShade: return "A la sombra del parapeto en invierno: " + tail;
                 default: break;
             }
             if (favour) return strong ? "Abrigado y de cara al sol: menos leña en invierno." : "Abrigado: algo menos de leña en invierno.";

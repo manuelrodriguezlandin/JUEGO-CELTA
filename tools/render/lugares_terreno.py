@@ -224,7 +224,7 @@ def record_span(text, rid):
 # docs/historia/paleoambiente.md 1.3 (rain wind from the SW, the west edge without parapet, cold wind
 # from the NE, the shade of the south parapet up to 2.2 times its inner height).
 SHADE_FACTOR = 2.2       # paleoambiente 1.3: 1 / tan 24 deg at noon of the winter solstice
-PARAPET_IN_M = 2.0       # inner height of the parapet [SIN VERIFICAR]: the 7 m of Ayan 2002 are from outside
+PARAPET_IN_M = 2.0       # inner height of the parapet [RECONSTRUCCION, 1.5-3 m; Iria, ADR 0043]: the 7 m of Ayan 2002 are from outside
 NEAR_WALL_M = 6.0        # "pegada al parapeto": the solar's edge within this of the croa's edge
 WEST_EDGE_M = 9.0        # the open west edge: within this of the edge to the west
 
