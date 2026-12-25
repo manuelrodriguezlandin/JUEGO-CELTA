@@ -54,7 +54,7 @@ HREF = 1.5          # m, height that UV1.v = 1 stands for
 GRID = 2.0          # m, parcel mesh grid (half the relief's 4 m: same diagonal, so the planes coincide)
 LIFT = 0.03         # m, the parcel mesh over the relief
 STATES = ("Brote", "Crecido", "Maduro", "Segado", "Rastrojo")
-LOD_SCREEN = (1.0, 0.02, 0.01)   # crop tiles: LOD1 from about 70 m, LOD2 from 140 m (see the manifest)
+LOD_SCREEN = (1.0, 0.06, 0.025)  # crop tiles: LOD1 from about 50 m, LOD2 from 120 m (presupuesto_vista.py, 25-12)
 
 # ------------------------------------------------------------------------------------------- crops
 # group, ficha, height of the grown crop (m), colours (linear): green, ripe, dry straw
@@ -1049,8 +1049,12 @@ def write_all(built, parcels, lindes):
         },
         "lod_pantalla": list(LOD_SCREEN),
         "lod_pantalla_nota": "Losas y gavillas: con los tamaños de pantalla de las cabañas (1; 0,35; 0,12) una losa de 2 m "
-                             "pasaría a la lámina del LOD2 a unos 12 m de la cámara; con (1; 0,02; 0,01), a unos 70 m al LOD1 y "
-                             "a 140 m al LOD2 (campo de visión de 90°). Las parcelas y las lindes pueden usar los de las cabañas.",
+                             "pasaría a la lámina del LOD2 a unos 12 m de la cámara; con (1; 0,06; 0,025), una losa de cereal "
+                             "maduro pasa al LOD1 a unos 50 m y a la lámina del LOD2 a unos 120 m (campo de visión de 90°, "
+                             "16:9). Con los de antes (1; 0,02; 0,01) la vista de salida de Primera sumaba hasta 16 M de "
+                             "triángulos solo en campos; con estos, 0,75 M (tools/render/presupuesto_vista.py, 25-12). El "
+                             "salto de LOD se juzga en el PC del hermano (tareas-pc.md §9). Las parcelas y las lindes pueden "
+                             "usar los de las cabañas.",
         "losas": "Cultivo y suelo: losas de 2 x 2 m (pivote en el centro, en el suelo). La capa de juego rellena cada "
                  "parcela en una rejilla de 2 m, gira cada losa un múltiplo de 90° al azar y la inclina con el suelo. "
                  "Estados del año: cavada (SM_Campo_Cavada) → sembrada (SM_Campo_Sembrada) → Brote → Crecido → "
