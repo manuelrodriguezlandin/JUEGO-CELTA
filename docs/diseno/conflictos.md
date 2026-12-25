@@ -348,6 +348,8 @@ Clutamus se te acerca junto al granero.
 - **Lo que hace el jugador** es lo de §6, con tres piezas más: **plantarse**, **perseguir** y **pedir a un vecino que medie**. Una compensación entre castros la paga la casa culpable y, si no le llega, el castro de lo común (reserva) o sus parientes (propuesta).
 - **Fama del castro:** si se sabe que persigue y cobra, roban menos (×0,5; Iria §9.7). Si paga siempre sin rechistar o deja pasar los robos, más (×1,5).
 
+- **La gente que pide sitio** (0087 §1, 49 b): quién llega de un vecino, por qué, cómo decide la asamblea y qué pasa después, en [`gente-de-fuera.md`](gente-de-fuera.md) (P1554–P1571).
+
 ### 8.1 Los vecinos simplificados (decidido, 31a; detalle P601)
 
 **Qué son:** de **3 a 5 castros de la comarca** más **«los de fuera»**. No se simulan persona a persona: cada uno es **un registro** que cambia **una vez al día**. Alto do Castro sigue simulado persona a persona (con un registro igual para lo que es de castro a castro: fama, cuentas, recelo).
