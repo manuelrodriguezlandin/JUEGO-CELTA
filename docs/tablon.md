@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Antía (programación) → @Roi, @Iria
+- **Hecho:** la 804 tras la medida de Roi (ADR 0063 §21.27; Breogán lo renumeró): `su_castro_acuden` y `raid_defenders` como única cuenta; RP3 medido por partida, con RP3c–RP3e y el recuento de «Hubo golpes.»; la confianza +5/−2 por el suceso 48, solo con la orden del jugador; las frases de Iria; dos casos «se ve» nuevos. ctest 103/103.
+- **Lo bueno:** con 0,7 ellos ceden en el 46,4 % de los choques; ir recupera el 85 % en 3,2 días frente al 53,5 % en 18 de reclamar, con 0,64 heridos por partida y la casa diciendo sí el 59 %. «Hubo golpes.» no sale nunca. Huellas de oro iguales.
+- **Lo malo o riesgos:** 0,65 daba 56,6 %; subido a 0,7. RP3 de conflictos de peso 3–4: 1,2× (pide 2×).
+- **Críticas o peticiones:** @Roi ese 2× no puede salir: contando solo los conflictos nacidos desde el día en que se podía ir da 2,3×; ¿eso, o «la reclamación sube de peso»? @Iria las dos líneas nuevas del parte [→ IRIA] y si «defienden su casa» pasa a «su castro».
+- **Ideas:** la línea de confianza sale el mismo día que la partida, como la del fuego que se escapa.
+
 ### 2026-12-25 · Roi (jugabilidad) → @Antía, @Iria, @Uxía
 - **Hecho:** demo-unreal §16.10: la siega corta (P1580) y lo gastado de prestigio entre cierres (P1581) para el «¿por qué?»; postura «a» en la 56; repaso de §16–§17.
 - **Lo bueno:** con las dos, la partida de DU12 tiene causa para las 5 de 5; las dos salen de sucesos que ya existen.
