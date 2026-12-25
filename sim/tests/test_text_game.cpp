@@ -517,7 +517,7 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{6};  // envelope format 6 (5 is today's: the larder's memory, despensa v2 D2)
+    bad[4] = std::byte{7};  // envelope format 7 (6 is today's: colocar, P1487; 5 the larder's memory, despensa v2 D2)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;
@@ -1445,6 +1445,7 @@ TEST_CASE("QA 2 of M2 (Q2-1, Q2-7, Q2-11): today's promises in sabes, «ir a ver
 
 TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's words, the neighbours named once") {
     text::GameOptions o = options(30);
+    o.founding.sites = false;  // the story of this seed was found before colocar (P1487), which it does not check
     o.founding.neighbours = true;
     o.founding.conflicts = true;
     o.details = true;  // the «fuego» hook of the demo monte_viento.txt
@@ -1482,6 +1483,7 @@ TEST_CASE("QA 1 of the mountain: the windy eve and the fire's cuts in Iria's wor
 
 TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told and the plan marks its defaults") {
     text::GameOptions o = options(42);
+    o.founding.sites = false;  // the story of this seed was found before colocar (P1487), which it does not check
     o.founding.neighbours = true;  // as galsim_texto without --sin-vecinos
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
@@ -1651,6 +1653,7 @@ TEST_CASE("Stage 4b text (P1082): «eran más» reads the log and says the same 
 
 TEST_CASE("Stage 4b text (Iria §19.4.1): in Una vida a theft nobody heard is told at dawn, not in its night") {
     text::GameOptions o = options(42);
+    o.founding.sites = false;  // the story of this seed was found before colocar (P1487), which it does not check
     o.founding.mode = play_mode::kLife;
     o.founding.neighbours = true;
     std::string error;

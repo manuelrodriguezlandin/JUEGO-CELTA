@@ -236,6 +236,12 @@ TEST_CASE("Golden pair of settlements has the same hash on every platform") {
 // temperate and warm months (mojado_templada 0,6 -> 0,3, mojado_calida 0,3 ->
 // 0,15): fewer catarros out of winter. Before: 0x97B32EF4577E7C21 (without
 // the zones, 0x315453F39FAD052B).
+// Colocar (construccion.md §5.8, P1480-P1489): each hut goes to its house's first marked solar
+// instead of the first free one (P1487), and the solar weighs: the workdays of levelling and
+// hauling of the hut, the wood of the high-use months and a turn of water now and then. Every
+// founding with construction changes; with FoundingOptions::sites off it is the hash of before,
+// bit for bit (checked below). Before, with the mourning: 0xC1812A82A9CE1411 (without the zones,
+// 0xD76AF4ECD73E22A5); colocar alone (without the mourning) gave 0xD4D5287ADA625FFE.
 TEST_CASE("Golden founding of Castrolandín has the same hash on every platform") {
     FoundingSetup setup = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);
@@ -254,8 +260,9 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     // nothing of the simulation changes, only what the hash reads).
     // 0x105530E0FE80C2D5 until the mourning of the house (P854-P856, P1546: the agenda stops the
     // dead's house three days and gathers the castro at its door; with dias_duelo 0 it is still
-    // that one, test_mourning.cpp).
-    constexpr std::uint64_t kExpected = 0xC1812A82A9CE1411ULL;
+    // that one, test_mourning.cpp). 0xC1812A82A9CE1411 until colocar (P1487: the hut to the
+    // house's best solar, and its weight).
+    constexpr std::uint64_t kExpected = 0xC3BE5873CF6F502DULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -265,5 +272,14 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0xD76AF4ECD73E22A5ULL);  // 0x34A5F017ACCA6D73 until the mourning (P854-P856), 0x2C1792CE875B3ED3 until calidad 0082 f (P1353, the works' last advance in the hash), 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x0B8D274F4996A319ULL);  // 0xD76AF4ECD73E22A5 until colocar (P1487), 0x34A5F017ACCA6D73 until the mourning (P854-P856), 0x2C1792CE875B3ED3 until calidad 0082 f (P1353, the works' last advance in the hash), 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+
+    // Without colocar (FoundingOptions::sites off: the first free solar, no solar weighs), the
+    // founding of before, bit for bit: colocar adds no draw nor state of its own.
+    FoundingOptions no_sites;
+    no_sites.sites = false;
+    FoundingSetup first_free = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_sites);
+    REQUIRE_MESSAGE(first_free, first_free.error);
+    first_free.world->step_days(10 * kDaysPerYear);
+    CHECK(first_free.world->state_hash() == 0xC1812A82A9CE1411ULL);
 }

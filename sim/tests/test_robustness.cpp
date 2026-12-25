@@ -915,6 +915,57 @@ TEST_CASE("Corrupt construction blocks in a save are rejected or still run (ADR 
     CHECK(rejected > 0);
 }
 
+TEST_CASE("Corrupt huts sited by order 404 are rejected or still run and value their solars (colocar, P1487)") {
+    FoundingSetup setup = create_founding(97, from_bce(300), GALSIM_DATA_DIR);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    // Every hut of the card to the last solars of the list (taking each other's), saved in the window.
+    WorkId hut = kNoWork;
+    std::size_t k = 0;
+    for (const auto& w : setup.construction->works()) {
+        if (!setup.construction->in_site_window(w, original.days_elapsed() + 1)) continue;
+        OrderRequest r;
+        r.day = original.days_elapsed() + 1;
+        r.kind = order_kind::kWorkSite;
+        r.target = w.id;
+        r.params[0] = static_cast<std::int64_t>(setup.construction->data().sites.size() - k++);
+        REQUIRE(original.submit_order(r) != kNoOrder);
+        hut = w.id;
+    }
+    REQUIRE(hut != kNoWork);
+    const std::vector<std::byte> save = original.save();
+    const std::string name(setup.construction->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    Rng rng(97);
+    int rejected = 0;
+    for (int i = 0; i < 150; ++i) {
+        std::vector<std::byte> bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        World target = castro_world(0);
+        if (!target.load(std::span<const std::byte>(bad))) {
+            ++rejected;
+            continue;
+        }
+        target.step_days(3);  // the orders 404 apply, the window closes
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt sited huts: " << rejected << " of 150 rejected");
+    // The uncorrupted save sites every hut on its solar the next day and they keep their solar.
+    World target = castro_world(0);
+    REQUIRE(target.load(std::span<const std::byte>(save)));
+    target.step_days(1);
+    original.step_days(1);
+    CHECK(target.state_hash() == original.state_hash());
+}
+
 TEST_CASE("Corrupt needs blocks in a save are rejected or still run (ADR 0047)") {
     FoundingSetup setup = create_founding(96, from_bce(300), GALSIM_DATA_DIR);
     REQUIRE_MESSAGE(setup, setup.error);

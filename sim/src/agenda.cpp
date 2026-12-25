@@ -331,6 +331,7 @@ std::string parse_combination(const json::Value& record, const std::string& wher
 std::string parse_demand(const json::Value& record, const std::string& where, AgendaData& data) {
     AgendaDemand demand;
     demand.id = text_of(record.find("id"));
+    demand.water = demand.id == "agua_y_lena";  // the water of each day (construccion.md §5.8, P1484)
     if (demand.id.empty()) return where + ": missing \"id\"";
     if (data.demands.size() >= kMaxDemands) return where + ": too many demands";
     for (const AgendaDemand& other : data.demands) {
@@ -1555,17 +1556,25 @@ void AgendaSystem::plan_today(const World& world) {
                                                     (demand.needs_arms && !family.arms))) {
                         continue;
                     }
+                    std::int32_t count = demand.per_house;
                     if (demand.people_per_turn > 0) {
                         // The host grinds and fetches for its guests too.
                         const std::int64_t guests = (demand.needs_hearth ? family.guests_hearth : 0) +
                                                     (demand.needs_arms ? family.guests_arms : 0);
                         const auto size = static_cast<std::int64_t>(family.members.size()) + guests;
                         // True with probability size / people_per_turn (exact, integers only).
-                        if (size < demand.people_per_turn && rng.uniform_int(1, demand.people_per_turn) > size) {
-                            continue;
+                        const bool turn = size >= demand.people_per_turn || rng.uniform_int(1, demand.people_per_turn) <= size;
+                        // P1484 (construccion.md §5.8): the water far from the solar where the house
+                        // sleeps, one more turn now and then (no draw without it).
+                        bool more = false;
+                        if (demand.water && construction_ != nullptr) {
+                            const Fixed chance = construction_->water_turn_chance(family.members);
+                            more = chance > Fixed::zero() && rng.chance(chance);
                         }
+                        if (!turn && !more) continue;
+                        count = (turn ? demand.per_house : 0) + (more ? 1 : 0);
                     }
-                    fill_demand(demand, family.members, demand.per_house, rng);
+                    fill_demand(demand, family.members, count, rng);
                 }
             }
         }

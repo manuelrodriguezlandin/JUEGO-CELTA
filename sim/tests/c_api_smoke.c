@@ -120,6 +120,11 @@ _Static_assert(sizeof(galsim_talk) == 24 && offsetof(galsim_talk, flags) == 20, 
 _Static_assert(sizeof(galsim_view) == 72, "galsim_view layout changed");
 _Static_assert(offsetof(galsim_view, slot) == 24 && offsetof(galsim_view, lines) == 28 && offsetof(galsim_view, cut) == 56,
                "galsim_view layout changed");
+/* Colocar (P1480-P1489). */
+_Static_assert(sizeof(galsim_site) == 24, "galsim_site layout changed");
+_Static_assert(offsetof(galsim_site, x_dm) == 4 && offsetof(galsim_site, diameter_dm) == 12 && offsetof(galsim_site, free) == 16 &&
+                   offsetof(galsim_site, rank) == 19 && offsetof(galsim_site, chosen_by) == 20,
+               "galsim_site layout changed");
 
 static int failures = 0;
 

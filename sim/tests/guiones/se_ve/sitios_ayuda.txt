@@ -1,0 +1,4 @@
+# Colocar (Iria §5.8.2, 6): «ayuda sitios» con la leyenda de los cuatro y la línea de la ayuda general.
+ayuda sitios
+ayuda solares
+ayuda

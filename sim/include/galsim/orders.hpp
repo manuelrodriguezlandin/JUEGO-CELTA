@@ -93,8 +93,9 @@ inline constexpr std::uint32_t kSuggestWork = 400;  // target person; p0 work co
 inline constexpr std::uint32_t kWorkPriority = 401; // target work; p0 1 urgent, 2 normal, 3 when there is time
 inline constexpr std::uint32_t kWorkForeman = 402;  // target work; p0 person
 inline constexpr std::uint32_t kWorkPause = 403;    // target work; p0 0 pause, 1 resume, 2 leave
+inline constexpr std::uint32_t kWorkSite = 404;     // target work (a hut in its window, P1487); p0 solar code (1 = first "solar")
 inline constexpr std::uint32_t kFirstBuild = kSuggestWork;
-inline constexpr std::uint32_t kLastBuild = kWorkPause;
+inline constexpr std::uint32_t kLastBuild = kWorkSite;
 // The person mode (contract §12, §31, B1; ADR 0050): target = the led person
 // (or, in 603, who speaks); all for the day being lived.
 inline constexpr std::uint32_t kPersonSlot = 600;   // p0 slot, p1 activity code, p2 place code, p3 minutes (0 = all) | kPersonSlotInSlot

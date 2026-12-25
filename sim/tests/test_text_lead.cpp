@@ -334,7 +334,9 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // calidad 0082 e: the slaughter's event 77 moves the draws of the thefts).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    const std::unique_ptr<text::TextGame> game = text::TextGame::create(lead_options(34, true), error);
+    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.
+    text::GameOptions o = lead_options(51, true);
+    const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
     bool talked = false;
@@ -348,4 +350,3 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     MESSAGE("thefts she led: " << stops);
     CHECK(talked);
 }
-

@@ -236,6 +236,7 @@ struct AgendaDemand {
     std::int32_t people_per_turn = 0;   // house: falls with chance size / this (capped at 1); 0 = every day
     bool needs_hearth = false;          // house: "hogar" (done by the host for a family with no hearth)
     bool needs_arms = false;            // house: "brazos" (done by the host for a family with no arms)
+    bool water = false;                 // "agua_y_lena": the construction adds a turn for a solar far from the water
 };
 
 struct CapacityBand {

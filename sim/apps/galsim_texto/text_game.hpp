@@ -154,7 +154,8 @@ public:
     // 2: the led person, the slot being lived and the decisions of the day (B1, P390).
     // 3: whether she is at the cut before leaving for a visit (P1166).
     // 4: the day «el castro viejo» was first named (P1316).
-    static constexpr std::uint32_t kSaveVersion = 5;  // 5: the larder's memory after the world (despensa v2, D2)
+    // 5: the larder's memory after the world (despensa v2, D2).
+    static constexpr std::uint32_t kSaveVersion = 6;  // 6: whether colocar is on (FoundingOptions::sites, P1487)
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -254,6 +255,7 @@ public:
     };
     static constexpr std::uint32_t kWarningTheftCase = 101;  // P1441: more is known of a theft (who: the case)
     static constexpr std::uint32_t kWarningFight = 102;      // P1448: a revenge announced, one of ours in bed or dead of a fight
+    static constexpr std::uint32_t kWarningSite = 103;       // P1480: a house will raise its hut (who: the house)
     std::vector<Warning> warnings(bool mountain_only) const;
     // ---- block 5, Una vida (c_game.cpp, bridge_text.cpp): the last view of a slot or
     // of the night, as show_slot and show_night wrote it, with the end of each part
@@ -296,6 +298,33 @@ public:
     bool house_sheet(PersonId house, std::ostream& out) const;
     bool larder_sheet(PersonId house, std::ostream& out) const;  // «despensa <casa>» by household id
     bool herd_sheet(PersonId house, std::ostream& out) const;    // «ganado» of one house, by household id
+    // ---- Colocar (construccion.md §5.8, P1480-P1489; sites_text.cpp). The huts that an order
+    // given today can still site (ConstructionSystem::in_site_window of tomorrow), in work order:
+    // the card of the report, «sitios» and Unreal read this one list.
+    struct SiteCardLine {
+        PersonId house = kNobody;          // household id
+        WorkId work = kNoWork;
+        std::int32_t members = 0;
+        std::int32_t children = 0;         // under work_age
+        std::size_t prefers = solar_code::kNoSite;  // its first marked, without the choices sent today
+        std::size_t next = solar_code::kNoSite;     // its first marked once another house chose that one
+        PersonId taken_by = kNobody;       // the house that was given its favourite today
+        PersonId same_as = kNobody;        // an earlier house of the card with the same favourite
+        std::size_t chosen = solar_code::kNoSite;   // given today (order 404 for tomorrow)
+        std::uint8_t chosen_state = solar_code::kFair;
+        std::uint8_t chosen_reason = solar_code::kNoReason;
+    };
+    std::vector<SiteCardLine> site_card() const;
+    bool site_card_founding() const;  // the huts of the card are those of the arrival (the card of the year 1)
+    // A house's solars as the text says them: provisional (the other huts of the card do not take
+    // their place) and with the choices sent today for other houses taken (`chosen_by`, the house).
+    std::vector<ConstructionSystem::SiteValue> site_view(PersonId house, std::vector<PersonId>* chosen_by = nullptr) const;
+    // The sheet of a solar for a house (the ficha on hover; Iria §5.8.2, 4). False if none.
+    bool site_sheet(PersonId house, std::size_t site, std::ostream& out) const;
+    // The words on a stake: the main reason («llano», «abrigo», «agua», «piedra», «lo que queda»)
+    // and the state («bueno», «sirve», «malo»).
+    static std::string site_reason_word(std::uint8_t reason);
+    static std::string site_state_word(std::uint8_t state);
     // The world and its systems, for the read-only view of galsim_game_world.
     World& bridge_world() noexcept { return world_; }
     CastroSetup bridge_systems() const;
@@ -874,6 +903,17 @@ private:
     void show_thefts(std::ostream& out) const;
     std::string theft_paths_words() const;  // P1475 (Iria §21.19.1): the three ways to find out who it was
     void theft_help(std::ostream& out) const;  // «ayuda robos»
+    // Colocar (sites_text.cpp): the orders sent today of kind 404 (work, solar), the card in the
+    // report, «sitios [<casa>] [<n.º>]», «sitio <casa> <n.º>», «ayuda sitios» and the stop of
+    // «seguir hasta aviso» (a hut opened today after the year 1).
+    bool sites_on() const noexcept;
+    std::vector<std::pair<WorkId, std::size_t>> sites_sent() const;
+    void show_site_card(std::ostream& out) const;
+    void show_sites(std::span<const std::string_view> words, std::ostream& out) const;
+    void site_command(std::span<const std::string_view> words, std::ostream& out);
+    void sites_help(std::ostream& out) const;
+    std::vector<Warning> site_warnings() const;
+    std::string site_house_words(PersonId house) const;  // «Casa de Boutia»
     bool wound_infected(PersonId id, std::int64_t day, const ConflictSystem* source) const;
     std::string violent_death_line(const Event& death) const;
     std::vector<std::pair<std::int64_t, std::string>> stance_cost_lines(std::int64_t from, std::int64_t to) const;

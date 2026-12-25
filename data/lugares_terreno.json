@@ -3608,6 +3608,12 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.57,
+   "sitio": {
+    "pendiente_pct": 9.5,
+    "abrigo": 0,
+    "agua_min": 3.0,
+    "piedra_min": 0.9
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3632,6 +3638,12 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.65,
+   "sitio": {
+    "pendiente_pct": 10.9,
+    "abrigo": 0,
+    "agua_min": 3.1,
+    "piedra_min": 0.9
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3658,6 +3670,13 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.81,
+   "sitio": {
+    "pendiente_pct": 13.6,
+    "abrigo": -1,
+    "abrigo_por": "borde",
+    "agua_min": 2.9,
+    "piedra_min": 1.0
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3682,6 +3701,12 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.84,
+   "sitio": {
+    "pendiente_pct": 14.0,
+    "abrigo": 0,
+    "agua_min": 3.1,
+    "piedra_min": 1.0
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3708,6 +3733,13 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.3,
+   "sitio": {
+    "pendiente_pct": 5.0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.0,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3732,6 +3764,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.45,
+   "sitio": {
+    "pendiente_pct": 7.5,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.1,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3758,6 +3797,12 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.37,
+   "sitio": {
+    "pendiente_pct": 6.2,
+    "abrigo": 0,
+    "agua_min": 2.8,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3782,6 +3827,12 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.56,
+   "sitio": {
+    "pendiente_pct": 9.3,
+    "abrigo": 0,
+    "agua_min": 3.3,
+    "piedra_min": 0.9
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3808,6 +3859,13 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.89,
+   "sitio": {
+    "pendiente_pct": 14.9,
+    "abrigo": -1,
+    "abrigo_por": "borde",
+    "agua_min": 2.7,
+    "piedra_min": 1.0
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3834,6 +3892,12 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.59,
+   "sitio": {
+    "pendiente_pct": 9.8,
+    "abrigo": 0,
+    "agua_min": 3.4,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3860,6 +3924,13 @@
     "casa de piedra"
    ],
    "desnivel_m": 0.3,
+   "sitio": {
+    "pendiente_pct": 5.0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 2.8,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3884,6 +3955,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.42,
+   "sitio": {
+    "pendiente_pct": 7.0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.3,
+    "piedra_min": 0.9
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3911,6 +3989,13 @@
     "pendiente"
    ],
    "desnivel_m": 0.82,
+   "sitio": {
+    "pendiente_pct": 13.6,
+    "abrigo": -1,
+    "abrigo_por": "borde",
+    "agua_min": 2.6,
+    "piedra_min": 0.9
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3938,6 +4023,12 @@
     "pendiente"
    ],
    "desnivel_m": 0.88,
+   "sitio": {
+    "pendiente_pct": 14.6,
+    "abrigo": 0,
+    "agua_min": 3.3,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3962,6 +4053,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.25,
+   "sitio": {
+    "pendiente_pct": 4.2,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.0,
+    "piedra_min": 0.6
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -3986,6 +4084,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.25,
+   "sitio": {
+    "pendiente_pct": 4.2,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.1,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4013,6 +4118,12 @@
     "pendiente"
    ],
    "desnivel_m": 0.52,
+   "sitio": {
+    "pendiente_pct": 8.7,
+    "abrigo": 0,
+    "agua_min": 2.7,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4040,6 +4151,12 @@
     "pendiente"
    ],
    "desnivel_m": 0.65,
+   "sitio": {
+    "pendiente_pct": 10.8,
+    "abrigo": 0,
+    "agua_min": 3.3,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4064,6 +4181,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.2,
+   "sitio": {
+    "pendiente_pct": 3.3,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 2.8,
+    "piedra_min": 0.6
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4088,6 +4212,13 @@
    "estado": "igual",
    "problemas_antes": [],
    "desnivel_m": 0.57,
+   "sitio": {
+    "pendiente_pct": 9.5,
+    "abrigo": 2,
+    "abrigo_por": "muralla",
+    "agua_min": 3.2,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4115,6 +4246,12 @@
     "pendiente"
    ],
    "desnivel_m": 0.88,
+   "sitio": {
+    "pendiente_pct": 14.6,
+    "abrigo": 0,
+    "agua_min": 2.6,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4142,6 +4279,13 @@
     "pendiente"
    ],
    "desnivel_m": 0.35,
+   "sitio": {
+    "pendiente_pct": 5.9,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.3,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4168,6 +4312,13 @@
     "borde"
    ],
    "desnivel_m": 0.23,
+   "sitio": {
+    "pendiente_pct": 3.9,
+    "abrigo": 2,
+    "abrigo_por": "muralla",
+    "agua_min": 2.7,
+    "piedra_min": 0.5
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4194,6 +4345,13 @@
     "borde"
    ],
    "desnivel_m": 0.88,
+   "sitio": {
+    "pendiente_pct": 14.7,
+    "abrigo": 2,
+    "abrigo_por": "muralla",
+    "agua_min": 3.2,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4221,6 +4379,13 @@
     "pendiente"
    ],
    "desnivel_m": 0.25,
+   "sitio": {
+    "pendiente_pct": 4.1,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 2.6,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4249,6 +4414,13 @@
     "pendiente"
    ],
    "desnivel_m": 0.11,
+   "sitio": {
+    "pendiente_pct": 1.8,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
+    "agua_min": 3.3,
+    "piedra_min": 0.8
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4275,6 +4447,13 @@
     "borde"
    ],
    "desnivel_m": 0.39,
+   "sitio": {
+    "pendiente_pct": 6.4,
+    "abrigo": 2,
+    "abrigo_por": "muralla",
+    "agua_min": 2.6,
+    "piedra_min": 0.6
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"
@@ -4302,6 +4481,13 @@
     "pendiente"
    ],
    "desnivel_m": 0.78,
+   "sitio": {
+    "pendiente_pct": 13.1,
+    "abrigo": 2,
+    "abrigo_por": "muralla",
+    "agua_min": 3.2,
+    "piedra_min": 0.7
+   },
    "certeza": "reconstruccion",
    "fuentes": [
     "ign_mdt05"

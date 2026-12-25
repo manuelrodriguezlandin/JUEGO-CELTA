@@ -221,6 +221,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	FGalSimLarderView GetLarderView() const;
 
+	// Colocar (P1480): the houses with a hut to place on the day shown and every solar for each (empty
+	// the other days). Choosing is SendCommand("sitio <house> <site>").
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	FGalSimSitesView GetSites() const;
+
 	// The sheet of the snapshot shown; false while it has not come yet (or it is not watched).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	bool GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const;

@@ -245,6 +245,8 @@ bool TextGame::rebuild_copy() {
         }
         // P1163: the replies of the day lived read the light the player sees (the real world's larder).
         if (copy_systems_.life != nullptr) copy_systems_.life->set_larder(larder_);
+        // Colocar is not state (P1487): the copy weighs the solars as the real world does.
+        copy_systems_.construction->set_sites(options_.founding.sites);
     }
     // The cache is for a day and a queue: an order given after the last copy
     // (the 802 of the theft stop, QA 1 of the 4b in the text, Q1) must be in it.
