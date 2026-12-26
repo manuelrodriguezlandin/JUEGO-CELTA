@@ -146,7 +146,7 @@ def compose(panels, views, out_path, W):
         "castros; cerámica a mano, oscura, con incisión.",
         "SIN VERIFICAR (con indicios): el puñal con empuñadura de bronce fundido y hoja de hierro, y la vaina con contera y embocadura "
         "de bronce (Iria, 26-12; Taramundi 24,3 cm por extracto).",
-        "RECONSTRUCCIÓN: la forma y las medidas de todas las piezas (el puñal, 30 cm con la hoja de 18 y 5,6 en la base), la madera y el "
+        "RECONSTRUCCIÓN: la forma y las medidas de todas las piezas (el puñal, desde el 26-12 con las medidas de San Cibrao: punal_lamina.py), la madera y el "
         "cuero de las vainas,",
         "el pie de la jabalina sin hierro, el cántaro pequeño para niñas y niños, dónde se deja el huso, quién duerme en cada lecho y la "
         "postura (la cara hacia el sayo, solo asoma el pelo).",

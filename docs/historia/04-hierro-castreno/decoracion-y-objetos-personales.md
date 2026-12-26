@@ -193,7 +193,7 @@ Añadido el 16-12-2026 al revisar la maqueta v3. **Ninguna de estas cifras sale 
 
 | Cosa | Peso | Volumen o largo | Certeza | Cómo sale |
 |---|---|---|---|---|
-| Hoz de hierro con mango de madera | 0,25–0,5 kg | 35–50 cm | [RECONSTRUCCIÓN] | Hoja de unos 25–35 cm × 2,5–3,5 cm × 2–3 mm ≈ 20–35 cm³ de hierro (0,15–0,3 kg) más el mango. La cifra de Roi (0,3–0,5 kg) vale |
+| Hoz de hierro con mango de madera | 0,25–0,5 kg | 35–50 cm | [RECONSTRUCCIÓN] | Hoja de unos 25–35 cm en cuerda, de la base al extremo (una media luna abierta llega a unos 40 por el lomo; aclarado el 26-12) × 2,5–3,5 cm × 2–3 mm ≈ 20–35 cm³ de hierro (0,15–0,3 kg) más el mango. La cifra de Roi (0,3–0,5 kg) vale |
 | Hacha de hierro con mango | 1–1,8 kg | 50–70 cm | [RECONSTRUCCIÓN] | Cabeza de 0,6–1,2 kg [SIN VERIFICAR] (no he leído el peso de ninguna hacha castreña) más 0,4–0,6 kg de mango. La de Roi vale |
 | Cuchillo de hierro con cacha | 0,05–0,2 kg | 15–25 cm | [RECONSTRUCCIÓN] | Hoja de 10–15 cm. Los 0,15 kg de la maqueta valen |
 | Laya o azada **de madera** | 1–2 kg | 100–130 cm | [RECONSTRUCCIÓN] | Madera dura (roble) de 0,7–0,9 kg/dm³ (dato físico) en 1,5–2 dm³. **En el juego, siempre «de madera»**: en castellano la laya es la de dos púas de hierro del norte, y eso no lo hay |
