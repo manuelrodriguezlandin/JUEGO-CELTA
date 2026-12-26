@@ -1,0 +1,10 @@
+# Colocar (P1612; QA 6 C4): Nicer quiere el sitio 11, donde Cilenus ya tiene empezada su cabaña. La
+# tarjeta lo avisa una vez antes de elegir y la ficha del 11 para Nicer también; la de Cilenus dice «Ya
+# está empezada aquí.». Tras «sitio Nicer 11» la tarjeta ya no lo avisa (está elegido) y al día siguiente
+# las Novedades dicen qué casa y qué sitio, sin número de orden.
+sitios
+sitios Nicer 11
+sitios Cilenus 11
+sitio Nicer 11
+sitios
+dia

@@ -571,9 +571,12 @@ int main(int argc, char** argv) {
          k3 >= 600 && k3 <= 1100});
 
     const double area_drop = area_c > 0 ? 1.0 - area_a / area_c : 0;
-    lines.push_back({"K4a", "área de primavera un 5-20,5 % menor con la norma «a» que con «c» (P539)",
+    // Ceiling 21.0 % since P1610 (was 20.5 %): with placement the year-1 houses land on worse sites and level
+    // more ground in spring (20.8 % measured). That is the cost placement must show; lowering
+    // sitio_allanar_jornadas would hide it. Above 21.0 % it goes back to design.
+    lines.push_back({"K4a", "área de primavera un 5-21,0 % menor con la norma «a» que con «c» (P539, P1610)",
                      fmt("%.1f %% menor (%.0f frente a %.0f m2 por partida)", 100 * area_drop, area_a / seeds, area_c / seeds),
-                     area_drop >= 0.05 && area_drop <= 0.205});
+                     area_drop >= 0.05 && area_drop <= 0.210});
     const double extra_deaths = 100.0 * static_cast<double>(deaths_a - deaths_c) / seeds;
     lines.push_back({"K4b", "muertes por hambre del año 1 con «a»: no más de +1 por cada 100 partidas",
                      fmt("%+.1f por 100 partidas (%.0f con «a», %.0f con «c»)", extra_deaths, static_cast<double>(deaths_a),

@@ -1520,6 +1520,12 @@ void TextGame::report(std::ostream& final_out) {
                     (static_cast<std::uint32_t>(e.value) != order_kind::kAskAround || !options_.details)) {
                     break;
                 }
+                if (static_cast<std::uint32_t>(e.value) == order_kind::kWorkSite) {  // QA 6 C4: which house, which site
+                    if (const std::string line = site_order_line(static_cast<OrderId>(e.subject)); !line.empty()) {
+                        lines.push_back(when + line);
+                        break;
+                    }
+                }
                 lines.push_back(when + "orden " + std::to_string(e.subject) + " («" +
                                 order_kind_name(static_cast<std::uint32_t>(e.value)) + "»): aplicada.");
                 break;
