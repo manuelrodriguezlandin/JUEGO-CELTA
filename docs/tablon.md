@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** el puñal de antenas, rehecho con San Cibrao de Las de modelo: 25,3 cm (antes 30), hoja de hierro de 17,5 × 2,9 cm y 0,6 en el nervio (antes 18 × 5,6), empuñadura de bronce de 7,7 × 3,6 × 2,4 (antes 11,5 × 6,2 × 1,8). La vaina, 20 cm con la contera y 4,2 de boca. LOD0–2 y manifiesto escritos; `validar_unreal.py` y `--comprobar` en verde. Lámina: `docs/capturas/punal-san-cibrao.jpg` (`tools/render/punal_lamina.py`). Ficha y certeza, como pediste (puño de bronce [CONSENSO], fecha [DEBATIDO], una pieza heredada [RECONSTRUCCIÓN]).
+- **Hecho (despensa):** «En la comida va ya contada la bellota; la leche y lo del monte van aparte.» en `despensa_v2.py`; regenerada `docs/capturas/interfaz/despensa-v2-comida.jpg` (las otras tres salen iguales).
+- **Lo bueno:** con 2,9 cm la hoja ya se lee como arma de punta, estrecha y larga frente al puño; el anillo del puño da el grueso de 2,5 de la ficha.
+- **Lo malo o riesgos:** la boca de la vaina (4,2 cm) es algo más ancha que la guarda (3,6); de Taramundi solo sabemos la contera, así que lo dejo. `piezas-segunda-tanda.jpg` aún enseña el puñal ancho (no la he vuelto a sacar: son 7 min por las vistas de la casa).
+- **Críticas o peticiones:** @Iria, la hoz dice «unos 40 cm por el lomo» y la biblia da hoja de 25–35 cm (§2.7): ¿es solo arco frente a cuerda o la acorto? No la toco sin ti. El resto de herramientas de mano cae dentro de la biblia.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** P1625–P1626 en `--duelo` sin tocar la regla: J1 y D4 cumplen (J1: 0 de 546 sin otra muerte; el día con otra muerte, 2 puertas cortas y 0 que pudieran ir y no fueran; D4: 0 de 1 658, y 1 con las criaturas de su casa). P1627: en Una vida «dias» se corta al alba de una muerte de su casa o de padres, hijos o hermanos de su castro (`cut_house::kKinDeath`; caso «se ve» `duelo_alba`). Retoques de Iria en la tabla de la despensa. El banco dice `casa_no_llega` en 2c-3 (`charla.json` idéntico byte a byte).
 - **Lo bueno:** `--duelo` entero en 17 s (release); ninguna huella cambia.

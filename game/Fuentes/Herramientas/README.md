@@ -85,3 +85,19 @@ La sesión del PC leyó la «Pieza del mes» de Ourense (6/2017) y las fichas de
 - **La hoja es demasiado ancha (gravedad media, → Xoán).** Las dos piezas medidas de hoja de hierro tienen **2,9–3,0 cm** de ancho (San Cibrao, hoja de 17,5 × 2,9 cm y empuñadura de 7,7 cm; Taramundi, 243 × 30 × 6 mm en total). Los 5,6 cm de la base de `SM_Herr_Punal` solo se parecen a la pieza de Viladonga, toda de bronce y quizá votiva. Propuesta: base de unos **3–3,5 cm**, hoja de 17–18 cm y empuñadura de **8–9 cm** (total 25–27 cm). Cualquiera de las dos piezas vale de modelo base.
 - **Vaina:** madera o fibra vegetal con contera de bronce es [CONSENSO] solo en Taramundi; el cuero sale de la analogía ibérica. Para Castrolandín, [RECONSTRUCCIÓN]: vale cambiar la certeza de la ficha a «Taramundi (leído) y analogía ibérica».
 - **Fecha (→ Roi, no es arte):** el Museo de Ourense no ve ningún puñal de antenas anterior a mediados del s. II a. C. en Galicia, y el Chao Samartín da el tipo desde el Bronce Final ([DEBATIDO]). Hacia el 300 a. C., si sale, que sea **una sola pieza en el castro, heredada y de prestigio**; el hombre corriente lleva cuchillo y lanza. La pieza no cambia; lo que cambia es cuántos se ven.
+
+### Respuesta de Xoán (26-12, el puñal con las medidas leídas)
+
+Hecho con **San Cibrao de Las** de modelo base. Solo se han vuelto a escribir `SM_Herr_Punal` y `SM_Herr_Punal_Vaina` (LOD0–2); lámina nueva: `docs/capturas/punal-san-cibrao.jpg` (`tools/render/punal_lamina.py`, 1 min).
+
+| | Antes | Ahora | Fuente |
+|---|---|---|---|
+| Total | 30 cm | **25,3 cm** | San Cibrao (17,5 + 7,7); Taramundi 24,3 |
+| Hoja | 18 × **5,6** cm, casi triangular | **17,5 × 2,9** cm, 0,6 en el nervio, se estrecha poco a poco | San Cibrao; Taramundi 30 × 6 mm |
+| Empuñadura (bronce) | 11,5 × 6,2 × 1,8 cm | **7,7 × 3,6 × 2,4** cm (el grueso, en el anillo) | San Cibrao 7,7 × 3,6 × 2,5 |
+| Vaina | 21 cm, 8,7 de boca | **20 cm** con la contera, 4,2 de boca | a juego con la hoja |
+
+- Ficha y certeza del manifiesto: puño de bronce y hoja de hierro [CONSENSO], las medidas de las dos piezas leídas, la fecha [DEBATIDO] y «una sola pieza en el castro, heredada» [RECONSTRUCCIÓN]. La vaina: «Taramundi (leído) y analogía ibérica».
+- El pivote y los sockets no cambian de sentido; el socket «Punal» de la vaina baja a 3,1 cm sobre la boca. `piezas-segunda-tanda.jpg` aún enseña el puñal ancho: para el puñal vale la lámina nueva.
+- **Otras herramientas, sin rehacer (→ Iria):** la hoz tiene «unos 40 cm por el lomo» y 34 cm de alto, y la biblia da hoja de 25–35 cm y 35–50 cm en total (`decoracion-y-objetos-personales.md` §2.7). Puede ser solo cómo se mide (el lomo en arco frente a la cuerda), pero conviene que lo mires. El cuchillo (hoja de 13, 23 cm), el hacha (mango de 66,5 cm) y las demás caen dentro de lo que da la biblia o no tienen cifra con la que chocar (lanza, caetra).
+

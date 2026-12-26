@@ -603,7 +603,7 @@ def plate_comida(dr, dump, cal, marks, scratch):
     inner += f'<div class="t cap" style="left:0;top:{y0}px;font-size:14px;color:#e6b46e">Qué hay</div>'
     inner += f'<table class="d ab" style="left:0;top:{y0 + 30}px"><tr><th>Cosa</th><th>Cantidad (castro)</th></tr>{tab}</table>'
     inner += (f'<div class="t" style="left:0;top:{y0 + 44 + 27 * (len(rows) + 1)}px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:270px;line-height:1.3">'
-              f'La comida lleva dentro la bellota; la leche y lo del monte van aparte.<br>Pulsa una cosa para ver quién la tiene.</div>')
+              f'En la comida va ya contada la bellota; la leche y lo del monte van aparte.<br>Pulsa una cosa para ver quién la tiene.</div>')
     # B: what each house has, stacked by things, kg
     bx = 290
     inner += f'<div class="t cap" style="left:{bx}px;top:{y0}px;font-size:14px;color:#e6b46e">Lo que tiene cada casa</div>'

@@ -718,46 +718,57 @@ def javelin(lod, rng):
     return m, socks
 
 
+DAGGER_BLADE = (0.028, 0.173)     # z of the blade's root (hidden in the guard) and its length to the start of the point
+
+
+def dagger_half(t):
+    """Half width of the dagger's blade at blade parameter t (0 root, 1 point): 2.9 cm at the guard, as San Cibrao."""
+    return 0.0141 * (1 - t) ** 0.8 * (1 + 0.04 * math.sin(math.pi * t)) + 0.0006
+
+
 def dagger(lod, rng):
-    """Antenna dagger (puñal de antenas) of the Northwest, as a reconstruction (Iria, 26-12): hilt of cast bronze in
-    one piece (guard dropping towards the blade in a kink, grip with a ring in the middle, pommel bar with the two
-    antennae curving up and out, ending in knobs) and an iron blade of 18.5 cm, 5.6 cm wide at the base, almost
-    triangular, with a midrib. 29 cm in all. Grip along Z, blade above, edges to +-X."""
+    """Antenna dagger (puñal de antenas) of the Northwest, after the San Cibrao de Las piece (Museo de Ourense, Pieza
+    del mes 6/2017, read from the director's PC 26-12; Iria): hilt of cast bronze in one piece, 7.7 x 3.6 x 2.5 cm
+    (guard dropping towards the blade in a kink, grip with a ring in the middle, pommel bar with the two antennae
+    ending in knobs) and an iron blade of 17.5 x 2.9 cm, 0.6 cm thick at the midrib (Taramundi, 243 x 30 x 6 mm).
+    About 25 cm in all. Grip along Z, blade above, edges to +-X."""
     m = cj.Mesh()
-    # grip: cast bronze, oval 2.3 x 1.7 cm, a little waisted; B worn bright where the hand holds it
-    zs = np.linspace(-0.040, 0.040, ns(10, lod, 3))
-    r = np.interp(zs, [-0.040, -0.026, 0.0, 0.026, 0.040], [0.0110, 0.0115, 0.0104, 0.0115, 0.0112])
-    rod(m, [(0, 0, z) for z in zs], list(r), list(r * 0.75), ns(14, lod, 6), slot="bronce", twist_ref=(1, 0, 0),
+    # grip: cast bronze, oval 2.0 x 1.6 cm, a little waisted; B worn bright where the hand holds it
+    zs = np.linspace(-0.027, 0.024, ns(10, lod, 3))
+    r = np.interp(zs, [-0.027, -0.015, 0.0, 0.015, 0.024], [0.0098, 0.0102, 0.0094, 0.0102, 0.0100])
+    rod(m, [(0, 0, z) for z in zs], list(r), list(r * 0.80), ns(14, lod, 6), slot="bronce", twist_ref=(1, 0, 0),
         col=lambda k, s: (0.30 if k in (0, len(zs) - 1) else 0.15, 0.0, 0.85 if 0 < k < len(zs) - 1 else 0.5))
-    rod(m, [(0, 0, -0.004), (0, 0, 0.0), (0, 0, 0.004)], [0.0112, 0.0120, 0.0112], [0.0085, 0.0092, 0.0085],
+    # the ring in the middle of the grip: the thickest of the hilt (2.5 cm)
+    rod(m, [(0, 0, -0.0035), (0, 0, 0.0), (0, 0, 0.0035)], [0.0105, 0.0116, 0.0105], [0.0112, 0.0125, 0.0112],
         ns(14, lod, 6), slot="bronce", col=lambda k, s: (0.45, 0.0, 0.6), twist_ref=(1, 0, 0))
-    # guard: a flat bar whose arms drop towards the blade in a kink (5.8 cm, over the 5.6 cm of the blade)
+    # guard: a flat bar whose arms drop towards the blade in a kink (3.6 cm, over the 2.9 cm of the blade)
     gs = ns(10, lod, 5)
-    guard = [(-0.031, 0, 0.052), (-0.028, 0, 0.045), (-0.020, 0, 0.042), (0.0, 0, 0.040), (0.020, 0, 0.042),
-             (0.028, 0, 0.045), (0.031, 0, 0.052)]
-    rod(m, guard, [0.0026, 0.0034, 0.0040, 0.0045, 0.0040, 0.0034, 0.0026], [0.0030, 0.0040, 0.0050, 0.0060,
-        0.0050, 0.0040, 0.0030], gs, slot="bronce", col=lambda k, s: (0.5, 0.0, 0.5))
+    guard = [(-0.0158, 0, 0.0300), (-0.0145, 0, 0.0262), (-0.0100, 0, 0.0240), (0.0, 0, 0.0228), (0.0100, 0, 0.0240),
+             (0.0145, 0, 0.0262), (0.0158, 0, 0.0300)]
+    rod(m, guard, [0.0020, 0.0026, 0.0030, 0.0034, 0.0030, 0.0026, 0.0020], [0.0026, 0.0034, 0.0042, 0.0050,
+        0.0042, 0.0034, 0.0026], gs, slot="bronce", col=lambda k, s: (0.5, 0.0, 0.5))
     # pommel bar and antennae, ending in knobs
-    ant = [(-0.0255, 0, -0.0655), (-0.0242, 0, -0.0590), (-0.0180, 0, -0.0515), (-0.008, 0, -0.0470), (0.0, 0, -0.046),
-           (0.008, 0, -0.0470), (0.0180, 0, -0.0515), (0.0242, 0, -0.0590), (0.0255, 0, -0.0655)]
-    rod(m, ant, [0.0026, 0.0030, 0.0034, 0.0042, 0.0046, 0.0042, 0.0034, 0.0030, 0.0026], None, gs, slot="bronce",
+    ant = [(-0.0128, 0, -0.0385), (-0.0122, 0, -0.0352), (-0.0090, 0, -0.0315), (-0.0040, 0, -0.0294), (0.0, 0, -0.0290),
+           (0.0040, 0, -0.0294), (0.0090, 0, -0.0315), (0.0122, 0, -0.0352), (0.0128, 0, -0.0385)]
+    rod(m, ant, [0.0021, 0.0024, 0.0027, 0.0033, 0.0036, 0.0033, 0.0027, 0.0024, 0.0021], None, gs, slot="bronce",
         col=lambda k, s: (0.55, 0.0, 0.55 + 0.3 * (k in (3, 4, 5))))
     for sx in (-1, 1):
-        c = np.array([sx * 0.0261, 0.0, -0.0698])
+        c = np.array([sx * 0.0132, 0.0, -0.0418])
         d = unit([sx * 0.15, 0, -1.0])
-        kz = [-0.0048, -0.0035, 0.0, 0.0035, 0.0052]
-        cj.tube(m, [c + d * z for z in kz], [0.0016, 0.0036, 0.0050, 0.0036, 0.0006], ns(10, lod, 5), "bronce",
+        kz = [-0.0038, -0.0028, 0.0, 0.0028, 0.0042]
+        cj.tube(m, [c + d * z for z in kz], [0.0013, 0.0030, 0.0042, 0.0030, 0.0005], ns(10, lod, 5), "bronce",
                 col=(0.3, 0.0, 0.85))
-    # blade: two halves round a midrib, nearly triangular
+    # blade: two halves round a midrib, tapering evenly to the point
     nb = ns(22, lod, 6)
     t = np.linspace(0, 1, nb)
-    zb = 0.043 + 0.175 * t
-    half = 0.0272 * (1 - t) ** 1.0 * (1 + 0.05 * np.sin(np.pi * t)) + 0.0008
-    rib = 0.0062 * (1 - t) + 0.0016
+    z0, length = DAGGER_BLADE
+    zb = z0 + length * t
+    half = np.array([dagger_half(u) for u in t])
+    rib = 0.0044 * (1 - t) + 0.0014
     for s in (1, -1):
         blade(m, [(0, 0, z) for z in zb], [(s * hw, 0, z) for hw, z in zip(half, zb)], rib, bevel=0.40, rng=rng,
               pits=0.5, tip=False, nicks=1 if lod == 0 else 0)
-    cj.tube(m, [(0, 0, zb[-1]), (0, 0, zb[-1] + 0.006)], [0.0012, 0.0002], 4, "hierro", col=(0.0, 0.0, 1.0))
+    cj.tube(m, [(0, 0, zb[-1]), (0, 0, zb[-1] + 0.006)], [0.0010, 0.0002], 4, "hierro", col=(0.0, 0.0, 1.0))
     socks = [("Agarre_D", (0, 0, 0), (0, 0, 1), (0, 1, 0), "puño (la hoja hacia +Z; los filos a los lados, ±X)")]
     return m, socks
 
@@ -845,19 +856,19 @@ def knife_sheath(lod, rng):
 
 def dagger_sheath(lod, rng):
     """The dagger's sheath: wood covered with leather, with a bronze chape knob at the point and a bronze sheet band
-    at the mouth, matching the hilt (Iria, 26-12: Cuadrado's Iberian analogy and Taramundi, not verified); a leather
-    loop at the back for the belt. Hangs point-down from the mouth (z = 0); SM_Herr_Punal goes in at the socket
-    «Punal»."""
+    at the mouth, matching the hilt (Taramundi, read: bronze chape and remains of a sheath of plant fibre or wood;
+    the leather, Cuadrado's Iberian analogy); a leather loop at the back for the belt. Hangs point-down from the mouth
+    (z = 0); SM_Herr_Punal goes in at the socket «Punal»."""
     m = cj.Mesh()
-    L = 0.191
-    piv = 0.045
+    L = 0.182
+    piv = 0.031                      # the dagger's pivot above the mouth (the mouth just under the guard)
+    z0, length = DAGGER_BLADE
 
     def tb(d):                       # blade parameter of the dagger at depth d (see dagger())
-        return float(np.clip((piv + d - 0.043) / 0.175, 0, 1))
+        return float(np.clip((piv + d - z0) / length, 0, 1))
 
-    outline = lambda d: (0.0, 0.0272 * (1 - tb(d)) * (1 + 0.05 * math.sin(math.pi * tb(d))) + 0.0048  # noqa: E731
-                         + 0.012 * max(0.0, 1 - d / 0.028) ** 2)
-    hy_of = lambda d: 0.0075 - 0.0030 * min(1.0, d / L) + 0.0035 * max(0.0, 1 - d / 0.028)  # noqa: E731
+    outline = lambda d: (0.0, dagger_half(tb(d)) + 0.0038 + 0.0025 * max(0.0, 1 - d / 0.022) ** 2)  # noqa: E731
+    hy_of = lambda d: 0.0060 - 0.0025 * min(1.0, d / L) + 0.0020 * max(0.0, 1 - d / 0.022)  # noqa: E731
     sheath(m, lod, rng, L, outline, hy_of, tip_r=0.004)
     # the bronze chape: a small knob at the point
     f0 = len(m.f)
@@ -1020,23 +1031,24 @@ def catalogue():
               "25-12), la misma punta y el pie sin hierro",
               "¿Vale el pie del asta sin regatón (ahorra hierro), o la jabalina lo llevaba como la lanza?"),
         piece("SM_Herr_Punal", dagger, "arma",
-              "Puñal de antenas: empuñadura de bronce fundido de una pieza (guarda de brazos que bajan hacia la hoja "
-              "en quiebro, puño de 8 cm con un anillo en medio y pomo de barra con las dos antenas que suben y se abren "
-              "y acaban en botones), de color dorado oscuro gastado; hoja de hierro de 18 cm, 5,6 cm en la base y casi "
-              "triangular, con nervio. 30 cm en total. Para la fiesta y la lucha corta; el día a día va con el cuchillo "
-              "(Iria, 25-12).",
-              "consenso: el puñal de antenas es característico del Noroeste, con tipos propios (Cariño, Vilalba; "
-              "guerra-creencias-y-comercio.md 1.1); [DEBATIDO] su cronología; [SIN VERIFICAR, con indicios] el puño de "
-              "bronce con hoja de hierro (extractos de Taramundi, Viladonga y Ourense que coinciden; Iria, 26-12); "
-              "[RECONSTRUCCIÓN] la forma concreta y las medidas (Taramundi 24,3 cm [SIN VERIFICAR]; ibéricos 30-34 cm, "
-              "Cuadrado)",
+              "Puñal de antenas, con las medidas del de San Cibrao de Las: empuñadura de bronce fundido de una pieza, "
+              "7,7 × 3,6 × 2,5 cm (guarda de brazos que bajan hacia la hoja en quiebro, puño con un anillo en medio y "
+              "pomo de barra con las dos antenas que acaban en botones), de color dorado oscuro gastado; hoja de hierro "
+              "de 17,5 × 2,9 cm y 0,6 de grueso en el nervio, que se estrecha poco a poco hasta la punta. 25 cm en "
+              "total. Una sola pieza en el castro, heredada y de prestigio, para la fiesta y la lucha corta; el hombre "
+              "corriente lleva cuchillo y lanza (Iria, 26-12).",
+              "[CONSENSO]: puño de bronce y hoja de hierro (San Cibrao de Las, Museo de Ourense, Pieza del mes 6/2017, y "
+              "Taramundi, catálogo del Chao Samartín, leídos el 26-12); las medidas, de San Cibrao (hoja 17,5 × 2,9 cm, "
+              "empuñadura 7,7 × 3,6 × 2,5) y Taramundi (243 × 30 × 6 mm); [DEBATIDO] su cronología (Ourense: nada "
+              "antes de mediados del s. II a. C.; Chao Samartín: desde el Bronce Final); [RECONSTRUCCIÓN] la forma "
+              "concreta del puño y una sola pieza heredada hacia el 300 a. C.",
               None),
         piece("SM_Herr_Punal_Vaina", dagger_sheath, "vaina",
               "Vaina del puñal, al cinto: madera forrada de cuero, con contera de botón y embocadura de chapa de bronce, "
-              "a juego con el puño, y una presilla de cuero detrás para el cinto; 21 cm. El puñal entra en el socket "
-              "«Punal» (sin el puñal, la vaina vacía).",
-              "analogía ibérica (Cuadrado, leída) y Taramundi [SIN VERIFICAR]; [RECONSTRUCCIÓN] la madera, el cuero y "
-              "la presilla",
+              "a juego con el puño, y una presilla de cuero detrás para el cinto; 20 cm con la contera y 4,2 de ancho "
+              "en la boca. El puñal entra en el socket «Punal» (sin el puñal, la vaina vacía).",
+              "Taramundi (leído): contera de bronce y resto de vaina de fibra vegetal o madera; el cuero, analogía "
+              "ibérica (Cuadrado, leída); [RECONSTRUCCIÓN] para Castrolandín, con la presilla",
               None,
               pivote="la boca de la vaina, en su centro; cuelga hacia -Z"),
         piece("SM_Herr_Cuchillo_Vaina", knife_sheath, "vaina",
