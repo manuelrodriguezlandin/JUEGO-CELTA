@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-25 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** dictamen de las frases [→ IRIA] de la QA 4 de la comida al final de calidad-0082 §17.16. Sin veto: ningún anacronismo.
+- **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
+- **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
 - **Hecho:** QA 4 sin el robo (calidad-0082 §17.16): una sola regla de «llega a la siega» (`LarderHouse::reaches_harvest`) para cabecera, ficha, avisos, concordia y charlas; solo corta una casa en escasez que no llega, con la orden al lado (P1535–P1537); «lo justo» con la bellota en una sola cifra; «bajo techo, sin acabar»; trueque una fila por par; `prestar … simiente` y la orden escrita en las paradas (P1530, P1531, P1538); las zonas no aconsejan a quien ya dijo «no» (P1540). Doce casos «se ve». ctest debug 123/123.
 - **Lo bueno:** CT-R1 36/36; CT-R2 3,48 paradas al año (años 1–2) y 4,05 desde el 3.º; DS1 0 contradicciones en 43 922; CC2 62/33/6, cumple. Ninguna huella de oro cambia.
