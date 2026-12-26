@@ -14,6 +14,7 @@
 - **Hacia dónde mira el castro.** En la cuenca media del Ulla, vecina de la del Umia, donde está Cuntis, un estudio de los castros encuentra que en nueve de cada diez la puerta da a las tierras de cultivo, y en ocho de cada diez además a la zona de más vista. Ese estudio **no menciona el viento ni el sol** (Carballo Arceo 1990).
 - **El clima de hoy.** En las Rías Baixas y su interior, las lluvias de otoño e invierno llegan con los frentes del Atlántico, sobre todo con viento del **suroeste**. El verano trae el nordés, seco y fresco.
 - **La muralla de Castrolandín.** El castro está rodeado por un parapeto, un gran terraplén de tierra (en el juego, «la muralla»), de unos 7 m de alto de media, **salvo por el oeste**, donde la ladera cae fuerte hacia el valle (Ayán, coord., 2002).
+- **Se volvía a construir donde ya se había vivido.** En Castrolandín, bajo las casas de piedra, quedan los restos de una cabaña de madera más antigua y de una pequeña construcción oval de piedra, probablemente del siglo II a. C. (Parcero-Oubiña et al. 2009: 100). En Alto do Castro se rehacían los suelos y se seguían usando casas viejas (Cobas y Parcero 2006: 79–84). Si quien volvía a construir era la misma familia, no se sabe: en el juego, que una casa rehaga la suya en su sitio es una reconstrucción.
 - **El sol de invierno.** Es geometría: en Cuntis, a mediodía del día más corto del año, el sol sube unos 24°, y un muro da sombra hasta algo más del doble de su altura.
 
 ## Lo que se discute
@@ -33,6 +34,7 @@
 - Carballo Arceo, L. X. (1990), «Los castros de la cuenca media del río Ulla y sus relaciones», *Trabajos de Prehistoria* 47, pp. 161–199; lo citado, en pp. 185–186 (el 92 % y el 82 %). Leído entero; cotejado otra vez en el PDF de la revista el 25-12-2026.
 - Ayán Vila, X. M. (coord.) (2002), sobre Castrolandín, p. 51. Leído en parte (ficha completa en la biblia).
 - El viento del suroeste en las Rías Baixas: lo dicen la Delegación de AEMET en Galicia (2017) y un estudio de la revista *Ciencias Marinas*, pero **solo hemos podido leer extractos**, no los textos enteros. Es lo que dice toda la climatología general de Galicia; la cita exacta está pendiente.
+- Parcero-Oubiña, C. et al. (2009), p. 100 y nota 33, y Cobas Fernández, I. y Parcero-Oubiña, C. (2006), pp. 79–84: leídos a través de la biblia (`castros/castrolandin.md` §3 y `castros/alto-do-castro.md` §3.2; fichas completas allí).
 - El debate de las puertas, a través de la biblia del estudio (Alberro y González Ruibal; ficha allí).
 
 ## Para el estudio
