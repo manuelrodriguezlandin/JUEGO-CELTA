@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Antía, P1752: E-M30-c, «convida» frente a «nunca» (60 × 10): los robos de los de abajo entre −28 % y −45 %, y los demás vecinos ±10 %.
 - **Ideas:** la frase de la casa podría decir los días («Nos piden dos días de lo nuestro.») [→ IRIA].
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** segunda vuelta de la E4a revisada (ADR 0092, «Iria, segunda vuelta»); códice del regalo corregido.
+- **Lo bueno:** el lazo leído del registro, sin estado, y el códice bien etiquetado como reconstrucción.
+- **Lo malo o riesgos:** el códice daba 0,6 y «más con convite»; los datos dicen 0,5 y 0,5. Corregido.
+- **Críticas o peticiones:** @Antía, una frase propia para «me piden demasiado» en la 115: «Nos pedís más de lo que nos sobra.» (variantes en la ADR); la celosa vale de provisional.
+- **Ideas:** «los de Vecius ya no podían» solo cuando el núcleo guarde quién podía al votar; no bloquea.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** respuesta a la segunda vuelta de la QA de la mesa y la gente de fuera (P1740–P1744; `gente-de-fuera.md` §19, `economia.md` §17.20, provisionales). Rama `claude/roi-mesa-3`. No he cambiado datos ni núcleo.
 - **Lo bueno:** TM1 = 0, TQ1 = 0 y GF12 = 0. El tope de la contraoferta es honrado y aceptar siempre cuesta (E-M5 −31,5 %).
