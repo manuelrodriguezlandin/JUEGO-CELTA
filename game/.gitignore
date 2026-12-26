@@ -16,3 +16,9 @@ Content/Terreno/Relieve/
 Content/Sonido/U1a/
 # Copied from the engine by tools/unreal/maniqui.ps1 (docs/tareas-pc.md 3.22): Epic content, not committed.
 Content/Characters/
+# Imported on each PC by tools/unreal/cabanas.ps1, interfaz.ps1 and terreno.ps1 (sources in game/Fuentes): not committed.
+Content/Castro/
+Content/Interfaz/
+Content/Slate/
+Content/Terreno/Capas/
+Content/Terreno/Sustitutos/

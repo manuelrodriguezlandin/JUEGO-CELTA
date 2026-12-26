@@ -181,6 +181,16 @@ def connect(a, out, b, inp):
         raise Failure("material: connection %s -> %s failed" % (out or "out", inp or "in"))
 
 
+def allow_use(material, usage):
+    """Usage flag of a base material, saved with it: the game cannot add it by itself and draws the default grey."""
+    value = getattr(unreal.MaterialUsage, usage)
+    mel = unreal.MaterialEditingLibrary
+    if hasattr(mel, "set_base_material_usage"):
+        mel.set_base_material_usage(material, value)
+    else:
+        mel.set_material_usage(material, value)
+
+
 def make_master():
     path = MATERIALS + "/" + MASTER
     if unreal.EditorAssetLibrary.does_asset_exist(path):
@@ -238,6 +248,7 @@ def make_master():
     mask.set_editor_property("const_b", 0.5)
     connect(diff, "", mask, "A")
     mel.connect_material_property(mask, "", unreal.MaterialProperty.MP_OPACITY_MASK)
+    allow_use(material, "MATUSAGE_INSTANCED_STATIC_MESHES")
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material
@@ -339,6 +350,7 @@ def make_crop_master():
     gloss = lerp(0, 300, rough, None, (rain, ""), const_b=0.35)
     mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(gloss, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    allow_use(material, "MATUSAGE_INSTANCED_STATIC_MESHES")
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material
@@ -416,6 +428,7 @@ def make_impostor_master():
     rough = expression(material, unreal.MaterialExpressionConstant, -300, 150)
     rough.set_editor_property("r", 0.9)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    allow_use(material, "MATUSAGE_INSTANCED_STATIC_MESHES")
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material
@@ -576,6 +589,23 @@ def assign_slots(mesh, instances):
     return names
 
 
+def lod_slot_problems(mesh, lods):
+    """Each LOD must draw with the slots its FBX has (a section in another slot is a wrong material seen from afar)."""
+    sms = subsystem("StaticMeshEditorSubsystem")
+    if sms is None or not hasattr(sms, "get_lod_material_slot"):
+        return ["%s: material slots of the LODs not readable" % mesh.get_name()]
+    names = [slot_base(str(sm.get_editor_property("material_slot_name")))
+             for sm in mesh.get_editor_property("static_materials")]
+    out = []
+    for index, lod in enumerate(lods):
+        slots = [sms.get_lod_material_slot(mesh, index, section) for section in range(mesh.get_num_sections(index))]
+        have = set(names[s] if 0 <= s < len(names) else "?" for s in slots)
+        if have != set(lod["slots"]):
+            out.append("%s LOD%d: pinta con %s, se esperaban %s" % (
+                mesh.get_name(), index, sorted(have), sorted(set(lod["slots"]))))
+    return out
+
+
 def set_collision(mesh, complex_as_simple):
     try:
         body = mesh.get_editor_property("body_setup")
@@ -622,9 +652,13 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
         instances = dict(instances)
         instances["impostor"] = impostor_instance(piece, source_dir, dest, impostor_master)
     mesh = import_fbx(os.path.join(source_dir, lods[0]["archivo"]), dest, name)
+    # The materials go in BEFORE the LODs: set_lod_from_static_mesh matches the slots by their material, and with
+    # none assigned they are all the same default one (every section of the LOD would fall into the first slot).
+    assign_slots(mesh, instances)
     for index, lod in enumerate(lods[1:], start=1):
         temp_name = "%s_LOD%d" % (name, index)
         temp = import_fbx(os.path.join(source_dir, lod["archivo"]), temp_dir, temp_name)
+        assign_slots(temp, instances)
         copy_lod(mesh, index, temp)
         unreal.EditorAssetLibrary.delete_asset(temp_dir + "/" + temp_name)
     if unreal.EditorAssetLibrary.does_directory_exist(temp_dir):
@@ -641,6 +675,7 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
     bounds = check_bounds(mesh, lods[0]["caja_unreal_cm"])
     if bounds:
         problems.append(bounds)
+    problems.extend(lod_slot_problems(mesh, lods))
     want = set(s for lod in lods for s in lod["slots"])
     have = set(slot_base(s) for s in slots)
     if want != have:
@@ -719,6 +754,7 @@ def make_animal_master():
     connect(vc, "G", base, "Alpha")
     mel.connect_material_property(base, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    allow_use(material, "MATUSAGE_SKELETAL_MESH")
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material

@@ -311,6 +311,16 @@ def relief_actor(actors):
     raise Failure("no hay actor con %s en el nivel: primero primera.ps1" % RELIEF_MESH)
 
 
+def allow_use(material, usage):
+    """Usage flag of a base material, saved with it: the game cannot add it by itself and draws the default grey."""
+    value = getattr(unreal.MaterialUsage, usage)
+    mel = unreal.MaterialEditingLibrary
+    if hasattr(mel, "set_base_material_usage"):
+        mel.set_base_material_usage(material, value)
+    else:
+        mel.set_material_usage(material, value)
+
+
 def colour_material(name, rgb):
     """A plain instance-free material of one colour (stand-ins and banks): MAT_<name>."""
     path = STAND_IN_DIR + "/M_" + name
@@ -323,6 +333,7 @@ def colour_material(name, rgb):
     r, g, b = (c / 255.0 for c in rgb)
     colour.set_editor_property("constant", unreal.LinearColor(r ** 2.2, g ** 2.2, b ** 2.2, 1.0))
     mel.connect_material_property(colour, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    allow_use(material, "MATUSAGE_INSTANCED_STATIC_MESHES")
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material

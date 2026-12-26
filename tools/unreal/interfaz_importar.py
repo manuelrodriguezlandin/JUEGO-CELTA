@@ -129,7 +129,8 @@ def main():
         warn(f"Warning: los pinceles no se pudieron crear desde Python ({exc}); van a mano con el manifiesto")
     fonts = import_files([os.path.join(FONTS, f) for f in FONT_FILES], FONT_DIR,
                          [os.path.splitext(f)[0].replace("-", "_") for f in FONT_FILES])
-    font_count = sum(1 for f in fonts if f is not None)
+    # import_files leaves the assets in memory (as_ui_texture saves the textures): the fonts are saved here
+    font_count = sum(1 for f in fonts if f is not None and unreal.EditorAssetLibrary.save_loaded_asset(f, False))
     if font_count != len(FONT_FILES):
         errors.append(f"solo {font_count} de {len(FONT_FILES)} fuentes")
     os.makedirs(CURSORS, exist_ok=True)
