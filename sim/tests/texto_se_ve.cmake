@@ -35,7 +35,7 @@ endif()
 
 execute_process(COMMAND "${TEXTO}" ${opts} --guion "${GUION}"
   WORKING_DIRECTORY "${WORK}"
-  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/partida.txt" "${played}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto ${opts} --guion failed (${result}): ${played_err}")

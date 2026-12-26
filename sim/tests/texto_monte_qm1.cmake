@@ -16,7 +16,7 @@ endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --guion "${GUION}" --grabar "${WORK}/ordenes.json"
-  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/partida.txt" "${played}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto --guion failed (${result}): ${played_err}")
