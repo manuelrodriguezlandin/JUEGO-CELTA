@@ -49,6 +49,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Lethes|Camera")
 	int32 GetFollowedPersonId() const { return FollowedId; }
 
+	// If something stands between the camera and a point (a roof), turns round it to the nearest side from which it is
+	// seen, at the same height and tilt; stays where it is when there is none (she is indoors).
+	void TurnToSee(const FVector& Point);
+
 	// For the tests of the PC (ALethesHud::Tour): the camera there, with no limits, until the end of the game.
 	void SetTestView(const FVector& Location, const FRotator& Rotation);
 

@@ -729,6 +729,73 @@ return float4(lerp(Colour, float3(1.0, 0.96, 0.86), 0.35 * Edge), A);
 """
 
 
+# The people until they have their clothes (docs/arte/biblia-visual.md 2.1 and 2.2): the engine's mannequin dressed by
+# height, in centimetres of its own body at rest (it stands 180 cm tall, looks along +Y and holds its arms out along X).
+# LethesFundido (1 seen, 0 gone) drops pixels in an ordered pattern: the far trips of ALethesPerson fade with it.
+PEOPLE_CODE = """
+float3 B = Cuerpo / max(Talla, 0.1);
+float Side = abs(B.x);
+float Cloth = step(Bajo, B.z) * step(B.z, 149.0) * (1.0 - step(36.0, Side));
+float Hair = max(step(166.0, B.z), step(138.0, B.z) * (1.0 - step(-3.0, B.y)) * (1.0 - step(13.0, Side)));
+float Belt = step(100.0, B.z) * step(B.z, 104.0) * (1.0 - step(24.0, Side));
+float Cloak = Manto * step(112.0, B.z) * step(B.z, 152.0) * (1.0 - step(30.0, Side));
+float Weave = 0.9 + 0.1 * frac(sin(dot(floor(B * 1.7), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+float3 Colour = Piel;
+Colour = lerp(Colour, Lana * Weave, Cloth);
+Colour = lerp(Colour, LanaEncima * Weave, Cloak);
+Colour = lerp(Colour, float3(0.03, 0.018, 0.01), Belt * Cloth * (1.0 - Cloak));
+Colour = lerp(Colour, Pelo, Hair);
+Colour = lerp(Colour, Colour * float3(0.55, 0.45, 0.36), 1.0 - smoothstep(4.0, 26.0, B.z)); // the mud of the feet
+uint2 At = uint2(Parameters.SvPosition.xy);
+const float Pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+float Seen = LethesFundido >= 0.999 ? 1.0 : step((Pattern[(At.x & 3u) + 4u * (At.y & 3u)] + 0.5) / 16.0, LethesFundido);
+return float4(Colour, Seen);
+"""
+
+
+def make_people():
+    """M_Lethes_Gente in /Game/Castro/Gente: one instance per person at run time (ALethesPerson::Dress)."""
+    folder = "/Game/Castro/Gente"
+    unreal.EditorAssetLibrary.make_directory(folder)
+    material = new_material("M_Lethes_Gente", folder)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    allow_use(material, "MATUSAGE_SKELETAL_MESH")
+    rest = expression(material, unreal.MaterialExpressionPreSkinnedPosition, -1300, 0)
+    across = expression(material, unreal.MaterialExpressionVertexInterpolator, -1000, 0)
+    connect(rest, "", across, "")
+    scalar, vector = unreal.MaterialExpressionScalarParameter, unreal.MaterialExpressionVectorParameter
+    colour = unreal.LinearColor
+    inputs = [("Cuerpo", across)]
+    for row, (cls, name, value) in enumerate((
+            (vector, "Piel", colour(0.35, 0.2, 0.13, 1.0)), (vector, "Pelo", colour(0.03, 0.02, 0.012, 1.0)),
+            (vector, "Lana", colour(0.07, 0.04, 0.025, 1.0)), (vector, "LanaEncima", colour(0.024, 0.018, 0.014, 1.0)),
+            (scalar, "Bajo", 48.0), (scalar, "Manto", 1.0), (scalar, "Talla", 1.0), (scalar, "LethesFundido", 1.0))):
+        inputs.append((name, parameter(material, cls, name, value, -1000, 150 + 180 * row)))
+    custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
+    rows = []
+    for name, _source in inputs:
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", name)
+        rows.append(row)
+    custom.set_editor_property("inputs", rows)
+    custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    custom.set_editor_property("code", PEOPLE_CODE.strip())
+    for name, source in inputs:
+        connect(source, "", custom, name)
+    for prop, channels in ((unreal.MaterialProperty.MP_BASE_COLOR, "rgb"), (unreal.MaterialProperty.MP_OPACITY_MASK, "a")):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, -200, 0 if channels == "rgb" else 200)
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(custom, "", mask, "")
+        mel.connect_material_property(mask, "", prop)
+    rough = expression(material, unreal.MaterialExpressionConstant, -200, 400)
+    rough.set_editor_property("r", 0.92)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1449,13 +1516,17 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
+    if only == ["Gente"]:
+        make_people()
+        unreal.log("CABANAS: OK el material de la gente en /Game/Castro/Gente/M_Lethes_Gente")
+        return
     if only == ["Pintar"]:
         # Only the veil of the zones, in a minute: nothing else is touched.
         source_dir, dest = next((src, to) for src, to in SETS if os.path.basename(src) == "Solares")
@@ -1532,6 +1603,8 @@ def main():
         extras.append("Animales: %d mallas con esqueleto, %d esqueletos y %d animaciones" % (meshes, skeletons, anims))
     if with_prints and os.path.isfile(os.path.join(PRINTS[0], "manifiesto.json")):
         extras.append("Huellas: %d calcas" % import_prints(*PRINTS))
+    if not only:
+        make_people()
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

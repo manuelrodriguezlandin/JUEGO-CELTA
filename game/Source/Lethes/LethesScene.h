@@ -153,6 +153,7 @@ private:
 	TObjectPtr<ALethesSky> DayLight;
 
 	FGalSimSnapshotPtr Shown;
+	TArray<FTransform> OldHouses; // of Alto do Castro, in the level
 	bool bShownPaused = false;
 	bool bLit = false; // the sky has been set once
 	int32 ShownDay = -1;

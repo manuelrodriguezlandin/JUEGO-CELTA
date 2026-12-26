@@ -11,9 +11,12 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/Light.h"
 #include "Engine/SkyLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "Modules/ModuleManager.h"
@@ -24,6 +27,7 @@
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
 #include "LethesFields.h"
+#include "LethesGround.h"
 #include "LethesHeaps.h"
 #include "LethesGestures.h"
 #include "LethesHut.h"
@@ -136,6 +140,20 @@ void ALethesScene::BeginPlay()
 	}
 	const UGalSimSubsystem* Sim = GetSim();
 	const FLethesPlaces& Places = FLethesPlaces::Get(Sim != nullptr ? Sim->GetDataDirectory() : FString());
+	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+	{
+		const UStaticMesh* Shape = It->GetStaticMeshComponent()->GetStaticMesh();
+		if (Shape != nullptr && Shape->GetName().StartsWith(LethesGround::OldHousePrefix))
+		{
+			OldHouses.Add(It->GetActorTransform());
+		}
+	}
+	OldHouses.Sort([](const FTransform& A, const FTransform& B)
+	{
+		const FVector P = A.GetLocation();
+		const FVector Q = B.GetLocation();
+		return P.X != Q.X ? P.X < Q.X : P.Y < Q.Y;
+	});
 	ALethesHut::SunShare = 1.0f;
 	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 	{
@@ -699,6 +717,14 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 			if (const FLethesPath* Path = Places.PathTo(AltoDoCastro))
 			{
 				OutArea = AltoDoCastro;
+				if (OldHouses.Num() > 0)
+				{
+					// Each family in one of its houses (which one, the core does not say).
+					// Inside at night; by day, at the light of its door (+X of the piece), where the camera can see them.
+					const FTransform& Old = OldHouses[Person.Household % OldHouses.Num()];
+					const FVector Middle = bHome ? Old.GetLocation() : Old.TransformPosition(FVector(520.0, 0.0, 0.0));
+					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro), 0.0, bHome ? 170.0 : 130.0);
+				}
 				const FVector& End = Path->PointsCm.Last();
 				return Around(FVector2D(End.X, End.Y), End.Z, SeedOf(Person.Id, AltoDoCastro), 100.0, 1500.0);
 			}

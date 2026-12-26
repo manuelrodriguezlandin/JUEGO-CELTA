@@ -10,6 +10,9 @@ class AActor;
 
 namespace LethesGround
 {
+	// The houses of Alto do Castro (game/Fuentes/AltoDoCastro): of the level, so hit by the traces, but never ground.
+	inline const TCHAR* const OldHousePrefix = TEXT("SM_Alto_Casa_");
+
 	// The relief of Primera spans 151-451 m (and the far district a little more): trace from 1 000 m down to
 	// -100 m. Returns false (and leaves OutZ) when nothing is hit, e.g. outside the relief.
 	LETHES_API bool TraceZ(const UWorld* World, double X, double Y, double& OutZ, const AActor* Ignore = nullptr);

@@ -134,6 +134,12 @@ void ALethesHud::Tick(float DeltaSeconds)
 				Pawn->FollowPerson(Person);
 			}
 		}
+		// With a roof in between for a while, from another side.
+		if (Pawn != nullptr && Person != 0 && Pawn->GetFollowedPersonId() == Person && Now >= NextLookAt && WhereIs(EGalSimSheet::Person, Person, Her))
+		{
+			NextLookAt = Now + 1.5;
+			Pawn->TurnToSee(Her + FVector(0.0, 0.0, 120.0));
+		}
 	}
 	else
 	{

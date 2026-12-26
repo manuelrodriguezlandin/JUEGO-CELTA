@@ -118,6 +118,10 @@ public:
 	// dithered material, docs/tareas-pc.md 3.23). Fixed name: the material must use it.
 	static const FName FadeParameter;
 
+	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
+	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
+	void Dress(int32 AgeYears);
+
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
 	float WalkCmPerSecond = 130.0f;
@@ -194,6 +198,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> Playing;
 
+	int32 DressedAge = -1;
 	int32 PersonId = 0;
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;

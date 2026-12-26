@@ -3,7 +3,9 @@
 
 #include "CollisionQueryParams.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 
@@ -31,7 +33,10 @@ bool LethesGround::Trace(const UWorld* World, const FVector& From, const FVector
 	{
 		const AActor* Actor = Hit.GetActor();
 		const UPrimitiveComponent* Piece = Hit.GetComponent();
-		if ((Actor == nullptr || !Actor->IsHidden()) && (Piece == nullptr || !Piece->bHiddenInGame))
+		// Nor the roofs of Alto do Castro, which are pieces of the level.
+		const UStaticMeshComponent* Shape = Cast<UStaticMeshComponent>(Piece);
+		const bool bHouse = Shape != nullptr && Shape->GetStaticMesh() != nullptr && Shape->GetStaticMesh()->GetName().StartsWith(OldHousePrefix);
+		if ((Actor == nullptr || !Actor->IsHidden()) && (Piece == nullptr || !Piece->bHiddenInGame) && !bHouse)
 		{
 			Out = Hit.ImpactPoint;
 			return true;

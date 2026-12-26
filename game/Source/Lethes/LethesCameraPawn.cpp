@@ -467,6 +467,26 @@ void ALethesCameraPawn::SetOutsideDarkness(float Darkness)
 	Eye.ColorGain = FMath::Lerp(FVector4(1.0, 1.0, 1.0, 1.0), FVector4(0.78, 0.92, 1.3, 1.0), static_cast<double>(Darkness));
 }
 
+void ALethesCameraPawn::TurnToSee(const FVector& Point)
+{
+	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(LethesTurnToSee), true, this);
+	const FVector Offset = GetActorLocation() - Point;
+	for (const double Turn : {0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0})
+	{
+		if (!GetWorld()->LineTraceTestByObjectType(Point, Point + Offset.RotateAngleAxis(Turn, FVector::UpVector), Solid, Params))
+		{
+			if (Turn != 0.0)
+			{
+				YawDeg = FRotator::NormalizeAxis(YawDeg + Turn);
+				LookAt(FVector(Point.X, Point.Y, Point.Z));
+			}
+			return;
+		}
+	}
+}
+
 void ALethesCameraPawn::SetTestView(const FVector& Location, const FRotator& Rotation)
 {
 	bTestView = true;
