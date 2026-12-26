@@ -403,6 +403,20 @@ Fixed ConstructionSystem::site_haul_days(std::size_t site) const noexcept {
     return over > Fixed::zero() ? over * data_.params.site_haul_days : Fixed::zero();
 }
 
+const ConstructionSystem::Work* ConstructionSystem::old_hut_on(PersonId member, std::size_t site, WorkId except) const {
+    if (site >= data_.sites.size() || member == kNobody || agenda_ == nullptr) return nullptr;
+    const auto house_of = [&](PersonId id) { return agenda_->household_of(id) != kNobody ? agenda_->household_of(id) : id; };
+    const PersonId house = house_of(member);
+    for (const Work& w : works_) {
+        if (w.id == except || w.owner == kNobody || data_.works[w.type].cls != kHouse || !is_dwelling(w) ||
+            w.condition != kTwisted || w.x_dm != data_.sites[site].x_dm || w.y_dm != data_.sites[site].y_dm) {
+            continue;
+        }
+        if (house_of(w.owner) == house) return &w;
+    }
+    return nullptr;
+}
+
 void ConstructionSystem::move_site_hours(Work& work, std::size_t from, std::size_t to) const {
     if (from == to || work.type >= data_.works.size()) return;
     const BuildWorkDef& def = data_.works[work.type];
@@ -413,7 +427,11 @@ void ConstructionSystem::move_site_hours(Work& work, std::size_t from, std::size
         t.required = std::max(Fixed::zero(), t.required + (after - before) * hours);
         if (t.done > t.required) t.done = t.required;
     };
-    shift(def.level_task, site_level_days(from), site_level_days(to));
+    // P1618: where its own old hut stands the ground is made (no levelling; the hauling as always).
+    const auto level = [&](std::size_t site) {
+        return old_hut_on(work.owner, site, work.id) != nullptr ? Fixed::zero() : site_level_days(site);
+    };
+    shift(def.level_task, level(from), level(to));
     shift(def.haul_task, site_haul_days(from), site_haul_days(to));
 }
 
@@ -431,9 +449,15 @@ std::vector<ConstructionSystem::SiteValue> ConstructionSystem::site_values(const
     if (agenda_ != nullptr && member != kNobody && member <= all.size() && agenda_->household_of(member) != kNobody) {
         house = agenda_->household_of(member);
     }
-    for (const PersonId id : world.people().living()) {
-        const PersonId of = agenda_ != nullptr && agenda_->household_of(id) != kNobody ? agenda_->household_of(id) : id;
-        if (all[id - 1].home == settlement && of == house) ++mouths;
+    if ((agenda_ == nullptr || member == kNobody || member > all.size() || agenda_->household_of(member) == kNobody) &&
+        member < house_of_.size() && house_of_[member] != kNoHouse && house_of_[member] < houses_.size()) {
+        // Before the agenda's first plan (the huts of the founding, enable): the construction's own houses.
+        for (const PersonId id : houses_[house_of_[member]].members) mouths += all[id - 1].home == settlement ? 1 : 0;
+    } else {
+        for (const PersonId id : world.people().living()) {
+            const PersonId of = agenda_ != nullptr && agenda_->household_of(id) != kNobody ? agenda_->household_of(id) : id;
+            if (all[id - 1].home == settlement && of == house) ++mouths;
+        }
     }
     const Work* own = window_hut(world, member, today + 1);
     if (own == nullptr) own = window_hut(world, member, today);
@@ -450,10 +474,16 @@ std::vector<ConstructionSystem::SiteValue> ConstructionSystem::site_values(const
         if (v.free == solar_code::kFree && std::find(also_taken.begin(), also_taken.end(), i) != also_taken.end()) {
             v.free = solar_code::kTaken;
         }
+        const Work* old = old_hut_on(member, i);  // P1618: its own old hut never takes its solar for it
+        if (old != nullptr && v.free == solar_code::kFree) {
+            v.old = true;
+            v.work = old->id;
+        }
         for (const Work& w : works_) {
             if (v.free != solar_code::kFree) break;
             if (w.settlement != settlement || w.status == kClosed || data_.works[w.type].cls == kRepair) continue;
             if (own != nullptr && w.id == own->id) continue;
+            if (old != nullptr && w.id == old->id) continue;
             if (provisional && in_site_window(w, today + 1)) continue;  // the orders of today apply tomorrow
             const std::int64_t dx = std::int64_t{s.x_dm} - w.x_dm;
             const std::int64_t dy = std::int64_t{s.y_dm} - w.y_dm;
@@ -461,12 +491,14 @@ std::vector<ConstructionSystem::SiteValue> ConstructionSystem::site_values(const
             if (dx * dx + dy * dy < reach * reach) {
                 v.free = solar_code::kTaken;
                 v.work = w.id;
+                v.old = false;
             }
         }
         v.notes[solar_code::kNoteSlope] = s.slope_pct <= p.site_flat_pct ? 1 : s.slope_pct > p.site_steep_pct ? -1 : 0;
         v.notes[solar_code::kNoteShelter] = s.shelter;
+        // P1614: the water weighs by the house's mouths (none below site_few_mouths, double from site_many_mouths).
         v.notes[solar_code::kNoteWater] = near_far(s.water_min - water0, p.site_water_near_min, p.site_water_far_min) *
-                                         (mouths >= p.site_many_mouths ? 2 : 1);
+                                         (mouths < p.site_few_mouths ? 0 : mouths >= p.site_many_mouths ? 2 : 1);
         v.notes[solar_code::kNoteStone] = near_far(s.stone_min - stone0, p.site_stone_near_min, p.site_stone_far_min);
         bool deep = false;
         for (std::size_t k = 0; k < solar_code::kCriteria; ++k) {
@@ -509,6 +541,12 @@ std::vector<ConstructionSystem::SiteValue> ConstructionSystem::site_values(const
         if (out[k].free == solar_code::kFree) order.push_back(k);
     }
     std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return out[a].value > out[b].value; });
+    // P1618: where its old hut stood, if it is good or it serves, the house takes it alone.
+    for (std::size_t k = 0; k < order.size(); ++k) {
+        if (!out[order[k]].old || out[order[k]].state == solar_code::kBad) continue;
+        std::rotate(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(k), order.begin() + static_cast<std::ptrdiff_t>(k) + 1);
+        break;
+    }
     std::size_t marked = std::min<std::size_t>(3, order.size());
     if (marked == 3 && out[order[2]].state == solar_code::kBad && out[order[0]].state != solar_code::kBad &&
         out[order[1]].state != solar_code::kBad) {
@@ -1113,6 +1151,22 @@ void ConstructionSystem::process(World& world, SettlementId settlement) {
                 has_home[target] = 1;
                 world.record_event(event_kind::kWorkHandedOver, w.id, w.owner, before);
             }
+        }
+    }
+
+    // 1b. P1618: a hut raised where its house's old one stands takes the old one down once its window
+    // of order 404 is over (the house sleeps with its kin, in a shelter or in the old castro until the
+    // new one is habitable: the dwellings below no longer find it).
+    if (sites_) {
+        for (std::size_t i = 0; i < works_.size(); ++i) {
+            const Work& w = works_[i];
+            if (w.settlement != settlement || w.status != kBuilding || data_.works[w.type].cls != kHouse || w.owner == kNobody ||
+                today <= w.opened + p.site_choose_days) {
+                continue;
+            }
+            const std::size_t site = site_of(w);
+            if (site == solar_code::kNoSite) continue;
+            if (const Work* old = old_hut_on(w.owner, site, w.id); old != nullptr) close(world, works_[old->id - 1], event_kind::work_close::kDismantled);
         }
     }
 
@@ -1990,7 +2044,7 @@ bool ConstructionSystem::load(Reader& in) {
             w.door_deg = in.i32();
             w.cover = in.u8();
             if (!in.ok() || !std::binary_search(settlements.begin(), settlements.end(), w.settlement) ||
-                w.status > kClosed || w.close_reason > event_kind::work_close::kUndone || w.priority < kUrgent ||
+                w.status > kClosed || w.close_reason > event_kind::work_close::kDismantled || w.priority < kUrgent ||
                 w.priority > kCalm || w.target > n_works || w.target == w.id || w.diameter_dm < 0 || w.diameter_dm > 10000 ||
                 w.door_deg < 0 || w.door_deg > 359 || (w.cover != kNoMaterial && w.cover >= data_.materials.size()) ||
                 w.opened < 0 || w.habitable_day < -1 || w.finished_day < -1 || w.closed_day < -1) {

@@ -462,6 +462,7 @@ inline constexpr std::uint32_t kFinished = 1;  // a repair done
 inline constexpr std::uint32_t kLeft = 2;      // left by order 403 or without an heir
 inline constexpr std::uint32_t kRuined = 3;    // the posts gave way
 inline constexpr std::uint32_t kUndone = 4;    // a shelter at the end of its life, or no longer needed
+inline constexpr std::uint32_t kDismantled = 5;  // P1618: taken down to raise the new hut where it stood
 }  // namespace work_close
 
 // Cause of the damage of a roof (high half of a kWorkDamage value). Never renumber.

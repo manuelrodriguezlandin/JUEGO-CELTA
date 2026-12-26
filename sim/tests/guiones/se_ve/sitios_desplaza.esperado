@@ -1,9 +1,16 @@
 Colocar, P1612 y QA 6 C4 (construccion.md §5.8; ADR 0043): el aviso de la cabaña empezada de otra casa, semilla 23.
 opciones: --seed 23
-+     (Cilenus y Nicer querían el mismo.)
+QA 6, P1613: el sitio disputado, encima de las casas (Iria §5.8.3).
++ El sitio 11, el llano, lo quieren cinco casas: solo una puede tenerlo.
++ El sitio 5, el llano, lo quieren las siete casas: solo una puede tenerlo.
 + SITIO PARA LA CASA DE NICER · bueno
 + SITIO PARA LA CASA DE CILENUS · bueno
 +   Ya está empezada aquí.
-+   - 21 de marzo de 300 a. C.: La casa de Nicer levanta su cabaña en el sitio 11.
+P1616: el día de la tarjeta, «van a levantar su cabaña»; al día siguiente, dónde fue cada una (una línea para tres o más), y la orden solo con --pruebas.
++ van a levantar su cabaña: todas las casas.
++ las cabañas ya tienen sitio: la casa de Cilenus, en el 5 (bueno)
++ la de Nicer, en el 11 (bueno)
+- levanta su cabaña en el sitio
+- empieza la cabaña de
 +     Aquí tiene empezada su cabaña la casa de Cilenus: tendrá que volver a empezarla en otro sitio.
 - («El sitio de la cabaña de una casa»): aplicada.

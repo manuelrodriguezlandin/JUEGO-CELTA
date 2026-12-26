@@ -1601,7 +1601,7 @@ CONSTRUCTION_PARAMETERS = {
     "sitio_llano_pct": ("porcentaje", 0, 100, "num"), "sitio_cuesta_pct": ("porcentaje", 0, 100, "num"),
     "sitio_agua_cerca_min": ("minutos", 0, 60, "num"), "sitio_agua_lejos_min": ("minutos", 0, 60, "num"),
     "sitio_piedra_cerca_min": ("minutos", 0, 60, "num"), "sitio_piedra_lejos_min": ("minutos", 0, 60, "num"),
-    "sitio_muchas_bocas": ("personas", 1, 100, "int"), "sitio_bueno_nota": ("nota", -10, 10, "int"),
+    "sitio_muchas_bocas": ("personas", 1, 100, "int"), "sitio_pocas_bocas": ("personas", 0, 100, "int"), "sitio_bueno_nota": ("nota", -10, 10, "int"),
     "sitio_malo_nota": ("nota", -10, 10, "int"), "sitio_allanar_jornadas": ("jornadas", 0, 20, "num"),
     "sitio_acarreo_jornadas": ("jornadas", 0, 100, "num"), "sitio_lena_abrigo_pct": ("porcentaje", 0, 40, "int"),
     "sitio_agua_turno_pct": ("porcentaje", 0, 20, "num"), "sitio_elegir_dias": ("dias", 1, 30, "int"),

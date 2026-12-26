@@ -195,6 +195,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
             case news_group::kUnion: body = n + " parejas se juntan: " + names; break;
             case news_group::kMove: body = n + " personas cambian de castro: " + names; break;
             case news_group::kWorkOpened: body = "empiezan " + n + " obras: " + the_houses; break;
+            case news_group::kHutOpened: body = "van a levantar su cabaña: " + the_houses; break;  // P1616
             case news_group::kHousingOld: body = "duermen en " + settlement_name(mother_) + ": " + the_houses; break;
             case news_group::kHousingShelter: body = "duermen en un abrigo: " + the_houses; break;
             case news_group::kHousingKin: body = "duermen con parientes: " + the_houses; break;

@@ -7,4 +7,5 @@ opciones: --seed 42
 + Burnus (sabe hacerlo)
 - LOS OFICIOS DE
 ~ (Campo|Albura|Burnus|Reburrus|Comea)[a-z ]* [0-9]+ ·
-~ [A-Za-z]+ \([0-9]+\)
+Los nombres con su nivel («Burnus (7)»); desde P1613 la tarjeta dice «el llano (11)», que no es un nivel.
+~ [A-Z][a-z]+ \([0-9]+\)

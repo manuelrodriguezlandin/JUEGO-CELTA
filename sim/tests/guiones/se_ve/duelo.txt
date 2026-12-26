@@ -1,4 +1,7 @@
 # El duelo de la casa (P854-P856) y la reunión ante la puerta (P1546)
+# Colocar QA 6 (P1614, el agua por bocas): la fundación cambia y con ella el robo de la vaca de Vecius;
+# «meta ninguna» (una orden del primer día, sin efecto en el castro) lo devuelve.
+meta ninguna
 seguir hasta aviso
 seguir hasta aviso
 dia 1

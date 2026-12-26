@@ -1,0 +1,16 @@
+QA 6, P1615, P1616 y P1619 (construccion.md §5.8; Iria §5.8.3; ADR 0043): la consecuencia contada «por el sitio», el día siguiente y la ayuda con sitios malos.
+opciones: --seed 23 --sin-vecinos
++ SITIOS PARA LA CASA DE APANA · de mejor a peor para esta casa
++   *  1  malo · no queda otro mejor
++ las cabañas ya tienen sitio: la casa de Cilenus, en el 11 (bueno)
++ la de Nicer, en el 5 (bueno)
++ la de Clutosus, en el 3 (malo)
++ allanar el sitio (en cuesta)         ######.... 61 %
++ Su cabaña: sitio 3, malo · en cuesta
++ en el borde, de cara a la lluvia.
+1  Su cabaña: sitio 3, malo · en cuesta
++ en el borde, de cara a la lluvia.
+1   - 1 de noviembre de 300 a. C.: la casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.
++    La casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.
+- SITIOS PARA LA CASA DE CLUTOSUS
+- Va por desbroce

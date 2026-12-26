@@ -266,8 +266,10 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     // dead's house three days and gathers the castro at its door; with dias_duelo 0 it is still
     // that one, test_mourning.cpp). 0xC1812A82A9CE1411 until colocar (P1487: the hut to the
     // house's best solar, and its weight). 0xC3BE5873CF6F502D until colocar's second round (P1603:
-    // the year 1 offers the first enclosure only).
-    constexpr std::uint64_t kExpected = 0x56D433B61DB67FE4ULL;
+    // the year 1 offers the first enclosure only). 0x56D433B61DB67FE4 until colocar's QA 6 (P1614: the water
+    // weighs by the house's mouths, counted at the founding with the construction's houses; P1618: a
+    // rotten hut raised where it stood).
+    constexpr std::uint64_t kExpected = 0x909268C4138C215DULL;
     INFO("golden hash = " << world.state_hash());
     CHECK(world.state_hash() == kExpected);
 
@@ -277,7 +279,7 @@ TEST_CASE("Golden founding of Castrolandín has the same hash on every platform"
     FoundingSetup before = create_founding(20261211, from_bce(300), GALSIM_DATA_DIR, no_zones);
     REQUIRE_MESSAGE(before, before.error);
     before.world->step_days(10 * kDaysPerYear);
-    CHECK(before.world->state_hash() == 0x53D6B133EF5229E0ULL);  // 0x0B8D274F4996A319 until colocar's second round (P1603), 0xD76AF4ECD73E22A5 until colocar (P1487), 0x34A5F017ACCA6D73 until the mourning (P854-P856), 0x2C1792CE875B3ED3 until calidad 0082 f (P1353, the works' last advance in the hash), 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
+    CHECK(before.world->state_hash() == 0x6EB5533A2002C96AULL);  // 0x53D6B133EF5229E0 until colocar's QA 6 (P1614, P1618), 0x0B8D274F4996A319 until colocar's second round (P1603), 0xD76AF4ECD73E22A5 until colocar (P1487), 0x34A5F017ACCA6D73 until the mourning (P854-P856), 0x2C1792CE875B3ED3 until calidad 0082 f (P1353, the works' last advance in the hash), 0x656ACEF681CD273D until calidad 0082 e (event 77, P1302), 0xEC59D1771CF02B31 until calidad 0082c (the birth never alone), 0x6D7E481DF299A152 until calidad 0082 (P1286, P1287), 0x315453F39FAD052B until P1301, 0x07DA954CE1B5FFC6 until P1274, 0x0498901072E4C0F4 until E2c, 0x55B1C0666F2D3F9C until P1197, 0x28B28EC781BA1362 until P1194, 0x6703EB596C805012 until P1198, 0xFDB1C2926DD59932 until E2s, 0x0CAF4C0C4B15555C until E2a (ADR 0079), 0x058583772C68FBE4 until the QA 1 of the herd (ADR 0067 §8), 0xD7E0A0E22FCC5C82 until P704, 0xBEED1CE678C399A8 until P692-P694, 0x1A26C940B4E182EF until ADR 0067
 
     // Without colocar (FoundingOptions::sites off: the first free solar, no solar weighs), the
     // founding of before, bit for bit: colocar adds no draw nor state of its own.

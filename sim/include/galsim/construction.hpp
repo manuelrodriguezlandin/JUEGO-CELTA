@@ -328,6 +328,7 @@ struct BuildParams {
     Fixed site_stone_near_min;
     Fixed site_stone_far_min;
     std::int32_t site_many_mouths = 7;  // people: the water counts double
+    std::int32_t site_few_mouths = 0;   // P1614: below these people the water does not count (CL6)
     std::int32_t site_good_value = 2;   // value >= this and no note at -2: bueno
     std::int32_t site_bad_value = -1;   // value <= this, or a note at -2: malo
     Fixed site_level_days;              // workdays to level, per point of slope over site_flat_pct
@@ -578,6 +579,10 @@ public:
         std::uint8_t state = solar_code::kFair;
         std::uint8_t reason = solar_code::kNoReason;  // P1605: the note in favour most over the free ones' median
         std::uint8_t rank = 0;
+        // P1618: the house's own old hut (a twisted dwelling of its house) stands here; for that house
+        // the solar is free («Donde estaba la vieja: el suelo ya está hecho.»), `work` is the old hut,
+        // and if it is not bad it is the first marked one.
+        bool old = false;
     };
     // The one definition the house that chooses alone (find_site), the text and Unreal read:
     // the open solars (site_open) of `settlement`'s castro in list order, valued for the house of `member` (its
@@ -604,6 +609,11 @@ public:
     // and the criteria.
     Fixed site_level_days(std::size_t site) const noexcept;
     Fixed site_haul_days(std::size_t site) const noexcept;
+    // P1618: the old hut of `member`'s house standing on `site` (a twisted dwelling of the house, the
+    // one it has to raise again), or nullptr; `except`, a work that does not count. Rebuilt there,
+    // the hut has no levelling (the ground is made); the old one is taken down when the window of
+    // the new one ends, and the house sleeps elsewhere until the new one is habitable.
+    const Work* old_hut_on(PersonId member, std::size_t site, WorkId except = kNoWork) const;
     // The minutes of the castro's nearest solar to the water and to the stone.
     Fixed nearest_water(std::string_view castro) const noexcept;
     Fixed nearest_stone(std::string_view castro) const noexcept;

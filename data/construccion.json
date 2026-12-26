@@ -1774,6 +1774,15 @@
       "nota": "Una casa con tantas personas o más cuenta el agua doble (+2/−2) (§5.8: «pesa más cuantas más bocas»)."
     },
     {
+      "id": "sitio_pocas_bocas",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "personas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Una casa con menos personas no cuenta el agua (0): acarrea poca (§5.8 «Tras la QA 6», P1614: la palanca del peso del agua por bocas, para que el reparto dependa de la casa, CL6)."
+    },
+    {
       "id": "sitio_bueno_nota",
       "tipo": "parametro",
       "valor": 1,

@@ -1,0 +1,27 @@
+# QA 6, P1615, P1616 y P1619 (construccion.md §5.8 «Tras la QA 6»; Iria §5.8.3), semilla 23 sin vecinos: Apana ve
+# sus sitios de mejor a peor y los malos marcados dicen «no queda otro mejor». Clutosus va al sitio 3 (malo: en
+# cuesta y en el borde): al día siguiente «Su cabaña: sitio 3, malo · …» en «sitios» y en la ficha, «allanar el
+# sitio (en cuesta)» en «obras» y, la primera noche de fuego del invierno (1-XI), la línea de la leña.
+sitio Cilenus 11
+sitio Nicer 5
+sitio Clutosus 3
+sitio 23 6
+sitio Vecius 7
+sitio Viriatus 10
+sitio Reburrus 12
+sitios Apana
+dia
+obras
+sitios Clutosus
+despensa Clutosus
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+despensa lena

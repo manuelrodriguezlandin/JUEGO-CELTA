@@ -1,0 +1,13 @@
+QA 6, P1617 y P1618 (construccion.md §5.8; Iria §5.8.3; ADR 0043): rehacer en su sitio y la tarjeta conjunta después del año 1.
+opciones: --seed 23 --sin-vecinos
+1 (Se corta el tiempo tras 73 días: seis casas van a levantar su cabaña.)
+1 CABAÑAS QUE HAY QUE REHACER
++ van a levantar su cabaña: las casas de Cilenus, Nicer, Colupata y 3 más.
++ Casa de Cilenus · seis en casa, una criatura · prefiere donde estaba la vieja (11)
++   Donde estaba la vieja: el suelo ya está hecho.
++ Aquí ya hay una casa.
++ las cabañas ya tienen sitio: la casa de Cilenus, en el 11 (bueno)
++ desmontan la cabaña de Cilenus (obra 1): la nueva se levanta en el mismo sitio.
++ Su cabaña: sitio 11, bueno · 
+- CABAÑAS NUEVAS
+- La casa de Cilenus va a levantar su cabaña: ¿dónde?

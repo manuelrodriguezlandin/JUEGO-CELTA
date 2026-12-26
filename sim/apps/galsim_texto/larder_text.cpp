@@ -837,6 +837,11 @@ void TextGame::larder_commons(std::ostream& out) const {
     if (c.wood_days >= 0) {
         out << " Leñera: para " << (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días") << " (lo justo: " << days_count(c.wood_just) << "; el margen: " << days_count(c.wood_margin) << ")  "
             << (c.wood_state == kSpare ? std::string("SOBRA: nadie tiene que ir a por leña") : state_word(c.wood_state)) << "\n";
+        // P1615: the houses that burn more by their solar.
+        for (const LarderHouse& h : larder_->houses(castro_)) {
+            if (h.members.empty() || agenda_ == nullptr) continue;
+            if (const std::string line = wood_site_line(agenda_->household_of(h.members.front())); !line.empty()) out << "   " << line << "\n";
+        }
     }
     const std::int64_t loads = larder_rules::pile_loads(c.stone);
     out << " Montón: " << loads << (loads == 1 ? " carga" : " cargas");
@@ -921,6 +926,10 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     } else {
         const char* word = assembly_ != nullptr ? assembly_->data().trust_word(trust) : "";
         out << " · confía en ti: " << word << " (" << precision_words(trust, d) << ")\n";
+    }
+    // P1615: where its hut is and what that solar costs it (the same reasons as the sheet of the site).
+    if (!house.members.empty() && agenda_ != nullptr) {
+        if (const std::string line = hut_site_line(agenda_->household_of(house.members.front())); !line.empty()) out << " " << line << "\n";
     }
 
     // Food. P1200: «Comida» is the food in real kilos, without acorns or seed
