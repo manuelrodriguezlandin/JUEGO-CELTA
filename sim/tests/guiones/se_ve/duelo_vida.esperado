@@ -2,7 +2,7 @@ P1589-P1592, P1594 (demo-unreal.md §17.8; frases de Iria en ADR 0026 y §17.9):
 opciones: --seed 42 --modo vida
 1 Tu pequeña tuvo fiebre por la noche y ya no despertó.
 ~ Muere (Reburra|tu pequeña)
-+ Mañana, al alba, la casa sale con tu pequeña.
++ Mañana, con la primera luz, la casa sacará a tu pequeña del castro.
 + Hoy los tuyos salen del castro con la primera luz, por tu pequeña.
 + Estás fuera, con Vecius (Duelo), Camala (Duelo). Haces: duelo.
 + En tu casa guardáis duelo por tu pequeña hasta el 15 de junio.

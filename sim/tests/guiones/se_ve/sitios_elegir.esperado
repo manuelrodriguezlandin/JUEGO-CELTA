@@ -5,8 +5,8 @@ Colocar, P1480, P1487, P1603 y P1604 (construccion.md §5.8): elegir el sitio de
 +   Casa de Vecius · cuatro en casa, una criatura · prefiere el llano → en llano · bueno
 QA 6, P1613 (Iria §5.8.3): la casa que pierde su sitio dice para quién es y lo que prefiere ahora; la línea del sitio disputado se rehace.
 +   Casa de Burnus · cuatro en casa · el que quería es para la casa de Vecius
-+ ahora prefiere el llano (5) → sin elegir
-+ El sitio 5, el llano, lo quieren las ocho casas: solo una puede tenerlo.
++ ahora prefiere el del abrigo (5) → sin elegir
++ El sitio 5, el del abrigo, lo quieren las ocho casas: solo una puede tenerlo.
 - el suyo ya es de
 + Ninguna casa va a levantar su cabaña ahora.
 + Aquí ya se va a levantar otra.
@@ -16,3 +16,5 @@ P1615: «allanar el sitio (en cuesta)» en lugar de «desbroce» donde el sitio 
 + desbroce                             #......... 10 %
 + replanteo                            .......... 9 %
 ~ [Ss]olar
+C10: el sitio que elegiste conserva su nombre en la tarjeta del día siguiente.
+- prefiere el del abrigo → al abrigo

@@ -4181,7 +4181,7 @@ std::string TextGame::case_short_line(const Event& e, const TheftCase& k, const 
 }
 
 // P1446 (Iria §21.6.5): the mark of the accusations of a case while their distrust lasts.
-std::vector<std::string> TextGame::case_marks(const TheftCase& k) const {
+std::vector<std::string> TextGame::case_marks(const TheftCase& k, const Event* under) const {
     std::vector<std::string> marks;
     const NeighbourData& nd = neighbours_->neighbours();
     const std::int64_t today = world_.days_elapsed();
@@ -4241,6 +4241,11 @@ std::vector<std::string> TextGame::case_marks(const TheftCase& k) const {
         }
         // P1623 (Iria §21.38): the state of the case, without «desde que» (the relation's cause is «postura»'s).
         const std::string on = " el " + day_month(world_.config().start_year, e.day) + "; no ha cedido nadie.";
+        // Iria (26-12): right under the line of that accusation, «No ha cedido nadie.» alone.
+        if (under == &e && marks.empty()) {
+            marks.emplace_back("No ha cedido nadie.");
+            continue;
+        }
         if (!vida() && act_ordered(e.day, order_kind::kAccuse)) {
             marks.push_back("Acusasteis a " + fuera + on);
         } else {
@@ -4800,10 +4805,13 @@ void TextGame::show_thefts(std::ostream& out) const {
             out << "    De los de fuera: viven lejos, sin trato ni parientes por medio, y no hay a quién acusar ni a quién pedir"
                    " que saque su ganado. Si fueron ellos, solo se sabrá por quien los vio o por el rastro.\n";
         }
+        const Event* last = nullptr;  // the last short line said (Iria, 26-12: «No ha cedido nadie.» under it)
         for (const Event& e : world_.events().between(k.day, today)) {
             if (!case_event(e) || number_in(e) != k.number) continue;
             const std::string line = case_short_line(e, k);
-            if (!line.empty()) out << "    " << day_month(start, e.day) << ": " << line << "\n";
+            if (line.empty()) continue;
+            out << "    " << day_month(start, e.day) << ": " << line << "\n";
+            last = &e;
         }
         // P1541 (QA 4, point 9): in Una vida, the night of the day lived: what she heard today is
         // already in «robos» (the copy has lived the day; the real world, not yet).
@@ -4813,9 +4821,10 @@ void TextGame::show_thefts(std::ostream& out) const {
                 if (e.kind != event_kind::kAskBack || number_in(e) != k.number) continue;
                 const std::string line = case_short_line(e, k, copy_.get());
                 if (!line.empty()) out << "    " << day_month(start, e.day) << ": " << line << "\n";
+                if (!line.empty()) last = nullptr;
             }
         }
-        for (const std::string& m : case_marks(k)) out << "    " << m << "\n";
+        for (const std::string& m : case_marks(k, last)) out << "    " << m << "\n";
     }
     if (!any) {
         out << "  Ninguno: de los robos contra el castro, o se sabe quién fue o ya no hay nada que reclamar.\n";
@@ -4937,6 +4946,15 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
         }
         // The insult of an accusation of a case (P1446).
         const Conflict* c = conflicts->get(id);
+        // R6 (QA of Uxía, 26-12): a conflict born of a case's claim or of its raid («por la
+        // vida», «por los golpes») goes with the nearest case up its parents. By the root
+        // alone it went to the first case of the chain (a theft of revenge shares the root
+        // of the one before, CF8), often a theft of the year before.
+        for (const Conflict* up = c; up != nullptr && up->parent != 0; up = conflicts->get(up->parent)) {
+            for (const TheftCase& k : cases) {
+                if (k.conflict == up->parent) return k.number;
+            }
+        }
         // P1620: a conflict born of the case's claim (the revenge «por los golpes»), by its root.
         if (c != nullptr && c->root != 0 && c->root != id) {
             for (const TheftCase& k : cases) {
@@ -5071,7 +5089,13 @@ std::string TextGame::story_heading(std::uint32_t story, bool blows) const {
     const std::string robbed = species == 1 && all_feminine(heads) ? (many ? "robadas" : "robada")
                                : species == 1 && many              ? "robados"
                                                                    : "robado";
-    if (!blows) return "Lo " + de(lo) + " de " + case_house(k->house) + ", " + robbed + " el " + day_month(world_.config().start_year, k->day) + ":";
+    if (!blows) {
+        // R7 (QA of Uxía): the year too if the theft is of a year before. [→ IRIA]
+        const std::int32_t start = world_.config().start_year;
+        const bool same_year = date_from_days(start, k->day).year == date_from_days(start, world_.days_elapsed()).year;
+        return "Lo " + de(lo) + " de " + case_house(k->house) + ", " + robbed + " el " +
+               (same_year ? day_month(start, k->day) : format_date_es(date_from_days(start, k->day))) + ":";
+    }
     const Conflict* c = k->conflict != 0 ? conflicts_->get(k->conflict) : nullptr;
     const std::uint8_t n = c != nullptr ? c->neighbour : k->thief;
     return "Lo de los golpes con " + people(told_speech(neighbours_->neighbours(), n)) + ", por " + lo + " de " + case_house(k->house) + ":";

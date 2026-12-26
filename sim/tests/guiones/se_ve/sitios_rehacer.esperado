@@ -11,3 +11,7 @@ opciones: --seed 23 --sin-vecinos
 + Su cabaña: sitio 11, bueno · 
 - CABAÑAS NUEVAS
 - La casa de Cilenus va a levantar su cabaña: ¿dónde?
+C10 (QA del duelo de Uxía): el sitio 23 se llama igual en toda la tarjeta.
++ El sitio 23, el del abrigo, lo quieren dos casas: solo una puede tenerlo.
+- el llano (23)
+- el de junto al agua (23)

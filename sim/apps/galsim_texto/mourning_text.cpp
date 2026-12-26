@@ -157,7 +157,10 @@ std::vector<std::string> TextGame::mourning_night_lines() const {
     }
     // The eve of the rite.
     for (const AgendaSystem::Mourner& m : agenda.mourners()) {
-        if (m.person == led_ && m.first == today + 1) lines.push_back("Mañana, al alba, la casa sale con " + mourned_name(m.dead) + ".");
+        // Iria (26-12): «sacará a», never «sale con» (as if alive).
+        if (m.person == led_ && m.first == today + 1) {
+            lines.push_back("Mañana, con la primera luz, la casa sacará a " + mourned_name(m.dead) + " del castro.");
+        }
     }
     return lines;
 }
@@ -172,12 +175,19 @@ std::string TextGame::own_mourning_line() const {
     return "En tu casa guardáis duelo por " + mourned_name(m->dead) + " " + mourning_until_words(m->last) + ".";
 }
 
-std::string TextGame::wake_scene_line() const {
-    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr || slot_ != agenda_code::kEvening) return {};
+// The cut of a death in her house (Iria, 26-12): «ha muerto tu pequeña», or «ha muerto {X}, de tu casa».
+std::string TextGame::own_death_cut_words(PersonId dead) const {
+    const std::string who = mourned_name(dead);
+    return who.rfind("tu ", 0) == 0 ? "ha muerto " + who : "ha muerto " + who + ", de tu casa";
+}
+
+std::string TextGame::wake_scene_line(bool night) const {
+    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr) return {};
+    if (!night && slot_ != agenda_code::kEvening) return {};
     const AgendaSystem& agenda = *copy_systems_.agenda;
     const World& w = *copy_;
     // At the door of another house in mourning.
-    if (const PersonId door = agenda.wake_of(led_); door != kNobody) {
+    if (const PersonId door = agenda.wake_of(led_); door != kNobody && !night) {
         const AgendaSystem::MourningHouse* mh = agenda.house_mourning(door);
         return "Estás ante la casa de " + said_name(house_head(door)) + ", con los demás" +
                (mh != nullptr ? ", por " + mourned_name(mh->dead) : std::string());
@@ -201,6 +211,11 @@ std::string TextGame::wake_scene_line() const {
         names += " y " + (more < std::size(kMore) ? std::string(kMore[more]) : std::to_string(more)) + " más";
     }
     const std::string dead = mourned_name(mh->dead);
+    // D1 (QA of Uxía): the night says it if the evening was not seen. [→ IRIA]
+    if (night) {
+        return came.size() == 1 ? "Ante vuestra puerta estuvo " + names + ": vino por " + dead + "."
+                                : "Ante vuestra puerta estuvieron " + names + ": vinieron por " + dead + ".";
+    }
     return came.size() == 1 ? "Ante vuestra puerta está " + names + ": ha venido por " + dead
                             : "Ante vuestra puerta están " + names + ": han venido por " + dead;
 }
