@@ -52,6 +52,23 @@ void ALethesCameraPawn::BeginPlay()
 	PitchDeg = StartPitchDeg;
 	SetFromLocation(Start);
 	ApplyState(0.0f);
+	// Close views for the tests (tools/unreal/primera.ps1 -Altura, -Angulo and -Mirar): metres above the ground,
+	// degrees below the horizon and the point looked at, metres east and north of the croa.
+	float StartHeightM = 0.0f;
+	float DownDeg = 0.0f;
+	float East = 0.0f;
+	float North = 0.0f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAngulo="), DownDeg))
+	{
+		PitchDeg = -static_cast<double>(DownDeg);
+	}
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAltura="), StartHeightM))
+	{
+		FParse::Value(FCommandLine::Get(), TEXT("LethesEste="), East);
+		FParse::Value(FCommandLine::Get(), TEXT("LethesNorte="), North);
+		HeightCm = static_cast<double>(StartHeightM) * 100.0;
+		LookAt(FVector(LookAtOnStart.X + East * 100.0, LookAtOnStart.Y - North * 100.0, LookAtOnStart.Z));
+	}
 	ConfigurePlayer();
 	FParse::Value(FCommandLine::Get(), TEXT("LethesSeguir="), FollowOnStart);
 }

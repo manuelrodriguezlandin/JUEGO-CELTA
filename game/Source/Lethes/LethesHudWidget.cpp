@@ -13,6 +13,7 @@
 #include "Components/Image.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
+#include "Components/ScaleBox.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/Spacer.h"
@@ -262,7 +263,16 @@ void ULethesHudWidget::BuildTopBar(UCanvasPanel& Root)
 	LarderLight = Icon(*WidgetTree, TEXT("semaforo_verde_16"), 16.0f, TEXT("texto"));
 	AddH(*LarderRow, LarderLight, 8.0f);
 	LarderText = LethesUi::Text(*WidgetTree, FString(), EFont::Title, 21.0f, TEXT("texto"), false, 40);
-	AddH(*LarderRow, LarderText);
+	// Long words ("Comida para un año malo") shrink to what is left before the trust ring instead of pushing the
+	// people under it.
+	UScaleBox* LarderFit = WidgetTree->ConstructWidget<UScaleBox>(UScaleBox::StaticClass());
+	LarderFit->SetStretch(EStretch::ScaleToFit);
+	LarderFit->SetStretchDirection(EStretchDirection::DownOnly);
+	LarderFit->AddChild(LarderText);
+	USizeBox* LarderWidth = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+	LarderWidth->SetMaxDesiredWidth(186.0f);
+	LarderWidth->AddChild(LarderFit);
+	AddH(*LarderRow, LarderWidth);
 	AddH(*Larder, Stack(LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("despensa")), EFont::Title, 12.0f, TEXT("texto_apagado"), false, 160),
 		LarderRow), 26.0f);
 	AddH(*Larder, Icon(*WidgetTree, TEXT("ic_gente"), 28.0f, TEXT("ocre")), 8.0f);

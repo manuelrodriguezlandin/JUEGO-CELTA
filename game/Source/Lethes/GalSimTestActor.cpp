@@ -116,6 +116,7 @@ void AGalSimTestActor::BeginPlay()
 	ColorLayer(WorksDwelling, FLinearColor(0.85f, 0.75f, 0.4f));
 
 	FParse::Value(FCommandLine::Get(), TEXT("LethesCaptura="), CaptureAfterSeconds);
+	FParse::Value(FCommandLine::Get(), TEXT("LethesCapturaCada="), CaptureEverySeconds);
 	FParse::Value(FCommandLine::Get(), TEXT("LethesSalir="), QuitAfterSeconds);
 
 	if (UGalSimSubsystem* Sim = GetSim())
@@ -248,10 +249,14 @@ void AGalSimTestActor::CaptureAndQuit()
 		FirstSnapshotSeconds = Now;
 	}
 	const double Since = Now - FirstSnapshotSeconds;
-	if (!bCaptureRequested && CaptureAfterSeconds >= 0.0f && Since >= CaptureAfterSeconds)
+	const double NextCapture = static_cast<double>(CaptureAfterSeconds) + CaptureCount * static_cast<double>(CaptureEverySeconds);
+	if (!bCaptureRequested && CaptureAfterSeconds >= 0.0f && Since >= NextCapture)
 	{
-		bCaptureRequested = true;
-		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Capturas"), TEXT("primera_juego.png"));
+		++CaptureCount;
+		bCaptureRequested = CaptureEverySeconds <= 0.0f;
+		const FString Name = CaptureCount == 1 ? FString(TEXT("primera_juego.png")) :
+			FString::Printf(TEXT("primera_juego_%02d.png"), CaptureCount);
+		const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Capturas"), Name);
 		FScreenshotRequest::RequestScreenshot(Path, true, false);
 		UE_LOG(LogTemp, Display, TEXT("Lethes: captura pedida en %s"), *Path);
 	}

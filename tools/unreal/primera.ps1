@@ -18,6 +18,9 @@
 # 17.4); calma|viento|orballo|lluvia|temporal (and orballo_viento, lluvia_viento) fix one bed for a
 # listening test (the level is built with it and the game gets -LethesTiempo=<it>).
 # -Seguir <id> makes the camera follow that person from the start (P1320; docs/tareas-pc.md 3.22, DU3).
+# -Altura <m>, -Angulo <deg below the horizon> and -Mirar <east>,<north> (m from the croa) start the camera close
+# (with -Command, not -File, so that PowerShell reads the pair); -CapturaCada <s> takes a screenshot every s seconds
+# (primera_juego_02.png, _03...).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
@@ -54,6 +57,10 @@ param(
     [ValidateSet("1", "2", "3", "aviso")]
     [string]$Velocidad = "1",
     [int]$Seguir = 0,
+    [double]$Altura = 0,
+    [double]$Angulo = 0,
+    [double[]]$Mirar = @(0, 0),
+    [int]$CapturaCada = 0,
     [switch]$Vida,
     [switch]$Info,
     [switch]$Portatil,
@@ -234,6 +241,13 @@ function Invoke-Juego {
     if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
     if ($Velocidad -ne "1") { $Arguments += ("-LethesVelocidad=" + $Velocidad) }
     if ($Seguir -gt 0) { $Arguments += ("-LethesSeguir=" + $Seguir) }
+    $Dot = [Globalization.CultureInfo]::InvariantCulture
+    if ($Angulo -gt 0) { $Arguments += ("-LethesAngulo=" + $Angulo.ToString($Dot)) }
+    if ($Altura -gt 0) {
+        $Arguments += @(("-LethesAltura=" + $Altura.ToString($Dot)), ("-LethesEste=" + $Mirar[0].ToString($Dot)),
+            ("-LethesNorte=" + $Mirar[1].ToString($Dot)))
+    }
+    if ($CapturaCada -gt 0) { $Arguments += ("-LethesCapturaCada=" + $CapturaCada) }
     if ($Vida) { $Arguments += "-LethesVida" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {
