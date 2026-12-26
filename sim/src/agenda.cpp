@@ -1007,6 +1007,7 @@ void AgendaSystem::set_enabled(bool enabled) {
         mourners_.clear();
         mourning_houses_.clear();
         wake_.clear();
+        birth_visit_.clear();
         households_loaded_ = false;
         planned_day_ = -1;
     }
@@ -1055,6 +1056,7 @@ void AgendaSystem::plan_today(const World& world) {
     expected_.clear();
     pending_events_.clear();
     wake_.clear();
+    birth_visit_.clear();
     planned_day_ = today;
 
     // ---- who is who today
@@ -1506,6 +1508,9 @@ void AgendaSystem::plan_today(const World& world) {
     for (const Feast& f : data_.feasts) {
         if (f.month == month && f.day == mday) feast = &f;
     }
+    // Who is in mourning today in the player's castro (P1588: nothing done «meanwhile»).
+    std::vector<std::uint8_t> in_mourning(mourning_houses_.empty() ? 0 : all.size() + 1, 0);
+    std::vector<PersonId> rite_today;  // households at their rite this morning (P1587), sorted
 
     // ---- settlements, in id order
     for (const Settlement& settlement : world.settlements().all()) {
@@ -1520,6 +1525,32 @@ void AgendaSystem::plan_today(const World& world) {
             if (families[i].home == settlement.id) local_families.push_back(i);
         }
         if (residents.empty()) continue;
+
+        // ---- the morning of the rite (P1587): the whole house of working age goes out with
+        // the dead, also who had a fixed task that morning (it goes to the afternoon of the
+        // house below, or another house takes it: the herding turn passes, the children go to a
+        // kinswoman, P505); only who is in bed (already at home) or wounded stays. A baby at the
+        // breast goes with its mother (mind_children).
+        std::vector<PersonId> rite_houses;  // households in their rite this morning
+        if (settlement.id == mourning_castro && !mourning_houses_.empty() && out_place_ != kNone) {
+            for (const Mourner& m : mourners_) {
+                if (m.first != today || m.last < today || !facts[m.person].planned) continue;
+                const Facts& f = facts[m.person];
+                if (all[m.person - 1].home != settlement.id || f.age < params.work_age) continue;
+                rite_houses.push_back(household_[m.person - 1]);
+                SlotPlan& slot = plans_[m.person - 1][kMorning];
+                if (slot.activity != kNone) continue;  // in bed, lying in, out with a party, on an errand
+                if (needs_ != nullptr && needs_->enabled_for(settlement.id) && needs_->wounded(m.person)) continue;
+                slot.activity = mourn_activity_;
+                slot.place = out_place_;
+                slot.secondary = kRest;
+                in_mourning[m.person] = 1;
+            }
+            std::sort(rite_houses.begin(), rite_houses.end());
+            rite_houses.erase(std::unique(rite_houses.begin(), rite_houses.end()), rite_houses.end());
+            rite_today.insert(rite_today.end(), rite_houses.begin(), rite_houses.end());
+            std::sort(rite_today.begin(), rite_today.end());
+        }
 
         Rng rng = world.stream(stream_key(kPurposeDemand, settlement.id, static_cast<std::uint64_t>(today)));
         for (std::size_t d = 0; d < data_.demands.size(); ++d) {
@@ -1582,6 +1613,14 @@ void AgendaSystem::plan_today(const World& world) {
                         if (!turn && !more) continue;
                         count = (turn ? demand.per_house : 0) + (more ? 1 : 0);
                     }
+                    // P1587: a house at its rite this morning does that morning's task in the afternoon.
+                    if (demand.slot_mask == (1U << kMorning) && !rite_houses.empty() &&
+                        std::binary_search(rite_houses.begin(), rite_houses.end(), family.members.front())) {
+                        AgendaDemand later = demand;
+                        later.slot_mask = static_cast<std::uint8_t>(1U << kAfternoon);
+                        fill_demand(later, family.members, count, rng);
+                        continue;
+                    }
                     fill_demand(demand, family.members, count, rng);
                 }
             }
@@ -1595,12 +1634,13 @@ void AgendaSystem::plan_today(const World& world) {
             for (const Mourner& m : mourners_) {
                 if (m.first > today || m.last < today || !facts[m.person].planned) continue;
                 if (all[m.person - 1].home != settlement.id || facts[m.person].age < params.work_age) continue;
+                in_mourning[m.person] = 1;
                 for (std::size_t s = 0; s < kSlots; ++s) {
                     SlotPlan& slot = plans_[m.person - 1][s];
+                    if (slot.activity == mourn_activity_ && slot.place == out_place_) continue;  // the rite (P1587): not free for caring
                     if (slot.activity != kNone) continue;
-                    const bool rite = s == kMorning && m.first == today && out_place_ != kNone && !facts[m.person].near_home_only;
                     slot.activity = mourn_activity_;
-                    slot.place = rite ? out_place_ : kHome;
+                    slot.place = kHome;
                     slot.secondary = kRest;
                     free_[m.person - 1] = static_cast<std::uint8_t>(free_[m.person - 1] | (1U << s));
                 }
@@ -1730,8 +1770,9 @@ void AgendaSystem::plan_today(const World& world) {
                 }
             }
         }
-        // Secondary activities done at the same time (none on a feast day).
-        for (std::size_t s = 0; s < kSlots && feast == nullptr; ++s) {
+        // Secondary activities done at the same time (none on a feast day, nor in mourning: P1588).
+        const bool mourns = !in_mourning.empty() && in_mourning[id] != 0;
+        for (std::size_t s = 0; s < kSlots && feast == nullptr && !mourns; ++s) {
             SlotPlan& slot = plans_[id - 1][s];
             for (const ActivityCombination& c : data_.combinations) {
                 if (c.primary != slot.activity || !has_slot(c.slot_mask, s)) continue;
@@ -2604,6 +2645,8 @@ void AgendaSystem::plan_today(const World& world) {
                     if (!with_mother) continue;
                     const SlotPlan& hers = plans_[p.mother - 1][s];
                     if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
+                    // P1587: a baby at the breast goes with its mother out to the rite.
+                    if (nursing && hers.activity == mourn_activity_ && hers.place == out_place_) slot.place = out_place_;
                     if (nursing && hers.activity != kNone && hers.place == slot.place) minder = p.mother;
                     if (!nursing || minder != kNobody) continue;
                 }
@@ -2704,6 +2747,52 @@ void AgendaSystem::plan_today(const World& world) {
                     minder = who;
                     continue;
                 }
+                // P1587: the morning of its rite, a house leaves its children with a neighbour at
+                // home (an adult of another house, a woman first, the eldest) before calling one
+                // of its own back from the rite.
+                if (s == kMorning && !rite_today.empty() && std::binary_search(rite_today.begin(), rite_today.end(), household_[id - 1])) {
+                    PersonId neighbour = kNobody;
+                    for (const PersonId m : people.living()) {
+                        const Facts& mf = facts[m];
+                        if (!mf.planned || mf.family == f.family || all[m - 1].home != p.home || mf.age < params.adult_age || !able(m) ||
+                            plans_[m - 1][s].place != kHome || (!in_mourning.empty() && in_mourning[m] != 0)) {
+                            continue;
+                        }
+                        const auto rank = [&](PersonId q) { return std::tuple{all[q - 1].sex == Sex::Female ? 0 : 1, all[q - 1].birth_day, q}; };
+                        if (neighbour == kNobody || rank(m) < rank(neighbour)) neighbour = m;
+                    }
+                    if (neighbour != kNobody) {
+                        slot.place = kHome;
+                        minder = neighbour;
+                        continue;
+                    }
+                    // Nobody at home: a neighbour leaves a task that can wait (her free choice) to mind it.
+                    for (const PersonId m : people.living()) {
+                        const Facts& mf = facts[m];
+                        if (!mf.planned || mf.family == f.family || all[m - 1].home != p.home || mf.age < params.adult_age || !able(m) ||
+                            !has_slot(free_[m - 1], s) || (!in_mourning.empty() && in_mourning[m] != 0) || care_activity_ == kNone) {
+                            continue;
+                        }
+                        const auto rank = [&](PersonId q) { return std::tuple{all[q - 1].sex == Sex::Female ? 0 : 1, all[q - 1].birth_day, q}; };
+                        if (neighbour == kNobody || rank(m) < rank(neighbour)) neighbour = m;
+                    }
+                    if (neighbour != kNobody) {
+                        SlotPlan& theirs = plans_[neighbour - 1][s];
+                        if (rain_moved_[neighbour - 1][s] == kNone) rain_moved_[neighbour - 1][s] = theirs.activity;
+                        theirs.activity = care_activity_;
+                        theirs.place = kHome;
+                        theirs.secondary = kRest;
+                        free_[neighbour - 1] = static_cast<std::uint8_t>(free_[neighbour - 1] & ~(1U << s));
+                        if (!zone_tag_.empty() && zone_tag_[neighbour - 1][s] != 0) {
+                            ZoneSlotDay& zd = zone_day_[zone_tag_[neighbour - 1][s] - 1][s];
+                            if (zd.got > 0) --zd.got;
+                            zone_tag_[neighbour - 1][s] = 0;
+                        }
+                        slot.place = kHome;
+                        minder = neighbour;
+                        continue;
+                    }
+                }
                 // d) someone of the house to "cuidar" at home (never the led person's ordered slot).
                 if (care_activity_ == kNone) continue;
                 const auto ordered = [&](PersonId m) {
@@ -2801,25 +2890,47 @@ void AgendaSystem::plan_today(const World& world) {
     // ---- P1546: the evening of the first day of a house's mourning, at its
     // door ("reunirse" at home, wake_ names the house): the dead's kin of other
     // houses of wake_age or more (kinship up to wake_kinship generations in
-    // all, P1175), each to the nearest dead if two houses start the same day;
-    // then one person of every other house that sent none (who heads it, or
-    // else its eldest adult who can), to the house in mourning with most
-    // people. Only who has the evening free (the cooking and the watch stay),
+    // all, P1175), each to the dead nearest to them if two houses start the
+    // same day; then one person of every other house that sent none (who heads
+    // it, or else its eldest adult who can), to the door with fewest people
+    // while one has fewer than 3, else to the house in mourning with most
+    // people; a door still under 3 takes whoever else can, the eldest first
+    // (P1584). Only who has the evening free (the cooking and the watch stay),
     // never in bed, out with a party, lying in nor in their own mourning. On a
-    // feast day the gathering of the feast goes to the door too.
-    if (gather_activity_ != kNone && mourning_castro != kNoSettlement &&
-        std::any_of(mourning_houses_.begin(), mourning_houses_.end(), [&](const MourningHouse& mh) { return mh.first == today; })) {
+    // feast day the gathering of the feast goes to the door too (P1585).
+    // P1548: the evening after a birth, the kin of the child of wake_age or
+    // more of other houses gather in the mother's house (birth_visit_), unless
+    // that house is in mourning or the child or the mother died.
+    std::vector<std::pair<PersonId, PersonId>> births;  // (child, the mother's house today)
+    if (gather_activity_ != kNone && mourning_castro != kNoSettlement && params.mourning_days > 0) {
+        for (const Event& e : world.events().between(today - 1, today - 1)) {
+            if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size() || e.object == kNobody ||
+                e.object > all.size()) {
+                continue;
+            }
+            const auto child = static_cast<PersonId>(e.subject);
+            const auto mother = static_cast<PersonId>(e.object);
+            if (!facts[child].planned || !facts[mother].planned || all[child - 1].home != mourning_castro) continue;
+            const PersonId house = household_[mother - 1];
+            if (house == kNobody || house_mourning(house) != nullptr) continue;
+            births.emplace_back(child, house);
+        }
+    }
+    const bool any_wake =
+        std::any_of(mourning_houses_.begin(), mourning_houses_.end(), [&](const MourningHouse& mh) { return mh.first == today; });
+    if (gather_activity_ != kNone && mourning_castro != kNoSettlement && (any_wake || !births.empty())) {
         struct Wake {
             PersonId house = kNobody;
             PersonId dead = kNobody;
             std::size_t size = 0;
+            std::size_t at_door = 0;
         };
         // One door per dead: if the death split its house (a widow who now keeps her own),
-        // the part with most people (then the lower house).
+        // the part with most people (then the lower house; P1586).
         std::vector<Wake> wakes;
         for (const MourningHouse& mh : mourning_houses_) {
             if (mh.first != today || facts[mh.house].family >= families.size()) continue;
-            const Wake w{mh.house, mh.dead, families[facts[mh.house].family].members.size()};
+            const Wake w{mh.house, mh.dead, families[facts[mh.house].family].members.size(), 0};
             const auto same = std::find_if(wakes.begin(), wakes.end(), [&](const Wake& o) { return o.dead == w.dead; });
             if (same == wakes.end()) {
                 wakes.push_back(w);
@@ -2828,6 +2939,7 @@ void AgendaSystem::plan_today(const World& world) {
             }
         }
         wake_.assign(all.size(), kNobody);
+        birth_visit_.assign(all.size(), kNobody);
         const auto can_go = [&](PersonId m) {
             const Facts& f = facts[m];
             if (!f.planned || all[m - 1].home != mourning_castro || f.lying_in || m == watcher_) return false;
@@ -2840,29 +2952,31 @@ void AgendaSystem::plan_today(const World& world) {
             if (with_needs(m) && in_bed(m)) return false;
             return !(defence && conflicts_->party_slots(m, today) != 0);
         };
-        const auto send = [&](PersonId m, PersonId house) {
+        const auto send = [&](PersonId m, PersonId house, bool birth) {
             SlotPlan& evening = plans_[m - 1][kEvening];
             evening.activity = gather_activity_;
             evening.place = kHome;
             evening.secondary = kRest;
             free_[m - 1] = static_cast<std::uint8_t>(free_[m - 1] & ~(1U << kEvening));
-            wake_[m - 1] = house;
+            (birth ? birth_visit_ : wake_)[m - 1] = house;
         };
-        // The kin, walking down from the dead's ancestors (ADR 0041).
-        Descendants wake_descendants(all);
+        // The kin, walking down from the ancestors (ADR 0041), once a day of a gathering.
+        Descendants gather_descendants(all);
         std::vector<PersonId> kin;
-        std::vector<std::tuple<int, std::size_t, PersonId>> nearest;  // (total, wake index, person)
-        for (std::size_t w = 0; w < wakes.size(); ++w) {
-            const Ancestry dead(people, wakes[w].dead, Ancestry::kMaxDepth);
-            wake_descendants.kin_of(dead, params.wake_kinship, kin);
+        // (total, index, person) of everyone of wake_age or more of another house linked to `who`.
+        const auto kin_of = [&](PersonId who, PersonId house, std::size_t index, std::vector<std::tuple<int, std::size_t, PersonId>>& out) {
+            const Ancestry mine(people, who, Ancestry::kMaxDepth);
+            gather_descendants.kin_of(mine, params.wake_kinship, kin);
             for (const PersonId k : kin) {
                 if (k == kNobody || k > all.size() || all[k - 1].is_dead() || !facts[k].planned) continue;
-                if (facts[k].age < params.wake_age || household_[k - 1] == wakes[w].house || !can_go(k)) continue;
-                const std::optional<Kinship> link = kinship(dead, Ancestry(people, k, Ancestry::kMaxDepth));
+                if (facts[k].age < params.wake_age || household_[k - 1] == house || !can_go(k)) continue;
+                const std::optional<Kinship> link = kinship(mine, Ancestry(people, k, Ancestry::kMaxDepth));
                 if (!link || link->up_a + link->up_b > params.wake_kinship) continue;
-                nearest.emplace_back(link->up_a + link->up_b, w, k);
+                out.emplace_back(link->up_a + link->up_b, index, k);
             }
-        }
+        };
+        std::vector<std::tuple<int, std::size_t, PersonId>> nearest;
+        for (std::size_t w = 0; w < wakes.size(); ++w) kin_of(wakes[w].dead, wakes[w].house, w, nearest);
         // The nearest dead first; on a tie, the house with more people, then the lower house.
         std::sort(nearest.begin(), nearest.end(), [&](const auto& a, const auto& b) {
             if (std::get<2>(a) != std::get<2>(b)) return std::get<2>(a) < std::get<2>(b);
@@ -2875,17 +2989,32 @@ void AgendaSystem::plan_today(const World& world) {
         for (std::size_t i = 0; i < nearest.size(); ++i) {
             const PersonId k = std::get<2>(nearest[i]);
             if (i > 0 && std::get<2>(nearest[i - 1]) == k) continue;
-            send(k, wakes[std::get<1>(nearest[i])].house);
+            Wake& w = wakes[std::get<1>(nearest[i])];
+            send(k, w.house, false);
+            ++w.at_door;
             sent_houses.push_back(household_[k - 1]);
         }
         std::sort(sent_houses.begin(), sent_houses.end());
-        // One person of every other house, to the house in mourning with most people.
-        const Wake* target = nullptr;
-        for (const Wake& w : wakes) {
-            if (target == nullptr || w.size > target->size || (w.size == target->size && w.house < target->house)) target = &w;
-        }
+        // The door the next one goes to (P1584): the one with fewest people while one has
+        // fewer than 3; then the house in mourning with most people.
+        constexpr std::size_t kDoorMin = 3;
+        const auto next_door = [&]() -> Wake* {
+            Wake* best = nullptr;
+            const bool short_door = std::any_of(wakes.begin(), wakes.end(), [&](const Wake& w) { return w.at_door < kDoorMin; });
+            for (Wake& w : wakes) {
+                if (best == nullptr) {
+                    best = &w;
+                    continue;
+                }
+                const bool better = short_door ? (w.at_door < best->at_door || (w.at_door == best->at_door && w.size > best->size))
+                                               : w.size > best->size;
+                if (better) best = &w;
+            }
+            return best;
+        };
         for (const Family& family : families) {
-            if (target == nullptr || family.home != mourning_castro || family.members.empty()) continue;
+            if (wakes.empty()) break;
+            if (family.home != mourning_castro || family.members.empty()) continue;
             const PersonId house = family.members.front();
             if (house_mourning(house) != nullptr || std::binary_search(sent_houses.begin(), sent_houses.end(), house)) continue;
             const PersonId head = assembly_->head_of(world, family.members, today);
@@ -2896,7 +3025,33 @@ void AgendaSystem::plan_today(const World& world) {
                 if (facts[m].age < params.adult_age || !can_go(m)) continue;
                 if (who == kNobody || all[m - 1].birth_day < all[who - 1].birth_day) who = m;
             }
-            if (who != kNobody) send(who, target->house);
+            if (who == kNobody) continue;
+            Wake* door = next_door();
+            send(who, door->house, false);
+            ++door->at_door;
+        }
+        // A door still under 3: whoever else can, the eldest adults first (P1584).
+        if (std::any_of(wakes.begin(), wakes.end(), [&](const Wake& w) { return w.at_door < kDoorMin; })) {
+            std::vector<std::pair<std::int64_t, PersonId>> spare;  // (birth day, person)
+            for (const PersonId m : people.living()) {
+                if (facts[m].planned && facts[m].age >= params.adult_age && can_go(m)) spare.emplace_back(all[m - 1].birth_day, m);
+            }
+            std::sort(spare.begin(), spare.end());
+            for (const auto& [born, m] : spare) {
+                Wake* door = next_door();
+                if (door->at_door >= kDoorMin) break;
+                send(m, door->house, false);
+                ++door->at_door;
+            }
+        }
+        // P1548: the kin of a child born yesterday, in its mother's house.
+        for (std::size_t b = 0; b < births.size(); ++b) {
+            std::vector<std::tuple<int, std::size_t, PersonId>> visitors;
+            kin_of(births[b].first, births[b].second, b, visitors);
+            std::sort(visitors.begin(), visitors.end(), [](const auto& a, const auto& c) { return std::get<2>(a) < std::get<2>(c); });
+            for (const auto& v : visitors) {
+                if (can_go(std::get<2>(v))) send(std::get<2>(v), births[b].second, true);
+            }
         }
     }
 
@@ -2953,16 +3108,18 @@ void AgendaSystem::plan_today(const World& world) {
     }
     // P1546: who is not at the door after all (the led person's evening) is
     // at home; a small child resting where its mother is goes with her.
-    if (!wake_.empty()) {
+    for (std::vector<PersonId>* gathering : {&wake_, &birth_visit_}) {
+        std::vector<PersonId>& at = *gathering;
+        if (at.empty()) continue;
         for (const PersonId id : people.living()) {
-            if (wake_[id - 1] != kNobody && plans_[id - 1][kEvening].activity != gather_activity_) wake_[id - 1] = kNobody;
+            if (at[id - 1] != kNobody && plans_[id - 1][kEvening].activity != gather_activity_) at[id - 1] = kNobody;
         }
         for (const PersonId id : people.living()) {
             const Person& child = all[id - 1];
             if (!facts[id].planned || facts[id].age >= params.work_age || !same_home_alive(child.mother, child.home)) continue;
             const SlotPlan& mine = plans_[id - 1][kEvening];
-            if (wake_[child.mother - 1] == kNobody || mine.activity == kNone || mine.place != kHome || (with_needs(id) && in_bed(id))) continue;
-            wake_[id - 1] = wake_[child.mother - 1];
+            if (at[child.mother - 1] == kNobody || mine.activity == kNone || mine.place != kHome || (with_needs(id) && in_bed(id))) continue;
+            at[id - 1] = at[child.mother - 1];
         }
     }
 }
@@ -3062,6 +3219,10 @@ const AgendaSystem::MourningHouse* AgendaSystem::house_mourning(PersonId house) 
 
 PersonId AgendaSystem::wake_of(PersonId id) const noexcept {
     return id == kNobody || id > wake_.size() ? kNobody : wake_[id - 1];
+}
+
+PersonId AgendaSystem::birth_visit_of(PersonId id) const noexcept {
+    return id == kNobody || id > birth_visit_.size() ? kNobody : birth_visit_[id - 1];
 }
 
 bool AgendaSystem::harvest_day(std::int32_t day_of_year) const noexcept {
@@ -3373,6 +3534,7 @@ PersonId AgendaSystem::house_at(PersonId id, std::size_t slot) const noexcept {
     const SlotPlan* p = plan(id, slot);
     if (p == nullptr || p->place != kHome) return kNobody;
     if (slot == kEvening && wake_of(id) != kNobody) return wake_of(id);  // P1546: at the door of a house in mourning
+    if (slot == kEvening && birth_visit_of(id) != kNobody) return birth_visit_of(id);  // P1548: in the house of a birth
     if (id <= attending_.size() && attending_[id - 1] != kNobody &&
         ((slot == kAfternoon && p->activity == care_activity_) || slot == kEvening)) {
         return household_of(attending_[id - 1]);  // A4 (§13.6): from the pains until the night
@@ -3515,6 +3677,7 @@ bool AgendaSystem::load(Reader& in) {
     mourners_ = std::move(mourners);
     mourning_houses_.clear();
     wake_.clear();
+    birth_visit_.clear();
     household_ = std::move(households);
     households_loaded_ = with_households && !household_.empty();
     if (!households_loaded_) household_.clear();

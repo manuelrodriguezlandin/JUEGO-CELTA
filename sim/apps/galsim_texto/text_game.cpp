@@ -883,6 +883,16 @@ std::string TextGame::name_of(PersonId id) const {
     if (name == nullptr) return "Sin nombre [" + std::to_string(id) + "]";
     const std::span<const Person> all = world_.people().all();
     bool twin = options_.details || id > all.size();
+    // P1594: in Una vida her own (her house and first-degree family) never carry the number.
+    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size()) {
+        const Person& q = all[id - 1];
+        const Person& me = all[led_ - 1];
+        const bool kin = q.mother == led_ || q.father == led_ || me.mother == id || me.father == id ||
+                         (q.mother != kNobody && q.mother == me.mother) || (q.father != kNobody && q.father == me.father) ||
+                         (demography_ != nullptr && demography_->partner_of(led_) == id) ||
+                         (agenda_ != nullptr && agenda_->household_of(id) != kNobody && agenda_->household_of(id) == agenda_->household_of(led_));
+        if (kin) return name->name;
+    }
     for (const PersonId other : world_.people().living()) {
         if (twin) break;
         if (other == id || all[other - 1].home != all[id - 1].home) continue;
@@ -915,14 +925,54 @@ std::string TextGame::settlement_name(SettlementId id) const {
     return "ningún sitio";
 }
 
+// The mourning in words (Iria, ADR 0026 «Frases del duelo tras la QA 5»): «por Ambatus»; a baby
+// at the breast, «por la criatura de Clutamo» (its mother), without its name.
+std::string TextGame::mourned_words(PersonId dead) const {
+    const std::span<const Person> all = world_.people().all();
+    if (dead == kNobody || dead > all.size()) return {};
+    const Person& d = all[dead - 1];
+    const std::int64_t days_old = (d.is_dead() ? d.death_day : world_.days_elapsed()) - d.birth_day;
+    if (agenda_ != nullptr && days_old < agenda_->data().params.nursing_days && d.mother != kNobody) {
+        return "por la criatura de " + name_of(d.mother);
+    }
+    return "por " + name_of(dead);
+}
+
+// «hasta el 15 de junio»: the last day of a house's mourning (P1592, P1593).
+std::string TextGame::mourning_until_words(std::int64_t last) const {
+    constexpr const char* kMonths[12] = {"enero", "febrero", "marzo",      "abril",   "mayo",      "junio",
+                                         "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre"};
+    const std::int32_t doy = date_from_days(world_.config().start_year, last).day_of_year;
+    return "hasta el " + std::to_string(day_of_month(doy)) + " de " + kMonths[month_of(doy)];
+}
+
+std::string TextGame::mourning_days_words(const Event& e) const {
+    static const char* const kNumbers[] = {"", "un día", "dos días", "tres días", "cuatro días", "cinco días", "seis días", "siete días"};
+    const std::int64_t days = std::max<std::int64_t>(1, e.value - e.day + 1);
+    std::string words = days < 8 ? kNumbers[days] : std::to_string(days) + " días";
+    if (agenda_ != nullptr && agenda_->harvest_day(date_from_days(world_.config().start_year, e.day).day_of_year) &&
+        days < agenda_->data().params.mourning_days) {
+        words += ", por la siega";
+    }
+    return words;
+}
+
 std::string TextGame::agenda_slot(PersonId id, std::size_t slot) const {
     const SlotPlan* plan = agenda_ != nullptr ? agenda_->plan(id, slot) : nullptr;
     if (plan == nullptr) return "-";
     const AgendaData& data = agenda_->data();
     // P1546: the evening at the door of a house in mourning, instead of «(Casa)». [→ IRIA] the words.
-    const bool wake = slot == agenda_code::kEvening && agenda_->wake_of(id) != kNobody && agenda_->planned_day() == world_.days_elapsed();
+    // P1548: the evening after a birth, in the house of the child. [→ IRIA] the words.
+    const bool today = slot == agenda_code::kEvening && agenda_->planned_day() == world_.days_elapsed();
+    const bool wake = today && agenda_->wake_of(id) != kNobody;
+    const bool birth = today && !wake && agenda_->birth_visit_of(id) != kNobody;
+    // E2 (Iria): the rite, «Duelo (fuera del castro)», without a place.
+    const bool rite = data.activities[plan->activity].id == "duelo" && data.places[plan->place].id == "fuera";
     std::string text = data.activities[plan->activity].name +
-                       (wake ? " (ante la casa de " + name_of(house_head(agenda_->wake_of(id))) + ")" : " (" + data.places[plan->place].name + ")");
+                       (wake    ? " (ante la casa de " + name_of(house_head(agenda_->wake_of(id))) + ")"
+                        : birth ? " (en casa de " + name_of(house_head(agenda_->birth_visit_of(id))) + ")"
+                        : rite  ? std::string(" (fuera del castro)")
+                                : " (" + data.places[plan->place].name + ")");
     if (plan->secondary != agenda_code::kRest) text += " + " + data.activities[plan->secondary].name;
     return text;
 }
@@ -1165,12 +1215,15 @@ void TextGame::report(std::ostream& final_out) {
                 if (p.home == castro_) keep_last();  // the deaths of the castro, never cut (P1098)
                 break;
             }
-            case event_kind::kMourning:
-                // P854, P1549: the first day of a house's mourning; nothing of the rite (Iria, change 1).
+            case event_kind::kMourning: {
+                // P854, P1549, E1 (Iria): the first day of a house's mourning, by whom and how long;
+                // nothing of the rite. «(un día, por la siega)» when the harvest leaves one day.
                 if (e.object == kNobody || e.object > world_.people().size()) break;
-                lines.push_back(when + "la casa de " + name_of(e.object) + " guarda duelo.");
+                lines.push_back(when + "la casa de " + name_of(e.object) + " guarda duelo " +
+                                mourned_words(static_cast<PersonId>(e.subject)) + " (" + mourning_days_words(e) + ").");
                 keep_last();
                 break;
+            }
             case event_kind::kUnion:
                 lines.push_back(when + name_of(e.subject) + " y " + name_of(e.object) + " forman pareja; viven en " +
                                 settlement_name(static_cast<SettlementId>(e.value)) + ".");
@@ -1933,6 +1986,18 @@ void TextGame::show_today(std::ostream& shown, bool full) {
             if (primary[a] == 0) continue;
             out << separator << (a == play ? std::string("Jugar") : data.activities[a].name) << " " << primary[a];
             separator = " · ";
+            // P1593: where the evening gathers, if at the door of a house in mourning.
+            if (slot == agenda_code::kEvening && a != play && data.activities[a].id == "reunirse") {
+                std::vector<PersonId> doors;
+                for (const PersonId id : world_.people().living()) {
+                    const PersonId w = agenda_->wake_of(id);
+                    if (w != kNobody && std::find(doors.begin(), doors.end(), w) == doors.end()) doors.push_back(w);
+                }
+                for (std::size_t k = 0; k < doors.size(); ++k) {
+                    out << (k == 0 ? " (ante la casa de " : " y la de ") << name_of(house_head(doors[k]));
+                    if (k + 1 == doors.size()) out << ")";
+                }
+            }
             if (a == play) continue;
             for (std::size_t s = 0; s < activities; ++s) {
                 const std::size_t n = extra[a * activities + s];
@@ -3673,6 +3738,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     };
     if ((command == "ayuda" || command == "?") && !rest.empty() && lower_ascii(rest[0]) == "robos") {
         theft_help(out);  // P1475
+        return true;
+    }
+    if ((command == "ayuda" || command == "?") && !rest.empty() && lower_ascii(rest[0]) == "zonas" && zones_ != nullptr && !vida()) {
+        zone_command("zona", {}, out);  // the zones' help, with the line of the firewood (P1552)
         return true;
     }
     if ((command == "ayuda" || command == "?") && !rest.empty() &&

@@ -541,6 +541,11 @@ size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t in
  * the tries of --pruebas; 0 for a loaded game. */
 size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity);
 
+/* The line of the firewood (P1552, demo-unreal.md §17.2): while El común has no
+ * wood zone, open or marked for tomorrow, the words that send the player to
+ * Zonas (the third card of day 1); 0 once there is one, and in Una vida. */
+size_t galsim_game_wood_hint(const galsim_game* game, char* out, size_t capacity);
+
 /*
  * Colocar (construccion.md 5.8, P1480-P1489; decision 0085, 46a): where each house
  * raises its hut. The houses with a hut to place today (the card of the report,

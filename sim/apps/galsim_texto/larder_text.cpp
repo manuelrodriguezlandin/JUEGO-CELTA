@@ -919,6 +919,11 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
     };
     const std::string title = "CASA DE " + upper(larder_house_name(house));
     out << title << " · " << house.members.size() << (house.members.size() == 1 ? " persona" : " personas");
+    // P1593: the house sheet says the mourning, as `gente`.
+    if (agenda_ != nullptr && agenda_->planned_day() == world_.days_elapsed()) {
+        const AgendaSystem::MourningHouse* mh = agenda_->house_mourning(agenda_->household_of(house.house));
+        if (mh != nullptr) out << " · de duelo " << mourning_until_words(mh->last);
+    }
     if (vida()) {
         out << " · tu casa\n";
     } else if (options_.details) {

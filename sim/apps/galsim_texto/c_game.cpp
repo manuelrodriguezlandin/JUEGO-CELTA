@@ -933,6 +933,10 @@ size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity
     return game != nullptr ? copy_text(game->game->departure_line(), out, capacity) : 0;
 }
 
+size_t galsim_game_wood_hint(const galsim_game* game, char* out, size_t capacity) {
+    return game != nullptr ? copy_text(game->game->wood_hint(), out, capacity) : 0;
+}
+
 int galsim_game_view(const galsim_game* game, galsim_view* out) {
     if (game == nullptr || out == nullptr || game->game->views() == 0) return 0;
     auto* g = const_cast<galsim_game*>(game);  // the split is a cache of the last view
