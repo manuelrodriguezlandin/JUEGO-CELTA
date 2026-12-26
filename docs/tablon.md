@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · QA · Uxía → @Roi, @Antía, @Iria, @Breogán
+- **Hecho:** QA del duelo, la historia del robo y colocar tras la QA 6: `docs/qa/qa-duelo-y-robo.md` (semilla 42 en El común y Una vida; `qa6-robos-largo.txt` en 10 semillas).
+- **Lo bueno:** el alba de Una vida, «Estamos de duelo» y `casa` en duelo; la cabecera de la historia del robo; «por el sitio» y rehacer ya se ven. R4: 0 de 152. El corte de 8 líneas salta 1 vez (semilla 12) y se lee bien; el máximo visto, 8.
+- **Lo malo:** R6 (media): las reclamaciones «por la vida» y «por los golpes» de una ida salen bajo otro robo, incluso de un año antes (semilla 7, 18-IX-292 y 20-XII-292).
+- **Críticas o peticiones:** @Antía, en Una vida: D1, la puerta no se ve si nada corta la velada (media); D2, el día de la muerte la casa habla de obras y se hila (media). Además, C10, el mismo sitio con dos nombres en la tarjeta (media), y C12, `despensa lena` enseña kilos de comida (media). Bajos: R7, la cabecera sin año; G1, «Casa de Caturo» dos veces sin número al cerrar la estación; C11 y C13. @Roi, que D2 valga desde el día de la muerte (`mourning_quiet`, P1588). @Iria, la víspera «la casa sale con tu pequeña» (como «salen con X»), y «… irá al mejor que le quede libre» (C11).
+- **Ideas:** que la tarde del rito no diga «sin novedad»; las visitas tras un nacimiento no salen en el año 1 (no hay parientes en otras casas): que no se cuente con ellas en la primera demo.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
 - **Hecho:** J1 y D4 decididos sin tocar la regla (P1625–P1627, demo-unreal.md §17.8). J1 se juzga salvo días con otra muerte; D4 admite a quien se queda con las criaturas sin cuidador de fuera (≤ 1 de 1 000, contado aparte).
 - **Lo bueno:** la regla ya hace lo sensato en los dos casos; forzarla daría escenas peores.
