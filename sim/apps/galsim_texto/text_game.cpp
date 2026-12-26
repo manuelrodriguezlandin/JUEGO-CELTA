@@ -2983,7 +2983,10 @@ void TextGame::show_people(std::ostream& out) const {
     // One definition of a house for the agenda, this list and the assembly (P93).
     std::vector<AssemblyHouse> voting;
     if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
-    for (const Settlement& s : world_.settlements().all()) {
+    // The played castro first: the others can be long and would leave it out of view.
+    std::vector<Settlement> order(world_.settlements().all().begin(), world_.settlements().all().end());
+    std::stable_partition(order.begin(), order.end(), [&](const Settlement& s) { return s.id == castro_; });
+    for (const Settlement& s : order) {
         out << s.name << " (castro " << s.id << "):\n";
         if (s.id == castro_) {
             if (const std::string herd = herd_people_line(); !herd.empty()) out << "  " << herd << "\n";

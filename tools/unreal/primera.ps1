@@ -22,7 +22,7 @@
 # (with -Command, not -File, so that PowerShell reads the pair); -Rumbo 168 turns the camera
 # to that compass bearing; -Recorrido castro+zonas+persona:18+clic+rueda opens the
 # interface step by step from second 25 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
-# (primera_juego_02.png, _03...).
+# (primera_juego_02.png, _03...). -SinVentana draws off screen: nobody's mouse or keys can change the pictures of a tour.
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
@@ -65,6 +65,7 @@ param(
     [double[]]$Mirar = @(0, 0),
     [int]$CapturaCada = 0,
     [string]$Recorrido = "",
+    [switch]$SinVentana,
     [switch]$Vida,
     [switch]$Info,
     [switch]$Portatil,
@@ -254,6 +255,7 @@ function Invoke-Juego {
     }
     if ($CapturaCada -gt 0) { $Arguments += ("-LethesCapturaCada=" + $CapturaCada) }
     if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
+    if ($SinVentana) { $Arguments += "-RenderOffscreen" }
     if ($Vida) { $Arguments += "-LethesVida" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {

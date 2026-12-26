@@ -839,6 +839,19 @@ void ULethesHudWidget::AddLines(UVerticalBox& Box, const TArray<FString>& Lines,
 			AddV(Box, WidgetTree->ConstructWidget<USpacer>(USpacer::StaticClass()), 6.0f);
 			continue;
 		}
+		if (LethesUi::IsTabular(Line))
+		{
+			int32 End = Index + 1;
+			while (End < Lines.Num() && LethesUi::IsTabular(Lines[End]))
+			{
+				++End;
+			}
+			if (AddColumns(Box, Lines, Index, End, Ink))
+			{
+				Index = End - 1;
+				continue;
+			}
+		}
 		const int32 Indent = Line.Len() - Trimmed.Len();
 		UTextBlock* Text = nullptr;
 		if (LethesUi::IsTabular(Line))
@@ -860,6 +873,78 @@ void ULethesHudWidget::AddLines(UVerticalBox& Box, const TArray<FString>& Lines,
 	}
 }
 
+bool ULethesHudWidget::AddColumns(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, int32 End, const TCHAR* Ink)
+{
+	// A table of the text (lines whose columns are aligned with spaces) in columns of the width of the panel, each
+	// cell going on below when it does not fit: monospaced, the wide ones were cut on the right. A column starts
+	// after two or more places that are blank in every line. False if the lines do not share three columns.
+	int32 Length = 0;
+	for (int32 Index = From; Index < End; ++Index)
+	{
+		Length = FMath::Max(Length, Lines[Index].Len());
+	}
+	TArray<int32> Starts;
+	int32 Blank = 2; // the indent, whatever it is, is no column
+	for (int32 At = 0; At < Length; ++At)
+	{
+		bool bBlank = true;
+		for (int32 Index = From; Index < End && bBlank; ++Index)
+		{
+			bBlank = At >= Lines[Index].Len() || Lines[Index][At] == TEXT(' ');
+		}
+		if (bBlank)
+		{
+			++Blank;
+			continue;
+		}
+		if (Blank >= 2)
+		{
+			Starts.Add(At);
+		}
+		Blank = 0;
+	}
+	if (End - From < 2 || Starts.Num() < 3)
+	{
+		return false;
+	}
+	const auto CellOf = [&Lines, &Starts](int32 Index, int32 Column)
+	{
+		const int32 Stop = Column + 1 < Starts.Num() ? Starts[Column + 1] : Lines[Index].Len();
+		return Lines[Index].Mid(Starts[Column], FMath::Max(0, Stop - Starts[Column])).TrimStartAndEnd();
+	};
+	TArray<float> Weights;
+	for (int32 Column = 0; Column < Starts.Num(); ++Column)
+	{
+		int32 Widest = 3;
+		int32 Word = 3; // the longest word: a cell can break between words, never inside one
+		for (int32 Index = From; Index < End; ++Index)
+		{
+			const FString Cell = CellOf(Index, Column);
+			Widest = FMath::Max(Widest, Cell.Len());
+			TArray<FString> Words;
+			Cell.ParseIntoArray(Words, TEXT(" "), true);
+			for (const FString& One : Words)
+			{
+				Word = FMath::Max(Word, One.Len());
+			}
+		}
+		Weights.Add(static_cast<float>(FMath::Max(Word, FMath::Min(Widest, 16)) + 2));
+	}
+	for (int32 Index = From; Index < End; ++Index)
+	{
+		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		for (int32 Column = 0; Column < Starts.Num(); ++Column)
+		{
+			UHorizontalBoxSlot* CellSlot = AddH(*Row, LethesUi::Text(*WidgetTree, CellOf(Index, Column), EFont::Body, 14.0f, Ink), 8.0f, true);
+			FSlateChildSize Share(ESlateSizeRule::Fill);
+			Share.Value = Weights[Column];
+			CellSlot->SetSize(Share);
+			CellSlot->SetVerticalAlignment(VAlign_Top);
+		}
+		AddV(Box, Row, 3.0f);
+	}
+	return true;
+}
 void ULethesHudWidget::AddLarderTable(UVerticalBox& Box, const TArray<FString>& Lines)
 {
 	// «despensa» as the plate draws it: each house in a row, each figure with the light of the colour word the
@@ -1409,9 +1494,20 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	}
 	else if (Panel == FName(TEXT("zonas")))
 	{
-		Now.Append(Lines(Report.Theft));
+		// The stop of the day (a theft, the sites of the huts) comes first in Zonas; in Monte and Plan it can fill
+		// the whole panel, so there it goes below what the tab is for.
 		const FName Which = Current.IsNone() ? FName(TEXT("zonas")) : Current;
+		const bool bStopFirst = Which == FName(TEXT("zonas"));
+		if (bStopFirst)
+		{
+			Now.Append(Lines(Report.Theft));
+		}
 		Take(Which == FName(TEXT("monte")) ? EGalSimSheet::Mountain : Which == FName(TEXT("plan")) ? EGalSimSheet::Plan : EGalSimSheet::Zones);
+		if (!bStopFirst && !Report.Theft.IsEmpty())
+		{
+			Now.Add(FString());
+			Now.Append(Lines(Report.Theft));
+		}
 	}
 	else if (Panel == FName(TEXT("cronica")))
 	{
@@ -1459,7 +1555,7 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	}
 	else if (Panel == FName(TEXT("zonas")))
 	{
-		AddLines(*LeftBody, Now, 0); // the stop of a theft (if there is one) and the panel of the tab
+		AddLines(*LeftBody, Now, 0); // the panel of the tab and the stop of the day, if there is one
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		for (const TCHAR* Key : {TEXT("sugerir"), TEXT("sitios")})
 		{
