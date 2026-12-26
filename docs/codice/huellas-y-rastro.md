@@ -14,7 +14,7 @@
 - **Que el ganado deja rastro** y que la lluvia lo borra no necesita fuente: lo sabe cualquiera que haya llevado vacas por un camino de tierra.
 - **El suelo de Castrolandín** es de granito: un barro pardo y arenoso que marca bien con la tierra húmeda.
 - **Calzado en el Noroeste:** Estrabón, cuando describe a los montañeses (III 3, 6–7), no habla de lo que llevaban en los pies, y no se ha encontrado ningún zapato castreño.
-- **Los zapatos de Dürrnberg.** En la mina de sal de Dürrnberg (Austria), la sal ha conservado zapatos de cuero de la Edad del Hierro. Según las noticias de su hallazgo, uno de niño, que se fecha por su forma en el siglo II a. C., conserva el cordón de fibra vegetal que lo ataba por unos ojales. Es otro pueblo y otro clima, a más de 1500 km.
+- **Los zapatos de Dürrnberg.** En la mina de sal de Dürrnberg (Austria), la sal ha conservado zapatos de cuero de la Edad del Hierro. Según el museo que lo estudió, uno de niño, de una talla 30 aproximada, que se fecha por su forma probablemente en el siglo II a. C., conserva un resto del cordón de lino que lo ataba. El museo no dice nada de la suela. Es otro pueblo y otro clima, a más de 1500 km.
 
 ## Lo que hemos reconstruido
 
@@ -30,7 +30,7 @@
 ## Fuentes
 
 - Estrabón III 3, 6–7. Traducción de Jones (Loeb), en LacusCurtius. Cotejado.
-- Los zapatos de Dürrnberg: noticias de prensa de 2024 (entre ellas, la revista *Smithsonian*) sobre un comunicado del Museo Alemán de la Minería de Bochum. **Solo hemos leído la prensa**, no el estudio arqueológico.
+- Los zapatos de Dürrnberg: nota de prensa del Museo Alemán de la Minería de Bochum del 31-8-2023 (leída el 26-12-2026; antes se citaba la prensa de 2024 que la recogía). El estudio arqueológico no lo hemos encontrado. La forma de la suela del juego es una reconstrucción nuestra.
 
 ## Para el estudio
 

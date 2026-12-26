@@ -307,3 +307,27 @@ Ningún archivo de la biblia ni de `data/` se ha tocado: aquí están los cambio
 | Ayán Vila (2008); *Spal* 34(1): 106–133; Mandianes (1990); Fraguas; Brady (2017) | Solo para los pasajes citados |
 | Diodoro XXXIII 21a; *Lex Salica* XXXVII | Cotejar antes a la vista el texto |
 | *Lucentum* 43; *Spal* 34(1): 167–200 | No: solo resumen |
+
+---
+
+## Revisión de Iria en la nube (26-12-2026): qué se ha aplicado
+
+Desde la nube no se ha podido comprobar ninguna de estas webs (no resuelven `musarqourense.xunta.gal`, `attalus.org` ni `fao.org`; no he seguido probando). Criterio: lo marcado **Leído** o **Leído en parte** quita el [SIN VERIFICAR] del pasaje leído; lo **leído con ayuda** sirve para el contenido, con la marca de cómo se leyó; los **extractos** y **resúmenes** no quitan nada.
+
+| Punto | Estado | Dónde | Notas |
+|---|---|---|---|
+| 30 · Puñal de antenas | **Aplicado** | `guerra-creencias-y-comercio.md` §1.1 e implicación 2; `game/Fuentes/Herramientas/README.md` (nota al final) | Puño de bronce y hoja de hierro, [CONSENSO]; fecha, [DEBATIDO] con las dos posturas; una pieza por castro, [RECONSTRUCCIÓN]. Añadido mío: la hoja de `SM_Herr_Punal` (5,6 cm de base) es casi el doble de ancha que las piezas leídas (2,9–3,0 cm) → Xoán. La errata «Noroeste/Nordeste» sigue [SIN VERIFICAR]: la lectura no la menciona |
+| 23 · Almacenes | **Aplicado** | `almacen-comun-y-comercio-entre-castros.md` (tabla, §1, §2, lagunas, fuentes) | Matiz: «solo con Roma» no se borra del todo; se queda como lo que dicen los autores en la p. 116 para tres sitios, y se añade lo de Castrovite y Castro de Pedro con su fecha [SIN VERIFICAR]. Opciones A–D: sin tocar (la recomendación no cambia) |
+| 25 · Cabañas | **Aplicado** | `game/Fuentes/Solares/README.md` punto 1; `arquitectura-y-yacimientos.md` «Lagunas»; `tareas-pc.md` §4.25; códice `como-se-trazaban-las-casas.md` | Lo de Moura queda sin fuente |
+| 26 · Viento | **Aplicado** | `paleoambiente.md` resumen y §1.3; `diseno/construccion.md` §5.8 (columna de fuentes); códice `donde-ponia-cada-casa-su-sitio.md` | El horneado de «abrigo» (`tools/render/lugares_terreno.py`, rumbos 270 y 225) **no se toca**: → Roi y Antía en el tablón |
+| 24 y 27 · Rastro y embargo | **Aplicado** | `robo-de-ganado-pelea-investigacion-y-aportes.md` §3.2 y §3.3; códice `ir-a-por-el-ganado.md` y `huellas-y-rastro.md` (zapato con la nota del museo de 2023) | *Lex Salica*, marcada como leída con ayuda. §3.6 (juramento galés) sigue en la Wikipedia: Bemmer no trata ese punto |
+| 29 · Viriato | **Aplicado** | `guerra-creencias-y-comercio.md` §3.5 y fuentes | XXXIII 21a. La traducción se leyó con ayuda; la numeración cuadra con la Loeb que conozco, pero no la he cotejado a la vista |
+| 29 · Velorio, fuego, antorcha | **Aplicado** | `guerra-creencias-y-comercio.md` §3.5 (velorio y hogar); `decoracion-y-objetos-personales.md` §2.9 | «No lo preparan las más cercanas» sigue [SIN VERIFICAR]. El fuego pedido a la vecina, [RECONSTRUCCIÓN] para el 300 a. C.; la mecánica → Roi |
+| 29 · CORE 61917979 | **Aplicado** | `tareas-pc.md` §4 | Es el trabajo de Figueira Dieste |
+| 19 · Follente, estatuas-menhir, O Cepo | **Aplicado** | `castros/vecinos-de-castrolandin.md` §3.7; `territorio-del-castro.md` §3; `megalitos-petroglifos-y-monolitos.md` (reutilización, estatuas-menhir, lagunas y fuentes) | Distancia de Follente a Castrolandín, sin medir |
+| 9 · Castromao, vados, *caetra*, Fabio Máximo | **Aplicado** | `cooperacion-y-conflicto.md` (lecturas pendientes); `05-roma/si-gana-roma.md`; `territorio-del-castro.md` §5; `05-roma/roma-material-y-cultural.md`; `05-conquista-romana.md` (Lugo) | Casi todo el texto ya decía «tábula» y 132 d. C.; solo quedaban dos menciones |
+| 18 · Oro | Sin cambio | — | El resumen ya decía lo mismo |
+| 5 · Cantodorxo | **Aplicado** | `caza-pesca-recoleccion-y-fauna.md`; `economia-dieta-y-calendario.md` | El «2 % de mamíferos y 1 % de peces» sigue [SIN VERIFICAR]: no está en la lectura de `ganado-rebanos-y-manejo.md` |
+| 14 · Castro Curbín | **Aplicado** | `guerra-creencias-y-comercio.md` §7 | Solo el resumen: [DEBATIDO] la propuesta, fecha [SIN VERIFICAR] |
+| 17 · Vecinos | Sin cambio | — | Nada nuevo salvo Follente |
+| `data/fuentes.json` | **No aplicado** | — | No toco `data/`. Las altas se hacen cuando un dato las use |

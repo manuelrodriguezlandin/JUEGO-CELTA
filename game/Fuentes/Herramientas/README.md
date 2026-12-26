@@ -76,3 +76,12 @@ Hechos los cambios 1–4 y 7. Solo se han vuelto a escribir `SM_Herr_Punal` y `S
 - **Casa dormida (7):** la lámina tiene una tercera vista: la misma toma con una luz de relleno suave junto a los lechos, para juzgar los cuerpos. El pie dice que esa luz no está en la escena. La toma con la luz de la velada se queda tal cual, porque así se verá en el juego.
 - **Unreal:** el material `bronce` se ha añadido a `SLOT_LOOK` de `tools/unreal/cabanas_importar.py` con el color y la rugosidad de la vista previa.
 - **Sin hacer:** el punto 5 (la certeza de la jabalina, «sin regatón»), porque no estaba en el encargo y la pieza no cambia. Queda para la próxima vez que se escriba.
+
+## Iria · las fichas del puñal leídas (26-12-2026)
+
+La sesión del PC leyó la «Pieza del mes» de Ourense (6/2017) y las fichas del Chao Samartín; Viladonga, con un lector que resume (`docs/informes/pc-fuentes-2026-12-26-a.md`, punto 30; biblia `guerra-creencias-y-comercio.md` §1.1, ya corregida).
+
+- **Puño de bronce y hoja de hierro: pasa a [CONSENSO]** (San Cibrao de Las y Taramundi). El material `bronce` del puñal se queda.
+- **La hoja es demasiado ancha (gravedad media, → Xoán).** Las dos piezas medidas de hoja de hierro tienen **2,9–3,0 cm** de ancho (San Cibrao, hoja de 17,5 × 2,9 cm y empuñadura de 7,7 cm; Taramundi, 243 × 30 × 6 mm en total). Los 5,6 cm de la base de `SM_Herr_Punal` solo se parecen a la pieza de Viladonga, toda de bronce y quizá votiva. Propuesta: base de unos **3–3,5 cm**, hoja de 17–18 cm y empuñadura de **8–9 cm** (total 25–27 cm). Cualquiera de las dos piezas vale de modelo base.
+- **Vaina:** madera o fibra vegetal con contera de bronce es [CONSENSO] solo en Taramundi; el cuero sale de la analogía ibérica. Para Castrolandín, [RECONSTRUCCIÓN]: vale cambiar la certeza de la ficha a «Taramundi (leído) y analogía ibérica».
+- **Fecha (→ Roi, no es arte):** el Museo de Ourense no ve ningún puñal de antenas anterior a mediados del s. II a. C. en Galicia, y el Chao Samartín da el tipo desde el Bronce Final ([DEBATIDO]). Hacia el 300 a. C., si sale, que sea **una sola pieza en el castro, heredada y de prestigio**; el hombre corriente lleva cuchillo y lanza. La pieza no cambia; lo que cambia es cuántos se ven.

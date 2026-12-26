@@ -124,7 +124,7 @@ Nota sobre el Umia, todo [SIN VERIFICAR]:
 
 | Recurso | Presencia en castros | Estación | Energía o rendimiento | Certeza | Fuente |
 |---|---|---|---|---|---|
-| Bellota (*Quercus*, probablemente *Q. robur*) | Constante: Crastoeiro, As Laias, Penalba (Campo Lameiro), Frijão | Recogida en octubre–noviembre (calendario actual del juego, sin fuente para los meses) | 387 kcal/100 g en crudo, con un 28 % de agua (USDA FDC 170157, vía Wikipedia en inglés, «Acorn»). La tabla no dice de qué especie es, y su alto contenido en grasa (24 %) hace dudar de que valga para el roble europeo | Presencia: [CONSENSO]. Energía para *Q. robur*: [SIN VERIFICAR] | Seabra et al. 2018, p. 370; Álvarez González et al. 2020, pp. 132 y 134; Álvarez Núñez et al. 1990. Ver `economia-dieta-y-calendario.md` §3. |
+| Bellota (*Quercus*, probablemente *Q. robur*) | Constante: Crastoeiro, As Laias, Penalba (Campo Lameiro), Frijão | Recogida en octubre–noviembre (calendario actual del juego, sin fuente para los meses) | 387 kcal/100 g en crudo, con un 28 % de agua (USDA FDC 170157, vía Wikipedia en inglés, «Acorn»). La tabla no dice de qué especie es, y su alto contenido en grasa (24 %) hace dudar de que valga para el roble europeo | Presencia: [CONSENSO]. Energía para *Q. robur* (26-12-2026, `../../informes/pc-fuentes-2026-12-26-b.md`, punto 20): Ayayee y Chivandi (2018, *Pakistan Journal of Botany* 50(5): 1907–1912, leído entero), bellota pelada y secada de ***Q. robur*** (árboles ornamentales de Johannesburgo): grasa **4,6 %**, proteína 8,8 %, fibra neutro detergente 24,8 %, energía bruta 17,38 MJ/kg (de calorímetro; el cuerpo no la aprovecha toda). Con esa composición, unas **3300–3800 kcal/kg** de bellota seca según se descuente o no la fibra (cálculo de la lectura). La harina comercial de *Q. robur* declara 322 kcal/100 g (Acquaticci et al. 2024, *Antioxidants* 13(12): 1526, página abierta; valor de etiqueta). **[CONSENSO]** sobre los datos; para la bellota castreña, **[RECONSTRUCCIÓN]**: los 387 del USDA son de una bellota con un 24 % de grasa, no del carballo. Sin almidón ni taninos medidos | Seabra et al. 2018, p. 370; Álvarez González et al. 2020, pp. 132 y 134; Álvarez Núñez et al. 1990. Ver `economia-dieta-y-calendario.md` §3. |
 | Avellana (*Corylus avellana*) | As Laias (una muestra); avellano en los carbones de Castrolandín | Mediados de otoño | 628 kcal/100 g en crudo (USDA FDC 1100524, vía Wikipedia en inglés, «Hazelnut») | Presencia: [CONSENSO]. Estación: [RECONSTRUCCIÓN] con datos actuales | Álvarez González et al. 2020, fig. 14; `../castros/castrolandin.md` §1.4. |
 | Zarzamora (*Rubus* sp.) | Crastoeiro: semillas «quite common» y media drupa | Agosto–septiembre | — | Presencia: [CONSENSO]. Meses: [RECONSTRUCCIÓN] | Seabra et al. 2018, pp. 369–370. |
 | Saúco (*Sambucus* sp.) | Crastoeiro: huesos | Agosto–septiembre | — | Presencia: [CONSENSO]. Consumo humano: [RECONSTRUCCIÓN] (los autores dicen que «could also have been collected for human consumption») | Seabra et al. 2018, pp. 369–370. |
@@ -285,11 +285,11 @@ El marisqueo, Punta dos Prados y las mareas están en `economia-dieta-y-calendar
   - todos se pueden pescar en la costa inmediata con línea o palangre.
 - **[SIN VERIFICAR]** Según un extracto del buscador, Vázquez Varela (1978) daría como especies más capturadas la maragota, el pargo, la dorada y la robaliza.
 - **[CONSENSO] Marisco de Santa Trega.** Dominan las **lapas** (*Patella*, hasta el 98 % en alguna muestra), seguidas del **mejillón** y del **percebe**. Todo procede de las rocas de la zona entre mareas (Fernández Rodríguez y Rodríguez López 1996).
-- **[SIN VERIFICAR] Cantodorxo** (O Grove; conchero del Hierro II), según extractos del buscador:
-  - los ovicaprinos serían casi el 60 % de los restos domésticos;
-  - los mamíferos serían en torno al 2 % de todos los restos y los peces, en torno al 1 %.
+- **Cantodorxo** (O Grove; conchero del Hierro II, ss. IV–II a. C.):
+  - **[CONSENSO]** los ovicaprinos son casi el 60 % de los restos domésticos, con al menos un ovicaprino de menos de 2 meses (Fernández Rodríguez, Rodríguez López, Ferré y Rey 1998, *Gallaecia* 17: 177–198, leído en `ganado-rebanos-y-manejo.md`; reabierto desde el PC el 26-12-2026; con 55 restos identificables, los porcentajes valen poco);
+  - **[SIN VERIFICAR]** los mamíferos serían en torno al 2 % de todos los restos y los peces, en torno al 1 % (solo el extracto del buscador; no recogido en la lectura de `ganado-rebanos-y-manejo.md`).
 
-  Fuente: «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico», *Gallaecia* 17 (1998): 177–198 (Dialnet 83852). El texto no se ha leído. El orden de autores no está claro: Dialnet pone a Rey en primer lugar y el buscador a Fernández Rodríguez [SIN VERIFICAR].
+  Fuente: Fernández Rodríguez, C.; Rodríguez López, C.; Ferré, A.; Rey, J. M. (1998). «Sondeos en el conchero del castro de Punta de Cantodorxo (O Grove, Pontevedra): análisis zooarqueológico». *Gallaecia* 17: 177–198 (Dialnet 83852).
 - **[SIN VERIFICAR] Punta Atalaia** (San Cibrao, Cervo, Lugo): hay un avance de resultados sobre marisqueo, pesca y forja en su conchero (González Gómez de Agüero y Bejega García; solo el registro del catálogo Zenon).
 - **[CONSENSO] Asturias** (Adán Álvarez 2003, p. 105):
   - el castro de Caravia tiene un conchero con lapas, bígaros, berberechos y púrpura, además de otros restos de pesca;
@@ -443,11 +443,11 @@ Complementa la tabla de `../paleoambiente.md` §3.1 con los datos de esta revisi
 | Cellagú (Oviedo), fase prerromana | ss. V/IV–III a. C. | **NR del total:** bóvidos 20 %, ovicápridos 25 %, caballo 2 %, perro 2 %; caza, un 51 %. Es una muestra parcial | [DEBATIDO] (ver §1.2) | Adán Álvarez 2003 |
 | Llagú (Cellagú), fase romana | ss. I–II d. C. | cerdo 29,2 %, ciervo 1,8 % (frente al 0 % de cerdo y el 40,6 % de caza de Adán) | [DEBATIDO] | Liesau y García 2002 |
 | Santa Trega (A Guarda), concheros | s. I a. C. – mediados del s. I d. C. | **67 restos:** ovicaprinos 56,7 %, vacuno 38,8 %, cerdo 3 %, gallina 1,5 % | [CONSENSO] (muestra pequeña) | Fernández Rodríguez y Rodríguez López 1996, p. 376 |
-| Cantodorxo (O Grove), conchero | Hierro II | ovicaprinos, casi el 60 % de los domésticos | [SIN VERIFICAR] | Extracto del buscador |
+| Cantodorxo (O Grove), conchero | Hierro II | ovicaprinos, casi el 60 % de los domésticos (55 restos) | [CONSENSO] sobre el dato; muestra mínima | Fernández Rodríguez et al. 1998 (`ganado-rebanos-y-manejo.md`) |
 | La Ulaña (Burgos) | Segunda Edad del Hierro | **NR:** ovicaprinos 78 %, vacuno 18 %, cerdo 4 %. **Por peso:** vacuno 50,4 %, ovicaprinos 29 %, caballo 17,9 %, cerdo 2,7 % | [CONSENSO] (muestra muy pequeña, unos 216 restos) | Marín Arroyo y Cisneros Cunchillos 2008, p. 156 |
 
 - **[CONSENSO]** En los yacimientos con hueso conservado del norte peninsular, el **vacuno da la mayor parte de la carne**, aunque haya más ovejas y cabras en número.
-- **[CONSENSO] en Santa Trega; [SIN VERIFICAR] en Cantodorxo** En los concheros gallegos los **ovicaprinos dominan los restos**.
+- **[CONSENSO] en Santa Trega y en Cantodorxo (muestra mínima)** En los concheros gallegos los **ovicaprinos dominan los restos**.
 - **[RECONSTRUCCIÓN]** Para un castro de interior como Castrolandín no hay datos propios. Se mantiene la propuesta de `economia-dieta-y-calendario.md`: 3 vacas o bueyes, 10 ovejas o cabras y 2 cerdos por unidad doméstica.
 - **[CONSENSO]** El **cerdo** es escaso en casi todas las muestras.
 
