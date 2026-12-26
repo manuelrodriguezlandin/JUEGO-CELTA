@@ -110,6 +110,19 @@ void ALethesHud::Tick(float DeltaSeconds)
 	if (bLife)
 	{
 		Life->Refresh(*Sim, Snapshot, Now);
+		// Until she is lived from her own eyes (U4a), the camera comes down to her and follows her; moving it lets her go.
+		FVector Her;
+		const int32 Person = Snapshot.IsValid() && !Snapshot->Life.bChoosing ? Snapshot->Life.Person : 0;
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (Person != LivedPerson && Pawn != nullptr && (Person == 0 || WhereIs(EGalSimSheet::Person, Person, Her)))
+		{
+			LivedPerson = Person;
+			if (Person != 0)
+			{
+				Pawn->LookFrom(Her, 700.0, -22.0);
+				Pawn->FollowPerson(Person);
+			}
+		}
 	}
 	else
 	{
@@ -360,6 +373,10 @@ void ALethesHud::Tour(double Now)
 		else if (Step == TEXT("elegir"))
 		{
 			GetSim()->SendCommand(FString::Printf(TEXT("elegir %d"), Id));
+		}
+		else if (Step == TEXT("orden"))
+		{
+			GetSim()->SendCommand(Rest.Replace(TEXT("_"), TEXT(" ")));
 		}
 		return;
 	}

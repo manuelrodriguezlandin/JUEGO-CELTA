@@ -119,6 +119,9 @@ private:
 	void AddLines(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper = false);
 	bool AddColumns(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, int32 End, const TCHAR* Ink);
 	void AddLarderTable(UVerticalBox& Box, const TArray<FString>& Lines);
+	// The assembly as the text writes it, with a button for each goal of the year; what the catalogue below repeats with
+	// its own buttons (the proposals) and the lines that say what to type are left out.
+	void AddAssembly(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot);
 	void AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Snapshot);
 	void AddAnswer(UVerticalBox& Box);
 	void AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs);

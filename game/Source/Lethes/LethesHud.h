@@ -105,6 +105,7 @@ private:
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
+	int32 LivedPerson = 0; // in Una vida, whom the camera went to (until the first person of U4a)
 	bool bInfoDecided = false;
 	TArray<FString> TourSteps;
 	int32 TourStep = -1; // the step shown; -1 before the first

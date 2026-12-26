@@ -51,7 +51,7 @@ public:
 	// closed door of the evening and the night shows from any distance.
 	void ShowInside(ELethesInside State, bool bLivedIn, const FVector& Camera, double Seconds);
 
-	// 0 the first year; 1 after a winter or two of smoke (the core does not say yet when a hut was finished).
+	// 0 the first year; 1 after a winter or two of smoke (ALethesScene counts from the first night somebody slept there).
 	UPROPERTY(EditAnywhere, Category = "Lethes")
 	float SmokeAge = 0.0f;
 

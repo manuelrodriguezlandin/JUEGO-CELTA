@@ -164,9 +164,31 @@ void ULethesLifeWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 		if (Answer.Number > ShownAnswer)
 		{
 			ShownAnswer = Answer.Number;
-			if (!Answer.Text.TrimStartAndEnd().IsEmpty())
+			// What the text answers before the new view: the view itself is already on screen part by part, and so is why
+			// the time was cut; the menu of words to type has its buttons.
+			TArray<FString> Lines;
+			Answer.Text.ParseIntoArrayLines(Lines);
+			FString Said;
+			for (const FString& Line : Lines)
 			{
-				AnswerText->SetText(FText::FromString(Answer.Text.TrimEnd()));
+				if (Line.StartsWith(FString::Chr(static_cast<TCHAR>(0x2014))))
+				{
+					break;
+				}
+				if (!LethesUi::IsTyped(Line) && !Line.StartsWith(TEXT("(Se corta el tiempo")))
+				{
+					const FString Help = FString(TEXT(" (escribe ")) + FString::Chr(static_cast<TCHAR>(0x00AB)) + TEXT("ayuda") + FString::Chr(static_cast<TCHAR>(0x00BB)) + TEXT(")");
+					Said += (Said.IsEmpty() ? FString() : FString(TEXT("\n"))) + Line.Replace(*Help, TEXT(""));
+				}
+			}
+			if (Said.TrimStartAndEnd().IsEmpty())
+			{
+				AnswerUntil = 0.0;
+				AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+			}
+			else
+			{
+				AnswerText->SetText(FText::FromString(Said.TrimEnd()));
 				AnswerPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
 				AnswerUntil = Now + AnswerSeconds;
 			}
@@ -277,7 +299,14 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	if (Asking != nullptr)
 	{
 		const FString Name = PersonName(Asking->Who);
-		FString Said = Asking->Line.TrimStartAndEnd();
+		// Without the line of the answers to type («1 ... 2 ... (responder 1 <1-3>)»): they are the buttons below.
+		TArray<FString> Lines;
+		Asking->Line.ParseIntoArrayLines(Lines);
+		if (Asking->AnswerNumbers.Num() > 0)
+		{
+			Lines.RemoveAll([](const FString& Line) { return Line.Contains(TEXT("(responder ")); });
+		}
+		FString Said = FString::Join(Lines, TEXT("\n")).TrimStartAndEnd();
 		if (!Name.IsEmpty() && Said.StartsWith(Name + TEXT(":")))
 		{
 			Said = Said.Mid(Name.Len() + 1).TrimStart(); // the name goes above, in small capitals

@@ -122,6 +122,9 @@ namespace LethesUi
 	FString Unframe(const FString& Line);
 	// The pieces of a line split by runs of MinSpaces spaces or more (the columns of the text's tables).
 	TArray<FString> Runs(const FString& Line, int32 MinSpaces = 3);
+	// A line that only says what to type («Escribe «meta <n.º>»...», the menu «> seguir · hacer...»): on screen there
+	// are buttons for it.
+	bool IsTyped(const FString& Line);
 	// A line whose columns are aligned with spaces (three or more together after its indent).
 	bool IsTabular(const FString& Line);
 

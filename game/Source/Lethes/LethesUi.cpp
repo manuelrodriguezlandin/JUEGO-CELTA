@@ -624,6 +624,13 @@ namespace LethesUi
 		return Out;
 	}
 
+	bool IsTyped(const FString& Line)
+	{
+		const FString Trimmed = Line.TrimStart();
+		const FString Quote = Ch(0x00AB);
+		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> "));
+	}
+
 	bool IsTabular(const FString& Line)
 	{
 		return Runs(Line.TrimStart(), 3).Num() >= 3;

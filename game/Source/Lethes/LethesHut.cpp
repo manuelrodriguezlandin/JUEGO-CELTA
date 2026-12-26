@@ -440,7 +440,7 @@ void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, const FVector& C
 	}
 	const bool bOld = SmokeAge >= 1.0f;
 	const int32 Key = static_cast<int32>(State) | (bInsideNear ? 4 : 0) | (bLivedIn ? 8 : 0) | (bRoofless ? 16 : 0) | (bHasDoor ? 32 : 0) |
-		(bHasHearth ? 64 : 0) | (bOld ? 128 : 0);
+		(bHasHearth ? 64 : 0) | (bOld ? 128 : 0) | (bInsideNear ? FMath::RoundToInt(SmokeAge * 100.0f) << 8 : 0);
 	if (Key != InsideKey)
 	{
 		InsideKey = Key;

@@ -115,6 +115,7 @@ private:
 	TMap<int32, TObjectPtr<ALethesHut>> Huts; // by work id
 
 	TSet<int32> LivedIn; // works where somebody sleeps (SyncHuts)
+	TMap<int32, int32> LivedSince; // by work: the first day somebody slept there (the smoke of its hearth)
 
 	UPROPERTY()
 	TObjectPtr<ALethesHut> Sample; // ShowSample

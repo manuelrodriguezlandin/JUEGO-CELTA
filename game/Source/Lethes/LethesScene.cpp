@@ -35,6 +35,11 @@ namespace LethesSceneRules
 	const FName Home(TEXT("casa"));
 	const FName AltoDoCastro(TEXT("alto_do_castro"));
 
+	// The inside of a hut goes from new (0) to blackened (1) in two winters of hearth (3.32, "Edad" of the manifest), in
+	// a few steps: each change makes its materials again.
+	constexpr double SmokeDays = 640.0;
+	constexpr double SmokeSteps = 8.0;
+
 	// How many days the footprints of a theft stay (each day of rain also takes them a step down).
 	constexpr int32 TrackDays = 5;
 
@@ -463,6 +468,12 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			Huts.Add(Work.Id, Hut);
 		}
 		Hut->ShowWork(Work, Places);
+		if (LivedIn.Contains(Work.Id))
+		{
+			const int32 Since = LivedSince.FindOrAdd(Work.Id, Snapshot.Date.DaysElapsed);
+			const double Smoked = FMath::Clamp((Snapshot.Date.DaysElapsed - Since) / LethesSceneRules::SmokeDays, 0.0, 1.0);
+			Hut->SmokeAge = static_cast<float>(FMath::FloorToDouble(Smoked * LethesSceneRules::SmokeSteps) / LethesSceneRules::SmokeSteps);
+		}
 	}
 	ALethesAnimal::Obstacles.Reset();
 	for (const FGalSimWork& Work : Snapshot.Works)
@@ -680,7 +691,9 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	const bool bFast = FastForward();
 	// "Until the next warning": only the sun moves (P1036); everyone is put in her place.
 	const UGalSimSubsystem* Sim = GetSim();
-	const bool bJumpAll = Sim != nullptr && Sim->GetSpeedMode() == EGalSimSpeed::UntilWarning;
+	const bool bUntilWarning = Sim != nullptr && Sim->GetSpeedMode() == EGalSimSpeed::UntilWarning;
+	// In Una vida each step of the time is hours (there is no clock for the trips): whoever has far to go is there already.
+	const bool bLife = Sim != nullptr && Sim->IsLife();
 	const FLethesGestures& Gestures = FLethesGestures::Get();
 	// Who minds a small child this slot (P1323: the gesture of caring needs a child).
 	TSet<int32> Minding;
@@ -731,7 +744,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Area);
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
-		Actor->GoTo(Target, Area, bJumpAll, bFast && bFar, Places);
+		Actor->GoTo(Target, Area, bUntilWarning || (bLife && bFar), bFast && bFar, Places);
 		FString Object;
 		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object));
 		Actor->SetTool(Object);

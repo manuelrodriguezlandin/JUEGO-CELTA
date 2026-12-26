@@ -273,6 +273,11 @@ int32 UGalSimSubsystem::GetCurrentSlot() const
 	{
 		return 0;
 	}
+	if (bLifeMode)
+	{
+		// Una vida: the time is where her day is, not on the clock (the night, 3, keeps the evening).
+		return Snapshot->Life.bActive && !Snapshot->Life.bChoosing ? FMath::Clamp(Snapshot->Life.Slot, 0, 2) : 0;
+	}
 	// The light part of the day by the same rule as the C test (galsim_fe_slot_at); the night keeps the evening.
 	const int Permille = GalSimClock::LightPermille(GetDayFraction(), GetNightShare());
 	if (Permille < 0)
@@ -300,6 +305,10 @@ float UGalSimSubsystem::GetNightShare() const
 
 bool UGalSimSubsystem::IsNight() const
 {
+	if (bLifeMode)
+	{
+		return Snapshot.IsValid() && Snapshot->Life.bActive && !Snapshot->Life.bChoosing && Snapshot->Life.Slot > 2;
+	}
 	return Snapshot.IsValid() && SpeedMode != EGalSimSpeed::UntilWarning &&
 		GalSimClock::LightPermille(GetDayFraction(), GetNightShare()) < 0;
 }

@@ -1406,6 +1406,50 @@ void ULethesHudWidget::AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs)
 	AddV(Box, Row, 4.0f);
 }
 
+void ULethesHudWidget::AddAssembly(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot)
+{
+	const FString Dot = FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ");
+	bool bGoals = false;     // under "META DEL ANO ...": "      1) techo para todas las casas ..."
+	bool bProposal = false;  // under "  techo . ?Techo o campo primero?": its options
+	TArray<FString> Plain;   // together, so that the tables keep their columns
+	for (const FString& Line : Lines)
+	{
+		const FString Trimmed = Line.TrimStart();
+		const int32 Indent = Line.Len() - Trimmed.Len();
+		if (LethesUi::IsTyped(Line))
+		{
+			bGoals = false;
+			bProposal = false;
+			continue;
+		}
+		if (Indent <= 2)
+		{
+			bGoals = Trimmed.StartsWith(TEXT("META DEL A"), ESearchCase::CaseSensitive);
+			bProposal = Snapshot.Proposals.ContainsByPredicate([&Trimmed, &Dot](const FGalSimProposal& One) { return Trimmed.StartsWith(One.Key + Dot, ESearchCase::CaseSensitive); });
+		}
+		if (bProposal)
+		{
+			continue;
+		}
+		int32 Close = INDEX_NONE;
+		if (!bGoals || Indent <= 2 || !Trimmed.FindChar(TEXT(')'), Close) || Close > 8)
+		{
+			Plain.Add(Line);
+			continue;
+		}
+		AddLines(Box, Plain, 0);
+		Plain.Reset();
+		const FString Command = TEXT("meta ") + Trimmed.Left(Close);
+		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		AddH(*Row, LethesUi::Text(*WidgetTree, Trimmed.Mid(Close + 1).TrimStart(), EFont::Body, 14.0f, TEXT("texto")), 8.0f, true);
+		ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
+		Button->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("elegir_meta")), nullptr, 13.0f);
+		AddH(*Row, Button, 4.0f);
+		AddV(Box, Row, 3.0f)->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 3.0f));
+	}
+	AddLines(Box, Plain, 0);
+}
+
 void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Snapshot)
 {
 	// The catalogue of the next assembly (asamblea.json, block 4): each proposal in season with its options as the
@@ -1542,14 +1586,22 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	}
 	else if (Panel == FName(TEXT("asamblea")))
 	{
-		AddLines(*LeftBody, Lines(Report.Eve), 0);
+		// «asamblea» already has the eve's words, with what was decided after the report; without it, the report's.
 		AddLines(*LeftBody, Lines(Report.Assembly), 0);
-		if (const FGalSimSheet* Sheet = FindSheet(Snapshot, EGalSimSheet::Assembly, 0))
+		const FGalSimSheet* Sheet_ = FindSheet(Snapshot, EGalSimSheet::Assembly, 0);
+		TArray<FString> Said = Sheet_ != nullptr ? Sheet_->Lines : Lines(Report.Eve);
+		// On the eve, what is to be decided comes first and who votes (the table of the houses) after the proposals.
+		const int32 Eve = Said.IndexOfByPredicate([](const FString& Line) { return Line.StartsWith(TEXT("ASAMBLEA DE "), ESearchCase::CaseSensitive); });
+		TArray<FString> Voters;
+		if (Eve > 0)
 		{
-			AddLines(*LeftBody, Sheet->Lines, 0);
+			Voters.Append(Said.GetData(), Eve);
+			Said.RemoveAt(0, Eve);
 		}
+		AddAssembly(*LeftBody, Said, Snapshot);
 		AddV(*LeftBody, Band(*WidgetTree), 6.0f);
 		AddProposals(*LeftBody, Snapshot);
+		AddLines(*LeftBody, Voters, 0);
 		if (const FGalSimSheet* Sheet = FindSheet(Snapshot, EGalSimSheet::Orders, 0))
 		{
 			AddV(*LeftBody, Band(*WidgetTree), 6.0f);
