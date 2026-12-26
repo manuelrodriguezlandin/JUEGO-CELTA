@@ -391,7 +391,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=30
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Abana.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -407,8 +407,9 @@ if(GALSIM_BUILD_TESTS)
         "-DABSENT=No has podido ir a ver a Reburrus"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 12, Mearus):
-    # «la mitad», then her house asks (903) and forgives (906); repeated and saved with the answer of the day.
+    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 18, Clutamus;
+    # seed 12, Mearus, before the data of P1632-P1637): «la mitad», then his house asks (903) and
+    # forgives (906); repeated and saved with the answer of the day.
     add_test(NAME texto_pide_vida
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -417,12 +418,13 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
         -DTEXTO_OPTS=--sin-colocar
         "-DGALSIM_OPTS=--vecinos;--sin-colocar"
-        -DSEED=12
-        "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -DSEED=18
+        "-DNEEDLES=Se te acerca Arquius: «;Si nos dejáis algo, os lo devolvemos en cuanto seguemos.;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # E3c (ADR 0083, §17.7): the table of Una vida (seed 5, Vecius): the rounds of a day cut at «# Mitad»
-    # with the decisions open, and the trade of the week offered to her house (914), yes and no.
+    # with the decisions open, and the trade of the week offered to her house (914), yes and no
+    # (Burnus asks two baskets for a sheep since the data of P1632-P1637; before, one and a half).
     add_test(NAME texto_mesa_vida
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -433,7 +435,7 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Más de cesto y medio de cebada no podemos daros. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais cesto y medio de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 17, Nicer, since the data of P1632-P1637; before, seed 15, Boutius).
     add_test(NAME texto_devuelven
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -442,8 +444,8 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=15
-        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
+        -DSEED=17
+        "-DNEEDLES=Reburrus: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
@@ -651,14 +653,15 @@ if(GALSIM_BUILD_TESTS)
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
     # The barter inside the castro in sight (E3b, ADR 0083): a year without
     # orders with what is usually given, the trades in the report and the
-    # card; repeated from its orders and cut with save, quit and load.
+    # card; repeated from its orders and cut with save, quit and load (the winter card is
+    # Veroblius's since the data of P1632-P1637; before, Deocena's).
     add_test(NAME texto_trueque
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque
-        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en invierno);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos;la casa de Deocena da una oveja a la de Burnus a cambio de unos 30 kg de cebada;a la casa de Camalus le pareció poco lo que le daba la de Medamus, y se ofendió contigo;Esta semana ya les propusiste un trato a esas dos casas"
+        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado una cabra por grano (en invierno) y una oveja por grano (en invierno);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos;la casa de Deocena da una oveja a la de Burnus a cambio de unos 30 kg de cebada;a la casa de Camalus le pareció poco lo que le daba la de Medamus, y se ofendió contigo;Esta semana ya les propusiste un trato a esas dos casas"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_trueque_guardar
       COMMAND ${CMAKE_COMMAND}

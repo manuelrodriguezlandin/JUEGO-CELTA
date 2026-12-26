@@ -91,8 +91,8 @@
       "id": "lujan_2009",
       "cita": "Luján Martínez, E. R. (2009). «Pueblos celtas y no celtas de la Galicia antigua: fuentes literarias frente a fuentes epigráficas». Estudios de Lenguas y Epigrafía Antiguas 9: 219–250.",
       "url": "http://www.racv.es/files/07_Lujan.pdf",
-      "verificada": false,
-      "nota": "Frecuencia de Reburrus y antroponimia galaica (docs/historia/pueblos-y-onomastica.md)."
+      "verificada": true,
+      "nota": "Frecuencia de Reburrus y antroponimia galaica (docs/historia/pueblos-y-onomastica.md). Verificada solo en lo leído (informe pc-fuentes-2026-12-26-b): el apartado 5 (los Cileni), Reburrus y las conclusiones; no el artículo entero."
     },
     {
       "id": "vallejo_lusitania",
@@ -224,8 +224,16 @@
     {
       "id": "fao_energia_2004",
       "cita": "FAO/OMS/UNU (2004). Human energy requirements. Report of a joint FAO/WHO/UNU expert consultation (Roma, 17–24 de octubre de 2001). FAO Food and Nutrition Technical Report Series 1.",
-      "verificada": false,
-      "nota": "Necesidades energéticas por edad, sexo y actividad; falta citar la tabla concreta."
+      "url": "https://www.fao.org/4/y5686e/y5686e07.htm",
+      "verificada": true,
+      "nota": "Necesidades energéticas por edad, sexo y actividad. Verificada solo en lo leído (informe pc-fuentes-2026-12-26-b): la tabla 5.3 del cap. 5 y el anexo 5 (coste de cada tarea en veces el gasto en reposo), no la obra entera."
+    },
+    {
+      "id": "fao_composicion_1949",
+      "cita": "FAO (1949). Food composition tables for international use. Nutritional Studies 3. Roma: FAO.",
+      "url": "https://www.fao.org/4/x5557e/x5557e04.htm",
+      "verificada": true,
+      "nota": "Verificada solo en lo leído (informe pc-fuentes-2026-12-26-b): cereales (panizo 343, mijo común 338, cebada 332, trigo 334 kcal/100 g), leche (cabra 73 kcal/100 g, x5557e0p.htm) y carne de canal (vacuno flaca 207, ovino flaca 167, cabra 165, cerdo flaca 376 kcal/100 g, x5557e0m.htm). La propia FAO avisa de que son datos históricos."
     },
     {
       "id": "columela_re_rustica",

@@ -1207,12 +1207,12 @@
     {
       "id": "pastorear",
       "tipo": "dureza",
-      "valor": 0.4,
+      "valor": 0.5,
       "lluvia": "sigue",
       "orballo": "sigue",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y vigilar; en el monte de Cuntis, en el límite bajo (Iria §10.3)"
+      "nota": "Dureza 0–1,5 (P376). Pastorear 0,5 (P1633; Iria, informe pc-fuentes-2026-12-26-b, fila 7, con FAO 2004, anexo 5). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Andar y vigilar; en el monte de Cuntis, en el límite bajo (Iria §10.3)"
     },
     {
       "id": "moler",
@@ -1222,7 +1222,7 @@
       "orballo": "a_cubierto",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Molino de vaivén, de rodillas y empujando con todo el cuerpo (Iria §10.3)"
+      "nota": "Dureza 0–1,5 (P376). Se queda en 0,8 (P1633): con 0,9 no cumple N10. El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Molino de vaivén, de rodillas y empujando con todo el cuerpo (Iria §10.3)"
     },
     {
       "id": "hilar_tejer",
@@ -1237,12 +1237,12 @@
     {
       "id": "acarrear",
       "tipo": "dureza",
-      "valor": 0.9,
+      "valor": 0.75,
       "lluvia": "vuelve",
       "orballo": "vuelve",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/trabajo-tiempos-y-rendimientos.md",
-      "nota": "Dureza 0–1,5 (P376). El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Carga a la espalda (hasta la carga por peso, O4)"
+      "nota": "Dureza 0–1,5 (P376). Acarrear 0,75 (P1633): bajo moler, como pide el orden de la FAO 2004 (anexo 5); 0,7–0,8 de Iria, en lo alto porque en Cuntis casi todo es cuesta. El orden es [RECONSTRUCCIÓN] de Iria (§10.3); la cifra, equilibrio. Carga a la espalda (hasta la carga por peso, O4)"
     },
     {
       "id": "recolectar",

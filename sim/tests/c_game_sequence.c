@@ -267,7 +267,7 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
         galsim_approach a;
         memset(&a, 0, sizeof a);
         EXPECT(galsim_game_life_approach(game, i, &a) == 1);
-        EXPECT(a.who != 0u && a.motive >= GALSIM_APPROACH_CARE_FOR_ME && a.motive <= GALSIM_APPROACH_CHAT);
+        EXPECT(a.who != 0u && a.motive >= GALSIM_APPROACH_CARE_FOR_ME && a.motive <= GALSIM_APPROACH_TRADE);
         EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_APPROACH, i, line, TEXT_MAX) > 0);
         EXPECT(strstr(written, line) != NULL);
         if (strstr(written, line) == NULL) fprintf(stderr, "  approach not in the text: %s\n---\n%s\n---\n", line, written);

@@ -48,7 +48,7 @@ seguir
 seguir
 seguir
 seguir
-# Burnus: «¿Nos daríais cesto y medio de escanda por una oveja?»
+# Burnus: «¿Nos daríais dos cestos de escanda por una oveja?» (cesto y medio antes de los datos de P1632–P1637)
 responder 1
 seguir
 seguir
@@ -179,7 +179,9 @@ seguir
 seguir
 seguir
 seguir
-# Camalus, ocho semanas después (P1644, espera_trueque_vida_dias 56): «¿Nos daríais dos cestos de escanda por una oveja?»
+seguir
+# Camalus, ocho semanas después (P1644, espera_trueque_vida_dias 56): «¿Nos daríais cuatro cargas de escanda por una vaca?»
+# (desde los datos de P1632–P1637 pide por una vaca, y un «seguir» más: el 10 de enero por la mañana).
 responder 2
 sabes
 fin

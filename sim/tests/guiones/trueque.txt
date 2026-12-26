@@ -3,11 +3,13 @@
 # y dos encargos tuyos (910, «cambiar») al principio. «trueque» enseña lo que se suele dar en el castro por cada cosa y lo que
 # se mueve entre las casas; el parte da cada trato y la ficha de la casa lo que ha dado
 # este año. La prueba texto_trueque lo repite desde sus órdenes; texto_trueque_guardar
-# lo corta en «# Mitad del año».
+# lo corta en «# Mitad del año». Desde los datos de P1632–P1637 el encargo va una semana más tarde (semana 5:
+# la 4 Deocena y Burnus hablan y no se ponen de acuerdo) y, al final, la ficha de Veroblius da lo que dio en
+# invierno (la de Deocena junta ya varias estaciones y no la dice).
 #
 # Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera.
 dia
-semana 4
+semana 5
 # E3c (910): tu encargo. A Deocena, que cambie con Burnus ovejas por 25 kg de cebada (lo que da lo
 # ponen ellas); a Medamus, con Camalus, por 40 kg de escanda: a Camalus le parece poco y se ofende contigo.
 cambiar Deocena Burnus ovejas por 25 cebada
@@ -30,5 +32,6 @@ semana 8
 semana 8
 semana 8
 despensa Deocena
+despensa Veroblius
 trueque
 dia

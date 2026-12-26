@@ -1,8 +1,8 @@
-P1534 (ADR 0063 §21.25.2, Iria §21.26.2): la parada del caso solo con el caso abierto; lo devuelto el mismo día va en las Novedades; «se lo reclama» si no hubo reclamación. («Pidió ir», en robo_su_castro_muerto.)
-opciones: --seed 23 --sin-colocar
-+ La vieron entre el ganado de los de Alto do Castro, y la devolvieron.
-+ Lo dabais por perdido, pero la han visto entre el ganado de los del otro lado del río: la casa de Reburrus se lo reclama.
+P1534 (ADR 0063 §21.25.2, Iria §21.26.2): la parada del caso solo con el caso abierto; lo devuelto el mismo día va en las Novedades; «se lo reclama» si no hubo reclamación. («Pidió ir», en robo_su_castro_muerto.) Semilla 12 desde los datos de P1632–P1637 (antes la 23).
+opciones: --seed 12 --sin-colocar
++ La vieron entre el ganado de los del otro lado del río, y las devolvieron.
++ Lo dabais por perdido, pero la han visto entre el ganado de los de abajo: la casa de Camalus [41] se lo reclama.
 - vuelve a reclamárselo
-- se sabe más del robo de la casa de Cilenus
-- Los de Alto do Castro devolvieron a la casa de Cilenus la vaca
-- lo reclamará a los de Alto do Castro, ahora con la vaca vista
+- se sabe más del robo de la casa de Vereus
+- devolvieron a la casa de Vereus [55]
+- lo reclamará a los del otro lado del río, ahora con
