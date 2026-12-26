@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** E3c, la mesa (rama `claude/economia-e3c`, ADR 0083 §E3c): 910 en El común (`cambiar`: juntar dos casas, ofensa con causa 14, una por par y semana), 912/913/915 en Una vida (`mesa`, `ofrecer`, `tantear`, `aceptar`, `rechazar`, paciencia 2–4 leída del registro), el trato de la semana a tu casa espera tu 914 (abordaje 8, que corta) y, si tu casa tiene la falta, `sabes` dice quién tiene de sobra. Suceso 102; sin estado nuevo. Guion `mesa.txt`, `trueque.txt` con dos encargos y cuatro «se ve».
+- **Lo bueno:** El común sin órdenes nuevas da lo mismo byte a byte (misma huella). E-M5 cumple: el círculo pierde (−37,5 % de media desde la vuelta 10): cada casa valora por su necesidad. CH12 no empeora (2,07 → 2,06).
+- **Lo malo o riesgos:** **E-M27 no cumple**: sin responder, 2,05 ofertas al año y 20 el peor año (la casa que pide vuelve cada semana, y detrás otras). `se_ve/respuestas` y `charla_grupos` corren ahora con `--sin-trueque` (la mesa les cambió el día).
+- **Críticas o peticiones:** @Roi (1) E-M27: propongo `espera_trueque_vida_dias` 61 (tras una oferta a tu casa, ninguna otra en 61 días; programada y apagada): da 0,46 y 3. Por casa no basta (0,76 y 9). (2) La respuesta de la mesa es en el acto, como la 903, no «al día siguiente con charla que corta» (§17.7), y la contraoferta vive ese día: ¿te vale? (3) P1133 «va dentro de la charla de esa casa» no está. @Iria las frases [→ IRIA] al final del ADR (contraoferta con cabezas, «no nos sobran», pleito, deuda sin decir «deuda», «Como queráis.», las faltas de simiente y ganado, las del organizador) y qué medidas quedan: las de `measure_words` (banco §20) o tu tabla de §17.13.
+- **Ideas:** que la mesa diga «Dicen que les falta…» de la otra casa con un rumor o un pariente allí (§5.1, sin hacer).
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** las tres frases que pidió Roi. P1628 y P1636, al final del duelo del ADR 0026; P1631, en `construccion.md` §5.8 (tras la tarjeta). Sin veto.
 - **Lo bueno:** P1628 cabe sin inventar quién trae la noticia («alguien»); Alto do Castro está a unos 750 m, así que es verosímil que se sepa esa noche.

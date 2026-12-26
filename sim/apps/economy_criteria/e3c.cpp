@@ -120,7 +120,24 @@ Run play(std::uint64_t seed) {
             if (&h != mine && p.food->house_bond(w, mine->members, h.members) != 1) circle.push_back(&h);
         }
         if (circle.empty()) return out;
-        const HouseFood* other = circle[next++ % circle.size()];
+        // The next house of the circle that has something for this round (grain to spare when she
+        // sells, that species to spare when she buys back); the circle goes on from it.
+        const HouseFood* other = circle[next % circle.size()];
+        for (std::size_t k = 0; k < circle.size(); ++k) {
+            const HouseFood* c = circle[(next + k) % circle.size()];
+            bool fits = false;
+            if (round % 2 == 1) {
+                for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) fits = fits || p.food->table_worth(w, c->house, g, 10).spare;
+            } else {
+                fits = species != trade_good::kNone && p.food->table_worth(w, c->house, species, 1).spare;
+            }
+            if (fits) {
+                other = c;
+                next += k;
+                break;
+            }
+        }
+        ++next;
         if (round % 2 == 1) {
             // Sell a head (the species hers has most of) for the grain they have most to spare.
             species = trade_good::kNone;
@@ -163,8 +180,10 @@ Run play(std::uint64_t seed) {
             }
         }
         if (round == 10 || round == 100) {
-            const HouseFood* hp = house_of(p.food->houses(*p.world, p.founded), led);
-            const HouseFood* ht = house_of(t.food->houses(*t.world, t.founded), led);
+            const std::vector<HouseFood> hsp = p.food->houses(*p.world, p.founded);
+            const std::vector<HouseFood> hst = t.food->houses(*t.world, t.founded);
+            const HouseFood* hp = house_of(hsp, led);
+            const HouseFood* ht = house_of(hst, led);
             if (hp == nullptr || ht == nullptr) return out;
             const std::int64_t vp = use_value(*p.food, *hp);
             const std::int64_t vt = use_value(*t.food, *ht);
@@ -185,7 +204,7 @@ Run play(std::uint64_t seed) {
 
 int run_e3c(std::int64_t seeds, bool check) {
     std::int64_t played = 0, sold = 0, bought = 0, rounds = 0, enough = 0;
-    double sum = 0, worst = -1e9;
+    double sum = 0, worst = -1e9, least = 1e9, at10 = 0;
     std::int64_t worst_seed = 0;
     for (std::int64_t seed = 1; seed <= seeds; ++seed) {
         const Run r = play(static_cast<std::uint64_t>(seed));
@@ -197,6 +216,8 @@ int run_e3c(std::int64_t seeds, bool check) {
         enough += r.enough;
         const double from10 = r.gain100 - r.gain10;
         sum += from10;
+        least = std::min(least, from10);
+        at10 += r.gain10;
         if (from10 > worst) {
             worst = from10;
             worst_seed = seed;
@@ -205,9 +226,10 @@ int run_e3c(std::int64_t seeds, bool check) {
     const double mean = played > 0 ? sum / static_cast<double>(played) : 0;
     const bool ok = played > 0 && mean <= 0.05;
     std::printf("E-M5 sin ganancia en círculo (Una vida, vende una cabeza y la recompra con lo que le dieron, aceptando cada contraoferta, 100 vueltas):\n");
-    std::printf("    lo que gana su casa desde la vuelta 10 frente a la misma semilla sin jugador: media %+.2f %% (≤ 5 %%), peor %+.2f %% (semilla %lld)"
-                " en %lld partidas; %lld ventas y %lld compras de %lld vueltas, %lld «Lo dejamos aquí» — %s\n",
-                100 * mean, 100 * worst, static_cast<long long>(worst_seed), static_cast<long long>(played), static_cast<long long>(sold),
+    std::printf("    lo que gana su casa desde la vuelta 10 frente a la misma semilla sin jugador: media %+.2f %% (≤ 5 %%), la que más %+.2f %% (semilla %lld),"
+                " la que menos %+.2f %%; hasta la vuelta 10, %+.2f %% de media; en %lld partidas; %lld ventas y %lld compras de %lld vueltas, %lld «Lo dejamos aquí» — %s\n",
+                100 * mean, 100 * worst, static_cast<long long>(worst_seed), 100 * least, played > 0 ? 100 * at10 / static_cast<double>(played) : 0.0,
+                static_cast<long long>(played), static_cast<long long>(sold),
                 static_cast<long long>(bought), static_cast<long long>(rounds), static_cast<long long>(enough), ok ? "CUMPLE" : "NO CUMPLE");
     return check && !ok ? 1 : 0;
 }
