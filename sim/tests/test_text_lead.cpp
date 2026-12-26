@@ -342,8 +342,9 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     std::string error;
     // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51; 51 until
     // colocar's second round (P1603: the year 1 offers the first enclosure): 72 (the mourning's second
-    // delivery chose 19 without colocar's rounds; with both, 72 still reaches them).
-    text::GameOptions o = lead_options(72, true);
+    // delivery chose 19 without colocar's rounds; with both, 72 still reaches them); 72 until
+    // P1629-P1630 (the day of a death in the agenda): 2.
+    text::GameOptions o = lead_options(2, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});

@@ -1718,12 +1718,10 @@ void TextGame::report(std::ostream& final_out) {
                 if (h != kNobody && world_.people().all()[id - 1].home == castro_ && std::find(houses.begin(), houses.end(), h) == houses.end()) houses.push_back(h);
             }
             std::sort(houses.begin(), houses.end());
-            for (const PersonId h : houses) {
-                const std::string line = wood_site_line(h);
-                if (line.empty()) continue;
+            for (const WoodSiteLine& l : wood_site_lines(houses)) {
                 tag_lines(day);
-                lines.push_back(when + "l" + line.substr(1));  // «La casa de …» after the date
-                tag_from(lines.size() - 1, house_news(h, 4, news_group::kNone));
+                lines.push_back(when + "l" + l.text.substr(1));  // «La casa de …» after the date
+                tag_from(lines.size() - 1, house_news(l.house, 4, news_group::kNone));
             }
         }
     }

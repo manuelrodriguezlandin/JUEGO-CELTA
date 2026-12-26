@@ -1,0 +1,21 @@
+# D1 (QA del duelo de Uxía): con «seguir» la velada del primer día de duelo no se ve; la noche dice quién estuvo ante vuestra puerta (semilla 42, Albura, 13-VI-300).
+llevar Albura
+dias 81
+casa
+seguir
+seguir
+seguir
+seguir
+dormir
+seguir
+seguir
+seguir
+seguir
+casa
+dormir
+seguir
+seguir
+seguir
+dormir
+dias 3
+fin

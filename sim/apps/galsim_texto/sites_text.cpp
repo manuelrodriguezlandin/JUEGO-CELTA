@@ -5,6 +5,7 @@
 // Iria's (§5.8.2): on screen «sitio», never «solar».
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <ostream>
 #include <sstream>
@@ -352,6 +353,79 @@ std::vector<TextGame::SiteDispute> TextGame::site_disputes(const std::vector<Sit
     return out;
 }
 
+// C10 (QA of Uxía): one name for each solar of the card, the same for every house
+// and every day of the window, and different solars with different names. From the
+// solar's own notes (the water by its sign, not by a house's mouths) against the
+// median of all the open solars (not only the free ones, so that it does not change
+// as they are taken): the solar that stands out most in a word takes it, then the
+// next (table order, then the card's order, on a tie); with no word left, kNoReason
+// («el sitio N»).
+std::vector<std::pair<std::size_t, std::uint8_t>> TextGame::card_site_names(const std::vector<SiteCardLine>& card) const {
+    std::vector<std::size_t> order;
+    const auto add = [&](std::size_t site) {
+        if (site != solar_code::kNoSite && std::find(order.begin(), order.end(), site) == order.end()) order.push_back(site);
+    };
+    for (const SiteCardLine& line : card) {
+        add(line.prefers);
+        add(line.chosen);
+        add(line.next);
+        add(line.second);
+    }
+    std::vector<std::pair<std::size_t, std::uint8_t>> names;
+    if (order.empty()) return names;
+    // Every open solar with its notes; the water by its sign over the houses of the card.
+    std::vector<ConstructionSystem::SiteValue> all;
+    for (const SiteCardLine& line : card) {
+        const ConstructionSystem::Work* w = construction_->find(line.work);
+        if (w == nullptr) continue;
+        const std::vector<ConstructionSystem::SiteValue> view = construction_->site_values(world_, castro_, line.house, w->diameter_dm, true);
+        if (all.empty()) {
+            all = view;
+            for (ConstructionSystem::SiteValue& v : all) v.notes[solar_code::kNoteWater] = 0;
+        }
+        for (const ConstructionSystem::SiteValue& v : view) {
+            for (ConstructionSystem::SiteValue& a : all) {
+                if (a.site != v.site) continue;
+                const std::int32_t sign = v.notes[solar_code::kNoteWater] > 0 ? 1 : v.notes[solar_code::kNoteWater] < 0 ? -1 : 0;
+                if (sign != 0) a.notes[solar_code::kNoteWater] = sign;
+            }
+        }
+    }
+    std::array<std::int32_t, solar_code::kCriteria> median2{};
+    for (std::size_t k = 0; k < solar_code::kCriteria && !all.empty(); ++k) {
+        std::vector<std::int32_t> notes;
+        for (const ConstructionSystem::SiteValue& v : all) notes.push_back(v.notes[k]);
+        std::sort(notes.begin(), notes.end());
+        median2[k] = notes[(notes.size() - 1) / 2] + notes[notes.size() / 2];
+    }
+    struct Claim {
+        std::int32_t over;
+        std::uint8_t word;
+        std::size_t at;  // in `order`
+    };
+    std::vector<Claim> claims;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        for (const ConstructionSystem::SiteValue& v : all) {
+            if (v.site != order[i]) continue;
+            for (std::uint8_t k = 0; k < solar_code::kCriteria; ++k) {
+                if (v.notes[k] > 0) claims.push_back({2 * v.notes[k] - median2[k], k, i});
+            }
+        }
+    }
+    std::stable_sort(claims.begin(), claims.end(), [](const Claim& a, const Claim& b) {
+        return a.over != b.over ? a.over > b.over : a.word != b.word ? a.word < b.word : a.at < b.at;
+    });
+    std::vector<std::uint8_t> word(order.size(), solar_code::kNoReason);
+    std::vector<bool> used(solar_code::kCriteria, false);
+    for (const Claim& c : claims) {
+        if (word[c.at] != solar_code::kNoReason || used[c.word]) continue;
+        word[c.at] = c.word;
+        used[c.word] = true;
+    }
+    for (std::size_t i = 0; i < order.size(); ++i) names.emplace_back(order[i], word[i]);
+    return names;
+}
+
 // The card of the huts to place (§5.8.2, 5; P1613, P1617), at the end of the report with the stops.
 void TextGame::show_site_card(std::ostream& out) const {
     const std::vector<SiteCardLine> card = site_card();
@@ -362,12 +436,36 @@ void TextGame::show_site_card(std::ostream& out) const {
         }
         return solar_code::kNoReason;
     };
+    // C10: the card's name of each solar (one per solar), or the house's own reason if it has none.
+    const std::vector<std::pair<std::size_t, std::uint8_t>> names = card_site_names(card);
+    const auto named = [&](std::size_t site, std::uint8_t fallback, bool& found) {
+        found = false;
+        for (const auto& [at, reason] : names) {
+            if (at == site) {
+                found = true;
+                return reason;
+            }
+        }
+        return fallback;
+    };
+    // {el suyo} of a solar: «el llano», or «el sitio 11» when no word is left for it ([→ IRIA]).
+    const auto theirs = [&](std::size_t site, std::uint8_t fallback) {
+        bool found = false;
+        const std::uint8_t r = named(site, fallback, found);
+        return found && r == solar_code::kNoReason ? "el sitio " + std::to_string(site + 1) : theirs_words(r);
+    };
+    const auto chosen = [&](std::size_t site, std::uint8_t fallback) {
+        bool found = false;
+        const std::uint8_t r = named(site, fallback, found);
+        return found && r == solar_code::kNoReason ? "en el sitio " + std::to_string(site + 1) : chosen_words(r);
+    };
     const auto numbered = [&](const SiteCardLine& line, std::size_t site) {
         // P1618: its own old solar is named by that, not by its reason ([→ IRIA]).
         for (const ConstructionSystem::SiteValue& v : site_view(line.house)) {
             if (v.site == site && v.old) return "donde estaba la vieja (" + std::to_string(site + 1) + ")";
         }
-        return theirs_words(reason_of(line, site)) + " (" + std::to_string(site + 1) + ")";
+        const std::string word = theirs(site, reason_of(line, site));
+        return word.rfind("el sitio ", 0) == 0 ? word : word + " (" + std::to_string(site + 1) + ")";
     };
     const bool founding = site_card_founding();
     if (founding || card.size() >= 2) {
@@ -391,14 +489,15 @@ void TextGame::show_site_card(std::ostream& out) const {
         }
         // P1613: the solars that several houses want first, over the houses (Iria §5.8.3).
         for (const SiteDispute& d : site_disputes(card)) {
-            out << "El sitio " << d.site + 1 << ", " << theirs_words(d.reason) << ", lo quieren "
+            const std::string word = theirs(d.site, d.reason);
+            out << "El sitio " << d.site + 1 << (word.rfind("el sitio ", 0) == 0 ? std::string() : ", " + word + ",") << " lo quieren "
                 << (d.all ? "las " + number_word(d.houses) + " casas" : number_word(d.houses) + " casas") << ": solo una puede tenerlo.\n";
         }
         for (const SiteCardLine& line : card) {
             out << "  " << site_house_words(line.house) << " · " << number_word(line.members) << " en casa";
             if (line.children > 0) out << ", " << number_word(line.children) << (line.children == 1 ? " criatura" : " criaturas");
             if (line.chosen != solar_code::kNoSite) {
-                out << " · prefiere " << theirs_words(reason_of(line, line.prefers)) << " → " << chosen_words(line.chosen_reason) << " · "
+                out << " · prefiere " << theirs(line.prefers, reason_of(line, line.prefers)) << " → " << chosen(line.chosen, line.chosen_reason) << " · "
                     << site_state_word(line.chosen_state) << "\n";
             } else if (line.taken_by != kNobody) {
                 out << " · el que quería es para la casa de " << plain_name(house_head(line.taken_by)) << "; ahora prefiere "
@@ -415,7 +514,7 @@ void TextGame::show_site_card(std::ostream& out) const {
                 out << "    " << site_begun_words(line.displaces) << "\n";
             }
         }
-        out << "Si no eliges, mañana cada casa irá al sitio que prefiere.\n";
+        out << "Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.\n";
     } else {
         const SiteCardLine& line = card.front();
         const std::span<const Person> all = world_.people().all();
@@ -429,9 +528,9 @@ void TextGame::show_site_card(std::ostream& out) const {
         } else {
             out << "La casa de " << unique_name(head != kNobody ? head : line.house) << " va a levantar su cabaña: ¿dónde?\n";
         }
-        out << "  Prefieren " << theirs_words(reason_of(line, line.prefers));
+        out << "  Prefieren " << theirs(line.prefers, reason_of(line, line.prefers));
         if (line.chosen != solar_code::kNoSite) {
-            out << " → " << chosen_words(line.chosen_reason) << " · " << site_state_word(line.chosen_state) << ".\n";
+            out << " → " << chosen(line.chosen, line.chosen_reason) << " · " << site_state_word(line.chosen_state) << ".\n";
         } else {
             out << ". Si no eliges, irán mañana.\n";
         }
@@ -493,7 +592,13 @@ bool TextGame::site_sheet(PersonId house, std::size_t site, std::ostream& out) c
                : v.state == solar_code::kGood                                 ? "Aquí estaremos bien."
                                                                               : "No es gran cosa, pero es lo mejor que queda.";
     } else {
-        const std::string theirs = first < values.size() ? theirs_words(values[first].reason) : std::string("otro sitio");
+        std::string theirs = first < values.size() ? theirs_words(values[first].reason) : std::string("otro sitio");
+        // C10: the name the card gives that solar, if it is on today's card.
+        if (first < values.size()) {
+            for (const auto& [named_site, reason] : card_site_names(site_card())) {
+                if (named_site == values[first].site) theirs = reason == solar_code::kNoReason ? "el sitio " + std::to_string(named_site + 1) : theirs_words(reason);
+            }
+        }
         says = v.state == solar_code::kBad ? "Aquí lo pasaremos mal. Preferiríamos " + theirs + "."
                                            : "Preferiríamos " + theirs + ".";
     }
@@ -688,7 +793,7 @@ std::string TextGame::hut_site_line(PersonId house) const {
     return "Su cabaña: sitio " + std::to_string(site + 1) + ", " + site_state_word(v->state) + (reasons.empty() ? "" : " · " + reasons) + ".";
 }
 
-std::string TextGame::wood_site_line(PersonId house) const {
+std::string TextGame::wood_site_why(PersonId house) const {
     if (!sites_on() || house == kNobody || !construction_->sites()) return {};
     for (const PersonId id : world_.people().living()) {
         if (agenda_->household_of(id) != house) continue;
@@ -700,13 +805,49 @@ std::string TextGame::wood_site_line(PersonId house) const {
         const BuildSite& s = construction_->data().sites[site];
         if (s.shelter >= 0) return {};
         // Iria §5.8.3: by where the wind comes in.
-        const std::string why = s.shelter_by == solar_code::kByEdge    ? "está en el borde, de cara a la lluvia"
-                                : s.shelter_by == solar_code::kByShade ? "está a la sombra del parapeto"
-                                                                       : "da al viento";
-        const PersonId head = house_head(house);
-        return "La casa de " + plain_name(head != kNobody ? head : house) + " gasta más leña: " + why + ".";
+        return s.shelter_by == solar_code::kByEdge    ? "está en el borde, de cara a la lluvia"
+               : s.shelter_by == solar_code::kByShade ? "está a la sombra del parapeto"
+                                                      : "da al viento";
     }
     return {};
+}
+
+std::string TextGame::wood_site_line(PersonId house) const {
+    const std::vector<WoodSiteLine> lines = wood_site_lines({house});
+    return lines.empty() ? std::string() : lines.front().text;
+}
+
+// C13 (QA of Uxía): the houses with the same reason in one line, from two.
+std::vector<TextGame::WoodSiteLine> TextGame::wood_site_lines(const std::vector<PersonId>& houses) const {
+    std::vector<std::pair<std::string, std::vector<PersonId>>> groups;
+    for (const PersonId h : houses) {
+        const std::string why = wood_site_why(h);
+        if (why.empty()) continue;
+        auto it = std::find_if(groups.begin(), groups.end(), [&](const auto& g) { return g.first == why; });
+        if (it == groups.end()) {
+            groups.emplace_back(why, std::vector<PersonId>{h});
+        } else {
+            it->second.push_back(h);
+        }
+    }
+    std::vector<WoodSiteLine> out;
+    for (const auto& [why, group] : groups) {
+        std::string names;
+        for (std::size_t i = 0; i < group.size(); ++i) {
+            const PersonId head = house_head(group[i]);
+            names += (i == 0 ? "" : i + 1 == group.size() ? " y " : ", ") + name_of(head != kNobody ? head : group[i]);
+        }
+        if (group.size() == 1) {
+            out.push_back({group.front(), "La casa de " + names + " gasta más leña: " + why + "."});
+            continue;
+        }
+        // [→ IRIA] the plural: «Las casas de Clutosus y Viriatus gastan más leña: están en el borde, …».
+        const std::string many = why.rfind("está ", 0) == 0 ? "están " + why.substr(6)
+                                 : why.rfind("da ", 0) == 0  ? "dan " + why.substr(3)
+                                                              : why;
+        out.push_back({group.front(), "Las casas de " + names + " gastan más leña: " + many + "."});
+    }
+    return out;
 }
 
 std::vector<std::string> TextGame::sited_lines(std::int64_t day) const {

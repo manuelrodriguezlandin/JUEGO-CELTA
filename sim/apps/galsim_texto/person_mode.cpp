@@ -662,6 +662,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     }
     if (const std::string door = wake_scene_line(); !door.empty()) {
         out << door;  // P1592 (Iria): at the door of a house in mourning, or the people at yours
+        door_seen_day_ = copy.days_elapsed();  // D1: the night does not say it again
     } else {
         out << tidy_commas("Estás " + here + (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with) + baby);
     }
@@ -1021,7 +1022,14 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         const Event& e = events[i];
         const bool here = e.subject >= 1 && e.subject <= copy.people().size() &&
                           copy.people().all()[e.subject - 1].home == castro_;
-        if (!here) continue;
+        if (!here) {
+            // P1628: a first-degree kin of hers in another castro, said tonight as news that came.
+            if (const std::string far = far_kin_death_line(e); !far.empty() && std::find(said.begin(), said.end(), far) == said.end()) {
+                said.push_back(far);
+                mine.push_back(far);
+            }
+            continue;
+        }
         std::string line;
         switch (e.kind) {
             case event_kind::kBirth: {
@@ -1130,6 +1138,10 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                              !LifeSystem::slot_in_vain(copy.events().between(e.day, e.day), led_, e.object)
                          ? 1
                          : 0;
+    }
+    // D1: the people at her door the first evening, if she did not see the evening.
+    if (door_seen_day_ != copy.days_elapsed()) {
+        if (const std::string door = wake_scene_line(true); !door.empty()) out << door << "\n";
     }
     for (const std::string& line : mourning_night_lines()) out << line << "\n";  // P1590 (Iria)
     if (neglected >= 3 && !neglected_tasks.empty()) {  // «hoy», only if she left something today (QA 3 of Uxía, 5)
@@ -2020,7 +2032,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                 if (mother != kNobody) return plain_name(mother) + " se pone de parto";
             }
             return c.detail == cut_house::kBirth ? "en tu casa nace " + who()
-                   : c.detail == cut_house::kDeath ? "en tu casa muere " + mourned_name(static_cast<PersonId>(c.who))  // P1594
+                   : c.detail == cut_house::kDeath ? own_death_cut_words(static_cast<PersonId>(c.who))  // P1594 (Iria, 26-12)
                    : c.detail == cut_house::kKinDeath ? "ha muerto " + mourned_name(static_cast<PersonId>(c.who))  // P1627
                                                    : "en tu casa, " + who() + " ha caído con calentura";
         case cut_code::kAssembly: return "hoy es la asamblea: suena el cuerno";

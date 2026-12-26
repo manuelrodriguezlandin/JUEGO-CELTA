@@ -830,7 +830,7 @@ std::string TextGame::larder_commons_line(const LarderCastro& c) const {
     return out;
 }
 
-void TextGame::larder_commons(std::ostream& out) const {
+void TextGame::larder_commons(std::ostream& out, bool food) const {
     const LarderCastro& c = *larder_->castro(castro_);
     const std::string harvest = harvest_words(world_.days_elapsed());
     out << "LO COMÚN DE " << upper(settlement_name(castro_)) << " · " << harvest << ": " << part_of_month(world_, c.harvest_day) << "\n";
@@ -838,10 +838,11 @@ void TextGame::larder_commons(std::ostream& out) const {
         out << " Leñera: para " << (c.wood_days == 1 ? std::string("un día") : std::to_string(c.wood_days) + " días") << " (lo justo: " << days_count(c.wood_just) << "; el margen: " << days_count(c.wood_margin) << ")  "
             << (c.wood_state == kSpare ? std::string("SOBRA: nadie tiene que ir a por leña") : state_word(c.wood_state)) << "\n";
         // P1615: the houses that burn more by their solar.
+        std::vector<PersonId> houses;
         for (const LarderHouse& h : larder_->houses(castro_)) {
-            if (h.members.empty() || agenda_ == nullptr) continue;
-            if (const std::string line = wood_site_line(agenda_->household_of(h.members.front())); !line.empty()) out << "   " << line << "\n";
+            if (!h.members.empty() && agenda_ != nullptr) houses.push_back(agenda_->household_of(h.members.front()));
         }
+        for (const WoodSiteLine& l : wood_site_lines(houses)) out << "   " << l.text << "\n";  // C13
     }
     const std::int64_t loads = larder_rules::pile_loads(c.stone);
     out << " Montón: " << loads << (loads == 1 ? " carga" : " cargas");
@@ -858,6 +859,8 @@ void TextGame::larder_commons(std::ostream& out) const {
         else if (loads == 0 && c.stone_state == kTight) out << " (lo que hacen ahora aún no pide piedra)";
         out << "\n";
     }
+    // C12 (QA of Uxía): the screens of the firewood and of the works say no food.
+    if (!food) return;
     if (c.need_day > 0 && c.reserve > 0) {
         out << " Reserva apartada: " << c.reserve / c.need_day << " días (" << larder_->kg_of(c.reserve) << " kg)\n";
     }
@@ -1844,7 +1847,7 @@ bool TextGame::larder_category(std::string_view word, std::ostream& out) const {
     out << pad(upper(larder_category_label(*cat)) + " · " + upper(settlement_name(castro_)) + " · día " + std::to_string(day()), 60)
         << harvest_words(world_.days_elapsed()) << ": " << part_of_month(world_, c.harvest_day) << "\n";
     if (*cat == kCatWood || *cat == kCatWorks) {
-        larder_commons(out);
+        larder_commons(out, false);
         return true;
     }
     const std::vector<LarderItemView> items = larder_items(*cat);
