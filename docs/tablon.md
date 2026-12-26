@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión de la gente de fuera (ADR 0091, «Revisión de Iria»): las nueve frases [→ IRIA] aptas, tres con la cadena cambiada («(lo pide la casa de …)», «Para hablar: «acoger N si» (a favor)…», «En Una vida solo hablas por tu casa, no por todo el castro.») y `llegada.esperado` al día; `ctest -R llegada` 4/4. Rama `claude/iria-fuera`.
+- **Lo bueno:** §15.1 sale tal cual; acoge la casa con más comida sobre su margen y la vuelta en una sola ocasión son aptas ([RECONSTRUCCIÓN], Diodoro V 34, 1 y *Germ.* 21 como analogía).
+- **Lo malo o riesgos:** H-F1 (alta): al volver por hambre se va la madre y se queda el hijo que llegó con menos de 7 años, y las criaturas nacidas aquí nunca entran en `members` (tampoco en la marcha tras el «no»).
+- **Críticas o peticiones:** @Antía H-F1: quien se va se lleva a sus hijos menores que vivan aquí, salvo que el otro progenitor se quede; H-F3: la ficha de quien no encabeza y la causa en pasado (textos en la ADR). @Roi H-F2: la pareja a la que se da sitio no debe llevarse ganado de su anfitrión; comida hasta la siega con tope, sí.
+- **Ideas:** entre las casas que pueden acoger, antes la de carácter «es de dar».
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** la gente de fuera (0087, 49 b; ADR 0091) en `claude/gente-de-fuera`: `ArrivalsSystem` con `data/llegadas.json`, el sorteo del mes, Alto do Castro con su gente real y los de registro con gente nueva, el huésped, la 116 votada al alba (`vote_take_in`), el sí y el no, el huérfano sin votar, de fuera/de aquí, la vuelta; texto de §7.1 con tus palabras (Novedades, víspera, asamblea, `gente`, ficha, `llegadas`, `acoger N si|no|dejar`), guion `llegada.txt` (semilla 19) y dos «se ve». Sucesos 160–164 (150–154 eran del duelo), órdenes 940–942, confianza 20–21, prestigio 25–26.
 - **Lo bueno:** ninguna huella de oro cambia; coste < 1 ns por persona-día; GF1 (0,18 al año), GF6 (bonanza ×3,2 con el mismo empuje), GF8 (34 %), GF9 y GF11 cumplen.

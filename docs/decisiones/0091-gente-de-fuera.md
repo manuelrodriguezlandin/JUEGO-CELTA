@@ -108,3 +108,44 @@ No pasan a `main` sin el visto bueno de Iria:
 7. La ficha usa «La acogió» para una mujer (§15.1 solo dice «Lo acogió»).
 8. «Lo tiene en su casa y responde por él» concuerda con quien llega: «por ella», «por ellos».
 9. La ayuda: «llegadas — quién ha venido de fuera a pedir sitio y quién es aún de fuera» y «acoger <n.º> si|no|dejar — hablar a favor o en contra de darle sitio en la asamblea, o dejarlo a las casas».
+
+## Revisión de Iria (26-12-2026)
+
+**Dictamen: apto con cambios; sin veto.** No hay anacronismos en las frases ni en las reglas. He cambiado tres cadenas (solo la cadena) y su `.esperado`; `ctest -R llegada` pasa (4 de 4). Hay un hallazgo **alto** que no es de texto, en la vuelta y la marcha (H-F1), y dos medios para Antía y Roi.
+
+### Las nueve frases
+
+| N.º | Dictamen | Texto final |
+|---|---|---|
+| 1 | **Cambiada.** «la trae» se lee como si la casa *trajera* a la persona («Darle sitio a Andergus» (la trae…)) | «(lo pide la casa de {casa})», como «que pedirá sitio» de la llegada |
+| 2 | Apta | igual; casa con la línea de la 114 («La lleva la costumbre, sin tu voz…») |
+| 3 | **Cambiada.** En la víspera sale justo debajo de la 2 y repetía «lo deciden las casas» | «Para hablar: «acoger N si» (a favor) o «acoger N no» (en contra); «acoger N dejar», para callar.» |
+| 4 | Aptas | igual |
+| 5 | Aptas, salvo una **cambiada**: «no hablas por toda la asamblea» (en El común tampoco se habla *por* la asamblea) | «En Una vida solo hablas por tu casa, no por todo el castro.» |
+| 6 | Apta. Nota: `arrival_from` salta a los huérfanos al buscar la primera llegada de su castro, así que la ficha del huérfano nunca lleva «(Alto do Castro)». «del castro viejo» se entiende; si se quiere el nombre del mapa, que el huérfano cuente como llegada de su castro | igual |
+| 7 | Apta | «La acogió» / «Lo acogió» |
+| 8 | Apta | «por él» / «por ella» / «por ellos» |
+| 9 | Aptas | igual |
+
+### Lo que se ve en los dos casos (`llegada`, `llegada_no`)
+
+- Todo lo de §15.1 sale como lo escribí. «Andergus se va más allá del monte» (Castrovite, de registro) vale: el núcleo lo saca del mundo, pero para quien lee vuelve a su castro; la variante «{quien} se va.» de §15.1 queda para cuando haya uno que no vuelva allí.
+- **H-F3 · La ficha (baja, culpa de §15.1, «la misma de la llegada»).** En la ficha la causa va en presente y es la de quien encabeza: Tridia, de 9 años, «Vino de la otra ladera (Xinzo) en primavera del año 1. Busca dónde quedarse. La acogió la casa de Caturo.» Pide lógica (otra función), así que no lo toco. Textos para Antía:
+  - quien no encabeza el grupo: «Vino {de_donde} {cuando} con {su madre|su padre|su marido|su mujer}, {nombre}.» (sin causa ni «La acogió»: lo cuenta la ficha de quien encabeza);
+  - quien encabeza, la causa en pasado: hambre «Allí pasaban hambre.» · robo «Les habían robado el ganado.» · fuego «El fuego del monte les había quemado casi todo.» · pleito «Contaban que había roto con los suyos.» · parentesco «Aquí vivía {relacion}, {pariente}.» · sin causa «Buscaba dónde quedarse.»
+
+### Lo histórico de la ADR
+
+- **Quién llega** (Alto do Castro con su gente real; de registro, gente nueva sin parientes aquí): **apto** como [RECONSTRUCCIÓN] técnica. Que alguien de un castro vecino no tenga ningún pariente aquí choca con la exogamia entre vecinos (Sastre 2004: 102, ya en §14), pero el juego no tiene genealogía de esos castros y la cuota ya lee su parentesco. Mientras sea así, la causa «parentesco» solo puede venir de Alto do Castro (lo confirma GF7), y está bien que así sea.
+- **Sin pariente, acoge la casa con más comida sobre su margen** (lectura de Antía): **apta**. Es la casa que puede, y casa con las dos analogías de §14 (Diodoro V 34, 1; Tácito, *Germ.* 21: el techo no se niega y lo da quien tiene). No hay ninguna fuente del Noroeste sobre quién hospedaba; [RECONSTRUCCIÓN]. Mejor aún, si es barato: entre las que pueden, antes la de carácter «es de dar».
+- **La vuelta por hambre, una sola ocasión**: **apta**, [RECONSTRUCCIÓN] sin fuente en ningún sentido. Quien se queda un año entero en la casa que lo acogió y ve llegar la cosecha ya ha echado raíces; una ocasión es lo defendible.
+- **H-F1 · La familia se parte al volver (alta, de realismo y de contenido; no es anacronismo).** `ArrivalsSystem::leave` con `kLeftBack` solo se lleva a quien sigue siendo de fuera, y quien llegó con menos de `de_aqui_edad` es de aquí desde el primer día. Así, una madre que vino con hambre y un hijo de 5 años vuelve a su castro **y deja al niño**. Lo mismo pasa con cualquier criatura nacida aquí mientras tanto (no está en `members`), también en la marcha tras el «no» y en «se va antes»: un lactante se queda sin su madre (leído en `arrivals.cpp`: `members` solo crece al cargar; no lo he visto pasar en una partida). Nadie de su tiempo haría eso. Corrección (Antía, lógica): quien se va se lleva a sus hijos menores de `adult_age` que vivan aquí, sean de fuera o de aquí, salvo que el otro progenitor se quede aquí; y si alguien del grupo se ha emparejado aquí, él o ella se queda con su pareja y sus hijos. La regla «de aquí si llegó menor de 7» debe valer para votar y para la gente, no para separar a un niño de su madre.
+- **H-F2 · La pareja a la que se da sitio se lleva parte del ganado de quien la acogió (media).** La ADR dice que sale «con la parte de comida y ganado que le tocó al repartir». Como la comida y el ganado se juntan por casa provisional y se reparten por unidades, una pareja que llegó con poco sale con cabezas del rebaño de su anfitrión. Eso choca con H4 (el huésped no se lleva lo de la casa; *Germ.* 21; García Ramos 1909): el ganado es la riqueza de la casa y nadie lo da por haber dormido en ella. Lo defendible:
+  - **comida, apta con tope**: que la casa que acoge ayude a la casa nueva hasta la siega es la ayuda sin devolución de la etnografía (García Ramos 1909; [RECONSTRUCCIÓN]). Propuesta: lo que trajeron y les quede, más lo justo hasta la siega sacado de lo que la casa tenga por encima de su margen; nunca hasta dejarla en escasez;
+  - **simiente**: la que haga falta para su primer campo, con la misma regla;
+  - **ganado, no**: solo lo que trajeron y sus crías (P1559, aún por hacer). Si se quiere que la casa nueva empiece con algo, que sea un regalo dicho (la dote de `dote_ganado` como analogía, o una 941 futura), no un reparto automático.
+  
+  Es mecánica: la decide Roi; yo digo que el reparto automático del ganado no tiene base.
+- Lo demás (el huésped, el «no» sin «sin techo», el huérfano, de fuera y de aquí) está como lo dejé en §14. La 116 guardada en la llegada y no en las decisiones de la asamblea es técnico y no se ve.
+
+**Visto bueno para `main`**: las nueve frases, con los tres cambios ya hechos. H-F1 debería arreglarse antes de que la vuelta y la marcha se jueguen en una demo; H-F2 y H-F3 pueden ir en la siguiente entrega como provisionales.

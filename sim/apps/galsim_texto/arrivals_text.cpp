@@ -229,8 +229,8 @@ void TextGame::show_take_in(const AssemblyDecision& d, bool probe, std::ostream&
     if (a == nullptr || a->members.empty()) return;
     const std::string who = arrival_who(*a);
     // §15.1: «Darle sitio a {quien}» (with a group: «… y los suyos»).
-    out << "  «Darle sitio a " << who << (a->members.size() > 1 ? " y los suyos" : "") << "» (la trae "
-        << arrival_house(a->host) << ")\n";  // [→ IRIA] «(la trae la casa de …)»
+    out << "  «Darle sitio a " << who << (a->members.size() > 1 ? " y los suyos" : "") << "» (lo pide "
+        << arrival_house(a->host) << ")\n";  // Iria (ADR 0091): «(lo pide la casa de …)»
     if (!probe) {
         out << "  → ";
         if (d.outcome == assembly_outcome::kPassed) {
@@ -251,8 +251,8 @@ void TextGame::show_take_in_eve(std::int64_t day, std::ostream& out) const {
         if (!d) continue;
         show_take_in(*d, true, out);
         // [→ IRIA] the order beside it.
-        out << "      La llevan las casas solas; «acoger " << a.number << " si» o «acoger " << a.number
-            << " no» para hablar, «acoger " << a.number << " dejar» para callar.\n";
+        out << "      Para hablar: «acoger " << a.number << " si» (a favor) o «acoger " << a.number
+            << " no» (en contra); «acoger " << a.number << " dejar», para callar.\n";
     }
 }
 
@@ -304,7 +304,7 @@ void TextGame::arrival_command(std::span<const std::string_view> words, std::ost
         return;
     }
     if (life_ != nullptr && life_->mode() == play_mode::kLife) {
-        out << "En Una vida no hablas por toda la asamblea.\n";  // [→ IRIA]
+        out << "En Una vida solo hablas por tu casa, no por todo el castro.\n";  // [→ IRIA]
         return;
     }
     if (words.size() != 2) {
