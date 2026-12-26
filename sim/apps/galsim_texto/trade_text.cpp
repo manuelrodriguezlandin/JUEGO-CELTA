@@ -101,10 +101,35 @@ std::string TextGame::trade_event_line(const Event& e) const {
         std::string got_words = trade_amount(got, trade_value::got_qty(e.value), food);
         // [→ IRIA] the seed: «a cambio de unos 20 kg de mijo para sembrar».
         if (lack == trade_lack::kSeed) got_words += " para sembrar";
-        return "la casa de " + head_name(house_head(e.subject)) + " da " + trade_amount(gave, trade_value::gave_qty(e.value), false) +
-               " a la de " + head_name(house_head(e.object)) + " a cambio de " + got_words + ".";
+        std::string gave_words = trade_amount(gave, trade_value::gave_qty(e.value), false);
+        // E3c: a counter-offer taken with a second thing of hers (the event 102 of that trade).
+        if (trade_value::origin_of(e.value) == trade_origin::kOffer) {
+            for (const Event& o : world_.events().between(e.day, e.day)) {
+                if (o.kind != event_kind::kTradeOffer || &o <= &e) continue;
+                const offer_value::Offer v = offer_value::unpack(o.value);
+                if (offer_value::done(v.reply) && v.extra != trade_good::kNone && house_head(o.subject) == house_head(e.object)) {
+                    gave_words += " y " + (trade_good::is_head(v.extra) ? heads_words(trade_good::species_of(v.extra), v.extra_qty)
+                                                                        : trade_amount(v.extra, v.extra_qty * (food_ != nullptr ? food_->good_kcal_per_kg(v.extra) : 3380), false));
+                }
+                break;
+            }
+        }
+        return "la casa de " + head_name(house_head(e.subject)) + " da " + gave_words + " a la de " + head_name(house_head(e.object)) +
+               " a cambio de " + got_words + ".";
     }
     if (e.kind != event_kind::kTradeRefused) return {};
+    // E3c: your errand 910 that did not end in a trade (subject: the house that said no). [→ IRIA]
+    if (trade_value::refused_origin(e.value) == trade_origin::kErrand) {
+        if (!ours(e.subject) || !ours(e.object)) return {};
+        const std::string a_name = head_name(house_head(e.subject));
+        const std::string b_name = head_name(house_head(e.object));
+        switch (trade_value::reason_of(e.value)) {
+            case trade_reason::kNotHeard: return "la casa de " + a_name + " no te hizo caso: no habló con la de " + b_name + " de ningún trato.";
+            case trade_reason::kOffended:
+                return "a la casa de " + a_name + " le pareció poco lo que le daba la de " + b_name + ", y se ofendió contigo.";
+            default: return "la casa de " + b_name + " y la de " + a_name + " hablaron de un trato y no se pusieron de acuerdo.";
+        }
+    }
     if (trade_value::refused_lack(e.value) != trade_lack::kHunger || !ours(e.object)) return {};
     // Once every four weeks for the same house.
     for (const Event& o : world_.events().between(std::max<std::int64_t>(0, e.day - 27), e.day)) {

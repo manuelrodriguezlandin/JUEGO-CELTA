@@ -501,6 +501,7 @@ OrderResult FoodSystem::life_order(World& world, const Order& order) {
 }
 
 OrderResult FoodSystem::economy_order(World& world, const Order& order) {
+    if (order_kind::is_trade(order.kind)) return trade_order(world, order);  // E3c (food_trade.cpp)
     if (order.kind == order_kind::kOpenReserve) return open_reserve(world, order);
     if (order.kind >= order_kind::kLifeAskLoan && order.kind <= order_kind::kLifeForgive) return life_order(world, order);
     if (order.kind != order_kind::kAskLend && order.kind != order_kind::kAskForgive) return OrderResult::not_mine();

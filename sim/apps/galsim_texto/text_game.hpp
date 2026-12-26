@@ -83,6 +83,10 @@ struct NewsInfo {
     std::uint32_t fevers = 0;      // the colds: with fever
 };
 
+// The measures of the guide §4.2 (§20 of the bank, debts_text.cpp): «un poco», «medio cesto»,
+// «un cesto», «una carga», «dos cargas»… (no kilos in the mouth of the people).
+std::string measure_words(std::int64_t kg);
+
 struct GameOptions {
     std::uint64_t seed = 42;
     std::int32_t start_year = from_bce(300);
@@ -629,6 +633,23 @@ private:
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_trade(std::ostream& out) const;
+    // E3c (ADR 0083, §17.6-§17.7): the table (table_text.cpp). El común: «cambiar <casa A> <casa B>
+    // <cosa que da A> por <n> <cosa que recibe A>» (910). Una vida: «ofrecer <casa> <n> <cosa> por <n>
+    // <cosa>» (912), «tantear <casa> <n> <cosa> por <cosa>» (915), «aceptar» / «rechazar» (913),
+    // «mesa <casa>», the trade of the week offered to her house (approach kTrade, «responder <1-2>»,
+    // 914) and what is heard of who has to spare what her house lacks (`sabes`).
+    void errand_trade_command(std::span<const std::string_view> words, std::ostream& out);
+    void table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
+    void show_table(std::span<const std::string_view> words, std::ostream& out) const;
+    const LifeSystem::Approach* trade_offered() const;
+    std::string trade_offer_words(const LifeSystem::Approach& a) const;
+    std::string trade_offer_answer(std::size_t answer) const;
+    bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
+    std::vector<std::string> trade_heard_lines() const;
+    // Their words for a reply of the table (event 102), and a thing in the people's words
+    // («dos ovejas», «un cesto de cebada»; with `article`, «la cebada», «las ovejas»).
+    std::string table_reply_words(const offer_value::Offer& o) const;
+    static std::string people_amount(std::uint8_t good, std::int64_t qty, bool article = false);
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).

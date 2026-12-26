@@ -405,6 +405,8 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
         if (r.kind != request.kind) return false;
         if (r.kind == order_kind::kPersonNight) return true;
         if (r.kind == order_kind::kPersonTalk || r.kind == order_kind::kPersonLead) return false;
+        // E3c: each round of the table counts (912, 913, 915 add up); 914 is one answer per house.
+        if (order_kind::is_life_trade(r.kind)) return r.kind == order_kind::kLifeTradeAnswer && r.target == request.target;
         // 607: the answer to a chat (p0) and the one to the request for food (p2 = 1) are apart.
         if (r.kind == order_kind::kTalkAnswer && r.params[2] != request.params[2]) return false;
         return r.params[0] == request.params[0];
@@ -1365,6 +1367,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "                         («ayuda robos»: los tres caminos para averiguar quién fue)\n"
                "  pedir <casa> [semanas] · pedir <casa> simiente <cultivo>   tu casa pide a una casa pariente\n"
                "  devolver <casa> [porcentaje] · perdonar <casa>   lo que tu casa debe a otra, o lo que otra le debe\n"
+               "  mesa [<casa>]          las casas con las que puedes tratar, o lo tuyo y lo que vale para ellos\n"
+               "  ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa> · tantear <casa> <cuánto> <cosa> por <cosa>\n"
+               "                         cambiar con otra casa (kilos de grano o cabezas); «tantear» pregunta qué os darían\n"
+               "  aceptar · rechazar     la contraoferta que te han hecho hoy\n"
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
         return true;
     }
@@ -1698,6 +1704,14 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     if (command == "responder") return talk_command(rest, out);
     if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {
         life_debt_command(command, rest, out);  // E2d (§16.6): 903, 904, 906
+        return true;
+    }
+    if (vida() && (command == "ofrecer" || command == "tantear" || command == "aceptar" || command == "rechazar")) {
+        table_command(command, rest, out);  // E3c (§17.7): 912, 913, 915
+        return true;
+    }
+    if (vida() && command == "mesa") {
+        show_table(rest, out);
         return true;
     }
     if (vida() && (command == "perseguir" || command == "encuentro")) {
@@ -2145,6 +2159,7 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
                    (answers.empty() ? std::string(" (dar comida de casa a casa llegará con el comercio)") : "\n " + answers);
         }
         case approach_code::kLend: return lend_words(a);  // E2d (§16.6, P1279)
+        case approach_code::kTrade: return trade_offer_words(a);  // E3c (§17.7, P1133)
         case approach_code::kHelp: {
             // P546: whoever is with her asks her to change to their task here, now.
             const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);

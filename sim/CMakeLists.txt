@@ -91,7 +91,7 @@ endif()
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
-            apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/table_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/mourning_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
             apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
@@ -153,7 +153,7 @@ if(GALSIM_BUILD_CLI)
 
   # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
   add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp apps/economy_criteria/e3.cpp
-                 apps/economy_criteria/despensa2.cpp)
+                 apps/economy_criteria/e3c.cpp apps/economy_criteria/despensa2.cpp)
   target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.
@@ -185,6 +185,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_food.cpp
     tests/test_food_life.cpp
     tests/test_trade.cpp
+    tests/test_table.cpp
     tests/test_herd.cpp
     tests/test_skills.cpp
     tests/test_construction.cpp

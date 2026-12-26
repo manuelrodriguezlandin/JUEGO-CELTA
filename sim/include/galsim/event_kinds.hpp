@@ -524,7 +524,10 @@ inline constexpr std::uint32_t kFireOnYours = 11;  // the burn you ordered (720)
 // The economy (E2d, ADR 0079; recorded by the prestige system, object = settlement).
 inline constexpr std::uint32_t kLoanUnpaid = 12;    // what you asked a house to lend (900) did not come back
 inline constexpr std::uint32_t kForgiveThanks = 13; // a house forgiven on your errand (902) thanks you
-// 14 is kept for the trade's offence (kTradeOffended, E3c; economia.md §17, P1135).
+// E3c (economia.md §17.6-§17.8, P1135): a house took offence at a trade you
+// put to it (910, by the prestige) or offered it (912 in Una vida, recorded by
+// the food: subject = its head, object = the led person; not summed, as 7-10).
+inline constexpr std::uint32_t kTradeOffended = 14;
 inline constexpr std::uint32_t kGoalMet = 15;       // the goal of the year you chose was met (P1349)
 // P1399 c): with the command on, no house starts above techo_pasivo_confianza
 // (recorded once, on the day it is enabled; not told in the report).

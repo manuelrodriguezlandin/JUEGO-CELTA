@@ -1128,6 +1128,69 @@
       "nota": "E3 (§17.3): lo más que corre la Palabra el punto medio."
     },
     {
+      "id": "ofensa",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§5.1, §17.6-§17.7): una casa se ofende si lo que le dan le vale menos de esta parte de lo que le piden (aprecio de cada lado, el suyo)."
+    },
+    {
+      "id": "confianza_ofensa",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "confianza",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§17.6-§17.8, causa de confianza 14): lo que baja la confianza en ti de la casa que se ofende por un trato que le propones (910) u ofreces (912)."
+    },
+    {
+      "id": "paciencia_base",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "vueltas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§5.1, §17.7): las vueltas que aguanta una casa en la mesa de Una vida por semana: -1 si quien la encabeza es celosa, +1 con lazo de grado 2, +1 si tu Palabra es alta; ofenderse quita una más."
+    },
+    {
+      "id": "paciencia_min",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "vueltas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§5.1): la paciencia de una casa, como poco (antes de ofenderse)."
+    },
+    {
+      "id": "paciencia_max",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "vueltas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§5.1): la paciencia de una casa, como mucho."
+    },
+    {
+      "id": "espera_trueque_vida_dias",
+      "tipo": "parametro",
+      "valor": 0,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E3c (§17.7, E-M27; palanca para Roi, apagada con 0): una casa que ofreció el trato de la semana a la casa de tu persona no se lo vuelve a ofrecer hasta pasados estos días (como espera_pedir_vida_dias en la ayuda)."
+    },
+    {
+      "id": "palabra_paciencia_nivel",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "nivel",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/habilidades.md",
+      "nota": "E3c (§5.1, §17.7): desde este nivel de Palabra de tu persona («Trato justo», habilidades.md §6), una vuelta más de paciencia en la mesa."
+    },
+    {
       "id": "vacuno",
       "tipo": "especie",
       "partos_por_cabeza": 0.6,

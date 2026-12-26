@@ -1152,6 +1152,10 @@ bool TextGame::talk_command(std::span<const std::string_view> rest, std::ostream
             if (const LifeSystem::Approach* lend = lend_asked(); lend != nullptr && lend->slot == slot_) {
                 return lend_answer_command(static_cast<std::size_t>(rest[0][0] - '1'), out);
             }
+            // E3c (§17.7): in the slot of the trade of the week offered to her house, the answer is to it (914).
+            if (const LifeSystem::Approach* offered = trade_offered(); offered != nullptr && offered->slot == slot_) {
+                return trade_offer_answer_command(static_cast<std::size_t>(rest[0][0] - '1'), out);
+            }
             // P972: in the slot of the request for food, the answer is to it.
             for (const LifeSystem::Approach& a : life->today()) {
                 if (a.motive == approach_code::kFood && a.slot == slot_ && copy_ != nullptr && life->today_day() == copy_->days_elapsed()) {
@@ -1344,6 +1348,7 @@ void TextGame::show_known(std::ostream& out) const {
         if (std::find(side_lines.begin(), side_lines.end(), line) == side_lines.end()) side_lines.push_back(line);
     }
     for (const std::string& line : side_lines) out << "  - " << line << "\n";
+    for (const std::string& line : trade_heard_lines()) out << "  - " << line << "\n";  // E3c (§17.7)
     out << "Lo que has prometido:\n";
     // Q2-1: the copy has lived today and closed today's promises; those of today whose slot
     // has not ended yet come from the world before today (life_), the rest from the copy.
