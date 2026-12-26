@@ -177,6 +177,43 @@ std::vector<ConstructionSystem::SiteValue> TextGame::site_view(PersonId house, s
     return values;
 }
 
+PersonId TextGame::site_begun_by(PersonId house, std::size_t site) const {
+    if (!sites_on() || house == kNobody || site == solar_code::kNoSite) return kNobody;
+    const std::int64_t tomorrow = world_.days_elapsed() + 1;
+    const std::vector<std::pair<WorkId, std::size_t>> sent = sites_sent();
+    for (const ConstructionSystem::Work& w : construction_->works()) {
+        if (w.settlement != castro_ || w.owner == kNobody || !construction_->in_site_window(w, tomorrow)) continue;
+        const PersonId other = agenda_->household_of(w.owner) != kNobody ? agenda_->household_of(w.owner) : w.owner;
+        if (other == house || !ConstructionSystem::begun(w) || construction_->site_of(w) != site) continue;
+        // Sent elsewhere today: it leaves the solar of its own accord.
+        if (std::any_of(sent.begin(), sent.end(), [&](const auto& s) { return s.first == w.id && s.second != site; })) continue;
+        return other;
+    }
+    return kNobody;
+}
+
+// QA 6 C6: a hut already standing (habitable or finished) is a house; one still going up, «otra».
+std::string TextGame::site_taken_words(const ConstructionSystem::SiteValue& v) const {
+    const ConstructionSystem::Work* w = v.work != kNoWork ? construction_->find(v.work) : nullptr;
+    if (w != nullptr && w->status != build_code::kBuilding) return "Aquí ya hay una casa.";
+    return "Aquí ya se va a levantar otra.";
+}
+
+std::string TextGame::site_order_line(OrderId number) const {
+    const Order* o = world_.orders().find(number);
+    const ConstructionSystem::Work* w = o != nullptr && construction_ != nullptr ? construction_->find(o->target) : nullptr;
+    if (w == nullptr || o->params[0] < 1) return {};
+    const PersonId house = agenda_->household_of(w->owner) != kNobody ? agenda_->household_of(w->owner) : w->owner;
+    return "La " + lower_first(site_house_words(house)) + " levanta su cabaña en el sitio " + std::to_string(o->params[0]) +
+           (options_.details ? " (orden " + std::to_string(number) + ")." : ".");
+}
+
+std::string TextGame::site_begun_words(PersonId other) const {
+    const PersonId head = house_head(other);
+    return "Aquí tiene empezada su cabaña la casa de " + unique_name(head != kNobody ? head : other) +
+           ": tendrá que volver a empezarla en otro sitio.";
+}
+
 std::vector<TextGame::SiteCardLine> TextGame::site_card() const {
     std::vector<SiteCardLine> card;
     if (!sites_on()) return card;
@@ -228,6 +265,9 @@ std::vector<TextGame::SiteCardLine> TextGame::site_card() const {
             ++wanting;
         }
         if (wanting == 1) line.same_as = first;
+        if (line.chosen == solar_code::kNoSite) {
+            line.displaces = site_begun_by(line.house, line.taken_by != kNobody ? line.next : line.prefers);
+        }
         card.push_back(line);
     }
     return card;
@@ -284,15 +324,28 @@ void TextGame::show_site_card(std::ostream& out) const {
                 out << "    (" << plain_name(house_head(line.same_as)) << " y " << plain_name(house_head(line.house))
                     << " querían el mismo.)\n";
             }
+            // P1612: once for each begun hut, under the first house whose favourite it stands on.
+            if (line.displaces != kNobody &&
+                std::none_of(card.begin(), card.begin() + (&line - card.data()),
+                             [&](const SiteCardLine& before) { return before.displaces == line.displaces; })) {
+                out << "    " << site_begun_words(line.displaces) << "\n";
+            }
         }
         out << "Si no eliges, mañana cada casa irá al sitio que prefiere.\n";
     } else {
         const std::span<const Person> all = world_.people().all();
+        const auto couple_of = [&](const SiteCardLine& line) {
+            const PersonId head = house_head(line.house);
+            const PersonId partner = head != kNobody && demography_ != nullptr ? demography_->partner_of(head) : kNobody;
+            return line.members == 2 && partner != kNobody && agenda_->household_of(partner) == line.house ? partner : kNobody;
+        };
+        // QA 6 C8: one way of naming for the whole card (the couple only if every line is one).
+        const bool couples = std::all_of(card.begin(), card.end(), [&](const SiteCardLine& l) { return couple_of(l) != kNobody; });
         for (const SiteCardLine& line : card) {
             // «{ella} y {él} van a levantar su cabaña»: a couple without children; else the house.
             const PersonId head = house_head(line.house);
-            const PersonId partner = head != kNobody && demography_ != nullptr ? demography_->partner_of(head) : kNobody;
-            if (line.members == 2 && partner != kNobody && agenda_->household_of(partner) == line.house) {
+            const PersonId partner = couple_of(line);
+            if (couples) {
                 const PersonId she = all[head - 1].sex == Sex::Female ? head : partner;
                 const PersonId he = she == head ? partner : head;
                 out << unique_name(she) << " y " << unique_name(he) << " van a levantar su cabaña: ¿dónde?\n";
@@ -306,6 +359,7 @@ void TextGame::show_site_card(std::ostream& out) const {
             } else {
                 out << ". Si no eliges, irán mañana.\n";
             }
+            if (line.displaces != kNobody) out << "  " << site_begun_words(line.displaces) << "\n";
         }
     }
     out << "«sitios <casa>» enseña sus sitios y «sitio <casa> <n.º>» le da uno.\n";
@@ -328,7 +382,7 @@ bool TextGame::site_sheet(PersonId house, std::size_t site, std::ostream& out) c
         return true;
     }
     if (v.free == solar_code::kTaken) {
-        out << "Aquí ya se va a levantar otra.\n";
+        out << site_taken_words(v) << "\n";
         return true;
     }
     const PersonId head = house_head(house);
@@ -364,6 +418,11 @@ bool TextGame::site_sheet(PersonId house, std::size_t site, std::ostream& out) c
     const ConstructionSystem::Work* own = construction_->window_hut(world_, house, world_.days_elapsed() + 1);
     if (own != nullptr && ConstructionSystem::begun(*own) && construction_->site_of(*own) == v.site) {
         out << "  Ya está empezada aquí.\n";
+        if (shown.size() > 1) shown.pop_back();
+    }
+    // P1612: another house's begun hut stands here; it goes before the reasons (before the click).
+    if (const PersonId other = site_begun_by(house, v.site); other != kNobody) {
+        out << "  " << site_begun_words(other) << "\n";
         if (shown.size() > 1) shown.pop_back();
     }
     for (const std::uint8_t k : shown) {
@@ -486,7 +545,7 @@ void TextGame::site_command(std::span<const std::string_view> words, std::ostrea
         return;
     }
     if (values[at].free == solar_code::kTaken) {
-        out << "Aquí ya se va a levantar otra.\n";
+        out << site_taken_words(values[at]) << "\n";
         return;
     }
     OrderRequest request;

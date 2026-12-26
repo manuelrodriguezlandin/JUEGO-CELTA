@@ -111,6 +111,14 @@ Lo programa Antía con el diseño de Roi (§5.8.1) y las palabras de Iria (§5.8
 
 Mis dos dictámenes chocaban (§5.8.2 del 24-12 decía «la muralla»; la revisión de colocar, «el parapeto»). Queda **«el parapeto»** en lo que ve el jugador, en las cabezas del abrigo («Al abrigo del parapeto: …», «A la sombra del parapeto en invierno: …») y en cualquier texto sobre la defensa de tierra de Castrolandín. Motivo: Castrolandín tiene un parapeto de tierra y piedra, no una muralla de piedra (Ayán coord. 2002: 51; `paleoambiente.md` §1.3), y «muralla» promete piedra. «Parapeto» es castellano corriente («parapetarse»), no jerga. Descarto «muro de tierra» (suena a tapia) y «terraplén» (suena a obra de carretera). «La muralla» queda para los castros que la tengan de piedra. §5.8.2 de `construccion.md` corregido.
 
+### Tercera vuelta de colocar (Antía, P1609–P1612 y QA 6; 25-12-2026)
+
+- **P1609:** `sitio_bueno_nota` pasa de 2 a 1 en `construccion.json` (una línea de datos). El estado no entra en la huella ni en lo que elige la casa sola: las huellas de oro no cambian.
+- **P1610:** el tope de K4a pasa a 21,0 % en `galsim_build_criteria`, con el motivo en un comentario (es el coste que colocar debe enseñar; por encima, vuelve a Roi).
+- **P1611** (los abrigos, primero a los solares que aún no se ofrecen) ya estaba en la segunda vuelta; Roi lo confirma.
+- **P1612, el aviso antes del clic**, con la frase de Iria: «Aquí tiene empezada su cabaña la casa de …: tendrá que volver a empezarla en otro sitio.». `TextGame::site_begun_by` es la única definición (la cabaña de otra casa en su ventana, empezada, en ese solar y no mandada hoy a otro). La ficha lo dice como primera línea tras la cabecera (ocupa el hueco de una razón, como «Ya está empezada aquí.»), y llega a Unreal por `galsim_game_site_sheet` sin cambiar la interfaz C. La tarjeta lo dice una vez por cabaña, bajo la primera casa sin elegir cuyo favorito es ese solar. Caso «se ve» `sitios_desplaza`.
+- **QA 6 de Uxía:** C4, la 404 aplicada sale en las Novedades como «La casa de X levanta su cabaña en el sitio N.», con el número de orden solo con `--pruebas`. C6, «Aquí ya hay una casa.» cuando lo que ocupa el solar ya es vivienda; mientras se levanta, sigue «Aquí ya se va a levantar otra.» [→ IRIA: la frase es de Uxía]. C8, una tarjeta nombra todas sus casas de la misma manera: la pareja solo si todas las líneas son parejas. C3 se queda como está («el parapeto», Iria). C1, C2, C5, C7 y C9 quedan para la vuelta de Roi (P1613).
+
 ## Consecuencias
 
 - La partida de la fundación cambia (las casas construyen de verdad y la norma 100 siembra menos), así que la huella de oro cambia; los mundos sin construcción no.

@@ -318,8 +318,15 @@ public:
         std::size_t chosen = solar_code::kNoSite;   // given today (order 404 for tomorrow)
         std::uint8_t chosen_state = solar_code::kFair;
         std::uint8_t chosen_reason = solar_code::kNoReason;
+        PersonId displaces = kNobody;      // P1612: the house whose begun hut stands on its favourite
     };
     std::vector<SiteCardLine> site_card() const;
+    // P1612: the other house whose begun hut stands on `site` and would have to start again elsewhere
+    // if `house` were given it (its hut not sent elsewhere today); kNobody if none.
+    PersonId site_begun_by(PersonId house, std::size_t site) const;
+    std::string site_begun_words(PersonId other) const;  // Iria's words for it (ADR 0043, P1612)
+    std::string site_taken_words(const ConstructionSystem::SiteValue& v) const;  // QA 6 C6
+    std::string site_order_line(OrderId number) const;  // QA 6 C4: the applied order 404 in the report
     bool site_card_founding() const;  // the huts of the card are those of the arrival (the card of the year 1)
     // A house's solars as the text says them: provisional (the other huts of the card do not take
     // their place) and with the choices sent today for other houses taken (`chosen_by`, the house).

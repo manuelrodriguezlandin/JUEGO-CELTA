@@ -1776,11 +1776,11 @@
     {
       "id": "sitio_bueno_nota",
       "tipo": "parametro",
-      "valor": 2,
+      "valor": 1,
       "unidad": "nota",
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion.md",
-      "nota": "Suma de las cuatro notas desde la que el sitio es bueno, si ninguna está en −2 (P1485)."
+      "nota": "Suma de las cuatro notas desde la que el sitio es bueno, si ninguna está en −2 (P1485; +1 desde P1609: con +2 solo el 29 % de las casas encontraba uno libre en su turno)."
     },
     {
       "id": "sitio_malo_nota",
