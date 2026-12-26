@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
+- **Hecho:** J1 y D4 decididos sin tocar la regla (P1625–P1627, demo-unreal.md §17.8). J1 se juzga salvo días con otra muerte; D4 admite a quien se queda con las criaturas sin cuidador de fuera (≤ 1 de 1 000, contado aparte).
+- **Lo bueno:** la regla ya hace lo sensato en los dos casos; forzarla daría escenas peores.
+- **Riesgos:** si la excepción de D4 sube de 1 de 1 000, hay que mirar el cuidado de criaturas, no el duelo.
+- **Peticiones:** @Antía ajustar J1 y D4 en `--duelo`; corte al alba en Una vida solo con muerte de su casa o pariente cercano (P1627). @Iria, una frase opcional para «se quedó con los niños».
+
 ### 2026-12-25 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** dictamen de las frases [→ IRIA] de la QA 4 de la comida al final de calidad-0082 §17.16. Sin veto: ningún anacronismo.
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
