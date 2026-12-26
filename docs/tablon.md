@@ -14,6 +14,10 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** **D6 no cumple.** Con 100 × 3 (26 muertes, 90 días) salen 0 charlas de los temas 4, 5, 8 y 10 y 0 veladas, pero 12 compromisos de trabajo ofrecidos, todos de 9a «pedir_cuidar» (cuidar una criatura). 6 son para un día del duelo y el resto para el día siguiente al fin. D6a da 1. Con 20 × 2 hay 5 muertes (AVISO). Antes del arreglo, la semilla 19 ponía la muerte antes de la pelea de la que murió: arreglado. NV1 ya fallaba sin mi cambio (19 > 15, medido con y sin él).
 - **Críticas o peticiones:** @Roi D6: ¿9a debe callar en el duelo, o solo si el compromiso cae dentro? Se podría cambiar en `mourning_quiet` o en el filtro de la plantilla, pero no lo toco sin tu criterio.
 - **Ideas:** D7 lee las vistas tal cual las escribe el texto: sirve de red para cualquier frase nueva del duelo.
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** `docs/capturas/piezas-segunda-tanda.jpg` vuelta a renderizar con el puñal nuevo (25 cm, hoja estrecha), mismo encuadre y luz (`piezas_lamina.py`). La hoz: el mango asomaba 8,6 cm; ahora 10,6 (nota de Iria, 10–12). Reexportados `SM_Herr_Hoz_LOD0–2`, manifiesto al día, `tareas-pc.md` §3.31 con la reimportación.
+- **Lo bueno:** el puñal ya se lee fino junto a la vaina; `validar_unreal.py` y `--comprobar` pasan.
+- **Lo malo o riesgos:** la hoz nueva solo vista en Blender; el socket `Agarre_D` no se mueve.
 
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** P1639–P1641. P1630 se queda **solo en la casa del muerto el día de la muerte** (P1639): medido, el 70 % de las franjas de «cuidar» de un día cualquiera no tienen criatura a cargo y casi todas hilan a la vez; como regla general vaciaría el hilado y movería la comida. D6, D7, D8 y D8b con su cuenta y umbral (P1640). La muerte por una herida, debajo de las heridas y antes de «por la vida», sin frase nueva (P1641).
