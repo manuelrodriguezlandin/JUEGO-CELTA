@@ -1105,6 +1105,7 @@ Tandas: **larga** 100 × 50 con vecinos, conflictos y llegadas; **pares** 40 × 
 | CF18-d, la respuesta «no» | «Les dices que no. Se vuelven a su castro.» | |
 | CF18-d, la despedida (te vas) | «Por la mañana sales con {Ambatus} y los suyos camino de su castro. Llevas lo tuyo y dos cabras de la casa.» · «Desde hoy vives con {grupo}.» | Después, el relevo (`life_relay`) |
 | CF18-d, viene a tu casa | «Mañana viene {Ambatus} a vivir con vosotros.» | Al día siguiente, la línea del alba |
+| Quién se muda, tercera razón (padres que cuidar; Iria, 26-12, cuarta tanda) | «Viene ella, porque él cuida de su madre.» | «de su padre» o «de sus padres» según quién viva; al revés, «Va él, porque ella cuida de …». Nunca «obligación» ni «deber»: la razón dicha, sin juicio |
 
 Nada de lo de arriba muestra la intimidad: el cortejo se entiende por las charlas y la boda se dice en una palabra. Lo vuelvo a mirar en la rama de CF18-b y de CF18-d, con sus casos «se ve».
 

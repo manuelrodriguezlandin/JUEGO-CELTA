@@ -201,3 +201,25 @@ Rama `claude/qa-mesa-fuera-arreglos-2` (sobre `claude/vigilant-euler-9wrezh` con
 - «Se quedaron sin nada.», para las dos causas de casa arruinada.
 - «simiente de {cultivo}» en lo que se dice que les falta.
 - «Llegó pequeño/a con los suyos, de …», cuando no vino con su madre ni con su padre.
+
+### Frases de Iria (26-12, cuarta tanda)
+
+| Frase | Veredicto | Nota |
+|---|---|---|
+| «Esta noche duerme en tu casa {A}, que viene …» | Vale | |
+| «Ha roto con los suyos.» | Vale | |
+| «Se quedó sin nada.» / «Se quedaron sin nada.» | Vale | Sirve para las dos causas (robo y fuego): no dice cuál, y no hace falta |
+| «La asamblea le da sitio: se queda en tu casa.» | Vale | |
+| «La asamblea no le da sitio: mañana se va.» | Vale | |
+| «La asamblea les da sitio: tendrán casa propia.» | Vale con cambios → «La asamblea les da sitio: harán su casa aquí.» | «Casa propia» suena a vivienda en propiedad; lo que pasa es que la levantan ellos, en el castro |
+| «simiente de {cultivo}» en lo que les falta | Vale | |
+| «Llegó pequeña/o con los suyos, de …» | Vale | |
+| CF18: «Viene ella, porque él cuida de su madre.» | Vale | Escrita en `conflictos.md` §18.12, con sus variantes |
+
+| P1743 (Roi): una línea al pie, «De {casas} no se dice nada.» / «De las demás casas no se dice nada.» | Vale | Mejor que lo que yo pedía. Con una sola casa, «De la casa de {A} no se dice nada.» |
+| P1741, motivo 1: «Se quedó viuda y allí no tiene casa.» (o viudo) | Vale | [RECONSTRUCCIÓN] que da por hecho que la viuda vive en la casa del marido; no hay dato de residencia castreña, pero es plausible y no se afirma en el códice como regla |
+| P1741, motivo 2: «Son muchos hermanos y allí no hay tierra para todos.» | Vale | Encaja con la presión sobre la tierra que se propone para la expansión castreña del Hierro II [DEBATIDO]; como razón de una persona, sin problema |
+| P1741, motivo 3: «Ya no le queda nadie allí.» | Vale | Sobria, sin época |
+| P1741, «Busca dónde quedarse.» | Vale | |
+
+**`trueque`, casas de las que no se dice nada:** me pongo con Roi: que no salgan (zanjado en P1743, arriba). Una lista de «no se dice nada» es ruido y en un castro lo que circula es lo que falta o sobra, no el silencio. Pido solo que, si no se dice nada de ninguna, salga una línea («De ninguna casa se dice nada.») para que el bloque no quede vacío. Decide Roi.
