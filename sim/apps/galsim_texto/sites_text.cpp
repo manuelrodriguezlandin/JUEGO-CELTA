@@ -514,7 +514,7 @@ void TextGame::show_site_card(std::ostream& out) const {
                 out << "    " << site_begun_words(line.displaces) << "\n";
             }
         }
-        out << "Si no eliges, mañana cada casa irá al sitio que prefiere.\n";
+        out << "Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.\n";
     } else {
         const SiteCardLine& line = card.front();
         const std::span<const Person> all = world_.people().all();

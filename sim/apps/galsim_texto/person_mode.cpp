@@ -1022,7 +1022,14 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         const Event& e = events[i];
         const bool here = e.subject >= 1 && e.subject <= copy.people().size() &&
                           copy.people().all()[e.subject - 1].home == castro_;
-        if (!here) continue;
+        if (!here) {
+            // P1628: a first-degree kin of hers in another castro, said tonight as news that came.
+            if (const std::string far = far_kin_death_line(e); !far.empty() && std::find(said.begin(), said.end(), far) == said.end()) {
+                said.push_back(far);
+                mine.push_back(far);
+            }
+            continue;
+        }
         std::string line;
         switch (e.kind) {
             case event_kind::kBirth: {

@@ -290,6 +290,15 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                     ++harvest_days;
                     if (today - m->first >= params.mourning_harvest_days) ++harvest_long;
                 }
+                // P1629: D5 also on the day of the death (the day before the rite).
+                if (const AgendaSystem::Mourner* d = agenda.mourning(id, today + 1); d != nullptr && d->first == today + 1) {
+                    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+                        const SlotPlan* plan = agenda.plan(id, s);
+                        if (plan == nullptr) continue;
+                        ++mourning_slots;
+                        if (plan->secondary != agenda_code::kRest) ++mourning_extra;
+                    }
+                }
                 if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr) {
                     for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
                         const SlotPlan* plan = agenda.plan(id, s);

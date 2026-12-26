@@ -67,8 +67,42 @@ bool TextGame::death_told_at_dawn(const Event& e) const {
     // The deaths of the demography come at the start of the day (the night or the dawn);
     // only the hunger kills during the day (the food). P1589: of hers, told at dawn.
     const World& w = copy_ != nullptr ? *copy_ : world_;
-    return vida() && e.kind == event_kind::kDeath && e.day == w.days_elapsed() && e.value != death_cause::kHunger &&
-           own_kin(static_cast<PersonId>(e.subject));
+    if (!vida() || e.kind != event_kind::kDeath || e.day != w.days_elapsed() || e.value == death_cause::kHunger) return false;
+    // P1628 (Roi): of another castro it is not known at dawn (the night says it, far_kin_death_line).
+    const std::span<const Person> all = w.people().all();
+    if (led_ == kNobody || e.subject < 1 || e.subject > all.size() || all[e.subject - 1].home != all[led_ - 1].home) return false;
+    return own_kin(static_cast<PersonId>(e.subject));
+}
+
+// P1628 (Roi; Iria's words, claude/iria-frases-28): a first-degree kin of hers who lived in another castro died
+// today: «Ha venido alguien de Alto do Castro: ha muerto tu madre, Fulana.» (empty: not so).
+std::string TextGame::far_kin_death_line(const Event& e) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::span<const Person> all = w.people().all();
+    if (!vida() || led_ == kNobody || e.kind != event_kind::kDeath || e.subject < 1 || e.subject > all.size()) return {};
+    const auto dead = static_cast<PersonId>(e.subject);
+    const Person& d = all[dead - 1];
+    const Person& me = all[led_ - 1];
+    if (dead == led_ || d.home == me.home) return {};
+    const bool female = d.sex == Sex::Female;
+    std::string who;
+    if (me.mother == dead) {
+        who = "tu madre";
+    } else if (me.father == dead) {
+        who = "tu padre";
+    } else if (d.mother == led_ || d.father == led_) {
+        who = female ? "tu hija" : "tu hijo";
+    } else if ((d.mother != kNobody && d.mother == me.mother) || (d.father != kNobody && d.father == me.father)) {
+        who = female ? "tu hermana" : "tu hermano";
+    } else if (demography_ != nullptr && demography_->partner_of(led_) == dead) {
+        who = female ? "tu mujer" : "tu marido";  // Iria (P1628): never «tu pareja»
+    } else {
+        return {};
+    }
+    // Iria (P1628): a child under 7, without the name («ha muerto tu pequeña»).
+    const std::string little = mourned_name(dead);
+    if (little.rfind("tu pequeñ", 0) == 0) return "Ha venido alguien de " + settlement_name(d.home) + ": ha muerto " + little + ".";
+    return "Ha venido alguien de " + settlement_name(d.home) + ": ha muerto " + who + ", " + plain_name(dead) + ".";
 }
 
 std::vector<std::string> TextGame::dawn_death_lines() const {

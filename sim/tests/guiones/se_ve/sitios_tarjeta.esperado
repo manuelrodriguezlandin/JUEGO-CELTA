@@ -11,7 +11,7 @@ QA 6, P1613 (Iria §5.8.3): una línea por sitio disputado encima de las casas, 
 1 El sitio 11, el llano, lo quieren seis casas: solo una puede tenerlo.
 1 El sitio 5, el del abrigo, lo quieren tres casas: solo una puede tenerlo.
 - querían el mismo
-+ Si no eliges, mañana cada casa irá al sitio que prefiere.
++ Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.
 + «sitios <casa>» enseña sus sitios y «sitio <casa> <n.º>» le da uno.
 ~ [Ss]olar
 C10 (QA del duelo de Uxía): un nombre por sitio en toda la tarjeta, y distinto para sitios distintos.

@@ -7,3 +7,8 @@ opciones: --seed 42 --modo vida
 + Estás fuera, con Vecius (Duelo), Camala (Duelo). Haces: duelo.
 + En tu casa guardáis duelo por tu pequeña hasta el 15 de junio.
 - Reburra [
+P1629 y P1630 (Roi, QA del duelo D2): el 12-VI-300, día de la muerte, nada «a la vez», sin «cuidar» sin criatura a cargo y sin velada de obras.
++ Estás en casa, sin nadie de los tuyos. Haces: descansar.
+- Haces: cuidar y, a la vez
+- ya duermen en su casa nueva
+- Mañana iré a echarles una mano
