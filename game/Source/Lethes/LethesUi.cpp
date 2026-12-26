@@ -342,7 +342,7 @@ namespace LethesUi
 					FString Value;
 					if (Entry.Value.IsValid() && Entry.Value->TryGetString(Value))
 					{
-						Table.Words.Add(Entry.Key, Value);
+						Table.Words.Add(FString(*Entry.Key), Value);
 					}
 				}
 			}
@@ -498,10 +498,10 @@ namespace LethesUi
 				{
 					continue;
 				}
-				// PC: comprobar firma (UFont::CompositeFont and FontCacheType public; FFontData(const UObject*, int32)).
+				// PC: comprobar firma (5.9: GetMutableInternalCompositeFont; FontCacheType public; FFontData(const UObject*, int32)).
 				UFont* Runtime = NewObject<UFont>(GetTransientPackage(), NAME_None, RF_Transient);
 				Runtime->FontCacheType = EFontCacheType::Runtime;
-				FTypefaceEntry& Entry = Runtime->CompositeFont.DefaultTypeface.Fonts.AddDefaulted_GetRef();
+				FTypefaceEntry& Entry = Runtime->GetMutableInternalCompositeFont().DefaultTypeface.Fonts.AddDefaulted_GetRef();
 				Entry.Name = FName(TEXT("Regular"));
 				Entry.Font = FFontData(FaceAsset);
 				Runtime->AddToRoot();

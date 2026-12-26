@@ -48,6 +48,15 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**26-12-2026, noche (sesión local del portátil, rama `claude/pc-portatil`): por dónde va.** Primera sesión que trabaja de verdad en `LAPTOP-EL4OODVA`; ya no corre como administrador.
+- ✅ **§1:** Unreal 5.9.0 está en `C:\Users\<usuario>\Epic Games\UE_5.9` (no en *Archivos de programa*); los `.ps1` lo buscan ahí primero. Visual Studio 2026 con MSVC 14.50.35717. CMake no está en el PATH: es el de Visual Studio.
+- ✅ **§3.1:** núcleo compilado sin avisos (5 min 35 s) y **114 de 114** pruebas. Antes fallaban `texto_interfaz_zonas` y `_mando` porque CMake recodificaba las tildes con la consola en CP850 (arreglado con `ENCODING NONE` en los `.cmake`). Coste, medido **con el portátil ocupado** (repetir en frío): fundación, 2 263 ns por persona-día (agenda, 1 290); castro de 1 500, 2 908 ns (tope de 0041, 2 500).
+- ✅ **El editor compila** en la 5.9 (§3.12 a §3.28 y §3.34, en lo de «que compile»). Hubo que cambiar: `Layers` de `ALethesHut` (choca con `AActor`), `Padding` y `Slot` en `LethesHudWidget.cpp` (C4458), las claves de `FJsonObject` (ahora `FSharedString`) y `UFont::CompositeFont` (`GetMutableInternalCompositeFont`).
+- ✅ **`maniqui.ps1`:** la 5.9 solo trae `SKM_Manny_Simple` y `SKM_Quinn_Simple`; el guion ya los acepta (128 archivos copiados).
+- ✅ **§4:** dos informes, [`a`](informes/pc-fuentes-2026-12-26-a.md) y [`b`](informes/pc-fuentes-2026-12-26-b.md). Los cambios en la biblia y en `data/` son propuestas **sin aplicar** (Iria, Roi y Antía).
+- ⏳ **Lo siguiente, en este orden:** `primera.ps1 -Portatil -SinCompilar -Relieve ano1 -Minutos 120` (el nivel), `cabanas.ps1`, `interfaz.ps1`, `terreno.ps1` y `primera.ps1 -Portatil -SoloJugar` (abre el juego sin rehacer el nivel, para no perder el suelo de `terreno.ps1`). Después, lo que pide mirar cada punto de §3.11 a §3.34, y §7.
+- **Firma de los commits:** el git del portátil lleva el nombre y el correo del director y el repositorio es público; se firma con `git -c user.name=Claude -c user.email=noreply@anthropic.com commit`.
+
 ---
 
 ## 1. ⏳ El portátil del director: comprobar e instalar en un solo paso (decisión 0081; Antía, 20-12-2026)

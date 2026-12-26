@@ -133,13 +133,13 @@ bool ALethesHut::IsDrawn(const FGalSimWork& Work)
 
 UStaticMeshComponent* ALethesHut::LayerComponent(int32 Index, const TCHAR* MeshName)
 {
-	if (Layers.Num() < LethesHuts::PieceCount)
+	if (PieceMeshes.Num() < LethesHuts::PieceCount)
 	{
-		Layers.SetNum(LethesHuts::PieceCount);
+		PieceMeshes.SetNum(LethesHuts::PieceCount);
 	}
-	if (Layers[Index] != nullptr)
+	if (PieceMeshes[Index] != nullptr)
 	{
-		return Layers[Index];
+		return PieceMeshes[Index];
 	}
 	const FString Path = FString::Printf(TEXT("/Game/Castro/Cabanas/%s.%s"), MeshName, MeshName);
 	UStaticMesh* Mesh = nullptr;
@@ -174,7 +174,7 @@ UStaticMeshComponent* ALethesHut::LayerComponent(int32 Index, const TCHAR* MeshN
 	Component->SetCollisionObjectType(ECC_WorldDynamic);
 	Component->SetMobility(EComponentMobility::Movable);
 	Component->RegisterComponent();
-	Layers[Index] = Component;
+	PieceMeshes[Index] = Component;
 	return Component;
 }
 
@@ -272,7 +272,7 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 		}
 		ShownAdvance[Index] = Advance;
 		UStaticMeshComponent* Component = bShow ? LayerComponent(Index, Piece.Mesh)
-		                                        : (Layers.IsValidIndex(Index) ? Layers[Index].Get() : nullptr);
+		                                        : (PieceMeshes.IsValidIndex(Index) ? PieceMeshes[Index].Get() : nullptr);
 		if (Component == nullptr)
 		{
 			continue;

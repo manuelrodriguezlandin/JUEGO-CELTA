@@ -11,7 +11,7 @@ file(MAKE_DIRECTORY "${WORK}")
 
 # --grabar "": no order record, as the interface (which writes no file).
 execute_process(COMMAND "${TEXTO}" ${OPTS} --guion "${GUION}" --grabar ""
-  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto --guion failed (${result}): ${played_err}")
 endif()
@@ -20,7 +20,7 @@ string(REGEX REPLACE "^Preparando la fundación[^\n]*\n" "" played "${played}")
 file(WRITE "${WORK}/galsim_texto.txt" "${played}")
 
 execute_process(COMMAND "${INTERFAZ}" --guion "${GUION}" --salida "${WORK}/interfaz.txt" ${OPTS}
-  OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result ENCODING NONE)
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "c_game_sequence --guion failed (${result}): ${out}${err}")
 endif()

@@ -158,7 +158,7 @@ UWidget* ULethesHudWidget::MakePanel(UCanvasPanel& Root, bool bRight, float Widt
 	// blur behind it only inside the visible edge (tareas-pc 3.26: BackgroundBlur 8-12).
 	const LethesUi::FPiece* Cristal = LethesUi::FindPiece(TEXT("panel_cristal"));
 	const float Shadow = 8.0f;
-	const float Padding = 18.0f + Shadow;
+	const float InnerPadding = 18.0f + Shadow;
 	(void)Cristal;
 	USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	Size->SetWidthOverride(Width + 2.0f * Shadow);
@@ -173,7 +173,7 @@ UWidget* ULethesHudWidget::MakePanel(UCanvasPanel& Root, bool bRight, float Widt
 	BlurSlot->SetVerticalAlignment(VAlign_Fill);
 	UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 	Border->SetBrush(LethesUi::Brush(TEXT("panel_cristal")));
-	Border->SetPadding(FMargin(Padding));
+	Border->SetPadding(FMargin(InnerPadding));
 	UOverlaySlot* BorderSlot = Layers->AddChildToOverlay(Border);
 	BorderSlot->SetHorizontalAlignment(HAlign_Fill);
 	BorderSlot->SetVerticalAlignment(VAlign_Fill);
@@ -213,11 +213,11 @@ void ULethesHudWidget::BuildTopBar(UCanvasPanel& Root)
 	{
 		UImage* Image = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass());
 		Image->SetBrush(LethesUi::Brush(Piece));
-		UHorizontalBoxSlot* Slot = Stone->AddChildToHorizontalBox(Image);
-		Slot->SetVerticalAlignment(VAlign_Fill);
+		UHorizontalBoxSlot* PieceSlot = Stone->AddChildToHorizontalBox(Image);
+		PieceSlot->SetVerticalAlignment(VAlign_Fill);
 		if (FCString::Strcmp(Piece, TEXT("barra_arriba_tramo")) == 0)
 		{
-			Slot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+			PieceSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
 		}
 	}
 	UCanvasPanel* Groups = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass());
@@ -834,8 +834,8 @@ void ULethesHudWidget::AddLines(UVerticalBox& Box, const TArray<FString>& Lines,
 		{
 			Text = LethesUi::Text(*WidgetTree, Trimmed, EFont::Body, 14.0f, Ink);
 		}
-		UVerticalBoxSlot* Slot = AddV(Box, Text, 3.0f);
-		Slot->SetPadding(FMargin(LethesUi::IsTabular(Line) ? 0.0f : 6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
+		UVerticalBoxSlot* LineSlot = AddV(Box, Text, 3.0f);
+		LineSlot->SetPadding(FMargin(LethesUi::IsTabular(Line) ? 0.0f : 6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
 	}
 }
 

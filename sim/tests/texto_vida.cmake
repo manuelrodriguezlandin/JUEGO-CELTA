@@ -25,7 +25,7 @@ set(marker "# Mitad")
 function(play out_var)
   execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --seed ${SEED} ${ARGN}
     WORKING_DIRECTORY "${WORK}"
-    OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+    OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
   if(NOT result EQUAL 0)
     message(FATAL_ERROR "galsim_texto ${ARGN} failed (${result}): ${played_err}")
   endif()
@@ -71,7 +71,7 @@ file(WRITE "${WORK}/repeticion.txt" "${replayed}")
 final_hash("${replayed}" hash_replayed _)
 execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed ${SEED} --start-bce 300 --alto 70 --grupo 28 --agenda --modo vida
                         --days "${days}" --ordenes "${WORK}/ordenes.json"
-  OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/galsim.txt" "${batch}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim --ordenes failed (${result}): ${batch_err}")

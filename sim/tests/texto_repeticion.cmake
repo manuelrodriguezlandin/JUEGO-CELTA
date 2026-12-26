@@ -18,7 +18,7 @@ file(MAKE_DIRECTORY "${WORK}")
 set(orders "${WORK}/ordenes.json")
 
 execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --guion "${GUION}" --grabar "${orders}"
-  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/partida.txt" "${played}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto --guion failed (${result}): ${played_err}")
@@ -48,7 +48,7 @@ if(NOT EXISTS "${orders}")
 endif()
 
 execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --repetir "${orders}" --dias "${days}"
-  OUTPUT_VARIABLE replayed ERROR_VARIABLE replayed_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE replayed ERROR_VARIABLE replayed_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/repeticion.txt" "${replayed}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim_texto --repetir failed (${result}): ${replayed_err}")
@@ -58,7 +58,7 @@ set(hash_replayed "${CMAKE_MATCH_1}")
 
 execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda
                         --days "${days}" --ordenes "${orders}"
-  OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result)
+  OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/galsim.txt" "${batch}")
 if(NOT result EQUAL 0)
   message(FATAL_ERROR "galsim --ordenes failed (${result}): ${batch_err}")

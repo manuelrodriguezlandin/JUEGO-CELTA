@@ -22,7 +22,7 @@ set(marker "# Mitad del año")
 function(play out_var)
   execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} ${ARGN}
     WORKING_DIRECTORY "${WORK}"
-    OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result)
+    OUTPUT_VARIABLE played ERROR_VARIABLE played_err RESULT_VARIABLE result ENCODING NONE)
   if(NOT result EQUAL 0)
     message(FATAL_ERROR "galsim_texto ${ARGN} failed (${result}): ${played_err}")
   endif()
@@ -97,7 +97,7 @@ foreach(case "${GUION}|no es una partida guardada" "${WORK}/no-existe.partida|no
   list(GET parts 0 path)
   list(GET parts 1 needle)
   execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --cargar "${path}" --guion "${WORK}/segunda.txt"
-    WORKING_DIRECTORY "${WORK}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result)
+    WORKING_DIRECTORY "${WORK}" OUTPUT_VARIABLE out ERROR_VARIABLE err RESULT_VARIABLE result ENCODING NONE)
   string(FIND "${err}" "${needle}" at)
   if(result EQUAL 0 OR at EQUAL -1)
     message(FATAL_ERROR "--cargar ${path}: expected a failure with \"${needle}\", got ${result}: ${err}")

@@ -17,7 +17,7 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 foreach(which GUION BASE)
   execute_process(COMMAND "${TEXTO}" ${TEXTO_OPTS} --guion "${${which}}" --grabar "${WORK}/${which}.json"
-    OUTPUT_VARIABLE out_${which} ERROR_VARIABLE err RESULT_VARIABLE result)
+    OUTPUT_VARIABLE out_${which} ERROR_VARIABLE err RESULT_VARIABLE result ENCODING NONE)
   file(WRITE "${WORK}/${which}.txt" "${out_${which}}")
   if(NOT result EQUAL 0)
     message(FATAL_ERROR "galsim_texto --guion ${${which}} failed (${result}): ${err}")

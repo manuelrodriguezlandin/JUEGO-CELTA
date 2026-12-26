@@ -32,15 +32,18 @@
 # -Procesos parallel actions (default 4, so 16 GB are enough). It is for checking the logic, not for judging the
 # look or the frame time: the output says "modo portatil", the RHI Unreal started and the cvars it ended with,
 # and the CSV and the screenshot are named "portatil".
+# -SoloJugar only opens the game (step 3) on the level as it is: nothing is compiled or rebuilt, so the ground
+# materials of terreno.ps1 stay (rebuilding the level puts the two-colour relief material back).
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [ValidateSet("auto", "commandlet", "editor")]
     [string]$Modo = "auto",
     [switch]$SinCompilar,
     [int]$Minutos = 40,
     [switch]$Jugar,
+    [switch]$SoloJugar,
     [int]$SegundosJuego = 120,
     [ValidateSet("actual", "ano1")]
     [string]$Relieve = "actual",
@@ -121,7 +124,7 @@ foreach ($Path in @($Proyecto, $Script, $Cmd, $Build)) {
 }
 New-Item -ItemType Directory -Force -Path $Logs | Out-Null
 
-if (-not $SinCompilar) {
+if (-not $SinCompilar -and -not $SoloJugar) {
     $BuildArguments = @("LethesEditor", "Win64", "Development", ("-Project=" + $Proyecto), "-WaitMutex")
     if ($Portatil) {
         # Fewer compilers at once: each can take 1-2 GB (docs/tareas-pc.md 3.11).
@@ -303,6 +306,11 @@ function Invoke-Juego {
     $Ok = $Map -and $Founding -and $Errors.Count -eq 0
     if ($Ok) { Write-Host "JUEGO: OK" -ForegroundColor Green } else { Write-Host "JUEGO: ERROR" -ForegroundColor Red }
     return $Ok
+}
+
+if ($SoloJugar) {
+    if (-not (Test-Path (Join-Path $Repo "game\Content\Maps\Primera.umap"))) { Fail "no hay nivel Primera: primero sin -SoloJugar" }
+    if (Invoke-Juego) { exit 0 } else { exit 1 }
 }
 
 $Modes = if ($Modo -eq "auto") { @("commandlet", "editor") } else { @($Modo) }

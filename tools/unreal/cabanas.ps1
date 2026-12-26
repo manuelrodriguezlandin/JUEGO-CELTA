@@ -6,16 +6,16 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 #
-# Runs tools/unreal/cabanas_importar.py inside Unreal with no window, as a commandlet
-# (-run=pythonscript -AllowCommandletRendering, so the master material compiles), prints the verdict
-# line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
+# Runs tools/unreal/cabanas_importar.py inside the full editor with no window
+# (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
+# the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
 # No C++ changes: the editor does not need to be compiled again. The FBX files come from the repository
 # (game/Fuentes/Cabanas, Vegetacion, AltoDoCastro, Animales, Objetos, Montones and Campos, written in the cloud by
 # tools/render/cabanas_juego.py, matas_juego.py, alto_juego.py, animales_juego.py, objetos_juego.py,
 # montones_juego.py and campos_juego.py).
 # Log: game\Saved\Logs\Cabanas.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [int]$Minutos = 20
 )
 $ErrorActionPreference = "Stop"
@@ -34,9 +34,10 @@ $LogDir = Join-Path $Raiz "game\Saved\Logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir "Cabanas.log"
 if (Test-Path $Log) { Remove-Item $Log -Force }
-$Arguments = @(('"' + $Proyecto + '"'), "-AllowCommandletRendering", "-run=pythonscript",
-               ('-script="' + $Script + '"'), "-unattended", "-nop4", "-nosplash", ('-abslog="' + $Log + '"'))
+$Arguments = @(('"' + $Proyecto + '"'), "-RenderOffscreen", "-nosound",
+               ('-ExecutePythonScript="' + $Script + '"'), "-unattended", "-nop4", "-nosplash", ('-abslog="' + $Log + '"'))
 Write-Host ("Importando las cabanas con " + $Cmd)
+$env:LETHES_SALIR = "1"     # cabanas_importar.py closes the editor when it ends
 $Proc = Start-Process -FilePath $Cmd -ArgumentList $Arguments -PassThru -NoNewWindow
 if (-not $Proc.WaitForExit($Minutos * 60 * 1000)) {
     $Proc.Kill()
