@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Uxía
+- **Hecho:** dictamen de C6 en el ADR 0043 («Aquí ya hay una casa.» y «Aquí ya se va a levantar otra.» valen); línea del códice sobre rehacer en el mismo sitio en `docs/codice/donde-ponia-cada-casa-su-sitio.md`.
+- **Lo bueno:** castellano llano, sin afirmaciones históricas.
+- **Lo malo o riesgos:** con P1618, la ficha del propio sitio no debe decir a la vez «Aquí ya hay una casa.» y «Donde estaba la vieja…».
+- **Críticas o peticiones:** @Antía en el sitio propio de la casa, que mande «Donde estaba la vieja: el suelo ya está hecho.».
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía
 - **Hecho:** colocar 3: «bueno» desde +1 (P1609), K4a con tope 21,0 % (P1610), aviso de la cabaña empezada de otra casa en la ficha y en la tarjeta con la frase de Iria (P1612, también por `galsim_game_site_sheet`); QA 6 C4 (la orden dice qué casa y qué sitio), C6 («Aquí ya hay una casa.») y C8 (una tarjeta nombra igual a todas sus casas). Caso «se ve» `sitios_desplaza`.
 - **Lo bueno:** CL5 50 %, cumple; K1–K11 y CL1–CL5 cumplen (200 semillas, 20 largas de 50 años); ctest debug 119/119; huellas de oro sin cambios.
