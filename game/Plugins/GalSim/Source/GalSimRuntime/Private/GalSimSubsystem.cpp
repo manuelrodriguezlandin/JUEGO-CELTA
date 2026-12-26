@@ -185,6 +185,14 @@ int64 UGalSimSubsystem::DaysPending() const
 	return Worker != nullptr ? Worker->GetDaysRequested() - Worker->GetDaysCompleted() : 0;
 }
 
+void UGalSimSubsystem::SkipDays(int32 Days)
+{
+	if (Worker != nullptr && !bLifeMode && Days > 0)
+	{
+		Worker->RequestDays(Days);
+	}
+}
+
 void UGalSimSubsystem::Tick(float DeltaTime)
 {
 	if (Worker == nullptr)

@@ -139,6 +139,7 @@ private:
 	TMap<uint32, FString> Names;
 	TArray<FName> SiteNames;  // by site code, read once after the founding
 	TArray<FName> SkillNames; // by skill code
+	TArray<FGalSimCrop> Crops; // by crop code
 	TArray<FVector> SitePoints; // work point of each site code (cm, Unreal frame)
 	TArray<bool> SiteHasPoint;
 };

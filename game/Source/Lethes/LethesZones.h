@@ -35,7 +35,6 @@ public:
 
 private:
 	void Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
-	void LoadParcels(TArray<TPair<FName, TArray<FVector2D>>>& Out, TArray<uint8>& Codes) const;
 
 	UPROPERTY()
 	TObjectPtr<UDecalComponent> Veil;

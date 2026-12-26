@@ -121,6 +121,7 @@ _Static_assert(sizeof(galsim_view) == 72, "galsim_view layout changed");
 _Static_assert(offsetof(galsim_view, slot) == 24 && offsetof(galsim_view, lines) == 28 && offsetof(galsim_view, cut) == 56,
                "galsim_view layout changed");
 /* Colocar (P1480-P1489). */
+_Static_assert(sizeof(galsim_crop) == 8 && offsetof(galsim_crop, harvest_day) == 4, "galsim_crop layout changed");
 _Static_assert(sizeof(galsim_zone) == 12 && offsetof(galsim_zone, kind) == 8 && offsetof(galsim_zone, stopped) == 11,
                "galsim_zone layout changed");
 _Static_assert(sizeof(galsim_site) == 24, "galsim_site layout changed");

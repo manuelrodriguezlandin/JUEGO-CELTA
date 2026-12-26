@@ -91,6 +91,7 @@ inline constexpr std::size_t kMillet = 2;   // mijo (spring)
 inline constexpr std::size_t kFoxtail = 3;  // panizo (spring)
 inline constexpr std::size_t kBean = 4;     // haba (spring)
 inline constexpr std::size_t kCrops = 5;
+inline constexpr std::array<std::string_view, kCrops> kCropNames = {"espelta", "cebada", "mijo", "panizo", "haba"};  // data/cultivos.json
 // Classes of the food (E2 of the economy, economia.md §16.2; fixed codes, only
 // added): the five crops keep their codes (class c = crop c), then meat, milk
 // and what the zones gather (without the acorns, kept apart).
@@ -947,6 +948,12 @@ public:
     std::array<Fixed, food_code::kCrops> planned_areas(const World& world, SettlementId settlement,
                                                        std::span<const PersonId> members, std::uint8_t crops) const;
     std::int64_t next_harvest_day(const World& world, std::int64_t day) const;
+    // The day of the year each crop is sown and reaped (the one definition: the harvest, the forecast, Unreal).
+    struct CropDays {
+        std::int32_t sow = 0;
+        std::int32_t harvest = 0;
+    };
+    CropDays crop_days(std::size_t crop) const noexcept;
     // What a crop gives at its harvest (one definition with the harvest): the
     // kg reaped from `area_m2` with the weather factor `m` and the noise, the
     // grams kept as seed for `keep_ha` hectares and the kcal that go to the food.

@@ -23,6 +23,7 @@
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
+#include "LethesFields.h"
 #include "LethesGestures.h"
 #include "LethesHut.h"
 #include "LethesPerson.h"
@@ -360,6 +361,14 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
 		SyncHerds(*Snapshot, Slot, Places);
+	}
+	if (bNewDay && bShowFields)
+	{
+		if (FieldLand == nullptr)
+		{
+			FieldLand = GetWorld()->SpawnActor<ALethesFields>();
+		}
+		FieldLand->Sync(*Snapshot);
 	}
 	if (bNewSnapshot)
 	{

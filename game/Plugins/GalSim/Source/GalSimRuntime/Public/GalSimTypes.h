@@ -434,6 +434,22 @@ struct GALSIMRUNTIME_API FGalSimHouse
 	bool bMourningFirstDay = false;
 };
 
+// A crop of the food (galsim_world_crop): its code is its index in FGalSimHouse::SownM2.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCrop
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName Label; // data/cultivos.json
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 SowDay = 0; // days of the year, as FGalSimDate::DayOfYear
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 HarvestDay = 0;
+};
+
 // Block 1: a node of the mountain (galsim_world_mountain).
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimMountainNode
@@ -1559,6 +1575,7 @@ struct FGalSimSnapshot
 	FGalSimCastro Castro;                  // block 1: the player's castro
 	TArray<FGalSimHouse> Houses;           // block 1: in house-id order
 	TArray<FGalSimMountainNode> Mountain;  // block 1: patches and woods, fields, paths
+	TArray<FGalSimCrop> Crops;             // by crop code, the same every day
 	TArray<FName> SiteLabels;              // by site code (data/zonas.json), shared by every day
 	TArray<FName> SkillLabels;             // by skill code (data/habilidades.json)
 	// Work point of each site code (data/lugares_terreno.json "punto_trabajo"), in Unreal cm from the

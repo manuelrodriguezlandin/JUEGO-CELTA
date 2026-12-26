@@ -486,7 +486,7 @@ size_t galsim_world_site_label(const galsim_world* world, uint32_t site, char* o
 
 /* A house of a castro (the food's houses, ADR 0031 and 0067; provisional
  * households): its herd, its sowing, its acorn store and tonight's fire. */
-#define GALSIM_CROPS 5u   /* data/cultivos.json codes */
+#define GALSIM_CROPS 5u   /* the crops of the food: galsim_world_crop_label names them */
 #define GALSIM_SPECIES 4u /* 0 cattle, 1 sheep, 2 goats, 3 pigs */
 #define GALSIM_HEARTH_FULL 0u
 #define GALSIM_HEARTH_POOR 1u /* wet wood, gorse: less warmth, smoke */
@@ -509,6 +509,17 @@ typedef struct galsim_house {
 
 /* The houses of a castro with the food, in house-id order. */
 uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity);
+
+/* A crop of the food: the day of the year (0..364) it is sown and reaped, for
+ * the state of the fields (docs/tareas-pc.md 3.24). Returns 1 and fills `out`;
+ * 0 without the food or for an unknown crop. Its identifier (data/cultivos.json)
+ * with the same contract as galsim_world_site_label. */
+typedef struct galsim_crop {
+    int32_t sow_day;
+    int32_t harvest_day;
+} galsim_crop;
+int galsim_world_crop(const galsim_world* world, uint32_t crop, galsim_crop* out);
+size_t galsim_world_crop_label(const galsim_world* world, uint32_t crop, char* out, size_t capacity);
 
 /* The mountain (ADR 0075): its patches and woods, the fields and a path per
  * site, as nodes. Stage: 0 worked, 1 bramble, 2 gorse, 3 closed scrub;

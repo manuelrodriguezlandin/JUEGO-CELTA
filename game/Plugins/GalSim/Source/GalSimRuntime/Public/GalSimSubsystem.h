@@ -92,6 +92,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim|Clock")
 	void SetSpeedMode(EGalSimSpeed Mode);
 
+	// Tests only (primera.ps1 -Recorrido dias:60): that many days as fast as the worker goes, whatever they bring.
+	void SkipDays(int32 Days);
+
 	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
 	EGalSimSpeed GetSpeedMode() const { return SpeedMode; }
 

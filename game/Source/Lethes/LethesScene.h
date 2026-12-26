@@ -13,6 +13,7 @@
 #include "LethesScene.generated.h"
 
 class ALethesAnimal;
+class ALethesFields;
 class ALethesHut;
 class ALethesPerson;
 class ALethesTracks;
@@ -40,6 +41,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Lethes")
 	bool bShowHerds = true;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes")
+	bool bShowFields = true;
 
 	// How far from her site's work point a person may stand (her corner of the field or the wood).
 	UPROPERTY(EditAnywhere, Category = "Lethes")
@@ -134,6 +138,9 @@ private:
 	// The animation of each gesture of game/Datos/gestos.json, loaded once (null while it has none).
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UAnimSequence>> GestureAnims;
+
+	UPROPERTY()
+	TObjectPtr<ALethesFields> FieldLand; // the parcels and their crops
 
 	FGalSimSnapshotPtr Shown;
 	bool bShownPaused = false;

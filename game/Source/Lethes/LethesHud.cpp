@@ -532,6 +532,23 @@ void ALethesHud::Tour(double Now)
 	{
 		GetSim()->SetSpeedMode(EGalSimSpeed::UntilWarning); // once more, to get some weeks ahead
 	}
+	else if (Step == TEXT("campo"))
+	{
+		// campo:agra_de_abajo, that site from 60 m up; campo:agra_de_abajo:12, from 12 m.
+		FString Label = Rest;
+		FString High;
+		Rest.Split(TEXT(":"), &Label, &High);
+		const int32 Site = Snapshot.IsValid() ? Snapshot->SiteLabels.IndexOfByKey(FName(*Label)) : INDEX_NONE;
+		if (ALethesCameraPawn* Pawn = Site != INDEX_NONE ? CameraPawn() : nullptr)
+		{
+			Pawn->FollowPerson(0);
+			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[Site], (High.IsEmpty() ? 60.0 : FCString::Atof(*High)) * 100.0, -35.0);
+		}
+	}
+	else if (Step == TEXT("dias"))
+	{
+		GetSim()->SkipDays(Id); // dias:60, as fast as the worker goes
+	}
 	else if (Step == TEXT("interior"))
 	{
 		// interior:4:noche, a finished hut of 4 or 5 m made for the test, seen from the door; interior:4:noche:puerta,

@@ -294,6 +294,20 @@ void FGalSimWorker::ReadLabels()
 		const size_t Length = galsim_world_site_label(World, Site, Buffer, sizeof(Buffer));
 		SiteNames.Add((Length > 0 && Length < sizeof(Buffer)) ? FName(UTF8_TO_TCHAR(Buffer)) : FName(*FString::Printf(TEXT("site%u"), Site)));
 	}
+	Crops.Reset();
+	for (uint32 Crop = 0; Crop < GALSIM_CROPS; ++Crop)
+	{
+		galsim_crop In;
+		const size_t Length = galsim_world_crop_label(World, Crop, Buffer, sizeof(Buffer));
+		if (galsim_world_crop(World, Crop, &In) == 0 || Length == 0 || Length >= sizeof(Buffer))
+		{
+			break;
+		}
+		FGalSimCrop& Out = Crops.AddDefaulted_GetRef();
+		Out.Label = FName(UTF8_TO_TCHAR(Buffer));
+		Out.SowDay = In.sow_day;
+		Out.HarvestDay = In.harvest_day;
+	}
 	SkillNames.Reset();
 	for (uint32 Skill = 0; Skill < 64; ++Skill)
 	{
@@ -419,6 +433,7 @@ static_assert(static_cast<uint32>(EGalSimNode::Wood) == GALSIM_NODE_WOOD, "EGalS
 void FGalSimWorker::PublishBlocks(FGalSimSnapshot& Snapshot)
 {
 	Snapshot.SiteLabels = SiteNames;
+	Snapshot.Crops = Crops;
 	Snapshot.SkillLabels = SkillNames;
 	Snapshot.SiteWorkPointsCm = SitePoints;
 	Snapshot.SiteHasWorkPoint = SiteHasPoint;

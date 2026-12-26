@@ -23,6 +23,7 @@ What the cloud can check before the first build on the PC:
 - the animal kinds of LethesAnimal.cpp (U2) are the meshes of game/Fuentes/Animales/manifiesto.json with
   its skeleton, sizes, number of coats, walking speed and animations (only a note while the manifest is
   not in this branch);
+- game/Datos/campos.json: every crop of the food with its season, its pieces of each stage and its colours;
 - game/Datos/gestos.json (U2-U3): every activity of data/actividades.json has its gesture, every gesture
   named is defined, "estar", "trabajar" and the twelve of U3a are there, the tasks and slots of the
   overrides exist (P1322: "por_sitio" by site of data/zonas.json or place), the minimum ages carry the
@@ -389,6 +390,40 @@ def check_interiors() -> None:
                 problem(f"{where}: distribución {size}: {name} cae fuera de la cabaña")
             if not good_state(row.get("estado")):
                 problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos o dia, velada y noche con +")
+
+
+CAMPOS = GAME / "Fuentes" / "Campos" / "manifiesto.json"
+CAMPOS_ANO = GAME / "Datos" / "campos.json"
+
+
+def check_fields() -> None:
+    """The year of the fields (docs/tareas-pc.md 3.24): every crop of the food has its season and, in the manifest of
+    Campos, its piece of each stage and its colours."""
+    if not CAMPOS.is_file():
+        return
+    where = CAMPOS_ANO.relative_to(ROOT)
+    if not CAMPOS_ANO.is_file():
+        problem(f"{where}: no existe (el aspecto de los campos a lo largo del año)")
+        return
+    year, manifest = load_json(CAMPOS_ANO), load_json(CAMPOS)
+    names = re.search(r"kCropNames = \{([^}]*)\}", (ROOT / "sim" / "include" / "galsim" / "food.hpp").read_text(encoding="utf-8"))
+    crops = re.findall(r'"(\w+)"', names.group(1)) if names else []
+    if sorted(crops) != sorted(year.get("cultivos", {})):
+        problem(f"{where}: «cultivos» no son los de la comida del núcleo ({crops})")
+    if any(season not in ("invierno", "primavera") for season in year.get("cultivos", {}).values()):
+        problem(f"{where}: un cultivo es de «invierno» o de «primavera»")
+    food = {r.get("id"): r.get("valor") for r in load_json(ROOT / "data" / "comida.json").get("registros", [])}
+    person = food.get("superficie_invierno_persona", 0) + food.get("superficie_primavera_persona", 0)
+    if abs(year.get("ha_persona", 0) - person) > 0.005:
+        problem(f"{where}: ha_persona {year.get('ha_persona')} no es lo que siembra una persona en comida.json ({person:.2f})")
+    stages = {(p.get("especie"), p.get("estado")) for p in manifest.get("piezas", []) if p.get("obra") in ("cultivo", "campo_suelo")}
+    want = {(None, "cavada"), (None, "sembrada")} | {(c, s) for c in crops for s in ("brote", "crecido", "maduro", "segado", "rastrojo")}
+    for species, stage in sorted(want - stages, key=str):
+        problem(f"{CAMPOS.relative_to(ROOT)}: falta la pieza de {species or 'la tierra'} en {stage}")
+    colours = manifest.get("maestro_cultivo", {}).get("colores_cultivo", {})
+    for crop in crops:
+        if f"cultivo_{crop}" not in colours:
+            problem(f"{CAMPOS.relative_to(ROOT)}: sin los colores de {crop}")
 
 
 def check_gestures() -> None:
@@ -928,6 +963,7 @@ def main() -> int:
     check_gestures()
     check_hand_tools()
     check_interiors()
+    check_fields()
     check_sites_and_tracks()
     check_fade()
     check_ui_kit()

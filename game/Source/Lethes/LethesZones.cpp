@@ -4,54 +4,35 @@
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
-#include "Dom/JsonObject.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
-#include "Serialization/JsonReader.h"
-#include "Serialization/JsonSerializer.h"
 
 #include "GalSimTypes.h"
+#include "LethesFields.h"
 #include "LethesPlaces.h"
 
 namespace LethesZoneRules
 {
-	constexpr double CellCm = 200.0;       // "losa_m" of the manifest of Solares
+	constexpr double CellCm = LethesFieldLand::CellCm;
 	constexpr double HalfDepthCm = 60000.0; // the relief spans some 300 m
 	constexpr int32 Field = 0;             // GALSIM_ZONE_FIELD
 	constexpr uint8 Open = 255;
 	constexpr uint8 Tomorrow = 130;
 
-	// The cells whose centre is inside a ring, a row at a time.
+	// The cells of the crop inside a ring.
 	template <class T>
 	void Fill(const TArray<FVector2D>& Ring, const FBox2D& Crop, int32 Across, int32 Down, T Do)
 	{
-		for (int32 Row = 0; Row < Down && Ring.Num() >= 3; ++Row)
+		LethesFieldLand::Cells(Ring, Crop.Min, [Across, Down, &Do](int32 Column, int32 Row)
 		{
-			const double Y = Crop.Min.Y + (Row + 0.5) * CellCm;
-			TArray<double> Cuts;
-			for (int32 I = 0, J = Ring.Num() - 1; I < Ring.Num(); J = I++)
+			if (Column >= 0 && Row >= 0 && Column < Across && Row < Down)
 			{
-				if ((Ring[I].Y > Y) != (Ring[J].Y > Y))
-				{
-					Cuts.Add((Ring[J].X - Ring[I].X) * (Y - Ring[I].Y) / (Ring[J].Y - Ring[I].Y) + Ring[I].X);
-				}
+				Do(Row * Across + Column);
 			}
-			Cuts.Sort();
-			for (int32 Pair = 0; Pair + 1 < Cuts.Num(); Pair += 2)
-			{
-				const int32 From = FMath::Max(FMath::CeilToInt32((Cuts[Pair] - Crop.Min.X) / CellCm - 0.5), 0);
-				const int32 To = FMath::Min(FMath::CeilToInt32((Cuts[Pair + 1] - Crop.Min.X) / CellCm - 0.5), Across);
-				for (int32 Column = From; Column < To; ++Column)
-				{
-					Do(Row * Across + Column);
-				}
-			}
-		}
+		});
 	}
 }
 
@@ -59,45 +40,6 @@ ALethesZones::ALethesZones()
 {
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
-}
-
-void ALethesZones::LoadParcels(TArray<TPair<FName, TArray<FVector2D>>>& Out, TArray<uint8>& Codes) const
-{
-	// "parcelas" of game/Fuentes/Campos/manifiesto.json: the field of a house ("campo", from 1) in two or three parts.
-	FString Text;
-	TSharedPtr<FJsonObject> Root;
-	const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Fuentes"), TEXT("Campos"), TEXT("manifiesto.json"));
-	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid() ||
-		!Root->TryGetArrayField(TEXT("parcelas"), List) || List == nullptr)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Lethes: sin las parcelas de game/Fuentes/Campos/manifiesto.json; los campos se pintan enteros"));
-		return;
-	}
-	for (const TSharedPtr<FJsonValue>& Value : *List)
-	{
-		const TSharedPtr<FJsonObject> Record = Value.IsValid() ? Value->AsObject() : TSharedPtr<FJsonObject>();
-		FString Site;
-		int32 Field = 0;
-		int32 Part = 0;
-		const TArray<TSharedPtr<FJsonValue>>* Ring = nullptr;
-		if (!Record.IsValid() || !Record->TryGetStringField(TEXT("sitio"), Site) || !Record->TryGetNumberField(TEXT("campo"), Field) ||
-			!Record->TryGetNumberField(TEXT("parte"), Part) || !Record->TryGetArrayField(TEXT("contorno_cm"), Ring) || Ring == nullptr)
-		{
-			continue;
-		}
-		TArray<FVector2D> Corners;
-		for (const TSharedPtr<FJsonValue>& Corner : *Ring)
-		{
-			const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
-			if (Corner.IsValid() && Corner->TryGetArray(XY) && XY != nullptr && XY->Num() >= 2)
-			{
-				Corners.Add(FVector2D((*XY)[0]->AsNumber(), (*XY)[1]->AsNumber()));
-			}
-		}
-		Out.Emplace(FName(*Site), MoveTemp(Corners));
-		Codes.Add(static_cast<uint8>((Field << 3) | (Part & 7)));
-	}
 }
 
 void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
@@ -132,18 +74,17 @@ void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Pla
 			Fill(Hole, Crop, Across, Down, [this, &Before](int32 Cell) { Sites[Cell] = Before[Cell]; });
 		}
 	}
-	TArray<TPair<FName, TArray<FVector2D>>> Rings;
-	TArray<uint8> Codes;
-	LoadParcels(Rings, Codes);
-	for (int32 Index = 0; Index < Rings.Num(); ++Index)
+	const TArray<FLethesParcel>& Land = LethesFieldLand::Parcels();
+	for (const FLethesParcel& Parcel : Land)
 	{
-		const int32 Site = Snapshot.SiteLabels.IndexOfByKey(Rings[Index].Key);
+		const int32 Site = Snapshot.SiteLabels.IndexOfByKey(Parcel.Site);
+		const uint8 Code = static_cast<uint8>((Parcel.Field << 3) | (Parcel.Part & 7));
 		if (Site != INDEX_NONE)
 		{
-			Fill(Rings[Index].Value, Crop, Across, Down, [this, Site, &Codes, Index](int32 Cell)
+			Fill(Parcel.RingCm, Crop, Across, Down, [this, Site, Code](int32 Cell)
 			{
 				Sites[Cell] = static_cast<uint8>(Site + 1);
-				Parcels[Cell] = Codes[Index];
+				Parcels[Cell] = Code;
 			});
 		}
 	}
@@ -187,7 +128,7 @@ void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Pla
 	{
 		Used += Site != 0 ? 1 : 0;
 	}
-	UE_LOG(LogTemp, Log, TEXT("Lethes: zonas en el suelo, %d sitios y %d parcelas, %d de %d celdas, %.0f ms"), Order.Num(), Rings.Num(), Used,
+	UE_LOG(LogTemp, Log, TEXT("Lethes: zonas en el suelo, %d sitios y %d parcelas, %d de %d celdas, %.0f ms"), Order.Num(), Land.Num(), Used,
 		Sites.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
 }
 

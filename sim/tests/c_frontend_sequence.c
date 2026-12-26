@@ -440,6 +440,16 @@ int main(void) {
     blocks.sites = galsim_world_site_count(world);
     EXPECT(blocks.sites > 0u && blocks.sites < GALSIM_NO_SITE);
     EXPECT(galsim_world_site_label(world, 0u, label, sizeof label) > 0u);
+    {
+        galsim_crop crop;
+        uint32_t c;
+        for (c = 0u; c < GALSIM_CROPS; ++c) {
+            EXPECT(galsim_world_crop(world, c, &crop) == 1 && crop.sow_day >= 0 && crop.sow_day < GALSIM_FE_DAYS_PER_YEAR);
+            EXPECT(crop.harvest_day >= 0 && crop.harvest_day < GALSIM_FE_DAYS_PER_YEAR && crop.harvest_day != crop.sow_day);
+            EXPECT(galsim_world_crop_label(world, c, label, sizeof label) > 0u);
+        }
+        EXPECT(galsim_world_crop(world, GALSIM_CROPS, &crop) == 0 && galsim_world_crop_label(world, GALSIM_CROPS, label, sizeof label) == 0u);
+    }
     EXPECT(galsim_world_site_label(world, blocks.sites, label, sizeof label) == 0u);
     EXPECT(galsim_world_skill_label(world, 0u, label, sizeof label) > 0u);
     {
