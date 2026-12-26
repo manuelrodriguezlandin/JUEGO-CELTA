@@ -2450,6 +2450,8 @@ TALK_CONDITIONS = [
     "de_tu_casa",
     # M2b (Iria, 19-12-2026)
     "con_fuera", "castro_viejo", "herido_pariente",
+    # Iria (QA 4 of the food, 2c-3): the fact's house does not reach the harvest (core count)
+    "casa_no_llega",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.

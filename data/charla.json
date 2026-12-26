@@ -2257,7 +2257,10 @@
      "texto": "{los_de} andan escasos. Ya se les nota en la cara.",
      "testigo": true
     },
-    "A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.",
+    {
+     "texto": "A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.",
+     "si": "casa_no_llega"
+    },
     {
      "texto": "He visto a {los_de} rascando el fondo de los cestos.",
      "testigo": true

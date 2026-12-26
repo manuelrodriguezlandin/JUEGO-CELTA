@@ -1155,6 +1155,10 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
         if (name == "alguien_cuida") return n->cared != 0;
         return needs_->bedridden(f.about) && n->health != needs_code::kChest;
     }
+    if (name == "casa_no_llega") {
+        const std::optional<HouseFood> h = house_food(f.house != kNobody ? f.house : who);
+        return h && food_ != nullptr && !food_->reaches_harvest(world, castro_, *h);
+    }
     if (name == "se_saltan_comidas" || name == "casa_con_bellota" || name == "casa_sin_escasez") {
         const std::optional<HouseFood> h = house_food(f.house != kNobody ? f.house : who);
         if (!h) return false;
