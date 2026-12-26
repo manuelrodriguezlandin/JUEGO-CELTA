@@ -1871,8 +1871,8 @@
   {
    "nombre": "SM_Herr_Punal",
    "obra": "arma",
-   "ficha": "Puñal de antenas: empuñadura de bronce fundido de una pieza (guarda de brazos que bajan hacia la hoja en quiebro, puño de 8 cm con un anillo en medio y pomo de barra con las dos antenas que suben y se abren y acaban en botones), de color dorado oscuro gastado; hoja de hierro de 18 cm, 5,6 cm en la base y casi triangular, con nervio. 30 cm en total. Para la fiesta y la lucha corta; el día a día va con el cuchillo (Iria, 25-12).",
-   "certeza": "consenso: el puñal de antenas es característico del Noroeste, con tipos propios (Cariño, Vilalba; guerra-creencias-y-comercio.md 1.1); [DEBATIDO] su cronología; [SIN VERIFICAR, con indicios] el puño de bronce con hoja de hierro (extractos de Taramundi, Viladonga y Ourense que coinciden; Iria, 26-12); [RECONSTRUCCIÓN] la forma concreta y las medidas (Taramundi 24,3 cm [SIN VERIFICAR]; ibéricos 30-34 cm, Cuadrado)",
+   "ficha": "Puñal de antenas, con las medidas del de San Cibrao de Las: empuñadura de bronce fundido de una pieza, 7,7 × 3,6 × 2,5 cm (guarda de brazos que bajan hacia la hoja en quiebro, puño con un anillo en medio y pomo de barra con las dos antenas que acaban en botones), de color dorado oscuro gastado; hoja de hierro de 17,5 × 2,9 cm y 0,6 de grueso en el nervio, que se estrecha poco a poco hasta la punta. 25 cm en total. Una sola pieza en el castro, heredada y de prestigio, para la fiesta y la lucha corta; el hombre corriente lleva cuchillo y lanza (Iria, 26-12).",
+   "certeza": "[CONSENSO]: puño de bronce y hoja de hierro (San Cibrao de Las, Museo de Ourense, Pieza del mes 6/2017, y Taramundi, catálogo del Chao Samartín, leídos el 26-12); las medidas, de San Cibrao (hoja 17,5 × 2,9 cm, empuñadura 7,7 × 3,6 × 2,5) y Taramundi (243 × 30 × 6 mm); [DEBATIDO] su cronología (Ourense: nada antes de mediados del s. II a. C.; Chao Samartín: desde el Bronce Final); [RECONSTRUCCIÓN] la forma concreta del puño y una sola pieza heredada hacia el 300 a. C.",
    "pivote": "agarre",
    "colision": false,
    "tareas": [],
@@ -1921,26 +1921,26 @@
      ],
      "caja_cm": [
       [
-       -3.4,
-       -0.9,
-       -7.5
+       -1.8,
+       -1.2,
+       -4.6
       ],
       [
-       3.4,
-       0.9,
-       22.4
+       1.8,
+       1.2,
+       20.7
       ]
      ],
      "caja_unreal_cm": [
       [
-       -3.4,
-       -0.9,
-       -7.5
+       -1.8,
+       -1.2,
+       -4.6
       ],
       [
-       3.4,
-       0.9,
-       22.4
+       1.8,
+       1.2,
+       20.7
       ]
      ]
     },
@@ -1954,26 +1954,26 @@
      ],
      "caja_cm": [
       [
-       -3.4,
-       -0.9,
-       -7.5
+       -1.8,
+       -1.2,
+       -4.6
       ],
       [
-       3.4,
-       0.9,
-       22.4
+       1.8,
+       1.2,
+       20.7
       ]
      ],
      "caja_unreal_cm": [
       [
-       -3.4,
-       -0.9,
-       -7.5
+       -1.8,
+       -1.2,
+       -4.6
       ],
       [
-       3.4,
-       0.9,
-       22.4
+       1.8,
+       1.2,
+       20.7
       ]
      ]
     },
@@ -1987,26 +1987,26 @@
      ],
      "caja_cm": [
       [
-       -3.4,
-       -0.8,
-       -7.5
+       -1.8,
+       -1.1,
+       -4.6
       ],
       [
-       3.4,
-       0.8,
-       22.4
+       1.8,
+       1.1,
+       20.7
       ]
      ],
      "caja_unreal_cm": [
       [
-       -3.4,
-       -0.8,
-       -7.5
+       -1.8,
+       -1.1,
+       -4.6
       ],
       [
-       3.4,
-       0.8,
-       22.4
+       1.8,
+       1.1,
+       20.7
       ]
      ]
     }
@@ -2015,8 +2015,8 @@
   {
    "nombre": "SM_Herr_Punal_Vaina",
    "obra": "vaina",
-   "ficha": "Vaina del puñal, al cinto: madera forrada de cuero, con contera de botón y embocadura de chapa de bronce, a juego con el puño, y una presilla de cuero detrás para el cinto; 21 cm. El puñal entra en el socket «Punal» (sin el puñal, la vaina vacía).",
-   "certeza": "analogía ibérica (Cuadrado, leída) y Taramundi [SIN VERIFICAR]; [RECONSTRUCCIÓN] la madera, el cuero y la presilla",
+   "ficha": "Vaina del puñal, al cinto: madera forrada de cuero, con contera de botón y embocadura de chapa de bronce, a juego con el puño, y una presilla de cuero detrás para el cinto; 20 cm con la contera y 4,2 de ancho en la boca. El puñal entra en el socket «Punal» (sin el puñal, la vaina vacía).",
+   "certeza": "Taramundi (leído): contera de bronce y resto de vaina de fibra vegetal o madera; el cuero, analogía ibérica (Cuadrado, leída); [RECONSTRUCCIÓN] para Castrolandín, con la presilla",
    "pivote": "la boca de la vaina, en su centro; cuelga hacia -Z",
    "colision": false,
    "tareas": [],
@@ -2027,7 +2027,7 @@
      "que": "el cinto pasa por la presilla: X a lo largo del cinto, Z del cinto hacia fuera del cuerpo (la vaina)",
      "pos_cm": [
       0.0,
-      -1.3,
+      -1.16,
       -2.6
      ],
      "eje_x": [
@@ -2043,7 +2043,7 @@
      "unreal": {
       "ubicacion_cm": [
        0.0,
-       1.3,
+       1.16,
        -2.6
       ],
       "rotacion": [
@@ -2059,7 +2059,7 @@
      "pos_cm": [
       0.0,
       0.0,
-      4.5
+      3.1
      ],
      "eje_x": [
       1.0,
@@ -2075,7 +2075,7 @@
       "ubicacion_cm": [
        0.0,
        -0.0,
-       4.5
+       3.1
       ],
       "rotacion": [
        -180.0,
@@ -2096,25 +2096,25 @@
      ],
      "caja_cm": [
       [
-       -4.4,
-       -2.0,
-       -20.4
+       -2.1,
+       -1.8,
+       -19.5
       ],
       [
-       4.4,
-       1.2,
+       2.1,
+       0.9,
        0.6
       ]
      ],
      "caja_unreal_cm": [
       [
-       -4.4,
-       -1.2,
-       -20.4
+       -2.1,
+       -0.9,
+       -19.5
       ],
       [
-       4.4,
-       2.0,
+       2.1,
+       1.8,
        0.6
       ]
      ]
@@ -2129,25 +2129,25 @@
      ],
      "caja_cm": [
       [
-       -4.4,
-       -2.0,
-       -20.4
+       -2.1,
+       -1.8,
+       -19.5
       ],
       [
-       4.4,
-       1.2,
+       2.1,
+       0.9,
        0.5
       ]
      ],
      "caja_unreal_cm": [
       [
-       -4.4,
-       -1.2,
-       -20.4
+       -2.1,
+       -0.9,
+       -19.5
       ],
       [
-       4.4,
-       2.0,
+       2.1,
+       1.8,
        0.5
       ]
      ]
@@ -2162,25 +2162,25 @@
      ],
      "caja_cm": [
       [
-       -4.4,
-       -2.0,
-       -20.4
+       -2.1,
+       -1.8,
+       -19.5
       ],
       [
-       4.4,
-       1.1,
+       2.1,
+       0.9,
        0.5
       ]
      ],
      "caja_unreal_cm": [
       [
-       -4.4,
-       -1.1,
-       -20.4
+       -2.1,
+       -0.9,
+       -19.5
       ],
       [
-       4.4,
-       2.0,
+       2.1,
+       1.8,
        0.5
       ]
      ]
