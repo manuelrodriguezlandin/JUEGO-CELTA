@@ -136,7 +136,7 @@ std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from,
         if (n >= 3 && all_heads_for_grain) {
             std::string words = n <= 10 ? std::string(kNumber[n]) : std::to_string(n);
             words[0] = static_cast<char>(words[0] - 'a' + 'A');
-            out.push_back(TradeNews{day, words + " casas cambian ganado por grano.", kNobody, 3});
+            out.push_back(TradeNews{day, words + " casas cambian ganado por grano.", kNobody, 4});  // P1643: the usual
         } else {
             for (TradeNews& l : trades) out.push_back(std::move(l));
         }
@@ -154,12 +154,14 @@ std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from,
             day = e.day;
         }
         if (e.kind == event_kind::kTrade) {
-            trades.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 3});
+            trades.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 4});  // P1643
             all_heads_for_grain = all_heads_for_grain && trade_good::is_head(trade_value::gave_good(e.value)) &&
                                   trade_good::is_food(trade_value::got_good(e.value)) &&
                                   trade_value::lack_of(e.value) != trade_lack::kSeed;
         } else {
-            refusals.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.object), 2});
+            const bool none_spare =
+                trade_value::reason_of(e.value) == trade_reason::kNoSpare || trade_value::offered_of(e.value) == trade_good::kNone;
+            refusals.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.object), 2, none_spare ? 1U : 2U});
         }
     }
     if (day >= 0) flush();

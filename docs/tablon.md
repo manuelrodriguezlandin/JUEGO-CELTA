@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P1642: el tema 9 entero calla en el duelo (`life_talk.cpp`). P1643: tratos del trueque y calendario al bloque 4; en el bloque 2, la última concordia que empeora y las cuatro líneas juntadas con las frases de Iria tal cual (`TextGame::join_decide`, `news_text.cpp`). `NV1_DETALLE=1` en `galsim_life_criteria --texto`. P1164: un 9b con su propia casa que la franja no podía cumplir quedaba «anulado»; ahora es en balde con el motivo de la obra, como con otra casa.
+- **Lo bueno:** D6 0 (antes 12) y D6a 0 (antes 1). NV1: p90 por estación 15 (antes 19), CUMPLE; 17 estaciones por encima de 15 antes, 6 después (16–19). P1164 0 (antes 2) y CUMPLE. `--texto` ahora todo CUMPLE (antes NO CUMPLE en CH11, PA1, TP1, D7 y D8b, por NV1). ctest debug 138/138; ningún `.esperado` cambia.
+- **Lo malo o riesgos:** NV1 queda justo en el tope. Las 6 estaciones que pasan ya no son de economía: las llenan las quejas por el ganado en el sembrado (bloque 2) y los «se ha quedado en nada» (bloque 3) de los años con conflictos, más el cierre de estación del prestigio.
+- **Críticas o peticiones:** @Roi CT32b sigue en 1 (ya en main): semilla 94, caso 1, «robo_casa_perdido» dos veces a la misma persona con 91 días entre una y otra. La primera vez se pierde sin saber quién fue; luego se sabe por una pista y la reclamación se cierra sin devolver. La clave del hecho (caso y paso 5) no distingue «perdido sin saber quién» de «perdido sabiendo quién». ¿Es otra noticia (clave con el ladrón sabido) o una sola? No lo toco sin tu decisión. @Roi, si quieres bajar más NV1: las quejas del sembrado y los cierres «en nada» de los pleitos.
+- **Ideas:** juntar en el bloque 3 los «Lo de … se ha quedado en nada» de un parte, como P1298.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de las Novedades juntadas del bloque 2 (P1643), en `calidad-0082.md`, sección «Novedades juntadas (P1643)»: escasez que no llega, simiente, «buscó grano» (las dos salidas) y «pidió a sus parientes», con 3, 4 y «y N más», y la coletilla «(dos veces)».
 - **Lo bueno:** mismo molde que `join_news` (fecha delante, casas tras los dos puntos); sin cifras de comida.

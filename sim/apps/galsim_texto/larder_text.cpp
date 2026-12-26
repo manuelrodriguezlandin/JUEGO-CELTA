@@ -530,6 +530,12 @@ std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::
                               ? agenda_->household_of(life_->led())
                               : kNobody;
     const std::vector<LarderWarning> warnings = larder_->warnings(castro_, from, to);
+    const auto seed_short = [&](LarderNews& n, const std::vector<PersonId>& houses, std::uint8_t crops) {
+        n.group = news_group::kSeedShort;
+        n.houses = houses;
+        n.words = crop_list(crops);
+        n.variant = crops;
+    };
     std::vector<char> done(warnings.size(), 0);
     for (std::size_t i = 0; i < warnings.size(); ++i) {
         const LarderWarning& w = warnings[i];
@@ -581,6 +587,11 @@ std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::
                                                : start + " y no " + (many ? "les llega" : "le llega") + " la comida hasta " + harvest + ".";
             line[0] = static_cast<char>(line[0] >= 'a' && line[0] <= 'z' ? line[0] - 'a' + 'A' : line[0]);
             out.push_back({w.day, line, w.house});
+            if (w.runs_out != 1 && !w.rumour) {  // P1643: «no llega», joined in the report (not the rumour)
+                out.back().group = news_group::kScarceShort;
+                out.back().houses = houses;
+                out.back().words = harvest;
+            }
             continue;
         }
         // P1021: a house that trusts you little does not tell you; you hear it.
@@ -598,12 +609,13 @@ std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::
                 if (((static_cast<unsigned>(w.crops) >> c) & 1U) != 0) hint = food_hint(w.house, c);
             }
             const std::string line = start + "la simiente de " + crop_list(w.crops);
-            out.push_back({w.day, !hint.empty()                    ? line + ". " + hint
-                                  : w.day == world_.days_elapsed() ? line + ", y nadie tiene de sobra. Sembrará menos."
-                                                                   : line + " para la siembra.",
+            const bool plain = hint.empty() && w.day != world_.days_elapsed();
+            out.push_back({w.day, !hint.empty() ? line + ". " + hint : !plain ? line + ", y nadie tiene de sobra. Sembrará menos." : line + " para la siembra.",
                            w.house});
+            if (plain) seed_short(out.back(), houses, w.crops);  // P1643: the line with its way out stays apart
         } else if (w.kind == kWarnSeed) {
             out.push_back({w.day, start + "la simiente de " + crop_list(w.crops) + " para la siembra.", w.house});
+            if (!w.rumour) seed_short(out.back(), houses, w.crops);
         }
         if (w.kind == kWarnBoth) {
             out.push_back({w.day, start + "la comida hasta " + harvest + ", ni la simiente de " + crop_list(w.crops) + " para la siembra.",

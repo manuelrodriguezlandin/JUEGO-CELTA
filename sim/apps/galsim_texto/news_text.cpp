@@ -55,7 +55,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kFoodShortage: return house(e.subject, 4, news_group::kRation);
         case event_kind::kSeedEaten: return house(e.subject, 3, news_group::kSeedEaten);
         case event_kind::kSownLess: return house(e.subject, 3, news_group::kSownLess);
-        case event_kind::kLoanRefused:
+        case event_kind::kLoanRefused:  // P1643: «pidió grano a sus parientes y nadie le dio» joins
+            return e.subject == 0 ? house(e.object, 2, news_group::kKinRefused) : house(e.object, 2);
         case event_kind::kDebtOverdue: return house(e.object, 2);
         case event_kind::kLoan: return house(e.object, 3, news_group::kLoan);
         case event_kind::kRepaid:
@@ -77,8 +78,12 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kWorkHandedOver: return house(e.object, 3);
         case event_kind::kWorkDeclined: return house(e.object, 2);
         case event_kind::kCommandFailed:
-        case event_kind::kRivalVoice:
-        case event_kind::kConcord: return NewsInfo{2};  // P1350: when it gets worse, block 2
+        case event_kind::kRivalVoice: return NewsInfo{2};
+        case event_kind::kConcord: return NewsInfo{2, news_group::kConcord};  // P1350: when it gets worse, block 2 (P1643: the last)
+        // P1643: the calendar is the usual (block 4); the acorns «como otros años» too, a good or bad year changes.
+        case event_kind::kHarvest:
+        case event_kind::kFeast: return NewsInfo{4};
+        case event_kind::kAcornYear: return NewsInfo{e.value >= 70 && e.value < 130 ? std::uint8_t{4} : std::uint8_t{3}};
         case event_kind::kFireEscape: return NewsInfo{1};
         case event_kind::kMountainStage:
         case event_kind::kCleared: return NewsInfo{4};
@@ -135,6 +140,102 @@ std::string when_from_to(std::int32_t start_year, std::int64_t first, std::int64
 }
 
 }  // namespace
+
+// P1643 (calidad-0082, «Novedades juntadas», Iria): in block 2, the concord that gets worse more
+// than once in a report says only the last; four lines of the larder, the trade and the loans go in
+// one line when 3 or more houses have them, and a house that has one of them more than once says it
+// once, with the last date and «(dos veces)». The rumour and the seed with its way out never join
+// (they carry no group).
+void TextGame::join_decide(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info,
+                           const std::vector<PersonId>& castro_houses, std::vector<char>& drop) const {
+    std::map<std::uint8_t, std::vector<std::size_t>> groups;
+    for (std::size_t i = 0; i < news.size() && i < info.size(); ++i) {
+        if (news[i].block == 2 && info[i].group >= news_group::kConcord && info[i].group <= news_group::kKinRefused) {
+            groups[info[i].group].push_back(i);
+        }
+    }
+    const auto keep_last = [&](const std::vector<std::size_t>& indices, const std::string& text) {
+        NewsLine& kept = news[indices.back()];
+        std::vector<std::string> parts;
+        for (const std::size_t i : indices) parts.push_back(news[i].text);
+        kept.parts = std::move(parts);
+        kept.text = text;
+        kept.joined = static_cast<std::uint32_t>(indices.size());
+        for (std::size_t k = 0; k + 1 < indices.size(); ++k) drop[indices[k]] = 1;
+    };
+    // « (dos veces)» before the full stop: in words up to nine, in figures from ten.
+    const auto times = [](const std::string& text, std::size_t n) {
+        static constexpr const char* kWords[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+        const std::string said = " (" + (n <= 9 ? std::string(kWords[n]) : std::to_string(n)) + " veces)";
+        return !text.empty() && text.back() == '.' ? text.substr(0, text.size() - 1) + said + "." : text + said;
+    };
+    for (const auto& [group, indices] : groups) {
+        if (group == news_group::kConcord) {
+            if (indices.size() >= 2) keep_last(indices, news[indices.back()].text);
+            continue;
+        }
+        const auto houses_of = [&](std::size_t i) { return info[i].people.empty() ? std::vector<PersonId>{info[i].who} : info[i].people; };
+        std::vector<PersonId> whos;
+        for (const std::size_t i : indices) {
+            for (const PersonId h : houses_of(i)) {
+                if (h != kNobody && std::find(whos.begin(), whos.end(), h) == whos.end()) whos.push_back(h);
+            }
+        }
+        if (whos.size() < 3) {
+            // The same house more than once: its last line, with the times.
+            std::map<PersonId, std::vector<std::size_t>> by_house;
+            for (const std::size_t i : indices) {
+                if (houses_of(i).size() == 1) by_house[houses_of(i).front()].push_back(i);
+            }
+            for (const auto& [house, lines] : by_house) {
+                if (lines.size() >= 2) keep_last(lines, times(news[lines.back()].text, lines.size()));
+            }
+            continue;
+        }
+        // Up to four houses by name; more, three and «y N más» (Iria).
+        std::string names;
+        const std::size_t named = whos.size() <= 4 ? whos.size() : 3;
+        for (std::size_t k = 0; k < named; ++k) {
+            names += (k == 0 ? "" : k + 1 == named && whos.size() <= 4 ? " y " : ", ") + plain_name(house_head(whos[k]));
+        }
+        if (whos.size() > 4) names += " y " + std::to_string(whos.size() - 3) + " más";
+        const bool every_house = !castro_houses.empty() && whos.size() == castro_houses.size() &&
+                                 std::all_of(castro_houses.begin(), castro_houses.end(),
+                                             [&](PersonId h) { return std::find(whos.begin(), whos.end(), h) != whos.end(); });
+        const std::string the_houses = every_house ? std::string("todas las casas") : "las casas de " + names;
+        const bool same_variant = std::all_of(indices.begin(), indices.end(), [&](std::size_t i) { return info[i].variant == info[indices.front()].variant; });
+        const NewsInfo& last_info = info[indices.back()];
+        std::string body;
+        switch (group) {
+            case news_group::kScarceShort: body = "están en escasez y no les llega la comida hasta " + last_info.words; break;
+            case news_group::kSeedShort:
+                body = same_variant ? "no les llega la simiente de " + last_info.words + " para la siembra" : std::string("no les llega la simiente para la siembra");
+                break;
+            case news_group::kGrainRefused:
+                body = !same_variant                    ? std::string("buscaron quien les diera grano y no lo encontraron")
+                       : info[indices.front()].variant == 1 ? std::string("buscaron quien les diera grano y nadie tenía de sobra")
+                                                            : std::string("buscaron quien les diera grano y nadie quiso lo que daban a cambio");
+                break;
+            default: body = "pidieron grano a sus parientes y nadie les dio"; break;
+        }
+        std::int64_t first = news[indices.front()].day;
+        std::int64_t last = first;
+        for (const std::size_t i : indices) {
+            first = std::min(first, news[i].day);
+            last = std::max(last, news[i].day);
+        }
+        NewsLine& joined = news[indices.front()];
+        std::vector<std::string> parts;
+        for (const std::size_t i : indices) parts.push_back(news[i].text);
+        joined.parts = std::move(parts);
+        joined.text = when_from_to(world_.config().start_year, first, last) + body + ": " + the_houses + ".";
+        joined.day = first;
+        joined.who = whos.front();
+        joined.house = true;
+        joined.joined = static_cast<std::uint32_t>(indices.size());
+        for (std::size_t k = 1; k < indices.size(); ++k) drop[indices[k]] = 1;
+    }
+}
 
 void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const {
     // The lines of each kind, in their order (blocks 3 and 4 only; P1298).
@@ -228,6 +329,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
         joined.joined = static_cast<std::uint32_t>(indices.size());
         for (std::size_t k = 1; k < indices.size(); ++k) drop[indices[k]] = 1;
     }
+    join_decide(news, info, castro_houses, drop);
     std::size_t w = 0;
     for (std::size_t i = 0; i < news.size(); ++i) {
         if (drop[i] == 0) {

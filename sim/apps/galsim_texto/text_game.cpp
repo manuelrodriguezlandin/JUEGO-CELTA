@@ -1301,7 +1301,7 @@ void TextGame::report(std::ostream& final_out) {
                         when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en el castro.";
                     if (std::find(lines.begin(), lines.end(), line) == lines.end()) {
                         lines.push_back(line);
-                        tag_from(lines.size() - 1, NewsInfo{3});
+                        tag_from(lines.size() - 1, NewsInfo{4});  // P1643: the calendar, the usual
                     }
                     if (e.value == 0) {
                         lines.push_back(when + "la casa de " + plain_name(e.subject) +
@@ -1735,12 +1735,26 @@ void TextGame::report(std::ostream& final_out) {
     for (const TradeNews& n : trade_report_lines(reported_until_ + 1, today)) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
-        tag_from(lines.size() - 1, n.house != kNobody ? house_news(n.house, n.block, news_group::kNone) : NewsInfo{n.block});
+        // P1643: the trades are the usual (block 4); a search for grain in vain joins in block 2.
+        NewsInfo li = n.house != kNobody ? house_news(n.house, n.block, n.block == 2 ? news_group::kGrainRefused : news_group::kNone)
+                                         : NewsInfo{n.block};
+        li.variant = n.variant;
+        tag_from(lines.size() - 1, li);
     }
     for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
-        tag_from(lines.size() - 1, house_news(n.house, 2, news_group::kNone));  // P1297: a house that goes to red
+        // P1297: a house that goes to red; P1643: «no llega» and the seed, joined (with the houses it already joins).
+        NewsInfo li = house_news(n.house, 2, n.group);
+        if (n.group != news_group::kNone) {
+            for (const PersonId h : n.houses) {
+                const PersonId hh = agenda_ != nullptr ? agenda_->household_of(h) : kNobody;
+                li.people.push_back(hh != kNobody ? hh : h);
+            }
+            li.words = n.words;
+            li.variant = n.variant;
+        }
+        tag_from(lines.size() - 1, li);
     }
     // P1353: a work that reaches stall_days without advance, once (the day it reaches them), if it
     // still stalls: block 2 if the player can mend it (material or people), else block 4.

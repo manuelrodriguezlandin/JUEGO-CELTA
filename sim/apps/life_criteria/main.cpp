@@ -126,18 +126,21 @@ struct D7Count {
     std::int64_t alone = 0, alone_house = 0, alone_child = 0, missed_views = 0, days = 0;
 };
 
-// DUELO_DETALLE=1 prints the cases of D7 and D8b (std::getenv is C4996 on MSVC: _dupenv_s there).
-bool mourning_detail() {
+// Whether an environment variable is set (std::getenv is C4996 on MSVC: _dupenv_s there).
+bool env_set(const char* name) {
 #ifdef _MSC_VER
     char* value = nullptr;
     std::size_t length = 0;
-    const bool set = _dupenv_s(&value, &length, "DUELO_DETALLE") == 0 && value != nullptr;
+    const bool set = _dupenv_s(&value, &length, name) == 0 && value != nullptr;
     std::free(value);
     return set;
 #else
-    return std::getenv("DUELO_DETALLE") != nullptr;
+    return std::getenv(name) != nullptr;
 #endif
 }
+
+// DUELO_DETALLE=1 prints the cases of D7 and D8b.
+bool mourning_detail() { return env_set("DUELO_DETALLE"); }
 
 bool death_words(std::string_view line) {
     for (const std::string_view w : {"ha muerto", "Muere ", "murió", "ya no despertó", "no salió del parto", "no pasó la noche",
@@ -1195,6 +1198,7 @@ int main(int argc, char** argv) {
         std::int64_t nv1_joined = 0;
         std::int64_t nv1_with_who = 0;
         std::int64_t nv1_lines = 0;
+        const bool nv1_detail = env_set("NV1_DETALLE");
         for (const char* step : {"dia 100", "semana"}) {
             for (int seed = 1; seed <= std::min(seeds, 10); ++seed) {
                 text::GameOptions o;
@@ -1230,6 +1234,14 @@ int main(int argc, char** argv) {
                         shown += n.shown ? 1 : 0;
                     }
                     (std::strcmp(step, "semana") == 0 ? nv1_week : nv1_season).push_back(shown);
+                    // NV1_DETALLE=1 (P1643): the seasons over 15, each line with its block.
+                    if (nv1_detail && std::strcmp(step, "semana") != 0 && shown > 15) {
+                        std::printf("NV1 semilla %d, día %lld: %zu líneas fuera del bloque 1\n", seed,
+                                    static_cast<long long>(game->world().days_elapsed() - start), shown);
+                        for (const text::TextGame::NewsLine& n : game->last_report().news) {
+                            if (n.block != 1) std::printf("  [%u%s] %s\n", static_cast<unsigned>(n.block), n.shown ? "" : " oculta", n.text.c_str());
+                        }
+                    }
                     if (std::strcmp(step, "semana") != 0) nv1_season_all.push_back(all);
                 }
             }

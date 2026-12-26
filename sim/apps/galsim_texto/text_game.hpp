@@ -69,6 +69,13 @@ inline constexpr std::uint8_t kSownLess = 18;
 inline constexpr std::uint8_t kLoan = 19;
 inline constexpr std::uint8_t kWoundCured = 20;  // P1622: «ya está bien de la herida», with the health lines
 inline constexpr std::uint8_t kHutOpened = 21;   // P1616: «va a levantar su cabaña»
+// P1643: block 2. The concord that gets worse (only the last of a report) and four lines joined
+// in 3 or more houses, or the same house once with «(dos veces)» (calidad-0082, Iria).
+inline constexpr std::uint8_t kConcord = 22;
+inline constexpr std::uint8_t kScarceShort = 23;  // «está en escasez y no le llega la comida hasta …»
+inline constexpr std::uint8_t kSeedShort = 24;    // «no le llega la simiente de … para la siembra»
+inline constexpr std::uint8_t kGrainRefused = 25;  // «buscó quien le diera grano…» (variant 1 nobody had, 2 nobody wanted)
+inline constexpr std::uint8_t kKinRefused = 26;   // «pidió grano a sus parientes y nadie le dio»
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -81,6 +88,10 @@ struct NewsInfo {
     bool house = false;
     std::vector<PersonId> people;  // the colds of a house: each ill person (else just `who`)
     std::uint32_t fevers = 0;      // the colds: with fever
+    // P1643: what a joined line of block 2 needs: the harvest or the crops said, and the variant
+    // (the crops' mask, or how the search for grain ended).
+    std::string words{};
+    std::uint32_t variant = 0;
 };
 
 struct GameOptions {
@@ -590,6 +601,8 @@ private:
     std::string role_usage() const;
     NewsInfo house_news(PersonId member, std::uint8_t block, std::uint8_t group) const;
     void join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const;
+    void join_decide(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info, const std::vector<PersonId>& castro_houses,
+                     std::vector<char>& drop) const;  // P1643
     // P1607: a theft, one entry; P1621: from an older parte (its theft before `from_day`), with a heading.
     void join_stories(std::vector<NewsLine>& news, std::int64_t from_day) const;
     static constexpr std::size_t kStoryLines = 8;  // P1620: above, the claim «por los golpes» goes apart
@@ -636,6 +649,7 @@ private:
         std::string text;
         PersonId house = kNobody;  // a member of the house it is about (Novedades, P1297)
         std::uint8_t block = 3;
+        std::uint32_t variant = 0;  // P1643: a search for grain, 1 nobody had spare, 2 nobody wanted
     };
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
@@ -1128,6 +1142,12 @@ private:
         std::int64_t day = 0;
         std::string text;
         PersonId house = kNobody;
+        // P1643: the group that joins it (news_group::kScarceShort, kSeedShort; 0 none), the houses
+        // it already joins, what it says of the harvest or the crops and the crops' mask.
+        std::uint8_t group = 0;
+        std::vector<PersonId> houses{};
+        std::string words{};
+        std::uint32_t variant = 0;
     };
     std::vector<LarderNews> larder_news(std::int64_t from, std::int64_t to) const;
     void larder_table(std::ostream& out) const;
