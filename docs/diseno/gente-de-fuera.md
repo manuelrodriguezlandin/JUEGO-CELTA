@@ -311,7 +311,7 @@ Tandas propuestas: **larga** 40 × 50 años con vecinos y conflictos; **malos** 
 | GF7 | Grupos: reparto por causa dentro de ±10 puntos de §3.5 | Se enseña; aviso fuera |
 | GF8 | Quienes vinieron por hambre y vuelven | 15–40 % de ellos |
 | GF9 | Huérfanos de Alto do Castro con pariente cabeza aquí que no llegan | 0 |
-| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años **15–35 %** (provisional, P1650; antes ≤ 10 %, que era incompatible con GF1; pregunta 59) |
+| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años **15–35 %** (decisión [0093](../decisiones/0093-pregunta-59-gente-de-fuera-poco-a-poco.md), «59 a»; antes ≤ 10 %, que era incompatible con GF1) |
 | GF11 | Coherencia: nadie llega en cama o herido, ni la casa que acoge va en escasez al votar (P1575); nadie de fuera vota el primer año; ningún acogido sin casa provisional | 0 |
 
 ## 10. Riesgos
@@ -535,13 +535,13 @@ Acepto los ocho hallazgos; ninguno cambia el rumbo (son detalle sobre 0087, 0020
 
 ## 17. Respuesta de Roi a la programación (26-12-2026)
 
-Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criterios no cumplían. Casi todo era culpa mía: **GF10 «≤ 10 %» no cabía con GF1 ≥ 0,1** en un castro que por sí solo crece poco (de 28 a 38 personas en 50 años sin llegadas). Ninguna cifra cambia la regla, pero **el peso de la gente de fuera en la demografía sí cambia el rumbo**, así que va al director como **pregunta 59**; mientras responde, se juega con la opción recomendada (P1650).
+Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criterios no cumplían. Casi todo era culpa mía: **GF10 «≤ 10 %» no cabía con GF1 ≥ 0,1** en un castro que por sí solo crece poco (de 28 a 38 personas en 50 años sin llegadas). Ninguna cifra cambia la regla, pero **el peso de la gente de fuera en la demografía sí cambia el rumbo**, así que fue al director como **pregunta 59**. Respondió el 26-12, «59 a poco a poco» ([0093](../decisiones/0093-pregunta-59-gente-de-fuera-poco-a-poco.md)): una petición cada 8 años, como ya se jugaba (P1650).
 
 ### 17.1 Lo que cambia (datos de `llegadas.json`, provisionales)
 
 | Dato | Antes | Ahora | Para qué | P |
 |---|---|---|---|---|
-| `llegada_salida_base` | 0,12 | **0,08** | GF10 y la pregunta 59 (a ★): una petición cada 8 años de media; §3.4 ya decía que se baja esto y nunca la cuota | P1650 |
+| `llegada_salida_base` | 0,12 | **0,08** | GF10 y la pregunta 59 (decidida «a», 0093): una petición cada 8 años de media; §3.4 ya decía que se baja esto y nunca la cuota | P1650 |
 | `grupo_*` (§3.5) | ver la nota de §3.5 | más gente sola y menos casas enteras | 2,7 → **2,1** personas por petición; desde Alto do Castro encaja más a menudo (GF5) | P1651 |
 | `llegada_arruinada_dias` | 365 | **120** | un robo de hace un año no arruina hoy una casa; el 31 % de los sorteos empujaba como «arruinada» (ahora el 12 %) | P1652 |
 | `llegada_empuje_hambre` | 4 | **6** | el techo del rango (3–6) de §3.2: un año de hambre se tiene que notar | P1652 |
