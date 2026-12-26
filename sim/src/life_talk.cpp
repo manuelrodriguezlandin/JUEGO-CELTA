@@ -660,7 +660,21 @@ void LifeSystem::collect_facts(World& world) {
                         const bool back = out == conflict_code::kAgreement || out == conflict_code::kRecovered ||
                                           out == conflict_code::kCompensation ||
                                           std::any_of(c->returned.begin(), c->returned.end(), [](std::int32_t n) { return n > 0; });
-                        theft_step(k.number, back ? 4 : 5, d);
+                        // P1660: «perdido» is one piece of news a theft. If the case was already given up
+                        // (dropped or a year gone, the step 5 of before), the claim closed without anything
+                        // back says nothing more: «sabido» already told who it was.
+                        // (The same reading as the kCaseClosed step below: dropped always, a year gone
+                        // only while not known.)
+                        bool lost_before = false;
+                        bool known_then = false;
+                        for (const Event& x : back ? std::span<const Event>{} : world.events().between(k.day, d)) {
+                            if (theft_code::number_of(x.value) != k.number) continue;
+                            if (x.kind == event_kind::kTheftKnowledge && theft_code::state_of(x.value) == theft_code::kKnown) known_then = true;
+                            if (x.kind != event_kind::kCaseClosed) continue;
+                            const std::uint8_t act = theft_code::act_of(x.value);
+                            lost_before = lost_before || act == theft_code::kEndLetBe || (act == theft_code::kEndExpired && !known_then);
+                        }
+                        if (!lost_before) theft_step(k.number, back ? 4 : 5, d);
                     }
                 }
                 if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) break;
@@ -1577,7 +1591,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
             if (quiet && (topic == talk_topic::kWork || topic == talk_topic::kAssembly || topic == talk_topic::kGossip ||
-                          topic == talk_topic::kDispute)) {
+                          topic == talk_topic::kDispute || topic == talk_topic::kRequest)) {  // P1642: no requests
                 continue;
             }
             // Never the same topic twice a day; one new request a day at most (§3).
@@ -2486,6 +2500,12 @@ void LifeSystem::settle_promises(World& world) {
                 const bool possible = pr.activity == agenda_code::kNone ||
                                       agenda_->check_slot(world, led_, pr.slot, pr.activity, pr.place) == slot_check::kOk;
                 state = kept ? promise_state::kKept : possible ? promise_state::kBroken : promise_state::kVoid;
+                // P1164: a hand promised in the work of her own house (9b) that the slot could not be is
+                // in vain with the work's reason, as for another house: never void while that house is there.
+                if (state == promise_state::kVoid && pr.kind == promise_kind::kWork) {
+                    state = promise_state::kInVain;
+                    why = work_vain_reason(world, pr.with);
+                }
             }
         }
         // QA 4: every in vain carries its reason (a visit with nobody there, kNobody), so the dawn and

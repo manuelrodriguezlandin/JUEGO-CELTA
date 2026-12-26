@@ -82,6 +82,7 @@ const ParamSlot kLarderParameters[] = {
     {"equivalencia_semanas", "semanas", &LP::quote_weeks, nullptr, 1, Fixed::lit(52)},
     {"equivalencia_flecha", "proporcion", nullptr, &LP::quote_arrow, 0, Fixed::lit(1)},
     {"equivalencia_kg", "kg", &LP::quote_kg, nullptr, 1, Fixed::lit(100)},
+    {"mesa_horquilla", "proporcion", nullptr, &LP::table_range, 0, Fixed::lit(0.9)},
     {"corto_plazo_dias", "dias", &LP::short_days, nullptr, 1, Fixed::lit(365)},
     {"ganado_escasez", "proporcion", nullptr, &LP::herd_scarce, 0, Fixed::lit(2)},
     {"lena_escasez_dias", "dias", &LP::wood_scarce_days, nullptr, 0, Fixed::lit(120)},
@@ -884,8 +885,7 @@ Fixed LarderSystem::range_draw(const World& world, PersonId house) const noexcep
     return rng.uniform_fixed() * Fixed::from_int(2) - Fixed::one();
 }
 
-std::int64_t LarderSystem::kcal_per_kg(std::size_t food_class) const noexcept {
-    const LarderParams& p = data_.params;
+std::int64_t larder_rules::class_kcal_per_kg(const LarderParams& p, const FoodData& food, std::size_t food_class) noexcept {
     switch (food_class) {
         case food_code::kSpelt: return p.kcal_kg_spelt;
         case food_code::kBarley: return p.kcal_kg_barley;
@@ -894,13 +894,17 @@ std::int64_t LarderSystem::kcal_per_kg(std::size_t food_class) const noexcept {
         case food_code::kBean: return p.kcal_kg_bean;
         case food_code::kClassMeat: {
             // The mean of kcal_por_kg_carne of the species (one source: comida.json).
-            if (food_ == nullptr) return 0;
             Fixed sum;
-            for (const SpeciesFood& sp : food_->data().species) sum += sp.kcal_per_kg_meat;
+            for (const SpeciesFood& sp : food.species) sum += sp.kcal_per_kg_meat;
             return (sum / Fixed::from_int(static_cast<std::int32_t>(food_code::kSpecies))).floor_int();
         }
         default: return 0;  // milk and the wild food are shown in days of the house
     }
+}
+
+std::int64_t LarderSystem::kcal_per_kg(std::size_t food_class) const noexcept {
+    if (food_ != nullptr) return larder_rules::class_kcal_per_kg(data_.params, food_->data(), food_class);
+    return food_class == food_code::kClassMeat ? 0 : larder_rules::class_kcal_per_kg(data_.params, FoodData{}, food_class);
 }
 
 std::int64_t LarderSystem::kg_of_class(std::size_t food_class, std::int64_t kcal) const noexcept {

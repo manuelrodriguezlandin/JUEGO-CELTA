@@ -69,6 +69,13 @@ inline constexpr std::uint8_t kSownLess = 18;
 inline constexpr std::uint8_t kLoan = 19;
 inline constexpr std::uint8_t kWoundCured = 20;  // P1622: «ya está bien de la herida», with the health lines
 inline constexpr std::uint8_t kHutOpened = 21;   // P1616: «va a levantar su cabaña»
+// P1643: block 2. The concord that gets worse (only the last of a report) and four lines joined
+// in 3 or more houses, or the same house once with «(dos veces)» (calidad-0082, Iria).
+inline constexpr std::uint8_t kConcord = 22;
+inline constexpr std::uint8_t kScarceShort = 23;  // «está en escasez y no le llega la comida hasta …»
+inline constexpr std::uint8_t kSeedShort = 24;    // «no le llega la simiente de … para la siembra»
+inline constexpr std::uint8_t kGrainRefused = 25;  // «buscó quien le diera grano…» (variant 1 nobody had, 2 nobody wanted)
+inline constexpr std::uint8_t kKinRefused = 26;   // «pidió grano a sus parientes y nadie le dio»
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -81,7 +88,16 @@ struct NewsInfo {
     bool house = false;
     std::vector<PersonId> people;  // the colds of a house: each ill person (else just `who`)
     std::uint32_t fevers = 0;      // the colds: with fever
+    // P1643: what a joined line of block 2 needs: the harvest or the crops said, and the variant
+    // (the crops' mask, or how the search for grain ended).
+    std::string words{};
+    std::uint32_t variant = 0;
 };
+
+// The measures of the guide §4.2 (economia.md §17.13, debts_text.cpp): «un poco», «medio cesto»,
+// «un cesto», «cesto y medio», «dos cestos», «una carga», «carga y media», «dos cargas»… (no kilos
+// in the mouth of the people).
+std::string measure_words(std::int64_t kg);
 
 struct GameOptions {
     std::uint64_t seed = 42;
@@ -96,6 +112,7 @@ struct GameOptions {
         f.mountain = true;  // the mountain that comes back (ADR 0075)
         f.larder = true;    // the larder in sight (ADR 0076), read-only
         f.trade = true;     // the barter inside the castro (E3 of the economy, §17)
+        f.arrivals = true;  // the people from outside (ADR 0091): only with the neighbours on
         return f;
     }();
     std::string data_dir;
@@ -108,6 +125,9 @@ struct GameOptions {
 
 class TextGame {
 public:
+    // A counter-offer of `good` in the people's words, never the same words as what she said
+    // (`said_qty`; 0: nothing said): «algo menos de un cesto de cebada» (Iria, 26-12; E3c table).
+    static std::string counter_amount(std::uint8_t good, std::int64_t qty, std::int64_t said_qty);
     // The command's bar shows the rank's threshold below within this distance (P703).
     static constexpr std::int32_t kNearThreshold = 10;
     // Builds the founding; nullptr (and the reason in `error`) on failure.
@@ -590,6 +610,8 @@ private:
     std::string role_usage() const;
     NewsInfo house_news(PersonId member, std::uint8_t block, std::uint8_t group) const;
     void join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const;
+    void join_decide(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info, const std::vector<PersonId>& castro_houses,
+                     std::vector<char>& drop) const;  // P1643
     // P1607: a theft, one entry; P1621: from an older parte (its theft before `from_day`), with a heading.
     void join_stories(std::vector<NewsLine>& news, std::int64_t from_day) const;
     static constexpr std::size_t kStoryLines = 8;  // P1620: above, the claim «por los golpes» goes apart
@@ -636,10 +658,30 @@ private:
         std::string text;
         PersonId house = kNobody;  // a member of the house it is about (Novedades, P1297)
         std::uint8_t block = 3;
+        std::uint32_t variant = 0;  // P1643: a search for grain, 1 nobody had spare, 2 nobody wanted
+        bool errand = false;        // what came of your errand 910 (never joined)
     };
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_trade(std::ostream& out) const;
+    // E3c (ADR 0083, §17.6-§17.7): the table (table_text.cpp). El común: «cambiar <casa A> <casa B>
+    // <cosa que da A> por <n> <cosa que recibe A>» (910). Una vida: «ofrecer <casa> <n> <cosa> por <n>
+    // <cosa>» (912), «tantear <casa> <n> <cosa> por <cosa>» (915), «aceptar» / «rechazar» (913),
+    // «mesa <casa>», the trade of the week offered to her house (approach kTrade, «responder <1-2>»,
+    // 914) and what is heard of who has to spare what her house lacks (`sabes`).
+    void errand_trade_command(std::span<const std::string_view> words, std::ostream& out);
+    void table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
+    void show_table(std::span<const std::string_view> words, std::ostream& out) const;
+    const LifeSystem::Approach* trade_offered() const;
+    std::string trade_offer_words(const LifeSystem::Approach& a) const;
+    std::string trade_offer_answer(std::size_t answer) const;
+    bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
+    std::vector<std::string> trade_heard_lines() const;
+    // Their words for a reply of the table (event 102), and a thing in the people's words
+    // («dos ovejas», «un cesto de cebada»; with `article`, «la cebada», «las ovejas»).
+    // `said`: her offer that the reply answers (a counter of the same thing never repeats its words).
+    std::string table_reply_words(const offer_value::Offer& o, const offer_value::Offer* said = nullptr) const;
+    static std::string people_amount(std::uint8_t good, std::int64_t qty, bool article = false);
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).
@@ -648,6 +690,20 @@ private:
     // "Saldrá", "Va justo" or "Pinta mal" from what the houses told (P99).
     std::string outlook(const AssemblyDecision& decision) const;
     void show_votes(const AssemblyDecision& decision, bool probe, std::ostream& out) const;
+    // The people from outside (ADR 0091; arrivals_text.cpp).
+    const Arrival* arrival_of_person(PersonId id) const;
+    std::string foreign_mark(PersonId id) const;  // « (de fuera)» or empty
+    std::string arrival_from(const Arrival& a, bool game_voice) const;
+    std::string arrival_house(PersonId host) const;
+    std::string arrival_cause_words(const Arrival& a) const;
+    std::string arrival_group_words(const Arrival& a) const;
+    std::string arrival_who(const Arrival& a) const;
+    std::string arrival_line(const Event& e) const;  // the news of the events 160-164 (empty: none)
+    std::string arrival_card_line(PersonId id) const;
+    void show_take_in(const AssemblyDecision& d, bool probe, std::ostream& out) const;
+    void show_take_in_eve(std::int64_t day, std::ostream& out) const;
+    void show_arrivals(std::ostream& out) const;
+    void arrival_command(std::span<const std::string_view> words, std::ostream& out);
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
@@ -1128,6 +1184,12 @@ private:
         std::int64_t day = 0;
         std::string text;
         PersonId house = kNobody;
+        // P1643: the group that joins it (news_group::kScarceShort, kSeedShort; 0 none), the houses
+        // it already joins, what it says of the harvest or the crops and the crops' mask.
+        std::uint8_t group = 0;
+        std::vector<PersonId> houses{};
+        std::string words{};
+        std::uint32_t variant = 0;
     };
     std::vector<LarderNews> larder_news(std::int64_t from, std::int64_t to) const;
     void larder_table(std::ostream& out) const;
@@ -1312,6 +1374,7 @@ private:
     mutable std::uint32_t neighbours_named_ = 0;    // QM21: neighbours already named with their castro on this screen
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
+    const ArrivalsSystem* arrivals_ = nullptr;     // the people from outside (ADR 0091)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

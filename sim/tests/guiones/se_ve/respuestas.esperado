@@ -1,5 +1,6 @@
 A3 (qa-calidad-0082-2.md): «Al pasar, Comea te dice: «Acabamos las ramas. Va saliendo.» (responder 2 <1-3>, antes de dormir).», with no answers.
-opciones: --seed 42 --modo vida --sin-colocar
+E3c: con --sin-trueque (la mesa cambió el día de esta casa: el trato de la semana ya no sale solo).
+opciones: --seed 42 --modo vida --sin-colocar --sin-trueque
 + Comea se para a hablarte: «Acabamos las ramas. Va saliendo.»
 +    1 Mañana os echo una mano.  2 ¿Cuánto os falta?  3 Bien va.   (responder 2 <1-3>, antes de dormir)
 - » (responder

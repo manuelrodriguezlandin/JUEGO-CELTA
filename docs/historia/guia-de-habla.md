@@ -144,7 +144,7 @@ Para que `tools/validar_datos.py` revise las plantillas de lo que dice la gente 
 - **Con el cuerpo:** palmo, pie, codo, paso y brazada.
 - **Distancias:** «a un tiro de piedra», «a media mañana de camino», «a un día de camino».
 - **Cantidades:** una carga, un cesto, un puñado, una olla, una saca y lo que carga un hombre.
-- **El grano en los tratos** (E3, `diseno/economia.md` §17.13; 19-12-2026): **medio cesto** (unos 5 kg), **un cesto** (unos 10 kg) y **una carga**, lo que una persona lleva a la espalda (unos 30 kg); por encima, «dos cargas», «cuatro cargas». Por debajo de 3 kg, «un poco». Los nombres y los kilos son [RECONSTRUCCIÓN] y equilibrio: no se conoce ninguna medida de grano del Noroeste prerromano. «Saco» no es anacrónico, pero evoca el saco moderno de peso fijo: mejor «carga».
+- **El grano en los tratos** (E3, `diseno/economia.md` §17.13; 19-12-2026): **medio cesto** (unos 5 kg), **un cesto** (unos 10 kg) y **una carga**, lo que una persona lleva a la espalda (unos 30 kg); entre medias, «cesto y medio», «dos cestos» y «carga y media»; por encima, «dos cargas», «cuatro cargas». Por debajo de 3 kg, «un poco». Los cortes exactos (26-12-2026, una sola definición para los préstamos y los tratos): 3–7 kg medio cesto, 8–12 un cesto, 13–17 cesto y medio, 18–22 dos cestos, 23–37 una carga, 38–52 carga y media y, desde 53, cargas enteras. Los nombres y los kilos son [RECONSTRUCCIÓN] y equilibrio: no se conoce ninguna medida de grano del Noroeste prerromano. «Saco» no es anacrónico, pero evoca el saco moderno de peso fijo: mejor «carga».
 - **Tierra:** «lo que ara una yunta en un día».
 - **Números:** valen, pero redondos («unas cuarenta ovejas»).
 

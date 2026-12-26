@@ -32,6 +32,7 @@ struct CastroData {
     std::optional<ConflictData> conflicts;
     std::optional<MountainData> mountain;
     std::optional<LarderData> larder;
+    std::optional<ArrivalData> arrivals;
     std::string error;
 };
 
@@ -141,6 +142,12 @@ CastroData load_castro_data(const std::string& data_dir) {
         data.error = larder.error;
         return data;
     }
+    ArrivalLoadResult arrivals = load_arrivals(data_dir + "/llegadas.json");
+    if (!arrivals) {
+        data.error = arrivals.error;
+        return data;
+    }
+    data.arrivals = std::move(arrivals.data);
     data.larder = std::move(larder.data);
     data.mountain = std::move(mountain.data);
     data.neighbours = std::move(neighbours.data);
@@ -261,6 +268,16 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
         *data.larder, setup.food, setup.zones, setup.construction, setup.assembly)));
     setup.food->set_larder_data(&setup.larder->data());  // E2c-2: lo justo and el margen of the help
     setup.life->set_larder(setup.larder);  // P1163: the food light of the replies of topic 1 (read only)
+    // The people from outside (ADR 0091), the very last: no state until enabled.
+    setup.arrivals = static_cast<ArrivalsSystem*>(world.add_system(std::make_unique<ArrivalsSystem>(
+        *data.arrivals, setup.agenda, setup.demography, setup.assembly, setup.food, setup.neighbours)));
+    setup.arrivals->set_prestige(setup.prestige);
+    setup.arrivals->set_life(setup.life);
+    setup.demography->set_arrivals(setup.arrivals);
+    setup.assembly->set_arrivals(setup.arrivals);
+    setup.food->set_arrivals(setup.arrivals);
+    setup.neighbours->set_arrivals(setup.arrivals);
+    setup.prestige->set_arrivals(setup.arrivals);
     return setup;
 }
 
@@ -493,6 +510,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         if (options.mountain && systems.zones->enabled_for(founded)) systems.mountain->enable(world, founded);
         // The larder in sight (ADR 0076): read-only, where the food is on.
         if (options.larder && options.food) systems.larder->enable(founded);
+        // The people from outside (ADR 0091): with the neighbours.
+        if (options.arrivals && systems.neighbours->enabled()) systems.arrivals->enable(world, founded, mother);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -510,6 +529,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.conflicts = systems.conflicts;
         result.mountain = systems.mountain;
         result.larder = systems.larder;
+        result.arrivals = systems.arrivals;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

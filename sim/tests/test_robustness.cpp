@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/arrivals.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/c_game.h"
 #include "galsim/death_causes.hpp"
@@ -417,12 +418,13 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the neighbours (ADR 0063), off: u32 name length, "neighbours", u64 size 0.
     // Then the conflicts (ADR 0063 §11), off: u32 name length, "conflicts", u64 size 0.
     // Then the mountain (ADR 0075), off: u32 name length, "mountain", u64 size 0.
-    // Last, the larder (ADR 0076), never any state: u32 name length, "larder", u64 size 0.
+    // Then the larder (ADR 0076), never any state: u32 name length, "larder", u64 size 0.
+    // Last, the arrivals (ADR 0091), off: u32 name length, "arrivals", u64 size 0.
     // Since P856 the plans are followed by the houses of the plan (u32 count, count u32) and,
     // only with someone in mourning, the mourning (none here).
     REQUIRE(setup.agenda->mourners().empty());
     REQUIRE(first + count * 9 + 4 + count * 4 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 + 4 + 8 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
@@ -1838,6 +1840,68 @@ TEST_CASE("Corrupt visits of Una vida are rejected or still run (QA 2 of M2)") {
     CHECK(target.days_elapsed() > 0);
 }
 
+TEST_CASE("Corrupt arrivals in a save are rejected or still run (ADR 0091)") {
+    FoundingOptions options;
+    options.neighbours = true;
+    options.conflicts = true;
+    options.arrivals = true;
+    FoundingSetup setup = create_founding(91, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    REQUIRE(setup.arrivals->has_state());
+    World& original = *setup.world;
+    // Two arrivals: one of Alto do Castro (real people) and a couple of Meira, both waiting.
+    setup.arrivals->force_arrival_for_test(neighbour_code::kAltoDoCastro, arrival_code::kNone, arrival_code::kAlone);
+    original.step_days(3);
+    setup.arrivals->force_arrival_for_test(neighbour_code::kMeira, arrival_code::kHunger, arrival_code::kCouple);
+    original.step_days(3);
+    REQUIRE_FALSE(setup.arrivals->arrivals().empty());
+    const std::vector<std::byte> save = original.save();
+
+    // The arrivals are the last blob: u32 name length, the name, u64 size, then its block.
+    const std::string name(setup.arrivals->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t blob = static_cast<std::size_t>(found - save.begin()) + tag.size() + 8;
+    REQUIRE(blob < save.size());
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    {
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(save)));
+        CHECK(target.state_hash() == original.state_hash());
+    }
+    std::vector<std::byte> bad = save;
+    bad.resize(save.size() - 3);
+    CHECK(refused(bad));
+    Rng rng(91);
+    int rejected = 0;
+    for (int i = 0; i < 200; ++i) {
+        bad = save;
+        const auto pos = static_cast<std::size_t>(
+            rng.uniform_int(static_cast<std::int64_t>(blob), static_cast<std::int64_t>(save.size()) - 1));
+        bad[pos] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << pos);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(120);  // through the vote and the day after
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt arrival blocks: " << rejected << " of 200 rejected");
+    CHECK(rejected > 0);
+}
+
 TEST_CASE("Corrupt text game saves are rejected or still run (ADR 0033)") {
     text::GameOptions options;
     options.seed = 94;
@@ -2025,7 +2089,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                                  "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
                                  "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json", "charla.json",
                                  "mando.json", "vecinos.json", "conflictos.json", "guerra.json", "monte.json",
-                                 "despensa.json"};
+                                 "despensa.json", "llegadas.json"};
     const json::ParseResult crops = json::parse(read_text(dir + "/cultivos.json"));
     const json::ParseResult species = json::parse(read_text(dir + "/ganado.json"));
     const json::ParseResult calendar = json::parse(read_text(dir + "/calendario.json"));
@@ -2119,6 +2183,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "despensa.json") {
                 const LarderLoadResult r = larder_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "llegadas.json") {  // ADR 0091
+                const ArrivalLoadResult r = arrivals_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "mando.json") {
                 const PrestigeLoadResult r = prestige_from_json(doc);

@@ -353,6 +353,11 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
     if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
     if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
+    if (kind == order_kind::kAskTrade) return "Proponer a una casa que cambie con otra";  // E3c
+    if (kind == order_kind::kLifeOffer) return "Tu casa ofrece un trato";
+    if (kind == order_kind::kLifeCounterAnswer) return "Tu respuesta a una contraoferta";
+    if (kind == order_kind::kLifeTradeAnswer) return "Tu respuesta a un trato que ofrecen a tu casa";
+    if (kind == order_kind::kLifeAskOffer) return "Preguntar qué os darían";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
     return "tipo " + std::to_string(kind);
@@ -644,6 +649,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.conflicts = systems.conflicts;
     setup.mountain = systems.mountain;
     setup.larder = systems.larder;
+    setup.arrivals = systems.arrivals;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -712,8 +718,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter || order_kind::is_theft(r.kind);
             // E2d (§16.6): her 903-906 go with her decisions too.
             const bool economy = r.kind >= order_kind::kLifeAskLoan && r.kind <= order_kind::kLifeForgive;
-            fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
-                                  : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
+            // E3c: her table (912-915) goes with them, aimed at a person of the other house.
+            const bool table = order_kind::is_life_trade(r.kind);
+            fits = fits && (chase   ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
+                            : table ? r.day == today + 1 && r.target >= 1 && r.target <= all.size()
+                                    : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
@@ -853,6 +862,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       conflicts_(setup.conflicts),
       mountain_(setup.mountain),
       larder_(setup.larder),
+      arrivals_(setup.arrivals),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1215,6 +1225,14 @@ void TextGame::report(std::ostream& final_out) {
                 if (p.home == castro_) keep_last();  // the deaths of the castro, never cut (P1098)
                 break;
             }
+            case event_kind::kArrival:
+            case event_kind::kArrivalDecided:
+            case event_kind::kArrivalLeft:
+            case event_kind::kOrphanArrives:
+            case event_kind::kArrivalProvision:
+                // ADR 0091 (§7.1, Iria §15.1).
+                if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kMourning: {
                 // P854, P1549, E1 (Iria): the first day of a house's mourning, by whom and how long;
                 // nothing of the rite. «(un día, por la siega)» when the harvest leaves one day.
@@ -1237,6 +1255,11 @@ void TextGame::report(std::ostream& final_out) {
                 const SettlementId from = event_kind::move_origin(e.value);
                 if (reason == event_kind::move_reason::kFounding) {
                     ++founders[{from, e.object}];
+                    break;
+                }
+                // ADR 0091: who comes to ask, goes back or comes as an orphan has its own line.
+                if (reason == event_kind::move_reason::kArrival || reason == event_kind::move_reason::kReturn ||
+                    reason == event_kind::move_reason::kOrphan) {
                     break;
                 }
                 std::string why = reason == event_kind::move_reason::kUnion          ? ", con su pareja"
@@ -1301,7 +1324,7 @@ void TextGame::report(std::ostream& final_out) {
                         when + "se saca el ganado a los pastos bajos; por la noche, comida juntos en el castro.";
                     if (std::find(lines.begin(), lines.end(), line) == lines.end()) {
                         lines.push_back(line);
-                        tag_from(lines.size() - 1, NewsInfo{3});
+                        tag_from(lines.size() - 1, NewsInfo{4});  // P1643: the calendar, the usual
                     }
                     if (e.value == 0) {
                         lines.push_back(when + "la casa de " + plain_name(e.subject) +
@@ -1491,6 +1514,12 @@ void TextGame::report(std::ostream& final_out) {
                 // Burnus [43], …: su ganado (2 vacas y 6 ovejas) queda en su casa, con
                 // Deocena [44], su mujer». After a move, joined to the move's line
                 // (one line with where, with whom, what goes and what stays).
+                // ADR 0091 (P1574): who came asking to stay and goes leaves the share of the house
+                // that took them in with it; nothing to tell (it was never theirs).
+                if (const auto gone = moves.find({e.day, e.subject});
+                    gone != moves.end() && gone->second.reason == event_kind::move_reason::kReturn) {
+                    break;
+                }
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
                 const std::uint8_t how = herd_value::how(e.value);
@@ -1735,12 +1764,26 @@ void TextGame::report(std::ostream& final_out) {
     for (const TradeNews& n : trade_report_lines(reported_until_ + 1, today)) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
-        tag_from(lines.size() - 1, n.house != kNobody ? house_news(n.house, n.block, news_group::kNone) : NewsInfo{n.block});
+        // P1643: the trades are the usual (block 4); a search for grain in vain joins in block 2.
+        NewsInfo li = n.house != kNobody ? house_news(n.house, n.block, n.block == 2 && !n.errand ? news_group::kGrainRefused : news_group::kNone)
+                                         : NewsInfo{n.block};
+        li.variant = n.variant;
+        tag_from(lines.size() - 1, li);
     }
     for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
-        tag_from(lines.size() - 1, house_news(n.house, 2, news_group::kNone));  // P1297: a house that goes to red
+        // P1297: a house that goes to red; P1643: «no llega» and the seed, joined (with the houses it already joins).
+        NewsInfo li = house_news(n.house, 2, n.group);
+        if (n.group != news_group::kNone) {
+            for (const PersonId h : n.houses) {
+                const PersonId hh = agenda_ != nullptr ? agenda_->household_of(h) : kNobody;
+                li.people.push_back(hh != kNobody ? hh : h);
+            }
+            li.words = n.words;
+            li.variant = n.variant;
+        }
+        tag_from(lines.size() - 1, li);
     }
     // P1353: a work that reaches stall_days without advance, once (the day it reaches them), if it
     // still stalls: block 2 if the player can mend it (material or people), else block 4.
@@ -1852,6 +1895,13 @@ void TextGame::report(std::ostream& final_out) {
                 if (d.day != day) continue;
                 show_decision(d, out);
                 any = true;
+            }
+            if (arrivals_ != nullptr && arrivals_->enabled()) {  // ADR 0091: the 116 of that day
+                for (const Arrival& a : arrivals_->arrivals()) {
+                    if (!a.decision || a.decision->day != day) continue;
+                    show_take_in(*a.decision, false, out);
+                    any = true;
+                }
             }
             if (!any) out << "  No llevaste ninguna propuesta: la asamblea sigue con lo de siempre.\n";
         }
@@ -2198,6 +2248,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         }
         if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
     }
+    show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
     for (const Order& o : world_.orders().all()) {
         if (o.status != OrderStatus::kPending || o.day != day || !order_kind::is_proposal(o.kind)) continue;
@@ -2280,6 +2331,33 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     const ProposalOption* chosen = voted != nullptr && d.option < voted->options.size() ? &voted->options[d.option] : nullptr;
     std::array<AssemblyPhrase, 3> own{};
     const bool owned = chosen != nullptr && !chosen->own_reasons[0].empty();
+    // ADR 0091: the 116 says the reasons of llegadas.json (Iria §15.1), «{habla}» of its castro filled in.
+    std::vector<AssemblyPhrase> take_in;
+    const Arrival* arrival = d.kind == order_kind::kTakeIn && arrivals_ != nullptr
+                                 ? arrivals_->find(static_cast<std::uint32_t>(d.approved[0]))
+                                 : nullptr;
+    if (arrival != nullptr) {
+        const std::string speech = neighbours_ != nullptr ? neighbours_->neighbours().neighbours[arrival->origin].speech : std::string();
+        for (const ArrivalReasonPhrase& p : arrivals_->data().phrases) {
+            std::string text = p.text;
+            if (const std::size_t at = text.find("{habla}"); at != std::string::npos) text.replace(at, 7, speech);
+            // [→ IRIA] «responde por él» agrees with whoever comes: «por ella», «por ellos».
+            if (const std::size_t at = text.find("por él"); at != std::string::npos && !arrival->members.empty()) {
+                const bool woman = world_.people().all()[arrival->members.front() - 1].sex == Sex::Female;
+                text.replace(at, std::string("por él").size(), arrival->members.size() > 1 ? "por ellos" : woman ? "por ella" : "por él");
+            }
+            take_in.push_back(AssemblyPhrase{static_cast<std::uint8_t>(arrival_code::kFirstReason + p.reason), p.which, p.sign, text});
+        }
+    }
+    const auto take_in_phrase = [&](const ShownReason& r) -> const AssemblyPhrase* {
+        const AssemblyPhrase* any = nullptr;
+        for (const AssemblyPhrase& p : take_in) {
+            if (p.reason != r.reason || p.sign != r.sign) continue;
+            if (p.which == r.which) return &p;
+            if (p.which < 0) any = &p;
+        }
+        return any;
+    };
     if (owned) {
         own[0] = AssemblyPhrase{assembly_code::kNoReason, assembly_code::kNoWhich, 1, chosen->own_reasons[0]};
         own[1] = AssemblyPhrase{assembly_code::kNoReason, assembly_code::kNoWhich, -1, chosen->own_reasons[1]};
@@ -2294,7 +2372,7 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
         } else {
             for (const ShownReason& r : d.votes[h].reasons) {
                 if (r.reason == assembly_code::kNoReason) continue;
-                phrases.push_back(data.phrase(r.reason, r.which, r.sign));
+                phrases.push_back(arrival != nullptr ? take_in_phrase(r) : data.phrase(r.reason, r.which, r.sign));
             }
         }
         for (const AssemblyPhrase* phrase : phrases) {
@@ -2380,6 +2458,19 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     // P1010: the 114 the custom carries has no voice of yours.
     if (d.kind == order_kind::kBurnShared && d.order == kNoOrder && !probe) {
         out << "     (La lleva la costumbre, sin tu voz; te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media.)\n";
+        return;
+    }
+    if (arrival != nullptr) {
+        // ADR 0091: the 116 is the houses'; your word only if you spoke (940). [→ IRIA]
+        if (d.voice == Fixed::zero()) {
+            out << "     (Sin tu voz: lo deciden las casas; te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media.)\n";
+        } else {
+            out << "     Tu voz             " << (arrival->stance == arrival_code::kStanceAgainst ? "en contra" : "a favor")
+                << " · peso " << decimal(d.voice) << " · te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media\n";
+        }
+        if (options_.details) {
+            out << "     (apoyo " << decimal(d.support, 2) << "; sale por encima de " << decimal(d.threshold, 2) << ")\n";
+        }
         return;
     }
     out << "     Tu voz             a favor · peso " << decimal(d.voice) << (d.insisted ? " (insistiendo)" : "")
@@ -2767,6 +2858,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         out << ": sus oficios no se siguen en esta partida (no vive en " << settlement_name(castro_) << ").\n";
         return;
     }
+    if (const std::string card = arrival_card_line(id); !card.empty()) out << "\n  " << card;  // ADR 0091 (§15.1)
     out << "\n  OFICIO             NIVEL               CÓMO VA\n";
     std::vector<std::size_t> order(data.skills.size());
     for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
@@ -3038,7 +3130,7 @@ std::string TextGame::people_house_line(PersonId house, SettlementId settlement,
 
 std::string TextGame::people_person_line(PersonId id) const {
     const Person& p = world_.people().all()[id - 1];
-    std::string line = "    " + name_of(id) + ", " + (p.sex == Sex::Female ? "mujer" : "hombre") + " de " +
+    std::string line = "    " + name_of(id) + foreign_mark(id) + ", " + (p.sex == Sex::Female ? "mujer" : "hombre") + " de " +
                        std::to_string(People::age_years(p, world_.days_elapsed()));
     const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
     if (partner != kNobody) line += "; pareja de " + name_of(partner);
@@ -3787,6 +3879,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  prestar <casa> <casa> simiente <cultivo>   pide a la primera casa simiente de ese cultivo para la segunda\n"
                "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  abrir-reserva <casa> [semanas]    da a esa casa de lo que han apartado las demás (norma de la reserva; cuesta prestigio)\n"
+               "  cambiar <casa> <casa> <cosa> por <cuánto> <cosa>   propón a la primera casa que cambie con la segunda lo que\n"
+               "                 recibe (kilos o cabezas); lo que da lo ponen ellas, y si a una le parece poco, se ofende contigo\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -3797,6 +3891,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
                "  sitios [<casa>] [<n.º>]   dónde levanta cada casa su cabaña: sus sitios y la ficha de uno («ayuda sitios»)\n"
                "  sitio <casa> <n.º>        le da ese sitio, el día que abre su cabaña\n"
+               "  llegadas       quién ha venido de fuera a pedir sitio y quién es aún de fuera\n"
+               "  acoger <n.º> si|no|dejar  hablar a favor o en contra de darle sitio en la asamblea, o dejarlo a las casas\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
                "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
@@ -3931,6 +4027,14 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         show_people(out);
         return true;
     }
+    if (command == "llegadas") {  // ADR 0091
+        show_arrivals(out);
+        return true;
+    }
+    if (command == "acoger") {  // ADR 0091: order 940
+        arrival_command(rest, out);
+        return true;
+    }
     if (command == "ganado") {
         show_herd(out);
         return true;
@@ -3953,6 +4057,18 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "trueque") {
         show_trade(out);
+        return true;
+    }
+    if (command == "cambiar") {
+        errand_trade_command(rest, out);  // E3c (910)
+        return true;
+    }
+    if (vida() && (command == "ofrecer" || command == "tantear" || command == "aceptar" || command == "rechazar")) {
+        table_command(command, rest, out);  // E3c, Una vida (912, 913, 915)
+        return true;
+    }
+    if (command == "mesa") {
+        show_table(rest, out);
         return true;
     }
     if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {

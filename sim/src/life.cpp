@@ -108,6 +108,7 @@ constexpr std::array<std::array<std::int8_t, 2>, approach_code::kMotives> kSlots
     {1, 0},    // help: at the task, the afternoon first (P546)
     {-1, -1},  // chat: any free slot, drawn slot by slot
     {0, 2},    // lend (E2d): at home, like the food
+    {0, 2},    // trade (E3c): at home, like the lend
 }};
 
 bool alive_in(const World& world, PersonId id, SettlementId castro) {
@@ -682,6 +683,18 @@ void LifeSystem::draw_approaches(World& world) {
             if (taken[slot] || busy[slot]) continue;
             add(approach_code::kLend, ask->asker, slot, ask->crop == 0xFF ? 0 : static_cast<std::uint8_t>(ask->crop + 1));
             lend_house = agenda_->household_of(ask->asker);
+            break;
+        }
+    }
+    // E3c (§17.7, P1133): the trade of the week offered to her house (the food's, read the same
+    // day, after the food): a decision of hers or a word to the head; the head of that house comes.
+    if (const FoodSystem::LifeOffer* offer = food_ != nullptr ? food_->life_offer(today) : nullptr;
+        offer != nullptr && offer->asker != led_ && alive_in(world, offer->asker, castro_)) {
+        for (const std::int8_t s : kSlotsOf[approach_code::kTrade]) {
+            if (s < 0) break;
+            const auto slot = static_cast<std::size_t>(s);
+            if (taken[slot] || busy[slot]) continue;
+            add(approach_code::kTrade, offer->asker, slot, 0);
             break;
         }
     }

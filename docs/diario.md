@@ -11,6 +11,16 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Incidencias:** el disco de la nube se llenó con 126 worktrees (limpiado; regla en `estudio.md`); dos veces el límite de 5 horas paró a todos (se retomó).
 - **Sigue:** la integración (5 casos «se ve») y subirla a main; la sesión del PC en el portátil (compilar y primera apertura en modo portátil); colocar de la QA 6; el duelo de la QA 5.
 - **Mañana (nube, el director dormía):** en main la integración 26 (480faf3) y el duelo completo con la QA 6 de colocar y las dos frases de Iria (0d74f15; ctest 134/134, `galsim_tests` 495/495). **La sesión local del portátil trabajó de noche** (`claude/pc-portatil`, juntada): el núcleo compila sin avisos y pasa 114/114 (las tildes de las pruebas fallaban con la consola en CP850: `ENCODING NONE`); **el editor de Unreal 5.9 compila** con el proyecto tras cuatro arreglos de la 5.9; las 187 piezas de las cabañas entran con sus LOD; dos informes de fuentes de §4 con propuestas sin aplicar. En marcha: Antía (P1625–P1627 y retoques de la despensa, `claude/duelo-3`), Iria (aplica las fuentes del PC a la biblia), Xoán (volcados de la despensa con la bellota) y Uxía (QA del duelo, la historia del robo y colocar).
+- **Tarde (nube):** en main b4db069 (CI verde: el duelo con lo del portátil, la QA de Uxía del duelo y el robo, volcados con la bellota, el puñal de San Cibrao, las fuentes del PC en la biblia, P1628–P1638) y 8cf64d0 (los arreglos de esa QA, Antía: R6, R7, D1, C10, C12, G1, C13 y P1628–P1631; Iria apta sin veto; Roi P1639–P1641; ctest 138/138 y `galsim_tests` sin fallos). En marcha: Antía ×4 (datos de las fuentes, la mesa del trueque E3c, la gente de fuera, criterios D6–D8b y RH5).
+- **Noche (nube):** juntado en la rama del estudio (399d470; ctest 147/147 antes de la última unión):
+  - los criterios del duelo D6–D8b y RH5;
+  - la hoz más larga de Xoán;
+  - la mesa del trueque E3c con su remate (espera de 56 días, «vale solo para hoy», medidas de Iria; E-M27 0,35 al año y 4 el peor);
+  - la gente de fuera con su segunda vuelta (H-F1: quien se va se lleva a sus hijos; P1658: la casa que acoge da hasta la siega; GF10 +26,8 %; GF3 2,11 no cumple ≥ 2,5);
+  - las Novedades juntadas (NV1 p90 15);
+  - P1660.
+  
+  Pregunta 59 lista con las posturas de los cinco, todos a; la cita de Pereira Menaut queda por comprobar (`tareas-pc.md` §4.31). En marcha: Antía ×2 (juntar los datos de las fuentes, `claude/datos-fuentes-pc-2`; la E4a, `claude/economia-e4a`), Iria (frases de la mesa y de la casa nueva, la fíbula de fuera), Uxía (QA de la mesa y la gente de fuera) y Roi (G7 de las vacas con vecinos 7,8 %, la parida de 6 días, QC7).
 
 ## 2026-12-25 · La D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar
 

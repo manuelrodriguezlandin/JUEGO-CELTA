@@ -222,16 +222,16 @@ def wood_col(grip_zones, length, dark_end=None):
 # Each builder returns (mesh, sockets); a socket is (name, position, x axis, z axis, what it is).
 def sickle(lod, rng):
     """Iron sickle with a tubular socket, like the one from Torroso (end of the 7th c. BC; De la Peña Santos 1992:
-    381; Iria, 25-12): the base of the blade rolled into an open tube of 5.6 cm that takes the wooden handle (9 cm of
+    381; Iria, 25-12): the base of the blade rolled into an open tube of 5.6 cm that takes the wooden handle (10.6 cm of
     it showing below, oval 3.0 x 2.6 cm), one nail through it; then the blade rising and bending to +X in an open crescent, the edge inside (facing +X and down): 34 x 29 cm,
     blade about 40 cm along the back, 3.2 cm wide at the base and 1.3 near the point. The blade plane is XZ."""
     m = cj.Mesh()
-    hz = [-0.068, -0.03, 0.0, 0.02, 0.05]
+    hz = [-0.088, -0.03, 0.0, 0.02, 0.05]
     rx = [0.0155, 0.0150, 0.0148, 0.0142, 0.0125]
     ry = [r * 0.86 for r in rx]
-    zs = np.linspace(-0.068, 0.05, ns(10, lod, 3))
+    zs = np.linspace(-0.088, 0.05, ns(10, lod, 3))
     rod(m, [(0, 0, z) for z in zs], list(np.interp(zs, hz, rx)), list(np.interp(zs, hz, ry)), ns(16, lod, 6),
-        col=lambda k, s: wood_col([(-0.06, 0.02)], 0.12)(k, s, zs[k]), rng=rng, noise=0.04, twist_ref=(1, 0, 0))
+        col=lambda k, s: wood_col([(-0.08, 0.02)], 0.12)(k, s, zs[k]), rng=rng, noise=0.04, twist_ref=(1, 0, 0))
     # the socket: a sheet of iron 2.5 mm thick rolled round the handle, open along -X (the seam of the rolling)
     gap = 0.55
     na = ns(18, lod, 6)
@@ -951,7 +951,7 @@ def catalogue():
     return [
         piece("SM_Herr_Hoz", sickle, "herramienta",
               "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm "
-              "que abraza el mango de madera (asoman 9 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna "
+              "que abraza el mango de madera (asoman 10,6 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna "
               "abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: "
               "34 cm de alto y 29 de ancho.",
               "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y "

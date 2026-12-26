@@ -76,13 +76,20 @@
 //   CB2c a «primera_vez» text of 7h-7l about a fact of her own house (the night told it): 0
 //   CB4b split: the disputes of others (median 2-5, not judged) and those of her house (about 1)
 //   CB7  chats of topic 10 by case A-E (P1242), not judged
+//   D6   (P1640) from when a death of her house is known (house_at_death; the dawn, a death of hunger the
+//        next day) to the end of her mourning: chats of topics 4, 5, 8 and 10, evenings of P949 and
+//        promises of work offered (an open answer whose promise_for has a task): 0; D6a the day of
+//        the death alone: 0; «AVISO: muestra corta» under 20 deaths (DUELO_DETALLE=1 gives the cases)
 
 #include <algorithm>
 #include <tuple>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -92,6 +99,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/life.hpp"
@@ -100,7 +108,21 @@
 #include "galsim/talk.hpp"
 
 namespace galsim {
+extern bool g_life_trade;  // main.cpp: --trueque (E3c, E-M27)
 namespace {
+
+// DUELO_DETALLE=1 prints the cases of D6 (std::getenv is C4996 on MSVC: _dupenv_s there).
+bool mourning_detail() {
+#ifdef _MSC_VER
+    char* value = nullptr;
+    std::size_t length = 0;
+    const bool set = _dupenv_s(&value, &length, "DUELO_DETALLE") == 0 && value != nullptr;
+    std::free(value);
+    return set;
+#else
+    return std::getenv("DUELO_DETALLE") != nullptr;
+#endif
+}
 
 // The led person's levels and exposure just before the needs (as the main pass), for life_cuts.
 class StartWatch final : public SystemObserver {
@@ -225,6 +247,15 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         options.mountain = true;
         options.larder = true;
     }
+    // D6, D6a (P1640): from when the death of someone of her house is known (the dawn; a death of
+    // hunger, the next day) to the end of her mourning, the talk of topics 4, 5, 8 and 10, the
+    // evenings of P949 and the promises of work offered (an open answer with a task): 0.
+    struct D6Count {
+        std::int64_t topics = 0, evenings = 0, work = 0, work_inside = 0, days = 0;
+    };
+    D6Count d6, d6a;
+    std::int64_t d6_deaths = 0, d6_hunger = 0;
+    options.trade = g_life_trade;  // E3c: CH12 with the barter against without it (E-M27)
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {
@@ -297,6 +328,9 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
         bool year_harvest_rain = false, year_storm = false;  // P967
         const std::int64_t first = w.days_elapsed();
         std::map<std::pair<PersonId, std::int64_t>, std::int64_t> reproach_week;  // CT24: (led, week) -> 7e
+        std::vector<PersonId> d6_dead;  // the deaths of her house mourned (this led person)
+        PersonId d6_led = kNobody;
+        std::int64_t d6_from = 1, d6_until = 0, d6_day = -1;
         for (std::int64_t d = 0; d < years * kDaysPerYear; ++d) {
             if (random && life.led() != kNobody) {
                 for (int n = 0; n < 3; ++n) {
@@ -326,6 +360,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
                 }
             }
             const PersonId led_before = life.led();
+            const PersonId house_before = led_before != kNobody ? s.agenda->household_of(led_before) : kNobody;
             watch.led = led_before;
             start = DayStart{};
             if (led_before != kNobody) {
@@ -346,6 +381,62 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
             w.step_days(1);
             const std::int64_t today = w.days_elapsed();
             ++days;
+            if (led_before != kNobody && life.led() == led_before) {
+                if (d6_led != led_before) {
+                    d6_led = led_before;
+                    d6_dead.clear();
+                    d6_until = -1;
+                }
+                for (const Event& e : w.events().between(today, today)) {
+                    if (e.kind != event_kind::kDeath || e.subject == led_before || house_before == kNobody ||
+                        s.agenda->house_at_death(static_cast<PersonId>(e.subject)) != house_before) {
+                        continue;
+                    }
+                    d6_dead.push_back(static_cast<PersonId>(e.subject));
+                    if (e.value == death_cause::kHunger) {
+                        ++d6_hunger;  // the food kills during the day: known from the next day
+                        if (d6_until < today) d6_from = today + 1;
+                        continue;
+                    }
+                    ++d6_deaths;
+                    if (d6_until < today) d6_from = today;
+                    d6_until = std::max(d6_until, today);
+                    d6_day = today;
+                }
+                for (const AgendaSystem::Mourner& m : s.agenda->mourners()) {
+                    if (m.person == led_before && std::find(d6_dead.begin(), d6_dead.end(), m.dead) != d6_dead.end()) {
+                        d6_until = std::max(d6_until, m.last);
+                    }
+                }
+                if (today >= d6_from && today <= d6_until) {
+                    for (D6Count* c : {&d6, &d6a}) {
+                        if (c == &d6a && today != d6_day) continue;
+                        ++c->days;
+                        for (const LifeSystem::TalkLine& l : life.talks()) {
+                            const bool grave = l.topic == talk_topic::kWork || l.topic == talk_topic::kAssembly ||
+                                               l.topic == talk_topic::kGossip || l.topic == talk_topic::kDispute;
+                            c->topics += grave ? 1 : 0;
+                            c->evenings += l.evening ? 1 : 0;
+                            bool offers = false;
+                            std::int64_t due_day = 0;
+                            for (std::uint8_t a = 1; a <= 3 && !offers; ++a) {
+                                if (!life.answer_open(w, l, a)) continue;
+                                const std::optional<LifeSystem::Promise> pr = life.promise_for(w, l, a);
+                                offers = pr.has_value() && life.counts_as_task(pr->activity);
+                                due_day = offers ? pr->day : 0;
+                            }
+                            c->work += offers ? 1 : 0;
+                            c->work_inside += offers && due_day <= d6_until ? 1 : 0;
+                            if (mourning_detail() && (grave || l.evening || offers)) {
+                                std::printf("    D6 semilla %d día %lld: %u tema %u plantilla %u%s%s (duelo hasta %lld)\n", seed, static_cast<long long>(today),
+                                            l.who, l.topic, l.tmpl, l.evening ? " (velada)" : "",
+                                            offers ? (" (compromiso de trabajo para el día " + std::to_string(due_day) + ")").c_str() : "",
+                                            static_cast<long long>(d6_until));
+                            }
+                        }
+                    }
+                }
+            }
             // CB4: the disputes of the day between other houses (A) or a neighbour and another house (B).
             for (const Event& e : w.events().between(today - 1, today - 1)) {
                 // P1240: the funnel of 8g, from its events (73 to kin, to the castro; with heads; the dead of the castro).
@@ -1346,8 +1437,18 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     std::printf("RC2 tras «velada_entrada», un texto «oidas», «sin_sujeto» o «testigo» %lld (0) de %lld veladas de oídas; "
                 "RC2b un «testigo» de quien no lo vio %lld (0) (P1355) %s\n",
                 static_cast<long long>(rc2), static_cast<long long>(rc2_heard), static_cast<long long>(rc2b), rc2_ok ? "CUMPLE" : "NO CUMPLE");
-    const bool all = ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok && rc1_ok && rc2_ok;
-    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT32, CB1-CB5, CB2c, RC1, RC2 (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
+    const bool d6_ok = d6.topics + d6.evenings + d6.work == 0;
+    const bool d6a_ok = d6a.topics + d6a.evenings + d6a.work == 0;
+    std::printf("D6 del día en que se sabe una muerte de su casa al fin del duelo (%lld días, %lld muertes; de hambre %lld, desde el día "
+                "siguiente): temas 4, 5, 8 y 10 %lld, veladas de P949 %lld, compromisos de trabajo ofrecidos %lld (0; para un día del duelo %lld) %s%s\n",
+                static_cast<long long>(d6.days), static_cast<long long>(d6_deaths), static_cast<long long>(d6_hunger),
+                static_cast<long long>(d6.topics), static_cast<long long>(d6.evenings), static_cast<long long>(d6.work),
+                static_cast<long long>(d6.work_inside), d6_ok ? "CUMPLE" : "NO CUMPLE", d6_deaths < 20 ? " · AVISO: muestra corta (< 20 muertes en la casa llevada)" : "");
+    std::printf("D6a solo el día de la muerte (%lld días): temas 4, 5, 8 y 10 %lld, veladas %lld, compromisos de trabajo %lld (0) %s\n",
+                static_cast<long long>(d6a.days), static_cast<long long>(d6a.topics), static_cast<long long>(d6a.evenings),
+                static_cast<long long>(d6a.work), d6a_ok ? "CUMPLE" : "NO CUMPLE");
+    const bool all = d6_ok && d6a_ok && ch1_ok && ch2_ok && ch3_ok && ch4_ok && ct7_ok && ct8_ok && ct9 == 0 && ct14 == 0 && ct15_ok && rhythm_ok && m2b_ok && rc1_ok && rc2_ok;
+    std::printf("%s CH1-CH4, CH12, CT7-CT9, CT9b, CT14-CT32, CB1-CB5, CB2c, RC1, RC2, D6, D6a (CT12, CT13, CB6, CB7 y CH12b se enseñan sin juzgar)%s\n",
                 all ? "CUMPLE" : "NO CUMPLE", rhythm ? "" : " [sin P948 ni P949]");
     return check && !all ? 1 : 0;
 }

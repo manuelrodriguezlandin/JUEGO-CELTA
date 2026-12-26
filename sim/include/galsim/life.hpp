@@ -70,7 +70,10 @@ inline constexpr std::uint8_t kChat = 6;       // someone working at the same pl
 // E2d (§16.6, P1279): a kin house asks hers to lend grain (detail 0) or seed (detail crop + 1); the
 // food's request of the day (FoodSystem::life_ask), answered with the order 905.
 inline constexpr std::uint8_t kLend = 7;
-inline constexpr std::uint8_t kMotives = 8;
+// E3c (economia.md §17.7, P1133): the trade of the week reaches her house as the one that gives;
+// the food's offer of the day (FoodSystem::life_offer), answered with the order 914.
+inline constexpr std::uint8_t kTrade = 8;
+inline constexpr std::uint8_t kMotives = 9;
 // kApproach value: motive | slot << 8 | detail << 16.
 constexpr std::int64_t value(std::uint8_t motive, std::size_t slot, std::uint8_t detail = 0) noexcept {
     return motive | (static_cast<std::int64_t>(slot) << 8) | (static_cast<std::int64_t>(detail) << 16);

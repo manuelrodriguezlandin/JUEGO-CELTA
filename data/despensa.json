@@ -244,6 +244,15 @@
       "nota": "Solo para enseñar (§17.6): el grano o las habas de cada fila de «trueque» («10 kg de mijo»), lo de un cesto (§17.8; Iria, §17.13). Sin medidas documentadas del Noroeste prerromano [CONSENSO sobre la ausencia]."
     },
     {
+      "id": "mesa_horquilla",
+      "tipo": "parametro",
+      "unidad": "proporcion",
+      "valor": 0.35,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Solo para enseñar (E3c, §17.7): en la mesa de Una vida, lo que vale cada cosa para la otra casa se ve en una horquilla de más o menos esta parte (no se ve su casa por dentro)."
+    },
+    {
       "id": "meses_invierno_lena",
       "tipo": "meses",
       "meses": [

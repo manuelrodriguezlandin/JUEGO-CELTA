@@ -123,12 +123,15 @@ const char* rank_word(std::uint8_t r) {
     }
 }
 
+bool g_arrivals = false;  // --llegadas: the people from outside on in CC2 (GF10 of ADR 0091, P1650)
+
 Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, bool war = false) {
     Result r;
     FoundingOptions options;
     options.prestige = true;
     options.neighbours = war;  // CC2: with neighbours and conflicts
     options.conflicts = war;
+    options.arrivals = g_arrivals && war;  // --llegadas (GF10 of ADR 0091)
     FoundingSetup setup = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!setup || setup.prestige == nullptr) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -525,6 +528,8 @@ int main(int argc, char** argv) {
             imposer_years = static_cast<std::int32_t>(next());
         } else if (a == "--r17") {
             r17 = static_cast<std::int32_t>(next());
+        } else if (a == "--llegadas") {
+            g_arrivals = true;
         } else if (a == "--concordia") {
             cc2 = static_cast<std::int32_t>(next());
         } else if (a == "--largo") {

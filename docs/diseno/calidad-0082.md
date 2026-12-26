@@ -780,3 +780,20 @@ _Lo de §17.14 que no es del robo (puntos 5–12 y la tabla de paradas). Los pun
 - Columna «De ella, bellota» y «unos 2500 kg (de ellos, 119 kg de bellota)» (`larder_text.cpp:788`, `:798`): **aptas**; son mis retoques de arriba, bien aplicados.
 - Maqueta de Xoán, tarjeta Comida «unos 6300 kg con la bellota»: **apta** (sale de la misma fila «Castro»).
 - Nota de la maqueta «La comida lleva dentro la bellota; la leche y lo del monte van aparte.» (baja): **apta con cambio**; «lleva dentro» se lee como si la bellota estuviera dentro de otro alimento. Frase: «En la comida va ya contada la bellota; la leche y lo del monte van aparte.»
+
+## Novedades juntadas (P1643): frases de Iria
+
+Siguen el molde de `join_news` (`news_text.cpp`): la fecha de `when_from_to` delante, el cuerpo en plural y, tras los dos puntos, las casas como `the_houses` («las casas de A, B y C»; con más de tres, «las casas de A, B, C y N más», N en cifra como en `join_news`). Nombres con número solo si hay dos iguales. Ninguna cifra de comida: solo la palabra de estado y «la siega».
+
+| Línea de hoy | Juntada (3 o más casas en el parte) | Misma casa varias veces |
+|---|---|---|
+| «La casa de A está en escasez y no le llega la comida hasta {siega}.» (`larder_text.cpp`, `kWarnScarce`) | «{fechas}, están en escasez y no les llega la comida hasta {siega}: las casas de A, B y C.» · con 4: «…: las casas de A, B, C y D.» · muchas: «…: las casas de A, B, C y 3 más.» | la línea de siempre con la última fecha y « (dos veces)», « (tres veces)», « (cuatro veces)»…; desde diez, « (N veces)» en cifra |
+| «A la casa de A no le llega la simiente de {cultivos} para la siembra.» (`kWarnSeed`) | «{fechas}, no les llega la simiente para la siembra: las casas de A, B y C.» (sin cultivos: cada casa puede faltarle uno distinto; si es el mismo para todas, «…la simiente de {cultivo} para la siembra: …») · con 4 y muchas, igual que arriba | igual: « (dos veces)»… La coletilla de la orden que pasa (`food_hint`) o «y nadie tiene de sobra. Sembrará menos.» no se junta: la línea con coletilla sale sola |
+| «La casa de A buscó quien le diera grano, y nadie tenía de sobra.» / «… a cambio de {su X}, y nadie quiso.» (`trade_text.cpp`) | Las dos salidas en una: «{fechas}, buscaron quien les diera grano y no lo encontraron: las casas de A, B y C.» Si todas son la misma salida: «…y nadie tenía de sobra: …» o «…y nadie quiso lo que daban a cambio: …» | « (dos veces)»…; si una vez fue «nadie tenía» y otra «nadie quiso», vale la última |
+| «La casa de A pidió grano a sus parientes y nadie le dio.» (`debts_text.cpp`) | «{fechas}, pidieron grano a sus parientes y nadie les dio: las casas de A, B y C.» | « (dos veces)»… |
+
+Notas:
+- Las veces van entre paréntesis al final, antes del punto: «La casa de A pidió grano a sus parientes y nadie le dio (tres veces).» No «esta estación»: el parte ya dice el tramo con la fecha.
+- Números en letra hasta nueve («dos», «tres»… «nueve»), como `number_word`; desde diez, en cifra.
+- El rumor («Se dice que…») no se junta con lo sabido: si hay de las dos, dos líneas («{fechas}, se dice que están en escasez…: las casas de …»).
+- Escasez «pero llega a {siega}» no entra en P1643 (no es «no llega»); si se juntara: «{fechas}, están en escasez, pero llegan a {siega}: las casas de …».

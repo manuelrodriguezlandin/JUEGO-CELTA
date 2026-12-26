@@ -124,6 +124,7 @@ struct LarderParams {
     std::int32_t quote_weeks = 8;         // equivalencia_semanas: the trades read for «o 3 cabras»
     Fixed quote_arrow;                    // equivalencia_flecha: the arrow moves above this share
     std::int32_t quote_kg = 10;           // equivalencia_kg: the unit of a food good in the table
+    Fixed table_range;                    // mesa_horquilla (E3c): the range of what a thing is worth to the other house
     // Despensa v2 (P1362-P1365, P1368, §2.6).
     std::int32_t short_days = 30;         // corto_plazo_dias: the horizon of the raya C of the food
     Fixed herd_scarce;                    // ganado_escasez: the raya C of the herd (x the castro's level)
@@ -318,6 +319,10 @@ constexpr std::uint8_t colour_of(std::uint8_t state) noexcept {
            : state == larder_code::kEnough                                        ? larder_code::kAmber
                                                                                   : larder_code::kGreen;
 }
+// Kcal of a kg of a food class (grain, beans: kcal_kg_*; the meat: the mean of
+// kcal_por_kg_carne of the species; 0 for the milk and the wild food). One
+// definition for the larder's kilos and the table of the barter (E3c).
+std::int64_t class_kcal_per_kg(const LarderParams& p, const FoodData& food, std::size_t food_class) noexcept;
 }  // namespace larder_rules
 
 // A house as the larder sees it at the end of the last day processed (exact

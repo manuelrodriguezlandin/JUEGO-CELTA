@@ -1,4 +1,6 @@
 #include "galsim/agenda.hpp"
+
+#include "galsim/arrivals.hpp"
 #include "galsim/life.hpp"
 
 #include <algorithm>
@@ -956,6 +958,24 @@ std::vector<PersonId> provisional_households(const World& world, const AgendaPar
             if (target == kNobody) continue;
             join(id, target);
             members[target] += 1;
+        }
+    }
+    // ADR 0091: a guest (someone who came asking to stay, while they wait, or
+    // a person alone, a mother with her children or an orphan given a place)
+    // lives in the house of their host until they pair with someone here.
+    if (demography != nullptr && demography->arrivals() != nullptr) {
+        const std::span<const std::pair<PersonId, PersonId>> lodgers = demography->arrivals()->lodgers();
+        const auto lodger = [&](PersonId id) {
+            return std::any_of(lodgers.begin(), lodgers.end(), [&](const auto& l) { return l.first == id; });
+        };
+        for (const auto& [guest, host] : lodgers) {
+            if (guest < 1 || host < 1 || guest > all.size() || host > all.size() || !facts[guest].planned ||
+                !facts[host].planned || all[guest - 1].home != all[host - 1].home) {
+                continue;
+            }
+            const PersonId partner = demography->partner_of(guest);
+            if (same_home_alive(partner, all[guest - 1].home) && !lodger(partner)) continue;
+            join(key_of[guest], key_of[host]);
         }
     }
     // Each household is named by its lowest member: the first one met in id order.

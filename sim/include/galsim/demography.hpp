@@ -130,6 +130,7 @@ inline constexpr std::int64_t kViolence = 5;    // reserved: a wound or a fight 
 }  // namespace death_cause
 
 class ConflictSystem;
+class ArrivalsSystem;
 class NeedsSystem;
 
 class DemographySystem final : public System {
@@ -171,6 +172,12 @@ public:
     // Stage 4a of C1 (may be null): the mortal wounds die on their day, and
     // their expected share is let off the background (P770).
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    // The people from outside (ADR 0091, may be null): a couple created by
+    // the arrivals is paired when first tracked (arriving_partner), and those
+    // who went back to a castro of records (away) are let be: no birth,
+    // union or death. The provisional households read its lodgers through here.
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
+    const ArrivalsSystem* arrivals() const noexcept { return arrivals_; }
 
     static constexpr std::int64_t kNever = INT64_MAX;
 
@@ -200,6 +207,8 @@ private:
     void redraw_death(World& world, PersonId id);
     const NeedsSystem* needs_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
+    void pair_arrived(World& world, PersonId woman, PersonId man);
 
     struct Union {
         PersonId woman = kNobody;

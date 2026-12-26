@@ -1,0 +1,14 @@
+# E3c (ADR 0083, economia.md §17.7): la mesa de Una vida. Vecius (semilla 5) encabeza su casa: «mesa»
+# da las casas y lo que vale cada cosa suya para la de Camalus; una oveja por demasiada cebada les
+# ofende (dos vueltas), «tantear» da su contraoferta (la última vuelta) y «aceptar» hace el trato.
+ver-todos
+elegir 1
+dias 1
+mesa
+mesa Camalus
+ofrecer Camalus 1 oveja por 500 cebada
+tantear Camalus 1 oveja por cebada
+aceptar
+ofrecer Camalus 1 oveja por 5 cebada
+mesa Camalus
+fin

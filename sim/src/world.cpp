@@ -140,6 +140,15 @@ bool World::move_person(PersonId person, SettlementId to, std::uint32_t reason) 
     return true;
 }
 
+bool World::leave_world(PersonId person, std::uint32_t reason) {
+    const Person* p = people_.find(person);
+    if (p == nullptr || p->is_dead() || p->home == kNoSettlement) return false;
+    const SettlementId from = p->home;
+    if (!people_.move(person, kNoSettlement)) return false;
+    record_event(event_kind::kMove, person, kNoSettlement, event_kind::move_value(from, reason));
+    return true;
+}
+
 bool World::record_death(PersonId person, std::int64_t cause) {
     if (!people_.kill(person, days_elapsed_)) return false;
     record_event(event_kind::kDeath, person, kNobody, cause);

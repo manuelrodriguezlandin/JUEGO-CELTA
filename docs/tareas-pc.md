@@ -1119,6 +1119,8 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** con la cámara de la primera persona, que a 40 cm la hoz, el huso y la lanza no se vean facetados (LOD0 entre 600 y 10 000 triángulos; el cántaro es el más caro); que la mano cierre sobre el mango sin atravesarlo (grosores 2,5–3,6 cm, para palmas de 7,5–8,5 cm); que en la caetra el puño cierre sobre la correa de colgar, en el tramo que cruza el hueco del umbo (no tiene asa propia, dictamen de Iria del 25-12; en la malla el resto de la correa va floja por la espalda del escudo y, si en la guardia se ve mal que no suba al hombro, Antía puede tenderla con un cable entre los clavos y el hombro); que la hoz se lea de enmangue tubular, con el cubo abierto de hierro abrazando el mango; y si los LOD saltan al pasar otra persona con la herramienta a 5–15 m.
 
+**Cambio del 26-12 (Xoán, rama `claude/xoan-lamina-punal`):** el mango de la hoz asoma ahora 10,6 cm bajo el cubo (antes 8,6; nota de Iria, 10–12 cm). Volver a importar `SM_Herr_Hoz_LOD0–2` (reimportar sobre los que haya en `/Game/Castro/Herramientas`); el socket `Agarre_D` no se mueve.
+
 ### 3.32 ⏳ Los interiores de las cabañas, de día, en la velada y de noche: montados en el portátil (26-12); falta juzgar la luz en el PC del hermano (U4a–U4, decisión 0085 48b; Xoán, 25-12-2026, 2.ª vuelta con el dictamen de Iria; rama `claude/xoan-interiores`)
 
 > **Montado en el portátil (26-12-2026, noche; rama `claude/pc-portatil`).** Lámina: `docs/capturas/unreal/interiores-portatil.jpg` (colores provisionales, calidad baja).
@@ -1315,6 +1317,9 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - un artículo de *Gladius* (`gladius.revistas.csic.es`, descarga 56/57/57) que el buscador da sobre el tema;
    - y, si se encuentra, la monografía de A. Veiga sobre los puñales de antenas galaico-asturianos (1980, según el extracto).
    Sirven para fijar el puño (de bronce o de hierro), el largo y si hay alguno fechado hacia el 300 a. C.
+31. La movilidad entre castros (Iria, 26-12-2026; pregunta 59 de `decisiones/pendientes.md` y `diseno/gente-de-fuera.md` §17). La cita de Pereira Menaut (1982: 258) sobre la poca movilidad de la gente entre castros: el códice (`codice/la-gente-de-fuera.md`) dice que se leyó en las páginas escaneadas, pero Iria no pudo volver a comprobarla al revisar la 59 y hasta entonces la pregunta no la usa como prueba. Leer:
+   - G. Pereira Menaut (1982), «Los *castella* y las comunidades de *Gallaecia*», *Zephyrus* 34–35, pp. 249–267: si la página 258 dice eso y con qué cifras;
+   - lo que digan las inscripciones con la «Ɔ» del *castellum* y el *origo* de gente que vive fuera de su castro (EDH o HEpOL, bloqueadas desde la nube), para saber si es frecuente o rara.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

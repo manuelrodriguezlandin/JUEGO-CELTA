@@ -56,6 +56,8 @@ void print_usage() {
                  "                   para las pruebas que guardan las huellas de antes; con --pruebas, «cuentas» da las cifras)\n"
                  "  --sin-trueque    apaga el trueque entre las casas (E3 de la economía; para las pruebas que\n"
                  "                   guardan las huellas de antes)\n"
+                 "  --sin-llegadas   sin gente de fuera que pida sitio (ADR 0091; para las pruebas que guardan\n"
+                 "                   las huellas de antes)\n"
                  "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente (P1487; para las\n"
                  "                   pruebas que guardan las historias de antes)\n"
                  "  --help           muestra esta ayuda\n"
@@ -113,6 +115,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-trueque") == 0) {
             options.founding.trade = false;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-llegadas") == 0) {
+            options.founding.arrivals = false;  // the people from outside (ADR 0091)
             continue;
         }
         if (std::strcmp(arg, "--sin-colocar") == 0) {

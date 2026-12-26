@@ -78,6 +78,7 @@ class NeighbourSystem;
 class ConflictSystem;
 class LifeSystem;
 class MountainSystem;
+class ArrivalsSystem;
 class SkillsSystem;
 class ZonesSystem;
 struct LarderData;
@@ -283,6 +284,14 @@ struct FoodParams {
     Fixed trade_herd_floor;            // trueque_suelo_ganado: the heads a house in red keeps (x the level)
     Fixed speech_step;                 // palabra_paso
     Fixed speech_max;                  // palabra_max
+    // E3c (§5.1, §17.6-§17.7): the table.
+    Fixed trade_offence;                    // ofensa: what she gets worth less than this of what she gives
+    std::int32_t trade_offence_trust = 1;   // confianza_ofensa (trust cause 14)
+    std::int32_t patience_base = 3;         // paciencia_base: rounds a house holds a week
+    std::int32_t patience_min = 2;          // paciencia_min
+    std::int32_t patience_max = 4;          // paciencia_max
+    std::int32_t speech_patience_level = 5; // palabra_paciencia_nivel: her Palabra from here, one more round
+    std::int32_t trade_life_wait_days = 0;  // espera_trueque_vida_dias (E-M27 lever; 0: off): no other offer to hers before this
 };
 
 struct ClimateParams {
@@ -736,6 +745,15 @@ struct HerdView {
 namespace detail {
 struct TradeHouse;  // food_trade.cpp: a house as the barter sees it this week
 struct TradeWeek;
+// Two houses as the barter sees them (§17.3-§17.4): their bond, an open
+// conflict inside between them, one closed within the ladder's window, and
+// an overdue debt between them.
+struct TradePair {
+    std::uint8_t grade = 0;
+    bool open = false;
+    bool closed = false;
+    bool overdue = false;
+};
 }  // namespace detail
 
 // E3b (economia.md §17.6, P1129): what a house of the castro would give and
@@ -1181,6 +1199,9 @@ public:
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
+    // The people from outside (ADR 0091, may be null): what someone who comes
+    // asking to stay brings (ArrivalsSystem::brought_days), at their move.
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
     const LarderData* larder_data() const noexcept { return larder_; }
     // E2d (901): the prestige it costs to open the reserve (can_spend).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
@@ -1202,6 +1223,56 @@ public:
     }
     // Whether `led` heads her house `members` or is the partner of who does (Una vida decides).
     bool heads_house(const World& world, PersonId led, std::span<const PersonId> members) const;
+    // E3c (§17.7, P1133): the trade of the week that reached the house of the led person as the
+    // house that gives (derived of the day, never saved; the life reads it the same day, after
+    // the food). Quantities: kcal of food, whole heads.
+    struct LifeOffer {
+        PersonId asker = kNobody;                // the head of the house that offers (who comes)
+        PersonId asked = kNobody;                // her house (lowest member)
+        std::uint8_t lack = 0;                   // trade_lack of the house that offers
+        std::uint8_t gives = trade_good::kNone;  // what that house gives
+        std::int64_t gives_qty = 0;
+        std::uint8_t wants = trade_good::kNone;  // what it asks of hers (trade_good::kGrain: grain and beans)
+        std::int64_t wants_qty = 0;
+        bool decides = false;                    // she heads her house or is the head's partner
+        std::uint8_t answer = 2;                 // 914's p0 used (0 no, 1 yes; 2 none)
+        bool done = false;                       // the trade was done
+    };
+    const LifeOffer* life_offer(std::int64_t today) const noexcept {
+        return life_offer_day_ == today && life_offer_.asker != kNobody ? &life_offer_ : nullptr;
+    }
+    // E3c: the table of Una vida with the house `theirs` this week (read from the events 102 of the
+    // week: no state): its patience in rounds (paciencia_base and its pieces), the rounds used
+    // (an offence counts twice) and whether it said «Lo dejamos aquí».
+    struct TablePatience {
+        std::int32_t full = 0;
+        std::int32_t used = 0;
+        bool closed = false;
+        std::int32_t left() const noexcept { return closed ? 0 : std::max(0, full - used); }
+    };
+    TablePatience table_patience(const World& world, PersonId led, std::span<const PersonId> theirs) const;
+    // E3c: what `qty` of `good` (kg of grain, beans or meat; whole heads) is worth to the house of
+    // `member` now, getting it and giving it (aprecio, kcal of use value x need; §17.2), and its
+    // need of a day. One definition for the table, its view and the criteria.
+    struct TableWorth {
+        std::int64_t get = 0;
+        std::int64_t give = 0;
+        std::int64_t need_day = 0;
+        bool spare = false;  // it may give that much above its floor (§17.2)
+        std::int64_t holds = 0;  // what it has of `good` (kg of that class; whole heads)
+    };
+    TableWorth table_worth(const World& world, PersonId member, std::uint8_t good, std::int64_t qty) const;
+    // E3c: kcal of a kg of a food good (the larder's kcal_kg_* and the meat; the food's kcal_por_kg without the larder).
+    std::int64_t good_kcal_per_kg(std::uint8_t good) const noexcept;
+    // E3c (§17.6): the sure «no» of a 910 (one definition for the text and on_order):
+    // trade_reason::kKin, kDispute, kOverdue, kNoSpare (A has nothing of `gives` above its floor,
+    // or B has not `qty` of `gets` to spare), kTradedWeek (a 910 for this pair this week) or
+    // 0xFF (it may go).
+    std::uint8_t errand_trade_block(const World& world, PersonId a, PersonId b, std::uint8_t gives, std::uint8_t gets,
+                                    std::int64_t qty) const;
+    // E3c: today's counter-offer of the house of `member` to the led person's (derived of the day,
+    // never saved: 913 takes it the same day), or null.
+    const offer_value::Offer* table_counter(const World& world, PersonId member) const;
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -1257,6 +1328,8 @@ public:
     };
 
 private:
+    // ADR 0091: the arrivals read lo justo and el margen of a house (just_kcal, margin_line).
+    friend class ArrivalsSystem;
     struct Norm {
         bool found = false;  // false: no params (an option without an order)
         std::int64_t day = 0;
@@ -1301,6 +1374,9 @@ private:
     // Prestige cause 12 for food that reaches a house in need on your word
     // (900, 901): +2 / +1, capped a season (recorded, applied by the prestige).
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
+    // P1658 (ADR 0091): the day a couple or a house is given a place, what is
+    // theirs and what the house that took them in gives them.
+    void give_place(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
     // E3 (food_trade.cpp): each house as the barter sees it this week (one
@@ -1311,6 +1387,9 @@ private:
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);
+    // E3 (food_trade.cpp): two houses of the week (one definition for the barter and the table).
+    detail::TradePair trade_pair(const World& world, SettlementId sid, const detail::TradeWeek& tw, Bonds& bonds, std::size_t a,
+                                 std::size_t b) const;
     // Hectares whose seed the harvest keeps for the next sowing (the default
     // mix of the sowing proposals; one definition for the forecast and the floor).
     Fixed keep_hectares(Fixed persons, std::size_t crop) const;
@@ -1383,6 +1462,7 @@ private:
     mutable std::vector<std::pair<PersonId, std::int64_t>> trade_just_;
     mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     // Derived (ADR 0029; never saved, not in the fingerprint): the children of
     // each person, appended as people are added (ids are dense and parents come
@@ -1431,6 +1511,30 @@ private:
     const LifeSystem* life_ = nullptr;
     // Una vida (§16.6): 903, 904 and 906 (food_orders.cpp).
     OrderResult life_order(World& world, const Order& order);
+    // E3c (food_trade.cpp): 910 (El común) and 912-915 (Una vida).
+    OrderResult trade_order(World& world, const Order& order);
+    // The castro as the trade sees it now (the time of an order): its houses (houses()) and their week.
+    bool table_week(const World& world, SettlementId sid, std::vector<HouseFood>& hs, std::vector<std::vector<PersonId>>& groups,
+                    detail::TradeWeek& tw) const;
+    // Heads of `species` from the shares of `from`, in order, to the share of `to` (whole heads).
+    std::int64_t give_heads(std::span<const PersonId> from, PersonId to, std::size_t species, std::int64_t whole);
+    // The answer of 914 for the house `members` today (0 no, 1 yes; 2 none).
+    std::uint8_t trade_answer(const World& world, std::span<const PersonId> members) const;
+    struct TradeAnswer {
+        PersonId from = kNobody;  // a person of the house that offers
+        std::uint8_t answer = 2;
+    };
+    std::int64_t trade_answers_day_ = -1;
+    std::vector<TradeAnswer> trade_answers_;  // 914 of today (never saved)
+    LifeOffer life_offer_{};                  // derived: today's offer to her house (life_offer)
+    std::int64_t life_offer_day_ = -1;
+    // Today's counter-offer of a house to hers (913 takes it; never saved).
+    struct TableCounter {
+        std::vector<PersonId> theirs;
+        offer_value::Offer offer;
+    };
+    std::int64_t counter_day_ = -1;
+    std::vector<TableCounter> counters_;
     // The led person of Una vida in `members`, or kNobody (El común, or not in that house).
     PersonId led_in(const World& world, std::span<const PersonId> members) const;
     // The answer of 905 for the house `asker_members` today (1, half, without one).

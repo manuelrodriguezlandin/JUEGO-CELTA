@@ -31,6 +31,7 @@ inline constexpr std::uint8_t kSheep = 7;
 inline constexpr std::uint8_t kGoat = 8;
 inline constexpr std::uint8_t kPig = 9;
 inline constexpr std::uint8_t kGoods = 10;   // 10- reserved (salt, iron, ornaments, cloth: E4, E5)
+inline constexpr std::uint8_t kGrain = 0xE;  // in an event 102: grain and beans in proportion (a lack of food)
 inline constexpr std::uint8_t kNone = 0xF;   // in an event: nothing (an offer without a thing)
 constexpr bool is_head(std::uint8_t g) noexcept { return g >= kCattle && g <= kPig; }
 constexpr bool is_food(std::uint8_t g) noexcept { return g <= kMeat; }
@@ -90,19 +91,101 @@ constexpr std::uint8_t got_good(std::int64_t v) noexcept { return static_cast<st
 constexpr std::uint8_t origin_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 58) & 0x7U); }
 constexpr std::uint8_t lack_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 61) & 0x7U); }
 // kTradeRefused: bits 0-24 what was asked (kcal or heads), 25-28 the good
-// offered (kNone: none yet), 29-32 the good asked, 33-36 the reason, 37-39 the lack.
+// offered (kNone: none yet), 29-32 the good asked, 33-36 the reason, 37-39 the
+// lack, 40-42 the origin (E3c: kErrand for a 910; 0, the rule, before).
 constexpr std::int64_t refused(std::uint8_t reason, std::uint8_t lack, std::uint8_t asked, std::int64_t asked_qty,
-                               std::uint8_t offered) noexcept {
+                               std::uint8_t offered, std::uint8_t origin = trade_origin::kRule) noexcept {
     const std::uint64_t q = static_cast<std::uint64_t>(asked_qty < 0 ? 0 : asked_qty > kMaxQty ? kMaxQty : asked_qty);
     return static_cast<std::int64_t>(q | (std::uint64_t{offered & 0xFU} << 25) | (std::uint64_t{asked & 0xFU} << 29) |
-                                     (std::uint64_t{reason & 0xFU} << 33) | (std::uint64_t{lack & 0x7U} << 37));
+                                     (std::uint64_t{reason & 0xFU} << 33) | (std::uint64_t{lack & 0x7U} << 37) |
+                                     (std::uint64_t{origin & 0x7U} << 40));
 }
+constexpr std::uint8_t refused_origin(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 40) & 0x7U); }
 constexpr std::int64_t asked_qty(std::int64_t v) noexcept { return gave_qty(v); }
 constexpr std::uint8_t offered_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 25) & 0xFU); }
 constexpr std::uint8_t asked_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 29) & 0xFU); }
 constexpr std::uint8_t reason_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 33) & 0xFU); }
 constexpr std::uint8_t refused_lack(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 37) & 0x7U); }
 }  // namespace trade_value
+
+// E3c, the table of Una vida (§17.7, P1132-P1133): the answers of the event
+// 102 (kTradeOffer; fixed codes, only appended).
+namespace trade_reply {
+inline constexpr std::uint8_t kAccept = 0;       // «Hecho. Mañana os llevamos …»: the trade is done
+inline constexpr std::uint8_t kCounter = 1;      // a counter-offer (the midpoint, or a second thing of hers)
+inline constexpr std::uint8_t kHaveIt = 2;       // «Ovejas tenemos.»: their need of what she gives is x0,5
+inline constexpr std::uint8_t kNoSpare = 3;      // «Cebada no nos sobra.»: what she asks is not above their floor
+inline constexpr std::uint8_t kOffended = 4;     // what she gives is worth less than ofensa of what she asks
+inline constexpr std::uint8_t kEnough = 5;       // «Lo dejamos aquí.»: no patience left this week
+inline constexpr std::uint8_t kKin = 6;          // grade 1: «Entre nosotros no se cambia…»
+inline constexpr std::uint8_t kDispute = 7;      // an open conflict inside between the two houses
+inline constexpr std::uint8_t kOverdue = 8;      // an overdue debt between the two houses
+inline constexpr std::uint8_t kYes = 9;          // 914: «Trato hecho.» (the trade is done)
+inline constexpr std::uint8_t kNo = 10;          // 914: «Por eso, no.»
+inline constexpr std::uint8_t kUnanswered = 11;  // the trade of the week offered to her house, without an answer (no trade)
+inline constexpr std::uint8_t kHeard = 12;       // her house lacks and heads it: what is heard (`sabes`, once a week)
+inline constexpr std::uint8_t kTaken = 13;       // 913: she takes the counter-offer (the trade is done)
+inline constexpr std::uint8_t kLeft = 14;        // 913: she leaves it
+inline constexpr std::uint8_t kNothing = 15;     // 915: nothing they would give for it
+}  // namespace trade_reply
+
+// What a 102 is about (bits 4-6).
+namespace trade_how {
+inline constexpr std::uint8_t kOffer = 0;    // her 912
+inline constexpr std::uint8_t kAsk = 1;      // her 915 («¿Qué nos daríais…?»)
+inline constexpr std::uint8_t kCounter = 2;  // her 913
+inline constexpr std::uint8_t kToYou = 3;    // the trade of the week offered to her house (914, she heads it)
+inline constexpr std::uint8_t kAdvice = 4;   // the same, heard (she does not head it: her word to the head)
+inline constexpr std::uint8_t kHeard = 5;    // what is heard when her house lacks
+}  // namespace trade_how
+
+// The value of the event 102 (subject = the head of the other house, object =
+// the led person). Quantities in kg (grain, beans, meat) or whole heads.
+// Bits 0-3 the reply, 4-6 what it is about, 7-10 the good hers gives, 11-26
+// how much, 27-30 the good she gets, 31-46 how much, 47-50 a second good of
+// hers (a counter-offer that adds one; kNone), 51-61 how much, 62 «Lo dejamos
+// aquí» said after the reply (no patience left).
+namespace offer_value {
+inline constexpr std::int64_t kMaxQty = 0xFFFF;
+inline constexpr std::int64_t kMaxExtra = 0x7FF;
+struct Offer {
+    std::uint8_t reply = 0;
+    std::uint8_t how = 0;
+    std::uint8_t gives = trade_good::kNone;
+    std::int64_t gives_qty = 0;
+    std::uint8_t gets = trade_good::kNone;
+    std::int64_t gets_qty = 0;
+    std::uint8_t extra = trade_good::kNone;
+    std::int64_t extra_qty = 0;
+    bool enough = false;
+};
+constexpr std::int64_t pack(const Offer& o) noexcept {
+    const auto q = [](std::int64_t v, std::int64_t max) { return static_cast<std::uint64_t>(v < 0 ? 0 : v > max ? max : v); };
+    return static_cast<std::int64_t>(std::uint64_t{o.reply & 0xFU} | (std::uint64_t{o.how & 0x7U} << 4) |
+                                     (std::uint64_t{o.gives & 0xFU} << 7) | (q(o.gives_qty, kMaxQty) << 11) |
+                                     (std::uint64_t{o.gets & 0xFU} << 27) | (q(o.gets_qty, kMaxQty) << 31) |
+                                     (std::uint64_t{o.extra & 0xFU} << 47) | (q(o.extra_qty, kMaxExtra) << 51) |
+                                     (std::uint64_t{o.enough ? 1U : 0U} << 62));
+}
+constexpr Offer unpack(std::int64_t value) noexcept {
+    const auto v = static_cast<std::uint64_t>(value);
+    Offer o;
+    o.reply = static_cast<std::uint8_t>(v & 0xFU);
+    o.how = static_cast<std::uint8_t>((v >> 4) & 0x7U);
+    o.gives = static_cast<std::uint8_t>((v >> 7) & 0xFU);
+    o.gives_qty = static_cast<std::int64_t>((v >> 11) & static_cast<std::uint64_t>(kMaxQty));
+    o.gets = static_cast<std::uint8_t>((v >> 27) & 0xFU);
+    o.gets_qty = static_cast<std::int64_t>((v >> 31) & static_cast<std::uint64_t>(kMaxQty));
+    o.extra = static_cast<std::uint8_t>((v >> 47) & 0xFU);
+    o.extra_qty = static_cast<std::int64_t>((v >> 51) & static_cast<std::uint64_t>(kMaxExtra));
+    o.enough = ((v >> 62) & 1U) != 0;
+    return o;
+}
+// Whether the trade was done by this answer.
+constexpr bool done(std::uint8_t reply) noexcept {
+    return reply == trade_reply::kAccept || reply == trade_reply::kYes || reply == trade_reply::kTaken;
+}
+}  // namespace offer_value
 
 // The pure rules (§17.2-§17.3). A good of a house has a position (kcal of
 // food, Fixed raw heads...) and a need that changes at three ascending

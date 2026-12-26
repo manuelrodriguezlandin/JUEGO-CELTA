@@ -105,10 +105,12 @@ Se sortea el grupo según la causa (equilibrio; [RECONSTRUCCIÓN]: no hay datos)
 
 | Grupo | Hambre | Arruinada | Pleito | Parentesco / sin causa |
 |---|---|---|---|---|
-| **Una persona sola** (adulta de 16–45; o viuda o viudo de cualquier edad) | 25 % | 20 % | 60 % (casi siempre un hombre joven) | 50 % |
-| **Una pareja** (sin críos o con críos pequeños) | 30 % | 30 % | 25 % | 30 % |
-| **Una madre con críos** (viuda; 1–3 menores) | 25 % | 20 % | 5 % | 20 % |
-| **Una casa entera** (4 o más, con algún viejo; tope de 1 cada 5 años) | 20 % | 30 % | 10 % | 0 % |
+| **Una persona sola** (adulta de 16–45; o viuda o viudo de cualquier edad) | 35 % | 30 % | 60 % (casi siempre un hombre joven) | 60 % |
+| **Una pareja** (sin críos o con críos pequeños) | 30 % | 30 % | 25 % | 25 % |
+| **Una madre con críos** (viuda; 1–3 menores) | 20 % | 20 % | 5 % | 15 % |
+| **Una casa entera** (4 o más, con algún viejo; tope de 1 cada 5 años) | 15 % | 20 % | 10 % | 0 % |
+
+_Tabla cambiada el 26-12 (§17, P1651): antes 25/30/25/20, 20/30/20/30 y 50/30/20/0; el pleito igual._
 
 - **El huérfano** es aparte (§3.2): solo él, o con sus hermanos menores huérfanos, va con su pariente; nunca se vota.
 - Desde Alto do Castro, el grupo se busca entre su gente real que cumpla la forma (personas sin pareja, una pareja con sus hijos menores, una casa provisional entera); si no hay nadie que encaje, ese mes no hay petición. Desde un vecino de registro, las personas se crean con edades de la pirámide de `demografia.json`, nombres de `nombres.json`, habilidades de partida como quien llega sin seguir (ADR 0037) y **sin parientes en el castro**.
@@ -309,7 +311,7 @@ Tandas propuestas: **larga** 40 × 50 años con vecinos y conflictos; **malos** 
 | GF7 | Grupos: reparto por causa dentro de ±10 puntos de §3.5 | Se enseña; aviso fuera |
 | GF8 | Quienes vinieron por hambre y vuelven | 15–40 % de ellos |
 | GF9 | Huérfanos de Alto do Castro con pariente cabeza aquí que no llegan | 0 |
-| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años ≤ 10 % |
+| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años **15–35 %** (provisional, P1650; antes ≤ 10 %, que era incompatible con GF1; pregunta 59) |
 | GF11 | Coherencia: nadie llega en cama o herido, ni la casa que acoge va en escasez al votar (P1575); nadie de fuera vota el primer año; ningún acogido sin casa provisional | 0 |
 
 ## 10. Riesgos
@@ -530,3 +532,60 @@ Acepto los ocho hallazgos; ninguno cambia el rumbo (son detalle sobre 0087, 0020
 **Para Antía**, lo que cambia de §8: el pleito ya no lee choques ni conflictos (menos lecturas; el sorteo de «con sangre» va en el flujo de la llegada); `kArrivalDecided` lleva también «pasa a otra casa»; la cuota lee los robos nuestros del último año (suceso 62 con sujeto nuestro); datos nuevos `llegada_pleito_base`, `llegada_pleito_sangre`, `llegada_cuota_robo_nuestro`. Sin cambio de etapas ni de plazo.
 
 **Sin medir:** 0,25 y 1/3 dan del orden de 1 llegada por pleito cada 25–40 años y una reclamación por siglo; GF7 y CF12 lo comprobarán en GF-a.
+
+## 17. Respuesta de Roi a la programación (26-12-2026)
+
+Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criterios no cumplían. Casi todo era culpa mía: **GF10 «≤ 10 %» no cabía con GF1 ≥ 0,1** en un castro que por sí solo crece poco (de 28 a 38 personas en 50 años sin llegadas). Ninguna cifra cambia la regla, pero **el peso de la gente de fuera en la demografía sí cambia el rumbo**, así que va al director como **pregunta 59**; mientras responde, se juega con la opción recomendada (P1650).
+
+### 17.1 Lo que cambia (datos de `llegadas.json`, provisionales)
+
+| Dato | Antes | Ahora | Para qué | P |
+|---|---|---|---|---|
+| `llegada_salida_base` | 0,12 | **0,08** | GF10 y la pregunta 59 (a ★): una petición cada 8 años de media; §3.4 ya decía que se baja esto y nunca la cuota | P1650 |
+| `grupo_*` (§3.5) | ver la nota de §3.5 | más gente sola y menos casas enteras | 2,7 → **2,1** personas por petición; desde Alto do Castro encaja más a menudo (GF5) | P1651 |
+| `llegada_arruinada_dias` | 365 | **120** | un robo de hace un año no arruina hoy una casa; el 31 % de los sorteos empujaba como «arruinada» (ahora el 12 %) | P1652 |
+| `llegada_empuje_hambre` | 4 | **6** | el techo del rango (3–6) de §3.2: un año de hambre se tiene que notar | P1652 |
+| `acoger_brazos_personas` | 40 | **30** | «hacen falta brazos» era cierto casi siempre; hasta que se lea la obra parada por falta de gente, solo los primeros años | P1653 |
+| `acoger_puntos_despensa_justo` | −1 | **−2** | una casa que va justa no ofrece su comida a un extraño sin un motivo (pariente, carácter) | P1653 |
+
+### 17.2 Cifras (release, `galsim_arrival_criteria --comprobar` entero: 40 × 50, malos 150 + 150, bonanza 40 × 30)
+
+| N.º | Antes (Antía) | Ahora | Objetivo |
+|---|---|---|---|
+| GF1 | 0,183 | **0,122** (año con más: 2; casas enteras 20, ninguna a menos de 5 años) | 0,1–0,3 |
+| GF2 | 3,61 | 1,93 (552 / 286) | 0,15–0,5 · **sin juzgar hasta CF18** (P1655) |
+| GF3 | 1,41 | 1,65 (28 / 17: muy pocos casos) | ≥ 2,5 · **mal medido**: hay que medir el año agrícola entero (P1652) |
+| GF4 | 90 % | **85,1 %** (165 de 194; con escasez, 0 de 1) | 65–85 %: al borde; con el intervalo de Wilson, dentro (P1653) |
+| GF5 | 37 % | 37 % (91 de 244; con 20 semillas, 39–40 %) | 40–70 %: con Wilson (≈ 31–43 %) toca el rango (P1654) |
+| GF6 | 3,17 | **3,35** (empuje 1,320 / 1,323) | 2–5 |
+| GF7 | aviso | aviso (la herramienta compara con la tabla vieja) | se enseña (P1656) |
+| GF8 | 34 % | **26 %** | 15–40 % |
+| GF9, GF11 | 0 | **0** | 0 |
+| GF10 | +54 % (58,9 / 38,3) | **+30 %** (50,0 / 38,3) | 15–35 % provisional (P1650) |
+
+Sorteos del mes: hambre 5 %, «arruinada» 12 % (antes 31 %), sin causa 84 %. H-F1 (Iria) aún no está arreglado: GF8 y GF10 se vuelven a medir cuando lo esté.
+
+### 17.3 Decisiones (todas provisionales, `provisionales.md`)
+
+- **P1650 · GF10.** El tamaño con y sin llegadas se enseña con objetivo **15–35 %** (la opción a de la pregunta 59) y lo que juzga «que nada se rompa» es la otra mitad de GF10, aún sin medir: H1.4, CF3, CF12, QC2 y CC2 con y sin llegadas. Con la b de la pregunta 59 se vuelve a `salida_base` 0,12 y la tabla vieja; con la c, `salida_base` ≈ 0,03 y GF1 pasa a 0,03–0,08.
+- **P1651 · Los grupos.** Tabla nueva de §3.5. «Rara y con motivo» (0087) se nota más en *quién* viene que en *cuántas veces*: lo normal es una persona que busca sitio, no una casa entera. El pleito queda igual.
+- **P1652 · GF3.** `llegada_arruinada_dias` 120 y `llegada_empuje_hambre` 6. Además, **GF3 mide mal**: la tanda empieza en la fundación (al entrar la primavera) y el año malo forzado es el agrícola en curso, así que tres de los cinco meses de hambre de los vecinos (febrero a junio) quedan antes de que exista el castro. Con el año entero, la cuenta da ≈ (5 × 6 + 7) / 12 frente a 1,1, unas 2,8 veces. **Antía:** medir GF3 sobre un año agrícola entero (el segundo forzado malo o normal, de 1-X a 30-IX), o en la larga, por la clase de cada año. Sin esa medida, GF3 queda sin medir.
+- **P1653 · GF4.** «Brazos» solo con menos de 30 personas y la casa justa a −2; GF4 se juzga también con el intervalo de Wilson (85,1 % de 194 votos está en el borde). Cuando la construcción diga la obra parada por falta de gente (`stall_reason`, «Lo que falta» 6 del ADR), «brazos» pasa a leer eso y el umbral por personas se quita.
+- **P1654 · GF5.** Al borde (39–40 %) y sin palanca limpia: subir lo de Alto do Castro sería tocar la cuota, que §3.4 no toca. Se juzga con el intervalo de Wilson al 95 % (como `judge_share` de los conflictos): cumple si el intervalo toca 40–70 %. La causa (de Alto do Castro a veces no hay nadie que encaje) es realista: es su gente de verdad.
+- **P1655 · GF2.** Espera a CF18 (las bodas con los vecinos de registro). Hoy entran 0,14 personas al año por pareja de otro castro (§3.4 suponía 0,5–0,7): con ese denominador GF2 pediría menos de 4 personas en 50 años, que es la opción c. Se enseña sin juzgar.
+- **P1656 · GF7.** Se enseña, como decía §9. «Parentesco» y «sin causa» se comparan juntos (la causa se pone al llegar sobre el mismo sorteo). **Antía:** que la herramienta lea los objetivos de `llegadas.json` y no de una tabla escrita en el código (hoy compara con la tabla vieja).
+- **P1657 · Las lecturas de Antía.** Doy por buenas: (1) sin pariente, acoge la casa con más comida sobre su margen que no vaya en escasez, **con la idea de Iria delante** (P1659); (2) el «robo nuestro» es la 804, y cualquier robo nuestro que exista después; (3) la vuelta por hambre es una sola ocasión, la primera siega tras bajar el hambre: es más clara para el jugador («o vuelven cuando mejora, o ya han hecho su vida aquí») y GF8 cumple; (4) la mujer de fuera busca pareja tras la espera de una viuda. **No doy por buena** la de la comida y el ganado de la pareja a la que se da sitio: la cambia P1658.
+- **P1658 · Lo que se lleva la casa nueva (H-F2 de Iria).** Cuando a una pareja o a una casa acogida se le da sitio y hace casa propia: **comida**, lo que trajo y le quede más lo justo hasta la siega, sacado solo de lo que la casa que la acogió tenga **por encima de su margen**, con un tope de **90 días** de lo que come la casa nueva (`sitio_comida_dias_max`, nuevo) y nunca hasta dejarla en escasez; **simiente**, la de su primer campo con la misma regla; **ganado, solo el que trajo y sus crías** (P1559, aún por hacer), nada del rebaño de quien la acogió. En juego: la casa nueva empieza pobre y se ve (sin ganado y con poca comida, sin medir), y el jugador tiene con qué ayudarla (la 900, prestar). Lo que da la casa que acoge se dice en el parte [→ IRIA].
+- **P1659 · Quién acoge sin pariente (idea de Iria).** Entre las casas que pueden acoger, primero las de carácter «es de dar» (generosidad positiva de quien encabeza); dentro de ellas, la de más comida sobre su margen. Casi no toca GF4 (la casa que acoge ya vota a favor) y la asamblea lo explica sola.
+
+### 17.4 Lo que pasa a Antía
+
+1. Los datos de §17.1 ya están en `llegadas.json` (rama `claude/roi-fuera`). Con ellos he tocado dos cosas de las pruebas, solo para seguir los datos: `test_arrivals.cpp` busca ahora `"sola": 35` y `"valor": 0.08`, y el caso «se ve» `llegada_no` (semilla 45) llega con Toutona sola en vez de Andergus con su casa (el «no» y la marcha salen igual). `llegada.txt` (semilla 19) sigue dando a Aetura.
+2. **H-F1 de Iria** primero (la familia no se parte al volver ni al irse); después, volver a medir GF8 y GF10.
+3. P1658: el reparto de la casa nueva y el dato `sitio_comida_dias_max` (90, rango 30–180).
+4. P1659: el orden de las casas que acogen.
+5. GF3 sobre un año agrícola entero (P1652); GF5 con Wilson (P1654); GF2 sin juzgar (P1655); GF7 desde los datos (P1656); GF10 con 15–35 % y su otra mitad (H1.4, CF3, CF12, QC2, CC2 con y sin llegadas; P1650).
+
+### 17.5 Para Iria [→ IRIA]
+
+- Una línea del parte para P1658, cuando la casa nueva sale con comida de la que la acogió, p. ej. «La casa de {A} les da para pasar hasta la siega.», y otra si no puede darles nada.

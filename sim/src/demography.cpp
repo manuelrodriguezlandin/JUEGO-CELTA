@@ -1,4 +1,6 @@
 #include "galsim/demography.hpp"
+
+#include "galsim/arrivals.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/conflicts.hpp"
 
@@ -292,12 +294,50 @@ void DemographySystem::add_population(World& world, std::size_t count, Settlemen
 }
 
 void DemographySystem::track_new_people(World& world) {
+    const std::size_t first = tracks_.size();
     while (tracks_.size() < world.people().size()) {
         tracks_.emplace_back();
         partners_.emplace_back();
         const auto id = static_cast<PersonId>(tracks_.size());
         if (!world.people().all()[id - 1].is_dead()) start_tracking(world, id);
     }
+    // ADR 0091: a couple that came from a castro of records is already one.
+    if (arrivals_ == nullptr) return;
+    for (std::size_t i = first; i < tracks_.size(); ++i) {
+        const auto id = static_cast<PersonId>(i + 1);
+        const PersonId man = arrivals_->arriving_partner(id);
+        if (man != kNobody && man <= tracks_.size()) pair_arrived(world, id, man);
+    }
+}
+
+// The couple of an arrival (ADR 0091): paired as a founder already living in a
+// couple (kSettled), without a union event (they came as one).
+void DemographySystem::pair_arrived(World& world, PersonId woman_id, PersonId man_id) {
+    const People& people = world.people();
+    const Person& woman = people.all()[woman_id - 1];
+    const Person& man = people.all()[man_id - 1];
+    if (woman.is_dead() || man.is_dead() || woman.sex != Sex::Female || man.sex != Sex::Male) return;
+    Track& track = tracks_[woman_id - 1];
+    if (track.partner != kNobody || tracks_[man_id - 1].partner != kNobody) return;
+    const std::int64_t today = world.days_elapsed();
+    track.partner = man_id;
+    tracks_[man_id - 1].partner = woman_id;
+    set_single(woman, false);
+    set_single(man, false);
+    track.union_day = kNever;
+    track.expected_father = man_id;
+    add_union(woman_id, man_id);
+    if (today >= track.sterile_day || today - woman.birth_day >= kFertileLimitDays) {
+        track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
+        return;
+    }
+    Rng rng = world.stream(stream_key(kTagCouple, woman_id, static_cast<std::uint64_t>(today)));
+    track.next_birth_day = today + 1 + rng.uniform_int(0, months_to_days(params_.birth_interval) - 1);
+    const std::int64_t adult_from = std::max(woman.birth_day + years_to_days(params_.women_min_union_age),
+                                             man.birth_day + years_to_days(params_.men_min_union_age));
+    track.next_birth_day = std::max(track.next_birth_day, adult_from + kPregnancyDays);
+    track.flags = static_cast<std::uint8_t>(track.flags & ~kSettled);
+    schedule(woman_id, kDueBirth);
 }
 
 void DemographySystem::start_tracking(World& world, PersonId id) {
@@ -329,7 +369,12 @@ void DemographySystem::start_tracking(World& world, PersonId id) {
                                      params_.women_union_age + signed_unit(fertility) * params_.women_union_spread);
     track.union_day = person.birth_day + years_to_days(union_age);
     track.sterile_day = person.birth_day + years_to_days(sterility_age(params_, fertility.uniform_fixed()));
-    if (track.union_day <= today) {
+    if (track.union_day <= today && arrivals_ != nullptr && arrivals_->arrival_of(id) != nullptr) {
+        // ADR 0091: a woman who comes from outside asking to stay is not a founder
+        // already in a couple (a couple that comes together is paired by
+        // track_new_people): she looks for a partner after the wait of a widow.
+        track.union_day = today + months_to_days(params_.remarriage_wait);
+    } else if (track.union_day <= today) {
         // Entered the simulation as an adult: she is treated as already living
         // in a couple, so her first birth is not delayed by a new-union wait.
         track.union_day = today + 1;
@@ -409,6 +454,8 @@ void DemographySystem::on_day(World& world) {
     }
     const auto is_due = [&](PersonId id, Due kind) {
         if (id > tracks_.size() || world.people().all()[id - 1].is_dead()) return false;
+        // ADR 0091: gone back to a castro of records, out of the simulated world.
+        if (arrivals_ != nullptr && arrivals_->any_away() && arrivals_->away(id)) return false;
         const Track& track = tracks_[id - 1];
         return due_day(track, kind) <= today && (kind != kDueUnion || track.partner == kNobody);
     };
@@ -648,6 +695,7 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
          it != single_men_.end() && it->first <= born_to; ++it) {
         const Person& man = people.all()[it->second - 1];
         if (!inside_limit(man)) continue;
+        if (arrivals_ != nullptr && arrivals_->any_away() && arrivals_->away(man.id)) continue;  // ADR 0091
         std::int64_t gap = abs_days(today - man.birth_day - target);
         if (man.home != woman.home) gap += elsewhere;
         if (step_siblings(people, woman_id, man.id)) gap += step_sibling;
@@ -663,6 +711,7 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
             const Person& man = people.all()[id - 1];
             if (man.sex != Sex::Male || tracks_[id - 1].partner != kNobody) continue;
             if (today - man.birth_day < min_age || !inside_limit(man)) continue;
+            if (arrivals_ != nullptr && arrivals_->any_away() && arrivals_->away(id)) continue;
             scanned.push_back(id);
         }
         assert(scanned == from_index);

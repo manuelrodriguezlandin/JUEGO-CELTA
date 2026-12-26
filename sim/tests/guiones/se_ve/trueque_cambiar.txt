@@ -1,0 +1,12 @@
+# E3c (ADR 0083, economia.md §17.6): tu encargo 910 en El común. Deocena cambia con Burnus una oveja
+# por cebada; a Camalus le parece poco lo que le daría Medamus y se ofende contigo; una segunda
+# propuesta a Deocena y Burnus la misma semana no sale.
+dia
+semana 4
+cambiar Deocena Burnus ovejas por 25 cebada
+cambiar Medamus Camalus ovejas por 40 escanda
+cambiar Camalus Burnus ovejas por 15 escanda
+dia
+cambiar Deocena Burnus ovejas por 25 cebada
+trueque
+fin

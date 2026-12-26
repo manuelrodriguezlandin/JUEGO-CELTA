@@ -1,5 +1,7 @@
 #include "galsim/neighbours.hpp"
 
+#include "galsim/arrivals.hpp"
+
 #include <algorithm>
 #include <cstddef>
 #include <utility>
@@ -505,6 +507,29 @@ void NeighbourSystem::on_day(World& world) {
         }
         // P768: a revenge opened against us yesterday is a motive (from today).
         if (conflicts_->revenge_against_us_on(world, today - 1)) auto_alert(world, today - 1);
+    }
+    // ADR 0091: the people from outside of today's dawn (the arrivals record
+    // them before any system's day): who left a castro of records takes one
+    // off its size and who went back adds one; a «no» with an offence or a
+    // quarrel taken in, distrust; one of theirs become «de aquí» by pairing, kinship.
+    if (arrivals_ != nullptr && arrivals_->enabled()) {
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind < event_kind::kArrival || e.kind > event_kind::kArrivalLocal) continue;
+            const std::uint8_t origin = arrival_value::origin_of(e.value);
+            if (origin >= neighbour_code::kCount) continue;
+            NeighbourState& s = state_[origin];
+            const Neighbour& n = data_.neighbours[origin];
+            if (e.kind == event_kind::kArrival && n.kind == neighbour_code::kCastro) {
+                s.size = std::clamp(s.size - arrival_value::people_of(e.value), n.size_min, n.size_max);
+            } else if (e.kind == event_kind::kArrivalLeft && n.kind == neighbour_code::kCastro) {
+                s.size = std::clamp(s.size + arrival_value::left_people_of(e.value), n.size_min, n.size_max);
+            } else if (e.kind == event_kind::kArrivalDecided) {
+                s.distrust = clamp100(static_cast<std::int64_t>(s.distrust) + arrival_value::distrust_of(e.value));
+            } else if (e.kind == event_kind::kArrivalLocal && arrival_value::kinship_of(e.value) > 0) {
+                s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + arrival_value::kinship_of(e.value));
+                kin_year_ = date.year;
+            }
+        }
     }
     // P767: an open revenge against us or an open account of a break is a motive.
     if (conflicts_ != nullptr && conflicts_->enabled() && conflicts_->motive_open()) last_motive_ = today;

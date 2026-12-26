@@ -1880,7 +1880,7 @@ Para la E2d de Antía: la petición de grano a tu casa (orden 905), lo que se de
 | Hueco | Qué es | Ejemplo |
 |---|---|---|
 | `{cosa}` | Lo que se pide o se prestó, sin artículo: la misma palabra que `lent_what` del parte | «grano», «habas», «escanda», «cebada», «mijo», «panizo» |
-| `{cantidad}` | Lo pedido o lo devuelto en las medidas de la guía §4.2 (redondeando: por debajo de 3 kg, «un poco»; 3–7, «medio cesto»; 8–19, «un cesto»; 20–44, «una carga»; después, «dos cargas», «tres cargas»…) | «un cesto», «una carga», «dos cargas» |
+| `{cantidad}` | Lo pedido o lo devuelto en las medidas de la guía §4.2 (la tabla de `economia.md` §17.13, que manda desde el 26-12: por debajo de 3 kg, «un poco»; 3–7, «medio cesto»; 8–12, «un cesto»; 13–17, «cesto y medio»; 18–22, «dos cestos»; 23–37, «una carga»; 38–52, «carga y media»; después, «dos cargas», «tres cargas»…) | «un cesto», «cesto y medio», «una carga», «dos cargas» |
 | `{estacion}` | La estación del préstamo, con artículo; «pasado/a» si ya ha vuelto esa estación o hace más de medio año | «la primavera», «el invierno pasado» |
 | `{cabeza}` | Quien encabeza la casa de tu persona, por su nombre (cuando no la encabezas tú) | «Camalus» |
 

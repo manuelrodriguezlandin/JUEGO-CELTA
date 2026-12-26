@@ -24,6 +24,27 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 59 · ¿Cuánto hace crecer el castro la gente que llega de fuera? (Roi, 26-12; `diseno/gente-de-fuera.md` §17) · **no bloquea**: mientras no respondas, va la a
+
+Decidiste que la gente de fuera llegue «rara vez y con causa» (0087). Ya está programada y medida: sin ella, Castrolandín pasa de 28 a unas 38 personas en 50 años, porque por sí solo crece despacio. Así que, aunque lleguen pocas veces, quien llega pesa mucho en cuánta gente tiene el castro al final.
+
+- **a) ★ Poco a poco:** una petición cada 8 años de media, casi siempre una persona sola o una pareja. A los 50 años, unas 49 personas frente a 38 (**+27 %**, medido el 26-12 por la tarde con 40 partidas, ya con los arreglos de Iria). En una partida larga se ve unas 6 veces.
+- **b) Más a menudo:** una cada 5–6 años, con más parejas con críos y casas enteras. Unas 59 frente a 38 (**+54 %**): la gente de fuera pasa a ser lo que más hace crecer el castro.
+- **c) Casi nunca:** una cada 20 años. Como mucho un 10 % más; en una partida de 10–20 años puede no verse ninguna.
+
+**Recomendación: a.** Se nota y da una decisión de vez en cuando sin quitarle al jugador el reto de crecer él (0087, 50 a). Con la b, que llegue gente de fuera pasa a ser rutina. Con la c, el sistema casi no se juega.
+
+Con la a, nada se rompe: hambre, peleas, casas que se van y concordia quedan igual que sin gente de fuera.
+
+**Lo histórico:** la movilidad entre castros está [DEBATIDA]; la epigrafía romana (la «Ɔ» del *castellum* y el *origo*) dice que había gente que vivía fuera de su castro. «Una cada 8 años» es [RECONSTRUCCIÓN] por analogía. La lectura de Pereira Menaut (1982: 258), que ve poca movilidad en las inscripciones, Iria no ha podido volver a comprobarla, así que no se usa como prueba (pendiente en `tareas-pc.md` §4, punto 31).
+
+**Posturas (todos a):**
+- **Roi:** a.
+- **Iria:** a, con una condición: que ese +27 % no cuente dos veces la gente que ya entra por pareja de otro castro; si se solapan, bajar a un 15–20 %. Hoy no se solapan: las parejas de otro castro solo traen 0,14 personas al año, porque las bodas con los vecinos llegan con CF18, y entran igual en las partidas con y sin gente de fuera. Se vuelve a mirar cuando llegue CF18.
+- **Antía:** a. Un 30 % más de gente cuesta un 30 % más por persona y día, muy dentro del presupuesto. Con la c casi no habría casos con que medir.
+- **Xoán:** a. Unas 50 personas caben en lo que se puede dibujar; la b pide más cabañas y caras. Propone que quien llega se note al principio por un tejido o un broche de su zona (a confirmar por Iria).
+- **Uxía:** a. Como jugadora: con la a son unas 6 veces y cada una es un acontecimiento; con la b, rutina; con la c, puede no verse nunca. En el sonido, ninguna cambia nada.
+
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
 ### 57 · ¿Dónde hacemos Unreal, si el portátil no llega? · **respondida el 25-12 (d + a: desarrollar en el portátil en lo mínimo, jugar en el PC del hermano) en [0090](0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md)**; texto, como contexto
