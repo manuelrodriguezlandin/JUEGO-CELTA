@@ -122,8 +122,14 @@ TEST_CASE("A forced arrival waits as a guest, the assembly votes it, and it stay
     }
     CHECK(told);
 
+    // The eve: what the text shows (the probe) is the vote of the next dawn.
+    while (world.days_elapsed() + 1 < a.vote_day) world.step_days(1);
+    const std::optional<AssemblyDecision> probe = setup.assembly->vote_take_in(world, a.vote_day, arrivals, arrivals.arrivals().front());
+    REQUIRE(probe.has_value());
     step_until_decided(world, arrivals, a.number);
     const Arrival& b = arrivals.arrivals().front();
+    REQUIRE(b.decision.has_value());
+    CHECK(*probe == *b.decision);
     REQUIRE(b.state != kWaiting);
     REQUIRE(b.decision.has_value());
     CHECK(b.decision->kind == order_kind::kTakeIn);

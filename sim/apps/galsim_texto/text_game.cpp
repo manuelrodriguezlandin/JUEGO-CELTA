@@ -1505,6 +1505,12 @@ void TextGame::report(std::ostream& final_out) {
                 // Burnus [43], …: su ganado (2 vacas y 6 ovejas) queda en su casa, con
                 // Deocena [44], su mujer». After a move, joined to the move's line
                 // (one line with where, with whom, what goes and what stays).
+                // ADR 0091 (P1574): who came asking to stay and goes leaves the share of the house
+                // that took them in with it; nothing to tell (it was never theirs).
+                if (const auto gone = moves.find({e.day, e.subject});
+                    gone != moves.end() && gone->second.reason == event_kind::move_reason::kReturn) {
+                    break;
+                }
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
                 const std::uint8_t how = herd_value::how(e.value);
@@ -2304,6 +2310,33 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     const ProposalOption* chosen = voted != nullptr && d.option < voted->options.size() ? &voted->options[d.option] : nullptr;
     std::array<AssemblyPhrase, 3> own{};
     const bool owned = chosen != nullptr && !chosen->own_reasons[0].empty();
+    // ADR 0091: the 116 says the reasons of llegadas.json (Iria §15.1), «{habla}» of its castro filled in.
+    std::vector<AssemblyPhrase> take_in;
+    const Arrival* arrival = d.kind == order_kind::kTakeIn && arrivals_ != nullptr
+                                 ? arrivals_->find(static_cast<std::uint32_t>(d.approved[0]))
+                                 : nullptr;
+    if (arrival != nullptr) {
+        const std::string speech = neighbours_ != nullptr ? neighbours_->neighbours().neighbours[arrival->origin].speech : std::string();
+        for (const ArrivalReasonPhrase& p : arrivals_->data().phrases) {
+            std::string text = p.text;
+            if (const std::size_t at = text.find("{habla}"); at != std::string::npos) text.replace(at, 7, speech);
+            // [→ IRIA] «responde por él» agrees with whoever comes: «por ella», «por ellos».
+            if (const std::size_t at = text.find("por él"); at != std::string::npos && !arrival->members.empty()) {
+                const bool woman = world_.people().all()[arrival->members.front() - 1].sex == Sex::Female;
+                text.replace(at, std::string("por él").size(), arrival->members.size() > 1 ? "por ellos" : woman ? "por ella" : "por él");
+            }
+            take_in.push_back(AssemblyPhrase{static_cast<std::uint8_t>(arrival_code::kFirstReason + p.reason), p.which, p.sign, text});
+        }
+    }
+    const auto take_in_phrase = [&](const ShownReason& r) -> const AssemblyPhrase* {
+        const AssemblyPhrase* any = nullptr;
+        for (const AssemblyPhrase& p : take_in) {
+            if (p.reason != r.reason || p.sign != r.sign) continue;
+            if (p.which == r.which) return &p;
+            if (p.which < 0) any = &p;
+        }
+        return any;
+    };
     if (owned) {
         own[0] = AssemblyPhrase{assembly_code::kNoReason, assembly_code::kNoWhich, 1, chosen->own_reasons[0]};
         own[1] = AssemblyPhrase{assembly_code::kNoReason, assembly_code::kNoWhich, -1, chosen->own_reasons[1]};
@@ -2318,7 +2351,7 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
         } else {
             for (const ShownReason& r : d.votes[h].reasons) {
                 if (r.reason == assembly_code::kNoReason) continue;
-                phrases.push_back(data.phrase(r.reason, r.which, r.sign));
+                phrases.push_back(arrival != nullptr ? take_in_phrase(r) : data.phrase(r.reason, r.which, r.sign));
             }
         }
         for (const AssemblyPhrase* phrase : phrases) {
@@ -2404,6 +2437,19 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     // P1010: the 114 the custom carries has no voice of yours.
     if (d.kind == order_kind::kBurnShared && d.order == kNoOrder && !probe) {
         out << "     (La lleva la costumbre, sin tu voz; te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media.)\n";
+        return;
+    }
+    if (arrival != nullptr) {
+        // ADR 0091: the 116 is the houses'; your word only if you spoke (940). [→ IRIA]
+        if (d.voice == Fixed::zero()) {
+            out << "     (Sin tu voz: lo deciden las casas; te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media.)\n";
+        } else {
+            out << "     Tu voz             " << (arrival->stance == arrival_code::kStanceAgainst ? "en contra" : "a favor")
+                << " · peso " << decimal(d.voice) << " · te escuchan " << data.trust_word(static_cast<std::int32_t>(mean)) << " de media\n";
+        }
+        if (options_.details) {
+            out << "     (apoyo " << decimal(d.support, 2) << "; sale por encima de " << decimal(d.threshold, 2) << ")\n";
+        }
         return;
     }
     out << "     Tu voz             a favor · peso " << decimal(d.voice) << (d.insisted ? " (insistiendo)" : "")

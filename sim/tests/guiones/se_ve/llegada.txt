@@ -1,0 +1,9 @@
+# La gente de fuera (ADR 0091, §7.1 y las palabras de Iria de §15.1): la llegada en las Novedades,
+# «darle sitio» en la víspera y en la asamblea, «(de fuera)» en gente, «llegadas» y la ficha.
+# Semilla 19: el 1 de junio llega Aetura, de la otra ladera (Xinzo), con sus dos hijos.
+seguir
+llegadas
+acoger 1 si
+seguir
+gente
+oficios Aetura

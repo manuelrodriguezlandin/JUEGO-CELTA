@@ -437,6 +437,11 @@ std::int32_t ArrivalsSystem::brought_days(PersonId person) const noexcept {
     return data_.brings_days[a->cause];
 }
 
+PersonId ArrivalsSystem::host_of(PersonId person) const noexcept {
+    const Arrival* a = arrival_of(person);
+    return a != nullptr ? a->host : kNobody;
+}
+
 void ArrivalsSystem::rebuild_derived() {
     lodgers_.clear();
     away_.clear();
@@ -479,7 +484,7 @@ std::vector<PersonId> ArrivalsSystem::house_members_of(const World& world, Perso
     return out;
 }
 
-std::uint8_t ArrivalsSystem::push_cause(const World& world, std::uint8_t code, Fixed& push) const {
+std::uint8_t ArrivalsSystem::push_cause(const World& world, std::uint8_t code, const Facts& facts, Fixed& push) const {
     const ArrivalParams& p = data_.params;
     const NeighbourState& s = neighbours_->state(code);
     const std::int64_t today = world.days_elapsed();
@@ -493,18 +498,43 @@ std::uint8_t ArrivalsSystem::push_cause(const World& world, std::uint8_t code, F
         push = p.push_ruined;
         return kRuinedTheft;
     }
-    for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - p.ruined_days), today)) {
-        if (e.kind == event_kind::kFireEscape && e.object == code &&
-            mountain_value::kind_of(e.value) == mountain_code::kNeighbour) {
-            push = p.push_ruined;
-            return kRuinedFire;
-        }
+    if (facts.fire_day[code] >= 0 && today - facts.fire_day[code] <= p.ruined_days) {
+        push = p.push_ruined;
+        return kRuinedFire;
     }
     push = Fixed::one();
     return kNone;
 }
 
+ArrivalsSystem::Facts ArrivalsSystem::facts_of(const World& world) const {
+    Facts f;
+    f.fire_day.fill(-1);
+    f.raid_day.fill(-1);
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t span = std::max(data_.params.ruined_days, data_.params.our_raid_days);
+    for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - span), today)) {
+        if (e.object >= neighbour_code::kCount) continue;
+        if (e.kind == event_kind::kFireEscape && mountain_value::kind_of(e.value) == mountain_code::kNeighbour) {
+            f.fire_day[e.object] = e.day;
+        } else if (e.kind == event_kind::kRaid) {
+            f.raid_day[e.object] = e.day;
+        }
+    }
+    std::vector<PersonId> everyone;
+    for (const PersonId id : world.people().living()) {
+        const SettlementId home = world.people().all()[id - 1].home;
+        if (home == settlement_) everyone.push_back(id);
+        if (home == mother_ && mother_ != kNoSettlement) ++f.mother_size;
+    }
+    f.food = forced_food_ != larder_code::kNoState ? forced_food_ : food_state(world, everyone);
+    return f;
+}
+
 ArrivalDraw ArrivalsSystem::draw_of(const World& world, std::uint8_t code) const {
+    return draw_of(world, code, facts_of(world));
+}
+
+ArrivalDraw ArrivalsSystem::draw_of(const World& world, std::uint8_t code, const Facts& facts) const {
     ArrivalDraw d;
     d.neighbour = code;
     if (!enabled_ || neighbours_ == nullptr || !neighbours_->enabled() || code > neighbour_code::kCastrovite) return d;
@@ -513,40 +543,22 @@ ArrivalDraw ArrivalsSystem::draw_of(const World& world, std::uint8_t code) const
     d.exists = true;
     const ArrivalParams& p = data_.params;
     const NeighbourState& s = neighbours_->state(code);
-    d.cause = push_cause(world, code, d.push);
+    d.cause = push_cause(world, code, facts, d.push);
     // The share that comes here (§3.3).
     Fixed share = std::clamp(Fixed::ratio(s.kinship, 100) * p.share_kinship, p.share_min, p.share_max);
     const NeighbourParams& np = neighbours_->neighbours().params;
     if (s.fame >= np.fame_high) share = share * p.share_fame_high;
     if (s.fame <= np.fame_low) share = share * p.share_fame_low;
-    std::uint8_t state = forced_food_;
-    if (state == larder_code::kNoState) {
-        std::vector<PersonId> everyone;
-        for (const PersonId id : world.people().living()) {
-            if (world.people().all()[id - 1].home == settlement_) everyone.push_back(id);
-        }
-        state = food_state(world, everyone);
-    }
-    if (state >= larder_code::kScarce && state <= larder_code::kSpare) share = share * p.share_food[state - larder_code::kScarce];
+    if (facts.food >= larder_code::kScarce && facts.food <= larder_code::kSpare) share = share * p.share_food[facts.food - larder_code::kScarce];
     std::uint8_t concord = concord_code::kTense;
     if (prestige_ != nullptr && prestige_->enabled_for(settlement_)) concord = prestige_->castro(settlement_)->concord;
     if (concord <= concord_code::kBad) share = share * p.share_concord[concord];
     share = std::clamp(share, p.share_min, p.share_max);
     // P1573: we went to their castro (804) in the last year: they go elsewhere.
     const std::int64_t today = world.days_elapsed();
-    for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - p.our_raid_days), today)) {
-        if (e.kind == event_kind::kRaid && e.object == code) {
-            share = share * p.share_our_raid;
-            break;
-        }
-    }
+    if (facts.raid_day[code] >= 0 && today - facts.raid_day[code] <= p.our_raid_days) share = share * p.share_our_raid;
     d.share = share;
-    const std::int32_t size = code == neighbour_code::kAltoDoCastro
-                                  ? static_cast<std::int32_t>(std::count_if(world.people().living().begin(),
-                                                                            world.people().living().end(), [&](PersonId id) {
-                                                                                return world.people().all()[id - 1].home == mother_;
-                                                                            }))
-                                  : s.size;
+    const std::int32_t size = code == neighbour_code::kAltoDoCastro ? facts.mother_size : s.size;
     d.chance = std::min(Fixed::one(), p.leave_base * Fixed::ratio(size, 50 * 12) * d.push * share);
     return d;
 }
@@ -827,11 +839,13 @@ void ArrivalsSystem::monthly_draw(World& world) {
         if (date_from_days(world.config().start_year, a.day).year == year) ++this_year;
     }
     if (this_year >= data_.params.cap_year) return;
+    const Facts facts = facts_of(world);
     for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) {
-        const ArrivalDraw d = draw_of(world, code);
+        const ArrivalDraw d = draw_of(world, code, facts);
         if (!d.exists) continue;
         ++stats_.months[code];
         stats_.push_sum[code] += d.push;
+        if (d.cause < kCauses) ++stats_.causes[d.cause];
         Rng rng = world.stream(stream_key(kPurposeDraw, code, static_cast<std::uint64_t>(today)));
         if (!rng.chance(d.chance)) continue;
         std::uint8_t cause = d.cause;
@@ -1053,7 +1067,7 @@ void ArrivalsSystem::check_hosts(World& world) {
             a.host = next;
             moved = a.state == kWaiting;
             rebuild_derived();
-        } else if (a.state == kWaiting && today % 7 == 0) {
+        } else if (a.state == kWaiting && (today % 7 == 0 || a.vote_day == today)) {
             // P1575 (H5): the host's house in shortage takes them to another.
             const std::vector<PersonId> house = house_members_of(world, a.host);
             if (food_state(world, house) > larder_code::kScarce) continue;
@@ -1110,11 +1124,13 @@ void ArrivalsSystem::go_back(World& world) {
         if (a.state != kStays || a.cause != kHunger) continue;
         if (a.origin == neighbour_code::kAltoDoCastro && !world.settlements().contains(mother_)) continue;
         if (!neighbours_->exists(world, a.origin, world.date().year)) continue;
-        if (neighbours_->state(a.origin).hunger >= data_.params.back_hunger) continue;
+        if (a.back_tried || neighbours_->state(a.origin).hunger >= data_.params.back_hunger) continue;
         const bool anyone = std::any_of(a.members.begin(), a.members.end(), [&](PersonId id) {
             return world.people().all()[id - 1].home == settlement_ && foreign(id, today);
         });
         if (!anyone) continue;
+        // P1568: the first harvest after the hunger of their castro is over, once.
+        a.back_tried = true;
         Rng rng = world.stream(stream_key(kPurposeBack, a.number, static_cast<std::uint64_t>(today)));
         if (rng.chance(data_.params.back_chance)) leave(world, a, kLeftBack);
     }
@@ -1126,13 +1142,13 @@ void ArrivalsSystem::on_dawn(World& world) {
     const std::size_t before = arrivals_.size();
     orphans(world);
     depart(world);
+    if (arrivals_.size() != before) rebuild_derived();
+    // P1575 (GF11): the host's house is looked at before the vote, so it never votes in shortage.
+    check_hosts(world);
     vote(world);
-    if (arrivals_.size() != before || std::any_of(arrivals_.begin(), arrivals_.end(), [&](const Arrival& a) {
-            return a.end_day == today;
-        })) {
+    if (std::any_of(arrivals_.begin(), arrivals_.end(), [&](const Arrival& a) { return a.end_day == today; })) {
         rebuild_derived();
     }
-    check_hosts(world);
     const std::int32_t doy = world.date().day_of_year;
     if (day_of_month(doy) == 1 && month_of(doy) + 1 == data_.params.back_month) {
         go_back(world);
@@ -1198,11 +1214,8 @@ std::array<std::int32_t, kReasons> ArrivalsSystem::take_in_points(const World& w
         kin = k && k->up_a + k->up_b <= 2;
     }
     if (kin) pts[kReasonKin] = p.points[kReasonKin];
-    std::vector<PersonId> own;
-    for (const PersonId id : members) {
-        if (std::find(arrival.members.begin(), arrival.members.end(), id) == arrival.members.end()) own.push_back(id);
-    }
-    const std::uint8_t state = food_state(world, own);
+    // Its food as the house is (with its guests: they eat from it; the same count as P1575's).
+    const std::uint8_t state = food_state(world, members);
     if (state >= larder_code::kScarce && state <= larder_code::kSpare) pts[kReasonLarder] = p.larder_points[state - larder_code::kScarce];
     std::int32_t living = 0;
     for (const PersonId id : people.living()) {
@@ -1220,15 +1233,9 @@ std::array<std::int32_t, kReasons> ArrivalsSystem::take_in_points(const World& w
     return pts;
 }
 
-std::int8_t ArrivalsSystem::reason_which(const World& world, const Arrival& arrival, std::uint8_t reason,
+std::int8_t ArrivalsSystem::reason_which(const World& world, const Arrival& /*arrival*/, std::uint8_t reason,
                                          std::span<const PersonId> members, Fixed generosity) const {
-    if (reason == kReasonLarder) {
-        std::vector<PersonId> own;
-        for (const PersonId id : members) {
-            if (std::find(arrival.members.begin(), arrival.members.end(), id) == arrival.members.end()) own.push_back(id);
-        }
-        return static_cast<std::int8_t>(food_state(world, own));
-    }
+    if (reason == kReasonLarder) return static_cast<std::int8_t>(food_state(world, members));
     if (reason == kReasonCharacter) return generosity >= Fixed::zero() ? assembly_code::kGenerous : assembly_code::kJealous;
     return -1;
 }
@@ -1263,6 +1270,7 @@ std::uint64_t ArrivalsSystem::state_hash() const noexcept {
         h = hash_mix(h, a.host);
         h = hash_mix(h, static_cast<std::uint64_t>(a.vote_day));
         h = hash_mix(h, static_cast<std::uint64_t>(a.end_day));
+        h = hash_mix(h, a.back_tried ? 1U : 0U);
         h = hash_mix(h, a.decision ? 1U : 0U);
         if (a.decision) {
             const AssemblyDecision& d = *a.decision;
@@ -1319,6 +1327,7 @@ void ArrivalsSystem::save(Writer& out) const {
         out.u32(a.host);
         out.i64(a.vote_day);
         out.i64(a.end_day);
+        out.boolean(a.back_tried);
         out.boolean(a.decision.has_value());
         if (a.decision) {
             const AssemblyDecision& d = *a.decision;
@@ -1403,6 +1412,7 @@ bool ArrivalsSystem::load(Reader& in) {
         a.host = in.u32();
         a.vote_day = in.i64();
         a.end_day = in.i64();
+        a.back_tried = in.boolean();
         const bool decided = in.boolean();
         if (!in.ok() || !valid_day(a.vote_day) || !valid_day(a.end_day) || (a.woman == kNobody) != (a.man == kNobody)) {
             return false;

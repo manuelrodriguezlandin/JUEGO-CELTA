@@ -272,6 +272,7 @@ struct Arrival {
     PersonId host = kNobody;        // the person whose house takes them in (lodgers)
     std::int64_t vote_day = -1;
     std::int64_t end_day = -1;      // the day it was decided, they left or went back
+    bool back_tried = false;        // came by hunger: the one chance of going back is spent (P1568)
     std::optional<AssemblyDecision> decision;  // the vote of the 116
     friend bool operator==(const Arrival&, const Arrival&) = default;
 };
@@ -339,9 +340,22 @@ public:
     PersonId arriving_partner(PersonId woman) const noexcept;
     // Days of food a person who arrives brings (the food, at their move).
     std::int32_t brought_days(PersonId person) const noexcept;
+    // The host of the arrival a person came with (kNobody: none): what is theirs
+    // stays in that house when they go (the food, at their move; P1574).
+    PersonId host_of(PersonId person) const noexcept;
 
     // The month's draw of `code` as it would be today (read-only).
     ArrivalDraw draw_of(const World& world, std::uint8_t code) const;
+    // What the draws of a day read once for every neighbour (one pass over the
+    // log of the last year and one over the castro's houses).
+    struct Facts {
+        std::array<std::int64_t, neighbour_code::kCount> fire_day{};  // last fire of ours that reached them (-1)
+        std::array<std::int64_t, neighbour_code::kCount> raid_day{};  // last time we went to their castro (804; -1)
+        std::uint8_t food = 0;                                       // the castro's food state (larder_code)
+        std::int32_t mother_size = 0;                                // living people of Alto do Castro
+    };
+    Facts facts_of(const World& world) const;
+    ArrivalDraw draw_of(const World& world, std::uint8_t code, const Facts& facts) const;
     // The core's food state of a group of houses (larder_code::kScarce..kSpare):
     // the larder's rayas with what the core keeps (C = llegada_escasez_dias of
     // their need, J = lo justo, M = the margin, S = trade_rules::spare_line),
@@ -369,6 +383,7 @@ public:
     struct Stats {
         std::array<std::int64_t, neighbour_code::kCount> months{};  // draws made
         std::array<Fixed, neighbour_code::kCount> push_sum{};       // the push of each draw, summed
+        std::array<std::int64_t, arrival_code::kCauses> causes{};    // draws by the push's cause
     };
     const Stats& stats() const noexcept { return stats_; }
 
@@ -398,7 +413,7 @@ private:
     void become_local(World& world);
     void go_back(World& world);
     void leave(World& world, Arrival& a, std::uint8_t why);
-    std::uint8_t push_cause(const World& world, std::uint8_t code, Fixed& push) const;
+    std::uint8_t push_cause(const World& world, std::uint8_t code, const Facts& facts, Fixed& push) const;
     std::int64_t next_vote_day(const World& world, std::int64_t from) const;
     std::vector<PersonId> house_members_of(const World& world, PersonId person) const;
 

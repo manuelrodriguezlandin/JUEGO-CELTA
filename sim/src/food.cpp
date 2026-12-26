@@ -1716,7 +1716,13 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
             return q != kNobody && q != id && q <= people.size() && !all[q - 1].is_dead() && all[q - 1].home == castro;
         };
         PersonId heir = kNobody;
-        if (demography_ != nullptr) {
+        // ADR 0091 (P1574, H4): who came asking to stay and goes leaves what is theirs with the
+        // house that took them in (they take nothing of its larder; what they brought was eaten there).
+        if (arrivals_ != nullptr && moved && reason == event_kind::move_reason::kReturn) {
+            const PersonId host = arrivals_->host_of(id);
+            if (here(host)) heir = host;
+        }
+        if (heir == kNobody && demography_ != nullptr) {
             const std::span<const PersonId> partners = demography_->partners_of(id);
             if (!partners.empty() && here(partners.back())) heir = partners.back();
         }
