@@ -48,6 +48,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
@@ -382,7 +383,11 @@ outside_value::Delivery FoodSystem::delivery_effect(const World& world, Settleme
         }
     }
     if (second) ++d.halves;
-    if (neighbours_ != nullptr && neighbours_->state(neighbour).distrust >= p.gift_distrust_high) ++d.halves;
+    // P1701: the distrust the player sees (the conflicts' grudges); without conflicts, the neighbours'.
+    const std::int32_t seen = conflicts_ != nullptr && conflicts_->enabled() ? conflicts_->distrust_us(neighbour)
+                              : neighbours_ != nullptr                    ? neighbours_->state(neighbour).distrust
+                                                                          : 0;
+    if (seen >= p.gift_distrust_high) ++d.halves;
     if (unreturned) ++d.halves;
     d.distrust = distrust >> d.halves;
     d.fame = d.distrust / 2;
