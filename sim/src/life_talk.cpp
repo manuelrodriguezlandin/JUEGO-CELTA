@@ -1577,7 +1577,7 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
             if (quiet && (topic == talk_topic::kWork || topic == talk_topic::kAssembly || topic == talk_topic::kGossip ||
-                          topic == talk_topic::kDispute)) {
+                          topic == talk_topic::kDispute || topic == talk_topic::kRequest)) {  // P1642: no requests
                 continue;
             }
             // Never the same topic twice a day; one new request a day at most (§3).
@@ -2486,6 +2486,12 @@ void LifeSystem::settle_promises(World& world) {
                 const bool possible = pr.activity == agenda_code::kNone ||
                                       agenda_->check_slot(world, led_, pr.slot, pr.activity, pr.place) == slot_check::kOk;
                 state = kept ? promise_state::kKept : possible ? promise_state::kBroken : promise_state::kVoid;
+                // P1164: a hand promised in the work of her own house (9b) that the slot could not be is
+                // in vain with the work's reason, as for another house: never void while that house is there.
+                if (state == promise_state::kVoid && pr.kind == promise_kind::kWork) {
+                    state = promise_state::kInVain;
+                    why = work_vain_reason(world, pr.with);
+                }
             }
         }
         // QA 4: every in vain carries its reason (a visit with nobody there, kNobody), so the dawn and
