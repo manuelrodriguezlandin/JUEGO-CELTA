@@ -11,6 +11,8 @@
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
 
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
@@ -116,6 +118,119 @@ void ALethesHud::Tick(float DeltaSeconds)
 	}
 	HandleMouse(Now);
 	HandleKeys();
+	Tour(Now);
+}
+
+void ALethesHud::Tour(double Now)
+{
+	constexpr double FirstSeconds = 25.0;
+	constexpr double StepSeconds = 4.0;
+	constexpr double ShotSeconds = 1.5; // before the next step
+	if (TourNextAt < 0.0)
+	{
+		FString Line;
+		FParse::Value(FCommandLine::Get(), TEXT("LethesRecorrido="), Line);
+		Line.ParseIntoArray(TourSteps, TEXT("+"));
+		TourNextAt = Now + FirstSeconds;
+	}
+	if (TourSteps.Num() == 0)
+	{
+		return;
+	}
+	if (!bTourShot && Now >= TourNextAt - ShotSeconds)
+	{
+		bTourShot = true;
+		const FString Name = FString::Printf(TEXT("ui_%02d_%s.png"), TourStep + 1, *TourSteps[TourStep].Replace(TEXT(":"), TEXT("_")));
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Capturas"), Name), true, false);
+	}
+	if (Now < TourNextAt || TourStep + 1 >= TourSteps.Num())
+	{
+		return;
+	}
+	++TourStep;
+	TourNextAt = Now + StepSeconds;
+	bTourShot = false;
+	FString Step = TourSteps[TourStep];
+	FString Rest;
+	int32 Id = 0;
+	if (Step.Split(TEXT(":"), &Step, &Rest))
+	{
+		Id = FCString::Atoi(*Rest);
+	}
+	UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido %d, %s"), TourStep + 1, *TourSteps[TourStep]);
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim->GetSnapshot();
+	if (Sim->IsLife())
+	{
+		if (Step == TEXT("rueda"))
+		{
+			Life->ToggleWheel();
+		}
+		else if (Step == TEXT("respuesta"))
+		{
+			Life->Answer(Id);
+		}
+		else if (Step == TEXT("elegir"))
+		{
+			GetSim()->SendCommand(FString::Printf(TEXT("elegir %d"), Id));
+		}
+		return;
+	}
+	if (Step == TEXT("persona"))
+	{
+		Select(EGalSimSheet::Person, Id);
+	}
+	else if (Step == TEXT("menu"))
+	{
+		Gestor->ShowPersonMenu(Id);
+	}
+	else if (Step == TEXT("casa") && Snapshot.IsValid() && Snapshot->Houses.Num() > 0)
+	{
+		Select(EGalSimSheet::House, Id != 0 ? Id : Snapshot->Houses[0].House);
+	}
+	else if (Step == TEXT("obra") && Snapshot.IsValid() && Snapshot->Works.Num() > 0)
+	{
+		Select(EGalSimSheet::Work, Id != 0 ? Id : Snapshot->Works[0].Id);
+	}
+	else if (Step == TEXT("clic"))
+	{
+		// What a click on every person in view would pick: herself, or somebody or something in front of her.
+		int32 Seen = 0;
+		int32 Right = 0;
+		int32 Other = 0;
+		int32 Width = 0;
+		int32 Height = 0;
+		GetOwningPlayerController()->GetViewportSize(Width, Height);
+		for (const FGalSimPerson& Person : Snapshot.IsValid() ? Snapshot->People : TArray<FGalSimPerson>())
+		{
+			FVector At;
+			FVector2D Pixel;
+			if (!WhereIs(EGalSimSheet::Person, Person.Id, At) ||
+				!GetOwningPlayerController()->ProjectWorldLocationToScreen(At + FVector(0.0, 0.0, 90.0), Pixel) || Pixel.X < 0.0 || Pixel.Y < 0.0 ||
+				Pixel.X >= Width || Pixel.Y >= Height)
+			{
+				continue;
+			}
+			++Seen;
+			EGalSimSheet Kind = EGalSimSheet::Person;
+			int32 Picked = 0;
+			const bool bHit = PickAt(Pixel, Kind, Picked);
+			Right += bHit && Kind == EGalSimSheet::Person && Picked == Person.Id ? 1 : 0;
+			Other += bHit && (Kind != EGalSimSheet::Person || Picked != Person.Id) ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: clic en %d personas a la vista: %d ella misma, %d otra cosa, %d nada"), Seen, Right,
+			Other, Seen - Right - Other);
+	}
+	else if (Step == TEXT("cerrar"))
+	{
+		Gestor->HideMenu();
+		Gestor->CloseSheet();
+		Gestor->TogglePanel(NAME_None);
+	}
+	else
+	{
+		Gestor->TogglePanel(FName(*Step));
+	}
 }
 
 void ALethesHud::Select(EGalSimSheet Kind, int32 Id)

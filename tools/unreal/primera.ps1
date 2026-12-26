@@ -19,7 +19,8 @@
 # listening test (the level is built with it and the game gets -LethesTiempo=<it>).
 # -Seguir <id> makes the camera follow that person from the start (P1320; docs/tareas-pc.md 3.22, DU3).
 # -Altura <m>, -Angulo <deg below the horizon> and -Mirar <east>,<north> (m from the croa) start the camera close
-# (with -Command, not -File, so that PowerShell reads the pair); -CapturaCada <s> takes a screenshot every s seconds
+# (with -Command, not -File, so that PowerShell reads the pair); -Recorrido castro+zonas+persona:18+clic+rueda opens the
+# interface step by step from second 25 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
 # (primera_juego_02.png, _03...).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
@@ -61,6 +62,7 @@ param(
     [double]$Angulo = 0,
     [double[]]$Mirar = @(0, 0),
     [int]$CapturaCada = 0,
+    [string]$Recorrido = "",
     [switch]$Vida,
     [switch]$Info,
     [switch]$Portatil,
@@ -248,6 +250,7 @@ function Invoke-Juego {
             ("-LethesNorte=" + $Mirar[1].ToString($Dot)))
     }
     if ($CapturaCada -gt 0) { $Arguments += ("-LethesCapturaCada=" + $CapturaCada) }
+    if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
     if ($Vida) { $Arguments += "-LethesVida" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {

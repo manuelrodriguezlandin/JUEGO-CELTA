@@ -20,6 +20,8 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Components/WrapBox.h"
+#include "Components/WrapBoxSlot.h"
 
 #include "GalSimSubsystem.h"
 #include "LethesHud.h"
@@ -121,6 +123,15 @@ void ULethesHudWidget::NativeOnInitialized()
 	{
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		CommandBox = WidgetTree->ConstructWidget<UEditableTextBox>(UEditableTextBox::StaticClass());
+		// The dark glass of the panels with the light words of the kit (the engine's box is white with a huge hint).
+		FEditableTextBoxStyle BoxStyle = CommandBox->GetWidgetStyle();
+		const FSlateBrush Glass = LethesUi::Brush(TEXT("cristal_simple"));
+		BoxStyle.SetBackgroundImageNormal(Glass).SetBackgroundImageHovered(Glass).SetBackgroundImageFocused(Glass).SetBackgroundImageReadOnly(Glass);
+		BoxStyle.SetFont(LethesUi::Font(EFont::Body, 15.0f));
+		BoxStyle.SetForegroundColor(LethesUi::Color(TEXT("texto")));
+		BoxStyle.SetFocusedForegroundColor(LethesUi::Color(TEXT("texto")));
+		BoxStyle.SetPadding(FMargin(10.0f, 6.0f));
+		CommandBox->SetWidgetStyle(BoxStyle);
 		CommandBox->SetHintText(LethesUi::Label(TEXT("orden_libre")));
 		CommandBox->OnTextCommitted.AddDynamic(this, &ULethesHudWidget::OnCommandCommitted);
 		AddH(*Row, CommandBox, 8.0f, true);
@@ -1126,13 +1137,13 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 		}
 	}
 
-	UHorizontalBox* Buttons = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	UWrapBox* Buttons = WidgetTree->ConstructWidget<UWrapBox>(UWrapBox::StaticClass()); // what does not fit goes below
 	AddSheetButtons(*Buttons, Snapshot);
 	AddV(*SheetFooter, Band(*WidgetTree), 6.0f);
 	AddV(*SheetFooter, Buttons);
 }
 
-void ULethesHudWidget::AddSheetButtons(UHorizontalBox& Row, const FGalSimSnapshot& Snapshot)
+void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Snapshot)
 {
 	const int32 Id = SheetId;
 	const auto Button = [this, &Row](const TCHAR* Family, const TCHAR* LabelKey, TFunction<void()> Do, bool bOn = true, const TCHAR* Why = nullptr)
@@ -1140,7 +1151,10 @@ void ULethesHudWidget::AddSheetButtons(UHorizontalBox& Row, const FGalSimSnapsho
 		ULethesButton* Made = ULethesButton::Make(*WidgetTree, Family, MoveTemp(Do));
 		Made->SetLabel(*WidgetTree, LethesUi::LabelString(LabelKey), nullptr, 14.0f);
 		Made->SetOn(bOn, Why != nullptr ? LethesUi::LabelString(Why) : FString());
-		AddH(Row, Made, 6.0f);
+		if (UWrapBoxSlot* PieceSlot = Row.AddChildToWrapBox(Made))
+		{
+			PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 6.0f, 4.0f));
+		}
 	};
 	// The house that owns a work, and the dwelling of a house (its open work of the "house" class).
 	int32 OwnerHouse = 0;
@@ -1408,6 +1422,10 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	PanelShownLines = Now;
 	PanelShownAnswer = LastAnswer.Number;
 	LeftBody->ClearChildren();
+	if (Now.IsEmpty() && Panel == FName(TEXT("cronica")))
+	{
+		AddV(*LeftBody, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("cronica_vacia")), EFont::Italic, 15.0f, TEXT("texto_suave"), true));
+	}
 	if (Panel == FName(TEXT("castro")))
 	{
 		const bool bLarder = Current == FName(TEXT("despensa"));

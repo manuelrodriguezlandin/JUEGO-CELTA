@@ -127,7 +127,9 @@ void ULethesLifeWidget::BuildWheel()
 		Text->SetJustification(ETextJustify::Center);
 		UCanvasPanelSlot* TextSlot = Wheel->AddChildToCanvas(Text);
 		TextSlot->SetAlignment(FVector2D(0.5, 0.5));
-		TextSlot->SetPosition(Centre + Out * (TextRadius - 6.0));
+		// At the sides the words would run over the icon: under it instead.
+		const bool bSide = FMath::Abs(Out.Y) < 0.35;
+		TextSlot->SetPosition(bSide ? Centre + Out * (IconRadius - 18.0) + FVector2D(0.0, 34.0) : Centre + Out * (TextRadius - 6.0));
 		TextSlot->SetAutoSize(true);
 	}
 	HubText = LethesUi::Text(*WidgetTree, FString(), EFont::Body, 14.0f, TEXT("ocre"), true);
@@ -380,6 +382,10 @@ void ULethesLifeWidget::Answer(int32 Number)
 
 void ULethesLifeWidget::ToggleWheel()
 {
+	if (!bWheelOpen && ShownView < 0)
+	{
+		return; // nobody to act with yet ("Quien eres")
+	}
 	bWheelOpen = !bWheelOpen;
 	WheelPanel->SetVisibility(bWheelOpen ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	PickerPanel->SetVisibility(ESlateVisibility::Collapsed);

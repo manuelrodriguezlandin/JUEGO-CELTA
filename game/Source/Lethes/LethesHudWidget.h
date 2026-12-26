@@ -24,6 +24,7 @@ class UBorder;
 class UCanvasPanel;
 class UCanvasPanelSlot;
 class UEditableTextBox;
+class UWrapBox;
 class UHorizontalBox;
 class UImage;
 class UScrollBox;
@@ -102,7 +103,7 @@ private:
 	UWidget* MakePanel(UCanvasPanel& Root, bool bRight, float Width, float MaxHeight, UVerticalBox*& OutHeader,
 		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	void BuildPanelHeader();
-	void AddSheetButtons(UHorizontalBox& Row, const FGalSimSnapshot& Snapshot);
+	void AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Snapshot);
 	void UpdateTopBar(UGalSimSubsystem& Sim, const FGalSimSnapshot& Snapshot);
 	void UpdateSpeeds(UGalSimSubsystem& Sim);
 	void TakeWarnings(const FGalSimSnapshot& Snapshot);

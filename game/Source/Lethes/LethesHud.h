@@ -64,6 +64,9 @@ private:
 	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
 	void HandleMouse(double Now);
 	void HandleKeys();
+	// The tour of the interface for the tests of the PC (-LethesRecorrido=castro+zonas+persona:18+clic:18+rueda;
+	// tools/unreal/primera.ps1 -Recorrido): a step every few seconds, each with its screenshot ui_<n>_<step>.png.
+	void Tour(double Now);
 	ALethesCameraPawn* CameraPawn() const;
 	bool WhereIs(EGalSimSheet Kind, int32 Id, FVector& OutLocation) const;
 
@@ -78,5 +81,9 @@ private:
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
 	bool bInfoDecided = false;
+	TArray<FString> TourSteps;
+	int32 TourStep = -1; // the step shown; -1 before the first
+	double TourNextAt = -1.0;
+	bool bTourShot = true;
 	TArray<FGalSimSheetKey> Watching;
 };
