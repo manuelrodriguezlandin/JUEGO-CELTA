@@ -68,3 +68,14 @@ El analizador es un guion de Python que lee las Novedades: no está en el reposi
 1. El duelo da peso a una muerte sin hacerla pesada. Lo que rompe el tono no es lo que se dice, sino lo que se cuela: la charla de obras el día de la muerte y la puerta que no se ve.
 2. La historia del robo ya se lee como un caso. Pero cuando una reclamación cae bajo otro robo, el jugador deja de fiarse del bloque entero.
 3. Colocar se entiende en la ficha y en «por el sitio». En la tarjeta, que el mismo sitio tenga dos nombres hace que tenga que abrir `sitios` para saber de qué se habla.
+
+## Revisión de Iria de los arreglos (26-12-2026)
+
+Revisado sobre `claude/vigilant-euler-9wrezh` (con `claude/qa-duelo-arreglos` dentro). Compilado `galsim_texto` y pasados los 99 casos `texto_se_ve`. Sin cambios de texto: las cuatro frases son **aptas** y ninguna lleva anacronismo.
+
+1. **D1, la noche de la puerta** («Ante vuestra puerta estuvieron Reburrus [7], Alluquius [18] y cinco más: vinieron por tu pequeña.»): **apta**. Es el pasado de la frase que ya di por buena para la velada (`demo-unreal.md` §5, «han venido por Reburra»), con la misma forma en singular («estuvo… vino por»). El pasado simple va bien en la noche, que cuenta el día ya cerrado.
+2. **C13, la leña de varias casas** («Las casas de X y Y gastan más leña: están en el borde, de cara a la lluvia.», «están a la sombra del parapeto», «dan al viento»): **apta**; concuerda en plural y sigue las razones de §5.8.2. **Esto decido sobre «e»:** el castellano pide «e» solo cuando la palabra que sigue empieza por el sonido /i/ seguido de consonante (I-, Hi-: «Ibérico», «Hispano»). Se queda «y» delante de i- o hi- seguidas de vocal, porque ahí suenan como diptongo o consonante («y Iuventus», «y Iulia», «y hierro»). Hoy ningún nombre de `data/nombres.json` empieza por I ni por Hi, así que no hace falta tocar el código. Si un día entra uno, la regla se aplica en todas las listas que juntan nombres (leña, puerta, tarjeta), no solo en esta.
+3. **C10, los nombres de los sitios en la tarjeta** («el sitio N» cuando no queda palabra libre, «en el sitio N» al elegir, «el del abrigo», «el de junto a la piedra»): **apta**. Se dice «sitio» y no «solar» (P1489; el caso `sitios_tarjeta` lo vigila con `~ [Ss]olar`), y los nombres siguen la tabla de §5.8.2 (llano, abrigo, agua, piedra), en la misma forma que «el de junto al agua». «El sitio 11, el llano, lo quieren seis casas» se lee bien. Que el número haga de nombre cuando no queda palabra es mejor que repetir una palabra para dos sitios.
+4. **R7, el año en la cabecera** («robada el 9 de noviembre de 292 a. C.:»): **apta**. Usa la misma forma de fecha que el resto de las Novedades («3 de marzo de 299 a. C.»). Es voz del narrador, no de un personaje, así que el cómputo «a. C.» no es un anacronismo.
+
+**De paso, P1628** («Ha venido alguien de Alto do Castro: ha muerto tu padre, Andergus.», caso `vida_pariente_fuera`): está con mi frase y el caso pasa.
