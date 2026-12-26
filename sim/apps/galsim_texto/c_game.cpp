@@ -397,6 +397,31 @@ size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity) {
     return copy_text(TextGame::site_reason_word(static_cast<std::uint8_t>(what)), out, capacity);
 }
 
+uint32_t galsim_game_zones(const galsim_game* game, galsim_zone* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<TextGame::ZoneMark> marks = game->game->zone_marks();
+    for (std::size_t i = 0; out != nullptr && i < marks.size() && i < capacity; ++i) {
+        out[i] = {marks[i].id, marks[i].house, marks[i].kind, marks[i].site, marks[i].people, static_cast<uint8_t>(marks[i].stopped ? 1 : 0)};
+    }
+    return static_cast<uint32_t>(marks.size());
+}
+
+uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site) {
+    return game != nullptr && site < 256U ? game->game->zone_kinds_open(static_cast<std::uint8_t>(site)) : 0;
+}
+
+size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity) {
+    const galsim::ZonesSystem* zones = game != nullptr ? game->game->bridge_systems().zones : nullptr;
+    if (zones == nullptr) return 0;
+    const galsim::ZonesData& d = zones->data();
+    if (what == GALSIM_ZONE_TEXT_KIND) return index < d.kinds.size() ? copy_text(d.kinds[index].name, out, capacity) : 0;
+    if (what == GALSIM_ZONE_TEXT_WORD) return index < d.kinds.size() ? copy_text(d.kinds[index].id, out, capacity) : 0;
+    if (what == GALSIM_ZONE_TEXT_HOUSE) return copy_text(game->game->zone_house_words(index), out, capacity);
+    if (index >= d.sites.size()) return 0;
+    if (what == GALSIM_ZONE_TEXT_NAME) return copy_text(d.sites[index].name, out, capacity);
+    return what == GALSIM_ZONE_TEXT_SHEET ? copy_text(game->game->zone_site_sheet(static_cast<std::uint8_t>(index)), out, capacity) : 0;
+}
+
 size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
     if (rank > GALSIM_RANK_COMMAND) return 0;
     return copy_text(galsim::text::rank_words(static_cast<std::uint8_t>(rank)), out, capacity);

@@ -727,7 +727,7 @@ UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", 
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
                      "casilla_")
 UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
-              "LethesSitesWidget.cpp")
+              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
 

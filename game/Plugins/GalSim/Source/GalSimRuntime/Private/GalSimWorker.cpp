@@ -828,6 +828,57 @@ void FGalSimWorker::PublishSites(FGalSimSnapshot& Snapshot)
 	}
 }
 
+FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
+{
+	const size_t Length = galsim_game_zone_text(Game, What, Index, nullptr, 0);
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	if (Length == 0 || galsim_game_zone_text(Game, What, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num())) != Length)
+	{
+		return FString();
+	}
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
+void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
+{
+	if (bLife)
+	{
+		return;
+	}
+	FGalSimZonesView& Out = Snapshot.Zones;
+	TArray<galsim_zone> Zones;
+	Zones.SetNumZeroed(static_cast<int32>(galsim_game_zones(Game, nullptr, 0)));
+	const uint32 Count = galsim_game_zones(Game, Zones.GetData(), static_cast<uint32>(Zones.Num()));
+	for (int32 Index = 0; Index < Zones.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_zone& In = Zones[Index];
+		FGalSimZone& Zone = Out.Zones.AddDefaulted_GetRef();
+		Zone.Id = static_cast<int32>(In.id);
+		Zone.House = static_cast<int32>(In.house);
+		Zone.Kind = In.kind;
+		Zone.Site = In.site;
+		Zone.People = In.people;
+		Zone.bStopped = In.stopped != 0;
+	}
+	for (uint32 Kind = 0; Kind <= GALSIM_ZONE_STONE; ++Kind)
+	{
+		Out.KindNames.Add(ZoneText(GALSIM_ZONE_TEXT_KIND, Kind));
+		Out.KindWords.Add(ZoneText(GALSIM_ZONE_TEXT_WORD, Kind));
+	}
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		Out.SiteNames.Add(ZoneText(GALSIM_ZONE_TEXT_NAME, Site));
+		Out.KindsOpen.Add(static_cast<int32>(galsim_game_zone_kinds(Game, Site)));
+		Out.Sheets.Add(ZoneText(GALSIM_ZONE_TEXT_SHEET, Site));
+	}
+	for (const FGalSimHouse& House : Snapshot.Houses)
+	{
+		Out.Houses.Add(House.House);
+		Out.HouseNames.Add(ZoneText(GALSIM_ZONE_TEXT_HOUSE, static_cast<uint32>(House.House)));
+	}
+}
+
 // The thefts as the castro knows them (galsim_world_theft_cases, the same call as c_frontend_sequence).
 void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
 {
@@ -1257,6 +1308,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
+	PublishZones(*Snapshot);
 	PublishThefts(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;

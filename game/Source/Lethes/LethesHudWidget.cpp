@@ -1329,6 +1329,11 @@ void ULethesHudWidget::TogglePanel(FName InPanel)
 	}
 }
 
+bool ULethesHudWidget::IsOverPanel() const
+{
+	return !Panel.IsNone() && LeftPanel != nullptr && LeftPanel->IsHovered();
+}
+
 void ULethesHudWidget::ClosePanels()
 {
 	Panel = NAME_None;
@@ -1619,6 +1624,12 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
 			Button->SetLabel(*WidgetTree, LethesUi::LabelString(Key), nullptr, 13.0f);
 			AddH(*Row, Button, 6.0f);
+		}
+		if (Hud != nullptr)
+		{
+			ULethesButton* Above = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this]() { Hud->LookAtZones(); });
+			Above->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("zonas_desde_arriba")), nullptr, 13.0f);
+			AddH(*Row, Above, 6.0f);
 		}
 		if (Hud != nullptr && Hud->HasSites())
 		{

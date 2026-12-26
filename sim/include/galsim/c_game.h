@@ -592,6 +592,39 @@ size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t 
 #define GALSIM_SITE_LABEL_STATE 0x100u
 size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity);
 
+/*
+ * The zones on the ground (demo-unreal.md 5.1, U3; tareas-pc 3.30): the ones open
+ * and the ones that tomorrow's orders mark, to paint their sites, and the words of a
+ * site on hover. Marking is the text's command «zona <word> <name> [house]», with the
+ * words of galsim_game_zone_text (never galsim_world_submit_order). Who has each
+ * field is the mountain's (galsim_world_mountain). El comun only; read only.
+ */
+#define GALSIM_ZONE_FIELD 0u
+#define GALSIM_ZONE_PASTURE 1u
+#define GALSIM_ZONE_WOOD 2u
+#define GALSIM_ZONE_HUNT 3u
+#define GALSIM_ZONE_FISH 4u
+#define GALSIM_ZONE_GATHER 5u
+#define GALSIM_ZONE_STONE 6u
+typedef struct galsim_zone {
+    uint32_t id;     /* its number («zona quitar <id>»); 0 marked for tomorrow */
+    uint32_t house;  /* a field: the household that took it (tomorrow's: that it is offered to); 0 none */
+    uint8_t kind;    /* GALSIM_ZONE_... */
+    uint8_t site;    /* as galsim_world_site_label */
+    uint8_t people;  /* asked a slot; 0 who wants to */
+    uint8_t stopped; /* 1 over its line: nobody is sent («parada: sobra») */
+} galsim_zone; /* 12 bytes */
+/* Returns how many, writes up to `capacity`. */
+uint32_t galsim_game_zones(const galsim_game* game, galsim_zone* out, uint32_t capacity);
+/* The kinds that can still be marked on a site, bit k = kind k (0 for an unknown site). */
+uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site);
+#define GALSIM_ZONE_TEXT_KIND 0u  /* index = kind: «Pasto» */
+#define GALSIM_ZONE_TEXT_NAME 1u  /* index = site: «la vega del rio», as the command takes it */
+#define GALSIM_ZONE_TEXT_SHEET 2u /* index = site: its line of «zona», tomorrow's marks, its fields and zones */
+#define GALSIM_ZONE_TEXT_HOUSE 3u /* index = household id: «la casa de Vecius», to offer her a field */
+#define GALSIM_ZONE_TEXT_WORD 4u  /* index = kind: its word in the command, «piedra_barro» */
+size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
+
 #ifdef __cplusplus
 }
 #endif

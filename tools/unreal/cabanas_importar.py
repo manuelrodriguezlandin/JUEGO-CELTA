@@ -665,13 +665,115 @@ def import_furrows(source_dir, dest, textures):
     made = 0
     for name, info in textures.items():
         if "calco_cm" not in info:
-            continue  # the painting of fields and pastures is not mounted yet
+            continue  # a texture of the painting of fields and pastures (make_paint)
         tex = import_map(os.path.join(source_dir, info["archivo"]), dest, name, "BC")
         mi = new_instance("MI" + name[1:], dest, master)
         unreal.MaterialEditingLibrary.set_material_instance_texture_parameter_value(mi, "Color", tex)
         unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
         made += 1
     return made
+
+
+# The veil over the fields, pastures and woods (LethesZones.cpp makes Mascara, one texel per 2 m cell of the relief:
+# R site + 1, G kind + 1 (0: nothing marked), B how marked it is, A the parcel). UV is the decal's: U to the east and
+# V to the south over the whole crop. How much ground a pixel takes stands for the distance to the camera.
+PAINT_CODE = """
+float2 Size;
+Mascara.GetDimensions(Size.x, Size.y);
+float2 At = UV * Size;
+float2 Gx = ddx(At);
+float2 Gy = ddy(At);
+float PixelCm = max(min(length(Gx), length(Gy)) * 200.0, 0.05);
+int2 Cell = int2(floor(At));
+float4 M = Mascara.Load(int3(Cell, 0));
+if (M.r < 0.002) return float4(0, 0, 0, 0);
+int Site = int(round(M.r * 255.0));
+int Kind = int(round(M.g * 255.0)) - 1;
+float Marked = M.b;
+float2 T = At - floor(At);
+uint Turn = (uint(Cell.x) * 73856093u ^ uint(Cell.y) * 19349663u) >> 7 & 3u;
+float2 Rt = T;
+float2 Rx = Gx;
+float2 Ry = Gy;
+if (Turn == 1u) { Rt = float2(T.y, 1.0 - T.x); Rx = float2(Gx.y, -Gx.x); Ry = float2(Gy.y, -Gy.x); }
+if (Turn == 2u) { Rt = 1.0 - T; Rx = -Gx; Ry = -Gy; }
+if (Turn == 3u) { Rt = float2(1.0 - T.y, T.x); Rx = float2(-Gx.y, Gx.x); Ry = float2(-Gy.y, Gy.x); }
+float Mark = 0.5;
+float3 Colour = ColorOtra;
+if (Kind == 0) { Mark = Campo.SampleGrad(CampoSampler, Rt, Rx, Ry).a; Colour = ColorCampo; }
+if (Kind == 1) { Mark = Pasto.SampleGrad(PastoSampler, Rt, Rx, Ry).a; Colour = ColorPasto; }
+float Lit = Site == int(round(Encima)) ? 1.0 : 0.0;
+float Veil = Marked * Opacidad * lerp(0.6, 1.5, Mark) + 0.05 + 0.16 * Lit;
+float Grid = Losa.SampleGrad(LosaSampler, T, Gx, Gy).a * OpacidadLosa * saturate((9.4 - PixelCm) / 4.7) * (Marked > 0.0 ? 1.0 : 0.4);
+float Wide = clamp(PixelCm * 3.5, 25.0, 390.0);
+float Level = log2(max(64.0 * PixelCm / Wide, 1.0));
+float Solid = saturate((PixelCm - 10.0) / 40.0); // from afar the stitches of the edge are only a line
+int Steps = Wide > 190.0 ? 2 : 1;
+const int2 Next[4] = { int2(-1, 0), int2(1, 0), int2(0, -1), int2(0, 1) };
+float Edge = 0.0;
+for (int J = 0; J < 4 * Steps; ++J)
+{
+    int I = J & 3;
+    int Far = J >> 2;
+    float4 N = Mascara.Load(int3(Cell + Next[I] * (Far + 1), 0));
+    float Away = ((I == 0 ? T.x : I == 1 ? 1.0 - T.x : I == 2 ? T.y : 1.0 - T.y) + Far) * 200.0;
+    if (Away < Wide && any(abs(N.rga - M.rga) > 0.002))
+    {
+        float Along = (I < 2 ? At.y : At.x) * 200.0;
+        Edge = max(Edge, lerp(Borde.SampleLevel(BordeSampler, float2(Along / (Wide * 8.0), Away / Wide), Level).a, 1.0, Solid));
+    }
+}
+Edge *= Lit > 0.0 ? 0.95 : lerp(0.6, 0.85, Marked);
+float A = saturate(max(max(Veil, Grid), Edge));
+return float4(lerp(Colour, float3(1.0, 0.96, 0.86), 0.35 * Edge), A);
+"""
+
+
+def make_paint(source_dir, dest, paint):
+    """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
+    the relief, so that it lies on the ground whatever its shape."""
+    material = new_material("M_Lethes_Pintar", dest)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    maps = {name: import_map(os.path.join(source_dir, "T_Pintar_%s.png" % name), dest, "T_Pintar_" + name, "ORM")
+            for name in ("Campo", "Pasto", "Losa", "Borde")}
+    inputs = [("UV", expression(material, unreal.MaterialExpressionTextureCoordinate, -900, -600))]
+    for row, name in enumerate(["Mascara"] + sorted(maps)):
+        e = expression(material, unreal.MaterialExpressionTextureObjectParameter, -900, -450 + row * 220)
+        e.set_editor_property("parameter_name", name)
+        e.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+        e.set_editor_property("texture", maps.get(name, maps["Losa"]))
+        inputs.append((name, e))
+    scalar, vector = unreal.MaterialExpressionScalarParameter, unreal.MaterialExpressionVectorParameter
+    kinds = paint["tipos"]
+    for row, (name, colour) in enumerate((("ColorCampo", kinds["campo"]["color"]), ("ColorPasto", kinds["pasto"]["color"]),
+                                          ("ColorOtra", "#e8dbbb"))):
+        inputs.append((name, parameter(material, vector, name, srgb(colour), -1300, -450 + row * 200)))
+    for row, (name, value) in enumerate((("Encima", 0.0), ("Opacidad", 0.33), ("OpacidadLosa", 0.4))):
+        inputs.append((name, parameter(material, scalar, name, value, -1300, 250 + row * 100)))
+    custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
+    rows = []
+    for name, _source in inputs:
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", name)
+        rows.append(row)
+    custom.set_editor_property("inputs", rows)
+    custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    custom.set_editor_property("code", PAINT_CODE.strip())
+    for name, source in inputs:
+        connect(source, "", custom, name)
+    for prop, channels in ((unreal.MaterialProperty.MP_BASE_COLOR, "rgb"), (unreal.MaterialProperty.MP_OPACITY, "a")):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, -200, 0 if channels == "rgb" else 200)
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(custom, "", mask, "")
+        mel.connect_material_property(mask, "", prop)
+    rough = expression(material, unreal.MaterialExpressionConstant, -200, 400)
+    rough.set_editor_property("r", 0.95)
+    mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
 
 
 def import_prints(source_dir, dest):
@@ -1347,13 +1449,21 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
+    if only == ["Pintar"]:
+        # Only the veil of the zones, in a minute: nothing else is touched.
+        source_dir, dest = next((src, to) for src, to in SETS if os.path.basename(src) == "Solares")
+        with open(os.path.join(source_dir, "manifiesto.json"), encoding="utf-8") as f:
+            make_paint(source_dir, dest, json.load(f)["pintar"])
+        unreal.EditorAssetLibrary.save_directory(dest, True, True)
+        unreal.log("CABANAS: OK la veladura de las zonas en %s/M_Lethes_Pintar" % dest)
+        return
     if not sets and not with_animals and not with_prints and "Materiales" not in only:
         raise Failure("no hay manifiesto en game/Fuentes: genera las piezas con tools/render/cabanas_juego.py")
     unreal.EditorAssetLibrary.make_directory(MATERIALS)
@@ -1387,7 +1497,8 @@ def main():
             impostor_master = make_impostor_master()
         if "fantasma" in manifest:
             make_ghost(manifest["fantasma"])
-            extras.append("Solares: cabana fantasma y %d surcos" % import_furrows(source_dir, dest, manifest["pintar"]["texturas"]))
+            make_paint(source_dir, dest, manifest["pintar"])
+            extras.append("Solares: cabana fantasma, la veladura de las zonas y %d surcos" % import_furrows(source_dir, dest, manifest["pintar"]["texturas"]))
         if "colocacion" in manifest:
             names = set(p["nombre"] for p in manifest["piezas"])
             lost = sorted(set(c["pieza"] for c in manifest["colocacion"]) - names)

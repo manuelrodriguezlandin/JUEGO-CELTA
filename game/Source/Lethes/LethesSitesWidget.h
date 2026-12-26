@@ -33,7 +33,6 @@ protected:
 	virtual void NativeOnInitialized() override;
 
 private:
-	UWidget* MakePanel(bool bRight, float Width, UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	void BuildCard(const FGalSimSnapshot& Snapshot, int32 House);
 	void AddSheetLine(const FString& Line, bool bHead);
 	void BuildWords(const FGalSimSnapshot& Snapshot, int32 House);

@@ -54,6 +54,8 @@ public:
 	// The panels on the left: "castro", "asamblea", "zonas", "cronica"; the same again or NAME_None closes.
 	void TogglePanel(FName Panel);
 	void ClosePanels();
+	FName OpenPanel() const { return Panel; }
+	bool IsOverPanel() const; // the cursor is on the left panel, not on the ground
 
 	// A tab of the open panel by its name (the click of its button), and a command as if typed in the zones panel.
 	void ShowTab(FName Name);

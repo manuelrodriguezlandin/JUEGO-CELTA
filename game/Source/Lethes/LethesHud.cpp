@@ -28,6 +28,8 @@
 #include "LethesSites.h"
 #include "LethesSitesWidget.h"
 #include "LethesTracks.h"
+#include "LethesZones.h"
+#include "LethesZonesWidget.h"
 
 ALethesHud::ALethesHud()
 {
@@ -58,6 +60,14 @@ void ALethesHud::BeginPlay()
 		SitesPanel->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	SitesOnGround = GetWorld()->SpawnActor<ALethesSites>();
+	ZonesWords = CreateWidget<ULethesZonesWidget>(Player, ULethesZonesWidget::StaticClass());
+	if (ZonesWords != nullptr)
+	{
+		ZonesWords->Send = [this](const FString& Command) { Gestor->RunCommand(Command); };
+		ZonesWords->AddToViewport(9); // under the panels
+		ZonesWords->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	ZonesOnGround = GetWorld()->SpawnActor<ALethesZones>();
 	if (Life != nullptr)
 	{
 		Life->SetHud(this);
@@ -128,6 +138,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 	{
 		Gestor->Refresh(*Sim, Snapshot, Now);
 		TickSites(Snapshot);
+		TickZones(Snapshot);
 	}
 	// What the worker reads each day for the interface (the open sheet and panel, the assembly).
 	TArray<FGalSimSheetKey> Keys = bLife ? TArray<FGalSimSheetKey>() : Gestor->WatchedSheets();
@@ -321,6 +332,64 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 	SitesPanel->Refresh(Snapshot, SiteHouse, HoverSite, *SitesOnGround);
 }
 
+int32 ALethesHud::ZoneAt(const FVector2D& Mouse) const
+{
+	const APlayerController* Player = GetOwningPlayerController();
+	FVector From;
+	FVector Way;
+	FVector Ground;
+	if (Player == nullptr || ZonesOnGround == nullptr || !Player->DeprojectScreenPositionToWorld(Mouse.X, Mouse.Y, From, Way) ||
+		!LethesGround::Trace(GetWorld(), From, From + Way * 400000.0, Ground, this))
+	{
+		return -1;
+	}
+	return ZonesOnGround->SiteAt(FVector2D(Ground.X, Ground.Y));
+}
+
+void ALethesHud::TickZones(const FGalSimSnapshotPtr& Snapshot)
+{
+	if (!Snapshot.IsValid() || ZonesOnGround == nullptr || ZonesWords == nullptr)
+	{
+		return;
+	}
+	const bool bShow = SiteHouse == 0 && Gestor->OpenPanel() == FName(TEXT("zonas"));
+	if (bShow != bZonesShown)
+	{
+		bZonesShown = bShow;
+		ZoneSite = -1;
+		ZonesWords->SetVisibility(bShow ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+		if (!bShow)
+		{
+			ZonesOnGround->Hide();
+		}
+	}
+	if (!bShow)
+	{
+		return;
+	}
+	ZonesOnGround->Show(*Snapshot, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+	float X = 0.0f;
+	float Y = 0.0f;
+	const APlayerController* Player = GetOwningPlayerController();
+	const bool bOnGround = !Gestor->IsOverPanel() && !ZonesWords->IsOver() && Player != nullptr && Player->GetMousePosition(X, Y);
+	const int32 Over = bOnGround ? ZoneAt(FVector2D(X, Y)) : -1;
+	ZonesOnGround->SetOver(Over >= 0 ? Over : ZoneSite);
+	// A sheet of a person or a hut has the same place on screen: it wins.
+	ZonesWords->Refresh(Snapshot, Gestor->HasSheet() ? -1 : ZoneSite >= 0 ? ZoneSite : Over, ZoneSite >= 0);
+}
+
+void ALethesHud::LookAtZones()
+{
+	if (ALethesCameraPawn* Pawn = CameraPawn())
+	{
+		// The fields lie to the west and the south of the croa, some 900 m across; the panel covers the left of the
+		// screen, so the camera looks to the left of the middle of them.
+		Pawn->FollowPerson(0);
+		const FVector Aside = Pawn->GetActorRotation().Vector().GetSafeNormal2D().RotateAngleAxis(-90.0, FVector::UpVector);
+		Pawn->LookFrom(Pawn->LookAtOnStart + FVector(-32000.0, 3000.0, 0.0) + Aside * 18000.0, 40000.0, -58.0);
+	}
+}
+
 void ALethesHud::Tour(double Now)
 {
 	constexpr double FirstSeconds = 15.0;
@@ -506,6 +575,38 @@ void ALethesHud::Tour(double Now)
 			TourSite = 0; // the stakes and the cord, with no hut over them
 			Pawn->SetTestView(Top + FVector(-520.0, -260.0, 190.0), FRotator(-22.0, 26.0, 0.0));
 		}
+	}
+	else if (Step == TEXT("arriba"))
+	{
+		LookAtZones();
+	}
+	else if (Step == TEXT("zona") && Snapshot.IsValid())
+	{
+		// zona:veiga_del_rio, the site chosen; zona:veiga_del_rio:campo, with the houses to offer it to; zona:x:cerca, down to it.
+		FString Label = Rest;
+		FString How;
+		Rest.Split(TEXT(":"), &Label, &How);
+		ZoneSite = Snapshot->SiteLabels.IndexOfByKey(FName(*Label));
+		Gestor->CloseSheet();
+		if (How == TEXT("campo"))
+		{
+			ZonesWords->Refresh(Snapshot, ZoneSite, true);
+			ZonesWords->Offer(0);
+		}
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (How == TEXT("cerca") && Pawn != nullptr && Snapshot->SiteWorkPointsCm.IsValidIndex(ZoneSite))
+		{
+			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[ZoneSite], 600.0, -35.0);
+		}
+		// What a click on the work point of each site would choose.
+		int32 Right = 0;
+		for (int32 Site = 0; Site < Snapshot->SiteWorkPointsCm.Num(); ++Site)
+		{
+			const FVector& Point = Snapshot->SiteWorkPointsCm[Site];
+			Right += ZonesOnGround->SiteAt(FVector2D(Point.X, Point.Y)) == Site ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: zonas, sitio %d (%s); %d de %d sitios en su punto de trabajo; %d zonas"), ZoneSite, *Label, Right,
+			Snapshot->SiteWorkPointsCm.Num(), Snapshot->Zones.Zones.Num());
 	}
 	else if (Step == TEXT("dar"))
 	{
@@ -845,6 +946,7 @@ void ALethesHud::HandleMouse(double Now)
 		LastClickAt = Now;
 		LastClickAtPixel = Mouse;
 		LastClickPerson = bHit && Kind == EGalSimSheet::Person ? Id : 0;
+		ZoneSite = !bHit && bZonesShown ? ZoneAt(Mouse) : -1;
 		if (bHit)
 		{
 			Select(Kind, Id);
@@ -924,6 +1026,10 @@ void ALethesHud::HandleKeys()
 		else if (Gestor->HasSheet())
 		{
 			Gestor->CloseSheet();
+		}
+		else if (ZoneSite >= 0)
+		{
+			ZoneSite = -1;
 		}
 		else
 		{

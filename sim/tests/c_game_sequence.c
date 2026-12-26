@@ -341,6 +341,57 @@ static char word2[4096];
 /* Colocar (P1480-P1489): the card of the year 1 in the stops of the first report, the
  * solars of each house of it (one rank 1, words from the text, the sheet of each free one)
  * and, on a game of its own, «sitio» marks the solar as given. */
+/* The zones on the ground, as the worker reads them: marked with the words of the
+ * interface, they are there for tomorrow at once and open the day after. */
+static void check_zones(void) {
+    char error[256];
+    char command[256];
+    char kind[64];
+    char name[64];
+    galsim_zone zones[64];
+    galsim_game* game = galsim_fe_start_game(42u, GALSIM_DATA_DIR, error, sizeof error);
+    const uint32_t sites = game != NULL ? galsim_world_site_count(galsim_game_world(game)) : 0u;
+    uint32_t site;
+    uint32_t marked = 0;
+    uint32_t n;
+    uint32_t i;
+    EXPECT(game != NULL && sites > 0u);
+    if (game == NULL) return;
+    EXPECT(galsim_game_zones(game, zones, 64u) == 0u && galsim_game_zones(NULL, zones, 64u) == 0u);
+    EXPECT(galsim_game_zone_kinds(game, sites) == 0u && galsim_game_zone_kinds(NULL, 0u) == 0u);
+    EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, sites, NULL, 0) == 0 && galsim_game_zone_text(game, 9u, 0u, NULL, 0) == 0);
+    {
+        galsim_house houses[64];
+        const uint32_t count = galsim_world_houses(galsim_game_world(game), GALSIM_FE_PLAYER_SETTLEMENT, houses, 64u);
+        EXPECT(count > 0u && galsim_game_zone_text(game, GALSIM_ZONE_TEXT_HOUSE, houses[0].house, line, TEXT_MAX) > 0 &&
+               strncmp(line, "la casa de ", 11) == 0);
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_HOUSE, 0u, NULL, 0) == 0);
+    }
+    for (site = 0; site < sites; ++site) {
+        uint32_t k;
+        const uint32_t kinds = galsim_game_zone_kinds(game, site);
+        EXPECT(kinds != 0u && galsim_game_zone_text(game, GALSIM_ZONE_TEXT_NAME, site, name, sizeof name) > 0);
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, site, line, TEXT_MAX) > 0 && strstr(line, " min, ") != NULL);
+        for (k = 0; k <= GALSIM_ZONE_STONE; ++k) {
+                        if (((kinds >> k) & 1u) == 0u) continue;
+            EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_KIND, k, kind, sizeof kind) > 0);
+            EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_WORD, k, kind, sizeof kind) > 0 && strchr(kind, ' ') == NULL);
+            snprintf(command, sizeof command, "zona %s %s", kind, name);
+            EXPECT(galsim_game_execute(game, command) == 1 && galsim_game_orders_sent(game) == 1u);
+            ++marked;
+            EXPECT(galsim_game_zones(game, zones, 64u) == marked);
+            EXPECT(zones[marked - 1u].id == 0u && zones[marked - 1u].kind == k && zones[marked - 1u].site == site);
+            EXPECT(k == GALSIM_ZONE_FIELD || ((galsim_game_zone_kinds(game, site) >> k) & 1u) == 0u);
+        }
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, site, line, TEXT_MAX) > 0 && strstr(line, "se marcan: ") != NULL);
+    }
+    EXPECT(galsim_fe_step_game(game) == 1);
+    n = galsim_game_zones(game, zones, 64u);
+    EXPECT(n > 0u && n <= marked);
+    for (i = 0; i < n && i < 64u; ++i) EXPECT(zones[i].id != 0u && zones[i].kind <= GALSIM_ZONE_STONE && zones[i].site < sites);
+    galsim_game_destroy(game);
+}
+
 static void check_sites(galsim_game* game) {
     uint32_t houses[32];
     galsim_site sites[64];
@@ -1119,6 +1170,7 @@ int main(int argc, char** argv) {
     }
     check_report(game, (read_text(game, text), text), &t);
     check_sites(game);
+    check_zones();
     {
         /* demo-unreal.md §17.3, 4: the sentence of the departure, the bytes of the intro without the seed. */
         char departure[512];

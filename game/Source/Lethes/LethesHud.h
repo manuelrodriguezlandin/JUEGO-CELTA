@@ -22,7 +22,9 @@
 class ULethesHudWidget;
 class ULethesLifeWidget;
 class ULethesSitesWidget;
+class ULethesZonesWidget;
 class ALethesSites;
+class ALethesZones;
 class UGalSimSubsystem;
 class ALethesCameraPawn;
 
@@ -56,6 +58,10 @@ public:
 	void CloseSites(bool bGoOn);
 	bool HasSites() const;
 
+	// The zones on the ground while the panel of zones is open: the camera up to see them all, and the site chosen.
+	void LookAtZones();
+	void ChooseZone(int32 Site) { ZoneSite = Site; }
+
 	UGalSimSubsystem* GetSim() const;
 
 	// Two clicks closer than this (s, px) are a double click.
@@ -75,6 +81,8 @@ private:
 	void HandleKeys();
 	void TickSites(const FGalSimSnapshotPtr& Snapshot);
 	int32 SiteAt(const FVector2D& Mouse) const;
+	void TickZones(const FGalSimSnapshotPtr& Snapshot);
+	int32 ZoneAt(const FVector2D& Mouse) const;
 	void GiveSite(int32 Site);
 	// The tour of the interface for the tests of the PC (-LethesRecorrido=castro+zonas+persona:18+clic:18+rueda;
 	// tools/unreal/primera.ps1 -Recorrido): a step every few seconds, each with its screenshot ui_<n>_<step>.png.
@@ -93,6 +101,15 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ALethesSites> SitesOnGround;
+
+	UPROPERTY()
+	TObjectPtr<ULethesZonesWidget> ZonesWords;
+
+	UPROPERTY()
+	TObjectPtr<ALethesZones> ZonesOnGround;
+
+	bool bZonesShown = false;
+	int32 ZoneSite = -1;         // the site chosen on the ground, by code
 
 	int32 SiteHouse = 0;         // the house whose site is being chosen; 0 the screen is closed
 	int32 HoverSite = 0;

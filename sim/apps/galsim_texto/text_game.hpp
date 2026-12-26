@@ -141,6 +141,20 @@ public:
     std::string departure_line() const;
     // P1552: «marcad dónde va la leña» while El común has no wood zone (open or for tomorrow); empty with one.
     std::string wood_hint() const;
+    // The zones on the ground (Unreal, galsim_game_zones; zones_text.cpp): the open ones and what tomorrow's orders
+    // mark (id 0), the kinds that can still be marked on a site (bit k = kind k) and what is said of a site.
+    struct ZoneMark {
+        std::uint32_t id = 0;
+        PersonId house = kNobody;  // a field: the household that has it (or that it is offered to)
+        std::uint8_t kind = 0;
+        std::uint8_t site = 0;
+        std::uint8_t people = 0;
+        bool stopped = false;      // over its line («parada: sobra»)
+    };
+    std::vector<ZoneMark> zone_marks() const;
+    std::uint32_t zone_kinds_open(std::uint8_t site) const;
+    std::string zone_site_sheet(std::uint8_t site) const;
+    std::string zone_house_words(PersonId house) const;  // «la casa de Vecius»: whom a field can be offered to
     // The mourning in words (Iria): «por Ambatus» or «por la criatura de Clutamo»; «hasta el 15 de
     // junio»; «tres días» or «un día, por la siega» of a kMourning event.
     std::string mourned_words(PersonId dead) const;
@@ -799,6 +813,10 @@ private:
     void show_zones(std::ostream& out) const;
     std::int64_t house_day_kcal() const;  // P1315: the mean kcal a day of a house of the castro
     std::string zone_label(const Zone& zone) const;
+    std::string zone_site_line(std::size_t site) const;
+    std::string zone_head_line(const Zone& zone) const;
+    std::int32_t zones_coming(std::uint8_t kind, std::uint8_t site) const;  // marked for tomorrow
+    std::vector<std::string> zones_coming_words(std::optional<std::uint8_t> site) const;
     std::string zone_why_words(std::uint8_t why, std::uint8_t busy) const;
     std::optional<std::uint8_t> zone_site(std::uint8_t kind, std::string_view word) const;
     std::optional<std::uint8_t> zone_place(std::string_view word) const;
@@ -814,6 +832,8 @@ private:
     // the pasture line of «ganado» and the parte's line of events 82-83.
     void show_mountain(std::ostream& out) const;
     std::string mountain_zone_word(const Zone& zone) const;
+    std::string mountain_field_line(const MountainField& field) const;  // a field of «monte», without its margin
+    std::string mountain_pasture_words(std::size_t site) const;
     std::string pasture_line() const;
     std::string mountain_event_line(const Event& event) const;
     // P986: the paths of `sites` that changed to `state` the same day (open:

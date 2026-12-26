@@ -1459,6 +1459,62 @@ struct GALSIMRUNTIME_API FGalSimSitesView
 	TArray<FGalSimSitePlot> Plots; // every solar of the castro for every house of the card
 };
 
+// The zones on the ground (galsim_game_zones): one open, or marked for tomorrow (Id 0).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimZone
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Id = 0; // "zona quitar <id>"; 0 marked for tomorrow
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0; // a field: the house that took it (tomorrow's: that it is offered to); 0 none
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Kind = 0; // GALSIM_ZONE_FIELD, PASTURE, WOOD, HUNT, FISH, GATHER, STONE
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 People = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bStopped = false;
+};
+
+// The zones of El comun with the text's words, to paint and mark them on the ground (empty in Una vida).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimZonesView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimZone> Zones;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> KindNames; // by kind
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> KindWords; // by kind, for the command: "zona <kind word> <site name> [house id]"
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> SiteNames; // by site
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> KindsOpen; // by site: bit k, kind k can still be marked there
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Sheets; // by site: what the text says of it
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses; // whom a field can be offered to, and how the text names each
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> HouseNames;
+};
+
 // A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
 // robbed: the text says it when the castro knows it.
 USTRUCT(BlueprintType)
@@ -1515,6 +1571,7 @@ struct FGalSimSnapshot
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	FGalSimLarderView LarderView;           // D5: the larder v2, while watched (UGalSimSubsystem::WatchLarder)
 	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
+	FGalSimZonesView Zones;                 // the zones open or marked for tomorrow and the words of each site
 	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last

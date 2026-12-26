@@ -7,7 +7,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 #
 # -Solo Campos (or "Campos,Animales") imports only those folders of game/Fuentes, in a few minutes; -Solo Materiales
-# only makes the common material and its instances again.
+# only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute).
 # Runs tools/unreal/cabanas_importar.py inside the full editor with no window
 # (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
 # the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).

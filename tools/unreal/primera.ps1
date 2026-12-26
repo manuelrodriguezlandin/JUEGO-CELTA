@@ -24,7 +24,8 @@
 # interface step by step from second 15 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
 # (primera_juego_02.png, _03...). -SinVentana draws off screen: nobody's mouse or keys can change the pictures of a tour.
 # -SinParar: the clock does not wait on the day of the huts (always so with -Recorrido, -Seguir, -Velocidad or -SinVentana).
-# In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), huellas:3 (the newest trail, 3 m above).
+# In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), arriba (over the fields),
+# zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,

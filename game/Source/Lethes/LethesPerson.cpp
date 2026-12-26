@@ -71,6 +71,7 @@ ALethesPerson::ALethesPerson()
 	Mesh->SetRelativeRotation(FRotator(0.0, -90.0, 0.0));
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->bReceivesDecals = false; // the prints and the zones lie on the ground
 	Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SetActorEnableCollision(false);
 }

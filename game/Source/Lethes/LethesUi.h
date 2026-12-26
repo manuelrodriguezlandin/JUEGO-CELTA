@@ -146,6 +146,9 @@ namespace LethesUi
 		const FVector2D& Position);
 	UHorizontalBoxSlot* AddH(UHorizontalBox& Box, UWidget* Widget, float Right = 0.0f, bool bFill = false);
 	UVerticalBoxSlot* AddV(UVerticalBox& Box, UWidget* Widget, float Bottom = 0.0f);
+	// A panel of cristal at a side of the screen, under the bar: its body scrolls and its footer is always in sight.
+	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
+		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	// The sogueado band between the parts of a panel (manifest "motivos").
 	UWidget* Band(UWidgetTree& Tree);
 }

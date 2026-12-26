@@ -14,6 +14,9 @@ namespace LethesGround
 	// -100 m. Returns false (and leaves OutZ) when nothing is hit, e.g. outside the relief.
 	LETHES_API bool TraceZ(const UWorld* World, double X, double Y, double& OutZ, const AActor* Ignore = nullptr);
 
+	// The ground on the way from a point to another (what is under the cursor); false when there is none.
+	LETHES_API bool Trace(const UWorld* World, const FVector& From, const FVector& To, FVector& Out, const AActor* Ignore = nullptr);
+
 	// TraceZ, or Fallback without a hit.
 	LETHES_API double Z(const UWorld* World, double X, double Y, double Fallback, const AActor* Ignore = nullptr);
 }

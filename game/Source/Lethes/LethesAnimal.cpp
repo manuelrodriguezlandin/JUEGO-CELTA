@@ -78,6 +78,7 @@ ALethesAnimal::ALethesAnimal()
 	Mesh->SetupAttachment(SceneRoot);
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->bReceivesDecals = false; // the prints and the zones lie on the ground
 	Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SetActorEnableCollision(false);
 }

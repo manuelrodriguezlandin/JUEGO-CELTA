@@ -4,7 +4,6 @@
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
 #include "Camera/PlayerCameraManager.h"
-#include "Components/BackgroundBlur.h"
 #include "Components/Border.h"
 #include "Components/ButtonSlot.h"
 #include "Components/CanvasPanel.h"
@@ -12,10 +11,6 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
-#include "Components/Overlay.h"
-#include "Components/OverlaySlot.h"
-#include "Components/ScrollBox.h"
-#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -74,7 +69,7 @@ void ULethesSitesWidget::NativeOnInitialized()
 
 	UVerticalBox* Body = nullptr;
 	UVerticalBox* Footer = nullptr;
-	MakePanel(false, CardWidth, Body, Footer);
+	LethesUi::GlassPanel(*WidgetTree, *Root, false, CardWidth, MaxHeight, Top, Body, Footer);
 	CardBody = Body;
 	// Always in sight, whatever the length of the card.
 	AddV(*Footer, LethesUi::Band(*WidgetTree), 6.0f);
@@ -87,40 +82,9 @@ void ULethesSitesWidget::NativeOnInitialized()
 	});
 	Ready->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("sitios_listo")), nullptr, 15.0f);
 	AddV(*Footer, Ready);
-	SheetPanel = MakePanel(true, SheetWidth, Body, Footer);
+	SheetPanel = LethesUi::GlassPanel(*WidgetTree, *Root, true, SheetWidth, MaxHeight, Top, Body, Footer);
 	SheetPanel->SetVisibility(ESlateVisibility::Collapsed);
 	SheetBody = Body;
-}
-
-UWidget* ULethesSitesWidget::MakePanel(bool bRight, float Width, UVerticalBox*& OutBody, UVerticalBox*& OutFooter)
-{
-	USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-	Size->SetWidthOverride(Width);
-	Size->SetMaxDesiredHeight(MaxHeight);
-	UOverlay* Layers = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
-	Size->SetContent(Layers);
-	UBackgroundBlur* Blur = WidgetTree->ConstructWidget<UBackgroundBlur>(UBackgroundBlur::StaticClass());
-	Blur->SetBlurStrength(10.0f);
-	UOverlaySlot* BlurSlot = Layers->AddChildToOverlay(Blur);
-	BlurSlot->SetPadding(FMargin(8.0f));
-	BlurSlot->SetHorizontalAlignment(HAlign_Fill);
-	BlurSlot->SetVerticalAlignment(VAlign_Fill);
-	UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
-	Border->SetBrush(LethesUi::Brush(TEXT("panel_cristal")));
-	Border->SetPadding(FMargin(26.0f, 22.0f));
-	UOverlaySlot* BorderSlot = Layers->AddChildToOverlay(Border);
-	BorderSlot->SetHorizontalAlignment(HAlign_Fill);
-	BorderSlot->SetVerticalAlignment(VAlign_Fill);
-	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
-	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	Border->SetContent(Column);
-	AddV(*Column, Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
-	OutFooter = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	AddV(*Column, OutFooter);
-	OutBody = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-	Scroll->AddChild(OutBody);
-	LethesUi::Place(*Root, Size, FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? -16.0 : 16.0, Top));
-	return Size;
 }
 
 void ULethesSitesWidget::BuildCard(const FGalSimSnapshot& Snapshot, int32 House)

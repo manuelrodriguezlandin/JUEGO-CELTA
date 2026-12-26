@@ -1,0 +1,56 @@
+// The zones of the castro painted on the ground (U3b, demo-unreal.md 5.1; docs/tareas-pc.md 3.30): the outline of every
+// site of the valley and, over the ones marked, the veil of what is done there (the fields of each house by their
+// parcels). One decal over the whole crop with a mask of 2 m cells, so it lies on the relief whatever its shape.
+// What is marked and what can be comes from the core (FGalSimZonesView); here it is only drawn and found.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+
+#include "LethesZones.generated.h"
+
+class UDecalComponent;
+class UMaterialInstanceDynamic;
+class UTexture2D;
+class FLethesPlaces;
+struct FGalSimSnapshot;
+
+UCLASS()
+class LETHES_API ALethesZones : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ALethesZones();
+
+	// Paints the zones of the day (again only when they change), or takes the paint away.
+	void Show(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
+	void Hide();
+
+	// The site lit up (its code; -1 none).
+	void SetOver(int32 Site);
+
+	// The site under a point of the ground (its code), or -1.
+	int32 SiteAt(const FVector2D& GroundCm) const;
+
+private:
+	void Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
+	void LoadParcels(TArray<TPair<FName, TArray<FVector2D>>>& Out, TArray<uint8>& Codes) const;
+
+	UPROPERTY()
+	TObjectPtr<UDecalComponent> Veil;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> Paint;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> Mask;
+
+	FBox2D Crop = FBox2D(ForceInit);
+	int32 Across = 0; // cells
+	int32 Down = 0;
+	TArray<uint8> Sites;   // by cell: site + 1
+	TArray<uint8> Parcels; // by cell: field << 3 | part (1...), 0 outside the fields
+	TArray<uint32> Painted; // what the mask shows, to paint it again only when it changes
+	bool bLaid = false;
+};

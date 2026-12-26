@@ -2,11 +2,17 @@
 #include "LethesUi.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Components/BackgroundBlur.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
+#include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -731,6 +737,38 @@ namespace LethesUi
 		Slot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, Bottom));
 		Slot->SetHorizontalAlignment(HAlign_Fill);
 		return Slot;
+	}
+
+	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
+		UVerticalBox*& OutBody, UVerticalBox*& OutFooter)
+	{
+		USizeBox* Size = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass());
+		Size->SetWidthOverride(Width);
+		Size->SetMaxDesiredHeight(MaxHeight);
+		UOverlay* Layers = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		Size->SetContent(Layers);
+		UBackgroundBlur* Blur = Tree.ConstructWidget<UBackgroundBlur>(UBackgroundBlur::StaticClass());
+		Blur->SetBlurStrength(10.0f);
+		UOverlaySlot* BlurSlot = Layers->AddChildToOverlay(Blur);
+		BlurSlot->SetPadding(FMargin(8.0f));
+		BlurSlot->SetHorizontalAlignment(HAlign_Fill);
+		BlurSlot->SetVerticalAlignment(VAlign_Fill);
+		UBorder* Border = Tree.ConstructWidget<UBorder>(UBorder::StaticClass());
+		Border->SetBrush(Brush(TEXT("panel_cristal")));
+		Border->SetPadding(FMargin(36.0f, 28.0f)); // clear of the rosettes of its corners
+		UOverlaySlot* BorderSlot = Layers->AddChildToOverlay(Border);
+		BorderSlot->SetHorizontalAlignment(HAlign_Fill);
+		BorderSlot->SetVerticalAlignment(VAlign_Fill);
+		UScrollBox* Scroll = Tree.ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+		UVerticalBox* Column = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		Border->SetContent(Column);
+		AddV(*Column, Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		OutFooter = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		AddV(*Column, OutFooter);
+		OutBody = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		Scroll->AddChild(OutBody);
+		Place(Canvas, Size, FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? -16.0 : 16.0, Top));
+		return Size;
 	}
 
 	UWidget* Band(UWidgetTree& Tree)
