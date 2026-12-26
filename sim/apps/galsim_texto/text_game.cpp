@@ -2582,7 +2582,7 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         for (char& c : first) c = c == '-' ? '_' : c;
         if (first == "para_fuera" || first == "115" || first == "regalo" || first == "convite") {
             if (!give_out_on()) {
-                out << "En esta partida el castro no da nada fuera (hacen falta los vecinos).\n";  // [→ IRIA]
+                out << "En esta partida no hay vecinos, así que el castro no da nada fuera.\n";  // Iria, 26-12
                 return;
             }
             if (!parse_give_out(words, rest, give_neighbour, give_basket, out)) {

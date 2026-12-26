@@ -3,8 +3,8 @@
 // 115 in the assembly («proponer para_fuera a <vecino> <n> <cosa>», with the
 // aliases «regalo» and «convite»), «Lo que pone cada casa» in the probe and
 // in the proposal, and the lines of the events 104-107 in the report. The
-// organizer says kilos, rounded; in the mouth of the people, never kilos. The
-// lines marked [→ IRIA] are of Antía and wait for her review.
+// organizer says kilos, rounded; in the mouth of the people, never kilos.
+// Reviewed by Iria on 26-12 (ADR 0092, «Iria, 26-12»).
 
 #include <algorithm>
 #include <cstddef>
@@ -89,7 +89,7 @@ std::string number_word(std::size_t n, bool) {
     return n < std::size(kWords) ? kWords[n] : std::to_string(n);
 }
 
-constexpr const char* kSeasonOf[4] = {"del invierno", "de la primavera", "del verano", "del otoño"};  // Season order
+constexpr const char* kSeasonOf[4] = {"en invierno", "en primavera", "en verano", "en otoño"};  // Season order
 
 }  // namespace
 
@@ -98,8 +98,8 @@ bool TextGame::give_out_on() const {
 }
 
 std::string TextGame::give_out_menu_lines() const {
-    // [→ IRIA] the help of the 115 in the menu.
-    return "      Para llevarla: «proponer para_fuera a <vecino> <cantidad> <cosa>» (por ejemplo «... a meira 2 ovejas» o\n"
+    // Iria, 26-12: «proponerla» (not «llevarla», which reads as carrying the gift).
+    return "      Para proponerla: «proponer para_fuera a <vecino> <cantidad> <cosa>» (por ejemplo «... a meira 2 ovejas» o\n"
            "      «... a meira 100 cebada», en kilos) o «proponer para_fuera b <vecino>» (el convite, de septiembre a diciembre).\n"
            "      Vecinos: " + give_out_neighbour_list() + ".\n";
 }
@@ -158,7 +158,7 @@ void TextGame::show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostr
         const std::int64_t missing = plan.target - plan.can_total;
         out << " Con lo que sobra no llega: faltarían " << give_out_amount(plan.good, missing, true) << ".\n";
     }
-    if (feast) out << "  Vendrían unos " << number_word(static_cast<std::size_t>(plan.guests), false) << " de ellos.\n";  // [→ IRIA]
+    if (feast) out << "  Vendrían a comer unos " << number_word(static_cast<std::size_t>(plan.guests), false) << " de ellos.\n";  // Iria, 26-12
     out << "  Lo que pone cada casa:\n";
     for (const FoodSystem::GiveOutHouse& h : plan.houses) {
         std::string row = "    " + head_name(h.head) + " · " + larder_state_lower(h.state) + " · ";
@@ -166,20 +166,23 @@ void TextGame::show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostr
             case outside_code::kMuch: row += "mucho · " + give_out_amount(plan.good, h.puts, true); break;
             case outside_code::kSome: row += "algo · " + give_out_amount(plan.good, h.puts, true); break;
             case outside_code::kLittle: row += "poco · " + give_out_amount(plan.good, h.puts, true); break;
-            case outside_code::kArms:
-                // Iria §19.16: «uno lleva la carga»; [→ IRIA] the plural and the feast.
-                row += "brazos · " + (feast ? std::string(h.carries == 1 ? "uno ayuda a prepararla" : number_word(static_cast<std::size_t>(h.carries), false) + " ayudan a prepararla")
-                                            : std::string(h.carries == 1 ? "uno lleva la carga" : number_word(static_cast<std::size_t>(h.carries), false) + " llevan la carga"));
+            case outside_code::kArms: {
+                // Iria §19.16 and 26-12: the load is grain or beans, the cattle walk; in the feast, the food.
+                const std::string what = feast ? "a preparar la comida" : trade_good::is_head(plan.good) ? "el ganado" : "la carga";
+                const bool one = h.carries == 1;
+                row += "brazos · " + (one ? std::string("uno") : number_word(static_cast<std::size_t>(h.carries), false)) +
+                       (feast ? (one ? " ayuda " : " ayudan ") : (one ? " lleva " : " llevan ")) + what;
                 break;
+            }
             default:
-                // Iria §19.16: «nada: van justos» / «nada: van escasos»; [→ IRIA] the others.
+                // Iria §19.16; 26-12: «suficiente» is not «justo», so «no les sobra».
                 row += h.state == larder_code::kScarce  ? "nada: van escasos"
                        : h.state == larder_code::kTight ? "nada: van justos"
-                       : h.state == larder_code::kEnough ? "nada: tienen lo justo para ellos"
+                       : h.state == larder_code::kEnough ? "nada: no les sobra"
                                                          : "nada: no se le pide";
                 break;
         }
-        if (h.leader && h.puts > 0) row += " (la casa que encabeza)";  // [→ IRIA]
+        if (h.leader && h.puts > 0) row += " (la casa que encabeza)";  // Iria, 26-12: apt
         out << row << "\n";
     }
 }
@@ -261,7 +264,9 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
     std::vector<std::string> putters; // «Alluquius»
     std::vector<std::string> nothing; // «Burnus»
     std::vector<std::string> arms;
-    std::vector<std::string> tight;   // nothing put: their state below the margin
+    std::vector<std::string> scarce;  // nothing put: «van escasos»
+    std::vector<std::string> tight;   // nothing put: «van justos»
+    std::vector<std::string> enough;  // nothing put: «no les sobra» (suficiente)
     bool less = false;
     std::uint8_t good = trade_good::kNone;
     std::int64_t total = 0;
@@ -271,7 +276,9 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
         putters.clear();
         nothing.clear();
         arms.clear();
+        scarce.clear();
         tight.clear();
+        enough.clear();
         less = false;
         total = 0;
         carriers = 0;
@@ -302,8 +309,12 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 nothing.push_back(who);
                 if (outside_value::share_arms(e.value) > 0) {
                     arms.push_back(who);
-                } else if (outside_value::share_state(e.value) <= larder_code::kEnough) {
+                } else if (const std::uint8_t st = outside_value::share_state(e.value); st == larder_code::kScarce) {
+                    scarce.push_back(who);
+                } else if (st == larder_code::kTight) {
                     tight.push_back(who);
+                } else if (st == larder_code::kEnough) {
+                    enough.push_back(who);
                 }
             }
             continue;
@@ -313,7 +324,7 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
             const std::int64_t missing = outside_value::short_missing(e.value);
             std::string line;
             if (kind == outside_code::kShortAtVote) {
-                // Iria §18.12 («Con lo que sobra no llega: faltarían unas dos ovejas.»); [→ IRIA] the beginning.
+                // Iria §18.12 («Con lo que sobra no llega: faltarían unas dos ovejas.»); Iria, 26-12: apt.
                 line = "Para " + std::string(feast ? "convidar a " : "el regalo a ") + give_out_speech(neighbour, true) +
                        ", con lo que sobra no llega: faltarían " + give_out_amount(outside_value::short_good(e.value), missing, true) + ".";
             } else if (kind == outside_code::kNoneOut) {
@@ -342,10 +353,14 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 line = "Para el regalo a " + give_out_speech(neighbour, true) + " han puesto: ";
                 for (std::size_t i = 0; i < put.size(); ++i) line += (i == 0 ? "" : "; ") + put[i];
                 line += ".";
+                // Iria, 26-12: each with the word of its state, as the table.
+                if (!scarce.empty()) line += " Los de " + names(scarce) + " no ponen: van escasos.";
                 if (!tight.empty()) line += " Los de " + names(tight) + " no ponen: van justos.";
-                if (!arms.empty()) line += " Los de " + names(arms) + " no ponen grano: llevan la cesta.";  // Roi §19.2.1; [→ IRIA]
-                // [→ IRIA] (Iria: «Sale menos de lo acordado: los de Vecius ya no podían.»; the core does not keep who could at the vote)
-                if (less) line += "\n    Sale menos de lo acordado: con lo que sobra hoy no llegaba.";
+                if (!enough.empty()) line += " Los de " + names(enough) + " no ponen: no les sobra.";
+                // Roi §19.2.1; Iria, 26-12: «grano» was wrong with beans or cattle.
+                if (!arms.empty()) line += " Los de " + names(arms) + " no ponen: llevan " + (trade_good::is_head(good) ? "el ganado." : "la carga.");
+                // Iria, 26-12 (her «los de Vecius ya no podían» needs who could at the vote, which the core does not keep)
+                if (less) line += "\n    Sale menos de lo acordado: hoy no sobraba tanto.";
                 line += "\n    Sale el regalo para " + give_out_speech(neighbour, false) + ": " + give_out_amount(good, total, false) + ". Lo llevan " +
                         number_word(static_cast<std::size_t>(std::max(carriers, 1)), false) + ".";
                 // Iria §19.16, the arrival the same day (escala B; E4b brings the way).
@@ -370,7 +385,7 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
             }
             const Season season = season_of(date_from_days(start_year, gift_day).day_of_year);
             out.push_back(TradeNews{e.day,
-                                    date + "Han venido " + give_out_speech(neighbour, true) + " con un regalo, por lo " +
+                                    date + "Han venido " + give_out_speech(neighbour, true) + " con un regalo, por lo que les llevamos " +
                                         kSeasonOf[static_cast<int>(season)] + ": " +
                                         give_out_amount(outside_value::gives_good(e.value), outside_value::gives_qty(e.value), false) +
                                         ". Se reparte entre las casas que pusieron.",

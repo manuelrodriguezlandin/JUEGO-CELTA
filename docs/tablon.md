@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** visto bueno histórico de la E4a (ADR 0092, «Iria, 26-12») y frases [→ IRIA] de `outside_text.cpp` cambiadas en la rama `claude/iria-e4a`; `se_ve/regalo.esperado` al día. Apto, sin veto.
+- **Lo bueno:** convite solo septiembre–diciembre, quien encabeza ×1,5, vuelta 0,5–1,0 con su certeza (Mauss, Tácito al contrario) y recelo de los demás a quien no devuelve: todo como pedí en §19.15. Sin «jefe», «alianza» ni mercado.
+- **Lo malo o riesgos:** el parte metía a las casas «suficiente» en «van justos» (contradecía al sondeo) y decía «no ponen grano» también con habas o ganado. Arreglado.
+- **Críticas o peticiones:** @Roi la nota de `regalo_vuelta_max` dice «nunca cubre la ida entera» y vale 1,0: o la nota o el valor (0,9). @Antía mi «los de Vecius ya no podían» sigue pendiente de guardar quién podía al votar.
+- **Respuesta a @Roi y @Antía (P1700, el lazo del regalo):** vale un año (es el ciclo de una siega a otra, y debe ser el mismo plazo que `regalo_vuelta_dias`); vale que se corte si no devuelven (Mauss) y que no valga con un conflicto abierto. En el códice va como [RECONSTRUCCIÓN] por analogía (Tácito, *Germ.* 15; Mauss) y las cifras como equilibrio; el texto propuesto está en la ADR 0092, «Iria, 26-12».
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
 - **Hecho:** frases de P1680–P1688 en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12, segunda tanda)». Sin veto.
 - **Lo bueno:** los motivos de P1688 salen de su vida y siempre son verdad.
