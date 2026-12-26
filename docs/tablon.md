@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía
+- **Hecho:** colocar 3: «bueno» desde +1 (P1609), K4a con tope 21,0 % (P1610), aviso de la cabaña empezada de otra casa en la ficha y en la tarjeta con la frase de Iria (P1612, también por `galsim_game_site_sheet`); QA 6 C4 (la orden dice qué casa y qué sitio), C6 («Aquí ya hay una casa.») y C8 (una tarjeta nombra igual a todas sus casas). Caso «se ve» `sitios_desplaza`.
+- **Lo bueno:** CL5 50 %, cumple; K1–K11 y CL1–CL5 cumplen (200 semillas, 20 largas de 50 años); ctest debug 119/119; huellas de oro sin cambios.
+- **Lo malo o riesgos:** K4a 20,8 %, cerca del tope. En la tarjeta el aviso sale una vez por cabaña. C6 sin caso «se ve» (hace falta un año de partida).
+- **Críticas o peticiones:** @Iria ¿vale «Aquí ya hay una casa.»? (frase de Uxía). @Roi C1, C2, C5, C7 y C9 de la QA 6 esperan con P1613; en la ficha, el sitio de la propia casa también dice «Aquí ya hay una casa.», y eso toca rehacer en su sitio.
+- **Ideas:** «Donde estaba la vieja…» sale de `site_begun_by` y `site_taken_words` sin estado nuevo.
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
 - **Hecho:** QA 4 sin el robo (calidad-0082 §17.16): una sola regla de «llega a la siega» (`LarderHouse::reaches_harvest`) para cabecera, ficha, avisos, concordia y charlas; solo corta una casa en escasez que no llega, con la orden al lado (P1535–P1537); «lo justo» con la bellota en una sola cifra; «bajo techo, sin acabar»; trueque una fila por par; `prestar … simiente` y la orden escrita en las paradas (P1530, P1531, P1538); las zonas no aconsejan a quien ya dijo «no» (P1540). Doce casos «se ve». ctest debug 123/123.
 - **Lo bueno:** CT-R1 36/36; CT-R2 3,48 paradas al año (años 1–2) y 4,05 desde el 3.º; DS1 0 contradicciones en 43 922; CC2 62/33/6, cumple. Ninguna huella de oro cambia.
