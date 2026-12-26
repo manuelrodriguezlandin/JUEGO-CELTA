@@ -915,21 +915,24 @@ El **primer día de cada mes**, por cada persona de **Castrolandín** (solo el c
 **El sorteo** (P1721), con un flujo propio por persona y mes:
 - Probabilidad del mes = `boda_fuera_anio` / 12, con `boda_fuera_anio` = **0,15** (rango 0,05–0,4; equilibrio). Con el grupo medido (unas 1,5–2 personas que cumplen), da del orden de **0,2–0,3 bodas al año**. **Como mucho una boda al mes** en el castro.
 - **Con qué vecino:** peso = `peso_boda` × (1 + parentesco / 100), × `banquete_boda` (**2**) los `banquete_boda_dias` (**365**) tras un convite con ese vecino (P1706). Quedan fuera los vecinos con **recelo ≥ `boda_recelo_max`** (50; el recelo que enseña `postura`, P1701), con **un agravio de una vida abierto** con ellos (un conflicto abierto de peso 4 con ese vecino, §7.1), los que no existen ese año (sus fases) y los de `peso_boda` 0 (Alto do Castro, que es simulado, y «los de fuera»). Si no queda ninguno, ese mes no hay boda.
-- **Castrovite:** `peso_boda` de 0,05 a **0,1**. Con el factor de parentesco, 0,05 daría un 1,0 % de las bodas, en el borde del 1–3 % de Iria (Fernández Cortizo 2004: 91, a más de 10 km); 0,1 da un 2 %.
+- **Castrovite:** `peso_boda` de 0,05 a **0,1** (`certeza: "reconstruccion"`, `fuentes: ["fernandez_cortizo_2004"]`; C6). Objetivo único (C1, §18.13): **0,5–2 % de todas las uniones de Castrolandín** (Terra de Montes, 20–30 km ≈ 1 %, 2004: 91). Si medido queda bajo el 0,5 %, se sube hacia 0,15.
 - **`boda_anio` (0,2) deja de ser un parámetro** y pasa a ser solo el objetivo de CF18 (la nota del dato lo dice). La tasa va por persona porque así sale de quién está solo y no de un reloj.
 
 ### 18.3 Quién se muda (P1722, P1723, P1724)
 
 **La regla de siempre** (0012 §1): `residencia_con_la_mujer` (0,4). Si nuestra persona es él, la mujer viene a vivir aquí con un 60 %; si es ella, se va a vivir al castro de él con un 60 %. Hay **dos razones prácticas** que pasan por delante (las de 0012, «padres que cuidar, casa libre, brazos que faltan», que esperaban a las casas):
 - **quien encabeza una casa** (viuda o viudo cabeza, `head_of`) **no se va**: viene la otra persona;
-- **quien tiene hijos a su cargo** (menores de `edad_dependencia`) **no se va**: viene la otra persona. Así nadie saca críos de la partida por una boda.
+- **quien tiene hijos a su cargo** (menores de `edad_dependencia`) **no se va**: viene la otra persona. Así nadie saca críos de la partida por una boda;
+- **padres que cuidar** (C4, P1735): quien es **el único hijo o hija adulto** que queda en la casa de un padre o una madre **viudos** no se va: viene la otra persona.
+
+Las tres son [RECONSTRUCCIÓN] (Fernández Cortizo 2015: 215, 223; Rial García y Rey Castelao 2008: 94, indirecto) y sobre todo jugabilidad. Si las dos personas tienen una razón, no hay boda ese mes.
 
 **Quien llega** (P1723):
 - Es **gente nueva**, como quien llega de un castro de registro (ADR 0091): `world.add_founder` y `world.move_person(…, kUnion)` desde «ninguna parte» (origen 0), con el sexo contrario, un nombre de `nombres.json` y habilidades de quien llega sin seguir (ADR 0037).
 - **Edad:** la que buscaría la demografía (la diferencia de `edad_union_hombre` − `edad_union_mujer`, ± `margen_edad_union_*`), dentro del límite de 0018 (el de viudos si alguno lo es) y **nunca por debajo de 18**.
 - **La pareja la hace la demografía,** que lee `wedding_partner(id)` (como `arriving_partner`, pero **con** suceso de unión y `add_union`: es una pareja nueva, y los parientes políticos de 0018 tienen que valer después).
 - **No es «de fuera»:** se casa con alguien de aquí, así que es «de aquí» desde el primer día (la misma regla que convierte a quien llegó pidiendo sitio, `gente-de-fuera.md` §5.2). Vota en la asamblea. No es una llegada: no entra en GF1, GF10 ni en la 116. Lo que sí guarda es **su origen** (el vecino), para la ficha y para «tiene parientes».
-- **Lo que trae:** lo de quien viene con pareja de un castro sin comida, **sin regla nueva**. La comida ya da las semanas de recién llegado y la dote de la casa media (`dote_ganado`, P693) a quien llega por `kUnion` desde un castro sin comida (`food.cpp`, «Someone who comes to live here…»). Antía comprueba que el origen 0 entra por ahí.
+- **Lo que trae:** lo de quien viene con pareja de un castro sin comida, **sin regla nueva**. La comida ya da las semanas de recién llegado y la dote de la casa media (`dote_ganado`, P693) a quien llega por `kUnion` desde un castro sin comida (`food.cpp`, «Someone who comes to live here…»). Antía comprueba que el origen 0 entra por ahí. **Si el vecino tiene hambre ese año** (su `hambre` activa), quien viene de allí **no trae cabezas** (C5, P1736); las semanas de recién llegado sí.
 - Vive con su pareja: las casas provisionales ya juntan a la pareja.
 
 **Quien se va** (P1724):
@@ -944,7 +947,7 @@ El **primer día de cada mes**, por cada persona de **Castrolandín** (solo el c
 |---|---|---|---|
 | **Parentesco con ese vecino** | + `parentesco_boda` (5), hasta 100; el olvido (−1 cada `parentesco_olvido_anios`) **vuelve a contar desde la boda** | Los vecinos, del suceso del alba (como ya leen el 163) | P602 |
 | **Tamaño del vecino** | −1 si viene de allí; +1 si se va allí | Los vecinos | §8.1 |
-| **Borra una enemistad** | Se cierra **el rencor vivo más grande** entre nuestro castro y ese vecino (`Grudge` con `a` = nuestro castro y `b` = el vecino), y con él baja el recelo que se ve | Los conflictos, del suceso | §5.4 («una boda entre las dos casas»); Tácito, *Germ.* 22 y Iria §5.4 (los pactos se sellan con una boda), analogía |
+| **Borra una enemistad** | Se cierra **el rencor vivo más grande de peso ≤ 3** entre nuestro castro y ese vecino (`Grudge` con `a` = nuestro castro y `b` = el vecino), y con él baja el recelo que se ve. **Un agravio de una vida (peso 4) no lo borra una boda de fondo**: solo la compensación o la boda de alianza de la Fase 5 (C2) | Los conflictos, del suceso | §5.4; [RECONSTRUCCIÓN]; Tácito, *Germ.* 22, solo como analogía: en los banquetes se tratan a la vez las paces y los parentescos (no dice que una boda selle la paz) |
 | **Las llegadas** | La cuota sube sola con el parentesco (`parentesco/100 × 0,55`). Sin nada nuevo | Las llegadas, como hoy | ADR 0091 |
 | **Huéspedes** (E4b) | Los padres de quien se casa vienen **una vez** (§19.8 e de `economia.md`) | La E4, cuando haya huéspedes | — |
 
@@ -955,14 +958,14 @@ El **primer día de cada mes**, por cada persona de **Castrolandín** (solo el c
 **En El común es de fondo** (P1728). No hay orden nueva en esta entrega. El jugador influye **por lo que ya tiene**: el convite (×2 durante un año), el regalo y no pelearse (el recelo por debajo de 50) y que no haya muertos con ese vecino. Es la decisión interesante: **una boda no se manda, se hace posible.** «Concertar una boda» como pacto entre castros (la boda de alianza, el regalo `kWedding` de A4 en `outside.hpp`) es diplomacia de la **Fase 5**: allí tendrá su orden. Mandar con quién se casa cada persona iría además contra «cada persona tiene vida propia» (visión).
 
 **El texto** (CF18-b; las frases las pone Iria [→ IRIA], aquí qué tiene que decir cada sitio):
-- **El parte** (Novedades, bloque 3, como los nacimientos; no corta el tiempo): quién se casa, con alguien de qué vecino (el `habla` y, la primera vez, el nombre del mapa: «de los de abajo (Meira)», P1578), y quién se muda. Si se va, lo que se lleva («se lleva dos cabras»). Si viene, a qué casa.
+- **El parte** (Novedades, bloque 3, como los nacimientos; no corta el tiempo): quién se casa, con alguien de qué vecino (el `habla` y, la primera vez, el nombre del mapa: «de los de abajo (Meira)», P1578), y quién se muda. Si se va, lo que se lleva («se lleva dos cabras»: **nunca la palabra «dote»** en lo que leen los personajes; «dote» solo en el códice, con el debate Estrabón III 4, 18 / *Germ.* 18; P1737). **Ninguna frase describe el rito** (ni anillos, ni arras, ni vestidos, ni quien oficia): se dice «se casa» y nada más (C7, P1737). Las frases son las de Iria, §18.12. Si viene, a qué casa.
 - **La ficha de la persona** (`oficios <persona>` y la de `gente`): «Vino de abajo (Meira) para casarse con {Aucalus}, {hace 3 años}.», o en la ficha de quien se fue (en `gente` de su casa, en «los que ya no viven aquí» si existe): «Se fue a la otra ladera (Xinzo) al casarse.».
-- **La ficha del vecino** (`postura`, `robos`, `relation_words`) y el códice del vecino: «Tenemos parientes allí: {Toutona} se casó allí; {Cloutia} es de allí.» (como mucho tres nombres y «y N más»). Cuentan quienes se fueron allí y siguen por debajo de `lazo_edad_max` (**60**; no se simula su muerte, así que pasada esa edad ya no se nombran) y quienes vinieron de allí y viven aquí.
+- **La ficha del vecino** (`postura`, `robos`, `relation_words`) y el códice del vecino: «Tenemos parientes allí: {Toutona} se casó allí; {Cloutia} es de allí.» (como mucho tres nombres y «y N más»). Cuentan quienes se fueron allí y siguen por debajo de `lazo_edad_max` (**55**, rango 50–60, `reconstruccion` con la e15 de `sociedad-y-demografia.md`; no se simula su muerte, así que pasada esa edad ya no se nombran, y la frase va siempre en pasado: «se casó allí») y quienes vinieron de allí y viven aquí.
 - **`--pruebas`**: los elegibles de cada mes y por qué no lo es cada soltero (tiene candidato, edad, recelo, agravio, «de fuera», duelo, su casa ya perdió a alguien).
 
 **En Una vida** (P1729):
 - **CF18-b:** si la boda es de **tu casa**, una línea al alba («Hoy viene a vivir con vosotros {Cloutia}, de los de abajo: se casa con tu hermano.»). Si se va alguien de tu casa, la línea de la despedida esa noche. Si es de otra casa, puede salir en una charla como cualquier boda (M2b).
-- **CF18-d** (después de la demo, con GF-e): si **tu persona** cumple §18.2, alguna vez (una fiesta del calendario o la visita de los de un vecino) **te presentan a alguien**: «En la fiesta conoces a {Ambatus}, de la otra ladera. Te busca con la mirada.». Respondes **sí** (le dejas acercarse) o **no**. Con el sí, en las semanas siguientes llegan dos o tres charlas suyas y, al final, la pregunta de la boda, que **dice antes dónde viviríais** (la regla de §18.3, sorteada al presentarlo). Si viviríais allí y aceptas, **tu vida sale de la partida**: la noche la cuenta en dos líneas y se ofrece el relevo (`life_relay`, P1191), como al morir. Todo es de palabra. El cortejo se entiende por las charlas y la boda se cuenta en una línea; no se muestra nada más (CLAUDE.md, contenido).
+- **CF18-d** (después de la demo, con GF-e): si **tu persona** cumple §18.2, alguna vez (una fiesta del calendario o la visita de los de un vecino) **te presenta a alguien alguien de su casa** (madre, padre o hermana; C3, P1738), con las frases de Iria (§18.12). Respondes **«Hablas con él»** (aceptas hablar) o **no**. Con el sí, en las semanas siguientes llegan tres charlas: dos con él (con alguien de los suyos) y **una entre su gente y la cabeza de tu casa, que te da su parecer** (como el consejo de E2d-6: no decide por ti, pero cuenta). Al final, **la pregunta de la boda la traen los suyos**, y **dice antes dónde viviríais** (la regla de §18.3, sorteada al presentarlo). Si viviríais allí y aceptas, **tu vida sale de la partida**: la noche la cuenta en dos líneas y se ofrece el relevo (`life_relay`, P1191), como al morir. Todo es de palabra. El cortejo se entiende por las charlas y la boda se cuenta en una línea; no se muestra nada más (CLAUDE.md, contenido).
 
 ### 18.6 Códigos (comprobados en `event_kinds.hpp` y `orders.hpp` el 26-12; Antía confirma)
 
@@ -985,8 +988,8 @@ El **primer día de cada mes**, por cada persona de **Castrolandín** (solo el c
 | `boda_fuera_espera_anios` | 2 | 0–5 | Desde cuándo un soltero sin candidatos mira fuera |
 | `boda_fuera_edad_max_mujer` · `_hombre` | 40 · 50 | 35–45 · 45–60 | Quién puede |
 | `boda_entre_vecinos_anio` | 0,03 por par | 0–0,1 | Noticias (CF23) |
-| `lazo_edad_max` | 60 | 50–70 | «Tenemos parientes allí» |
-| `peso_boda` de Castrovite | 0,05 → **0,1** | 0,05–0,2 | CF18b |
+| `lazo_edad_max` | **55** (`reconstruccion`, e15) | 50–60 | «Tenemos parientes allí» |
+| `peso_boda` de Castrovite | 0,05 → **0,1** (`reconstruccion`, Fernández Cortizo 2004) | 0,05–0,2 | CF18b |
 | `boda_anio` | pasa a nota del objetivo de CF18 | — | — |
 | `banquete_boda` · `banquete_boda_dias` (`comida.json`, E4a) | 2 · 365 | 1,5–3 · 180–730 | P1706 |
 
@@ -997,10 +1000,10 @@ Tandas: **larga** 100 × 50 con vecinos, conflictos y llegadas; **pares** 40 × 
 | N.º | Qué | Objetivo |
 |---|---|---|
 | **CF18** | Bodas con vecinos de registro por castro y año | **0,1–0,3** |
-| **CF18b** | Con quién | Castrovite **1–3 %** de las bodas (con el intervalo de Wilson, `judge_share`); los cuatro cercanos ≥ 90 % |
-| **CF18c** | Reglas | Bodas con alguien de menos de 18, con recelo ≥ 50, con un agravio de una vida abierto, de alguien con un candidato ordinario dentro, de alguien «de fuera» o que se lleva críos: **0** |
+| **CF18b** | Con quién | Castrovite **0,5–2 % de todas las uniones de Castrolandín** (Wilson, `judge_share`; C1); los cuatro cercanos ≥ 90 % de las bodas con vecinos de registro |
+| **CF18c** | Reglas | Bodas con alguien de menos de 18, con recelo ≥ 50, con un agravio de una vida abierto, agravios de una vida cerrados por una boda de fondo, cabezas traídas de un vecino con hambre, quien deja solos a sus padres viudos, de alguien con un candidato ordinario dentro, de alguien «de fuera» o que se lleva críos: **0** |
 | **CF18d** | Residencia | De nuestras personas, las que se van: dentro del intervalo de lo que da la regla (0,4 o 0,6 según el sexo, sin las razones prácticas); con las razones prácticas, se informa |
-| **CF18e** | Exogamia (Iria, la tabla de parámetros) | Parejas de Castrolandín con alguien de otro castro **40–85 %** (hoy, 58 %); más de 10 km (Castrovite) **2–5 %** de esas, sin juzgar si hay menos de 30 |
+| **CF18e** | Exogamia (Iria, la tabla de parámetros) | Parejas de Castrolandín con alguien de otro castro **40–85 %** (hoy, 58 %) |
 | **CF18f** | La soltería | Adultos de 25–45 años sin pareja al final: **menos que sin bodas** (hoy, 23 %); hombres que nunca se emparejan, se informa |
 | **CF18g** | Primos | Nacidos de primos hermanos **1–3 %** (0–5 %; Iria): con bodas, igual o menos que sin ellas |
 | **H1.4** | Demografía | Sigue (`informe_simulacion.py` con la tanda de pares; extinción, la mitad y el triple, mortalidad infantil, edad al morir, primer hijo, casos absurdos) |
@@ -1020,7 +1023,7 @@ Tandas: **larga** 100 × 50 con vecinos, conflictos y llegadas; **pares** 40 × 
 **La condición de Iria** («no contar dos veces a quien entra por pareja de fuera; si se solapan, se baja a un 15–20 %») se mira así (P1731):
 1. **Nadie en las dos cuentas:** personas que son a la vez llegada (ADR 0091) y boda con un vecino = **0**. Se cumple por construcción (§18.2 punto 3 y §18.3: quien viene por boda no es una llegada) y la herramienta lo cuenta.
 2. **GF10 con CF18 encendido en los dos brazos** (con y sin llegadas): sigue en **15–35 %**.
-3. **El crecimiento que viene de fuera, junto:** vivos al final con llegadas y bodas frente a sin ninguna de las dos. **Se solapan si eso pasa de 45 %**, o si GF10 con bodas sube más de 5 puntos sobre GF10 sin bodas (las bodas harían crecer las llegadas por el parentesco). En cualquiera de los dos casos, `llegada_salida_base` baja hasta que GF10 quede en **15–20 %**, como dice 0093. El 45 % es lectura mía de «se solapan» [→ IRIA, que lo confirme].
+3. **El crecimiento que viene de fuera, junto:** vivos al final con llegadas y bodas frente a sin ninguna de las dos. **El 45 % solo se informa** (Iria, §18.12 resp. 5: lo que crece por las bodas son hijos de parejas, no gente de fuera); no baja las llegadas por sí solo, y si el total parece demasiado lo decide Breogán con el director. **Lo que sí baja las llegadas:** que GF10 con bodas suba más de 5 puntos sobre GF10 sin bodas (guarda de la magnitud de 0093); entonces `llegada_salida_base` baja hasta que GF10 quede en **15–20 %**.
 
 **Sin medir:** las bodas meten unas 0,1 mujeres al año en casas de hombres que hoy se quedan solos. Eso son más nacimientos, del orden de **+5 a +15 % de gente a 50 años** solo por CF18. Es crecimiento por boda, que la biblia respalda (la exogamia del 50 %), no gente de fuera, pero el punto 3 lo vigila.
 
@@ -1104,3 +1107,27 @@ Tandas: **larga** 100 × 50 con vecinos, conflictos y llegadas; **pares** 40 × 
 | CF18-d, viene a tu casa | «Mañana viene {Ambatus} a vivir con vosotros.» | Al día siguiente, la línea del alba |
 
 Nada de lo de arriba muestra la intimidad: el cortejo se entiende por las charlas y la boda se dice en una palabra. Lo vuelvo a mirar en la rama de CF18-b y de CF18-d, con sus casos «se ve».
+
+### 18.13 Roi, respuesta a Iria (26-12)
+
+Acepto todo, con un solo matiz en C4. Las frases de §18.12 son las del encargo.
+
+| N.º | Qué hago | Por qué |
+|---|---|---|
+| **C1** | **Acepto.** Un objetivo: Castrovite 0,5–2 % de todas las uniones (CF18b); se quita la segunda mitad de CF18e. `peso_boda` 0,1 | Dos cifras sobre denominadores distintos no se pueden cumplir a la vez; una sola es más fácil de leer y de tocar |
+| **C2** | **Acepto.** La boda de fondo cierra el rencor de peso ≤ 3; el de una vida, solo compensación o boda de alianza (Fase 5). Cita corregida | Además es mejor juego: si una boda que nadie negoció borrase una muerte, el jugador no tendría que pagar nada por ella. Así la compensación sigue siendo una decisión con coste |
+| **C3** | **Acepto** para CF18-d: presenta alguien de su casa, una charla de las familias con el parecer de tu cabeza, la pregunta la traen los suyos | Da un dilema mejor: decides tú, pero contra o a favor de los tuyos. No cambia CF18-a ni CF18-b |
+| **C4** | **Acepto con matiz** (P1735): el único hijo o hija adulto en casa de un padre o madre viudos no se va. Si las dos personas tienen una razón práctica, no hay boda ese mes | Es la razón mejor documentada y evita casas de un viejo solo. El matiz cierra el caso que la regla dejaba sin respuesta; CF18 apenas baja (casi siempre es él quien tiene la razón y viene ella) |
+| **C5** | **Acepto** (P1736): sin cabezas si el vecino tiene `hambre` | Coste cero y da sentido al hambre del vecino; se ve en el parte («Ella viene a vivir aquí.» sin la línea de las cabras) |
+| **C6** | **Acepto:** `peso_boda` de Castrovite y `lazo_edad_max` como `reconstruccion` | Salen de analogía y de la tabla e15, no de equilibrio |
+| **C7** | **Acepto** (P1737): ninguna frase describe el rito; en el texto «se lleva dos cabras», nunca «dote» (solo en el códice, con el debate) | No sabemos nada del rito; y «dote» trae el derecho castellano |
+| `lazo_edad_max` | **Acepto 55** (50–60), frase siempre en pasado | No miente aunque haya muerto |
+| 0093 «se solapan» | **Acepto:** el 45 % solo se informa; baja las llegadas solo GF10 +5 puntos | La condición de Iria es el punto 1; el 45 % era lectura mía |
+| Escalar `boda_entre_vecinos_anio` con el tamaño | **Lo dejo opcional para Antía**, sin juzgar | No cambia nada que el jugador decida; si es barato, mejor |
+
+**Frases que faltan** [→ IRIA]:
+1. La razón práctica nueva (solo `--pruebas` o ficha), propuesta: «Viene ella, porque él cuida de su madre.» / «… de su padre.».
+2. La ficha del vecino cuando la razón de que no haya bodas es el recelo o el agravio: no hace falta; ya lo dice `relation_words`.
+3. En Una vida, la boda de otra casa en una charla (M2b): falta la plantilla. Propongo dejarla para CF18-d y que en CF18-b no salga.
+
+Para Antía: **CF18-a y CF18-b listos para programar** con §18.2–§18.8 tal como quedan; CF18-d espera a la demo.

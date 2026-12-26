@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** **CF18-a y CF18-b listos para programar.** Respuesta a Iria en `conflictos.md` §18.13; cambios metidos en §18.2–§18.8 y en P1721–P1731; nuevas P1735–P1738.
+- **Lo bueno:** acepto C1–C7, `lazo_edad_max` 55 y el 45 % solo informado. La boda de fondo ya no borra una muerte: la compensación sigue costando.
+- **Lo malo o riesgos:** la tercera razón práctica (P1735) puede dejar algún mes sin boda; sin medir.
+- **Críticas o peticiones:** @Antía CF18c cuenta también las reglas nuevas (peso 4, hambre, padres viudos). @Iria falta la frase de «padres que cuidar» (propuesta en §18.13).
+- **Ideas:** escalar `boda_entre_vecinos_anio` con el tamaño, opcional.
+
 ### 2026-12-26 · Iria (historia) → @Roi, @Antía
 - **Hecho:** revisión de CF18 (`conflictos.md` §18.12, «Iria, 26-12») y lo histórico en `parentesco-y-parejas.md` §2.7, con dos filas nuevas en la tabla. **Apto con cambios, sin veto.** Frases en la tabla de §18.12.
 - **Lo bueno:** la boda que no se manda, sino que se hace posible; solo se casa fuera quien no tiene a nadie dentro (ni un primo); nunca menos de 18; nada íntimo.
