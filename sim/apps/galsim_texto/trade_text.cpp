@@ -178,6 +178,16 @@ std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from,
             if (day >= 0) flush();
             day = e.day;
         }
+        // Your errand 910 (P1297): the «no» asks you to decide (block 2, never joined with the
+        // searches for grain); the trade it made is what changes (block 3, never in «Tres casas…»).
+        if (e.kind == event_kind::kTradeRefused && trade_value::refused_origin(e.value) == trade_origin::kErrand) {
+            refusals.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 2, 0, true});
+            continue;
+        }
+        if (e.kind == event_kind::kTrade && trade_value::origin_of(e.value) == trade_origin::kErrand) {
+            refusals.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 3, 0, true});
+            continue;
+        }
         if (e.kind == event_kind::kTrade) {
             trades.push_back(TradeNews{e.day, std::move(line), static_cast<PersonId>(e.subject), 4});  // P1643
             all_heads_for_grain = all_heads_for_grain && trade_good::is_head(trade_value::gave_good(e.value)) &&

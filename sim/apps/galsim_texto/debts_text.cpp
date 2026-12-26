@@ -127,6 +127,7 @@ std::string measure_words(std::int64_t kg) {
     if (kg < 23) return "dos cestos";
     if (kg < 38) return "una carga";
     if (kg < 53) return "carga y media";
+    if (kg >= 285) return "más de nueve cargas";  // Iria, 26-12
     static constexpr const char* kNumber[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
     const std::int64_t loads = std::min<std::int64_t>((kg + 15) / 30, 9);
     return std::string(kNumber[std::max<std::int64_t>(loads, 2)]) + " cargas";

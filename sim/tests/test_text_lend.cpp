@@ -12,6 +12,7 @@
 #include "galsim/conflicts.hpp"
 #include "galsim/food.hpp"
 #include "galsim/life.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/talk.hpp"
 #include "text_game.hpp"
 
@@ -78,4 +79,24 @@ TEST_CASE("P1268: a dispute over what was lent is told with the words of §20 of
     // Another line of the template than the one drawn (an answer) is left as it is.
     line.text = 0;
     CHECK(game->talk_fill_for_test(line, "Ya.") == "Ya.");
+}
+
+TEST_CASE("The measures of the guide §4.2 (Iria, 26-12): one definition for the loans and the table") {
+    CHECK(text::measure_words(2) == "un poco");
+    CHECK(text::measure_words(7) == "medio cesto");
+    CHECK(text::measure_words(15) == "cesto y medio");
+    CHECK(text::measure_words(23) == "una carga");
+    CHECK(text::measure_words(52) == "carga y media");
+    CHECK(text::measure_words(60) == "dos cargas");
+    CHECK(text::measure_words(284) == "nueve cargas");
+    CHECK(text::measure_words(285) == "más de nueve cargas");  // not «nueve cargas» above it
+}
+
+TEST_CASE("E3c: a counter-offer that rounds to the words of the offer says «algo menos de» or «algo más de»") {
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 10, 12) == "algo menos de un cesto de cebada");
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 12, 10) == "algo más de un cesto de cebada");
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 15, 20) == "cesto y medio de cebada");  // other words
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 10, 0) == "un cesto de cebada");        // nothing said
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 1, 2) == "casi nada de cebada");
+    CHECK(text::TextGame::counter_amount(trade_good::of_species(1), 2, 3) == "dos ovejas");
 }

@@ -40,6 +40,13 @@ constexpr const char* kHeadManyArticle[food_code::kSpecies] = {"las vacas", "las
 constexpr const char* kHeadCapital[food_code::kSpecies] = {"Vacas", "Ovejas", "Cabras", "Cerdos"};
 constexpr const char* kNumber[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"};
 
+// A food by its name with a capital («Cebada», «Habas»); grain and beans in proportion is «Grano»
+// (Iria, 26-12: kGrain must not fall on «Carne»).
+std::string crop_capital(std::uint8_t good) {
+    if (good == trade_good::kGrain) return "Grano";
+    return kCropCapital[std::min<std::uint8_t>(good, trade_good::kMeat)];
+}
+
 std::string lower(std::string_view text) {
     std::string out(text);
     for (char& c : out) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
@@ -87,8 +94,20 @@ std::string TextGame::people_amount(std::uint8_t good, std::int64_t qty, bool ar
     return article ? std::string(kCropArticle[good]) : measure_words(qty) + " de " + kCrop[good];
 }
 
+// A counter-offer of the same thing that rounds to the words of what she said (Iria, 26-12: «un
+// cesto» against «un cesto» sounds absurd): «algo menos de un cesto» or «algo más de un cesto».
+std::string TextGame::counter_amount(std::uint8_t good, std::int64_t qty, std::int64_t said_qty) {
+    std::string words = people_amount(good, qty);
+    if (trade_good::is_head(good) || said_qty <= 0 || qty == said_qty || words != people_amount(good, said_qty)) return words;
+    const std::string measure = measure_words(qty);
+    const std::string rest = words.substr(measure.size());
+    if (measure.rfind("más de", 0) == 0) return words;  // above nine cargas there is nothing finer to say
+    if (measure == "un poco") return (qty < said_qty ? "casi nada" : "un poco más") + rest;  // [→ IRIA] («casi nada de cebada», as in E3b)
+    return (qty < said_qty ? "algo menos de " : "algo más de ") + words;                    // Iria, 26-12
+}
+
 // Their words for a reply of the table (Iria, §17.13; the rest [→ IRIA]).
-std::string TextGame::table_reply_words(const offer_value::Offer& o) const {
+std::string TextGame::table_reply_words(const offer_value::Offer& o, const offer_value::Offer* said) const {
     const bool heads_asked = trade_good::is_head(o.gets);
     std::string words;
     switch (o.reply) {
@@ -98,20 +117,21 @@ std::string TextGame::table_reply_words(const offer_value::Offer& o) const {
             if (o.extra != trade_good::kNone) {
                 words = "Si añadís " + people_amount(o.extra, o.extra_qty) + ", sí.";
             } else if (o.how == trade_how::kAsk || !heads_asked) {
-                words = "Por " + people_amount(o.gives, o.gives_qty) + ", " + people_amount(o.gets, o.gets_qty) + "; más no.";
+                const std::int64_t said_qty = said != nullptr && said->gets == o.gets ? said->gets_qty : 0;
+                words = "Por " + people_amount(o.gives, o.gives_qty) + ", " + counter_amount(o.gets, o.gets_qty, said_qty) + "; más no.";
             } else {
                 // [→ IRIA] they want more of hers for the heads she asked.
-                words = "Por " + people_amount(o.gets, o.gets_qty) + ", " + people_amount(o.gives, o.gives_qty) + "; menos no.";
+                const std::int64_t said_qty = said != nullptr && said->gives == o.gives ? said->gives_qty : 0;
+                words = "Por " + people_amount(o.gets, o.gets_qty) + ", " + counter_amount(o.gives, o.gives_qty, said_qty) + "; menos no.";
             }
             break;
         case trade_reply::kHaveIt:
-            words = std::string(trade_good::is_head(o.gives) ? kHeadCapital[trade_good::species_of(o.gives)]
-                                                              : kCropCapital[std::min<std::uint8_t>(o.gives, trade_good::kMeat)]) +
+            words = (trade_good::is_head(o.gives) ? std::string(kHeadCapital[trade_good::species_of(o.gives)]) : crop_capital(o.gives)) +
                     " tenemos.";
             break;
         case trade_reply::kNoSpare:
             words = heads_asked ? std::string(kHeadCapital[trade_good::species_of(o.gets)]) + " no nos sobran."  // [→ IRIA] the plural
-                                : std::string(kCropCapital[std::min<std::uint8_t>(o.gets, trade_good::kMeat)]) +
+                                : crop_capital(o.gets) +
                                       (o.gets == trade_good::kBean ? " no nos sobran." : " no nos sobra.");  // Iria: «Habas no nos sobran.»
             break;
         case trade_reply::kOffended:
@@ -267,6 +287,7 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
     const bool decides = mine != nullptr && food_->heads_house(world_, led_, mine->members);
     const PersonId head = house_head(led_);
     const FoodSystem* copy_food = copy_systems_.food;
+    std::optional<offer_value::Offer> said;  // her offer (912), that a counter-offer answers
     if (answer) {
         // 913: the counter-offer of today (the only one, or that of the house named).
         if (words.size() > 1) {
@@ -361,6 +382,11 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
         }
         if (!decides) out << "Se lo dices a " << said_name(head) << ".\n";
         if (offer) {
+            said = offer_value::Offer{};
+            said->gives = g1;
+            said->gives_qty = *q1;
+            said->gets = g2;
+            said->gets_qty = *q2;
             out << (decides ? "Les dices" : "Dice " + said_name(head)) << ": «Os damos " << mine_words << " por " << people_amount(g2, *q2) << ".»\n";  // [→ IRIA]
         } else {
             out << "Les preguntas: «¿Qué nos daríais por " << mine_words << "?»\n";
@@ -376,10 +402,11 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
     }
     if (last == nullptr) return;
     const offer_value::Offer o = offer_value::unpack(last->value);
-    const std::string words_back = table_reply_words(o);
+    const std::string words_back = table_reply_words(o, o.how == trade_how::kOffer && said ? &*said : nullptr);
     if (!words_back.empty()) out << tidy_commas(said_name(static_cast<PersonId>(last->subject)) + ":") << " «" << words_back << "»\n";
-    if (o.reply == trade_reply::kCounter && !o.enough && decides) out << "  (aceptar o rechazar)\n";
-    if (o.reply == trade_reply::kCounter && o.enough && decides) out << "  (aceptar o rechazar: es lo último)\n";  // [→ IRIA]
+    // P1645: the counter-offer is for today only (the table answers at once; tomorrow it is gone).
+    if (o.reply == trade_reply::kCounter && !o.enough && decides) out << "  (aceptar o rechazar: vale solo para hoy)\n";  // [→ IRIA]
+    if (o.reply == trade_reply::kCounter && o.enough && decides) out << "  (aceptar o rechazar: es lo último, y vale solo para hoy)\n";  // [→ IRIA]
     if (!decides && o.reply == trade_reply::kTaken) out << said_name(head) << " acepta.\n";        // [→ IRIA]
     if (!decides && o.reply == trade_reply::kLeft) out << said_name(head) << " no lo acepta.\n";    // [→ IRIA]
     if (o.reply == trade_reply::kKin && !trade_good::is_head(o.gets)) out << "  (para pedir: pedir <casa>)\n";
