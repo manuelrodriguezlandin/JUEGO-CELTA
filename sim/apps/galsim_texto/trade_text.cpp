@@ -89,7 +89,9 @@ std::string TextGame::trade_amount(std::uint8_t good, std::int64_t qty, bool gra
 
 // The report line of an event 100 or 101 (empty: no line). Event 101 only
 // for a house with hunger, once every four weeks (a weekly line would be noise).
-std::string TextGame::trade_event_line(const Event& e) const {
+std::string TextGame::trade_event_line(const Event& e) const { return tidy_commas(trade_event_text(e)); }
+
+std::string TextGame::trade_event_text(const Event& e) const {
     const std::span<const Person> all = world_.people().all();
     const auto ours = [&](std::uint32_t id) { return id >= 1 && id <= all.size() && all[id - 1].home == castro_; };
     if (e.kind == event_kind::kTrade) {
@@ -102,27 +104,28 @@ std::string TextGame::trade_event_line(const Event& e) const {
         // [→ IRIA] the seed: «a cambio de unos 20 kg de mijo para sembrar».
         if (lack == trade_lack::kSeed) got_words += " para sembrar";
         std::string gave_words = trade_amount(gave, trade_value::gave_qty(e.value), false);
-        // E3c: a counter-offer taken with a second thing of hers (the event 102 of that trade).
+        // E3c: a counter-offer taken with a second thing (hers, or theirs with the cap; the event 102 of that trade).
         if (trade_value::origin_of(e.value) == trade_origin::kOffer) {
             for (const Event& o : world_.events().between(e.day, e.day)) {
                 if (o.kind != event_kind::kTradeOffer || &o <= &e) continue;
                 const offer_value::Offer v = offer_value::unpack(o.value);
                 if (offer_value::done(v.reply) && v.extra != trade_good::kNone && house_head(o.subject) == house_head(e.object)) {
-                    gave_words += " y " + (trade_good::is_head(v.extra) ? heads_words(trade_good::species_of(v.extra), v.extra_qty)
+                    // P1680: with their cap the second thing is theirs.
+                    (v.cap ? got_words : gave_words) += " y " + (trade_good::is_head(v.extra) ? heads_words(trade_good::species_of(v.extra), v.extra_qty)
                                                                         : trade_amount(v.extra, v.extra_qty * (food_ != nullptr ? food_->good_kcal_per_kg(v.extra) : 3380), false));
                 }
                 break;
             }
         }
-        return "la casa de " + head_name(house_head(e.subject)) + " da " + gave_words + " a la de " + head_name(house_head(e.object)) +
+        return "la casa de " + head_name_mid(house_head(e.subject)) + " da " + gave_words + " a la de " + head_name_mid(house_head(e.object)) +
                " a cambio de " + got_words + ".";
     }
     if (e.kind != event_kind::kTradeRefused) return {};
     // E3c: your errand 910 that did not end in a trade (subject: the house that said no). [→ IRIA]
     if (trade_value::refused_origin(e.value) == trade_origin::kErrand) {
         if (!ours(e.subject) || !ours(e.object)) return {};
-        const std::string a_name = head_name(house_head(e.subject));
-        const std::string b_name = head_name(house_head(e.object));
+        const std::string a_name = head_name_mid(house_head(e.subject));
+        const std::string b_name = head_name_mid(house_head(e.object));
         switch (trade_value::reason_of(e.value)) {
             case trade_reason::kNotHeard: return "la casa de " + a_name + " no te hizo caso: no habló con la de " + b_name + " de ningún trato.";
             case trade_reason::kOffended:
@@ -136,7 +139,7 @@ std::string TextGame::trade_event_line(const Event& e) const {
         if (&o == &e) break;
         if (o.kind == event_kind::kTradeRefused && o.object == e.object && trade_value::refused_lack(o.value) == trade_lack::kHunger) return {};
     }
-    const std::string casa = "la casa de " + head_name(house_head(e.object));
+    const std::string casa = "la casa de " + head_name_mid(house_head(e.object));
     const std::uint8_t offered = trade_value::offered_of(e.value);
     if (trade_value::reason_of(e.value) == trade_reason::kNoSpare || offered == trade_good::kNone) {
         return casa + " buscó quien le diera grano, y nadie tenía de sobra.";  // [→ IRIA]
@@ -161,19 +164,19 @@ std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from,
         if (n >= 3 && all_heads_for_grain) {
             std::string words = n <= 10 ? std::string(kNumber[n]) : std::to_string(n);
             words[0] = static_cast<char>(words[0] - 'a' + 'A');
-            // N2 (QA mesa-fuera): which, as the other joined lines (up to four by name; more, three and «y N más»).
+            // N2 (QA mesa-fuera; Iria, tercera tanda): which, up to three by name; more, three and «y N más».
             std::vector<PersonId> heads;
             for (const TradeNews& l : trades) {
                 const PersonId h = house_head(l.house);
                 if (std::find(heads.begin(), heads.end(), h) == heads.end()) heads.push_back(h);
             }
             std::string names;
-            const std::size_t named = heads.size() <= 4 ? heads.size() : 3;
+            const std::size_t named = std::min<std::size_t>(heads.size(), 3);
             for (std::size_t k = 0; k < named; ++k) {
-                names += (k == 0 ? "" : k + 1 == named && heads.size() <= 4 ? " y " : ", ") + name_of(heads[k]);  // F3: the number if repeated
+                names += (k == 0 ? "" : k + 1 == named && heads.size() <= 3 ? " y " : ", ") + name_of(heads[k]);  // F3: the number if repeated
             }
-            if (heads.size() > 4) names += " y " + std::to_string(heads.size() - 3) + " más";
-            out.push_back(TradeNews{day, words + " casas cambian ganado por grano: las casas de " + names + ".", kNobody, 4});  // P1643
+            if (heads.size() > 3) names += " y " + std::to_string(heads.size() - 3) + " más";
+            out.push_back(TradeNews{day, words + " casas cambian ganado por grano: las de " + names + ".", kNobody, 4});  // P1643; Iria
         } else {
             for (TradeNews& l : trades) out.push_back(std::move(l));
         }
@@ -308,7 +311,7 @@ void TextGame::show_trade(std::ostream& out) const {
     if (table == nullptr) {
         out << " Aún no se sabe: las casas no han tratado todavía (o no hay trueque en esta partida).\n";
     } else {
-        out << " " << pad_to("Por", 18) << pad_to("Se suele dar", 46) << "Va\n";
+        out << " " << pad_to("Por", 18) << pad_to("Se suele dar", 46) << "Va (desde la semana pasada)\n";  // P1683
         const auto unit_words = [&](std::uint8_t g) {
             if (trade_good::is_head(g)) return std::string(kHeadOne[trade_good::species_of(g)]);
             return std::to_string(larder_->data().params.quote_kg) + " kg de " + kCropWord[g];
@@ -317,19 +320,18 @@ void TextGame::show_trade(std::ostream& out) const {
         // Iria (E3b): not a list of prices. Grain for grain between 0,8 and 1,25
         // of the same kilos, «más o menos lo mismo de escanda»; otherwise one
         // digit below 100 kg and tens above («unos 61 kg» is «unos 60 kg»).
+        // P1683: the figure is larder_rules::said_rate (the arrow never contradicts it).
         const auto rate_words = [&](std::uint8_t good, std::uint8_t other, std::int64_t rate) -> std::string {
+            const std::int64_t said = larder_rules::said_rate(trade_good::is_food(good), trade_good::is_head(other), rate, larder_->data().params.quote_kg);
             if (trade_good::is_head(other)) {
-                if (rate < 750) return {};  // never «una oveja» for half of one
-                const std::int64_t n = (rate + 500) / 1000;
-                return heads_words(trade_good::species_of(other), n);
+                if (said < 0) return {};  // never «una oveja» for half of one
+                return heads_words(trade_good::species_of(other), said);
             }
             if (trade_good::is_food(good) && rate >= 800 && rate <= 1250) {
                 return "más o menos lo mismo de " + std::string(kCropWord[other]);  // [→ IRIA]: her words
             }
-            const std::int64_t kg = rate * larder_->data().params.quote_kg / 1000;
-            if (kg < 1) return "casi nada de " + std::string(kCropWord[other]);
-            const std::int64_t shown = kg < 100 ? larder_rules::round_digits(kg, 1) : (kg + 5) / 10 * 10;
-            return "unos " + std::to_string(shown) + " kg de " + kCropWord[other];
+            if (said < 1) return "casi nada de " + std::string(kCropWord[other]);
+            return "unos " + std::to_string(said) + " kg de " + kCropWord[other];
         };
         // P1543 (calidad-0082 §17.9): one row per pair of things (the inverse is not shown), headed by
         // the one that moved (an arrow) and, both or neither, by the castro's grain; the arrow names it.
@@ -424,6 +426,20 @@ void TextGame::show_trade(std::ostream& out) const {
                 << t.asker_got_value << ", da " << t.asker_lost_value << "; de quien da: recibe " << t.giver_got_value << ", da "
                 << t.giver_lost_value << "\n";
         }
+    }
+    // P1686 (Iria, segunda tanda): what is heard of each house, the reading of `mesa` (LarderSystem::heard);
+    // the houses with nothing said are left out (Roi, §17.19).
+    std::vector<std::string> heard;
+    for (const LarderHouse& h : larder_->houses(castro_)) {
+        const LarderSystem::Heard said = larder_->heard(castro_, h.house);
+        const std::string sobra = heard_side(said.spare, true);
+        const std::string falta = heard_side(said.lack, false);
+        if (sobra.empty() && falta.empty()) continue;
+        heard.push_back(" " + larder_house_name(h) + ": " + sobra + (sobra.empty() || falta.empty() ? "" : "; ") + falta + ".");
+    }
+    if (!heard.empty()) {
+        out << "LO QUE SE DICE DE CADA CASA\n";
+        for (const std::string& l : heard) out << l << "\n";
     }
 }
 

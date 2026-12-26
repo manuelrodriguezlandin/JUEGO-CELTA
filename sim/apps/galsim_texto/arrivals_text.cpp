@@ -97,8 +97,162 @@ std::string TextGame::arrival_cause_words(const Arrival& a) const {
         case kKin:
             if (a.host != kNobody) return "Aquí vive su " + herd_kin(a.members.front(), a.host) + ", " + name_of(a.host) + ".";
             return "Busca dónde quedarse.";
-        default: return "Busca dónde quedarse.";
+        default: {
+            const std::string motive = arrival_motive(a, false);  // P1688
+            return motive.empty() ? "Busca dónde quedarse." : motive;
+        }
     }
+}
+
+// P1688 (Roi; Iria, segunda tanda, [RECONSTRUCCIÓN]): the first that holds of who leads them, on the
+// day they came: widowed in the last 3 years; three or more living siblings of the same sex not here;
+// 25 or more with no partner and no living parent. No draw: it is true of their life.
+std::string TextGame::arrival_motive(const Arrival& a, bool past) const {
+    if (a.members.empty() || a.cause != kNone) return {};
+    const std::span<const Person> all = world_.people().all();
+    const PersonId id = a.members.front();
+    if (id == kNobody || id > all.size()) return {};
+    const Person& p = all[id - 1];
+    const bool woman = p.sex == Sex::Female;
+    const auto alive_then = [&](PersonId q) { return q != kNobody && q <= all.size() && (!all[q - 1].is_dead() || all[q - 1].death_day > a.day); };
+    // 1. Widowed in the last 3 years (the unions of the demography).
+    if (demography_ != nullptr) {
+        for (const PersonId partner : demography_->partners_of(id)) {
+            if (partner == kNobody || partner > all.size() || !all[partner - 1].is_dead()) continue;
+            const std::int64_t died = all[partner - 1].death_day;
+            if (died <= a.day && died + 3 * kDaysPerYear >= a.day) {
+                if (past) return woman ? "Llegó viuda: allí no tenía casa." : "Llegó viudo: allí ya no tenía casa propia.";
+                return woman ? "Se quedó viuda y allí no tiene casa." : "Se quedó viudo y allí ya no tiene casa propia.";
+            }
+        }
+    }
+    // 2. Three or more living siblings of the same sex, not in this castro.
+    std::int32_t siblings = 0;
+    if (p.mother != kNobody || p.father != kNobody) {
+        std::vector<PersonId> kin = world_.people().children_of(p.mother != kNobody ? p.mother : p.father);
+        for (const PersonId s : kin) {
+            if (s == id || all[s - 1].sex != p.sex || !alive_then(s) || all[s - 1].home == castro_) continue;
+            ++siblings;
+        }
+    }
+    if (siblings >= 3) {
+        if (past) return woman ? "Eran muchas hermanas y allí no había sitio para todas." : "Eran muchos hermanos y allí no había tierra para todos.";
+        return woman ? "Son muchas hermanas y allí no hay sitio para todas." : "Son muchos hermanos y allí no hay tierra para todos.";
+    }
+    // 3. 25 or more, no partner and no living parent.
+    const bool partnered = demography_ != nullptr && demography_->partner_of(id) != kNobody && alive_then(demography_->partner_of(id));
+    const bool parents = alive_then(p.mother) || alive_then(p.father);
+    // Only with a life simulated before (Alto do Castro): of a castro of records nothing is known of
+    // its parents, and «no le queda nadie» would be made up (Antía; to Roi).
+    if (a.origin == neighbour_code::kAltoDoCastro && People::age_years(p, a.day) >= 25 && !partnered && !parents && a.members.size() == 1) {
+        return past ? "Allí ya no le quedaba nadie." : "Ya no le queda nadie allí.";
+    }
+    return {};
+}
+
+// «Aetura y sus dos hijos», «Triteus y Deocena», «Deocena y los suyos» (in the world `w`).
+std::string TextGame::arrival_people(const Arrival& a, const World& w, bool count) const {
+    if (a.members.empty()) return {};
+    const std::span<const Person> all = w.people().all();
+    const PersonId lead = a.members.front();
+    const std::string first = name_of(lead);
+    if (a.members.size() == 1) return first;
+    if (a.group == kHouse) return first + " y los suyos";
+    std::vector<PersonId> children;
+    PersonId partner = kNobody;
+    for (std::size_t i = 1; i < a.members.size(); ++i) {
+        const PersonId m = a.members[i];
+        if (m > all.size()) continue;
+        const Person& q = all[m - 1];
+        if (q.mother == lead || q.father == lead || (partner != kNobody && (q.mother == partner || q.father == partner))) children.push_back(m);
+        else if (partner == kNobody) partner = m;
+    }
+    if (partner != kNobody && children.empty()) return first + " y " + name_of(partner);
+    if (partner != kNobody) return first + " y los suyos";
+    if (children.size() == 1) {
+        const bool girl = all[children[0] - 1].sex == Sex::Female;
+        return first + (girl ? " y su hija" : " y su hijo");
+    }
+    return first + (count ? std::string(" y sus ") + number_words(children.size()) + " hijos" : std::string(" y sus hijos"));
+}
+
+// P1687 (Iria, segunda tanda): «Come con ellos: Aetura y sus dos hijos (de fuera, desde la primavera).»,
+// while they are guests of that house, and the first year after a place in it.
+std::string TextGame::guests_line(std::span<const PersonId> members) const {
+    if (arrivals_ == nullptr || !arrivals_->enabled()) return {};
+    const std::int64_t today = world_.days_elapsed();
+    std::string out;
+    for (const Arrival& a : arrivals_->arrivals()) {
+        const bool lodged = a.state == kWaiting ||
+                            (a.state == kStays && (a.group == kAlone || a.group == kMother) && a.end_day >= 0 && today - a.end_day < kDaysPerYear);
+        if (!lodged || a.host == kNobody || std::find(members.begin(), members.end(), a.host) == members.end()) continue;
+        const bool anyone = std::any_of(a.members.begin(), a.members.end(), [&](PersonId id) {
+            return id <= world_.people().size() && !world_.people().all()[id - 1].is_dead() && world_.people().all()[id - 1].home == castro_;
+        });
+        if (!anyone) continue;
+        const Date came = date_from_days(world_.config().start_year, a.day);
+        const bool last_year = (today - start_day_) / kDaysPerYear > (a.day - start_day_) / kDaysPerYear;
+        out += std::string(out.empty() ? "Come con ellos: " : "; ") + arrival_people(a, world_, true) + " (de fuera, desde la " +
+               season_of_word(season_of(came.day_of_year)) + (last_year ? " pasada" : "") + ")";
+    }
+    return out.empty() ? out : out + ".";
+}
+
+// P1682 (Roi; Iria, segunda tanda): at dawn of the day they come, if they sleep in her house.
+std::vector<std::string> TextGame::arrival_dawn_lines() const {
+    std::vector<std::string> lines;
+    const ArrivalsSystem* arr = copy_systems_.arrivals;
+    const AgendaSystem* agenda = copy_systems_.agenda;
+    if (arr == nullptr || !arr->enabled() || agenda == nullptr || copy_ == nullptr || led_ == kNobody) return lines;
+    const World& w = *copy_;
+    const PersonId mine = agenda->household_of(led_);
+    for (const Event& e : w.events().between(w.days_elapsed(), w.days_elapsed())) {
+        if (e.kind != event_kind::kArrival) continue;
+        const Arrival* a = arr->find(arrival_value::number_of(e.value));
+        if (a == nullptr || a->members.empty() || a->cause == kOrphan || mine == kNobody ||
+            agenda->household_of(static_cast<PersonId>(e.object)) != mine) {
+            continue;
+        }
+        const bool one = a->members.size() == 1;
+        std::string line = std::string(one ? "Esta noche duerme en tu casa " : "Esta noche duermen en tu casa ") + arrival_people(*a, w, false) +
+                           (one ? ", que viene " : ", que vienen ") + arrivals_->data().places[a->origin].from + ".";
+        switch (a->cause) {
+            case kHunger: line += " Allí pasan hambre."; break;
+            case kDispute: line += one ? " Ha roto con los suyos." : " Han roto con los suyos."; break;  // [→ IRIA] the singular
+            case kRuinedTheft:
+            case kRuinedFire: line += one ? " Se quedó sin nada." : " Se quedaron sin nada."; break;  // [→ IRIA] the singular
+            default: break;
+        }
+        lines.push_back(line);
+    }
+    return lines;
+}
+
+// P1682: the night of the assembly that voted on them, if they are of her house.
+std::vector<std::string> TextGame::arrival_night_lines() const {
+    std::vector<std::string> lines;
+    const ArrivalsSystem* arr = copy_systems_.arrivals;
+    const AgendaSystem* agenda = copy_systems_.agenda;
+    if (arr == nullptr || !arr->enabled() || agenda == nullptr || copy_ == nullptr || led_ == kNobody) return lines;
+    const World& w = *copy_;
+    const PersonId mine = agenda->household_of(led_);
+    for (const Event& e : w.events().between(w.days_elapsed(), w.days_elapsed())) {
+        if (e.kind != event_kind::kArrivalDecided) continue;
+        const std::uint8_t what = arrival_value::what_of(e.value);
+        if (what != kDecidedYes && what != kDecidedNo) continue;
+        const Arrival* a = arr->find(arrival_value::number_of(e.value));
+        if (a == nullptr || a->members.empty() || mine == kNobody || agenda->household_of(static_cast<PersonId>(e.object)) != mine) continue;
+        const bool one = a->members.size() == 1;
+        const bool own_house = a->group == kCouple || a->group == kHouse;
+        if (what == kDecidedYes) {
+            lines.push_back(own_house ? "La asamblea les da sitio: tendrán casa propia."  // [→ IRIA]
+                            : one     ? "La asamblea le da sitio: se queda en tu casa."   // [→ IRIA] the singular
+                                      : "La asamblea les da sitio: se quedan en tu casa.");
+        } else {
+            lines.push_back(one ? "La asamblea no le da sitio: mañana se va." : "La asamblea no les da sitio: mañana se van.");  // singular [→ IRIA]
+        }
+    }
+    return lines;
 }
 
 // {, grupo} of §15.1: «, con su mujer, Ama, y sus hijos», «, con sus dos hijos», «, con toda su casa, 5 personas».
@@ -194,19 +348,30 @@ std::string TextGame::arrival_line(const Event& e) const {
         }
         case event_kind::kArrivalProvision: {
             // P1658: what the house that took them in gives the new house (Iria, 26-12, ADR 0091).
+            // F4 (Iria, 26-12): to whom («Triteus y Deocena», «Triteus y los suyos»), and the seed with the food; the
+            // words of P1658 (Iria's later revision, ADR 0091), with {quienes}.
             const std::string host = arrival_house(static_cast<PersonId>(e.object));
             const std::string cap = host.empty() ? host : std::string(1, static_cast<char>(host[0] - 'a' + 'A')) + host.substr(1);
+            std::string whom = name_of(a->members.front());
+            if (a->members.size() == 2) whom += " y " + name_of(a->members[1]);
+            else if (a->members.size() > 2) whom += " y los suyos";
+            const std::string seed = arrival_value::provision_seed_of(e.value) ? " y la simiente para su primer campo" : "";
             if (arrival_value::provision_gift_of(e.value) > 0) {
-                if (arrival_value::provision_full_of(e.value)) return cap + " les da para pasar hasta la siega.";
-                return cap + " les da lo que puede, pero no les llega hasta la siega.";
+                if (arrival_value::provision_full_of(e.value)) return cap + " les da a " + whom + " para pasar hasta la siega" + seed + ".";
+                return cap + " les da a " + whom + " lo que puede, pero no les llega hasta la siega" + seed + ".";  // P1658
             }
             if (arrival_value::provision_days_of(e.value) > 0) {
-                return cap + " no puede darles nada: empiezan con lo que les queda de lo que traían.";
+                return cap + " no puede darles nada a " + whom + ": empiezan con lo que les queda de lo que traían.";  // P1658
             }
-            return cap + " no puede darles nada: empiezan sin nada.";
+            return cap + " no puede darles nada a " + whom + ": empiezan sin nada.";
         }
         case event_kind::kArrivalLeft: {
             const std::uint8_t why = arrival_value::what_of(e.value);
+            // P1681 (Iria, segunda tanda): who fled a quarrel goes far, out of the game.
+            if (a->cause == kDispute && why != kLeftBack) {
+                const bool more = arrival_value::left_people_of(e.value) > 1;
+                return who + (more ? " se va lejos con los suyos." : " se va lejos.") + " Aquí no le han dado sitio, y a su castro no puede volver.";
+            }
             if (why == kLeftEarly) {
                 return who + " se va antes de la asamblea: no quiere comerse lo poco que queda en " + arrival_house(a->host) + ".";
             }
@@ -244,6 +409,12 @@ std::string TextGame::arrival_card_line(PersonId id) const {
     // H-F3 (Iria, ADR 0091): who does not lead the group, with whom they came
     // (the card of who leads them tells the rest).
     const PersonId lead = a->members.front();
+    // F7 (Iria, 26-12): who came small. «Llegó pequeña con su madre, de abajo.»
+    if (id != lead && People::age_years(world_.people().all()[id - 1], a->day) < arrivals_->data().params.local_age) {
+        const std::string kin = herd_kin(id, lead);
+        const std::string with = kin == "madre" ? "su madre" : kin == "padre" ? "su padre" : "los suyos";
+        return std::string(woman ? "Llegó pequeña con " : "Llegó pequeño con ") + with + ", " + arrival_from(*a, true) + ".";
+    }
     if (id != lead) {
         const std::string kin = herd_kin(id, lead);
         return "Vino " + arrival_from(*a, true) + " " + cuando + " con " + (kin.empty() ? std::string() : "su " + kin + ", ") +
@@ -260,7 +431,11 @@ std::string TextGame::arrival_card_line(PersonId id) const {
             cause = a->host != kNobody ? "Aquí vivía su " + herd_kin(lead, a->host) + ", " + name_of(a->host) + "."
                                        : "Buscaba dónde quedarse.";
             break;
-        default: cause = "Buscaba dónde quedarse."; break;
+        default: {
+            const std::string motive = arrival_motive(*a, true);  // P1688
+            cause = motive.empty() ? "Buscaba dónde quedarse." : motive;
+            break;
+        }
     }
     return "Vino " + arrival_from(*a, true) + " " + cuando + ". " + cause + " " + (woman ? "La" : "Lo") + " acogió " +
            arrival_house(a->host) + ".";
@@ -328,9 +503,22 @@ void TextGame::show_arrivals(std::ostream& out) const {
         if (a != nullptr && a->state == kWaiting) continue;
         if (!p.is_dead() && p.home == castro_ && arrivals_->foreign(n.person, today)) foreign.push_back(n.person);
     }
-    if (!foreign.empty()) {
+    // F7 (Iria, 26-12): who came small and is «de aquí» already, the first year.
+    std::vector<PersonId> small;
+    for (const Newcomer& n : arrivals_->newcomers()) {
+        const Person& p = world_.people().all()[n.person - 1];
+        const Arrival* a = arrivals_->arrival_of(n.person);
+        if (a == nullptr || a->state == kWaiting || p.is_dead() || p.home != castro_ || arrivals_->foreign(n.person, today)) continue;
+        if (n.person == a->members.front() || today - a->day >= kDaysPerYear) continue;
+        if (People::age_years(p, a->day) < arrivals_->data().params.local_age) small.push_back(n.person);
+    }
+    if (!foreign.empty() || !small.empty()) {
         out << "De fuera:\n";
         for (const PersonId id : foreign) out << "  " << name_of(id) << ". " << arrival_card_line(id) << "\n";
+        for (const PersonId id : small) {
+            const bool girl = world_.people().all()[id - 1].sex == Sex::Female;
+            out << "  " << name_of(id) << (girl ? ", que llegó pequeña, ya es de aquí." : ", que llegó pequeño, ya es de aquí.") << "\n";
+        }
     }
     if (options_.details) {
         out << "(pruebas) Sorteo del mes por vecino: empuje × cuota → probabilidad\n";

@@ -695,6 +695,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         for (const std::string& line : dawn_death_lines()) out << line << "\n";  // P1589
         if (const std::string line = rite_dawn_line(); !line.empty()) out << line << "\n";  // P1590
         if (const std::string line = expecting_dawn_line(); !line.empty()) out << line << "\n";  // P1285
+        for (const std::string& line : arrival_dawn_lines()) out << line << "\n";  // P1682
         for (const std::string& line : dawn_lines()) out << line << "\n";
         // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
         if (const std::string line = visit_plan_line(); !line.empty()) out << line << "\n";
@@ -1111,6 +1112,19 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                 // house's work, P1167 a visit she did not make, P1164 in vain after dawn.
                 if (e.subject == led_) line = promise_night_line(e);
                 break;
+            case event_kind::kTradeOffer: {
+                // M8 (QA mesa-fuera; Iria, 26-12): the trade offered to her house, left without an answer.
+                const offer_value::Offer o = offer_value::unpack(e.value);
+                if (e.object != led_ || o.how != trade_how::kToYou || o.reply != trade_reply::kUnanswered) break;
+                PersonId who = static_cast<PersonId>(e.subject);
+                if (const LifeSystem::Approach* a = trade_offered(); a != nullptr) who = a->who;
+                const std::string l = said_name(who) + " se fue sin respuesta; probarán con otra casa.";
+                if (std::find(said.begin(), said.end(), l) == said.end()) {
+                    said.push_back(l);
+                    mine.push_back(tidy_commas(l));
+                }
+                break;
+            }
             default: break;
         }
         if (line.empty() || std::find(said.begin(), said.end(), line) != said.end()) continue;
@@ -1118,6 +1132,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         (e.subject == led_ ? mine : others).push_back(line);
     }
     night_told_day_ = copy.days_elapsed();
+    for (const std::string& line : arrival_night_lines()) mine.push_back(line);  // P1682
     if (!neglected_tasks.empty()) {
         std::string line = "Hoy has dejado sin hacer: ";
         for (std::size_t k = 0; k < neglected_tasks.size(); ++k) line += (k == 0 ? "" : " · ") + neglected_tasks[k];
@@ -2079,8 +2094,8 @@ std::string TextGame::cut_words(const TimeCut& c) const {
             // P1536, P1531 ([→ IRIA]): in «escasez» and it does not reach the harvest, with the order beside it.
             const auto house = static_cast<PersonId>(c.who);
             const std::string hint = food_hint(house);
-            return "la casa de " + head_name(house_head(house)) + " está en escasez y no le llega la comida hasta " +
-                   harvest_words(world_.days_elapsed()) + (hint.empty() ? std::string() : ": " + hint);
+            return tidy_commas("la casa de " + head_name_mid(house_head(house)) + " está en escasez y no le llega la comida hasta " +
+                               harvest_words(world_.days_elapsed()) + (hint.empty() ? std::string() : ": " + hint));
         }
         case cut_code::kSeedLow: {
             // P1538 (Iria, §17.15 3).
@@ -2088,7 +2103,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
             const auto house = static_cast<PersonId>(c.who);
             const std::size_t crop = c.detail < food_code::kCrops ? c.detail : 0;
             const std::string hint = food_hint(house, crop);
-            std::string words = "a la casa de " + head_name(house_head(house)) + " no le llega la simiente de " + kCropWord[crop] + ".";
+            std::string words = "a la casa de " + head_name_mid(house_head(house)) + " no le llega la simiente de " + kCropWord[crop] + ".";
             if (!hint.empty()) words += " " + hint;
             if (!words.empty() && words.back() == '.') words.pop_back();  // the cut puts its own stop
             return words;

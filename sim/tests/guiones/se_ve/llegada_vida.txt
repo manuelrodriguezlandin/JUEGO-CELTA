@@ -1,0 +1,11 @@
+# P1682 · F5 (QA mesa-fuera, segunda vuelta; semilla 19, Una vida, Praenia): el alba del día en que Aetura y
+# sus hijos duermen en su casa, y la noche de la asamblea que les da sitio (21-VI-300).
+ver-todos
+llevar Praenia
+dias 72
+dias 20
+seguir
+seguir
+seguir
+seguir
+fin

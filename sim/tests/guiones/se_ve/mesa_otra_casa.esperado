@@ -1,5 +1,5 @@
 M1 (QA mesa-fuera): «aceptar» dice de quién es la contraoferta si la última vuelta fue con otra casa.
 opciones: --seed 5 --modo vida
 + Mearus: «Ovejas no nos sobran.»
-+ Le dices a Burnus: «Trato hecho.»
++ Vuelves a lo que te ofrecía la casa de Burnus: «Trato hecho.»
 + Burnus: «Hecho. Mañana os llevamos la oveja.»

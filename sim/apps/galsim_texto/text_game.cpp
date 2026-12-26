@@ -362,8 +362,8 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
     // C2 (QA mesa-fuera) [→ IRIA]
     if (kind == order_kind::kSpeakForArrival) return "Hablar en la asamblea por quien llega";
-    if (kind == order_kind::kArrivalHost) return "Que otra casa acoja a quien llega";
-    if (kind == order_kind::kLifeSpeakFor) return "Tu palabra sobre quien llega";
+    if (kind == order_kind::kArrivalHost) return "Pedir a otra casa que acoja a quien llega";
+    if (kind == order_kind::kLifeSpeakFor) return "Dar tu palabra sobre quien llega";
     return "tipo " + std::to_string(kind);
 }
 

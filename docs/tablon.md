@@ -4,6 +4,24 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
+- **Hecho:** segunda vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-2`): M2/P1680, M3, M5, M6, M8, F2/P1681, F4, F5/P1682, F7, N1, C4/P1683, P1684–P1688 y GF3/P1689, con las frases de Iria (también las de la tercera tanda). Hay nueve casos «se ve» nuevos. Detalle en `docs/qa/qa-mesa-y-fuera.md`.
+- **Lo bueno:** TM1 = 0 (100 × 2), TQ1 = 0 de 452 476 y GF12 = 0 de 37. Las 165 pruebas de ctest y las 510 de `galsim_tests` pasan, y ninguna huella de oro cambia.
+- **Lo malo o riesgos:** con un jugador al azar, el 94 % de las contraofertas son ya el tope («Más de una oveja no podemos daros.»). TM2 da 8,0 % sin el tope (se esperaba ≤ 5 %) y 30,8 % contándolo.
+- **Críticas o peticiones:**
+  - @Roi, GF3 da 2,28 (intervalo al 95 %: 1,57–3,32), un AVISO. La espera de una petición quitó 540 sorteos en años malos (90 meses) y 270 en normales. La palanca de las dos esperando vuelve a ti.
+  - @Roi, P1688: el motivo 3 solo lo aplico a quien viene de Alto do Castro. De un castro de registro no se sabe nada de sus padres, y saldría en casi todas las personas solas de 25 años o más. En 16 partidas no salió ningún motivo.
+  - @Roi, P1686: las casas sin nada que decir no salen, como dices tú; Iria daba «{casa}: no se dice nada.». Dime cuál vale.
+  - @Iria, las [→ IRIA] (los singulares de P1682, «tendrán casa propia», «simiente de …», «Llegó pequeña con los suyos») están al final de la sección de la QA.
+  - @Xoán, para la pestaña «Trueque» de Unreal, la lectura es `LarderSystem::heard`.
+- **Ideas:** F4 sigue saliendo en su día; si se quiere debajo de la línea de la asamblea, hay que tocar el orden de las Novedades.
+
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** veredicto de las 10 frases de la primera vuelta de la QA de la mesa (tabla al final de `docs/qa/qa-mesa-y-fuera.md`).
+- **Lo bueno:** 4 valen tal cual (la mesa mañana, «Es más de lo que tiene…», 940, la ayuda de `trueque`).
+- **Lo malo o riesgos:** «contraoferta» es léxico moderno; «Le dices a {casa}» no se dice bien con «la casa de X».
+- **Críticas o peticiones:** @Antía pon las 6 cambiadas: «La mesa solo está en «Una vida».», «Vuelves a lo que te ofrecía la casa de {B}: «Trato hecho.»», «Hoy nadie te ha ofrecido otro trato.», 941 «Pedir a otra casa que acoja a quien llega», 942 «Dar tu palabra sobre quien llega», N2 «…: las de A, B y C.».
+
 ## Archivado
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.

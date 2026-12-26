@@ -1383,6 +1383,18 @@ public:
     // E3c: today's counter-offer of the house of `member` to the led person's (derived of the day,
     // never saved: 913 takes it the same day), or null.
     const offer_value::Offer* table_counter(const World& world, PersonId member) const;
+    // P1680 (TM1, TM2): every counter-offer of the table today (912, 915), with what it is worth to
+    // her house by its own reckoning (demand 1,00): what it gets and what it gives, in kcal of use
+    // value. Derived of the day, never saved (only the criteria read it).
+    struct TableLog {
+        PersonId other = kNobody;  // the head of the other house
+        offer_value::Offer offer;
+        std::int64_t her_get = 0;
+        std::int64_t her_give = 0;
+    };
+    std::span<const TableLog> table_log(std::int64_t today) const noexcept {
+        return table_log_day_ == today ? std::span<const TableLog>(table_log_) : std::span<const TableLog>();
+    }
     // E2a (§16.2, P1197): the weights (millionths) of the classes in the food
     // of the founding, of a newcomer and of a game saved before E2: the
     // starting area of each crop x its yield (the beans with their whole part).
@@ -1653,6 +1665,8 @@ private:
     };
     std::int64_t counter_day_ = -1;
     std::vector<TableCounter> counters_;
+    std::int64_t table_log_day_ = -1;  // derived: today's counter-offers (table_log)
+    std::vector<TableLog> table_log_;
     // The led person of Una vida in `members`, or kNobody (El común, or not in that house).
     PersonId led_in(const World& world, std::span<const PersonId> members) const;
     // The answer of 905 for the house `asker_members` today (1, half, without one).

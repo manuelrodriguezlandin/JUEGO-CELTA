@@ -1,0 +1,11 @@
+# M5 (QA mesa-fuera, segunda vuelta; semilla 5, Una vida, Corollea, de la casa de Alluquius): quien no encabeza
+# se lo dice a la cabeza; si a la casa no le conviene, Alluquius lo dice; si lo lleva, contesta Camalus; cerrar
+# el trato le toca a Alluquius.
+ver-todos
+llevar Corollea
+dias 1
+ofrecer Camalus 1 oveja por 30 cebada
+aceptar
+tantear Camalus 1 oveja por cebada
+aceptar
+fin

@@ -144,7 +144,11 @@ inline constexpr std::uint8_t kHeard = 5;    // what is heard when her house lac
 // Bits 0-3 the reply, 4-6 what it is about, 7-10 the good hers gives, 11-26
 // how much, 27-30 the good she gets, 31-46 how much, 47-50 a second good of
 // hers (a counter-offer that adds one; kNone), 51-61 how much, 62 «Lo dejamos
-// aquí» said after the reply (no patience left).
+// aquí» said after the reply (no patience left), 63 their cap (P1680: what
+// they give does not reach what her house would take by its own reckoning; no
+// midpoint, never said as a price; with it, the second good is theirs) or, on
+// a «no nos sobra» / «… tenemos» of a 915, «Ya os hemos dicho lo que tenemos.»
+// (the third of the day with that house, P1685).
 namespace offer_value {
 inline constexpr std::int64_t kMaxQty = 0xFFFF;
 inline constexpr std::int64_t kMaxExtra = 0x7FF;
@@ -158,6 +162,7 @@ struct Offer {
     std::uint8_t extra = trade_good::kNone;
     std::int64_t extra_qty = 0;
     bool enough = false;
+    bool cap = false;  // P1680: their most, below her house's least (the extra, if any, is theirs)
 };
 constexpr std::int64_t pack(const Offer& o) noexcept {
     const auto q = [](std::int64_t v, std::int64_t max) { return static_cast<std::uint64_t>(v < 0 ? 0 : v > max ? max : v); };
@@ -165,7 +170,7 @@ constexpr std::int64_t pack(const Offer& o) noexcept {
                                      (std::uint64_t{o.gives & 0xFU} << 7) | (q(o.gives_qty, kMaxQty) << 11) |
                                      (std::uint64_t{o.gets & 0xFU} << 27) | (q(o.gets_qty, kMaxQty) << 31) |
                                      (std::uint64_t{o.extra & 0xFU} << 47) | (q(o.extra_qty, kMaxExtra) << 51) |
-                                     (std::uint64_t{o.enough ? 1U : 0U} << 62));
+                                     (std::uint64_t{o.enough ? 1U : 0U} << 62) | (std::uint64_t{o.cap ? 1U : 0U} << 63));
 }
 constexpr Offer unpack(std::int64_t value) noexcept {
     const auto v = static_cast<std::uint64_t>(value);
@@ -179,6 +184,7 @@ constexpr Offer unpack(std::int64_t value) noexcept {
     o.extra = static_cast<std::uint8_t>((v >> 47) & 0xFU);
     o.extra_qty = static_cast<std::int64_t>((v >> 51) & static_cast<std::uint64_t>(kMaxExtra));
     o.enough = ((v >> 62) & 1U) != 0;
+    o.cap = ((v >> 63) & 1U) != 0;
     return o;
 }
 // Whether the trade was done by this answer.

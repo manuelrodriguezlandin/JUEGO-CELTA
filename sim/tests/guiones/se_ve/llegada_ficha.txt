@@ -1,0 +1,8 @@
+# P1687 y F7 (QA mesa-fuera, segunda vuelta; semilla 19, El común): «Come con ellos» en la ficha de la casa de
+# Clutamus mientras Aetura y sus hijos son de fuera, y Louessa, que llegó pequeña, ya es de aquí.
+seguir
+despensa Clutamus
+seguir
+llegadas
+oficios Louessa
+fin

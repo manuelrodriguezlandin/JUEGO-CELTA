@@ -1,0 +1,9 @@
+# M2 · P1680, M3, M6 (QA mesa-fuera, segunda vuelta; semilla 5, Una vida, Vecius): Burnus no da más de una oveja
+# por una vaca y lo dice como su tope, nunca como precio; la contraoferta de la 912 va en el orden de Iria
+# («Por lo tuyo, lo suyo; más no.»); el pie de la mesa da el cesto y la carga.
+elegir 1
+dias 1
+mesa Burnus
+ofrecer Burnus 1 vaca por 3 oveja
+ofrecer Burnus 10 escanda por 1 oveja
+fin
