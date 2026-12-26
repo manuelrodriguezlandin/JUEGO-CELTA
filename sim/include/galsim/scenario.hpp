@@ -10,6 +10,7 @@
 #include <string_view>
 
 #include "galsim/agenda.hpp"
+#include "galsim/arrivals.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/demography.hpp"
@@ -44,6 +45,7 @@ struct CastroSetup {
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on only where enabled (ADR 0063 §11).
     MountainSystem* mountain = nullptr;      // Owned by the world; on only where enabled (ADR 0075).
     LarderSystem* larder = nullptr;          // Owned by the world; read-only, on only where enabled (ADR 0076).
+    ArrivalsSystem* arrivals = nullptr;      // Owned by the world; the very last, on only where enabled (ADR 0091).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -165,6 +167,11 @@ struct FoundingOptions {
     // so that the hashes of before stay (E-M29); the text game and `galsim
     // --agenda` switch it on. Needs the food; kept in the saved game.
     bool trade = false;
+    // The people from outside (decision 0087 §1, ADR 0091): someone of a
+    // neighbouring castro asks to stay now and then and the assembly votes
+    // «darle sitio» (116). Off by default so that the hashes of before stay;
+    // the text game and `galsim --agenda` switch it on. Needs the neighbours.
+    bool arrivals = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -188,6 +195,7 @@ struct FoundingSetup {
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on for `founded` if options.conflicts.
     MountainSystem* mountain = nullptr;      // Owned by the world; on for `founded` if options.mountain.
     LarderSystem* larder = nullptr;          // Owned by the world; on for `founded` if options.larder (ADR 0076).
+    ArrivalsSystem* arrivals = nullptr;      // Owned by the world; on for `founded` if options.arrivals (ADR 0091).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

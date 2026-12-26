@@ -2,10 +2,12 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdlib>
 #include <iterator>
 #include <span>
 #include <utility>
 
+#include "galsim/arrivals.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
@@ -978,6 +980,98 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     return order_reason::kNone;
 }
 
+std::optional<AssemblyDecision> AssemblySystem::vote_take_in(const World& world, std::int64_t day,
+                                                             const ArrivalsSystem& arrivals, const Arrival& arrival) const {
+    if (player_ == kNoSettlement || !is_assembly_day(world, player_, day)) return std::nullopt;
+    const Session session = open_session(world, day, player_);
+    const AssemblyParams& p = data_.params;
+    const ArrivalParams& ap = arrivals.data().params;
+    AssemblyDecision out;
+    out.day = day;
+    out.order = kNoOrder;
+    out.kind = order_kind::kTakeIn;
+    out.settlement = player_;
+    out.approved[0] = arrival.number;
+    Fixed total_weight;
+    Fixed weighted_trust;
+    Fixed support;
+    for (std::size_t h = 0; h < session.houses.size(); ++h) {
+        const AssemblyHouse& house = session.houses[h];
+        const std::vector<PersonId>& members = session.members[h];
+        const std::array<std::int32_t, arrival_code::kReasons> points =
+            arrivals.take_in_points(world, arrival, members, house.head, house.generosity, day);
+        std::int32_t sum = 0;
+        for (const std::int32_t v : points) sum += v;
+        const Fixed posture = std::clamp(Fixed::from_int(sum) * ap.take_in_scale, -Fixed::one(), Fixed::one());
+        HouseVote v;
+        v.house = house.house;
+        v.head = house.head;
+        v.weight = house.weight;
+        v.posture = posture;
+        v.trust = house.trust;
+        // Its two largest reasons on its side (P504); an undecided house, one of each.
+        const std::int8_t side = posture > p.neutral_band ? 1 : posture < -p.neutral_band ? -1 : 0;
+        std::array<bool, arrival_code::kReasons> used{};
+        bool shown_for = false;
+        bool shown_against = false;
+        for (std::size_t shown = 0; shown < 2;) {
+            std::size_t best = arrival_code::kReasons;
+            for (std::size_t r = 0; r < arrival_code::kReasons; ++r) {
+                if (used[r] || points[r] == 0) continue;
+                const std::int8_t sign = points[r] > 0 ? 1 : -1;
+                if (side != 0 ? sign != side : (sign > 0 ? shown_for : shown_against)) continue;
+                if (best == arrival_code::kReasons || std::abs(points[r]) > std::abs(points[best])) best = r;
+            }
+            if (best == arrival_code::kReasons) break;
+            used[best] = true;
+            ShownReason reason;
+            reason.reason = static_cast<std::uint8_t>(arrival_code::kFirstReason + best);
+            reason.sign = points[best] > 0 ? 1 : -1;
+            reason.which = arrivals.reason_which(world, arrival, static_cast<std::uint8_t>(best), members, house.generosity);
+            (reason.sign > 0 ? shown_for : shown_against) = true;
+            v.reasons[shown++] = reason;
+        }
+        out.votes.push_back(v);
+        total_weight += house.weight;
+        weighted_trust += house.weight * Fixed::ratio(house.trust, 100);
+        support += house.weight * posture;
+    }
+    // The player's word (940): the voice of ADR 0028, for or against.
+    const std::int8_t word = arrival.stance == arrival_code::kStanceFor       ? 1
+                             : arrival.stance == arrival_code::kStanceAgainst ? -1
+                                                                              : 0;
+    out.voice = word == 0 ? Fixed::zero() : p.voice_share * weighted_trust;
+    out.support = word < 0 ? support - out.voice : support + out.voice;
+    out.threshold = p.pass_threshold * total_weight;
+    // The count the player sees (P503): the voice pulls part of the undecided to its side.
+    Fixed for_weight;
+    Fixed against_weight;
+    Fixed undecided_weight;
+    Fixed undecided_trust;
+    for (const HouseVote& v : out.votes) {
+        if (v.posture > p.neutral_band) {
+            for_weight += v.weight;
+        } else if (v.posture < -p.neutral_band) {
+            against_weight += v.weight;
+        } else {
+            undecided_weight += v.weight;
+            undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
+        }
+    }
+    Fixed pull;
+    if (word != 0 && undecided_weight > Fixed::zero()) {
+        pull = std::min(Fixed::one(), undecided_trust / undecided_weight * p.undecided_pull);
+    }
+    const Fixed pulled = undecided_weight * pull;
+    const Fixed for_count = for_weight + (word > 0 ? pulled : Fixed::zero());
+    const Fixed against_count = against_weight + (word < 0 ? pulled : Fixed::zero());
+    const Fixed majority = p.majority * total_weight;
+    const bool passed = out.support > out.threshold && for_count > against_count && for_count >= majority &&
+                        total_weight > Fixed::zero();
+    out.outcome = passed ? assembly_outcome::kPassed : assembly_outcome::kDeclined;
+    return out;
+}
+
 void AssemblySystem::commit(const Session& session) {
     known_.clear();
     for (std::size_t i = 0; i < session.traits.size(); ++i) {
@@ -1280,7 +1374,10 @@ PersonId AssemblySystem::head_of(const World& world, std::span<const PersonId> m
     const AssemblyParams& p = data_.params;
     if (agenda_ == nullptr) return kNobody;
     const AgendaData& agenda = agenda_->data();
-    const auto adult = [&](const Person& q) { return People::age_years(q, day) >= p.min_head_age; };
+    // ADR 0091: whoever is «de fuera» in their first year never heads a house.
+    const auto adult = [&](const Person& q) {
+        return People::age_years(q, day) >= p.min_head_age && (arrivals_ == nullptr || !arrivals_->no_vote(q.id, day));
+    };
     const auto parent_at_home = [&](const Person& q) {
         for (const PersonId parent : {q.mother, q.father}) {
             if (parent != kNobody && parent <= all.size() && !all[parent - 1].is_dead() &&

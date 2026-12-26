@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "galsim/agenda.hpp"
+#include "galsim/arrivals.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
@@ -411,7 +412,10 @@ void PrestigeSystem::apply_today(World& world) {
         c->prestige = clamp100(std::int64_t{c->prestige} - amount);
         if (cause < prestige_code::kAccountCauses) c->account[cause] -= amount;
         // A loss (the fire, the avoidable hunger) or a gain (E2d, 12), not a spending.
-        if (cause != prestige_code::kBurnEscaped && cause != prestige_code::kAvoidableHunger && amount > 0) c->spent += amount;
+        if (cause != prestige_code::kBurnEscaped && cause != prestige_code::kAvoidableHunger &&
+            cause != prestige_code::kTurnedAway && amount > 0) {
+            c->spent += amount;
+        }
         if (cause == prestige_code::kCommanded) ++c->commands;
         if (cause == prestige_code::kImposed) ++c->impositions;
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
@@ -419,7 +423,10 @@ void PrestigeSystem::apply_today(World& world) {
                                    e.object != kNobody && food_ != nullptr;
         const bool raid_trust = (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded || cause == prestige_code::kRaidFailed) &&
                                 e.object != kNobody && conflicts_ != nullptr;
-        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust && !raid_trust &&
+        // ADR 0091: the house that took them in with your word for, or the kin house blamed.
+        const bool arrival_trust = (cause == prestige_code::kHosted || cause == prestige_code::kTurnedAway) &&
+                                   e.object != kNobody && arrivals_ != nullptr;
+        if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust && !raid_trust && !arrival_trust &&
             !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
             continue;
         }
@@ -434,7 +441,14 @@ void PrestigeSystem::apply_today(World& world) {
             }
             return nullptr;
         };
-        if (economy_trust) {
+        if (arrival_trust) {
+            if (const AssemblyHouse* h = house_of(e.object)) {
+                const ArrivalParams& ap = arrivals_->data().params;
+                const bool hosted = cause == prestige_code::kHosted;
+                change_house_trust(world, houses, h->house, h->head, h->base_trust, hosted ? ap.trust_yes : -ap.trust_no,
+                                   hosted ? event_kind::trust_cause::kTookIn : event_kind::trust_cause::kTurnedAway);
+            }
+        } else if (economy_trust) {
             // E2d: the house that lent on your errand and got nothing back (trust
             // cause 12), or the house forgiven on your errand (13).
             if (const AssemblyHouse* h = house_of(e.object)) {

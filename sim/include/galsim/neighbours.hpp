@@ -51,6 +51,7 @@
 namespace galsim {
 
 class ConflictSystem;
+class ArrivalsSystem;
 
 // Why the stance changed (event 65 value: old stance | reason << 8; stage 4a,
 // ADR 0063 §16.1). Never renumber.
@@ -190,6 +191,9 @@ public:
     // thefts a revenge's fight brings (out of the daily draw, respecting
     // robo_dias_entre). Without conflicts everything is as before.
     void set_conflicts(const ConflictSystem* conflicts) noexcept { conflicts_ = conflicts; }
+    // The people from outside (ADR 0091, may be null): the events of their
+    // dawn move the size, the distrust and the kinship of their castro.
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
 
     // P1438 (0063 §21.3.5): the forced theft of the test view and the demo.
     // Tonight (the next day processed) the nearest neighbour that exists
@@ -237,6 +241,7 @@ private:
     WarData war_;
     const FoodSystem* food_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
     bool enabled_ = false;
     SettlementId settlement_ = kNoSettlement;
     SettlementId mother_ = kNoSettlement;

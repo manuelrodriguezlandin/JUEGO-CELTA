@@ -261,6 +261,7 @@ galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32
     options.mountain = (flags & GALSIM_GAME_MOUNTAIN) != 0U;
     options.larder = (flags & GALSIM_GAME_LARDER) != 0U;
     options.trade = (flags & GALSIM_GAME_TRADE) != 0U;
+    options.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
     options.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     galsim::FoundingSetup setup = galsim::create_founding(seed, start_year, data_dir, options);
     if (!setup) {

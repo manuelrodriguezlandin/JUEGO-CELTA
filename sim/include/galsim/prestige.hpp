@@ -84,6 +84,7 @@ class ZonesSystem;
 class DemographySystem;
 class FoodSystem;
 class MountainSystem;
+class ArrivalsSystem;
 
 namespace prestige_code {
 // Ranks (fixed: the text and the interface turn them into words).
@@ -132,6 +133,14 @@ inline constexpr std::uint32_t kRaidWounded = 19;
 // P1598 (ADR 0063 §21.31): your 804 came back with nothing (the clash, and ours
 // gave way): the house robbed (the event's object; trust cause 19).
 inline constexpr std::uint32_t kRaidFailed = 24;
+// The people from outside (ADR 0091, gente-de-fuera.md §4.3-§4.4): the
+// assembly gave a place with your word for (a gain: the amount is negative;
+// the trust of the host house, the event's object, trust cause 20), or said no
+// with your word against and an offence (the amount; and the trust of the kin
+// house that brought them, the object if any, trust cause 21). Recorded by the
+// arrivals at dawn: the prestige applies them the same day.
+inline constexpr std::uint32_t kHosted = 25;
+inline constexpr std::uint32_t kTurnedAway = 26;
 // The economy at the close of a season (P671, modos-de-juego §4.10.2 bis;
 // recorded by the prestige as kPrestigeSeason): 11 the houses that reach the
 // winter with their food above lo justo (object = how many); 15 a house that
@@ -375,6 +384,8 @@ public:
     // the end of the day, after the prestige) are applied the next morning,
     // with confianza_escape of monte.json to each house hurt.
     void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+    // The people from outside (ADR 0091, may be null): the trust of causes 25 and 26.
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
     // What the goals and the concord read (calidad 0082 e; any may be null).
     void set_readers(const ConflictSystem* conflicts, const ConstructionSystem* construction, const SkillsSystem* skills,
                      const ZonesSystem* zones) noexcept {
@@ -486,6 +497,7 @@ private:
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const SkillsSystem* skills_ = nullptr;

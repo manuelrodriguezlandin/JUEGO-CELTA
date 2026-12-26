@@ -2784,6 +2784,151 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
 
+ARRIVAL_PARAMETERS = {
+    # id: (unidad, mínimo, máximo, tipo) — twin of kArrivalParameters in sim/src/arrivals.cpp (ADR 0091)
+    "llegada_salida_base": ("proporcion", 0, 1, "num"), "llegada_empuje_hambre": ("factor", 1, 10, "num"),
+    "llegada_empuje_arruinada": ("factor", 1, 10, "num"), "llegada_pleito_base": ("proporcion", 0, 1, "num"),
+    "llegada_pleito_sangre": ("proporcion", 0, 1, "num"), "llegada_cuota_parentesco": ("proporcion", 0, 1, "num"),
+    "llegada_cuota_min": ("proporcion", 0, 1, "num"), "llegada_cuota_max": ("proporcion", 0, 1, "num"),
+    "llegada_cuota_fama_alta": ("factor", 0, 5, "num"), "llegada_cuota_fama_baja": ("factor", 0, 5, "num"),
+    "llegada_cuota_comida_escasez": ("factor", 0, 5, "num"), "llegada_cuota_comida_poco": ("factor", 0, 5, "num"),
+    "llegada_cuota_comida_justo": ("factor", 0, 5, "num"), "llegada_cuota_comida_bien": ("factor", 0, 5, "num"),
+    "llegada_cuota_comida_sobra": ("factor", 0, 5, "num"), "llegada_cuota_concordia_buena": ("factor", 0, 5, "num"),
+    "llegada_cuota_concordia_tensa": ("factor", 0, 5, "num"), "llegada_cuota_concordia_mala": ("factor", 0, 5, "num"),
+    "llegada_cuota_robo_nuestro": ("factor", 0, 1, "num"), "llegada_cuota_robo_nuestro_dias": ("dias", 1, 3650, "int"),
+    "llegada_arruinada_dias": ("dias", 1, 3650, "int"), "llegada_tope_anio": ("peticiones", 1, 12, "int"),
+    "llegada_casa_anios": ("anios", 0, 50, "int"), "llegada_votar_min_dias": ("dias", 0, 90, "int"),
+    "llegada_escasez_dias": ("dias", 1, 365, "int"), "llegada_pariente_suma": ("generaciones", 1, 8, "int"),
+    "llegada_parentesco_edad": ("anios", 16, 80, "int"), "llegada_sola_edad_min": ("anios", 16, 60, "int"),
+    "llegada_sola_edad_max": ("anios", 16, 80, "int"), "llegada_pleito_hombre": ("proporcion", 0, 1, "num"),
+    "llegada_pareja_edad_min": ("anios", 16, 60, "int"), "llegada_pareja_edad_max": ("anios", 16, 60, "int"),
+    "llegada_pareja_diferencia_max": ("anios", 0, 30, "int"), "llegada_madre_edad_min": ("anios", 16, 60, "int"),
+    "llegada_madre_edad_max": ("anios", 16, 60, "int"), "llegada_casa_edad_min": ("anios", 16, 60, "int"),
+    "llegada_casa_edad_max": ("anios", 16, 60, "int"), "llegada_viejo_edad_min": ("anios", 40, 90, "int"),
+    "llegada_viejo_edad_max": ("anios", 40, 90, "int"), "llegada_crio_edad_max": ("anios", 0, 15, "int"),
+    "llegada_madre_hijo_min": ("anios", 16, 30, "int"), "acoger_escala": ("proporcion", 0, 1, "num"),
+    "acoger_puntos_casa": ("puntos", 0, 10, "int"), "acoger_puntos_pariente": ("puntos", 0, 10, "int"),
+    "acoger_puntos_brazos": ("puntos", 0, 10, "int"), "acoger_puntos_caracter": ("puntos", 0, 10, "int"),
+    "acoger_puntos_causa_hambre": ("puntos", 0, 10, "int"), "acoger_puntos_causa_pleito": ("puntos", 0, 10, "int"),
+    "acoger_puntos_recelo": ("puntos", 0, 10, "int"), "acoger_puntos_muchos": ("puntos", 0, 10, "int"),
+    "acoger_puntos_despensa_escasez": ("puntos", -10, 10, "int"), "acoger_puntos_despensa_poco": ("puntos", -10, 10, "int"),
+    "acoger_puntos_despensa_justo": ("puntos", -10, 10, "int"), "acoger_puntos_despensa_bien": ("puntos", -10, 10, "int"),
+    "acoger_puntos_despensa_sobra": ("puntos", -10, 10, "int"), "acoger_brazos_personas": ("personas", 1, 500, "int"),
+    "acoger_recelo_umbral": ("recelo", 0, 100, "int"), "acoger_muchos": ("personas", 2, 20, "int"),
+    "acoger_reclama_pleito": ("proporcion", 0, 1, "num"), "acoger_recelo": ("recelo", 0, 50, "int"),
+    "rechazar_recelo": ("recelo", 0, 50, "int"), "rechazar_recelo_sin_jugador": ("recelo", 0, 50, "int"),
+    "acoger_prestigio": ("prestigio", 0, 20, "int"), "rechazar_prestigio": ("prestigio", 0, 20, "int"),
+    "acoger_confianza": ("confianza", 0, 20, "int"), "rechazar_confianza": ("confianza", 0, 20, "int"),
+    "de_aqui_anios": ("anios", 1, 20, "int"), "de_aqui_edad": ("anios", 0, 18, "int"),
+    "vuelta_hambre": ("hambre", 0, 100, "int"), "vuelta_prob": ("proporcion", 0, 1, "num"),
+    "vuelta_mes": ("mes", 1, 12, "int"),
+}
+ARRIVAL_CAUSES = ("hambre", "arruinada", "arruinada_fuego", "pleito", "parentesco", "sin_causa", "huerfano")
+ARRIVAL_REASONS = ("casa", "pariente", "despensa", "brazos", "caracter", "causa", "recelo", "muchos")
+ARRIVAL_STATES = ("escasez", "poco", "justo", "bien", "sobra")
+ARRIVAL_PLACES = ("alto_do_castro", "meira", "xinzo", "montesandeu", "castroloureiro", "castrovite")
+
+
+def check_arrivals(rel, records: list, errors: list[str]) -> None:
+    """Rules mirrored by galsim::arrivals_from_json (sim/src/arrivals.cpp), file llegadas.json (ADR 0091)."""
+    seen: dict = {}
+    groups: set = set()
+    brings: set = set()
+    places: set = set()
+    phrases: set = set()
+    for i, rec in enumerate(records):
+        if not isinstance(rec, dict):
+            continue
+        where = f"{rel}[{i}] ({rec.get('id')})"
+        kind = rec.get("tipo")
+        if kind == "parametro":
+            check_named_parameters(rel, where, rec, ARRIVAL_PARAMETERS, seen, errors)
+        elif kind == "grupo":
+            cause = rec.get("causa")
+            if cause not in ARRIVAL_CAUSES or cause in ("arruinada_fuego", "huerfano"):
+                errors.append(f"{where}: 'causa' de un grupo desconocida")
+                continue
+            if cause in groups:
+                errors.append(f"{where}: causa repetida")
+            groups.add(cause)
+            values = [rec.get(k) for k in ("sola", "pareja", "madre", "casa")]
+            if not all(is_int(v) and 0 <= v <= 100 for v in values):
+                errors.append(f"{where}: 'sola', 'pareja', 'madre' y 'casa' deben ser enteros de 0 a 100")
+            elif sum(values) != 100:
+                errors.append(f"{where}: los grupos deben sumar 100")
+        elif kind == "trae":
+            cause = rec.get("causa")
+            if cause not in ARRIVAL_CAUSES or cause == "arruinada_fuego":
+                errors.append(f"{where}: 'causa' desconocida")
+                continue
+            if cause in brings:
+                errors.append(f"{where}: causa repetida")
+            brings.add(cause)
+            if not is_int(rec.get("dias_comida")) or not 0 <= rec["dias_comida"] <= 365:
+                errors.append(f"{where}: 'dias_comida' debe ser un entero de 0 a 365")
+        elif kind == "lugar":
+            v = rec.get("vecino")
+            if v not in ARRIVAL_PLACES:
+                errors.append(f"{where}: 'vecino' debe ser un castro que pueda mandar gente")
+                continue
+            if v in places:
+                errors.append(f"{where}: vecino repetido")
+            places.add(v)
+            for k in ("de_donde", "a_donde"):
+                if not isinstance(rec.get(k), str) or not rec[k].strip():
+                    errors.append(f"{where}: falta '{k}'")
+        elif kind == "razon":
+            r = rec.get("razon")
+            if r not in ARRIVAL_REASONS:
+                errors.append(f"{where}: 'razon' desconocida")
+                continue
+            if rec.get("signo") not in (1, -1) or isinstance(rec.get("signo"), bool):
+                errors.append(f"{where}: 'signo' debe ser 1 o -1")
+                continue
+            which = rec.get("cual")
+            if which is not None and (r != "despensa" or which not in ARRIVAL_STATES):
+                errors.append(f"{where}: 'cual' solo para los estados de la despensa")
+            if not isinstance(rec.get("texto"), str) or not rec["texto"].strip():
+                errors.append(f"{where}: falta 'texto'")
+            phrases.add((r, which, rec.get("signo")))
+        else:
+            errors.append(f"{where}: 'tipo' desconocido")
+    for rid in ARRIVAL_PARAMETERS:
+        if rid not in seen:
+            errors.append(f"{rel}: falta el parámetro {rid}")
+    for c in ("hambre", "arruinada", "pleito", "parentesco", "sin_causa"):
+        if c not in groups:
+            errors.append(f"{rel}: faltan los grupos de {c}")
+        if c not in brings:
+            errors.append(f"{rel}: falta lo que trae {c}")
+    if "huerfano" not in brings:
+        errors.append(f"{rel}: falta lo que trae un huérfano")
+    for v in ARRIVAL_PLACES:
+        if v not in places:
+            errors.append(f"{rel}: faltan las palabras de {v}")
+    def has(r, which, sign):
+        return (r, which, sign) in phrases or (r, None, sign) in phrases
+    for r, sign in (("casa", 1), ("pariente", 1), ("brazos", 1), ("recelo", -1), ("muchos", -1),
+                    ("caracter", 1), ("caracter", -1), ("causa", 1), ("causa", -1)):
+        if not has(r, None, sign):
+            errors.append(f"{rel}: falta la frase de la razón {r} ({sign:+d})")
+    if len(seen) == len(ARRIVAL_PARAMETERS):
+        for st in ARRIVAL_STATES:
+            points = seen[f"acoger_puntos_despensa_{st}"]
+            if points != 0 and not has("despensa", st, 1 if points > 0 else -1):
+                errors.append(f"{rel}: falta la frase de la despensa «{st}»")
+        if seen["llegada_cuota_min"] > seen["llegada_cuota_max"]:
+            errors.append(f"{rel}: llegada_cuota_min no puede ser mayor que llegada_cuota_max")
+        for a, b in (("llegada_sola_edad_min", "llegada_sola_edad_max"), ("llegada_pareja_edad_min", "llegada_pareja_edad_max"),
+                     ("llegada_madre_edad_min", "llegada_madre_edad_max"), ("llegada_casa_edad_min", "llegada_casa_edad_max"),
+                     ("llegada_viejo_edad_min", "llegada_viejo_edad_max")):
+            if seen[a] > seen[b]:
+                errors.append(f"{rel}: {a} no puede ser mayor que {b}")
+        for a in ("llegada_pareja_edad_min", "llegada_madre_edad_min", "llegada_casa_edad_min"):
+            if seen[a] < seen["llegada_madre_hijo_min"]:
+                errors.append(f"{rel}: {a} debe ser al menos llegada_madre_hijo_min")
+
+
 MOUNTAIN_PARAMETERS = {
     # id: (unidad, mínimo, máximo, tipo) — twin of kParameters in sim/src/mountain.cpp (ADR 0075)
     "etapa1_dias": ("dias", 1, 3650, "int"), "etapa2_dias": ("dias", 1, 7300, "int"),
@@ -3837,7 +3982,7 @@ SCHEMA_CHECKS = {
     "construccion": check_construction, "necesidades": check_needs, "vida": check_life,
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
-    "despensa": check_larder, "lugar_terreno": check_terrain_places,
+    "despensa": check_larder, "llegadas": check_arrivals, "lugar_terreno": check_terrain_places,
     "suelo_vegetacion": check_ground_vegetation,
 }
 

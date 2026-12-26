@@ -190,6 +190,18 @@ inline constexpr std::uint32_t kLifeAskLoan = 903;     // target = the led perso
 inline constexpr std::uint32_t kLifeRepay = 904;       // target = the led person; p0 = a person of the house owed; p1 = % (1-100)
 inline constexpr std::uint32_t kLifeLendAnswer = 905;  // target = the led person; p0 = a person of the house that asks; p1 = 0 no / 1 half / 2 yes
 inline constexpr std::uint32_t kLifeForgive = 906;     // target = the led person; p0 = a person of the house that owes
+// The people from outside (ADR 0091, gente-de-fuera.md §4.2, §7.1; 940-949).
+// 940: speak on a 116 waiting for its assembly (El común): target = the
+// player's castro (or 0), p0 = the arrival's number, p1 = 1 for, 2 against,
+// 0 leave it to the houses. 941: another house takes them in (an errand; not
+// handled yet: kNoSystemYet). 942: Una vida's word (not yet).
+inline constexpr std::uint32_t kSpeakForArrival = 940;
+inline constexpr std::uint32_t kArrivalHost = 941;
+inline constexpr std::uint32_t kLifeSpeakFor = 942;
+constexpr bool is_arrival(std::uint32_t kind) noexcept { return kind >= kSpeakForArrival && kind <= kLifeSpeakFor; }
+// Proposal 116 «darle sitio» (gente-de-fuera.md §4.2): a decision kind of the
+// arrivals' vote, never an order (the houses bring it, not the player).
+inline constexpr std::uint32_t kTakeIn = 116;
 constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
 constexpr bool is_theft(std::uint32_t kind) noexcept { return kind >= kAskNeighbour && kind <= kAskAround; }  // 826-829 (0085)
 constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
@@ -210,7 +222,7 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
            is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
-           kind == kEncounter || kind == kRaid || is_economy(kind) || is_theft(kind);
+           kind == kEncounter || kind == kRaid || is_economy(kind) || is_theft(kind) || is_arrival(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

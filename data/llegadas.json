@@ -1,0 +1,1004 @@
+{
+ "esquema": "llegadas",
+ "version": 1,
+ "descripcion": "La gente de fuera (decisión 0087 §1, 49 b; diseño docs/diseno/gente-de-fuera.md, P1554–P1579; ADR 0091): cuántos piden sitio, por qué y quiénes, qué traen, cómo vota la asamblea «darle sitio» (116) y cuándo se hacen de aquí. Todo equilibrio salvo las causas y los grupos, [RECONSTRUCCIÓN]. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md.",
+ "registros": [
+  {
+   "id": "llegada_salida_base",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.12,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Salidas al año por cada 50 personas de un castro vecino en un año normal (§3.4, P1557; rango para calibrar 0,06–0,25)."
+  },
+  {
+   "id": "llegada_empuje_hambre",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 4,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Multiplicador del empuje con el hambre del vecino ≥ hambre_umbral de vecinos.json (§3.2, P1555)."
+  },
+  {
+   "id": "llegada_empuje_arruinada",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Multiplicador con una casa arruinada: un robo entre vecinos o un fuego del monte que le llegó en llegada_arruinada_dias (§3.2)."
+  },
+  {
+   "id": "llegada_pleito_base",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.25,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Parte de las salidas de un mes sin hambre ni casa arruinada que se cuenta como pleito de dentro (H1 a, P1572)."
+  },
+  {
+   "id": "llegada_pleito_sangre",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.333,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "De los pleitos, los que son «con sangre» (P1572): su castro puede reclamar (acoger_reclama_pleito)."
+  },
+  {
+   "id": "llegada_cuota_parentesco",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.55,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Cuota base = parentesco con nosotros / 100 × esto (§3.3, P1556)."
+  },
+  {
+   "id": "llegada_cuota_min",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.05,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Suelo de la cuota."
+  },
+  {
+   "id": "llegada_cuota_max",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.8,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Techo de la cuota."
+  },
+  {
+   "id": "llegada_cuota_fama_alta",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Fama nuestra ante el vecino ≥ fama_alta de vecinos.json."
+  },
+  {
+   "id": "llegada_cuota_fama_baja",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 0.6,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Fama ≤ fama_baja de vecinos.json."
+  },
+  {
+   "id": "llegada_cuota_comida_escasez",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 0.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Estado de la comida del castro «escasez» (la cuenta del núcleo, llegadas.hpp food_state)."
+  },
+  {
+   "id": "llegada_cuota_comida_poco",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 0.6,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Estado de la comida del castro «poco» (la cuenta del núcleo, llegadas.hpp food_state)."
+  },
+  {
+   "id": "llegada_cuota_comida_justo",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Estado de la comida del castro «justo» (la cuenta del núcleo, llegadas.hpp food_state)."
+  },
+  {
+   "id": "llegada_cuota_comida_bien",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1.1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Estado de la comida del castro «bien» (la cuenta del núcleo, llegadas.hpp food_state)."
+  },
+  {
+   "id": "llegada_cuota_comida_sobra",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Estado de la comida del castro «sobra» (la cuenta del núcleo, llegadas.hpp food_state)."
+  },
+  {
+   "id": "llegada_cuota_concordia_buena",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1.2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Concordia «buena» (P1350, la última mirada del mando)."
+  },
+  {
+   "id": "llegada_cuota_concordia_tensa",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Concordia «tensa» (P1350, la última mirada del mando)."
+  },
+  {
+   "id": "llegada_cuota_concordia_mala",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 0.6,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Concordia «mala» (P1350, la última mirada del mando)."
+  },
+  {
+   "id": "llegada_cuota_robo_nuestro",
+   "tipo": "parametro",
+   "unidad": "factor",
+   "valor": 0.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Cuota con un vecino al que fuimos a su castro (804) en llegada_cuota_robo_nuestro_dias (H2, P1573)."
+  },
+  {
+   "id": "llegada_cuota_robo_nuestro_dias",
+   "tipo": "parametro",
+   "unidad": "dias",
+   "valor": 365,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días que dura el freno de la cuota tras ir a su castro."
+  },
+  {
+   "id": "llegada_arruinada_dias",
+   "tipo": "parametro",
+   "unidad": "dias",
+   "valor": 365,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días que cuenta un robo entre vecinos o un fuego que le llegó para «casa arruinada»."
+  },
+  {
+   "id": "llegada_tope_anio",
+   "tipo": "parametro",
+   "unidad": "peticiones",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Peticiones al año como mucho (§3.4)."
+  },
+  {
+   "id": "llegada_casa_anios",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 5,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una casa entera como mucho cada tantos años."
+  },
+  {
+   "id": "llegada_votar_min_dias",
+   "tipo": "parametro",
+   "unidad": "dias",
+   "valor": 15,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Con menos días hasta la asamblea, se vota en la siguiente (§4.1)."
+  },
+  {
+   "id": "llegada_escasez_dias",
+   "tipo": "parametro",
+   "unidad": "dias",
+   "valor": 30,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Raya C de la cuenta del núcleo: tantos días de lo que come la casa (la despensa no guarda su memoria en la partida)."
+  },
+  {
+   "id": "llegada_pariente_suma",
+   "tipo": "parametro",
+   "unidad": "generaciones",
+   "valor": 4,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "«Pariente aquí»: suma de generaciones al antepasado común (§4.1)."
+  },
+  {
+   "id": "llegada_parentesco_edad",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 30,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "La causa «parentesco» del castro viejo: viuda o soltera de esta edad o más con un pariente aquí (§3.2)."
+  },
+  {
+   "id": "llegada_sola_edad_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 16,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una persona sola: edad mínima (§3.5)."
+  },
+  {
+   "id": "llegada_sola_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 45,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una persona sola: edad máxima (salvo viudas y viudos)."
+  },
+  {
+   "id": "llegada_pleito_hombre",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.85,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quien llega solo por un pleito es un hombre joven casi siempre (§3.5)."
+  },
+  {
+   "id": "llegada_pareja_edad_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 18,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una pareja: edad mínima de ella (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_pareja_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 40,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una pareja: edad máxima de ella (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_pareja_diferencia_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 8,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Él le lleva de 0 a tantos años (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_madre_edad_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 22,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una madre con críos: edad mínima (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_madre_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 40,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una madre con críos: edad máxima (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_casa_edad_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 30,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una casa entera: edad mínima de la mujer (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_casa_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 45,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una casa entera: edad máxima de la mujer (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_viejo_edad_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 55,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una casa entera: la madre de él, edad mínima (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_viejo_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 65,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una casa entera: la madre de él, edad máxima (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_crio_edad_max",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 12,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Edad máxima de los críos que vienen con sus padres (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "llegada_madre_hijo_min",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 18,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Una madre tiene al menos tantos años más que sus hijos (§3.5; gente de un castro de registro, sin pirámide: [RECONSTRUCCIÓN] técnica)."
+  },
+  {
+   "id": "acoger_escala",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.25,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Postura de una casa ante la 116 = suma de puntos × esto, entre −1 y 1 (técnico: los puntos de §4.2 a la escala de la asamblea)."
+  },
+  {
+   "id": "acoger_puntos_casa",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Es la casa que acoge (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_pariente",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Pariente de quien llega o de la casa que acoge en primer grado (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_brazos",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "El castro necesita brazos (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_caracter",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Generosidad de quien encabeza (signo) (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_causa_hambre",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Vienen con hambre y tienen parientes aquí (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_causa_pleito",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Trae un pleito detrás (salvo pariente) (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_recelo",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Recelo del castro con su castro (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_muchos",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Grupo de acoger_muchos o más (§4.2, P1561)."
+  },
+  {
+   "id": "acoger_puntos_despensa_escasez",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": -3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Su comida «escasez» (§4.2)."
+  },
+  {
+   "id": "acoger_puntos_despensa_poco",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": -2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Su comida «poco» (§4.2)."
+  },
+  {
+   "id": "acoger_puntos_despensa_justo",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": -1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Su comida «justo» (§4.2)."
+  },
+  {
+   "id": "acoger_puntos_despensa_bien",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 1,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Su comida «bien» (§4.2)."
+  },
+  {
+   "id": "acoger_puntos_despensa_sobra",
+   "tipo": "parametro",
+   "unidad": "puntos",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Su comida «sobra» (§4.2)."
+  },
+  {
+   "id": "acoger_brazos_personas",
+   "tipo": "parametro",
+   "unidad": "personas",
+   "valor": 40,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Menos de tantas personas en el castro: hacen falta brazos (§4.2; la obra parada por falta de gente aún no se lee)."
+  },
+  {
+   "id": "acoger_recelo_umbral",
+   "tipo": "parametro",
+   "unidad": "recelo",
+   "valor": 50,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Recelo con su castro desde el que pesa «de ésos no»."
+  },
+  {
+   "id": "acoger_muchos",
+   "tipo": "parametro",
+   "unidad": "personas",
+   "valor": 4,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Un grupo de tantos o más pesa en contra."
+  },
+  {
+   "id": "acoger_reclama_pleito",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Acogido un pleito con sangre, su castro reclama (§4.3, P1562): un conflicto B de peso 1 (aún no: se apunta el recelo)."
+  },
+  {
+   "id": "acoger_recelo",
+   "tipo": "parametro",
+   "unidad": "recelo",
+   "valor": 5,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Recelo de su castro al acoger a quien huía de un pleito con sangre."
+  },
+  {
+   "id": "rechazar_recelo",
+   "tipo": "parametro",
+   "unidad": "recelo",
+   "valor": 5,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Recelo de su castro al decirle que no con ofensa y el jugador en contra (§4.4)."
+  },
+  {
+   "id": "rechazar_recelo_sin_jugador",
+   "tipo": "parametro",
+   "unidad": "recelo",
+   "valor": 3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Lo mismo si lo decidieron las casas solas."
+  },
+  {
+   "id": "acoger_prestigio",
+   "tipo": "parametro",
+   "unidad": "prestigio",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Prestigio si sale que sí con el jugador a favor (§4.3)."
+  },
+  {
+   "id": "rechazar_prestigio",
+   "tipo": "parametro",
+   "unidad": "prestigio",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Prestigio que se pierde si sale que no con ofensa y el jugador en contra (§4.4)."
+  },
+  {
+   "id": "acoger_confianza",
+   "tipo": "parametro",
+   "unidad": "confianza",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Confianza de la casa que acoge si sale que sí con el jugador a favor."
+  },
+  {
+   "id": "rechazar_confianza",
+   "tipo": "parametro",
+   "unidad": "confianza",
+   "valor": 2,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Confianza que pierde la casa pariente que lo traía si el jugador habló en contra."
+  },
+  {
+   "id": "de_aqui_anios",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Años para hacerse de aquí (§5.2, P1565)."
+  },
+  {
+   "id": "de_aqui_edad",
+   "tipo": "parametro",
+   "unidad": "anios",
+   "valor": 7,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quien llega con menos años es de aquí desde el primer día."
+  },
+  {
+   "id": "vuelta_hambre",
+   "tipo": "parametro",
+   "unidad": "hambre",
+   "valor": 30,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Hambre de su castro bajo la que puede volver quien vino por hambre (§5.5, P1568)."
+  },
+  {
+   "id": "vuelta_prob",
+   "tipo": "parametro",
+   "unidad": "proporcion",
+   "valor": 0.3,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Probabilidad de volver, una vez al año."
+  },
+  {
+   "id": "vuelta_mes",
+   "tipo": "parametro",
+   "unidad": "mes",
+   "valor": 9,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "El primer día de este mes (tras la siega) se mira la vuelta."
+  },
+  {
+   "id": "grupo_hambre",
+   "tipo": "grupo",
+   "causa": "hambre",
+   "sola": 25,
+   "pareja": 30,
+   "madre": 25,
+   "casa": 20,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "grupo_arruinada",
+   "tipo": "grupo",
+   "causa": "arruinada",
+   "sola": 20,
+   "pareja": 30,
+   "madre": 20,
+   "casa": 30,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "grupo_pleito",
+   "tipo": "grupo",
+   "causa": "pleito",
+   "sola": 60,
+   "pareja": 25,
+   "madre": 5,
+   "casa": 10,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "grupo_parentesco",
+   "tipo": "grupo",
+   "causa": "parentesco",
+   "sola": 50,
+   "pareja": 30,
+   "madre": 20,
+   "casa": 0,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "grupo_sin_causa",
+   "tipo": "grupo",
+   "causa": "sin_causa",
+   "sola": 50,
+   "pareja": 30,
+   "madre": 20,
+   "casa": 0,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_hambre",
+   "tipo": "trae",
+   "causa": "hambre",
+   "dias_comida": 0,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_arruinada",
+   "tipo": "trae",
+   "causa": "arruinada",
+   "dias_comida": 0,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_pleito",
+   "tipo": "trae",
+   "causa": "pleito",
+   "dias_comida": 7,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_parentesco",
+   "tipo": "trae",
+   "causa": "parentesco",
+   "dias_comida": 10,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_sin_causa",
+   "tipo": "trae",
+   "causa": "sin_causa",
+   "dias_comida": 10,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "trae_huerfano",
+   "tipo": "trae",
+   "causa": "huerfano",
+   "dias_comida": 0,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "garcia_ramos_1909",
+    "tacito_germania"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Días de comida por persona que trae quien llega (§3.6, P1559; el ganado aún no). Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "lugar_alto_do_castro",
+   "tipo": "lugar",
+   "vecino": "alto_do_castro",
+   "de_donde": "del castro viejo",
+   "a_donde": "al castro viejo",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "lugar_meira",
+   "tipo": "lugar",
+   "vecino": "meira",
+   "de_donde": "de abajo",
+   "a_donde": "abajo",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "lugar_xinzo",
+   "tipo": "lugar",
+   "vecino": "xinzo",
+   "de_donde": "de la otra ladera",
+   "a_donde": "a la otra ladera",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "lugar_montesandeu",
+   "tipo": "lugar",
+   "vecino": "montesandeu",
+   "de_donde": "del otro lado del río",
+   "a_donde": "al otro lado del río",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "lugar_castroloureiro",
+   "tipo": "lugar",
+   "vecino": "castroloureiro",
+   "de_donde": "del paso",
+   "a_donde": "al paso",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "lugar_castrovite",
+   "tipo": "lugar",
+   "vecino": "castrovite",
+   "de_donde": "de más allá del monte",
+   "a_donde": "más allá del monte",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Palabras de Iria (§15): {de_donde} y {a_donde}."
+  },
+  {
+   "id": "razon_casa",
+   "tipo": "razon",
+   "razon": "casa",
+   "signo": 1,
+   "texto": "Lo tiene en su casa y responde por él",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_pariente",
+   "tipo": "razon",
+   "razon": "pariente",
+   "signo": 1,
+   "texto": "Es de los suyos",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_despensa_sobra",
+   "tipo": "razon",
+   "razon": "despensa",
+   "signo": 1,
+   "texto": "Le sobra comida",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1).",
+   "cual": "sobra"
+  },
+  {
+   "id": "razon_despensa_bien",
+   "tipo": "razon",
+   "razon": "despensa",
+   "signo": 1,
+   "texto": "Va bien de comida",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1).",
+   "cual": "bien"
+  },
+  {
+   "id": "razon_despensa_justo",
+   "tipo": "razon",
+   "razon": "despensa",
+   "signo": -1,
+   "texto": "Va justa",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1).",
+   "cual": "justo"
+  },
+  {
+   "id": "razon_despensa_poco",
+   "tipo": "razon",
+   "razon": "despensa",
+   "signo": -1,
+   "texto": "Va corta de comida",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1).",
+   "cual": "poco"
+  },
+  {
+   "id": "razon_despensa_escasez",
+   "tipo": "razon",
+   "razon": "despensa",
+   "signo": -1,
+   "texto": "No le llega para los suyos",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1).",
+   "cual": "escasez"
+  },
+  {
+   "id": "razon_brazos",
+   "tipo": "razon",
+   "razon": "brazos",
+   "signo": 1,
+   "texto": "Hacen falta brazos",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_caracter_si",
+   "tipo": "razon",
+   "razon": "caracter",
+   "signo": 1,
+   "texto": "Es de dar",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_caracter_no",
+   "tipo": "razon",
+   "razon": "caracter",
+   "signo": -1,
+   "texto": "Mira por lo suyo",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_causa_si",
+   "tipo": "razon",
+   "razon": "causa",
+   "signo": 1,
+   "texto": "Vienen con hambre y son de los nuestros",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_causa_no",
+   "tipo": "razon",
+   "razon": "causa",
+   "signo": -1,
+   "texto": "Trae un pleito detrás",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_recelo",
+   "tipo": "razon",
+   "razon": "recelo",
+   "signo": -1,
+   "texto": "De {habla} no se fía",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  },
+  {
+   "id": "razon_muchos",
+   "tipo": "razon",
+   "razon": "muchos",
+   "signo": -1,
+   "texto": "Son muchas bocas",
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Frase de Iria para la razón de una casa ante «darle sitio» (§15.1)."
+  }
+ ]
+}

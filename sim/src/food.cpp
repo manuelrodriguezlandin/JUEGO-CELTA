@@ -1,5 +1,7 @@
 #include "galsim/food.hpp"
 
+#include "galsim/arrivals.hpp"
+
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
@@ -1604,7 +1606,11 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
                 CastroFood& c = *castro_of(person.home);
                 const PersonId one[1] = {id};
                 const std::int64_t need = member_units(world, data_, demography_, one, today)[0] * c.unit_kcal / 100;
-                const std::int64_t brought = need * 7 * p.newcomer_weeks;
+                // ADR 0091: who comes asking to stay (or an orphan) brings what
+                // their cause says (llegadas.json "trae"), not a newcomer's weeks.
+                const bool asked = arrivals_ != nullptr && (reason == event_kind::move_reason::kArrival ||
+                                                            reason == event_kind::move_reason::kOrphan);
+                const std::int64_t brought = asked ? need * arrivals_->brought_days(id) : need * 7 * p.newcomer_weeks;
                 share(id).food += brought;
                 food_classes::add_mix(share(id).classes, brought, founding_mix());
                 c.ledger.arrived += brought;

@@ -96,6 +96,7 @@ struct GameOptions {
         f.mountain = true;  // the mountain that comes back (ADR 0075)
         f.larder = true;    // the larder in sight (ADR 0076), read-only
         f.trade = true;     // the barter inside the castro (E3 of the economy, §17)
+        f.arrivals = true;  // the people from outside (ADR 0091): only with the neighbours on
         return f;
     }();
     std::string data_dir;
@@ -637,6 +638,20 @@ private:
     // "Saldrá", "Va justo" or "Pinta mal" from what the houses told (P99).
     std::string outlook(const AssemblyDecision& decision) const;
     void show_votes(const AssemblyDecision& decision, bool probe, std::ostream& out) const;
+    // The people from outside (ADR 0091; arrivals_text.cpp).
+    const Arrival* arrival_of_person(PersonId id) const;
+    std::string foreign_mark(PersonId id) const;  // « (de fuera)» or empty
+    std::string arrival_from(const Arrival& a, bool game_voice) const;
+    std::string arrival_house(PersonId host) const;
+    std::string arrival_cause_words(const Arrival& a) const;
+    std::string arrival_group_words(const Arrival& a) const;
+    std::string arrival_who(const Arrival& a) const;
+    std::string arrival_line(const Event& e) const;  // the news of the events 160-164 (empty: none)
+    std::string arrival_card_line(PersonId id) const;
+    void show_take_in(const AssemblyDecision& d, bool probe, std::ostream& out) const;
+    void show_take_in_eve(std::int64_t day, std::ostream& out) const;
+    void show_arrivals(std::ostream& out) const;
+    void arrival_command(std::span<const std::string_view> words, std::ostream& out);
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
@@ -1300,6 +1315,7 @@ private:
     mutable std::uint32_t neighbours_named_ = 0;    // QM21: neighbours already named with their castro on this screen
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
+    const ArrivalsSystem* arrivals_ = nullptr;     // the people from outside (ADR 0091)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

@@ -50,6 +50,7 @@ void print_usage() {
         "                   (qué hace y dónde cada persona en la mañana, la tarde y la velada)\n"
         "  --vecinos        con --agenda, enciende los vecinos y su persecución, como galsim_texto (ADR 0063 §16.2.4)\n"
         "  --sin-trueque    con --agenda, apaga el trueque entre las casas (E3), como galsim_texto --sin-trueque\n"
+        "  --sin-llegadas   con --agenda --vecinos, apaga la gente de fuera (ADR 0091), como galsim_texto --sin-llegadas\n"
         "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente, como galsim_texto --sin-colocar\n"
         "  --help           muestra esta ayuda");
 }
@@ -181,6 +182,7 @@ int main(int argc, char** argv) {
     bool show_agenda = false;
     bool neighbours = false;
     bool trade = true;
+    bool arrivals = true;  // the people from outside (ADR 0091), with --vecinos
     bool sites = true;  // colocar (P1487)
 
     for (int i = 1; i < argc; ++i) {
@@ -201,6 +203,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-trueque") == 0) {
             trade = false;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-llegadas") == 0) {
+            arrivals = false;
             continue;
         }
         if (std::strcmp(arg, "--sin-colocar") == 0) {
@@ -285,6 +291,7 @@ int main(int argc, char** argv) {
         founding_options.trade = show_agenda && trade;  // the barter inside the castro (E3 of the economy), as the text game
         founding_options.neighbours = show_agenda && neighbours;  // as galsim_texto without --sin-vecinos (ADR 0063 §16.2.4)
         founding_options.sites = sites;  // colocar (P1487), as galsim_texto without --sin-colocar
+        founding_options.arrivals = show_agenda && neighbours && arrivals;  // ADR 0091, as galsim_texto without --sin-llegadas
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());

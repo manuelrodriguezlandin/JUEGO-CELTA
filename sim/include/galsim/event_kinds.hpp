@@ -445,6 +445,31 @@ inline constexpr std::uint32_t kLastInvestigationEvent = 139;
 // as planned that day (the harvest may end it before).
 inline constexpr std::uint32_t kMourning = 150;
 inline constexpr std::uint32_t kLastMourningEvent = 154;
+// 160-169: the people from outside (decision 0087 §1, ADR 0091; arrivals.hpp,
+// values with arrival_value). All recorded at dawn by the arrivals.
+// kArrival: someone asks to stay (or an orphan, with kOrphanArrives too):
+// subject = who leads them, object = the person whose house takes them in,
+// value = arrival_value::arrival (number, origin, cause, group, people, blood).
+inline constexpr std::uint32_t kArrival = 160;
+// kArrivalDecided: the assembly said yes or no to the 116, they leave before
+// it (no house left) or pass to another house (P1575): subject = who leads
+// them, object = the host (the new one when they pass), value =
+// arrival_value::outcome (number, what, origin, distrust added to their castro).
+inline constexpr std::uint32_t kArrivalDecided = 161;
+// kArrivalLeft: they left without a place, before the assembly, or went back
+// when the hunger was over: subject = who leads them, object = the settlement
+// they go to (0: a castro of records), value = arrival_value::outcome (number,
+// why, origin, 0, 0, people who left).
+inline constexpr std::uint32_t kArrivalLeft = 162;
+// kArrivalLocal: a person «de fuera» is «de aquí» (no line in the news):
+// subject = the person, object = 0, value = arrival_value::outcome (number,
+// why, origin, 0, kinship added to their castro).
+inline constexpr std::uint32_t kArrivalLocal = 163;
+// kOrphanArrives: an orphan of Alto do Castro comes with their nearest kin
+// heading a house here (0018 §9): subject = the orphan, object = that head,
+// value = the arrival's number.
+inline constexpr std::uint32_t kOrphanArrives = 164;
+inline constexpr std::uint32_t kLastArrivalEvent = 169;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -492,6 +517,9 @@ inline constexpr std::uint32_t kUnion = 1;          // goes to live with a new p
 inline constexpr std::uint32_t kFollowsParent = 2;  // a dependent child goes with a parent
 inline constexpr std::uint32_t kFounding = 3;       // joins the founders of a new settlement
 inline constexpr std::uint32_t kConflict = 4;       // its house leaves after a conflict (ADR 0063 §12.1.7)
+inline constexpr std::uint32_t kArrival = 5;        // comes from another castro to ask to stay (ADR 0091)
+inline constexpr std::uint32_t kReturn = 6;         // goes back to their castro (to 0: a castro of records)
+inline constexpr std::uint32_t kOrphan = 7;         // an orphan comes with their nearest kin heading a house (0018 §9)
 }  // namespace move_reason
 
 constexpr std::int64_t move_value(std::uint32_t origin, std::uint32_t reason) noexcept {
@@ -533,6 +561,9 @@ inline constexpr std::uint32_t kFoundingCap = 16;
 inline constexpr std::uint32_t kRaidBack = 17;     // the cattle came home: the house robbed
 inline constexpr std::uint32_t kRaidWounded = 18;  // ours came back wounded: every other house
 inline constexpr std::uint32_t kRaidFailed = 19;   // P1598: your 804 came back with nothing: the house robbed
+// The people from outside (ADR 0091; recorded by the prestige system).
+inline constexpr std::uint32_t kTookIn = 20;      // the assembly gave a place with your word for: the house that took them in
+inline constexpr std::uint32_t kTurnedAway = 21;  // you spoke against and the kin house that brought them is blamed
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

@@ -644,6 +644,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.conflicts = systems.conflicts;
     setup.mountain = systems.mountain;
     setup.larder = systems.larder;
+    setup.arrivals = systems.arrivals;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -853,6 +854,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       conflicts_(setup.conflicts),
       mountain_(setup.mountain),
       larder_(setup.larder),
+      arrivals_(setup.arrivals),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1215,6 +1217,13 @@ void TextGame::report(std::ostream& final_out) {
                 if (p.home == castro_) keep_last();  // the deaths of the castro, never cut (P1098)
                 break;
             }
+            case event_kind::kArrival:
+            case event_kind::kArrivalDecided:
+            case event_kind::kArrivalLeft:
+            case event_kind::kOrphanArrives:
+                // ADR 0091 (§7.1, Iria §15.1).
+                if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kMourning: {
                 // P854, P1549, E1 (Iria): the first day of a house's mourning, by whom and how long;
                 // nothing of the rite. «(un día, por la siega)» when the harvest leaves one day.
@@ -1237,6 +1246,11 @@ void TextGame::report(std::ostream& final_out) {
                 const SettlementId from = event_kind::move_origin(e.value);
                 if (reason == event_kind::move_reason::kFounding) {
                     ++founders[{from, e.object}];
+                    break;
+                }
+                // ADR 0091: who comes to ask, goes back or comes as an orphan has its own line.
+                if (reason == event_kind::move_reason::kArrival || reason == event_kind::move_reason::kReturn ||
+                    reason == event_kind::move_reason::kOrphan) {
                     break;
                 }
                 std::string why = reason == event_kind::move_reason::kUnion          ? ", con su pareja"
@@ -1855,6 +1869,13 @@ void TextGame::report(std::ostream& final_out) {
                 show_decision(d, out);
                 any = true;
             }
+            if (arrivals_ != nullptr && arrivals_->enabled()) {  // ADR 0091: the 116 of that day
+                for (const Arrival& a : arrivals_->arrivals()) {
+                    if (!a.decision || a.decision->day != day) continue;
+                    show_take_in(*a.decision, false, out);
+                    any = true;
+                }
+            }
             if (!any) out << "  No llevaste ninguna propuesta: la asamblea sigue con lo de siempre.\n";
         }
     }
@@ -2200,6 +2221,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         }
         if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
     }
+    show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
     for (const Order& o : world_.orders().all()) {
         if (o.status != OrderStatus::kPending || o.day != day || !order_kind::is_proposal(o.kind)) continue;
@@ -2769,6 +2791,7 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         out << ": sus oficios no se siguen en esta partida (no vive en " << settlement_name(castro_) << ").\n";
         return;
     }
+    if (const std::string card = arrival_card_line(id); !card.empty()) out << "\n  " << card;  // ADR 0091 (§15.1)
     out << "\n  OFICIO             NIVEL               CÓMO VA\n";
     std::vector<std::size_t> order(data.skills.size());
     for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
@@ -3037,7 +3060,7 @@ std::string TextGame::people_house_line(PersonId house, SettlementId settlement,
 
 std::string TextGame::people_person_line(PersonId id) const {
     const Person& p = world_.people().all()[id - 1];
-    std::string line = "    " + name_of(id) + ", " + (p.sex == Sex::Female ? "mujer" : "hombre") + " de " +
+    std::string line = "    " + name_of(id) + foreign_mark(id) + ", " + (p.sex == Sex::Female ? "mujer" : "hombre") + " de " +
                        std::to_string(People::age_years(p, world_.days_elapsed()));
     const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
     if (partner != kNobody) line += "; pareja de " + name_of(partner);
@@ -3928,6 +3951,14 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "gente") {
         show_people(out);
+        return true;
+    }
+    if (command == "llegadas") {  // ADR 0091
+        show_arrivals(out);
+        return true;
+    }
+    if (command == "acoger") {  // ADR 0091: order 940
+        arrival_command(rest, out);
         return true;
     }
     if (command == "ganado") {

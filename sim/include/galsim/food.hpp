@@ -78,6 +78,7 @@ class NeighbourSystem;
 class ConflictSystem;
 class LifeSystem;
 class MountainSystem;
+class ArrivalsSystem;
 class SkillsSystem;
 class ZonesSystem;
 struct LarderData;
@@ -1181,6 +1182,9 @@ public:
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
+    // The people from outside (ADR 0091, may be null): what someone who comes
+    // asking to stay brings (ArrivalsSystem::brought_days), at their move.
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
     const LarderData* larder_data() const noexcept { return larder_; }
     // E2d (901): the prestige it costs to open the reserve (can_spend).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
@@ -1257,6 +1261,8 @@ public:
     };
 
 private:
+    // ADR 0091: the arrivals read lo justo and el margen of a house (just_kcal, margin_line).
+    friend class ArrivalsSystem;
     struct Norm {
         bool found = false;  // false: no params (an option without an order)
         std::int64_t day = 0;
@@ -1383,6 +1389,7 @@ private:
     mutable std::vector<std::pair<PersonId, std::int64_t>> trade_just_;
     mutable std::int64_t trade_just_day_ = -1;
     const LarderData* larder_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
     mutable std::vector<std::pair<Fixed, Fixed>> forecast_points_;  // scratch of forecast_range
     // Derived (ADR 0029; never saved, not in the fingerprint): the children of
     // each person, appended as people are added (ids are dense and parents come

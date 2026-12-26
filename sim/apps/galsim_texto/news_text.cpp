@@ -50,6 +50,12 @@ NewsInfo TextGame::news_info(const Event& e) const {
             return valid(e.subject) && all[e.subject - 1].home == castro_ ? person(e.subject, 1) : person(e.subject, 3, news_group::kDeathAway);
         case event_kind::kUnion: return person(e.subject, 3, news_group::kUnion);
         case event_kind::kMourning: return house(e.object, 1);  // P1549: with the death, never joined
+        // ADR 0091 (P1569): who asks to stay is a decision with its order beside it (block 2,
+        // never cutting the time); the orphan, the departures and the changes of house, the castro's news.
+        case event_kind::kArrival: return house(e.object, 2);
+        case event_kind::kOrphanArrives:
+        case event_kind::kArrivalDecided: return house(e.object, 3);
+        case event_kind::kArrivalLeft: return person(e.subject, 3);
         case event_kind::kMove: return person(e.subject, 3, news_group::kMove);
         case event_kind::kWeather: return NewsInfo{4};
         case event_kind::kFoodShortage: return house(e.subject, 4, news_group::kRation);

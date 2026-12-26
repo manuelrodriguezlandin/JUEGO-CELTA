@@ -144,6 +144,11 @@ public:
     // Returns false for an unknown or dead person, an unknown settlement or a
     // move to the current home.
     bool move_person(PersonId person, SettlementId to, std::uint32_t reason);
+    // A living person with a home leaves the simulated world today (someone
+    // of a castro of records who goes back there, ADR 0091): their home is
+    // kNoSettlement and event_kind::kMove is recorded with destination 0.
+    // Returns false for an unknown or dead person or one without a home.
+    bool leave_world(PersonId person, std::uint32_t reason);
 
     // Player orders (orders.hpp, ADR 0022). submit_order queues an order for
     // request.day, which must be after today; returns its id or kNoOrder. Due
