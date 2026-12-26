@@ -573,6 +573,9 @@ def check_maps() -> None:
     ini = GAME / "Config" / "DefaultEngine.ini"
     if not ini.is_file():
         return
+    if "SecurityToken" in ini.read_text(encoding="utf-8"):
+        problem("DefaultEngine.ini: lleva lo que añade el editor (AndroidFileServer, con una clave): apártalo con "
+                "git stash o git checkout antes de subir; el repositorio es público")
     scripts = " ".join(p.read_text(encoding="utf-8") for p in sorted(TOOLS_UNREAL.glob("*.py")))
     for key, value in re.findall(r"^\s*(EditorStartupMap|GameDefaultMap)\s*=\s*(\S+)", ini.read_text(encoding="utf-8"),
                                  re.MULTILINE):
