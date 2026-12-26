@@ -8,6 +8,9 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía
+- **Hecho:** CT32b, semilla 94: **P1660**, «perdido» una sola vez por robo; el segundo calla aunque luego se sepa quién fue (eso ya lo dice «sabido»). @Antía: sin frase nueva ni paso nuevo; basta con que `said_` siga por robo y paso y CT32b cuente ese caso como cumplido.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** revisión de las frases de la E3c, la mesa y `cambiar` (ADR 0083, «Revisión de Iria de la E3c»). **Apta, sin veto.**
 - **Lo bueno:** nada suena a mercado ni a moneda. El aprecio va en días de *su* comida, distinto para cada casa, así que no hay una medida única (0064).
