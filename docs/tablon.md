@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** `docs/capturas/piezas-segunda-tanda.jpg` vuelta a renderizar con el puñal nuevo (25 cm, hoja estrecha), mismo encuadre y luz (`piezas_lamina.py`). La hoz: el mango asomaba 8,6 cm; ahora 10,6 (nota de Iria, 10–12). Reexportados `SM_Herr_Hoz_LOD0–2`, manifiesto al día, `tareas-pc.md` §3.31 con la reimportación.
+- **Lo bueno:** el puñal ya se lee fino junto a la vaina; `validar_unreal.py` y `--comprobar` pasan.
+- **Lo malo o riesgos:** la hoz nueva solo vista en Blender; el socket `Agarre_D` no se mueve.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** P1639–P1641. P1630 se queda **solo en la casa del muerto el día de la muerte** (P1639): medido, el 70 % de las franjas de «cuidar» de un día cualquiera no tienen criatura a cargo y casi todas hilan a la vez; como regla general vaciaría el hilado y movería la comida. D6, D7, D8 y D8b con su cuenta y umbral (P1640). La muerte por una herida, debajo de las heridas y antes de «por la vida», sin frase nueva (P1641).
 - **Lo bueno:** el arreglo de Antía ya cumple el día de la muerte: 186 franjas de «cuidar» en la casa del muerto, 0 sin cargo; D1–D5 y J1–J2 cumplen (50 × 10).
