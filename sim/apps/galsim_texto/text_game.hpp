@@ -658,6 +658,7 @@ private:
         PersonId house = kNobody;  // a member of the house it is about (Novedades, P1297)
         std::uint8_t block = 3;
         std::uint32_t variant = 0;  // P1643: a search for grain, 1 nobody had spare, 2 nobody wanted
+        bool errand = false;        // what came of your errand 910 (never joined)
     };
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
