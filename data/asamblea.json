@@ -244,6 +244,20 @@
       ],
       "certeza": "equilibrio",
       "documento": "docs/diseno/monte.md",
-      "nota": "Monte M1b (monte.md §10.6, P860–P862; ADR 0075). El año que os toca (años pares), la asamblea de invierno lleva sola la «a» con el trozo de la costumbre y sale salvo que las casas la tumben (sin tu voz, ni la confianza ni la inercia); si la llevas tú (la «b» para pararla u otro trozo con la «a»), se vota como las demás y, si pierde, queda la costumbre. Los años del castro viejo se rechaza. Pesos de Roi (§10.6), equilibrio sin medir; la «b» es la «a» con los signos cambiados. Razones propias de cada opción (P1010, frases de Iria, monte.md §10.17)."}
+      "nota": "Monte M1b (monte.md §10.6, P860–P862; ADR 0075). El año que os toca (años pares), la asamblea de invierno lleva sola la «a» con el trozo de la costumbre y sale salvo que las casas la tumben (sin tu voz, ni la confianza ni la inercia); si la llevas tú (la «b» para pararla u otro trozo con la «a»), se vota como las demás y, si pierde, queda la costumbre. Los años del castro viejo se rechaza. Pesos de Roi (§10.6), equilibrio sin medir; la «b» es la «a» con los signos cambiados. Razones propias de cada opción (P1010, frases de Iria, monte.md §10.17)."},
+    {"id": "para_fuera", "tipo": "propuesta", "codigo": 115, "nombre": "Lo que se pone para fuera", "estaciones": ["primavera", "verano", "otono", "invierno"],
+      "parametros": [
+        {"nombre": "clase (1 regalo, 2 convite; 3-5 llegarán con la E4c, los conflictos y la Fase 5)", "minimo": 1, "maximo": 5},
+        {"nombre": "vecino (su código en vecinos.json; solo los castros)", "minimo": 0, "maximo": 15, "libre": true},
+        {"nombre": "la cesta: la cosa y cuánto, en kg o cabezas (outside_value::basket; 0 en un convite)", "minimo": 0, "maximo": 268435455, "libre": true}
+      ],
+      "opciones": [
+        {"id": "a", "texto": "Un regalo para un vecino", "parametros": [1, 0, 0], "rebaja": null, "esfuerzo": 0.1, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
+        {"id": "b", "texto": "Convidar a un vecino después de la siega, para atarnos con ellos", "parametros": [2, 0, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
+        {"id": "c", "texto": "No dar nada fuera", "parametros": null, "por_defecto": true}
+      ],
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a de la economía (§19.3, P1501; ADR 0092): lo que el castro da a un vecino, repartido entre las casas por lo que les sobra (A1-A3, §18). Vecino y cesta los pone la orden (como la 114). Las casas a las que el reparto no pide nada votan solo por su confianza en ti (sin necesidad, esfuerzo ni reparto). El convite, solo de septiembre a diciembre (§19.5; Iria §19.15, 2). Pesos de Antía sin medir, para Roi. Sin datos del Noroeste sobre regalos entre castros [CONSENSO sobre la laguna]; analogías: Tácito, Germ. 15 y 22; Numancia."}
   ]
 }

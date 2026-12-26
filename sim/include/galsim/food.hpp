@@ -62,6 +62,7 @@
 #include "galsim/json.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/people.hpp"
+#include "galsim/outside.hpp"
 #include "galsim/trade.hpp"
 #include "galsim/world.hpp"
 
@@ -292,6 +293,45 @@ struct FoodParams {
     std::int32_t patience_max = 4;          // paciencia_max
     std::int32_t speech_patience_level = 5; // palabra_paciencia_nivel: her Palabra from here, one more round
     std::int32_t trade_life_wait_days = 0;  // espera_trueque_vida_dias (E-M27 lever; 0: off): no other offer to hers before this
+    // E4a (economia.md §18-§19, ADR 0092): what the castro gives out (115).
+    Fixed give_cap;                          // aporte_tope: never more than this of what a house may give
+    Fixed give_leader;                       // encabeza_parte: the house that heads, x its proportional share
+    Fixed give_generous;                     // aporte_generosa: what a generous head puts of what is asked
+    Fixed give_jealous;                      // aporte_celosa
+    Fixed give_some;                         // aporte_algo: «algo» from this of what it may give
+    Fixed give_much;                         // aporte_mucho: «mucho» from this
+    std::int32_t give_departure_days = 1;    // aporte_salida_dias: from the assembly to the departure
+    std::int32_t give_scarce_days = 30;      // aporte_escasez_dias: C of the core's state of the food
+    std::int32_t give_load_kg = 30;          // aporte_carga_kg: a carrier a load
+    std::int32_t give_small_heads = 4;       // aporte_cabezas_portador: sheep, goats or pigs a carrier
+    std::int32_t give_carriers_min = 2;      // aporte_portadores_min
+    std::int32_t gift_kcal_person = 2000;    // regalo_kcal_persona: a day of food of their castro, a head
+    std::int32_t gift_days_small = 1;        // regalo_dias_pequeno: below, «pequeño»
+    std::int32_t gift_days_big = 3;          // regalo_dias_grande: above, «grande»
+    std::int32_t gift_distrust_small = 5;    // regalo_recelo_pequeno
+    std::int32_t gift_distrust_good = 10;    // regalo_recelo_bueno
+    std::int32_t gift_distrust_big = 15;     // regalo_recelo_grande
+    std::int32_t gift_distrust_high = 50;    // regalo_recelo_alto: from here, half
+    Fixed gift_back_min;                     // regalo_vuelta_min
+    Fixed gift_back_max;                     // regalo_vuelta_max
+    std::int32_t gift_back_hunger = 50;      // regalo_vuelta_hambre: their hunger below this on a first day of a season
+    std::int32_t gift_back_days = 365;       // regalo_vuelta_dias
+    std::int32_t gift_unreturned_distrust = 5;  // regalo_sin_vuelta_recelo: the other castros towards who did not return it
+    std::int32_t feast_guest_days = 2;       // banquete_dias: days of food a guest
+    std::int32_t feast_castro_days = 1;      // banquete_dias_castro: for every one of the castro
+    std::int32_t feast_guests_max = 30;      // banquete_convidados_max (half their castro, at most this)
+    Fixed feast_factor;                      // banquete_factor: the distrust, x the gift's
+    std::int32_t feast_kinship = 5;          // banquete_parentesco
+    std::int32_t feast_month_from = 9;       // banquete_mes_desde (1-12)
+    std::int32_t feast_month_to = 12;        // banquete_mes_hasta
+    Fixed gift_prestige_share1;              // prestigio_regalo_parte_1: of what the castro keeps
+    Fixed gift_prestige_share2;              // prestigio_regalo_parte_2
+    Fixed gift_prestige_share3;              // prestigio_regalo_parte_3
+    std::int32_t gift_prestige1 = 2;         // prestigio_regalo_1
+    std::int32_t gift_prestige2 = 4;         // prestigio_regalo_2
+    std::int32_t gift_prestige3 = 6;         // prestigio_regalo_3
+    std::int32_t gift_prestige_cap = 10;     // prestigio_regalo_tope: in 365 days
+    std::int32_t gift_hoard = 3;             // prestigio_regalo_acaparar: out while a house is in escasez (cause 15)
 };
 
 struct ClimateParams {
@@ -439,9 +479,12 @@ struct FoodLedger {
     std::int64_t hunger_deaths = 0;
     std::int64_t arrived = 0;         // brought by people who came to live here
     std::int64_t wild = 0;            // hunted, fished and gathered (zones, ADR 0055)
+    // E4a (ADR 0092): what neighbours gave back for a gift (what the castro
+    // gives out goes with the feasts).
+    std::int64_t received = 0;
     std::int64_t stores() const noexcept {
-        return initial + arrived + harvested + milk + meat + acorns_gathered + seed_to_food + wild - eaten - lost_storage -
-               feasts - seed_from_food - departed;
+        return initial + arrived + harvested + milk + meat + acorns_gathered + seed_to_food + wild + received - eaten -
+               lost_storage - feasts - seed_from_food - departed;
     }
     friend bool operator==(const FoodLedger&, const FoodLedger&) = default;
 };
@@ -1104,6 +1147,73 @@ public:
     // saved with it keeps it), outside the hash and the block while off.
     void set_trade(bool on) noexcept { trade_ = on; }
     bool trade() const noexcept { return trade_; }
+    // E4a (economia.md §18-§19, ADR 0092; food_outside.cpp): what the castro
+    // gives out, the proposal 115. Off by default (FoundingOptions::outside);
+    // state (section 6 of the block, only if on), outside the hash until a
+    // 115 is carried out. Needs the neighbours. On the day of the assembly
+    // that passes a 115 the food says if what is spare does not reach (105);
+    // aporte_salida_dias later, in the morning (after the barter, before
+    // P118), each house puts by what it has above its margin (A1, the house
+    // that heads more, A3) with the state of that morning (P1498): events
+    // 104-106, read by the neighbours the same day. On the first day of each
+    // season a neighbour gives back a gift (107), to the houses that put.
+    void set_outside(bool on) noexcept { outside_ = on; }
+    bool outside() const noexcept { return outside_; }
+    std::uint32_t give_outs() const noexcept { return give_outs_; }  // 115 carried out (gifts and feasts that went out)
+    // A house in a plan (§18.3, §19.2): in house-id order.
+    struct GiveOutHouse {
+        PersonId house = kNobody;  // lowest member
+        PersonId head = kNobody;
+        std::vector<PersonId> members;
+        std::uint8_t state = 0;       // larder_code state of the thing (the food for a feast)
+        std::uint8_t state_after = 0; // ... once it has put (AP2)
+        bool food_scarce = false;     // its food in escasez (prestige 15)
+        std::int64_t can = 0;         // what it may give: above its margin (kcal; whole heads)
+        std::int64_t cap = 0;         // aporte_tope of it
+        std::int64_t asked = 0;       // what the reparto asks of it
+        std::int64_t puts = 0;        // what it puts (its character, the house that heads covers)
+        std::int32_t arms = 0;        // working adults
+        std::int32_t carries = 0;     // of them, who carry or help (brazos)
+        bool leader = false;          // the house that heads (A3)
+        std::uint8_t word = 0;        // outside_code::kNothing..kArms
+        std::uint8_t mask = 0;        // the food classes it gives from (never the grain kept for its seed)
+    };
+    struct GiveOutPlan {
+        std::uint32_t reason = 0;     // order_reason why it cannot be (kNone: it can)
+        std::uint8_t cls = 0;
+        std::uint8_t neighbour = 0;
+        std::uint8_t good = 0;        // trade_good (kGrain for a feast)
+        std::int64_t target = 0;      // what is needed (kcal of a food good; whole heads)
+        std::int64_t can_total = 0;   // sum of the caps: what is spare, at most
+        std::int64_t asked_total = 0;
+        std::int64_t put_total = 0;
+        std::int64_t missing = 0;     // target - put_total
+        std::int32_t carriers = 0;
+        std::int32_t guests = 0;      // a feast: who comes
+        std::int64_t use_kcal = 0;    // what goes, as food for them (heads by their meat and milk)
+        std::int64_t days_x10 = 0;    // ... in days of food of their castro x 10
+        bool any_scarce = false;      // some house of the castro in escasez of food
+        std::vector<GiveOutHouse> houses;
+        bool reaches() const noexcept { return missing <= 0; }
+    };
+    // The plan of a 115 as it would go out with the state of now (the
+    // assembly's vote and probe, the text, the departure): one definition.
+    GiveOutPlan give_out_plan(const World& world, SettlementId settlement, std::uint8_t cls, std::int64_t neighbour,
+                              std::int64_t basket) const;
+    // Why a 115 cannot be voted on `day` (order_reason; kNone: it can).
+    std::uint32_t give_out_reason(const World& world, SettlementId settlement, std::int64_t day, std::uint8_t cls,
+                                  std::int64_t neighbour, std::int64_t basket) const;
+    // The plans carried out today (derived, for the criteria; never saved).
+    std::span<const GiveOutPlan> gave(std::int64_t day) const noexcept {
+        return day == gave_day_ ? std::span<const GiveOutPlan>(gave_) : std::span<const GiveOutPlan>();
+    }
+    // The day a 115 voted on `assembly_day` goes out.
+    std::int64_t give_out_day(std::int64_t assembly_day) const noexcept { return assembly_day + data_.params.give_departure_days; }
+    // What a neighbour's gift is worth to the houses (the neighbours of the
+    // E4, and the criteria): the effect a delivery of `days_x10` days of
+    // food of their castro has on `neighbour` today (§19.4, §19.5).
+    outside_value::Delivery delivery_effect(const World& world, SettlementId settlement, std::uint8_t cls, std::uint8_t neighbour,
+                                            std::int64_t days_x10) const;
     // A trade done (derived, for the criteria and the test view; never saved):
     // the two houses (lowest members) and heads, what each gave, the value of
     // each side to each house before the trade (use value x need, kcal), the
@@ -1377,6 +1487,10 @@ private:
     // P1658 (ADR 0091): the day a couple or a house is given a place, what is
     // theirs and what the house that took them in gives them.
     void give_place(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups);
+    // E4a (food_outside.cpp): the 115 of the day (the «no llega» of the
+    // assembly day, the departure) and the gifts given back (first day of a season).
+    void give_out_run(World& world, CastroFood& castro);
+    void give_back(World& world, CastroFood& castro);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
     // E3 (food_trade.cpp): each house as the barter sees it this week (one
@@ -1446,6 +1560,10 @@ private:
     LendingStats lending_stats_{};
     bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
     bool trade_ = false;               // E3: state (section 5 of the block, only if on)
+    bool outside_ = false;             // E4a: state (section 6 of the block, only if on)
+    std::uint32_t give_outs_ = 0;      // E4a: 115 carried out (state; the hash marks the E4 from the first)
+    std::vector<GiveOutPlan> gave_;    // derived: the plans carried out on gave_day_
+    std::int64_t gave_day_ = -1;
     std::vector<TradeDone> trades_;    // derived: the trades of trades_day_
     std::int64_t trades_day_ = -1;
     TradeStats trade_stats_{};

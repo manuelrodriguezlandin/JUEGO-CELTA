@@ -167,6 +167,12 @@ struct FoundingOptions {
     // so that the hashes of before stay (E-M29); the text game and `galsim
     // --agenda` switch it on. Needs the food; kept in the saved game.
     bool trade = false;
+    // What the castro gives out (E4a of the economy, economia.md §18-§19; ADR
+    // 0092): the proposal 115, the aportes of each house, the gift and the
+    // feast. Off by default (the hashes of before stay, E-M36); the text game
+    // and `galsim --agenda` switch it on. Needs the food and the neighbours;
+    // kept in the saved game.
+    bool outside = false;
     // The people from outside (decision 0087 §1, ADR 0091): someone of a
     // neighbouring castro asks to stay now and then and the assembly votes
     // «darle sitio» (116). Off by default so that the hashes of before stay;

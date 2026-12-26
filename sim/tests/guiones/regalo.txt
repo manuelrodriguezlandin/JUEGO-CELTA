@@ -1,0 +1,23 @@
+# E4a de la economía (ADR 0092): lo que pone cada casa y el regalo. En la víspera de la
+# asamblea de otoño del primer año, un regalo de cebada a los de abajo (Meira): el sondeo con
+# «Lo que pone cada casa», la propuesta, la asamblea y, al día siguiente, la salida (lo que pone
+# cada casa con el estado de esa mañana, quien lleva la cesta) y la llegada. Con los vecinos
+# encendidos (la E4 los necesita). Se repite desde sus órdenes y se corta con guardar tras la
+# asamblea (la 115 aprobada, a un día de salir). Sigue hasta pasado un año.
+dia 200
+dia 200
+dia 200
+sondear regalo meira 80 cebada
+proponer regalo meira 80 cebada
+sondear convite meira
+dia
+# Mitad del año
+dia
+novedades
+dia 30
+dia 200
+dia 200
+dia 200
+dia 200
+dia 200
+fin

@@ -80,6 +80,12 @@ inline constexpr std::uint32_t kSettleProposal = 113;
 // would take; 1-6 = that one), p2 1 burn on the first good day / 0 not this
 // year. Unlike 113 it is a proposal already (is_proposal), voted like the rest.
 inline constexpr std::uint32_t kBurnShared = 114;
+// E4 of the economy (economia.md §19.3, P1501; ADR 0092): «lo que se pone
+// para fuera», what the castro gives a neighbour. p0 = the class
+// (outside_code::kGift, kFeast...; the option), p1 = the neighbour's code, p2 =
+// the basket (outside_value::basket; 0 for a feast). The food carries it out
+// on the day after the assembly (FoodSystem::give_out_reason, aporte_salida_dias).
+inline constexpr std::uint32_t kGiveOut = 115;
 // Answers to a dilemma (p0 dilemma number, p1 option, p2 amount, p3 insist).
 inline constexpr std::uint32_t kDilemmaSpringGap = 200;   // target: the house in need
 inline constexpr std::uint32_t kDilemmaRainOnCrop = 201;  // target: the settlement
@@ -223,7 +229,7 @@ constexpr bool is_zone(std::uint32_t kind) noexcept {
 }
 constexpr bool is_command(std::uint32_t kind) noexcept { return kind == kCommandErrand || kind == kImpose || kind == kChooseGoal; }
 constexpr bool is_proposal(std::uint32_t kind) noexcept {
-    return (kind >= kFirstProposal && kind <= kLastProposal) || kind == kBurnShared;
+    return (kind >= kFirstProposal && kind <= kLastProposal) || kind == kBurnShared || kind == kGiveOut;
 }
 constexpr bool is_mountain(std::uint32_t kind) noexcept { return kind == kBurn || kind == kAskHouseField || kind == kOpenPath; }
 constexpr bool is_build(std::uint32_t kind) noexcept { return kind >= kFirstBuild && kind <= kLastBuild; }

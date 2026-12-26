@@ -209,6 +209,45 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("paciencia_max", "vueltas", &FP::patience_max, 1, 10),
     islot<FP>("palabra_paciencia_nivel", "nivel", &FP::speech_patience_level, 0, 10),
     islot<FP>("espera_trueque_vida_dias", "dias", &FP::trade_life_wait_days, 0, 365),
+    // E4a (economia.md §18-§19, ADR 0092): what the castro gives out.
+    fslot<FP>("aporte_tope", "proporcion", &FP::give_cap, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("encabeza_parte", "factor", &FP::give_leader, Fixed::lit(1), Fixed::lit(2)),
+    fslot<FP>("aporte_generosa", "factor", &FP::give_generous, Fixed::lit(0.5), Fixed::lit(2)),
+    fslot<FP>("aporte_celosa", "factor", &FP::give_jealous, Fixed::lit(0.5), Fixed::lit(2)),
+    fslot<FP>("aporte_algo", "proporcion", &FP::give_some, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("aporte_mucho", "proporcion", &FP::give_much, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("aporte_salida_dias", "dias", &FP::give_departure_days, 1, 30),
+    islot<FP>("aporte_escasez_dias", "dias", &FP::give_scarce_days, 0, 120),
+    islot<FP>("aporte_carga_kg", "kg", &FP::give_load_kg, 5, 100),
+    islot<FP>("aporte_cabezas_portador", "cabezas", &FP::give_small_heads, 1, 20),
+    islot<FP>("aporte_portadores_min", "personas", &FP::give_carriers_min, 1, 10),
+    islot<FP>("regalo_kcal_persona", "kcal", &FP::gift_kcal_person, 500, 5000),
+    islot<FP>("regalo_dias_pequeno", "dias", &FP::gift_days_small, 0, 30),
+    islot<FP>("regalo_dias_grande", "dias", &FP::gift_days_big, 0, 60),
+    islot<FP>("regalo_recelo_pequeno", "recelo", &FP::gift_distrust_small, 0, 50),
+    islot<FP>("regalo_recelo_bueno", "recelo", &FP::gift_distrust_good, 0, 50),
+    islot<FP>("regalo_recelo_grande", "recelo", &FP::gift_distrust_big, 0, 50),
+    islot<FP>("regalo_recelo_alto", "recelo", &FP::gift_distrust_high, 0, 100),
+    fslot<FP>("regalo_vuelta_min", "proporcion", &FP::gift_back_min, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("regalo_vuelta_max", "proporcion", &FP::gift_back_max, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("regalo_vuelta_hambre", "hambre", &FP::gift_back_hunger, 0, 100),
+    islot<FP>("regalo_vuelta_dias", "dias", &FP::gift_back_days, 30, 730),
+    islot<FP>("regalo_sin_vuelta_recelo", "recelo", &FP::gift_unreturned_distrust, 0, 50),
+    islot<FP>("banquete_dias", "dias", &FP::feast_guest_days, 0, 10),
+    islot<FP>("banquete_dias_castro", "dias", &FP::feast_castro_days, 0, 10),
+    islot<FP>("banquete_convidados_max", "personas", &FP::feast_guests_max, 1, 100),
+    fslot<FP>("banquete_factor", "factor", &FP::feast_factor, Fixed::lit(1), Fixed::lit(3)),
+    islot<FP>("banquete_parentesco", "parentesco", &FP::feast_kinship, 0, 20),
+    islot<FP>("banquete_mes_desde", "mes", &FP::feast_month_from, 1, 12),
+    islot<FP>("banquete_mes_hasta", "mes", &FP::feast_month_to, 1, 12),
+    fslot<FP>("prestigio_regalo_parte_1", "proporcion", &FP::gift_prestige_share1, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("prestigio_regalo_parte_2", "proporcion", &FP::gift_prestige_share2, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("prestigio_regalo_parte_3", "proporcion", &FP::gift_prestige_share3, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("prestigio_regalo_1", "prestigio", &FP::gift_prestige1, 0, 20),
+    islot<FP>("prestigio_regalo_2", "prestigio", &FP::gift_prestige2, 0, 20),
+    islot<FP>("prestigio_regalo_3", "prestigio", &FP::gift_prestige3, 0, 20),
+    islot<FP>("prestigio_regalo_tope", "prestigio", &FP::gift_prestige_cap, 0, 50),
+    islot<FP>("prestigio_regalo_acaparar", "prestigio", &FP::gift_hoard, 0, 20),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -380,6 +419,12 @@ std::string parse_food(const json::Value& document, FoodData& data) {
     }
     if (p.day_milk_from > p.day_milk_to || p.day_shortage_from > p.day_shortage_to) {
         return "comida: a window ends before it starts";
+    }
+    // E4a (ADR 0092): twins of the pairs of check_food.
+    if (p.give_some > p.give_much || p.gift_days_small > p.gift_days_big || p.gift_distrust_small > p.gift_distrust_good ||
+        p.gift_distrust_good > p.gift_distrust_big || p.gift_back_min > p.gift_back_max || p.feast_month_from > p.feast_month_to ||
+        p.gift_prestige_share1 > p.gift_prestige_share2 || p.gift_prestige_share2 > p.gift_prestige_share3) {
+        return "comida: a low value of the E4 above its high one";
     }
     return {};
 }
@@ -1018,6 +1063,11 @@ FoodSystem::Norm FoodSystem::norm(std::uint32_t kind, SettlementId settlement, s
 FoodSystem::NormEnd FoodSystem::norm_end(const World& world, std::uint32_t kind, SettlementId settlement, std::int64_t day,
                                          const std::array<std::int64_t, 3>& approved) const {
     NormEnd end;
+    if (kind == order_kind::kGiveOut && outside_) {  // E4a: it is carried out the day it goes out
+        end.day = give_out_day(day);
+        end.why = 3;
+        return end;
+    }
     if (!executes(kind)) return end;
     const auto sooner = [&](std::int64_t when, std::uint8_t why) {
         if (when < end.day) {
@@ -2514,6 +2564,12 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     if (trade_ && p.trade_houses > 0 && p.trades_per_week > 0 && today % 7 == p.trade_weekday) {
         trade_week(world, castro, groups, ids);
     }
+    // E4a (ADR 0092): the 115 of the day, after the barter (the state of the
+    // morning of the departure, P1498), and a gift given back.
+    if (outside_) {
+        give_out_run(world, castro);
+        give_back(world, castro);
+    }
     if (p.help_days > 0) {
         std::vector<std::int64_t> stock(groups.size()), need_of_house(groups.size());
         for (std::size_t g = 0; g < groups.size(); ++g) {
@@ -3258,6 +3314,12 @@ std::uint64_t FoodSystem::state_hash() const noexcept {
         for (const std::int64_t v : f.params) h = hash_mix(h, static_cast<std::uint64_t>(v));
     }
     if (trade_) h = hash_mix(h, 0x45335452U);  // E3 on (the hashes without it keep)
+    // E4a: from the first 115 carried out (the hashes without one keep, E-M36).
+    if (outside_ && give_outs_ > 0) {
+        h = hash_mix(h, 0x45344120U);
+        h = hash_mix(h, give_outs_);
+        for (const CastroFood& c : settlements_) h = hash_mix(h, static_cast<std::uint64_t>(c.ledger.received));
+    }
     return h;
 }
 
@@ -3307,7 +3369,8 @@ void FoodSystem::save(Writer& out) const {
     // share (E2a, §16.2).
     const bool lending_state = !debts_.empty() || !repaid_.empty() || next_debt_ > 1 || !told_.empty() || !waits_.empty();
     // Section 5 (E3): section 4 always written, then the barter's flags.
-    out.u8(trade_ ? 5 : lending_state ? 4 : 3);
+    // Section 6 (E4a): section 5 always written (its flags may be 0), then the E4's.
+    out.u8(outside_ ? 6 : trade_ ? 5 : lending_state ? 4 : 3);
     for (const CastroFood& c : settlements_) {
         out.i64(c.ledger.wild);
         for (const std::int64_t v : c.level) out.i64(v);
@@ -3324,7 +3387,7 @@ void FoodSystem::save(Writer& out) const {
         for (const std::int64_t v : s.classes) out.i64(v);
     }
     // Section 4 (E2c-2): the debts and the loans paid back, only if any.
-    if (lending_state || trade_) {
+    if (lending_state || trade_ || outside_) {
         const auto list = [&](const std::vector<PersonId>& ids) {
             out.u32(static_cast<std::uint32_t>(ids.size()));
             for (const PersonId id : ids) out.u32(id);
@@ -3364,7 +3427,12 @@ void FoodSystem::save(Writer& out) const {
         out.u32(static_cast<std::uint32_t>(ordered_.size()));
         for (const std::uint32_t id : ordered_) out.u32(id);
     }
-    if (trade_) out.u8(1);  // section 5: bit 0, the barter on
+    if (trade_ || outside_) out.u8(trade_ ? 1 : 0);  // section 5: bit 0, the barter on
+    if (outside_) {  // section 6: the E4 on, the 115 carried out and what neighbours gave back
+        out.u8(1);
+        out.u32(give_outs_);
+        for (const CastroFood& c : settlements_) out.i64(c.ledger.received);
+    }
 }
 
 bool FoodSystem::load(Reader& in) {
@@ -3426,6 +3494,8 @@ bool FoodSystem::load(Reader& in) {
     std::vector<std::uint32_t> ordered;
     std::uint32_t next_debt = 1;
     bool trade = false;
+    bool outside = false;
+    std::uint32_t give_outs = 0;
     if (count > 0) {
         has_weather = in.boolean();
         weather.year = in.i32();
@@ -3484,7 +3554,7 @@ bool FoodSystem::load(Reader& in) {
         }
         if (!in.at_end()) {
             const std::uint8_t section = in.u8();
-            if (section < 1 || section > 5) return false;
+            if (section < 1 || section > 6) return false;
             for (CastroFood& c : castros) {
                 c.ledger.wild = in.i64();
                 if (c.ledger.wild < 0 || c.ledger.wild > kMaxLedger) return false;
@@ -3599,8 +3669,18 @@ bool FoodSystem::load(Reader& in) {
             }
             if (section >= 5) {
                 const std::uint8_t flags = in.u8();
-                if (!in.ok() || flags != 1) return false;
-                trade = true;
+                if (!in.ok() || flags > 1 || (flags != 1 && section == 5)) return false;
+                trade = flags == 1;
+            }
+            if (section >= 6) {
+                const std::uint8_t flags = in.u8();
+                give_outs = in.u32();
+                if (!in.ok() || flags != 1 || give_outs > 1000000) return false;
+                outside = true;
+                for (CastroFood& c : castros) {
+                    c.ledger.received = in.i64();
+                    if (!in.ok() || c.ledger.received < 0 || c.ledger.received > kMaxLedger) return false;
+                }
             }
             if (!in.at_end()) return false;
         }
@@ -3623,6 +3703,10 @@ bool FoodSystem::load(Reader& in) {
     ordered_ = std::move(ordered);
     next_debt_ = next_debt;
     trade_ = trade;
+    outside_ = outside;
+    give_outs_ = give_outs;
+    gave_.clear();
+    gave_day_ = -1;
     trades_.clear();
     trades_day_ = -1;
     trade_pending_.clear();
