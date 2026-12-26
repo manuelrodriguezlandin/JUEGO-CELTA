@@ -41,10 +41,11 @@
 
 `outside_text.cpp`: la 115 en el menú de la asamblea solo con la E4 y los vecinos encendidos (los guiones de antes, que van con `--sin-vecinos`, no cambian); `proponer|sondear para_fuera a <vecino> <n> <cosa>` (alias `regalo <vecino> <n> <cosa>` y `convite <vecino>`); «Lo que pone cada casa» en el sondeo y en la propuesta, con las palabras de Iria (§19.16); el parte del día de la asamblea («no llega»), de la salida (quién puso, quién no, quién lleva la cesta, que llegó) y de la vuelta. La norma aprobada acaba el día que sale. Guion `sim/tests/guiones/regalo.txt` (pruebas `texto_regalo`, `texto_regalo_guardar`) y caso «se ve» `regalo`.
 
-## Medido (release, `galsim_economy_criteria --e4`, 20 × 10 «regala» y «nunca», 200 pares; 78 s)
+## Medido (release, `galsim_economy_criteria --e4 --comprobar`, 20 × 10 «regala» y «nunca», 200 pares; 78–89 s)
 
 | Criterio | Resultado |
 |---|---|
+| Salen | 200 propuestas, 172 aprobadas, 168 salen (10 con menos de lo acordado, 4 sin nada) |
 | AP1, AP8 | 0 de 1053 casas que ponen estaban bajo su margen: cumple |
 | AP2 | 0 bajan de estado: cumple |
 | AP3 | dentro de cada reparto, «sobra» 0,039 y «para un año malo» 0,037 de lo que pueden dar (+4 %): cumple |
@@ -55,7 +56,7 @@
 | **E-M30** | **no cumple:** los robos de los de abajo no se mueven (23 y 23). El robo no lee el recelo y solo lee la fama por umbrales (`fama_alta` 70): un regalo la sube 2–7 desde 50 y vuelve 1 al mes. Es de los pesos de los vecinos (ADR 0063), como prevé §19.11: a Roi |
 | E-M31 | 168 de 168 regalos vuelven en el año (el hambre de los de abajo baja de 50 casi siempre algún primer día de estación); la vuelta, entre 0,51 y 1,00 de lo dado: cumple |
 | E-M36 | 200 pares de un año, con la E4 sin usar y sin ella: la misma huella cada día y la misma cuenta de la comida: cumple |
-| E-M37 | +7 ns por persona-día en la comida con un regalo cada otoño (≤ 20): cumple |
+| E-M37 | +7 y +13 ns por persona-día en la comida con un regalo cada otoño, en dos pasadas (≤ 20): cumple. Sin ninguna 115 cuesta dos `is_assembly_day` al día: `galsim_bench --fundacion --perfil --despensa --conflictos`, con y sin `--sin-e4` (nuevo), da la comida en 528–627 y 582–583 ns por persona-día, dentro del ruido de la máquina compartida |
 
 ## Lo que falta de la E4a (y por qué)
 

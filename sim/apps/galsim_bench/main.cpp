@@ -147,6 +147,7 @@ int run(int argc, char** argv) {
     bool arrivals = false;
     bool larder = false;
     bool no_trade = false;
+    bool no_outside = false;  // E4a (ADR 0092): --sin-e4
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
         const char* arg = argv[i];
@@ -206,6 +207,10 @@ int run(int argc, char** argv) {
             larder = true;  // the larder in sight (ADR 0076), read-only
             continue;
         }
+        if (std::strcmp(arg, "--sin-e4") == 0) {
+            no_outside = true;  // E4a: what the castro gives out off with --despensa
+            continue;
+        }
         if (std::strcmp(arg, "--sin-e3") == 0) {
             no_trade = true;  // E3: the barter off with --despensa
             continue;
@@ -231,7 +236,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos [--llegadas]] [--monte] [--despensa [--sin-e3]]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos [--llegadas]] [--monte] [--despensa [--sin-e3] [--sin-e4]]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -372,7 +377,7 @@ int run(int argc, char** argv) {
         options.mountain = mountain;
         options.larder = larder;
         options.trade = larder && !no_trade;  // as the text game (E3)
-        options.outside = larder && !no_trade;  // E4a (ADR 0092), as the text game: with --conflictos it can give out
+        options.outside = larder && !no_trade && !no_outside;  // E4a (ADR 0092), as the text game: with --conflictos it can give out
         options.arrivals = arrivals && conflicts;  // ADR 0091
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
