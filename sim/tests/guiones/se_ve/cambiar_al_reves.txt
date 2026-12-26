@@ -1,0 +1,11 @@
+# C1, C2, C3 y M7 (QA mesa-fuera, semilla 42, El común): el mismo par al revés se avisa al escribir
+# (antes, se aceptaba y la orden salía rechazada al día siguiente); una cantidad demasiado grande dice
+# que la casa no tiene tanto; la 910 solo da la línea de su resultado; «mesa» en El común.
+dia
+semana 4
+cambiar Deocena Burnus ovejas por 25 cebada
+cambiar Burnus Deocena cebada por 1 oveja
+cambiar Deocena Burnus ovejas por 99999 cebada
+mesa
+dia
+fin

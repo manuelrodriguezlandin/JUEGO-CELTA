@@ -7,3 +7,6 @@ acoger 1 si
 seguir
 gente
 oficios Aetura
+# F6 (QA mesa-fuera): antes de la asamblea, «llegadas» ya no pone a nadie bajo «De fuera»; la ficha de
+# Tridia («con su madre») sale en el «llegadas» de después de la asamblea.
+llegadas

@@ -1,0 +1,14 @@
+# F1 (QA mesa-fuera): el día que llega Aetura a la casa de Praenia (semilla 19, Una vida, 1-VI-300),
+# la copia del día vivido nombra a los que llegan como el mundo (antes, «Sin nombre [153]»).
+ver-todos
+llevar Praenia
+dias 70
+casa
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+casa
+fin

@@ -122,3 +122,22 @@ Sin veto. Todas en el registro sobrio de la guía de habla; tratamiento «os» c
 | P1688 (2) | Él: «Son muchos hermanos y allí no hay tierra para todos.»; ella: «Son muchas hermanas y allí no hay sitio para todas.» | Lo mismo; ficha: «Eran muchos hermanos y allí no había tierra para todos.» | [RECONSTRUCCIÓN] por analogía con sociedades campesinas con tierra escasa; «tierra» solo para hombres para no afirmar una herencia de la tierra por línea femenina o masculina que no consta |
 | P1688 (3) | «Ya no le queda nadie allí.» | Lo mismo; ficha: «Allí ya no le quedaba nadie.» | 25 años es edad adulta de sobra con la demografía de la biblia (esperanza al nacer baja, adultez ~15–20): plausible [RECONSTRUCCIÓN] |
 | P1686 | Cabecera «LO QUE SE DICE DE CADA CASA» y, por casa, «{casa}: les sobran {a}; les falta {b}.» o «{casa}: no se dice nada.» | `trueque`, El común y Una vida | Mismas palabras de estado que P1684; nada nuevo |
+## Arreglos (Antía, 26-12)
+
+Rama `claude/qa-mesa-fuera-arreglos` (sobre `claude/vigilant-euler-9wrezh` + esta QA + `claude/iria-frases-31`). Solo los fallos de código; M2, M3, M5, M6, F2, F4, F5, M8, F7, N1 y C4 quedan para la segunda vuelta. Cada arreglo tiene su caso «se ve» en `sim/tests/guiones/se_ve/`.
+
+| # | Arreglo | Caso «se ve» |
+|---|---|---|
+| F1 | Quien llega al alba del día vivido solo existe aún en la copia: el mundo lo nombra al dar ese día. `TextGame::name_of` y `plain_name` toman el nombre de la copia (su `NamingSystem`, con la misma partida y las mismas órdenes, nombra igual que lo hará el mundo) y, para el número de repetido, la gente y las casas de la copia. Ya no sale «Sin nombre» en Una vida ni con `llevar`. | `llegada_copia_vida`, `llegada_copia_llevar` |
+| M1 | En el núcleo (`FoodSystem::trade_order`): cada vuelta nueva (912 o 915) con una casa borra su contraoferta de hoy antes de contestar; si esa vuelta trae otra, se vuelve a poner. Tras «Lo dejamos aquí» no queda nada que aceptar («Hoy nadie te ha hecho una contraoferta.»). Las contraofertas son derivadas del día: ni partida ni huella cambian. Si la última vuelta fue con otra casa, `aceptar` dice «Le dices a {casa}: «Trato hecho.»» [→ IRIA]. | `mesa_superada`, `mesa_otra_casa` |
+| M4 | `trueque` funciona en Una vida, solo de lectura (la misma pantalla que en El común), y sale en la ayuda del modo persona («lo que se suele dar en el castro» [→ IRIA]). | `mesa_trueque_vida` |
+| M7 | `mesa` en Una vida antes de que se lleve la comida: «La mesa se abre mañana: hoy aún no se lleva la comida de cada casa.»; en El común: «La mesa es de «Una vida».» [→ IRIA]. | `mesa_trueque_vida`, `cambiar_al_reves` |
+| C1 | `cambiar` mira también las 910 de mañana ya dadas: el mismo par, en cualquier orden, da «Esta semana ya les propusiste un trato a esas dos casas.» al escribir (P686). | `cambiar_al_reves` |
+| C2 | La 940 se llama «Hablar en la asamblea por quien llega» (la 941, «Que otra casa acoja a quien llega»; la 942, «Tu palabra sobre quien llega») [→ IRIA]. La 910 aplicada no da «orden N (…): aplicada.»: basta la línea de su resultado. | `llegada_nombres`, `cambiar_al_reves` |
+| C3 | Con más de lo que se puede escribir, o más de lo que tiene la casa B: «Es más de lo que tiene la casa de {B}.» [→ IRIA]. | `cambiar_al_reves` |
+| F3 | Las líneas de la llegada, la 116 (víspera y asamblea), `llegadas`, la ficha y la orden 940 usan `name_of` (número si otro vivo del castro se llama igual). Cambian `texto_llegada` y `se_ve/llegada.esperado`: Aetura [152] y Clutamus [70] llevan ahora su número, porque viven otra Aetura y otro Clutamus. | `llegada_nombres` |
+| F6 | `llegadas` no pone bajo «De fuera:» a quien aún espera la asamblea; sale solo bajo «Esperan…», con «Duerme en la casa de {A}». `se_ve/llegada.txt` dependía del fallo (la ficha de Tridia salía en el `llegadas` de antes de votar): ahora lleva un `llegadas` después de la asamblea. | `llegada_nombres`, `llegada` |
+| N2 | «Tres casas cambian ganado por grano: las casas de A, B y C.» (hasta cuatro por nombre; con más, tres y «y N más», como las demás juntadas). | `trueque_tres` (semilla 10) |
+| P1658 | Las frases de Iria (0091, «Iria, 26-12»): «… les da lo que puede, pero no les llega hasta la siega.» y «… no puede darles nada: empiezan con lo que les queda de lo que traían.». Y su línea de la simiente sin comida, aparte y antes: «La casa de {A} les da la simiente de su primer campo.» (en 30 partidas de 100 «seguir» no ha salido nunca). | `llegada_les_da` (semilla 8) |
+
+Ninguna huella de oro cambia.

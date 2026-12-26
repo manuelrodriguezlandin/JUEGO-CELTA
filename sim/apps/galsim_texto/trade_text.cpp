@@ -161,7 +161,19 @@ std::vector<TextGame::TradeNews> TextGame::trade_report_lines(std::int64_t from,
         if (n >= 3 && all_heads_for_grain) {
             std::string words = n <= 10 ? std::string(kNumber[n]) : std::to_string(n);
             words[0] = static_cast<char>(words[0] - 'a' + 'A');
-            out.push_back(TradeNews{day, words + " casas cambian ganado por grano.", kNobody, 4});  // P1643: the usual
+            // N2 (QA mesa-fuera): which, as the other joined lines (up to four by name; more, three and «y N más»).
+            std::vector<PersonId> heads;
+            for (const TradeNews& l : trades) {
+                const PersonId h = house_head(l.house);
+                if (std::find(heads.begin(), heads.end(), h) == heads.end()) heads.push_back(h);
+            }
+            std::string names;
+            const std::size_t named = heads.size() <= 4 ? heads.size() : 3;
+            for (std::size_t k = 0; k < named; ++k) {
+                names += (k == 0 ? "" : k + 1 == named && heads.size() <= 4 ? " y " : ", ") + name_of(heads[k]);  // F3: the number if repeated
+            }
+            if (heads.size() > 4) names += " y " + std::to_string(heads.size() - 3) + " más";
+            out.push_back(TradeNews{day, words + " casas cambian ganado por grano: las casas de " + names + ".", kNobody, 4});  // P1643
         } else {
             for (TradeNews& l : trades) out.push_back(std::move(l));
         }

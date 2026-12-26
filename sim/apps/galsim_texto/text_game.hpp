@@ -699,6 +699,7 @@ private:
     std::string arrival_group_words(const Arrival& a) const;
     std::string arrival_who(const Arrival& a) const;
     std::string arrival_line(const Event& e) const;  // the news of the events 160-164 (empty: none)
+    std::string arrival_seed_line(const Event& e) const;  // P1658: the seed given without food (Iria)
     std::string arrival_card_line(PersonId id) const;
     void show_take_in(const AssemblyDecision& d, bool probe, std::ostream& out) const;
     void show_take_in_eve(std::int64_t day, std::ostream& out) const;

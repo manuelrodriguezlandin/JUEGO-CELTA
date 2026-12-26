@@ -1,0 +1,17 @@
+# N2 (QA mesa-fuera, semilla 10, El común): «Tres casas cambian ganado por grano.» dice cuáles
+# (31-VII-298), como las demás juntadas.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin
