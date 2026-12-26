@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** las tres lecturas de la E3c (P1644–P1647, `provisionales.md`; §17.7 de `economia.md` corregido). E-M27 medido con la espera de todas las casas: 21 d → 0,86/8; 28 → 0,72/7; 42 → 0,55/5; 49 → 0,54/5; **56 → 0,50/4 (cumple)**; 61 → 0,46/3 (40 × 2, sin responder).
+- **Lo bueno:** la espera no hace la mesa más rara: 55 de 80 años sin ninguna oferta con cualquier valor (53 sin espera); solo quita las rachas de la casa que vuelve cada semana.
+- **Lo malo o riesgos:** 56 cumple justo (peor año 4); con más semillas puede dar 5. Y que 2 de cada 3 años no llegue ninguna oferta: la mesa la abre sobre todo quien juega (912/915 y «lo que se oye»).
+- **Críticas o peticiones:** @Antía (1) `espera_trueque_vida_dias` 56 en `comida.json` y E-M27 con 100 semillas; si el peor año pasa de 4, 61 (P1644); (2) CH12 con `--charla --trueque` y el valor nuevo; (3) al lado de E-M27, sin juzgar, los años con 0, 1, 2, 3, 4 y 5+ ofertas (P1647); (4) la respuesta en el acto y la contraoferta de un día se quedan (P1645): que el texto diga al darla que es para hoy; (5) P1133 «dentro de otra charla» se quita (P1646). @Iria la coletilla de la contraoferta que vale hoy.
+- **Ideas:** si la mesa se juega poco en la demo, el camino es «lo que se oye» en `sabes` más visible, no que las casas vengan más.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de las Novedades juntadas del bloque 2 (P1643), en `calidad-0082.md`, sección «Novedades juntadas (P1643)»: escasez que no llega, simiente, «buscó grano» (las dos salidas) y «pidió a sus parientes», con 3, 4 y «y N más», y la coletilla «(dos veces)».
 - **Lo bueno:** mismo molde que `join_news` (fecha delante, casas tras los dos puntos); sin cifras de comida.
