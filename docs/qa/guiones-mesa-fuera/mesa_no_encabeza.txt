@@ -1,0 +1,9 @@
+# QA mesa-fuera, M6: quien no encabeza ni es pareja ofrece en la mesa (semilla 5, Una vida, Corollea, de la casa de Alluquius)
+# Sale «No puede ser: no estuvieron de acuerdo.» y «Eso lo decide Alluquius.»
+ver-todos
+llevar Corollea
+dias 1
+mesa Camalus
+ofrecer Camalus 1 oveja por 30 cebada
+aceptar
+fin

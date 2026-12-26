@@ -345,6 +345,10 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     // delivery chose 19 without colocar's rounds; with both, 72 still reaches them); 72 until
     // P1629-P1630 (the day of a death in the agenda): 2; 2 until the E3c (the table in Una vida, with
     // the wait of P1644) and the people from outside (ADR 0091, on in the text game) moved the day: 1.
+    // (other branch wording:)
+    // P1629-P1630 (the day of a death in the agenda): 2; 2 until the people from outside (ADR 0091,
+    // on in the text game) joined the studio's branch, and the E3c (the table in Una vida) moved
+    // the day (and the wait of P1644, espera_trueque_vida_dias 56): 1.
     text::GameOptions o = lead_options(1, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);

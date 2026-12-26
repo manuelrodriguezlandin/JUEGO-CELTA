@@ -1,0 +1,10 @@
+# QA mesa-fuera, F1: «Sin nombre [152]» al llevar a Praenia en El común el día que llega Aetura (semilla 19, 1-VI-300)
+dia 72
+llevar Praenia
+seguir
+seguir
+seguir
+soltar
+dia
+agenda Aetura
+fin
