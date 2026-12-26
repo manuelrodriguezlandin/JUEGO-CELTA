@@ -3217,6 +3217,10 @@ const AgendaSystem::MourningHouse* AgendaSystem::house_mourning(PersonId house) 
     return it != mourning_houses_.end() && it->house == house && house != kNobody ? &*it : nullptr;
 }
 
+bool AgendaSystem::slot_free(PersonId id, std::size_t slot) const noexcept {
+    return id != kNobody && id <= free_.size() && slot < kSlots && has_slot(free_[id - 1], slot);
+}
+
 PersonId AgendaSystem::wake_of(PersonId id) const noexcept {
     return id == kNobody || id > wake_.size() ? kNobody : wake_[id - 1];
 }

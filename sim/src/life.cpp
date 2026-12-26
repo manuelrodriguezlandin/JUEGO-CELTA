@@ -1104,6 +1104,16 @@ void LifeSystem::on_day(World& world) {
     take_outlook(world, world.days_elapsed() + 1);
 }
 
+bool LifeSystem::close_kin(const World& world, PersonId id) const noexcept {
+    const std::span<const Person> all = world.people().all();
+    if (id == kNobody || led_ == kNobody || id == led_ || id > all.size() || led_ > all.size()) return false;
+    const Person& d = all[id - 1];
+    if (d.home != all[led_ - 1].home) return false;  // of another castro: not known at dawn
+    const Person& me = all[led_ - 1];
+    if (d.mother == led_ || d.father == led_ || me.mother == id || me.father == id) return true;
+    return (d.mother != kNobody && d.mother == me.mother) || (d.father != kNobody && d.father == me.father);
+}
+
 std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& start) const {
     std::vector<TimeCut> cuts;
     if (mode_ != play_mode::kLife || led_ == kNobody || agenda_ == nullptr) return cuts;
@@ -1128,6 +1138,14 @@ std::vector<TimeCut> LifeSystem::life_cuts(const World& world, const DayStart& s
         if (e.day == today && (e.kind == event_kind::kBirth || e.kind == event_kind::kDeath)) {
             // A birth: the mother is the object... or the subject is the baby; both read through the house.
             const bool ours = housemate(e.subject) || housemate(e.object);
+            // P1627: her parents, children, brothers and sisters of another house (the hunger kills
+            // by day: told at night, as before).
+            if (!ours && e.kind == event_kind::kDeath && e.value != death_cause::kHunger &&
+                close_kin(world, static_cast<PersonId>(e.subject))) {
+                const std::span<const Person> all = world.people().all();
+                const bool of_birth = e.value == death_cause::kChildbirth || all[e.subject - 1].birth_day == today;
+                cut(of_birth ? agenda_code::kAfternoon : 0, cut_code::kHouse, cut_house::kKinDeath, e.subject);
+            }
             if (ours && e.subject != led_) {
                 // P1286: a birth is told when the pains come, in the afternoon; so is a
                 // death of that birth (the mother in childbirth, the baby the same day).

@@ -151,6 +151,9 @@ namespace cut_house {
 inline constexpr std::uint8_t kBirth = 1;
 inline constexpr std::uint8_t kDeath = 2;
 inline constexpr std::uint8_t kIll = 3;  // fell ill (fever or mal de pecho) yesterday
+// P1627: the death of her close kin of another house (parents, children, brothers and
+// sisters), as a death of her house; the other deaths of the castro, at night.
+inline constexpr std::uint8_t kKinDeath = 4;
 }  // namespace cut_house
 
 struct TimeCut {
@@ -632,6 +635,8 @@ public:
     // The cuts of the day the led person just lived (call after step_days, on
     // the same world), in slot order.
     std::vector<TimeCut> life_cuts(const World& world, const DayStart& start) const;
+    // P1627: a parent, child, brother or sister of the led person (of any house of her castro).
+    bool close_kin(const World& world, PersonId id) const noexcept;
     // The serious cuts of El común for the day just lived in `castro`.
     std::vector<TimeCut> common_cuts(const World& world, SettlementId castro) const;
     // The food and seed cuts of common_cuts (P1536, P1538; read from the larder).

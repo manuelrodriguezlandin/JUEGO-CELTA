@@ -245,7 +245,7 @@ Sin detalle de quien lo vio (Iria, 19-12-2026, Q2-12): para que la velada de oí
 ### 2c `hambre_casa_otra` · `kFoodShortage` de otra casa (habla alguien de fuera de ella)
 1. «En {casa} ya casi no les queda grano. Comen una vez al día.» (*la segunda frase solo si allí se saltan comidas, `ate_pct`*)
 2. «{los_de} andan escasos. Ya se les nota en la cara.»
-3. «A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.» (*si: `comida_no_llega` de esa casa*; Iria, QA 4 de la comida)
+3. «A {los_de} no les llega hasta la siega. Lo dicen ellos mismos.» (*si: `casa_no_llega`*; Iria, QA 4 de la comida: la casa del hecho, con la cuenta del núcleo)
 4. «He visto a {los_de} rascando el fondo de los cestos.»
 5. «{los_de} ya tiran de la bellota todo el día.» (*solo si esa casa tiene bellota*) [C sobre el texto / DEBATIDO su peso: Estrabón III 3, 7, pan de bellota dos tercios del año; la arqueobotánica la da como complemento constante, biblia `economia-dieta-y-calendario.md`]
 6. «En {casa} ya no les queda ni manteca.» [C sobre el texto: Estrabón III 3, 7, manteca en lugar de aceite]
@@ -938,6 +938,7 @@ Una condición por texto, como mucho (`"si": "<nombre>"`); un texto sin `"si"` v
 | `alguien_cuida` | la agenda pone a alguien a `cuidar` a `{persona}` hoy | 2b-5 |
 | `se_saltan_comidas` | en la casa afectada alguien no hizo las dos comidas (`ate_pct`) | 2c-1 (segunda frase: guardarla como texto aparte), 2d-3 |
 | `casa_con_bellota` | la casa afectada tiene bellota guardada | 2c-5, 2d-5 |
+| `casa_no_llega` | la casa del hecho no llega a la siega (`FoodSystem::reaches_harvest`, la cuenta J₀ del núcleo; no la luz de la despensa) | 2c-3 |
 | `hay_menores_en_casa` | la casa de quien habla tiene menores de `work_age` | 2d-4 |
 | `tras_simiente_comida` | esa casa tiene un `kSeedEaten` vigente | 2d-6 |
 | `tu_casa_encabezas` | tu persona es cabeza de su casa | respuesta 2 del tema 2 («Veré qué podemos hacer» / «Lo hablaré en casa»; P1145) |

@@ -1,0 +1,4 @@
+# P1627 (demo-unreal.md §17.8): «dias» se corta al alba de la muerte de un pariente cercano de otra casa (Dovaecia, de la casa de Camalus, y su pariente Alluquius, el 13-X-300; semilla 42). La niña de Albura (12-VI-300) no es de los suyos: ese día se vive de corrido.
+llevar Dovaecia
+dias 400
+fin

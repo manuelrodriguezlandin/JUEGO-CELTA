@@ -12,6 +12,7 @@
 #include "galsim/death_causes.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/life.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -99,6 +100,17 @@ std::vector<std::string> TextGame::dawn_death_lines() const {
     return lines;
 }
 
+std::string TextGame::dawn_death_cut() {
+    if (!vida() || led_ == kNobody || !rebuild_copy()) return {};
+    for (const TimeCut& c : cuts_in(0)) {
+        if (c.slot != 0 || c.kind != cut_code::kHouse || (c.detail != cut_house::kDeath && c.detail != cut_house::kKinDeath)) continue;
+        for (const Event& e : copy_->events().between(copy_->days_elapsed(), copy_->days_elapsed())) {
+            if (e.kind == event_kind::kDeath && e.subject == c.who && death_told_at_dawn(e)) return cut_words(c);
+        }
+    }
+    return {};
+}
+
 std::string TextGame::rite_dawn_line() const {
     if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr) return {};
     const AgendaSystem& agenda = *copy_systems_.agenda;
@@ -127,6 +139,20 @@ std::vector<std::string> TextGame::mourning_night_lines() const {
     if (const AgendaSystem::Mourner* m = agenda.mourning(led_, today); m != nullptr && m->first == today) {
         if (rite(agenda.expected(led_, agenda_code::kMorning)) && !rite(agenda.plan(led_, agenda_code::kMorning))) {
             lines.emplace_back("Nadie te ha dicho nada, pero te han echado en falta.");
+        }
+        // P1626 (Roi's ask): who of hers stayed with the children of the house that morning,
+        // because nobody of another house could mind them. [→ IRIA] Antía's words.
+        for (const AgendaSystem::Mourner& o : agenda.mourners()) {
+            if (o.person == led_ || o.dead != m->dead || o.first != today || rite(agenda.plan(o.person, agenda_code::kMorning))) continue;
+            std::vector<PersonId> minded;
+            for (const PersonId c : copy_->people().living()) {
+                if (agenda.minder_of(c, agenda_code::kMorning) == o.person && agenda.household_of(c) == agenda.household_of(o.person)) {
+                    minded.push_back(c);
+                }
+            }
+            if (minded.empty()) continue;
+            lines.push_back(plain_name(o.person) + " se quedó en casa con " +
+                            (minded.size() == 1 ? plain_name(minded.front()) : std::string("los pequeños")) + ".");
         }
     }
     // The eve of the rite.

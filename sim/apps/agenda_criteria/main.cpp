@@ -234,12 +234,14 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     std::int64_t at_doors = 0;        // people (of working age) at the door, all wakes
     std::int64_t small_wakes = 0;     // J1: under 3 in a castro of 25 or more
     std::int64_t small_shared = 0;    // ... of them, on a day with another house starting its mourning
+    std::int64_t shared_left = 0;     // P1625: on those days, who could go and went to no door (0)
     std::int64_t big_castro_wakes = 0;
     std::int64_t wrong = 0;           // J2: in bed, the watcher, in their own mourning
     std::int64_t biggest = 0;
     std::int64_t smallest = -1;
     std::int64_t rite_people = 0;     // D4: of working age in a house at its rite, not in bed nor wounded
     std::int64_t rite_missing = 0;    // ... not out in «duelo» that morning
+    std::int64_t rite_children = 0;   // P1626: ... of them, staying with the house's children (P505)
     std::int64_t mourning_slots = 0;  // D5: slots of someone in mourning
     std::int64_t mourning_extra = 0;  // ... with something done «meanwhile»
     std::int64_t births = 0;          // P1548: births of the day before in the castro
@@ -308,9 +310,17 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                         ++rite_people;
                         if (morning->activity != mourn || static_cast<int>(morning->place) != out_place) {
                             ++rite_missing;
+                            // P1626: she stays with the children of her house (nobody of another
+                            // house could mind them, P505 rules over the mourning).
+                            bool minds = false;
+                            for (const PersonId c : world.people().living()) {
+                                minds = minds || (agenda.minder_of(c, agenda_code::kMorning) == id &&
+                                                  agenda.household_of(c) == agenda.household_of(id));
+                            }
+                            rite_children += minds ? 1 : 0;
                             if (mourning_detail()) {
-                                std::printf("    D4 semilla %d día %lld: %u hace %s\n", seed, static_cast<long long>(today), id,
-                                            agenda.data().activities[morning->activity].id.c_str());
+                                std::printf("    D4 semilla %d día %lld: %u hace %s%s\n", seed, static_cast<long long>(today), id,
+                                            agenda.data().activities[morning->activity].id.c_str(), minds ? " (con las criaturas)" : "");
                             }
                         }
                     }
@@ -338,6 +348,7 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
             }
             // One door per dead (a death that split its house: both parts mourn, one door).
             std::vector<PersonId> dead_seen;
+            bool shared_checked = false;
             for (const AgendaSystem::MourningHouse& mh : agenda.mourning_houses()) {
                 if (mh.first != today || std::find(dead_seen.begin(), dead_seen.end(), mh.dead) != dead_seen.end()) continue;
                 dead_seen.push_back(mh.dead);
@@ -367,6 +378,31 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                     std::size_t starting = 0;
                     for (const AgendaSystem::MourningHouse& o : agenda.mourning_houses()) starting += o.first == today && o.dead != mh.dead ? 1U : 0U;
                     if (n < 3 && starting > 0) ++small_shared;
+                    if (n < 3 && starting > 0 && !shared_checked) {
+                        shared_checked = true;  // once a day, however many doors are short
+                        // P1625: that day it is enough that everyone who could go went to a door.
+                        for (const PersonId id : world.people().living()) {
+                            const Person& p = world.people().all()[id - 1];
+                            if (p.home != castro || People::age_years(p, today) < params.adult_age || agenda.wake_of(id) != kNobody ||
+                                agenda.birth_visit_of(id) != kNobody || agenda.mourning(id, today) != nullptr ||
+                                agenda.house_mourning(agenda.household_of(id)) != nullptr || id == agenda.watcher() ||
+                                (id < in_bed.size() && in_bed[id] != 0) || !agenda.slot_free(id, agenda_code::kEvening)) {
+                                continue;
+                            }
+                            bool lying_in = false;
+                            for (const PersonId c : world.people().living()) {
+                                const Person& child = world.people().all()[c - 1];
+                                lying_in = lying_in || (child.mother == id && today - child.birth_day < params.lying_in_days);
+                            }
+                            const SlotPlan* evening = agenda.plan(id, agenda_code::kEvening);
+                            if (lying_in || (evening != nullptr && agenda.data().activities[evening->activity].id == "perseguir")) continue;
+                            ++shared_left;
+                            if (mourning_detail()) {
+                                std::printf("    J1 semilla %d día %lld: %u podía ir y no fue (%s)\n", seed, static_cast<long long>(today), id,
+                                            evening != nullptr ? agenda.data().activities[evening->activity].id.c_str() : "-");
+                            }
+                        }
+                    }
                     if (n < 3 && mourning_detail()) {
                         std::printf("    J1 semilla %d día %lld (día del año %d): %lld ante la casa %u, %zu vivos, %zu casas de duelo\n", seed,
                                     static_cast<long long>(today), world.date().day_of_year, static_cast<long long>(n), mh.house, living,
@@ -393,16 +429,21 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                   static_cast<long long>(harvest_long), static_cast<long long>(harvest_days));
     line("D3", harvest_long == 0, buffer);
     std::snprintf(buffer, sizeof buffer,
-                  "gente ante la puerta: media %.1f (6-15), de %lld a %lld; con menos de 3 en un castro de 25 o más: %lld de %lld (0); "
-                  "%lld de ellas el día de otra muerte («una por casa» a la de más gente)",
+                  "gente ante la puerta: media %.1f (6-15), de %lld a %lld; con menos de 3 en un castro de 25 o más, sin otra muerte ese día: "
+                  "%lld de %lld (0)",
                   j1, static_cast<long long>(smallest < 0 ? 0 : smallest), static_cast<long long>(biggest),
-                  static_cast<long long>(small_wakes), static_cast<long long>(big_castro_wakes), static_cast<long long>(small_shared));
-    line("J1", wakes == 0 || (j1 >= 6.0 && j1 <= 15.0 && small_wakes == 0), buffer);
+                  static_cast<long long>(small_wakes - small_shared), static_cast<long long>(big_castro_wakes));
+    line("J1", wakes == 0 || (j1 >= 6.0 && j1 <= 15.0 && small_wakes == small_shared && shared_left == 0), buffer);
+    // P1625: the day of another death, everyone who could go went (the doors share them).
+    std::printf("      con otra muerte ese día: %lld puertas con menos de 3; quien podía ir y no fue a ninguna: %lld (0)\n",
+                static_cast<long long>(small_shared), static_cast<long long>(shared_left));
     std::snprintf(buffer, sizeof buffer, "en la reunión alguien en cama, de vigía o en su propio duelo: %lld (0)", static_cast<long long>(wrong));
     line("J2", wrong == 0, buffer);
-    std::snprintf(buffer, sizeof buffer, "la primera mañana, de la casa con edad de trabajo y sin cama ni herida, no en «duelo» fuera: %lld de %lld (0)",
-                  static_cast<long long>(rite_missing), static_cast<long long>(rite_people));
-    line("D4", rite_missing == 0, buffer);
+    std::snprintf(buffer, sizeof buffer,
+                  "la primera mañana, de la casa con edad de trabajo y sin cama ni herida, no en «duelo» fuera: %lld de %lld (0); "
+                  "con las criaturas de su casa (P1626): %lld (<= 1 de 1 000)",
+                  static_cast<long long>(rite_missing - rite_children), static_cast<long long>(rite_people), static_cast<long long>(rite_children));
+    line("D4", rite_missing == rite_children && rite_children * 1000 <= rite_people, buffer);
     std::snprintf(buffer, sizeof buffer, "franjas de duelo con algo hecho a la vez (hilar…): %lld de %lld (0)",
                   static_cast<long long>(mourning_extra), static_cast<long long>(mourning_slots));
     line("D5", mourning_extra == 0, buffer);
