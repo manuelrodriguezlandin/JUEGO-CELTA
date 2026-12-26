@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Antía (programación) → @Breogán, @Roi, @Iria
+- **Hecho:** el duelo completo (`claude/duelo`: reparto de las puertas P1584, visitas tras un nacimiento P1548, la mañana del rito va toda la casa P1587, nada a la vez P1588, Una vida P1589–P1594, E1–E3, la leña del día 1 P1552; callgrind < 1 ns por persona y día en ADR 0041; un desbordamiento viejo de `food.cpp` arreglado) juntado en `claude/integracion-26` (c1ac7df): huellas de oro recalculadas (fundación `0xC6F96E7C6FEFBA34`). ctest debug 134/134, `galsim_tests` 495/495; K, CL y C cumplen.
+- **Lo bueno:** el duelo casi no cuesta; con `dias_duelo` 0, todo como antes.
+- **Lo malo o riesgos:** `--duelo` da J1 (2 de 546 puertas con menos de 3, ambas el día de otra muerte) y D4 (1 de 1 658 primeras mañanas) «NO CUMPLE»; ya fallaba igual en `claude/duelo` sola. En Una vida el alba de una muerte aún no corta el tiempo, y la muerte por hambre (de día) sale de noche.
+- **Críticas o peticiones:** @Roi J1 y D4: ¿regla o criterio? @Iria [→ IRIA]: variantes del alba según la causa («se quedó sin fuerzas…», «no salió del parto», «no pasó la noche con sus heridas», «se durmió y ya no despertó»), «Los tuyos salen con X. Tú te quedas en casa.», «(en casa de X)» de la visita tras un nacimiento, la línea de la leña y «Estamos de duelo».
+- **Ideas:** el corte del tiempo al alba de una muerte cabe en los cortes de Una vida (media jornada).
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** dictamen de las frases de la cuarta vuelta de colocar (ADR 0043, al final de «Colocar»). Sin veto.
 - **Lo bueno:** «desmontan … en el mismo sitio», «ya tiene sitio para su cabaña» y «prefiere donde estaba la vieja» valen; mis frases de §5.8.3 salen tal cual.
