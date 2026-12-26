@@ -111,7 +111,7 @@ std::string TextGame::rite_dawn_line() const {
     const bool goes = morning != nullptr && data.activities[morning->activity].id == "duelo" && data.places[morning->place].id == "fuera";
     const std::string who = mourned_name(m->dead);
     return goes ? "Hoy los tuyos salen del castro con la primera luz, por " + who + "."
-                : "Los tuyos salen con " + who + ". Tú te quedas en casa.";
+                : "Los tuyos sacan a " + who + " del castro. Tú te quedas en casa.";
 }
 
 std::vector<std::string> TextGame::mourning_night_lines() const {

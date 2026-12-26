@@ -656,7 +656,7 @@ std::string TextGame::wood_hint() const {
     for (const Order& o : world_.orders().all()) {
         if (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.params[0] == kWood) return {};
     }
-    return "Nadie corta leña para el castro: marcad dónde va la leña («zona leña monte»).";
+    return "Nadie corta leña para el castro: marca dónde se corta («zona leña monte»).";
 }
 
 void TextGame::show_zones(std::ostream& out) const {
