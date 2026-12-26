@@ -52,7 +52,7 @@ void ALethesCameraPawn::BeginPlay()
 	PitchDeg = StartPitchDeg;
 	SetFromLocation(Start);
 	ApplyState(0.0f);
-	// Close views for the tests (tools/unreal/primera.ps1 -Altura, -Angulo and -Mirar): metres above the ground,
+	// Close views for the tests (tools/unreal/primera.ps1 -Altura, -Angulo, -Rumbo and -Mirar): metres above the ground,
 	// degrees below the horizon and the point looked at, metres east and north of the croa.
 	float StartHeightM = 0.0f;
 	float DownDeg = 0.0f;
@@ -61,6 +61,11 @@ void ALethesCameraPawn::BeginPlay()
 	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAngulo="), DownDeg))
 	{
 		PitchDeg = -static_cast<double>(DownDeg);
+	}
+	float Bearing = 0.0f; // compass degrees: 0 north, 90 east
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesRumbo="), Bearing))
+	{
+		YawDeg = static_cast<double>(Bearing) - 90.0;
 	}
 	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAltura="), StartHeightM))
 	{

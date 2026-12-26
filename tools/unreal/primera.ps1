@@ -19,7 +19,8 @@
 # listening test (the level is built with it and the game gets -LethesTiempo=<it>).
 # -Seguir <id> makes the camera follow that person from the start (P1320; docs/tareas-pc.md 3.22, DU3).
 # -Altura <m>, -Angulo <deg below the horizon> and -Mirar <east>,<north> (m from the croa) start the camera close
-# (with -Command, not -File, so that PowerShell reads the pair); -Recorrido castro+zonas+persona:18+clic+rueda opens the
+# (with -Command, not -File, so that PowerShell reads the pair); -Rumbo 168 turns the camera
+# to that compass bearing; -Recorrido castro+zonas+persona:18+clic+rueda opens the
 # interface step by step from second 25 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
 # (primera_juego_02.png, _03...).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
@@ -60,6 +61,7 @@ param(
     [int]$Seguir = 0,
     [double]$Altura = 0,
     [double]$Angulo = 0,
+    [double]$Rumbo = -1,
     [double[]]$Mirar = @(0, 0),
     [int]$CapturaCada = 0,
     [string]$Recorrido = "",
@@ -245,6 +247,7 @@ function Invoke-Juego {
     if ($Seguir -gt 0) { $Arguments += ("-LethesSeguir=" + $Seguir) }
     $Dot = [Globalization.CultureInfo]::InvariantCulture
     if ($Angulo -gt 0) { $Arguments += ("-LethesAngulo=" + $Angulo.ToString($Dot)) }
+    if ($Rumbo -ge 0) { $Arguments += ("-LethesRumbo=" + $Rumbo.ToString($Dot)) }
     if ($Altura -gt 0) {
         $Arguments += @(("-LethesAltura=" + $Altura.ToString($Dot)), ("-LethesEste=" + $Mirar[0].ToString($Dot)),
             ("-LethesNorte=" + $Mirar[1].ToString($Dot)))

@@ -221,6 +221,28 @@ void ALethesHud::Tour(double Now)
 		UE_LOG(LogTemp, Display, TEXT("Lethes: clic en %d personas a la vista: %d ella misma, %d otra cosa, %d nada"), Seen, Right,
 			Other, Seen - Right - Other);
 	}
+	else if (Step == TEXT("datos"))
+	{
+		// What the interface does not draw yet (docs/tareas-pc.md 3.28 and 3.34): twice in the line, as the larder is
+		// read once it is watched.
+		const FGalSimSitesView Sites = Sim->GetSites();
+		int32 Marked = 0;
+		int32 WithWords = 0;
+		for (const FGalSimSitePlot& Plot : Sites.Plots)
+		{
+			Marked += Plot.Rank > 0 ? 1 : 0;
+			WithWords += Plot.StateWord.IsEmpty() ? 0 : 1;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: sitios de %d casas, %d solares, %d marcados, %d con palabra de estado"), Sites.Houses.Num(),
+			Sites.Plots.Num(), Marked, WithWords);
+		const FGalSimLarderView Larder = Sim->GetLarderView();
+		UE_LOG(LogTemp, Display, TEXT("Lethes: despensa %s, %d tarjetas, %d clases, %d dias y %d semanas de historia; siega: %s; foto en %.2f ms"),
+			Larder.bValid ? TEXT("leida") : TEXT("sin leer"), Larder.Cards.Num(), Larder.Categories.Num(), Larder.CastroDaily.Num(),
+			Larder.CastroWeekly.Num(), *Larder.Harvest, Sim->GetLastReadMilliseconds());
+		FGalSimLarderWatch Watch;
+		Watch.bOn = true;
+		GetSim()->WatchLarder(Watch);
+	}
 	else if (Step == TEXT("cerrar"))
 	{
 		Gestor->HideMenu();

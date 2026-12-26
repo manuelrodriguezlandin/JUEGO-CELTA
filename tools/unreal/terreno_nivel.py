@@ -24,7 +24,8 @@ data/lugares_terreno.json), so the editor only imports and places:
    preview of the layout, hidden in the game: in the game the huts are the core's works (their plot, door
    and stage), which the game layer draws;
 6. the banks between the plots of Alto do Castro (earth "taludes"): a stretched cube per edge, in one
-   instanced actor with an earth colour;
+   instanced actor with an earth colour; and the parapet and the huts of the mother castro, where
+   game/Fuentes/AltoDoCastro/manifiesto.json puts them;
 6b. a NavMeshBoundsVolume of 300 x 300 m round the croa ("Navegacion_Croa"): there the people of the game
    go round the huts (ALethesPerson; elsewhere they follow the paths). The mesh is built while the game
    runs (Config/DefaultEngine.ini, RuntimeGeneration=Dynamic), so nothing is built here;
@@ -45,6 +46,8 @@ GAME_DIR = os.path.normpath(os.path.join(HERE, "..", ".."))
 GAME_DIR = os.path.join(GAME_DIR, "game")
 BAKE_DIR = os.path.join(GAME_DIR, "Fuentes", "Terreno")
 BAKE = os.path.join(BAKE_DIR, "terreno.json")
+ALTO = os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro", "manifiesto.json")
+ALTO_DIR = "/Game/Castro/AltoDoCastro"
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"
@@ -503,6 +506,27 @@ def place_banks(actors, bake):
     return len(transforms)
 
 
+def place_alto(actors):
+    """The mother castro (parapet and huts) where the "colocacion" of its manifest puts each piece; the smokes
+    ("humos") wait for Niagara."""
+    with open(ALTO, encoding="utf-8") as f:
+        rows = json.load(f)["colocacion"]
+    placed = 0
+    for row in rows:
+        path = "%s/%s" % (ALTO_DIR, row["pieza"])
+        if not asset_exists(path):
+            warn("no existe %s: primero cabanas.ps1 (Alto do Castro, sin esa pieza)" % path)
+            continue
+        mesh = unreal.load_asset(path)
+        actor = spawn(actors, unreal.StaticMeshActor, (row["x_cm"], row["y_cm"], row["z_cm"]),
+                      "Alto_%s" % row.get("casa", "Parapeto"), (0.0, row["yaw"], 0.0))
+        actor.static_mesh_component.set_static_mesh(mesh)
+        if all(mesh is not known for _, known in PLACED_MESHES):
+            PLACED_MESHES.append((row["pieza"], mesh))
+        placed += 1
+    return placed, len(rows)
+
+
 def place_navigation(actors):
     """The NavMeshBoundsVolume round the croa; returns its size in metres as text, or why it is missing.
     Never fails the run: without it the people follow the paths of the data (ALethesPerson)."""
@@ -538,6 +562,7 @@ def main():
     points, bends = place_points(actors, bake)
     huts, huts_ok = place_huts(actors, bake)
     banks = place_banks(actors, bake)
+    alto, alto_rows = place_alto(actors)
     navigation = place_navigation(actors)
     world = editor_world()
     saved = first_working("save " + LEVEL, [
@@ -546,10 +571,12 @@ def main():
     unreal.EditorAssetLibrary.save_directory(LAYER_DIR, True, True)
     unreal.EditorAssetLibrary.save_directory(STAND_IN_DIR, True, True)
     problems = [] if huts_ok else ["cabanas sin importar (cabanas.ps1)"]
+    if alto < alto_rows:
+        problems.append("Alto do Castro sin importar (cabanas.ps1)")
     summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
-               "cabanas de vista previa %d; lindes %d tramos; navegacion %s; %s; guardado %s" % (
+               "cabanas de vista previa %d; lindes %d tramos; Alto do Castro %d de %d piezas; navegacion %s; %s; guardado %s" % (
                    len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
-                   huts, banks, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
+                   huts, banks, alto, alto_rows, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
     if problems:
         raise Failure(summary + "; " + "; ".join(problems))
     unreal.log("TERRENO: OK " + summary)
