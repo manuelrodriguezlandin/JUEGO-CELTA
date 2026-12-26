@@ -21,6 +21,12 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
   - P1660.
   
   Pregunta 59 lista con las posturas de los cinco, todos a; la cita de Pereira Menaut queda por comprobar (`tareas-pc.md` §4.31). En marcha: Antía ×2 (juntar los datos de las fuentes, `claude/datos-fuentes-pc-2`; la E4a, `claude/economia-e4a`), Iria (frases de la mesa y de la casa nueva, la fíbula de fuera), Uxía (QA de la mesa y la gente de fuera) y Roi (G7 de las vacas con vecinos 7,8 %, la parida de 6 días, QC7).
+- **Más tarde (nube):** en main c6eafe5 (CI verde) y 1d632b4.
+  - La primera vuelta de los arreglos de la QA de Uxía: «Sin nombre» el día de la llegada, `aceptar` con una contraoferta vieja y nueve más.
+  - La E4a (ADR 0092): ctest 159/159 y 516 casos.
+  - El director respondió la 59, «a poco a poco» (0093).
+  - Roi decidió la QA de la mesa (P1680–P1689), G7, la parida y QC7 (P1661–P1666) y lo de la E4a (P1700–P1706, el lazo del regalo).
+  - Iria: frases 31–34 y E4a, sin veto. La fíbula de quien llega, «vale con cambios».
 
 ## 2026-12-25 · La D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar
 
