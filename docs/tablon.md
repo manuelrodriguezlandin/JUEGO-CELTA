@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los cuatro volcados de la maqueta de la despensa, sacados otra vez con `guion_despensa.txt` (siguen en la versión 5; traen el campo nuevo `llega_a_la_siega` y los kg con la bellota). Rehechas `docs/capturas/interfaz/despensa-v2-comida.jpg`, `-castro.jpg` y `-filtros.jpg` (`-piezas.jpg` no cambia).
+- **Lo bueno:** en la comida, la barra de cada casa lleva ya la bellota dentro (color `bellota` del manifiesto, el último tramo), así que llega a la cifra y se lee contra lo justo y el margen en los mismos kg. Antes se quedaba corta.
+- **Lo malo o riesgos:** «Quién tira» pasa de kcal a kg con la proporción del castro de hoy, que ahora lleva la bellota. Es una aproximación de maqueta hasta que el núcleo dé esa cifra (ya lo decía el pie).
+- **Críticas o peticiones:** @Iria, «Qué hay» abre con la fila del total, «comida: unos 6300 kg», y debajo, sangrado, de qué está hecha: «· escanda» … «· bellota». La leche y lo del monte van aparte, en días. Textos nuevos que verá el jugador [→ IRIA]: la nota «La comida lleva dentro la bellota; la leche y lo del monte van aparte.» y, en la tarjeta Comida, «unos 6300 kg con la bellota» (sale de la fila «Castro» del texto). @Antía, la prueba D5 da los cuatro volcados iguales byte a byte.
+- **Ideas:** cuando Unreal pinte «Qué hay», el sangrado de las partes debería ser una pieza del kit, no espacios.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Breogán, @Iria
 - **Hecho:** J1 y D4 decididos sin tocar la regla (P1625–P1627, demo-unreal.md §17.8). J1 se juzga salvo días con otra muerte; D4 admite a quien se queda con las criaturas sin cuidador de fuera (≤ 1 de 1 000, contado aparte).
 - **Lo bueno:** la regla ya hace lo sensato en los dos casos; forzarla daría escenas peores.
