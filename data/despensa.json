@@ -169,31 +169,32 @@
         "usda_fdc_sr_legacy"
       ],
       "documento": "docs/diseno/economia.md",
-      "nota": "Solo para enseñar (§16.2). [SIN VERIFICAR] (biblia §4.1; Iria, §16.13: no se ha podido cotejar)."
+      "nota": "Solo para enseñar (§16.2). Se queda en 3540 (P1634): rango 3320–3540, la FAO 1949 da 3320 y el USDA 3540 (Iria, informe pc-fuentes-2026-12-26-b, fila 2; el USDA sin cotejar)."
     },
     {
       "id": "kcal_por_kg_mijo",
       "tipo": "parametro",
       "unidad": "kcal",
-      "valor": 3780,
+      "valor": 3400,
       "certeza": "reconstruccion",
       "fuentes": [
-        "usda_fdc_sr_legacy"
+        "fao_composicion_1949"
       ],
       "documento": "docs/diseno/economia.md",
-      "nota": "Solo para enseñar (§16.2). [SIN VERIFICAR] (biblia §4.1; el USDA de la harina de mijo da 382 kcal/100 g, que cuadra pero no es el grano)."
+      "nota": "Solo para enseñar (§16.2). Igual que el panizo, de una sola tabla (P1634): la FAO 1949 da mijo común 338 y panizo 343 kcal/100 g; rango 3300–3800 (Iria, informe pc-fuentes-2026-12-26-b, fila 1). Antes 3780, del USDA, otra tabla."
     },
     {
       "id": "kcal_por_kg_panizo",
       "tipo": "parametro",
       "unidad": "kcal",
-      "valor": 3310,
+      "valor": 3400,
       "certeza": "reconstruccion",
       "fuentes": [
+        "fao_composicion_1949",
         "nin_icmr_ifct"
       ],
       "documento": "docs/diseno/economia.md",
-      "nota": "Solo para enseñar (§16.2). 3300–3500, [SIN VERIFICAR]: tablas indias vistas en resúmenes (Iria, §16.13)."
+      "nota": "Solo para enseñar (§16.2). Igual que el mijo, de una sola tabla (P1634): la FAO 1949 da 343 kcal/100 g; las tablas indias (NIN 2007, citada por Hariprasanna 2023) 331. Rango 3310–3430 (Iria, informe pc-fuentes-2026-12-26-b, filas 1 y 3)."
     },
     {
       "id": "kcal_por_kg_habas",

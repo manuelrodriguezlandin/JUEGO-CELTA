@@ -660,7 +660,7 @@ void LifeSystem::draw_approaches(World& world) {
     std::int64_t since_birth = -1;  // her own last birth
     bool quiet = false;
     {
-        const std::int32_t parida = agenda_->data().params.lying_in_days;
+        const std::int32_t parida = agenda_->lying_in_days_of(world, led_);  // P1637
         for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - std::max(parida, 7)), today)) {
             if (e.kind != event_kind::kBirth || e.subject == 0 || e.subject > all.size()) continue;
             const Person& baby = all[e.subject - 1];
@@ -670,7 +670,7 @@ void LifeSystem::draw_approaches(World& world) {
             if (of_hers && (today - e.day <= 3 || (sad && today - e.day <= 7))) quiet = true;
         }
     }
-    const bool no_asks = since_birth >= 0 && since_birth <= agenda_->data().params.lying_in_days;
+    const bool no_asks = since_birth >= 0 && since_birth <= agenda_->lying_in_days_of(world, led_);
     // E2d (§16.6, P1279): a kin house asked hers today (the food's request, read the same day, after
     // the food): a decision of hers, before any other motive; the head of that house comes, at home.
     PersonId lend_house = kNobody;

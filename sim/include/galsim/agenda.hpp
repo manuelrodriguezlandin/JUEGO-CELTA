@@ -268,7 +268,9 @@ struct AgendaParams {
     std::int32_t adult_age = 16;           // years
     std::int32_t late_pregnancy_days = 60;
     std::int32_t postpartum_days = 40;
-    std::int32_t lying_in_days = 10;       // dias_parida (P1287): the first days after a birth, no work at all
+    std::int32_t lying_in_days = 10;       // dias_parida (P1287): the first days after a birth, no work at all, with one other adult woman in her house
+    std::int32_t lying_in_alone_days = 6;  // dias_parida_sola (P1637): the same with no other adult woman
+    std::int32_t lying_in_two_days = 14;   // dias_parida_dos (P1637): with two or more
     std::int32_t nursing_days = 365;
     std::int32_t elder_with_children_age = 60;  // years
     std::int32_t minding_age = 8;               // years: can mind small children
@@ -499,6 +501,11 @@ public:
     // Derived from the day's planning, not saved: kNobody after a load until
     // the next day is planned.
     PersonId household_of(PersonId id) const noexcept;
+    // P1637: the days `mother` lies in after a birth (dias_parida_sola, dias_parida
+    // or dias_parida_dos) by the other adult women of her house in the last plan
+    // (household_of; derived, never saved). The only definition: the agenda,
+    // the life and the text read it.
+    std::int32_t lying_in_days_of(const World& world, PersonId mother) const;
     PersonId host_of(PersonId id) const noexcept;
     // Derived from the day's planning like household_of (not saved): whether
     // the person must stay near home today, and the activity a slot had before

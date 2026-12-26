@@ -2658,7 +2658,7 @@ std::int64_t TextGame::own_birth_since(PersonId* baby) const {
     const World& copy = *copy_;
     const std::span<const Person> all = copy.people().all();
     const std::int64_t today = copy.days_elapsed();
-    const std::int32_t parida = copy_systems_.agenda->data().params.lying_in_days;
+    const std::int32_t parida = copy_systems_.agenda->lying_in_days_of(copy, led_);  // P1637
     std::int64_t since = -1;
     for (const Event& e : copy.events().between(std::max<std::int64_t>(0, today - parida), today)) {
         if (e.kind != event_kind::kBirth || e.subject == kNobody || e.subject > all.size() || all[e.subject - 1].mother != led_) continue;

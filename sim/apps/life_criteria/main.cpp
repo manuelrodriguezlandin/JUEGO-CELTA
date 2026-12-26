@@ -879,7 +879,7 @@ int main(int argc, char** argv) {
         std::int64_t ep_cut = 0;
         std::int64_t ep_rest = 0;
         std::int64_t ep_deaths = 0;
-        std::int32_t ep_lying_in = 0;
+        std::map<std::int32_t, std::int64_t> ep_lying_in;  // P1637: births by the days of parida of the mother
         for (int seed = 1; seed <= seeds; ++seed) {
             text::GameOptions o;
             o.seed = static_cast<std::uint64_t>(seed);
@@ -913,7 +913,7 @@ int main(int argc, char** argv) {
             (void)game->execute("llevar " + std::to_string(woman), out);
             if (game->led() != woman) continue;
             ++ep_lives;
-            const std::int32_t lying_in = ep_lying_in = game->agenda()->data().params.lying_in_days;
+            std::int32_t lying_in = 0;  // P1637: by the other adult women of her house, read on the birth day
             bool saw_yo = false;
             std::int64_t birth_day = -1;
             bool rested = true;
@@ -940,6 +940,8 @@ int main(int argc, char** argv) {
                     for (const Event& e : w.events().between(day, day)) {
                         if (e.kind != event_kind::kBirth || w.people().all()[e.subject - 1].mother != woman) continue;
                         birth_day = day;
+                        lying_in = game->agenda()->lying_in_days_of(w, woman);
+                        ++ep_lying_in[lying_in];
                         ++ep_births;
                         ep_yo += saw_yo ? 1 : 0;
                         ep_cut += lived.find("te vienen los dolores") != std::string::npos ? 1 : 0;
@@ -959,10 +961,14 @@ int main(int argc, char** argv) {
                 }
             }
         }
+        std::string ep_days;
+        for (const auto& [parida_days, n] : ep_lying_in) {
+            ep_days += (ep_days.empty() ? "" : ", ") + std::to_string(n) + " de " + std::to_string(parida_days);
+        }
         std::printf("EP1 (calidad 0082, %lld vidas de mujer de 16 a 35 años, 2 años): partos %lld; con el embarazo en «yo» antes %lld, "
-                    "con corte el día del parto %lld, sin franja de trabajo en los %d días de parida %lld; vidas que acaban antes %lld\n",
+                    "con corte el día del parto %lld, sin franja de trabajo en sus días de parida (%s días) %lld; vidas que acaban antes %lld\n",
                     static_cast<long long>(ep_lives), static_cast<long long>(ep_births), static_cast<long long>(ep_yo),
-                    static_cast<long long>(ep_cut), ep_lying_in, static_cast<long long>(ep_rest), static_cast<long long>(ep_deaths));
+                    static_cast<long long>(ep_cut), ep_days.c_str(), static_cast<long long>(ep_rest), static_cast<long long>(ep_deaths));
         const bool ep = ep_births > 0 && ep_yo == ep_births && ep_cut == ep_births && ep_rest == ep_births;
         std::printf("%s EP1 (100 %%)\n", ep ? "CUMPLE" : "NO CUMPLE");
         text_ok = text_ok && ep;

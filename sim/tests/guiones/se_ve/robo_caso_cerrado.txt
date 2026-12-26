@@ -1,9 +1,40 @@
-# P1534 (ADR 0063 §21.25.2) y P1542: semilla 23 sin --pruebas, como la QA 4 de Uxía (puntos 4
-# y 10). El 7-VIII-299 la res vista de un robo dado por perdido; el 5-X-299 la vaca vista y
-# devuelta el mismo día (no corta); el 2-V-299, «pidió ir» con la salida de la partida y, el
-# 23-V-299, la pelea antes de su herida.
+# P1534 (ADR 0063 §21.25.2) y P1542: semilla 12 sin --pruebas (antes la 23, como la QA 4 de Uxía, puntos 4
+# y 10; desde los datos de P1632–P1637 la 23 ya no lo da). El 9-I-295 la res vista de un robo dado por
+# perdido (Camalus [41]); el 21-II-293 la vaca vista y devuelta el mismo día (Vereus [55], no corta).
 meta 1
 zona sugerir
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
+seguir
+seguir hasta aviso
 seguir
 seguir hasta aviso
 seguir

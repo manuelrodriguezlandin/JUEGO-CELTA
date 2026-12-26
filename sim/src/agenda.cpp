@@ -88,6 +88,8 @@ constexpr ParameterSlot kParameters[] = {
     {"dias_final_embarazo", "dias", &AgendaParams::late_pregnancy_days, nullptr},
     {"dias_puerperio", "dias", &AgendaParams::postpartum_days, nullptr},
     {"dias_parida", "dias", &AgendaParams::lying_in_days, nullptr},
+    {"dias_parida_sola", "dias", &AgendaParams::lying_in_alone_days, nullptr},
+    {"dias_parida_dos", "dias", &AgendaParams::lying_in_two_days, nullptr},
     {"dias_crianza", "dias", &AgendaParams::nursing_days, nullptr},
     {"edad_vive_con_hijos", "anios", &AgendaParams::elder_with_children_age, nullptr},
     {"edad_cuida_ninos", "anios", &AgendaParams::minding_age, nullptr},
@@ -585,6 +587,10 @@ AgendaLoadResult agenda_from_json(const json::Value& document, const FarmingData
     if (data.params.fixed_task_exponent < 1 || data.params.fixed_task_exponent > 2) {
         return fail("\"exponente_tareas_fijas\" must be 1 or 2");
     }
+    if (data.params.lying_in_alone_days > data.params.lying_in_days || data.params.lying_in_days > data.params.lying_in_two_days ||
+        data.params.lying_in_two_days > data.params.postpartum_days) {
+        return fail("needs \"dias_parida_sola\" <= \"dias_parida\" <= \"dias_parida_dos\" <= \"dias_puerperio\"");
+    }
 
     AgendaLoadResult result;
     result.data = std::move(data);
@@ -1013,6 +1019,13 @@ void AgendaSystem::set_enabled(bool enabled) {
     }
 }
 
+namespace {
+// P1637: the days in bed after a birth by the other adult women of her house.
+std::int32_t lying_in_for(const AgendaParams& params, std::int32_t others) {
+    return others <= 0 ? params.lying_in_alone_days : others == 1 ? params.lying_in_days : params.lying_in_two_days;
+}
+}  // namespace
+
 void AgendaSystem::plan_today(const World& world) {
     const People& people = world.people();
     const std::span<const Person> all = people.all();
@@ -1091,7 +1104,7 @@ void AgendaSystem::plan_today(const World& world) {
         if (!mother.planned || all[child.mother - 1].home != child.home) continue;
         mother.near_home_only = true;
         if (days_old < params.postpartum_days) mother.no_strength = true;
-        if (days_old < params.lying_in_days) mother.lying_in = true;
+        // lying_in: below, once the houses of today are known (P1637).
     }
 
     // ---- families (provisional households; see agenda.hpp)
@@ -1253,6 +1266,32 @@ void AgendaSystem::plan_today(const World& world) {
         for (const PersonId id : family.members) {
             household_[id - 1] = family.members.front();
             host_[id - 1] = host;
+        }
+    }
+    // P1286, P1287, P1637: the mother lies in for dias_parida_sola, dias_parida or
+    // dias_parida_dos days by the other adult women of her house today (the
+    // same count as lying_in_days_of; only mothers of a baby that young count).
+    {
+        const std::int32_t longest = std::max({params.lying_in_alone_days, params.lying_in_days, params.lying_in_two_days});
+        std::vector<PersonId> recent;
+        for (const PersonId id : people.living()) {
+            const Person& child = all[id - 1];
+            if (child.mother == kNobody || today - child.birth_day >= longest) continue;
+            if (!facts[child.mother].planned || all[child.mother - 1].home != child.home) continue;
+            recent.push_back(id);
+        }
+        if (!recent.empty()) {
+            // One pass for the adult women of each house (ADR 0029: nothing per mother over everyone).
+            std::vector<std::int32_t> women(all.size() + 1, 0);
+            for (const PersonId id : people.living()) {
+                if (facts[id].planned && all[id - 1].sex == Sex::Female && facts[id].age >= params.adult_age) ++women[household_[id - 1]];
+            }
+            for (const PersonId id : recent) {
+                const Person& child = all[id - 1];
+                const PersonId mother = child.mother;
+                const std::int32_t others = women[household_[mother - 1]] - (facts[mother].age >= params.adult_age ? 1 : 0);
+                if (today - child.birth_day < lying_in_for(params, others)) facts[mother].lying_in = true;
+            }
         }
     }
 
@@ -3352,6 +3391,21 @@ void AgendaSystem::remember_expected(PersonId id) {
         if (e.id == id) return;
     }
     expected_.push_back(Expected{id, plans_[id - 1]});
+}
+
+std::int32_t AgendaSystem::lying_in_days_of(const World& world, PersonId mother) const {
+    const AgendaParams& params = data_.params;
+    const PersonId house = household_of(mother);
+    if (house == kNobody) return params.lying_in_days;
+    const std::span<const Person> all = world.people().all();
+    const std::int64_t today = world.days_elapsed();
+    std::int32_t others = 0;
+    for (const PersonId id : world.people().living()) {
+        if (id == mother || household_of(id) != house) continue;
+        const Person& p = all[id - 1];
+        if (p.sex == Sex::Female && People::age_years(p, today) >= params.adult_age) ++others;
+    }
+    return lying_in_for(params, others);
 }
 
 // Who cares for the ill of the house of `member` after the orders (P414): a

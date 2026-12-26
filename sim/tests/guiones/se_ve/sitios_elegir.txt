@@ -3,11 +3,11 @@
 # es de …)»; al día siguiente ya no hay tarjeta, el sitio es de esa casa y su cabaña (y la de Reburrus, que
 # estaba allí) ha vuelto a empezar.
 obras
-sitio Vecius 11
-sitio Burnus 11
+sitio Vecius 5
+sitio Burnus 5
 sitio Burnus 23
 sitios
 dia
 sitios
-sitios Burnus 11
+sitios Burnus 5
 obras

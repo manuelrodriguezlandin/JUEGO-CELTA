@@ -381,7 +381,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=30
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Abana.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -411,7 +411,7 @@ if(GALSIM_BUILD_TESTS)
         "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 17, Nicer, since the data of P1632-P1637; before, seed 15, Boutius).
     add_test(NAME texto_devuelven
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -420,8 +420,8 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=15
-        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
+        -DSEED=17
+        "-DNEEDLES=Reburrus: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose

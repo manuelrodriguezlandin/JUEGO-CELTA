@@ -1135,11 +1135,14 @@
       "kcal_por_litro": 640,
       "sacrificio_anual": 0.15,
       "kg_carne_por_cabeza": 120,
-      "kcal_por_kg_carne": 2000,
+      "kcal_por_kg_carne": 1700,
       "crecimiento_maximo": 0.033,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
+      "fuentes": [
+        "fao_composicion_1949"
+      ],
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]. kg_carne_por_cabeza es canal con hueso (P1632; 120 kg, una vaca castreña pequeña). kcal por kg de carne de canal y por litro de leche [RECONSTRUCCIÓN] con la FAO 1949 (canal flaca: vaca 2070, oveja 1670, cabra 1650, cerdo 3760; leche de cabra ≈ 730/L), en la parte baja del rango de Iria por ser animales pequeños y magros de monte: cerdo 2600 (2600–3000, con la manteca comida), cabra 1500 (1400–1650), oveja y vaca 1700 (1700–2000); leche de cabra 730 (700–750). Las demás leches, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "ovino",
@@ -1149,25 +1152,31 @@
       "kcal_por_litro": 1000,
       "sacrificio_anual": 0.3,
       "kg_carne_por_cabeza": 15,
-      "kcal_por_kg_carne": 2000,
+      "kcal_por_kg_carne": 1700,
       "crecimiento_maximo": 0.056,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
+      "fuentes": [
+        "fao_composicion_1949"
+      ],
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]. kg_carne_por_cabeza es canal con hueso (P1632; 120 kg, una vaca castreña pequeña). kcal por kg de carne de canal y por litro de leche [RECONSTRUCCIÓN] con la FAO 1949 (canal flaca: vaca 2070, oveja 1670, cabra 1650, cerdo 3760; leche de cabra ≈ 730/L), en la parte baja del rango de Iria por ser animales pequeños y magros de monte: cerdo 2600 (2600–3000, con la manteca comida), cabra 1500 (1400–1650), oveja y vaca 1700 (1700–2000); leche de cabra 730 (700–750). Las demás leches, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "caprino",
       "tipo": "especie",
       "partos_por_cabeza": 0.9,
       "leche_litros_por_parto": 50,
-      "kcal_por_litro": 650,
+      "kcal_por_litro": 730,
       "sacrificio_anual": 0.3,
       "kg_carne_por_cabeza": 15,
-      "kcal_por_kg_carne": 2000,
+      "kcal_por_kg_carne": 1500,
       "crecimiento_maximo": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
+      "fuentes": [
+        "fao_composicion_1949"
+      ],
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]. kg_carne_por_cabeza es canal con hueso (P1632; 120 kg, una vaca castreña pequeña). kcal por kg de carne de canal y por litro de leche [RECONSTRUCCIÓN] con la FAO 1949 (canal flaca: vaca 2070, oveja 1670, cabra 1650, cerdo 3760; leche de cabra ≈ 730/L), en la parte baja del rango de Iria por ser animales pequeños y magros de monte: cerdo 2600 (2600–3000, con la manteca comida), cabra 1500 (1400–1650), oveja y vaca 1700 (1700–2000); leche de cabra 730 (700–750). Las demás leches, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     },
     {
       "id": "porcino",
@@ -1177,11 +1186,14 @@
       "kcal_por_litro": 0,
       "sacrificio_anual": 0.6,
       "kg_carne_por_cabeza": 50,
-      "kcal_por_kg_carne": 2000,
+      "kcal_por_kg_carne": 2600,
       "crecimiento_maximo": 0.5,
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/ganado-rebanos-y-manejo.md",
-      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]; kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
+      "fuentes": [
+        "fao_composicion_1949"
+      ],
+      "nota": "Leche por parto (§3.7: vaca 200 L, oveja 25, cabra 50) [RECONSTRUCCIÓN]. kg_carne_por_cabeza es canal con hueso (P1632; 120 kg, una vaca castreña pequeña). kcal por kg de carne de canal y por litro de leche [RECONSTRUCCIÓN] con la FAO 1949 (canal flaca: vaca 2070, oveja 1670, cabra 1650, cerdo 3760; leche de cabra ≈ 730/L), en la parte baja del rango de Iria por ser animales pequeños y magros de monte: cerdo 2600 (2600–3000, con la manteca comida), cabra 1500 (1400–1650), oveja y vaca 1700 (1700–2000); leche de cabra 730 (700–750). Las demás leches, orientativas [SIN VERIFICAR] (§3.7). Partos, sacrificio y carne por cabeza: equilibrio hasta el sistema de ganado; el rebaño se repone cada año con lo que se sacrifica por defecto. crecimiento_maximo: lo que crece al año sin sacrificar hembras (ganado-rebanos-y-manejo.md §7.1, [RECONSTRUCCIÓN]; el del cerdo, equilibrio), techo de una casa que rehace su rebaño (P694)."
     }
   ]
 }

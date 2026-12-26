@@ -341,6 +341,12 @@ def check_wild_foods(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: sin restos en castros solo puede ser 'reconstruccion'")
         if "kcal_100g" in rec and (not is_number(rec["kcal_100g"]) or rec["kcal_100g"] <= 0):
             errors.append(f"{where}: 'kcal_100g' debe ser un número positivo")
+        # The certainty of the energy can differ from that of the gathering (P1634).
+        if "certeza_kcal" in rec:
+            if "kcal_100g" not in rec:
+                errors.append(f"{where}: 'certeza_kcal' sin 'kcal_100g'")
+            if rec["certeza_kcal"] not in VALID_CERTAINTY:
+                errors.append(f"{where}: 'certeza_kcal' debe ser una de {sorted(VALID_CERTAINTY)}")
         check_id_list(where, rec, "epocas", epochs, "época", errors)
 
 
@@ -465,7 +471,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 # sim/src/agenda.cpp (a new parameter goes in both places).
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
-    "dias_puerperio": "dias", "dias_parida": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
+    "dias_puerperio": "dias", "dias_parida": "dias", "dias_parida_sola": "dias", "dias_parida_dos": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
     "umbral_combinar": "proporcion", "dias_duelo": "dias", "dias_duelo_faena": "dias",
@@ -732,6 +738,10 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
     if "exponente_tareas_fijas" in seen and seen["exponente_tareas_fijas"] not in (1, 2) or isinstance(
             seen.get("exponente_tareas_fijas"), bool):
         errors.append(f"{rel}: 'exponente_tareas_fijas' debe ser 1 o 2")
+    # P1637: the days of parida grow with the women of her house, inside the puerperio.
+    order = [seen.get(k) for k in ("dias_parida_sola", "dias_parida", "dias_parida_dos", "dias_puerperio")]
+    if all(is_int(v) for v in order) and not order[0] <= order[1] <= order[2] <= order[3]:
+        errors.append(f"{rel}: debe ser dias_parida_sola <= dias_parida <= dias_parida_dos <= dias_puerperio")
 
 
 # Parameter -> (unit, required). Mirrors kParameters in sim/src/livestock.cpp.
@@ -3842,6 +3852,26 @@ SCHEMA_CHECKS = {
 }
 
 
+# P1638: nobody says «los cuarenta días» or «la cuarentena» (a Christian norm,
+# Iria): the texts the player reads in these files must not carry them.
+FORBIDDEN_TEXT_FILES = ("charla.json", "vida.json")
+FORBIDDEN_TEXT = re.compile(r"cuarenta\s+d[ií]as|cuarentena|corentena", re.IGNORECASE)
+NOT_PLAYER_TEXT = {"nota", "descripcion", "documento", "fuentes"}
+
+
+def check_forbidden_text(rel, node, errors: list[str], path: str = "") -> None:
+    """Rejects the words of P1638 in every string of `node` but the notes."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key not in NOT_PLAYER_TEXT:
+                check_forbidden_text(rel, value, errors, f"{path}.{key}" if path else key)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            check_forbidden_text(rel, value, errors, f"{path}[{i}]")
+    elif isinstance(node, str) and FORBIDDEN_TEXT.search(node):
+        errors.append(f"{rel}: {path}: nadie dice «los cuarenta días» ni «la cuarentena» (P1638): {node!r}")
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -3874,6 +3904,8 @@ def main() -> int:
             schema_check(rel, records, errors)
         if isinstance(doc, dict) and doc.get("esquema") == "charla":
             check_talk(rel, doc, errors)
+        if path.name in FORBIDDEN_TEXT_FILES:
+            check_forbidden_text(rel, doc, errors)
         for i, rec in enumerate(records):
             where = f"{rel}[{i}]"
             if not isinstance(rec, dict):
@@ -3894,13 +3926,13 @@ def main() -> int:
             if document is not None and (not isinstance(document, str) or not (ROOT / document).is_file()):
                 errors.append(f"{where} ({rid}): 'documento' no existe: {document!r}")
             sources = rec.get("fuentes", [])
-            if certainty != "equilibrio":
-                if not isinstance(sources, list) or not sources:
-                    errors.append(f"{where} ({rid}): necesita al menos una fuente en 'fuentes'")
-                    continue
-                for sid in sources:
-                    if sid not in source_ids:
-                        errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
+            if certainty != "equilibrio" and (not isinstance(sources, list) or not sources):
+                errors.append(f"{where} ({rid}): necesita al menos una fuente en 'fuentes'")
+                continue
+            # Balance records may cite sources too (the meat of comida.json, P1632).
+            for sid in sources if isinstance(sources, list) else []:
+                if sid not in source_ids:
+                    errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
             # Nested sources (simiente_kg_ha of cultivos.json, ADR 0079).
             nested = rec.get("simiente_kg_ha")
             if isinstance(nested, dict) and isinstance(nested.get("fuentes"), list):

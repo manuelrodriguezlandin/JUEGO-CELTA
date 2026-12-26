@@ -3829,7 +3829,8 @@
    "desnivel_m": 0.56,
    "sitio": {
     "pendiente_pct": 9.3,
-    "abrigo": 0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
     "agua_min": 3.3,
     "piedra_min": 0.9
    },
@@ -3894,7 +3895,8 @@
    "desnivel_m": 0.59,
    "sitio": {
     "pendiente_pct": 9.8,
-    "abrigo": 0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
     "agua_min": 3.4,
     "piedra_min": 0.8
    },
@@ -3926,8 +3928,7 @@
    "desnivel_m": 0.3,
    "sitio": {
     "pendiente_pct": 5.0,
-    "abrigo": 1,
-    "abrigo_por": "lluvia",
+    "abrigo": 0,
     "agua_min": 2.8,
     "piedra_min": 0.7
    },
@@ -4025,7 +4026,8 @@
    "desnivel_m": 0.88,
    "sitio": {
     "pendiente_pct": 14.6,
-    "abrigo": 0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
     "agua_min": 3.3,
     "piedra_min": 0.7
    },
@@ -4153,7 +4155,8 @@
    "desnivel_m": 0.65,
    "sitio": {
     "pendiente_pct": 10.8,
-    "abrigo": 0,
+    "abrigo": 1,
+    "abrigo_por": "lluvia",
     "agua_min": 3.3,
     "piedra_min": 0.7
    },
@@ -4381,8 +4384,7 @@
    "desnivel_m": 0.25,
    "sitio": {
     "pendiente_pct": 4.1,
-    "abrigo": 1,
-    "abrigo_por": "lluvia",
+    "abrigo": 0,
     "agua_min": 2.6,
     "piedra_min": 0.7
    },
@@ -4449,7 +4451,7 @@
    "desnivel_m": 0.39,
    "sitio": {
     "pendiente_pct": 6.4,
-    "abrigo": 2,
+    "abrigo": 1,
     "abrigo_por": "muralla",
     "agua_min": 2.6,
     "piedra_min": 0.6

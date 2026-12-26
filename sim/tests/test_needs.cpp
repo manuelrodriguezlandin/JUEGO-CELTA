@@ -170,7 +170,8 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0x561AB762B729B6A1 until colocar's second round (P1603: the year 1 offers the first enclosure).
     // 0x587DE3719D19D6F2 until colocar's QA 6 (P1614: the water by the house's mouths, counted at the founding; P1618).
     // 0xB1694442683A50C1 until the mourning's second delivery (P1548, P1587).
-    CHECK(setup.world->state_hash() == 0x81583BE3F2E12F8FULL);
+    // 0x81583BE3F2E12F8F until the data of the PC sources (the meat and milk by species, the hardness of carrying and herding, P1632-P1633; the shelter to the SSW, P1635; the lying-in by the women of the house, P1637).
+    CHECK(setup.world->state_hash() == 0x9E51B1DF92985375ULL);
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {

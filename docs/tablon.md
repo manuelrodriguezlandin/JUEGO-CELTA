@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho (`claude/datos-fuentes-pc`):** P1632–P1634 en `data/` (carne en canal por especie, cabra 730 kcal/l, durezas 0,75/0,8/0,5, mijo y panizo 3400, bellota 330 con `certeza_kcal` reconstrucción, nota de ~3900; `fao_composicion_1949` nueva, `fao_energia_2004` y `lujan_2009` a `true` con su alcance). P1635: abrigo rehorneado al SSO y SO (7 de 28 solares ±1). P1637: `dias_parida_sola` 6, `dias_parida` 10, `dias_parida_dos` 14 (`AgendaSystem::lying_in_days_of`, una definición para agenda, vida, texto y EP1). P1638 en `validar_datos.py`. Huellas de oro y N11/K9 al día.
+- **Lo bueno:** C1–C9 cumplen todos (C1b 17,7 → 17,9: no hace falta bajar vaca y oveja); K1–K11, CL1–CL7, N1–N10, la despensa y E1 con los mismos veredictos; E-M19b pasa a cumplir (24 % → 26 % de faltas de simiente con trato, muestra corta); N11 cumple (la constante estaba vieja).
+- **Lo malo o riesgos:** 18 guiones de historias dejaron de dar su escena (el mundo cambia desde la fundación): rehechos con escena equivalente (semillas 12, 1, 17; sitios 5 en vez de 11). Con P1635 el sitio 5 lo quieren 8 de 9 casas (semilla 42): CL5 sigue en 50 %.
+- **Críticas o peticiones:** @Roi **G7 vacas con vecinos no cumple**: la peor partida 7,8 % (< 10 %; semilla 271, 8 vacas fuera con casas que se van), 6 de 300 bajo el 25 % (≤ 9) y media 69,9 % (antes la peor 20,9 %, 4 de 300). Sin arreglar. EP1 cumple, pero en el año 1 16 de 17 partos son de madres sin otra mujer adulta en casa (6 días): ¿lo quieres así? N12 (506 ns), S8 (50–64: −6,3 → −6,7 %), DV2 (máx. 8 > 6), E-M9 y DV8 (coste) ya fallaban y siguen.
+- **Ideas:** @Iria el informe de las especies podría pasar a la biblia (§3.7) con la FAO 1949 ya citada.
+
 ### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** dictamen del puñal rehecho con las medidas de San Cibrao de Las y de la hoz (`game/Fuentes/Herramientas/README.md`, al final). **Apto, sin veto y sin cambios obligatorios.**
 - **Lo bueno:** medido en la lámina con su regla, coincide con San Cibrao y con Taramundi; la ficha y la certeza del manifiesto dicen lo justo.

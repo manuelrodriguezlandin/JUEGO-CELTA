@@ -5,12 +5,15 @@ Colocar, P1480 y P1604 (construccion.md §5.8.2, 5): la tarjeta del año 1, semi
 1 Las cabañas ya están empezadas: la que cambies de sitio vuelve a empezar, y de la madera y el barro
 + juntados solo se aprovecha la mitad.
 QA 6, P1613 (Iria §5.8.3): una línea por sitio disputado encima de las casas, y en cada casa su segunda opción.
-+   Casa de Vecius · cuatro en casa, una criatura · prefiere el llano (11)
-+ si no, el llano (5) → sin elegir
+Desde P1635 (el abrigo al SSO) ocho casas quieren el 5: la tarjeta da una sola línea de sitio disputado.
++   Casa de Vecius · cuatro en casa, una criatura · prefiere el llano (5)
++ si no, el llano (11) → sin elegir
 +   Casa de Alluquius [18] · cinco en casa, dos criaturas · prefiere el de junto al agua (11)
 + si no, el llano (5) → sin elegir
-1 El sitio 11, el llano, lo quieren seis casas: solo una puede tenerlo.
-1 El sitio 5, el llano, lo quieren tres casas: solo una puede tenerlo.
++   Casa de Deocena · dos en casa · prefiere el llano (5)
++ si no, el del abrigo (6) → sin elegir
+1 El sitio 5, el llano, lo quieren ocho casas: solo una puede tenerlo.
+- El sitio 11, el llano, lo quieren
 - querían el mismo
 + Si no eliges, mañana cada casa irá al sitio que prefiere.
 + «sitios <casa>» enseña sus sitios y «sitio <casa> <n.º>» le da uno.

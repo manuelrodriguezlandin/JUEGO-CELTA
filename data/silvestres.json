@@ -13,7 +13,8 @@
         11
       ],
       "restos_en_castros": true,
-      "kcal_100g": 387,
+      "kcal_100g": 330,
+      "certeza_kcal": "reconstruccion",
       "epocas": [
         "hierro_i",
         "hierro_ii",
@@ -27,7 +28,7 @@
         "usda_fdc_frutos_secos"
       ],
       "documento": "docs/historia/04-hierro-castreno/caza-pesca-recoleccion-y-fauna.md",
-      "nota": "El fruto silvestre más abundante y constante en los castros (Crastoeiro; As Laias, donde llega a casi la mitad de lo almacenado en dos muestras). Estrabón (III 3, 7) cuenta que la secaban, molían y hacían pan. Hay que quitarle los taninos. La energía (387 kcal/100 g) es [SIN VERIFICAR] para el roble europeo. Los meses de recogida son los del calendario del juego, sin fuente."
+      "nota": "El fruto silvestre más abundante y constante en los castros (Crastoeiro; As Laias, donde llega a casi la mitad de lo almacenado en dos muestras). Estrabón (III 3, 7) cuenta que la secaban, molían y hacían pan. Hay que quitarle los taninos. La presencia es consenso; la energía no (certeza_kcal): 330 kcal/100 g de bellota de carballo seca y pelada, con ≈ 5 % de grasa, rango 300–380 [RECONSTRUCCIÓN] (P1634; Iria, informe pc-fuentes-2026-12-26-b, fila 4). La del USDA (387, con un 24 % de grasa) es de otra bellota. Los meses de recogida son los del calendario del juego, sin fuente."
     },
     {
       "id": "avellana",
