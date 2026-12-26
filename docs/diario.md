@@ -10,6 +10,7 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 - **Decidido:** [0089](decisiones/0089-ronda-55-56-aportes-y-musica-de-la-apertura.md) y [0090](decisiones/0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md). Provisionales hasta P1624.
 - **Incidencias:** el disco de la nube se llenó con 126 worktrees (limpiado; regla en `estudio.md`); dos veces el límite de 5 horas paró a todos (se retomó).
 - **Sigue:** la integración (5 casos «se ve») y subirla a main; la sesión del PC en el portátil (compilar y primera apertura en modo portátil); colocar de la QA 6; el duelo de la QA 5.
+- **Mañana (nube, el director dormía):** en main la integración 26 (480faf3) y el duelo completo con la QA 6 de colocar y las dos frases de Iria (0d74f15; ctest 134/134, `galsim_tests` 495/495). **La sesión local del portátil trabajó de noche** (`claude/pc-portatil`, juntada): el núcleo compila sin avisos y pasa 114/114 (las tildes de las pruebas fallaban con la consola en CP850: `ENCODING NONE`); **el editor de Unreal 5.9 compila** con el proyecto tras cuatro arreglos de la 5.9; las 187 piezas de las cabañas entran con sus LOD; dos informes de fuentes de §4 con propuestas sin aplicar. En marcha: Antía (P1625–P1627 y retoques de la despensa, `claude/duelo-3`), Iria (aplica las fuentes del PC a la biblia), Xoán (volcados de la despensa con la bellota) y Uxía (QA del duelo, la historia del robo y colocar).
 
 ## 2026-12-25 · La D5 de la despensa, la QA 3 del robo, las huellas y colocar listo para programar
 
