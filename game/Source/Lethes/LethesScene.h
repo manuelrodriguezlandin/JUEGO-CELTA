@@ -17,6 +17,7 @@ class ALethesFields;
 class ALethesHeaps;
 class ALethesHut;
 class ALethesPerson;
+class ALethesSky;
 class ALethesTracks;
 class FLethesPlaces;
 class UAnimSequence;
@@ -85,6 +86,8 @@ public:
 	// (primera.ps1 -Recorrido interior:4:noche); with the sun and the sky off but by day, as the level has no night yet.
 	ALethesHut* ShowSample(float DiameterCm, ELethesInside State);
 
+	ALethesSky* GetSky() const { return DayLight; }
+
 	// A hut where somebody sleeps today, or none yet.
 	ALethesHut* AnyLivedIn() const;
 
@@ -146,8 +149,12 @@ private:
 	UPROPERTY()
 	TObjectPtr<ALethesHeaps> Heaps; // the woodpiles and the stone
 
+	UPROPERTY()
+	TObjectPtr<ALethesSky> DayLight;
+
 	FGalSimSnapshotPtr Shown;
 	bool bShownPaused = false;
+	bool bLit = false; // the sky has been set once
 	int32 ShownDay = -1;
 	int32 ShownPhase = -1;
 	bool bShownMeal = false;

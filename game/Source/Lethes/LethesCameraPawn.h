@@ -56,6 +56,9 @@ public:
 	// the brightest and the darkest EV100 of the automatic exposure; off, the level's own.
 	void SetInsideExposure(bool bInside, float MinEv, float MaxEv);
 
+	// Outside, how dark it is (0 by day, 1 at night): the eye does not make up for all of it, so that the night is dark.
+	void SetOutsideDarkness(float Darkness);
+
 	// Limits (demo-unreal.md 5.3).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
 	float MinHeightCm = 500.0f;

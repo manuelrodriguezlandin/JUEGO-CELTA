@@ -29,6 +29,7 @@
 #include "LethesHut.h"
 #include "LethesPerson.h"
 #include "LethesPlaces.h"
+#include "LethesSky.h"
 #include "LethesTracks.h"
 
 namespace LethesSceneRules
@@ -351,6 +352,21 @@ void ALethesScene::Tick(float DeltaSeconds)
 	ShownDay = Snapshot->Date.DaysElapsed;
 	ShownPhase = Phase;
 	bShownMeal = bMeal;
+	// The light follows the clock and waits with it; the test of an inside (ShowSample) has its own.
+	if (DayLight == nullptr)
+	{
+		DayLight = GetWorld()->SpawnActor<ALethesSky>();
+	}
+	const bool bWaits = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
+	if (Sample == nullptr && (!bWaits || !bLit || Sim->IsLife()))
+	{
+		bLit = true;
+		DayLight->Follow(*Snapshot, Phase, SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits, DeltaSeconds);
+	}
+	else if (DayLight->IsTesting())
+	{
+		DayLight->Follow(*Snapshot, Phase, SlotShare, false, DeltaSeconds);
+	}
 	if (bNewSnapshot && bShowHuts)
 	{
 		SyncHuts(*Snapshot, Places);
@@ -424,6 +440,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 		if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
 		{
+			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f);
 			const bool bNightEye = EyesIn == ELethesInside::Night;
 			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
 		}

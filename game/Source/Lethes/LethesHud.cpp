@@ -27,6 +27,7 @@
 #include "LethesScene.h"
 #include "LethesSites.h"
 #include "LethesSitesWidget.h"
+#include "LethesSky.h"
 #include "LethesTracks.h"
 #include "LethesZones.h"
 #include "LethesZonesWidget.h"
@@ -543,6 +544,14 @@ void ALethesHud::Tour(double Now)
 		{
 			Pawn->FollowPerson(0);
 			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[Site], (High.IsEmpty() ? 60.0 : FCString::Atof(*High)) * 100.0, -35.0);
+		}
+	}
+	else if (Step == TEXT("hora"))
+	{
+		// hora:21.5, the light of that hour of the sun until another one; hora:-1, the clock's again.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestHour(FCString::Atod(*Rest));
 		}
 	}
 	else if (Step == TEXT("croa"))
