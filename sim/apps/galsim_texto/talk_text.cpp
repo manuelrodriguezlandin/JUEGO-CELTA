@@ -1273,7 +1273,8 @@ void TextGame::show_known(std::ostream& out) const {
     };
     const TalkData& talk = *life->data().talk;
     out << "Lo que sabes:\n";
-    if (life->known().empty()) out << "  (nada todavía)\n";
+    const std::vector<std::string> heard = trade_heard_lines();  // E3c (§17.7)
+    if (life->known().empty() && heard.empty()) out << "  (nada todavía)\n";
     // P1174: one entry per fact as it is said (the most recent, if she heard it several times).
     std::vector<std::pair<std::string, std::string>> lines;  // (what, rest of the line)
     // QA of M2b (M5): the dispute of what she knows, by its key (the conflicts are few).
@@ -1348,7 +1349,7 @@ void TextGame::show_known(std::ostream& out) const {
         if (std::find(side_lines.begin(), side_lines.end(), line) == side_lines.end()) side_lines.push_back(line);
     }
     for (const std::string& line : side_lines) out << "  - " << line << "\n";
-    for (const std::string& line : trade_heard_lines()) out << "  - " << line << "\n";  // E3c (§17.7)
+    for (const std::string& line : heard) out << "  - " << line << "\n";
     out << "Lo que has prometido:\n";
     // Q2-1: the copy has lived today and closed today's promises; those of today whose slot
     // has not ended yet come from the world before today (life_), the rest from the copy.

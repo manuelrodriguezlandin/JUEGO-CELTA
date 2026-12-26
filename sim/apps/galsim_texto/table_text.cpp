@@ -188,7 +188,8 @@ void TextGame::errand_trade_command(std::span<const std::string_view> words, std
     const std::string name_b = larder_house_name(*b);
     // The sure «no» as the core checks it (P686: FoodSystem::errand_trade_block, one definition).
     const std::uint8_t block = food_->errand_trade_block(world_, a->house, b->house, gives, gets, *qty);
-    const std::string asked = trade_amount(gets, trade_good::is_head(gets) ? *qty : *qty * food_->good_kcal_per_kg(gets), false);
+    // What A gets, as typed (the organizer's kilos, not rounded: the player said them).
+    const std::string asked = trade_good::is_head(gets) ? people_amount(gets, *qty) : std::to_string(*qty) + " kg de " + kCrop[gets];
     switch (block) {
         case 0xFF: break;
         case trade_reason::kKin:
@@ -335,12 +336,15 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
             out << "Eso lo pregunta " << said_name(head) << ".\n";
             return;
         }
-        const FoodSystem::TableWorth own = food_->table_worth(world_, led_, g1, *q1);
+        // What the day lived so far says (the copy: today's rounds and trades are in it).
+        const FoodSystem& now = copy_food != nullptr ? *copy_food : *food_;
+        const World& w = copy_food != nullptr ? *copy_ : world_;
+        const FoodSystem::TableWorth own = now.table_worth(w, led_, g1, *q1);
         if (own.holds < *q1) {
             out << "Tu casa no tiene tanto para dar.\n";  // [→ IRIA]
             return;
         }
-        const FoodSystem::TablePatience patience = food_->table_patience(world_, led_, theirs->members);
+        const FoodSystem::TablePatience patience = now.table_patience(w, led_, theirs->members);
         OrderRequest r;
         r.day = world_.days_elapsed() + 1;
         r.kind = offer ? order_kind::kLifeOffer : order_kind::kLifeAskOffer;
@@ -415,8 +419,13 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
         out << (theirs == mine && mine != nullptr ? "Es tu propia casa.\n" : "No encuentro esa casa: escribe el nombre de quien la encabeza.\n");
         return;
     }
-    const FoodSystem::TablePatience patience = food_->table_patience(world_, led_, theirs->members);
-    out << "LA MESA CON LA CASA DE " << larder_house_name(*theirs);
+    // The day lived so far (the copy: today's rounds and trades are in it).
+    const FoodSystem& food = copy_systems_.food != nullptr && copy_ != nullptr ? *copy_systems_.food : *food_;
+    const World& w = copy_systems_.food != nullptr && copy_ != nullptr ? *copy_ : world_;
+    const FoodSystem::TablePatience patience = food.table_patience(w, led_, theirs->members);
+    std::string title = larder_house_name(*theirs);
+    for (char& c : title) c = static_cast<char>(c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c);
+    out << "LA MESA CON LA CASA DE " << title;
     out << (patience.left() <= 0 ? " · ya lo dejaron aquí esta semana\n" : patience.left() == 1 ? " · aguantan una vuelta más esta semana\n"
                                                                                                 : " · aguantan " + std::to_string(patience.left()) +
                                                                                                       " vueltas esta semana\n");  // [→ IRIA]
@@ -426,12 +435,12 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
     bool any = false;
     for (std::uint8_t g = 0; g < trade_good::kGoods; ++g) {
         if (g > trade_good::kMeat && !trade_good::is_head(g)) continue;
-        const FoodSystem::TableWorth own = food_->table_worth(world_, led_, g, trade_good::is_head(g) ? 1 : unit_kg);
+        const FoodSystem::TableWorth own = food.table_worth(w, led_, g, trade_good::is_head(g) ? 1 : unit_kg);
         if (own.holds < (trade_good::is_head(g) ? 1 : unit_kg)) continue;
         const std::int64_t unit = trade_good::is_head(g) ? 1 : unit_kg;
-        const FoodSystem::TableWorth them = food_->table_worth(world_, theirs->house, g, unit);
+        const FoodSystem::TableWorth them = food.table_worth(w, theirs->house, g, unit);
         std::string have = trade_good::is_head(g) ? people_amount(g, own.holds)
-                                                  : trade_amount(g, own.holds * food_->good_kcal_per_kg(g), false);
+                                                  : trade_amount(g, own.holds * food.good_kcal_per_kg(g), false);
         std::string worth = "no se sabe";
         if (them.need_day > 0) {
             const std::int64_t days_x10 = them.get * 10 / them.need_day;

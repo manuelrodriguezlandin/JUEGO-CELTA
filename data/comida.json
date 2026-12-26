@@ -1179,7 +1179,7 @@
       "unidad": "dias",
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E3c (§17.7, E-M27; palanca para Roi, apagada con 0): una casa que ofreció el trato de la semana a la casa de tu persona no se lo vuelve a ofrecer hasta pasados estos días (como espera_pedir_vida_dias en la ayuda)."
+      "nota": "E3c (§17.7, E-M27; palanca para Roi, apagada con 0): tras un trato de la semana ofrecido a la casa de tu persona, ninguna casa le ofrece otro hasta pasados estos días (las casas tratan entretanto con las demás)."
     },
     {
       "id": "palabra_paciencia_nivel",

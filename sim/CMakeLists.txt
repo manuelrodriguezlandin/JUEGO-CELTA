@@ -303,7 +303,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba)
+    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba trueque_cambiar mesa_vueltas mesa_oye mesa_trato_semana)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -410,6 +410,18 @@ if(GALSIM_BUILD_TESTS)
         "-DGALSIM_OPTS=--vecinos;--sin-colocar"
         -DSEED=12
         "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
+
+    # E3c (ADR 0083, §17.7): the table of Una vida (seed 5, Vecius): the rounds of a day cut at «# Mitad»
+    # with the decisions open, and the trade of the week offered to her house (914), yes and no.
+    add_test(NAME texto_mesa_vida
+      COMMAND ${CMAKE_COMMAND}
+        -DTEXTO=$<TARGET_FILE:galsim_texto>
+        -DGALSIM=$<TARGET_FILE:galsim_cli>
+        -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mesa.txt
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mesa_vida
+        -DSEED=5
+        "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Por una oveja, un cesto de cebada;más no. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais un cesto de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
@@ -591,7 +603,7 @@ if(GALSIM_BUILD_TESTS)
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque
-        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en verano);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos"
+        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en invierno);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos;la casa de Deocena da una oveja a la de Burnus a cambio de unos 30 kg de cebada;a la casa de Camalus le pareció poco lo que le daba la de Medamus, y se ofendió contigo;Esta semana ya les propusiste un trato a esas dos casas"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_trueque_guardar
       COMMAND ${CMAKE_COMMAND}

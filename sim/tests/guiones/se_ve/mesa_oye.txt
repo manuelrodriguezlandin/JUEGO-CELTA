@@ -1,0 +1,7 @@
+# E3c (ADR 0083, economia.md §17.7): Camalus (semilla 1) encabeza su casa y a su casa le falta: el trato
+# de la semana no sale solo, y en «sabes» queda lo que se oye de quién tiene de sobra.
+ver-todos
+elegir 1
+dias 2
+sabes
+fin

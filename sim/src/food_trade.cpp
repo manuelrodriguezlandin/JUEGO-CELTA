@@ -971,15 +971,14 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             Fixed b_factor = Fixed::one();
             if (led_b != kNobody) {
                 if (life_offer_day_ == today) continue;
-                // E-M27 lever (espera_trueque_vida_dias): the same house offers hers again only after it.
+                // E-M27 lever (espera_trueque_vida_dias): after an offer to her house, no other one (of any
+                // house) until it has passed (the houses then trade with the others).
                 if (p.trade_life_wait_days > 0) {
                     bool waits = false;
                     for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - p.trade_life_wait_days + 1), today)) {
-                        const bool offered = e.kind == event_kind::kTradeOffer && e.object == led_b &&
-                                             (offer_value::unpack(e.value).how == trade_how::kToYou ||
-                                              offer_value::unpack(e.value).how == trade_how::kAdvice);
-                        waits = waits || (offered && std::find(groups[ask.g].begin(), groups[ask.g].end(),
-                                                               static_cast<PersonId>(e.subject)) != groups[ask.g].end());
+                        waits = waits || (e.kind == event_kind::kTradeOffer && e.object == led_b &&
+                                          (offer_value::unpack(e.value).how == trade_how::kToYou ||
+                                           offer_value::unpack(e.value).how == trade_how::kAdvice));
                     }
                     if (waits) continue;
                 }
@@ -989,17 +988,17 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
                 const Deal base = evaluate(ask, c.b, c.pair, c.spare);
                 if (base.ok) {
                     to_her = true;
-                    LifeOffer& lo = life_offer_;
-                    lo = LifeOffer{};
-                    lo.asker = A.head;
-                    lo.asked = ids[c.b];
-                    lo.lack = ask.lack;
-                    lo.gives = base.offer;
-                    lo.gives_qty = base.offer_qty;
-                    lo.wants = ask.good;
-                    lo.wants_qty = base.got_qty;
-                    lo.decides = decides_b;
-                    lo.answer = answer_b;
+                    LifeOffer& told = life_offer_;
+                    told = LifeOffer{};
+                    told.asker = A.head;
+                    told.asked = ids[c.b];
+                    told.lack = ask.lack;
+                    told.gives = base.offer;
+                    told.gives_qty = base.offer_qty;
+                    told.wants = ask.good;
+                    told.wants_qty = base.got_qty;
+                    told.decides = decides_b;
+                    told.answer = answer_b;
                     life_offer_day_ = today;
                 }
             }
@@ -1332,7 +1331,6 @@ std::uint8_t FoodSystem::errand_trade_block(const World& world, PersonId a, Pers
         if (trade_good::is_head(good)) return Valuer::spare_heads(t, trade_good::species_of(good), 0);
         return Valuer::spare_food(t, good) / good_kcal_per_kg(good);  // kg
     };
-    if (spare(A, gives) < 1 || spare(B, gets) < std::max<std::int64_t>(1, qty)) return trade_reason::kNoSpare;
     // One 910 a pair and week (the events 100 and 101 of your errands this week).
     const std::int64_t today = world.days_elapsed();
     for (const Event& e : world.events().between(today / 7 * 7, today)) {
@@ -1343,6 +1341,7 @@ std::uint8_t FoodSystem::errand_trade_block(const World& world, PersonId a, Pers
         const std::size_t y = tw.group_of(static_cast<PersonId>(e.object));
         if ((x == ga && y == gb) || (x == gb && y == ga)) return trade_reason::kTradedWeek;
     }
+    if (spare(A, gives) < 1 || spare(B, gets) < std::max<std::int64_t>(1, qty)) return trade_reason::kNoSpare;
     return 0xFF;
 }
 
@@ -1535,7 +1534,7 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
         world.record_event(event_kind::kTradeOffer, O.head, led, offer_value::pack(o));
         return OrderResult::applied();
     };
-    const auto trade = [&](std::uint8_t g1, std::int64_t q1, std::uint8_t g2, std::int64_t q2, std::uint8_t g3, std::int64_t q3) {
+    const auto do_trade = [&](std::uint8_t g1, std::int64_t q1, std::uint8_t g2, std::int64_t q2, std::uint8_t g3, std::int64_t q3) {
         const std::int64_t gave = move(mine, theirs, g1, q1);
         move(mine, theirs, g3, q3);
         const std::int64_t got = move(theirs, mine, g2, q2);
@@ -1566,7 +1565,7 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
             return OrderResult::rejected(order_reason::kNotPossible);
         }
         reply.reply = trade_reply::kTaken;
-        trade(reply.gives, q1, reply.gets, q2, reply.extra, q3);
+        do_trade(reply.gives, q1, reply.gets, q2, reply.extra, q3);
         return record(reply);
     }
 
@@ -1623,8 +1622,9 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
     const std::int64_t o_gets = val_get(O, g1, q1);
     const std::int64_t asked = ask_only ? 0 : std::min(to_kcal(g2, order.params[3]), spare);
     if (!ask_only) {
+        // The offence weighs all she asks («¿Todo eso por …?»), even beyond what they have to spare.
         const std::int64_t o_gives = val_give(O, g2, asked);
-        if (o_gets < mul_fixed(o_gives, p.trade_offence)) {
+        if (o_gets < mul_fixed(val_give(O, g2, to_kcal(g2, order.params[3])), p.trade_offence)) {
             // §17.7: «¿Todo eso por…?»: −1 of that house's trust in her (cause 14) and one more round.
             reply.reply = trade_reply::kOffended;
             world.record_event(event_kind::kTrustChange, O.head, led,
@@ -1634,7 +1634,7 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
         }
         if (asked == to_kcal(g2, order.params[3]) && o_gets >= mul_fixed(o_gives, eo)) {
             reply.reply = trade_reply::kAccept;  // «Hecho. Mañana os llevamos …»
-            trade(g1, q1, g2, asked, trade_good::kNone, 0);
+            do_trade(g1, q1, g2, asked, trade_good::kNone, 0);
             return finish(reply);
         }
     }
@@ -1719,7 +1719,7 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
         const std::int64_t get_all = val_get(M, g2, to_kcal(g2, counter.gets_qty));
         counter.reply = get_all >= mul_fixed(give_all, em) ? trade_reply::kTaken : trade_reply::kLeft;
         if (counter.reply == trade_reply::kTaken) {
-            trade(counter.gives, to_kcal(counter.gives, counter.gives_qty), counter.gets, to_kcal(counter.gets, counter.gets_qty),
+            do_trade(counter.gives, to_kcal(counter.gives, counter.gives_qty), counter.gets, to_kcal(counter.gets, counter.gets_qty),
                   counter.extra, counter.extra == trade_good::kNone ? 0 : to_kcal(counter.extra, counter.extra_qty));
         }
         return finish(counter);

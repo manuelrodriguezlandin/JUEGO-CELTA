@@ -290,7 +290,7 @@ struct FoodParams {
     std::int32_t patience_min = 2;          // paciencia_min
     std::int32_t patience_max = 4;          // paciencia_max
     std::int32_t speech_patience_level = 5; // palabra_paciencia_nivel: her Palabra from here, one more round
-    std::int32_t trade_life_wait_days = 0;  // espera_trueque_vida_dias (E-M27 lever; 0: off): the same house offers hers again after this
+    std::int32_t trade_life_wait_days = 0;  // espera_trueque_vida_dias (E-M27 lever; 0: off): no other offer to hers before this
 };
 
 struct ClimateParams {

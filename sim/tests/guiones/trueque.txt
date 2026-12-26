@@ -1,6 +1,6 @@
-# El trueque dentro del castro en El común (E3b de la economía, ADR 0083): un año sin
-# órdenes en el que las casas cambian solas ganado por grano cuando a una le falta y a
-# otra le sobra. «trueque» enseña lo que se suele dar en el castro por cada cosa y lo que
+# El trueque dentro del castro en El común (E3b y E3c de la economía, ADR 0083): un año en
+# el que las casas cambian solas ganado por grano cuando a una le falta y a otra le sobra,
+# y dos encargos tuyos (910, «cambiar») al principio. «trueque» enseña lo que se suele dar en el castro por cada cosa y lo que
 # se mueve entre las casas; el parte da cada trato y la ficha de la casa lo que ha dado
 # este año. La prueba texto_trueque lo repite desde sus órdenes; texto_trueque_guardar
 # lo corta en «# Mitad del año».
@@ -8,6 +8,12 @@
 # Día 0: la llegada al cerro. Mañana (día 1) es la asamblea de primavera.
 dia
 semana 4
+# E3c (910): tu encargo. A Deocena, que cambie con Burnus ovejas por 25 kg de cebada (lo que da lo
+# ponen ellas); a Medamus, con Camalus, por 40 kg de escanda: a Camalus le parece poco y se ofende contigo.
+cambiar Deocena Burnus ovejas por 25 cebada
+cambiar Medamus Camalus ovejas por 40 escanda
+dia
+cambiar Deocena Burnus ovejas por 25 cebada
 trueque
 semana 8
 semana 8
