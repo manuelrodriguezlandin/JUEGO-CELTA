@@ -15,6 +15,7 @@
 
 #include "galsim/fixed.hpp"
 #include "galsim/json.hpp"
+#include "galsim/sites.hpp"
 
 namespace galsim {
 
@@ -28,6 +29,7 @@ struct WildFood {
     std::uint16_t month_mask = 0;     // Bit m set = can be gathered in month m (0 = January).
     bool remains_in_castros = false;  // False: in the game as a reconstruction (ADR 0009).
     std::optional<Fixed> kcal_per_100g;  // Only where a source gives it.
+    std::optional<Certainty> kcal_certainty;  // "certeza_kcal": when it differs from the record's.
     std::vector<std::string> epochs;  // Epoch ids (data/epocas.json).
 
     bool in_season(std::int32_t month) const noexcept {
@@ -58,7 +60,8 @@ struct WildFoodLoadResult {
 // Builds the table from a parsed {"esquema": "alimento_silvestre"} document.
 // Mirrors the structural rules of tools/validar_datos.py that the core relies
 // on: unique ids, names, known kinds, months 1-12 without repeats, a boolean
-// "restos_en_castros", a positive "kcal_100g" when present and an epoch list.
+// "restos_en_castros", a positive "kcal_100g" when present (with an optional
+// "certeza_kcal") and an epoch list.
 WildFoodLoadResult wild_foods_from_json(const json::Value& document);
 
 // Reads silvestres.json from `data_dir`.

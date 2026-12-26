@@ -1133,7 +1133,7 @@
       "x_dm": 0,
       "y_dm": 150,
       "diametro_max_dm": 60,
-      "sitio": {"pendiente_pct": 9.3, "abrigo": 0, "agua_min": 3.3, "piedra_min": 0.9, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 9.3, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.3, "piedra_min": 0.9, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): cumple P1274 donde estaba."
@@ -1157,7 +1157,7 @@
       "x_dm": -60,
       "y_dm": 205,
       "diametro_max_dm": 60,
-      "sitio": {"pendiente_pct": 9.8, "abrigo": 0, "agua_min": 3.4, "piedra_min": 0.8, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 9.8, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.4, "piedra_min": 0.8, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -100, y 150 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
@@ -1169,7 +1169,7 @@
       "x_dm": 140,
       "y_dm": -200,
       "diametro_max_dm": 60,
-      "sitio": {"pendiente_pct": 5.0, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 2.8, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 5.0, "abrigo": 0, "agua_min": 2.8, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 100, y -150 dm: casa de piedra) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
@@ -1206,7 +1206,7 @@
       "y_dm": 285,
       "diametro_max_dm": 60,
       "desde_anio": 2,
-      "sitio": {"pendiente_pct": 14.6, "abrigo": 0, "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 14.6, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y 50 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
@@ -1258,7 +1258,7 @@
       "y_dm": 315,
       "diametro_max_dm": 60,
       "desde_anio": 2,
-      "sitio": {"pendiente_pct": 10.8, "abrigo": 0, "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 10.8, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -200, y 150 dm: casa de piedra, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
@@ -1349,7 +1349,7 @@
       "y_dm": -285,
       "diametro_max_dm": 60,
       "desde_anio": 2,
-      "sitio": {"pendiente_pct": 4.1, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 2.6, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 4.1, "abrigo": 0, "agua_min": 2.6, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x -300, y -150 dm: borde, pendiente) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
@@ -1375,7 +1375,7 @@
       "y_dm": -290,
       "diametro_max_dm": 60,
       "desde_anio": 2,
-      "sitio": {"pendiente_pct": 6.4, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 2.6, "piedra_min": 0.6, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
+      "sitio": {"pendiente_pct": 6.4, "abrigo": 1, "abrigo_por": "muralla", "agua_min": 2.6, "piedra_min": 0.6, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
       "nota": "Solar de la lista de Castrolandín (P319), en decímetros desde el centro de la croa (x hacia el este, y hacia el norte). Solar reconstruido (R3): movido por P1274 (era x 300, y -150 dm: borde) al punto libre más cercano a ≥ 1 m de las casas de piedra de hoy, ≥ 3 m del borde de la croa, ≥ 1,5 m de otro solar y pendiente ≤ 15 % (tools/render/lugares_terreno.py --mover-solares)."
