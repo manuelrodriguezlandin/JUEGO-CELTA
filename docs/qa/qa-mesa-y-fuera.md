@@ -76,3 +76,29 @@ _Uxía (QA), 26-12-2026. `galsim_texto` de `claude/vigilant-euler-9wrezh` + `cla
 - **910 (§17.6):** los «no» seguros al escribir, la ofensa, uno por par y semana. Sí, salvo C1.
 - **Gente de fuera (§7.1, §15.1):** la línea del bloque 2 con su orden, la 116 en la víspera con sus razones, «(de fuera)» en `gente`, la ficha («Vino de la otra ladera (Xinzo) en primavera del año 1. Buscaba dónde quedarse. La acogió la casa de Clutamus.»), «con su madre», la marcha y la vuelta. Sí, salvo F2–F4 y F6–F7. GF-e (Una vida) sigue pendiente (F1 y F5).
 - **P1643:** juntadas desde tres casas, «(dos veces)» y la coletilla aparte. Sí, salvo N1.
+
+## Frases de Iria (26-12)
+
+Sin veto: nada de esto toca la historia salvo M6 (las medidas). Todas en el registro sobrio de la guía de habla.
+
+| Fallo | Frase | Dónde va | Notas |
+|---|---|---|---|
+| M3 | «Por {lo tuyo}, {lo suyo}; más no.» → «Por una vaca, una oveja; más no.» | Contraoferta de la 912, como la de la 915 | Primero lo que das tú, después lo que dan ellos. Una sola plantilla para la 912 y la 915 |
+| M5 (no conviene) | «{cabeza}: «Eso a la casa no le conviene. Déjalo.»» | Una vida, `ofrecer`/`tantear` de quien no encabeza, si a su casa no le conviene | Sustituye a «No puede ser: no estuvieron de acuerdo.» |
+| M5 (lo lleva) | «Se lo dices a {cabeza}, y {cabeza} lo lleva a la casa de {B}.» y, debajo, la respuesta de {B} como siempre | Lo mismo, si le conviene | |
+| M5 (`aceptar`) | «Cerrar el trato le toca a {cabeza}; ya se lo has dicho.» / sin nada que cerrar: «Cerrar un trato le toca a {cabeza}.» | `aceptar`/`rechazar` de quien no encabeza | Sustituye a «Eso lo decide Alluquius.» |
+| M6 | «(Un cesto son unos 10 kg; una carga, unos 30.)» | Pie de la mesa, una vez, debajo de la columna «(de cada uno o cada cesto)» | Cesto y carga son medidas [RECONSTRUCCIÓN] (no hay unidades castreñas documentadas); por eso «unos». Cifras dentro de mi tabla (8–12 y 23–37 kg) |
+| F2 (sin destino) | «{quien} se va. Aquí no le han dado sitio, y con los suyos no puede volver.» | Novedades, el día siguiente al «no», para quien «no puede volver» | Sin «a {sitio}» |
+| F2 (con destino) | «{quien} se va {a_donde}, a ver si allí le dan sitio. Aquí no se lo han dado.» | Lo mismo, si Roi le da destino | {a_donde} nunca su castro de origen |
+| F4 (1) | «La casa de {A} les da a {quienes} para pasar hasta la siega.» | Bloque 3, debajo de «La asamblea le da sitio…» | {quienes}: pareja «Triteus y Deocena»; con hijos «Triteus y los suyos» |
+| F4 (2) | «La casa de {A} les da a {quienes} lo que puede; no les llega para la siega.» | Igual | |
+| F4 (3) | «La casa de {A} no puede darles nada más a {quienes}: empiezan con lo que les queda de lo que traían.» | Igual | |
+| F4 (4) | «La casa de {A} no puede darles nada a {quienes}: empiezan sin nada.» | Igual | |
+| F4 (5, simiente) | «… y la simiente para su primer campo.» (añadido al final de la 1 o la 2, quitando el punto) | Si el suceso 165 lleva simiente | Solo si Antía lo distingue; si no, se omite |
+| M8 | «{quien} se fue sin respuesta; probarán con otra casa.» → «Burnus se fue sin respuesta; probarán con otra casa.» | La noche de Una vida, si la oferta se cerró sin contestar | |
+| F7 | «{nombre}, que llegó pequeña (pequeño), ya es de aquí.» | `llegadas`, bajo «De fuera:», el año en que pasa la edad; y en su ficha: «Llegó pequeña con {su madre / su padre / los suyos}, de {sitio}.» | |
+| N1 (regla) | Quien lleva «el de …» va el último y con «de» repetido: «las casas de Camala y de Vecius, el de Reburrus». Con dos o más así, punto y coma: «las casas de Vecius, el de Reburrus; y de Aucalus, el de Burnus» | Toda lista de casas (Novedades juntadas, cabecera) | Sin números entre corchetes fuera de `--pruebas` (QA 0082) |
+| N1 (cabecera) | «2 casas en escasez (Arquius y Vecius, el de Reburrus)» | Cabecera | |
+| N1 (coma) | «la casa de Aucalus, el de Burnus, pidió grano a sus parientes…»; «da una oveja a la de Vecius, el de Reburrus, por …» | Toda frase con el inciso en medio | El inciso se cierra siempre con coma |
+| Revisión M7 | «La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.» | `mesa` el día 0 | «no se lleva la comida» se lee como «llevar» (acarrear); cambiada |
+| Revisión C3 | «Es más de lo que tiene la casa de {B}.»; con cabezas: «Son más cabezas de las que tiene la casa de {B}.» | `cambiar` por encima de lo que hay | La de kilos, buena tal cual |

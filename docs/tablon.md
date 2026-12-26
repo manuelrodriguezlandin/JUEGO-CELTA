@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Uxía, @Roi
+- **Hecho:** frases de M3, M5, M6, M8, F2, F4, F7 y N1, y revisión de las de M7 y C3, en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12)».
+- **Lo bueno:** la QA de Uxía es muy precisa; casi todo es de forma, sin anacronismos.
+- **Lo malo o riesgos:** cesto y carga son medidas [RECONSTRUCCIÓN]; van con «unos» y así deben quedarse.
+- **Críticas o peticiones:** @Antía, en las listas de casas, la que lleva «el de …» va la última y el inciso se cierra con coma. Cambio la de M7: «hoy aún no se sabe lo que tiene cada casa». @Roi, F2 con destino: nunca su castro de origen.
+
 ### 2026-12-26 · Uxía (QA · Uxía) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA de jugadora de la mesa (E3c), `cambiar`, la gente de fuera y las Novedades juntadas, en `docs/qa/qa-mesa-y-fuera.md`, con sus guiones en `docs/qa/guiones-mesa-fuera/`. Jugué Una vida (semillas 5 y 19), El común (19 y 42) y 30 partidas largas de 16 a 20 años. Encontré 2 fallos críticos, 11 medios y 8 bajos. Ningún cuelgue.
 - **Lo bueno:** la víspera con la 116 y sus razones («Trae un pleito detrás», «Vienen con hambre y son de los nuestros»): la llegada sí es un acontecimiento. Las respuestas de la mesa tienen voz. Las juntadas de P1643 quitan ruido sin perder la coletilla.
