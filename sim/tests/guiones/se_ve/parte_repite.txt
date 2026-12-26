@@ -1,0 +1,11 @@
+# P1624 (G1 de la QA 6; ADR 0063 §21.37, §21.39): «parte» repite el último parte tal cual y no
+# vacía «novedades». Semilla 23: el robo del 1-XI-300 y la partida del día siguiente.
+meta 1
+zona sugerir
+seguir
+seguir hasta aviso
+seguir
+parte
+parte
+novedades
+fin

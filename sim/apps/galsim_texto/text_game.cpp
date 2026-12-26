@@ -1090,13 +1090,31 @@ void TextGame::report(std::ostream& final_out) {
         while (line_day.size() < lines.size()) line_day.push_back(line_of);
         line_of = next;
     };
-    // Q16: the second part of a line («…\n…») waits for the wounds that follow it.
+    std::vector<std::uint32_t> story;
+    std::vector<std::uint8_t> step;  // QA 2 of the theft, point 10
+    std::vector<char> child_line;    // P1620: of a conflict born of the case's claim
+    std::vector<std::uint64_t> same;  // P1622: the same voice
+    const auto story_resize = [&]() {
+        story.resize(lines.size(), 0);
+        step.resize(lines.size(), 0);
+        child_line.resize(lines.size(), 0);
+        same.resize(lines.size(), 0);
+    };
+    // Q16: the second part of a line («…\n…») waits for the wounds that follow it
+    // (P1620: in its story, under them).
     std::string deferred;
     std::int64_t deferred_day = -1;
+    std::uint32_t deferred_story = 0;
+    bool deferred_child = false;
+    bool deferred_fresh = false;
     const auto flush_deferred = [&]() {
         if (deferred.empty()) return;
         lines.push_back(deferred);
         keep_last();
+        story_resize();
+        story.back() = deferred_story;
+        step.back() = deferred_story != 0 ? kPlaceDeferred : std::uint8_t{0};
+        child_line.back() = deferred_child ? 1 : 0;
         deferred.clear();
     };
     // P1441: the case's events of a stop of today are told in the stop, not here.
@@ -1105,8 +1123,6 @@ void TextGame::report(std::ostream& final_out) {
         for (const CaseStop& stop : case_stops(*conflicts_, world_, today)) in_stop.insert(in_stop.end(), stop.events.begin(), stop.events.end());
     }
     const Event* const log_base = world_.events().events().data();
-    std::vector<std::uint32_t> story;
-    std::vector<std::uint8_t> step;  // QA 2 of the theft, point 10
     for (const Event& e : world_.events().between(reported_until_ + 1, today)) {
         if (!deferred.empty() && (e.kind != event_kind::kWound || e.day != deferred_day)) flush_deferred();
         tag_lines(e.day);
@@ -1368,6 +1384,7 @@ void TextGame::report(std::ostream& final_out) {
                         keep_last();
                         deferred = when + line.substr(cut + 1);
                         deferred_day = e.day;
+                        deferred_fresh = true;
                     }
                 }
                 break;
@@ -1393,6 +1410,9 @@ void TextGame::report(std::ostream& final_out) {
                     // P1297: a theft between others (subject 0, heard) is news of what changes, not of the castro.
                     if (e.kind == event_kind::kCattleTheft && e.subject == 0) {
                         tag_from(lines.size() - 1, NewsInfo{3, news_group::kTheftAway});
+                    } else if (e.kind == event_kind::kWound && (chase_code::wound_phase_of(e.value) == chase_code::kPhaseCured ||
+                                                                chase_code::wound_phase_of(e.value) == chase_code::kPhaseSequel)) {
+                        // P1622: a cure is a health line (news_info), cut like the usual.
                     } else {
                         keep_last();
                     }
@@ -1566,13 +1586,28 @@ void TextGame::report(std::ostream& final_out) {
                 break;
         }
         tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
-        if (lines.size() > lines_before) {  // P1451: the lines of a theft go together
-            const std::uint32_t st = story_of(e, static_cast<std::size_t>(&e - log_base));
-            story.resize(lines.size(), 0);
-            step.resize(lines.size(), 0);
+        if (lines.size() > lines_before || deferred_fresh) {  // P1451: the lines of a theft go together
+            // P1622: a cure leaves the story (a health line); how the wounded ended, «robos» says it.
+            const bool cure = e.kind == event_kind::kWound && (chase_code::wound_phase_of(e.value) == chase_code::kPhaseCured ||
+                                                               chase_code::wound_phase_of(e.value) == chase_code::kPhaseSequel);
+            const std::uint32_t st = cure ? 0U : story_of(e, static_cast<std::size_t>(&e - log_base));
+            bool child = false;
+            const std::uint8_t place = story_place(e, st, child);
+            // P1622: the rumour of the beast, one voice per neighbour.
+            const std::uint64_t voice = e.kind == event_kind::kTheftClue && theft_code::clue_of(e.value) == theft_code::kClueRumour
+                                            ? (std::uint64_t{1} << 40) | (static_cast<std::uint64_t>(e.object) & 0xFFU)
+                                            : 0;
+            story_resize();
             for (std::size_t i = lines_before; i < lines.size(); ++i) {
                 story[i] = st;
-                step[i] = story_step(e.kind, st);
+                step[i] = place;
+                child_line[i] = child ? 1 : 0;
+                same[i] = voice;
+            }
+            if (deferred_fresh) {
+                deferred_story = st;
+                deferred_child = child;
+                deferred_fresh = false;
             }
         }
     }
@@ -1731,14 +1766,13 @@ void TextGame::report(std::ostream& final_out) {
     tag_lines(today);
     keep_line.resize(lines.size(), 0);
     info.resize(lines.size());
-    story.resize(lines.size(), 0);
-    step.resize(lines.size(), 0);
+    story_resize();
     std::vector<NewsLine> news;
     news.reserve(lines.size());
     for (std::size_t i = 0; i < lines.size(); ++i) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
-        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i]});
+        news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i], child_line[i] != 0, same[i]});
     }
     join_news(news, info);  // P1298
     // P1451: the lines of one theft go together, in the highest block of theirs, by date.
@@ -1747,6 +1781,11 @@ void TextGame::report(std::ostream& final_out) {
         if (n.story == 0) continue;
         const auto [it, fresh] = stories.try_emplace(n.story, n.block, n.day);
         if (!fresh) it->second = {std::min(it->second.first, n.block), std::min(it->second.second, n.day)};
+    }
+    // P1621: a theft's story goes by the day of the theft (an older case comes out on top).
+    for (auto& [st, first] : stories) {
+        const TheftCase* k = (st & kInsideStory) == 0 && conflicts_ != nullptr ? conflicts_->theft_case(st) : nullptr;
+        if (k != nullptr) first.second = std::min(first.second, k->day);
     }
     for (NewsLine& n : news) {
         if (n.story == 0) continue;
@@ -1763,7 +1802,7 @@ void TextGame::report(std::ostream& final_out) {
         // Point 10: a theft's lines of one day as the story goes (after the other lines of that day).
         return a.step < b.step;
     });
-    join_stories(news);  // P1607
+    join_stories(news, parts.from_day);  // P1607, P1620-P1622
     reported_until_ = today;
     if (news.empty()) {
         out << "Sin novedades.\n";
@@ -3734,6 +3773,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         return true;
     }
     if (command == "parte") {
+        // P1624 (G1): the last parte again, as it came out (after loading, the one of the
+        // day saved); it never counts as a parte nor empties «novedades».
+        if (reports_ > 0) {
+            out << last_report_.text;
+            return true;
+        }
         today_shown_.clear();  // the whole table again
         reported_until_ = std::min(reported_until_, world_.days_elapsed() - 1);
         report(out);
