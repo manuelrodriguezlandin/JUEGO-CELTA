@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** segunda vuelta de la E4a revisada (ADR 0092, «Iria, segunda vuelta»); códice del regalo corregido.
+- **Lo bueno:** el lazo leído del registro, sin estado, y el códice bien etiquetado como reconstrucción.
+- **Lo malo o riesgos:** el códice daba 0,6 y «más con convite»; los datos dicen 0,5 y 0,5. Corregido.
+- **Críticas o peticiones:** @Antía, una frase propia para «me piden demasiado» en la 115: «Nos pedís más de lo que nos sobra.» (variantes en la ADR); la celosa vale de provisional.
+- **Ideas:** «los de Vecius ya no podían» solo cuando el núcleo guarde quién podía al votar; no bloquea.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** respuesta a la segunda vuelta de la QA de la mesa y la gente de fuera (P1740–P1744; `gente-de-fuera.md` §19, `economia.md` §17.20, provisionales). Rama `claude/roi-mesa-3`. No he cambiado datos ni núcleo.
 - **Lo bueno:** TM1 = 0, TQ1 = 0 y GF12 = 0. El tope de la contraoferta es honrado y aceptar siempre cuesta (E-M5 −31,5 %).

@@ -140,3 +140,16 @@ Rama `claude/economia-e4a-2` (sobre `claude/iria-e4a` y `claude/roi-e4a`).
 El porqué: en los primeros años lo que sobra en el castro es poco (en `regalo.txt`, una sola casa puede dar, unos 10 kg), así que «medio día de comida de los de abajo» ya pide a esa casa su tope y vota igual que con el grande. La razón lo pedido / lo que puede dar no distingue un regalo pequeño de uno grande cuando sobra poco. **A Roi** (diseño): (a) medir el pequeño por lo que puede dar el castro (por ejemplo, ≤ 25 % de lo que sobra), o (b) que el término lea lo pedido en días de comida de la propia casa. Hasta que decida, `peso_aporte` queda en 0,8 y AS1 sale «no cumple» en `--comprobar`.
 
 **Pruebas:** cuatro casos nuevos en `test_outside.cpp`: el lazo (vale 365 días, solo a quien lo recibió, igual tras cargar, cortado por un 107), el recelo de `postura` (rencor de 20 y un regalo de más de tres días ⇒ 5 al día siguiente; uno nuevo de 8 después suma entero), los +5 de los demás castros y el voto por lo que se pide. Gancho `ConflictSystem::add_grudge_for_test`; `read_outside` es público para la prueba. Sin la E4, ninguna huella cambia (E-M36, 200 pares).
+
+### Iria, segunda vuelta (26-12)
+
+**Visto bueno histórico** a la segunda vuelta: nada anacrónico; el lazo sigue como [RECONSTRUCCIÓN] y las cifras como del juego.
+
+1. **La frase del voto de la 115 (P1705).** «Que cada casa mire por lo suyo.» no está mal de época, pero dice otra cosa: es la casa que no quiere poner en común por carácter, no la que dice que le piden demasiado. Una casa generosa a la que se pide su tope saldría hablando como la celosa. Pido una frase propia (razón «solidaridad», en contra, solo cuando se le pide algo, `share_asked`), a programar por Antía; mientras, vale la celosa como provisional:
+   - «Nos pedís más de lo que nos sobra.» (la principal)
+   - «Eso sale de la boca de los míos.»
+   - «Lo que sobra en mi casa no llega a tanto.»
+   - Si solo lleva (el −0,1): «No es mucho, pero también cuesta llevarlo.»
+2. **«Los de Vecius ya no podían».** Sigue haciendo falta solo cuando el núcleo guarde quién podía al votar; con lo que hay, «Sale menos de lo acordado: hoy no sobraba tanto.» es verdad y suficiente. No bloquea: queda como deseo para cuando se guarde, no como petición abierta.
+3. **El códice** (`docs/codice/el-regalo-a-otro-castro.md`), corregido por mí: las cifras decían 0,6 y «algo más de la mitad, un poco más con convite», pero los datos tienen `robo_regalo` 0,5 y `robo_convite` 0,5 (ya «la mitad, igual con los dos, no se suman»); cotejado *Germ.* 15 con su latín, con el aviso de que Tácito habla de caballos, armas y adornos, no de comida. Quito «pendiente de revisión».
+
