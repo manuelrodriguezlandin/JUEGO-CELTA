@@ -154,6 +154,23 @@ void ALethesAnimal::Play(UAnimSequence* Animation, float Rate)
 	Mesh->SetPlayRate(Rate);
 }
 
+TArray<FVector> ALethesAnimal::Obstacles;
+
+namespace
+{
+	const FVector* ObstacleAt(double X, double Y)
+	{
+		for (const FVector& Hut : ALethesAnimal::Obstacles)
+		{
+			if (FMath::Square(X - Hut.X) + FMath::Square(Y - Hut.Y) < FMath::Square(Hut.Z))
+			{
+				return &Hut;
+			}
+		}
+		return nullptr;
+	}
+}
+
 void ALethesAnimal::SetHerd(const FVector& Centre, double RadiusCm, bool bEvening, bool bJump)
 {
 	const bool bMoved = FVector::Dist2D(Centre, HerdCentre) > 100.0;
@@ -182,6 +199,19 @@ void ALethesAnimal::PickNextSpot()
 	const double Radius = HerdRadiusCm * FMath::Sqrt(FLethesPlaces::Unit(FLethesPlaces::Mix(Seed, 101 + 2 * Draws)));
 	++Draws;
 	Spot = FVector(HerdCentre.X + FMath::Cos(Turn) * Radius, HerdCentre.Y + FMath::Sin(Turn) * Radius, HerdCentre.Z);
+	// Out of the huts; a few passes, as the way out of one may lead into the next.
+	for (int32 Pass = 0; Pass < 6; ++Pass)
+	{
+		const FVector* Hut = ObstacleAt(Spot.X, Spot.Y);
+		if (Hut == nullptr)
+		{
+			break;
+		}
+		FVector2D Out(Spot.X - Hut->X, Spot.Y - Hut->Y);
+		Out = Out.IsNearlyZero() ? FVector2D(1.0, 0.0) : Out.GetSafeNormal();
+		Spot.X = Hut->X + Out.X * (Hut->Z + 20.0);
+		Spot.Y = Hut->Y + Out.Y * (Hut->Z + 20.0);
+	}
 }
 
 void ALethesAnimal::SetPaused(bool bInPaused)
@@ -200,6 +230,11 @@ void ALethesAnimal::Tick(float DeltaSeconds)
 	}
 	const UWorld* World = GetWorld();
 	const double Now = World != nullptr ? World->GetRealTimeSeconds() : 0.0;
+	if (!bWalking && ObstacleAt(GetActorLocation().X, GetActorLocation().Y) != nullptr)
+	{
+		PickNextSpot(); // a hut was begun where it stood: it walks out
+		bWalking = true;
+	}
 	if (!bWalking)
 	{
 		if (bLying)
@@ -228,13 +263,23 @@ void ALethesAnimal::Tick(float DeltaSeconds)
 		}
 	}
 	const FVector At = GetActorLocation();
-	const FVector Flat(Spot.X - At.X, Spot.Y - At.Y, 0.0);
+	FVector Flat(Spot.X - At.X, Spot.Y - At.Y, 0.0);
 	const double Left = Flat.Size();
 	const double Step = WalkCmPerSecond * DeltaSeconds;
 	FVector Next = Left <= Step ? FVector(Spot.X, Spot.Y, At.Z) : At + Flat.GetSafeNormal() * Step;
 	if (Left <= Step)
 	{
 		bWalking = false;
+	}
+	else if (const FVector* Hut = ObstacleAt(At.X, At.Y) == nullptr ? ObstacleAt(Next.X, Next.Y) : nullptr)
+	{
+		// Round the hut, by the side nearer to the spot, along its edge.
+		const FVector2D From(At.X - Hut->X, At.Y - Hut->Y);
+		const double Side = From.X * Flat.Y - From.Y * Flat.X >= 0.0 ? 1.0 : -1.0;
+		const double Angle = FMath::Atan2(From.Y, From.X) + Side * Step / FMath::Max(Hut->Z, 1.0);
+		const double Edge = FMath::Max(From.Size(), Hut->Z + 1.0);
+		Next = FVector(Hut->X + FMath::Cos(Angle) * Edge, Hut->Y + FMath::Sin(Angle) * Edge, At.Z);
+		Flat = FVector(Next.X - At.X, Next.Y - At.Y, 0.0);
 	}
 	Next.Z = LethesGround::Z(GetWorld(), Next.X, Next.Y, At.Z, this);
 	SetActorLocation(Next);

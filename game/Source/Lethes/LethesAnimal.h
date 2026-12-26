@@ -37,6 +37,10 @@ public:
 	// bJump: put it there at once (the first time, or a herd that moved far while nobody looked).
 	void SetHerd(const FVector& Centre, double RadiusCm, bool bEvening, bool bJump);
 
+	// The huts and shelters of the day (X, Y and the radius kept clear, cm), written by ALethesScene::SyncHuts: the
+	// herd neither rests in them nor walks through them.
+	static TArray<FVector> Obstacles;
+
 	// Its house (household id) and species: a click on it opens the sheet of the house's herd (U2 criterion 5).
 	int32 GetHouse() const { return HouseId; }
 	int32 GetSpecies() const { return SpeciesIndex; }

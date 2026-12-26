@@ -353,6 +353,16 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if (Now >= NextLogSeconds)
 	{
 		NextLogSeconds = Now + 60.0;
+		int32 InHuts = 0; // animals whose centre is inside a hut or a shelter (0 expected; one just begun over them counts)
+		for (const TPair<int64, TObjectPtr<ALethesAnimal>>& Pair : Animals)
+		{
+			const FVector At = Pair.Value != nullptr ? Pair.Value->GetActorLocation() : FVector::ZeroVector;
+			InHuts += ALethesAnimal::Obstacles.ContainsByPredicate([&At](const FVector& Hut)
+			{
+				return FVector2D::Distance(FVector2D(At.X, At.Y), FVector2D(Hut.X, Hut.Y)) < Hut.Z - 130.0;
+			}) ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Log, TEXT("Lethes: ganado dentro de cabanas: %d de %d"), InHuts, Animals.Num());
 		UE_LOG(LogTemp, Log, TEXT("Lethes: %d personas, %d animales, %d cabanas; caminos por NavMesh %d, por los caminos %d, rectos %d; saltos %d"),
 			People.Num(), Animals.Num(), Huts.Num(), ALethesPerson::RoutesByNavMesh, ALethesPerson::RoutesByPaths,
 			ALethesPerson::RoutesStraight, ALethesPerson::Jumps);
@@ -391,6 +401,16 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			Huts.Add(Work.Id, Hut);
 		}
 		Hut->ShowWork(Work, Places);
+	}
+	ALethesAnimal::Obstacles.Reset();
+	for (const FGalSimWork& Work : Snapshot.Works)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Seen.Contains(Work.Id) ? Huts.Find(Work.Id) : nullptr;
+		if (Hut != nullptr && Hut->Get() != nullptr)
+		{
+			const FVector At = Hut->Get()->GetActorLocation();
+			ALethesAnimal::Obstacles.Add(FVector(At.X, At.Y, Hut->Get()->GetDiameterCm() * 0.5 + 130.0)); // half a cow
+		}
 	}
 	// A closed work (a shelter that rotted, a hut given up) goes.
 	TArray<int32> Gone;
