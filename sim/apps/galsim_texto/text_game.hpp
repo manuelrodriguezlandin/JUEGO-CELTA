@@ -133,6 +133,9 @@ public:
     std::string mourned_name(PersonId dead) const;
     bool death_told_at_dawn(const Event& e) const;
     std::vector<std::string> dawn_death_lines() const;
+    // P1627: «dias» stops at the dawn of a death of her house or close kin (life_cuts,
+    // slot 0, told at dawn): the words of the cut, or empty. Rebuilds the copy.
+    std::string dawn_death_cut();
     std::string rite_dawn_line() const;
     std::vector<std::string> mourning_night_lines() const;
     std::string own_mourning_line() const;

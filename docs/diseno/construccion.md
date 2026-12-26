@@ -183,7 +183,7 @@ Cada criterio da una nota de −2 a +2 por sitio y tipo de obra, con su razón e
 |---|---|---|---|---|
 | **Pendiente** | Inclinación del suelo en el sitio | Casas, eras, graneros | Más del 10 %: hay que explanar (jornadas extra por m², equilibrio). Más del 35 %: solo con terraza (otra obra) | Croa allanada («Chan do Castro»), [SIN VERIFICAR] el nombre; terrazas alrededor de los castros del Lérez (Parcero 2000: 83–88), [RECONSTRUCCIÓN] |
 | **Sol de invierno** | Horas de sol directo en el solsticio de invierno, con el horizonte real | Casas, eras (secado) | Casa con poco sol: más leña y más humedad dentro. Era a la sombra: la mies seca peor | Física del sol [CONSENSO]; su efecto en la casa, [RECONSTRUCCIÓN] |
-| **Viento** | Exposición al viento dominante de invierno; el parapeto y el relieve abrigan | Casas, puerta de la casa | Más leña; la puerta al viento enfría (la casa no tiene chimenea: el humo sale por la paja) | El viento dominante de Cuntis, [SIN VERIFICAR] (→ Iria); el resto, [RECONSTRUCCIÓN] |
+| **Viento** | Exposición al viento dominante de invierno; el parapeto y el relieve abrigan | Casas, puerta de la casa | Más leña; la puerta al viento enfría (la casa no tiene chimenea: el humo sale por la paja) | El viento de lluvia de invierno, **SSO** (S–OSO) en Santiago, [CONSENSO] para hoy; en Cuntis y en el 300 a. C., [RECONSTRUCCIÓN] (Iria, 26-12-2026: `../historia/paleoambiente.md` §1.3; el oeste puro es escaso. El horneado de «abrigo» mira hoy al O y al SO: lo revisan Roi y Antía); el resto, [RECONSTRUCCIÓN] |
 | **Agua** | Minutos a pie hasta la fuente o el arroyo | Casas | Horas de `acarrear` agua de la casa (5–8 litros por persona y día, `trabajo-tiempos-y-rendimientos.md`) | Distancia al agua de Castrolandín, [SIN VERIFICAR] (se medirá en el MDT) |
 | **Humedad y drenaje** | Dónde se junta el agua de lluvia según el relieve | Fosas, graneros, suelos de casa | Pérdidas de grano en la fosa (base del 12 % al año, 5–25 %, equilibrio): ×2 en sitio encharcado; casa húmeda: algo menos de ánimo y, cuando exista la salud, más riesgo en niños y viejos | Pérdidas: `economia-dieta-y-calendario.md` (equilibrio); el resto, [RECONSTRUCCIÓN] |
 | **Suelo y roca** | Hondura de la tierra hasta la roca, y roca aflorante | Fosas, postes, muros | Roca a poca hondura: la fosa cuesta más jornadas pero queda más seca; los postes necesitan calzos. Roca aflorante cerca: cantera a mano | Fosas en Crastoeiro [CONSENSO]; que estén talladas en la roca, [SIN VERIFICAR]; la roca del cerro, hoja MAGNA [CONSENSO] |
@@ -228,7 +228,7 @@ Las plantillas de otra época o zona aparecen en gris, con la razón: «Esto es 
 
 **f) Avisos de incoherencia, en tres grados.** Nunca bloquean; se leen en una línea en la ficha:
 - **Caro:** «La piedra más cercana de este tipo está a 2 km: el doble de jornadas.»
-- **Raro para la gente:** «Ninguna casa del castro deja la puerta al viento del oeste.» Se acompaña de lo que costará en la asamblea o en la casa.
+- **Raro para la gente:** «Ninguna casa del castro deja la puerta al viento de la lluvia.» Se acompaña de lo que costará en la asamblea o en la casa.
 - **Arriesgado:** «En este hoyo se junta el agua: el grano de la fosa se estropeará.»
 
 **g) Tres niveles de ayuda**, como en la primera persona (P53): **sin ayuda** (solo el coste), **discreta, por defecto** (la ficha y los avisos) y **completa** (además, las capas encendidas por defecto y los sitios sugeridos siempre a la vista). La dificultad podrá cambiar el nivel por defecto, nunca quitar el coste.
@@ -456,12 +456,13 @@ lo que das a una casa, se lo quitas a otra.
   Casa de Clutamus · nueve en casa · prefiere el de junto al agua → junto al agua · bueno
   Casa de Ambatus · cuatro en casa · prefiere el de junto al agua → sin elegir
     (Clutamus y Ambatus querían el mismo.)
-Si no eliges, mañana cada casa irá al sitio que prefiere.
+Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.
 ```
 - Gente en palabras («seis en casa»; las criaturas, menores de `work_age`, solo si las hay): sin cifras, como pide la regla de 0082. Los nombres del ejemplo son de muestra.
 - Tras elegir: «→ {palabra de la razón principal del elegido} · {estado}»: «→ junto al agua · bueno», «→ en llano · sirve», «→ al abrigo · bueno», «→ cerca de la piedra · malo», «→ lo que queda · malo».
 - Si dos casas tienen el mismo primer marcado, una línea debajo de la segunda: «({A} y {B} querían el mismo.)». Al dárselo a una, la otra pasa a su siguiente y su línea lo dice: «prefiere el del abrigo (el suyo ya es de {A})».
 - Después del año 1 (una casa nueva o sin techo): «La casa de {cabeza} va a levantar su cabaña: ¿dónde?» o, para una pareja nueva, «{ella} y {él} van a levantar su cabaña: ¿dónde?»; debajo, «Prefieren {el suyo}. Si no eliges, irán mañana.»
+- La última línea (P1631, Iria 26-12-2026): «Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.» **Apta tal cual**: castellano llano, dice lo que hace `find_house_site` y usa «sitio», nunca «solar». No dice nada del pasado (sin certeza).
 
 **6. La ayuda** (`ayuda solares`; en pantalla, «Sitios para las cabañas»):
 ```
@@ -728,7 +729,7 @@ Lo que puedo responder con fuente o con una analogía declarada; lo demás queda
 5. **Casa de piedra desde el primer día.** **Sí, coherente:** la casa circular de piedra es del Hierro II en general [CONSENSO] (`arquitectura-y-yacimientos.md` §1). Lo que es del s. II a. C. es la piedra **en Castrolandín**, no la técnica. Que sea más cara y que el códice diga que en el castro real la piedra se fecha después.
 6. **Empalizadas.** En la biblia solo aparecen como reconstrucción del primer castro del Hierro I (`03-bronce.md`; `arquitectura-y-yacimientos.md`, implicaciones). No he comprobado ninguna empalizada excavada en un castro gallego: **abierto**, y bien fuera del catálogo del 300 a. C. en Castrolandín, que tiene su parapeto documentado.
 7. **Orientación de las puertas:** **abierto**. No conozco ningún estudio comprobado para las casas castreñas, así que la ayuda no debe decir nada de la puerta salvo el viento, como propones.
-8. **Viento dominante de invierno en Cuntis:** **abierto**. La propuesta provisional sería del suroeste y del oeste con los temporales, y del nordeste en los días fríos y secos, pero es conocimiento general sin fuente comprobada [SIN VERIFICAR]. Hay que sacarlo de una estación meteorológica cercana (Caldas de Reis o Pontevedra); la web de MeteoGalicia no la he podido consultar desde la nube.
+8. **Viento dominante de invierno en Cuntis:** **cerrado (26-12-2026, P1635):** el viento de la lluvia es del **SSO** y del SO (Iria, `docs/informes/pc-fuentes-2026-12-26-b.md`); el frío, del NE. El horneado del abrigo mira al SSO y al SO. Lo de antes: La propuesta provisional sería del suroeste y del oeste con los temporales, y del nordeste en los días fríos y secos, pero es conocimiento general sin fuente comprobada [SIN VERIFICAR]. Hay que sacarlo de una estación meteorológica cercana (Caldas de Reis o Pontevedra); la web de MeteoGalicia no la he podido consultar desde la nube.
 9. **Duración de los postes de roble hincados:** **abierto**. No tengo dato comprobado. Hasta tenerlo, que sea **equilibrio**: 15 años (10–25), marcado así. La cubierta, 12 años (8–20), ya está en la biblia como [RECONSTRUCCIÓN] / [SIN VERIFICAR] (`arquitectura-y-yacimientos.md`, tabla de parámetros).
 10. **Sahlins.** La biblia no lo citaba. El modelo existe y dice lo que usas: Sahlins (1972), *Stone Age Economics*, Chicago, Aldine-Atherton, distingue reciprocidad **generalizada** (dentro de la casa y el parentesco), **equilibrada** (en la comunidad) y **negativa** (con los de fuera), y la liga a la distancia social; según la Wikipedia en inglés, «Reciprocity (cultural anthropology)», en las pp. 191–201 (no he leído el libro). **Vale como analogía [RECONSTRUCCIÓN]**: es un modelo general de la antropología, sacado de etnografías de otros continentes; la base local sigue siendo la *roga* gallega con su cuenta exacta («emparzar», García Ramos 1909, `cooperacion-y-conflicto.md` §3.1), que coincide con la reciprocidad equilibrada entre vecinos.
 11. **Hórreo:** confirmado, **fuera**. El hórreo gallego tradicional es muy posterior, y los graneros elevados de la Edad del Hierro son [DEBATIDO] (`economia-dieta-y-calendario.md` §5).

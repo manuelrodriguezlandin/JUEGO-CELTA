@@ -480,7 +480,9 @@ def castro_food_words(dump):
     """The castro's food as the text table says it (row «Castro»: «unos 6100 kg y 1 kg de bellota …»), not the sum of
     the houses' rounded figures, which can differ (6110 against 6100 on 19-X-299)."""
     row = next(ln for ln in dump["texto"]["tabla"].splitlines() if ln.startswith(" Castro "))
-    return row.removeprefix(" Castro").strip().split(" kg")[0] + " kg"
+    # QA 4 of the food (P1535-P1544): «Comida» in kg is with the acorns (LarderSystem::food_kg); say it, so the
+    # acorns of «Qué hay» are not read as one more pile on top
+    return row.removeprefix(" Castro").strip().split(" kg")[0] + " kg con la bellota"
 
 
 def text_seed_counts(dump):
@@ -583,21 +585,25 @@ def plate_comida(dr, dump, cal, marks, scratch):
     need_day = dump["comunes"]["necesidad_dia_kcal"]
     leche_dias = sum(c["comida"]["por_clase_kcal"].get("leche", 0) for c in dump["casas"]) / need_day
     monte_dias = sum(c["comida"]["por_clase_kcal"].get("monte", 0) for c in dump["casas"]) / need_day
-    rows = []
+    # The total first (the text's row «Castro», with the acorns), then what it is made of, indented: the acorns are
+    # one of its parts, never a pile beside it (QA 4 of the food, P1535-P1544; Iria). Milk and the wild, apart: they
+    # are not in those kg (outside_comida).
+    rows = [("comida", castro_food_words(dump).removesuffix(" con la bellota"))]
     for cl in ("escanda", "cebada", "mijo", "panizo", "habas", "carne"):
         if tot[cl]:
-            rows.append((CLASS_WORD[cl], f"unos {thousands(round(tot[cl], -1))} kg"))
+            rows.append(("\u00a0\u00a0· " + CLASS_WORD[cl], f"unos {thousands(round(tot[cl], -1))} kg"))
+    bell = dump["castro_comida"]["bellota_kg"]
+    rows.append(("\u00a0\u00a0· bellota", "casi nada" if bell <= 1 else f"unos {bell} kg"))
     rows.append(("leche · del monte", ("nada" if leche_dias < .5 else f"unos {round(leche_dias)} días") + " · " +
                  ("casi nada" if monte_dias < .5 else f"unos {round(monte_dias)} días")))
-    bell = dump["castro_comida"]["bellota_kg"]
-    rows.append(("bellota", "casi nada" if bell <= 1 else f"unos {bell} kg"))
     res = dump["comunes"]["reserva_kcal"]
     rows.append(("reserva apartada", "nada apartado" if not res else f"{round(res / need_day)} días"))
-    tab = "".join(f'<tr class="r"><td style="width:150px">{esc(a)}</td><td>{esc(b)}</td></tr>' for a, b in rows)
+    tab = "".join(f'<tr class="r"{" style=\'color:#f6ecd8;font-weight:600\'" if i == 0 else ""}><td style="width:150px">{esc(a)}</td>'
+                  f'<td>{esc(b)}</td></tr>' for i, (a, b) in enumerate(rows))
     inner += f'<div class="t cap" style="left:0;top:{y0}px;font-size:14px;color:#e6b46e">Qué hay</div>'
     inner += f'<table class="d ab" style="left:0;top:{y0 + 30}px"><tr><th>Cosa</th><th>Cantidad (castro)</th></tr>{tab}</table>'
-    inner += (f'<div class="t" style="left:0;top:{y0 + 34 + 26 * (len(rows) + 1)}px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:300px;line-height:1.3">'
-              f'Pulsa una cosa para ver quién la tiene.</div>')
+    inner += (f'<div class="t" style="left:0;top:{y0 + 44 + 27 * (len(rows) + 1)}px;font-size:12.5px;color:#cbbb9e;white-space:normal;width:270px;line-height:1.3">'
+              f'En la comida va ya contada la bellota; la leche y lo del monte van aparte.<br>Pulsa una cosa para ver quién la tiene.</div>')
     # B: what each house has, stacked by things, kg
     bx = 290
     inner += f'<div class="t cap" style="left:{bx}px;top:{y0}px;font-size:14px;color:#e6b46e">Lo que tiene cada casa</div>'
@@ -622,6 +628,12 @@ def plate_comida(dr, dump, cal, marks, scratch):
             ww = bw * kg / top
             inner += f'<div class="ab" style="left:{x:.1f}px;top:{y + 3}px;width:{max(ww - 1, 1):.1f}px;height:16px;background:{spec[cl if cl != "monte" else "del_monte"]};opacity:.92"></div>'
             x += ww
+        # the acorns go inside the bar, as in «kg», «lo justo» and «el margen» (LarderSystem::food_kg): without them
+        # the bar would stop short of the figure and the lines it is read against
+        if cm.get("bellota_kg"):
+            ww = bw * cm["bellota_kg"] / top
+            inner += f'<div class="ab" style="left:{x:.1f}px;top:{y + 3}px;width:{max(ww - 1, 1):.1f}px;height:16px;background:{spec["bellota"]};opacity:.92"></div>'
+            x += ww
         j = bx + 240 + bw * cm["rayas_kg"][1] / top
         m = bx + 240 + bw * cm["rayas_kg"][2] / top
         inner += f'<div class="ab" style="left:{j - 1:.1f}px;top:{y - 1}px;width:2px;height:24px;background:#f6ecd8"></div>'
@@ -634,6 +646,8 @@ def plate_comida(dr, dump, cal, marks, scratch):
     yl = y0 + 40 + len(houses) * 34 + 2
     leg = "".join(f'<span style="margin-right:12px"><span style="display:inline-block;width:11px;height:11px;background:{spec[cl if cl != "monte" else "del_monte"]};'
                   f'margin-right:5px;vertical-align:-1px"></span>{CLASS_WORD[cl]}</span>' for cl in CLASSES[:6])
+    leg += (f'<span style="margin-right:12px"><span style="display:inline-block;width:11px;height:11px;background:{spec["bellota"]};'
+            f'margin-right:5px;vertical-align:-1px"></span>bellota</span>')
     inner += (f'<div class="t" style="left:{bx + 240}px;top:{yl}px;font-size:12.5px;color:#e4d8c1">{leg}</div>'
               f'<div class="t" style="left:{bx + 240}px;top:{yl + 22}px;font-size:12.5px;color:#e4d8c1">'
               f'<span>│ lo justo</span><span style="margin-left:14px">┆ el margen</span></div>')
@@ -658,9 +672,12 @@ def plate_comida(dr, dump, cal, marks, scratch):
         "castro (último año y el mes que viene). La ficha de una casa y la cosa en una casa (niveles 3 y 4) no van en esta "
         "lámina.",
         f"<b>DATOS</b>: {esc(os.path.basename(SRC['un_anio_mas']))}. Cada barra son los kg por clase de la casa "
-        "(«por_clase_kg»); a la derecha, lo que cuenta la casa («celda», la cifra de la tabla del texto) y, debajo, su "
+        "(«por_clase_kg») más su bellota («bellota_kg»), la última, porque la comida ya la lleva dentro: la cifra, lo justo y el "
+        "margen van en esos mismos kg (QA 4 de la comida, P1535–P1544). A la derecha, lo que cuenta la casa («celda», la cifra de la tabla del texto) y, debajo, su "
         "holgura como la ve el jugador («holgura_visto», volcado v5: «unos N kg por encima de lo justo» o «faltan unos N "
-        "kg», nunca la cifra exacta). El estado es el que se ve («estado_visto»), el mismo que dice la tabla. «Qué hay» suma "
+        "kg», nunca la cifra exacta). El estado es el que se ve («estado_visto»), el mismo que dice la tabla. «Qué hay» da "
+        "arriba la comida del castro con la bellota (la fila «Castro» del texto) y, sangrado, de qué está hecha; la leche y "
+        "lo del monte van aparte, en días, porque no entran en esos kg. Suma "
         "las clases de las casas y las redondea a decenas (maqueta: el redondeo del castro por cosa lo dará D4).",
         "<b>LA GRÁFICA A</b> va en días de comida del castro a ración entera, porque el volcado semanal trae kcal y no kg: "
         "así las franjas se leen solas (lo justo son los días que faltan para la siega). Línea continua, lo justo; de "

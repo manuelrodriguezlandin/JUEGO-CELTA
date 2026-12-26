@@ -1740,6 +1740,13 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                 out << lead_cut_words() << "\n";
                 break;
             }
+            if (d + 1 < *n) {  // P1627: the dawn of a death of hers stops the days
+                const std::string cut = dawn_death_cut();
+                if (!cut.empty()) {
+                    out << "(Se corta el tiempo: " << cut << ".)\n";
+                    break;
+                }
+            }
         }
         if (led_ != kNobody && rebuild_copy()) show_slot(out);
         return true;
@@ -2013,7 +2020,8 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                 if (mother != kNobody) return plain_name(mother) + " se pone de parto";
             }
             return c.detail == cut_house::kBirth ? "en tu casa nace " + who()
-                   : c.detail == cut_house::kDeath ? "en tu casa muere " + who()
+                   : c.detail == cut_house::kDeath ? "en tu casa muere " + mourned_name(static_cast<PersonId>(c.who))  // P1594
+                   : c.detail == cut_house::kKinDeath ? "ha muerto " + mourned_name(static_cast<PersonId>(c.who))  // P1627
                                                    : "en tu casa, " + who() + " ha caído con calentura";
         case cut_code::kAssembly: return "hoy es la asamblea: suena el cuerno";
         case cut_code::kTaskDone: {

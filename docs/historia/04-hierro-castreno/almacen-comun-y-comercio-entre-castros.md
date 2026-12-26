@@ -33,10 +33,11 @@
 | Tamaño de un granero castreño | 1 m³ | 0,5–1 m³ | [CONSENSO] en Laias | Álvarez González et al. 2020: 124 (31 de unos 0,5 m³ y 30 de 1 m³) |
 | A cuánta gente da de comer un granero de 1 m³ | 3–5 personas un año | — | [RECONSTRUCCIÓN] de los autores (150–200 kg de cereal por persona y año, 700–750 kg/m³) | Álvarez González et al. 2020: 124 |
 | Grano guardado en todo el recinto de Laias | ≈ el consumo de todo el castro | hasta 77 000 kg para un máximo de 385 personas, en un castro de 232–396 | [RECONSTRUCCIÓN] de los autores sobre medidas [CONSENSO] | Álvarez González et al. 2020: 124 |
-| Recinto común de graneros | Existe en Laias desde el s. IV a. C. | Un caso | [CONSENSO] sobre el hallazgo; que lo hubiera en otros castros, [SIN VERIFICAR] | Álvarez González et al. 2020: 115–117, 120 |
+| Espacio común de almacenaje | Laias desde el s. IV a. C. (despensas de familia en un espacio común); Neixón Grande (silos, ss. IV–II a. C.) y Castrovite (almacén y procesado), leídos como colectivos | Tres casos | [CONSENSO] sobre los hallazgos; colectivo frente a despensas de familia, [DEBATIDO] | Álvarez González et al. 2020: 115–117, 120, 135–138 |
 | Almacén central de excedentes en manos de alguien | No documentado | — | [CONSENSO] sobre la ausencia en Laias; [DEBATIDO] en general | Álvarez González et al. 2020: 125 |
-| Graneros elevados | Solo con el contacto con Roma | — | [CONSENSO] según los autores | Álvarez González et al. 2020: 116 (Quinta de Crestelos, Castelinho, Arxeriz) |
-| Edificio de reunión con banco corrido | Briteiros, fase final del sur | — | [CONSENSO] sobre el edificio; su función, [DEBATIDO] | `arquitectura-y-yacimientos.md`; Wikipedia, «Citânia de Briteiros» |
+| Graneros elevados | Hay depósitos sobreelevados en Castrovite y Castro de Pedro; los de Quinta de Crestelos, Castelinho y Arxeriz, en contexto de contacto con Roma | — | [CONSENSO] en que existen y son sobreelevados; su fecha en Castrovite y Castro de Pedro, [SIN VERIFICAR] (falta la publicación original, Teira 2010) | Álvarez González et al. 2020: 116, 125 |
+| Silos | Desde el Bronce Final (Monte Buxel) y en el Hierro II (Lago, Neixón Grande, Crastoeiro) | — | [CONSENSO] | Álvarez González et al. 2020: 125 |
+| Edificio de reunión con banco corrido | Briteiros, fase final del sur | — | [CONSENSO] sobre el edificio; su función, [DEBATIDO] | Lemos y Cruz 2006, *Forum* 39 (leído en parte desde el PC); `arquitectura-y-yacimientos.md` |
 | Edificio de reunión en un castro pequeño hacia el 300 a. C. | Ninguno conocido | — | [SIN VERIFICAR] | — |
 | Hasta dónde llega lo púnico hacia el interior | Cerámica común, ≤ 90 km de la costa; más adentro, solo cuentas de vidrio | — | [CONSENSO] | González Ruibal 2004b: 39–40 |
 | Quién trata con los barcos de fuera | Poblados de la costa («comunidades de paso») | — | [RECONSTRUCCIÓN] del autor sobre la distribución [CONSENSO] | González Ruibal 2004b: 39–40 |
@@ -71,8 +72,12 @@
 ### 1.3 El debate sobre lo colectivo
 
 - **[DEBATIDO]** Liceras-Garrido et al. (2024: 2), en un estudio sobre Numancia, escriben que en el Noroeste «eran comunes las estructuras colectivas controladas por la comunidad (o una parte de ella)», citando a González Ruibal (2006) y a Parcero y Ayán (2009). **No he leído esos dos trabajos** (el segundo, «Almacenamiento, unidades domésticas y comunidades en el noroeste prerromano», es el de referencia). «Una parte de ella» deja abierta la puerta a un grupo que controla el almacén, pero no sé en qué se apoya.
-- **[CONSENSO]** Álvarez González et al. (2020: 116) citan estudios de almacenaje en **Castrovite** (Carballo 1998; Rey et al. 2011) y en el **Castro Grande de Neixón** (Parcero y Ayán 2009). Castrovite está a unos 21 km de Castrolandín (`../castros/vecinos-de-castrolandin.md`). **Qué tipo de almacenaje tienen: [SIN VERIFICAR].**
-- **[CONSENSO]** según los mismos autores (p. 116), los **graneros elevados** aparecen ya «en contextos de contacto con Roma» (Quinta de Crestelos, Castelinho, Arxeriz). Castelinho (Torre de Moncorvo) es un recinto fortificado de unos 100 × 60 m dedicado casi solo a almacenar, de finales del Hierro y comienzos de Roma (Seabra et al. 2020; **solo el resumen**, visto en el buscador). Es lo más parecido a un almacén regional, y es tardío y del interior de Portugal.
+- **[CONSENSO]** Álvarez González et al. (2020: 116) citan estudios de almacenaje en **Castrovite** (Carballo 1998; Rey et al. 2011) y en el **Castro Grande de Neixón** (Parcero y Ayán 2009). Castrovite está a unos 21 km de Castrolandín (`../castros/vecinos-de-castrolandin.md`). Qué tienen, según los mismos autores (leído desde el PC el 26-12-2026 de la p. 124 al final, `../../informes/pc-fuentes-2026-12-26-a.md`, punto 23):
+  - **Neixón Grande** (Boiro, ss. IV–II a. C.): silos en el recinto superior, sin casas en lo excavado; Parcero y Ayán (2009) lo describen como «área colectiva de almacenamiento» de excedentes (citado por *Zephyrus*, pp. 135–136; la obra original no se ha leído). **[CONSENSO]** sobre los silos; su carácter colectivo, **[DEBATIDO]**.
+  - **Castrovite** (A Estrada): cereal y leguminosas quemados, grandes vasijas y molinos; interpretado como almacén colectivo y lugar de procesado (p. 135). Sus depósitos son **sobreelevados**, como los de Castro de Pedro (p. 125, citando a Teira 2010). **[DEBATIDO]** la lectura colectiva.
+  - En Laias los autores **rechazan un granero central bajo control**: es un espacio común con despensas de familia (mezclas distintas en cada depósito, reparaciones no simultáneas; pp. 136–138). En castros de los ss. III–I a. C., los almacenes exentos son de cada casa (p. 136).
+  - Que un jefe controlara lo colectivo sigue **sin prueba** en ninguno de los tres.
+- **[CONSENSO]** según los mismos autores (p. 116), hay **graneros elevados** «en contextos de contacto con Roma» (Quinta de Crestelos, Castelinho, Arxeriz). **Corrección del 26-12-2026:** no son solo de época de contacto: los depósitos de Castrovite y Castro de Pedro también son sobreelevados (p. 125); su fecha exacta queda [SIN VERIFICAR] hasta leer Teira (2010). Castelinho (Torre de Moncorvo) es un recinto fortificado de unos 100 × 60 m dedicado casi solo a almacenar, de finales del Hierro y comienzos de Roma (Seabra et al. 2020; **solo el resumen**, visto en el buscador). Es lo más parecido a un almacén regional, y es tardío y del interior de Portugal.
 
 ### 1.4 Lo que no es un almacén común
 
@@ -89,10 +94,11 @@
 ## 2. Edificios comunes
 
 - **[CONSENSO] sobre el edificio**, **[DEBATIDO] sobre su función.** En la acrópolis de **Briteiros** hay un edificio redondo de unos 11 m con banco corrido, que se conoce como «casa do conselho» (`arquitectura-y-yacimientos.md`; Wikipedia, «Citânia de Briteiros», que cita a la Sociedade Martins Sarmento: «a large meeting or council house»).
-  - Según un artículo portugués que solo he visto en el buscador [SIN VERIFICAR], la lectura como lugar de reunión de un consejo es «en gran medida conjetural, aunque muy probable»; X.-L. Armada lo agrupa con las casas de uso comunal ligadas a banquetes colectivos, y en Sanfins se halló otra estructura con banco. La revista (revistas.uminho.pt) está bloqueada desde la nube.
+  - Lemos y Cruz (2006), «Citânia de Briteiros: programa de investigação e valorização do monumento», *Forum* 39: 3–40 (*leído en parte* desde el PC, pasajes de la Casa do Conselho, hacia pp. 11 y 17–18; escaneado, páginas aproximadas): circular, unos 11 m, banco corrido, junto a la primera muralla y sin casas cerca; la leen como sede de un órgano colegiado y sitio donde se arreglaban cuentas y pleitos. **[CONSENSO]** sobre la descripción; la función, **[DEBATIDO]**. Lo de «en gran medida conjetural, aunque muy probable», X.-L. Armada y la estructura de Sanfins siguen en extracto [SIN VERIFICAR].
+  - Para el juego: es de una citania grande y tardía, no de un castro de 30–70 personas.
   - Briteiros es un gran poblado del sur, de los ss. II–I a. C.: no sirve de modelo para un castro pequeño del 300 a. C.
 - **[RECONSTRUCCIÓN]** Las casas con **banco corrido** se relacionan con los banquetes de Estrabón III 3, 7, con los comensales «por edad y rango» (`cooperacion-y-conflicto.md` §4). Para Sastre (2004: 109), ese ceremonial encaja en los grandes castros tardíos.
-- **[SIN VERIFICAR]** En **Chao Samartín** (Asturias), un texto de exposición del museo, visto solo en el buscador, habla de «cabañas de asamblea» donde se centralizaban las ceremonias de la comunidad. No he podido leerlo (castrosdeasturias.es, bloqueado).
+- **[SIN VERIFICAR]** En **Chao Samartín** (Asturias), un texto de exposición del museo, visto solo en el buscador, habla de «cabañas de asamblea» donde se centralizaban las ceremonias de la comunidad. No he podido leerlo (castrosdeasturias.es, bloqueado). Las fichas del catálogo del museo leídas desde el PC el 26-12-2026 (Villa Valdés et al. 2009) no hablan de ello.
 - **[CONSENSO]** Las **saunas** son edificios comunales, de función discutida (`arquitectura-y-yacimientos.md` §7).
 - **Para Castrolandín [RECONSTRUCCIÓN]:** en un castro de 30–70 personas, la asamblea se reuniría al aire libre o en la casa más grande. No hay base para un edificio del consejo ni para un almacén público.
 
@@ -186,9 +192,9 @@ Nunca «tesoro del castro», «jefe», «impuesto», «tributo», «mercado» ni
 - **Parcero y Ayán (2009)**, el trabajo de referencia sobre almacenamiento y comunidad en el Noroeste: no lo he leído. Puede cambiar el peso del [DEBATIDO] del §1.3.
 - **González Ruibal (2006–2007)**, *Galaicos*: no leído.
 - **Álvarez González et al. (2020), pp. 126–142:** la interpretación social y las conclusiones; el PDF que da la revista se corta en la p. 125.
-- **Castrovite y Neixón:** qué almacenaje tienen (Carballo 1998; Rey et al. 2011). Castrovite es el castro fechado más cercano a Castrolandín.
+- **Castrovite y Neixón:** resuelto en lo general por *Zephyrus* 86 (§1); faltan las publicaciones originales (Carballo 1998; Rey et al. 2011; Parcero y Ayán 2009; Teira 2010) para la fecha de los depósitos sobreelevados. Castrovite es el castro fechado más cercano a Castrolandín.
 - **Castelinho** (Seabra et al. 2020, *JAS Reports* 30): solo el resumen; estudogeral.uc.pt está bloqueado.
-- **Casa do conselho de Briteiros** y la estructura con banco de Sanfins: el artículo de revistas.uminho.pt y los informes de la Sociedade Martins Sarmento están bloqueados.
+- **Casa do conselho de Briteiros:** leída en parte (Lemos y Cruz 2006). Sigue abierta la estructura con banco de Sanfins.
 - **Chao Samartín:** las «cabañas de asamblea» (castrosdeasturias.es, bloqueado).
 - **Ánforas en Santa Trega:** si hay depósitos que se lean como almacén común.
 - **Danebury:** la crítica de J. D. Hill a la lectura de Cunliffe, y Posidonio sobre el galo Luernio repartiendo oro (Ateneo IV), no cotejados.
@@ -216,7 +222,7 @@ Nunca «tesoro del castro», «jefe», «impuesto», «tributo», «mercado» ni
 ### Solo en el buscador [SIN VERIFICAR]
 
 - Seabra, L.; Santos, F.; Vaz, F. C.; Leite, J.; Tereso, J. P. (2020). «Crops behind closed walls: Fortified storage at Castelinho in the Late Iron Age of NW Iberia». *Journal of Archaeological Science: Reports* 30: 102200 (resumen).
-- Artículo portugués sobre la casa do conselho de Briteiros en *Fórum* (Universidade do Minho), https://revistas.uminho.pt/index.php/forum/article/download/2035/2204/2551 (autor y año sin comprobar).
+- Lemos, F. S. y Cruz, G. (2006). «Citânia de Briteiros: programa de investigação e valorização do monumento». *Forum* 39: 3–40 (leído en parte desde el PC el 26-12-2026). ¿Es el mismo que https://revistas.uminho.pt/index.php/forum/article/download/2035/2204/2551? [SIN VERIFICAR]
 - Texto de exposición del museo del Chao Samartín sobre las «cabañas de asamblea» (castrosdeasturias.es).
 
 ### Citadas a través de otros documentos de la biblia

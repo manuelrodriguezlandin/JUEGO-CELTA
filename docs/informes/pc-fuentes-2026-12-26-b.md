@@ -242,3 +242,47 @@ Si el criterio exige haber leído la obra entera, ninguna de las dos lo cumple.
 - Leídas enteras: Ayayee y Chivandi 2018; Hariprasanna 2023; Velasco y Esparza 2015; Veiga-Rilo et al. 2024; Martínez Martínez 2002; Carballo Arceo 1996 (menos las láminas); ficha de la trucha (MITECO); ficha del trisquel de Castromao.
 - Leídas por pasajes: Iriarte-Goñi e Infante-Amate 2019; Lasanta et al. 2021; Díaz Vizcaíno 2005; Lage Picos 2003; Marey Pérez 2006; González López 2020; Luján 2019; González Soutelo 2005; González-Ruibal 2004; Ríos González 2022; Castro Redondo 2022; Itinerario (Parthey y Pinder 1848).
 - Página abierta: FAO 1949 (tablas de alimentos); Acquaticci et al. 2024.
+
+---
+
+## Revisión de Iria en la nube (26-12-2026): qué se ha aplicado
+
+Mismo criterio que en la parte A: desde la nube no abre ninguna de estas webs, así que no he podido cotejar nada; lo **leído entero** o **por pasajes** quita el [SIN VERIFICAR] del pasaje; la **página abierta** con el lector vale para el contenido, marcada; **resumen** y **extracto**, no.
+
+| # / punto | Estado | Dónde | Notas |
+|---|---|---|---|
+| 8 · Monte bajo de roble | **Aplicado con cambios** | `paleoambiente.md` §2.5 (anclas), §2.5.1, §2.5.3 | No sustituyo 15–30 por 10–20: la norma de la Xunta es de hoy y del cerquiño. Queda un turno de **10–30 años** y un rebrote de leña gruesa del 3–10 % |
+| 16 · Monte que vuelve, estivadas | **Aplicado** | `paleoambiente.md` §2.5 y §2.5.1 | Lasanta, Díaz Vizcaíno, Lage, Marey, Agra; el «8 años» sigue [SIN VERIFICAR] |
+| 16 · Pleitos | **Aplicado** | `cooperacion-y-conflicto.md` §9.1 | Analogía moderna, [RECONSTRUCCIÓN] |
+| 9 · Dientes (28) | **Aplicado** | `indumentaria-y-aspecto.md` §2.12 y línea del cuerpo | La tabla de arte cambia: 0–1 piezas a los 25–39 → Xoán |
+| 10 · Puerperio (22) | **Aplicado** | `diseno/conversacion-frases.md` §19.1 | Ninguna frase del banco dice «cuarenta días»; queda escrito que no se diga |
+| 11 · Cileni, *Aquae Calidae*, Itinerario | **Aplicado** | `pueblos-y-onomastica.md` §2.6 (tabla y desarrollo) | Añadido el debate de *Turoqua*. El ara de *Edovius* ya es de Caldas |
+| 6–7 · Luján, Portas, lira | **Aplicado** | `pueblos-y-onomastica.md` §2.6 y línea de Portas; `musica-y-sonido-instrumental.md` | El códice `castrenos-galaicos-y-celtas.md` ya cita a Luján 2009: sin cambio |
+| 12 · Piedra decorada, trisquel | **Aplicado** | `decoracion-y-objetos-personales.md` (resumen, tabla de motivos y §2.9) | La frase «símbolos solares de carácter apotropaico» sigue [SIN VERIFICAR]: la ficha se leyó, pero el informe no la recoge |
+| 15 · Leña | **Aplicado** | `trabajo-tiempos-y-rendimientos.md` §5.1 y tabla | Máximo a 8 t; el haz de tojo, para el arte |
+| 15 · Trucha | **Aplicado** | `caza-pesca-metodos-y-poblaciones.md` | — |
+| 9 · Siega | **Aplicado** | `trabajo-tiempos-y-rendimientos.md` §3 | Las medidas, para Xoán; el nombre *mesorias* no sale en el texto |
+| 12 · Durezas | **Aplicado en la biblia** (el orden); los datos, no | `trabajo-tiempos-y-rendimientos.md` §10.3 y tabla | El orden pasa a moler > acarrear |
+| 6 y 20 · Mijo, panizo, bellota | **Aplicado en la biblia** (la comparación); los datos, no | `economia-dieta-y-calendario.md` §4.1; `caza-pesca-recoleccion-y-fauna.md` | Dictamen abajo |
+| 21 · Hambre y Sahlins | **Aplicado** | `cooperacion-y-conflicto.md` §9.1 | Sahlins, vía secundaria; la «escalera», [SIN VERIFICAR] |
+| 11 y 13 | Sin cambio | — | Sin novedad en el informe |
+| `data/fuentes.json` | **No aplicado** | — | `fao_energia_2004` y `lujan_2009` pueden pasar a `true` **solo con el alcance en la nota** («tabla 5.3 y anexo 5»; «apartado 5 y conclusiones»). Que lo haga Antía con los datos |
+
+## Dictamen de Iria sobre los cambios de `data/` (para Roi y Antía)
+
+No toco `data/`. Por fila: si la cifra se sostiene y con qué rango. **Ojo:** las kcal de `despensa.json` son «solo para enseñar» (kilos en pantalla); las de `comida.json` y las durezas mueven la simulación.
+
+| Fila | Dato hoy | ¿Se sostiene la propuesta? | Valor y rango que defiendo | Certeza |
+|---|---|---|---|---|
+| 1 · `kcal_por_kg_mijo` (despensa) | 3780 (USDA, «Millet, raw») | **En parte.** 3780 no está mal para mijo descascarillado en la tabla del USDA; el problema es que el panizo sale de otra tabla. En una misma tabla, mijo ≈ panizo (FAO: 338 y 343) | Mijo y panizo **iguales**: 3400 si se toma la FAO, o los dos hacia 3500–3700 si se queda el USDA; rango 3300–3800 | [RECONSTRUCCIÓN] |
+| 2 · `kcal_por_kg_cebada` | 3540 | **Sí.** 3540 (USDA) vale; la FAO da 3320 | 3540; rango 3320–3540 | [RECONSTRUCCIÓN] |
+| 3 · `kcal_por_kg_panizo` | 3310 | **Sí**, con la cita corregida («NIN 2007, citada por Hariprasanna 2023»; `nin_icmr_ifct` sigue en `false`) | 3310–3430; ver fila 1 | [RECONSTRUCCIÓN] |
+| 4 · bellota, `kcal_100g` (silvestres) | 387 (USDA, bellota con un 24 % de grasa) | **Sí.** El carballo tiene ≈ 5 % de grasa | 330; rango 300–380, bellota **seca y pelada**. `kcal_por_kg_bellota` 3300 se queda (3200–3800). La recolección de `zonas.json` va en kcal netas: no le afecta | [RECONSTRUCCIÓN] |
+| 5 · leche de cabra, `kcal_por_litro` | 650 | **Sí, está baja.** FAO 73 kcal/100 g (≈ 750/L); el USDA, de memoria y sin cotejar, ronda las 69 (≈ 710/L) | 730; rango 700–750 | [RECONSTRUCCIÓN] |
+| 6 · carne, `kcal_por_kg_carne` | 2000 para las cuatro | **Sí en el sentido (el cerdo da mucho más y la cabra menos), con una condición previa.** Las cifras de la FAO son de canal **sin despiezar**: hay que decidir antes si `kg_carne_por_cabeza` (vaca 120, oveja y cabra 15, cerdo 50) es canal con hueso o carne limpia. Si es canal con hueso, a todas les sobra un 15–25 %. Con 120 kg para una vaca castreña pequeña parece canal | Si se queda la base de hoy (canal): **cerdo 2600–3000** (magro de monte, con la manteca comida), **cabra 1400–1650**, oveja 1700–2000, vaca 1700–2000. Si `kg_carne` pasa a carne limpia: cerdo 3000, cabra 1650, oveja 2000, vaca 2100, como propone el informe. **Es el cambio de más efecto:** el cerdo se sacrifica al 60 % al año | [RECONSTRUCCIÓN] |
+| 7 · durezas | acarrear 0,9, moler 0,8, pastorear 0,4 | **Sí el orden; las cifras siguen siendo equilibrio.** La escala 1,4 → 0 y 5,0 → 1 es una construcción del lector, no de la FAO | acarrear **0,7–0,8** (en Cuntis casi todo es cuesta), moler **0,9**, pastorear **0,5** | Orden: [RECONSTRUCCIÓN] con FAO 2004; cifras: equilibrio |
+| `energia_persona_dia` (nota) | 2200 de media; nota con 2800–3500 para trabajo duro | **Sí, solo en la nota.** Los 3925 de la FAO son de un hombre de 70 kg; los castreños eran bajos (`indumentaria-y-aspecto.md`), así que es techo, no media | Nota: hasta ~3900 para un hombre joven y grande en trabajo vigoroso; la media no cambia | [CONSENSO] sobre el dato; traslado, [RECONSTRUCCIÓN] |
+| Leña por casa (biblia; datos de `zonas.json`) | 4–7 t al año | **Sí, el techo** | 4–8 t; ver si el gasto de `zonas.json` queda dentro | [RECONSTRUCCIÓN] |
+| `dias_parida` 10, `dias_puerperio` 40 | — | **Sí, los dos** (10 con apoyo gallego, 5–20; 40 como recuperación física) | Sin cambio en los datos; en el texto, nunca «los cuarenta días» | [RECONSTRUCCIÓN] |
+
+**Choques con lo que ya dicen `data/` y la biblia:** (a) `silvestres.json` marca la bellota `consenso` con la fuente del USDA, que es de otra bellota: la presencia es consenso, la energía no; (b) la nota de las especies de `comida.json` dice «kcal por litro y por kg de carne, orientativas [SIN VERIFICAR] (§3.7)»: con la FAO pasa a [RECONSTRUCCIÓN] con fuente; (c) `comida.json` `kcal_por_kg` (3300 para todo el grano) no cambia: es la media de una dieta de escanda.

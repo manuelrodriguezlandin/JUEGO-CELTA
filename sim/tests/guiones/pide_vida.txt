@@ -5,7 +5,9 @@
 # sus órdenes y lo corta en «# Mitad» (con la respuesta del día aún sin cerrar) con guardar y --cargar.
 ver-todos
 elegir 1
+# P1627: «dias» se corta al alba de la muerte de Albura, de su casa
 dias 527
+dias 115
 seguir
 dormir
 responder 2
