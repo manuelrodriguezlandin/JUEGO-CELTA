@@ -1,4 +1,5 @@
-QA 4 (P1544): «ya duermen bajo su techo: las casas de Veroblius y Alluquius», una línea, en vez de dos sueltas.
+QA 4 (P1544): «ya duermen bajo su techo: las casas de Alluquius y Veroblius» (el orden en que llegan; desde la integración 26, Alluquius el primero), una línea, en vez de dos sueltas.
 opciones: --seed 42
-+ ya duermen bajo su techo: las casas de Veroblius y Alluquius.
++ ya duermen bajo su techo: las casas de Alluquius y Veroblius.
 - la casa de Veroblius ya duerme bajo su techo
+- la casa de Alluquius ya duerme bajo su techo

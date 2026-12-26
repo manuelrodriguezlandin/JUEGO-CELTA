@@ -1,5 +1,9 @@
 # ADR 0063 §21.5.8 y §21.5.11 (P1447, P1450): el robo que nadie oyó se titula
 # como lo que se verá al alba, y sin huellas la parada lo dice. Semilla 42:
 # la noche del 13-IV llueve.
+# Integración 26: el rastro del alba se sortea con el índice del suceso del robo; con las ramas
+# juntadas hay otros sucesos antes y la lluvia ya no borraba las huellas. «meta ninguna» (una orden
+# del primer día, sin efecto en el castro) lo devuelve a la noche de lluvia.
+meta ninguna
 seguir hasta aviso
 fin

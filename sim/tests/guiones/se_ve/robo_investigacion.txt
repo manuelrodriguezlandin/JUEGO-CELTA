@@ -3,6 +3,10 @@
 # casa de Vecius y llueve: no hay huellas. Nadie sale; luego llegan las pistas,
 # se acusa en falso a los del otro lado del río, se pide ver su ganado y, con
 # ellos limpios, solo quedan los del norte.
+# Integración 26: el rastro del alba se sortea con el índice del suceso del robo; con las ramas
+# juntadas hay otros sucesos antes y la lluvia ya no borraba las huellas. «meta ninguna» (una orden
+# del primer día, sin efecto en el castro) lo devuelve a la noche de lluvia.
+meta ninguna
 seguir hasta aviso
 perseguir dejar
 dia
