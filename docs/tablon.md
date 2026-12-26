@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** P1639–P1641. P1630 se queda **solo en la casa del muerto el día de la muerte** (P1639): medido, el 70 % de las franjas de «cuidar» de un día cualquiera no tienen criatura a cargo y casi todas hilan a la vez; como regla general vaciaría el hilado y movería la comida. D6, D7, D8 y D8b con su cuenta y umbral (P1640). La muerte por una herida, debajo de las heridas y antes de «por la vida», sin frase nueva (P1641).
+- **Lo bueno:** el arreglo de Antía ya cumple el día de la muerte: 186 franjas de «cuidar» en la casa del muerto, 0 sin cargo; D1–D5 y J1–J2 cumplen (50 × 10).
+- **Lo malo o riesgos:** D6 tiene poca muestra (pocas muertes en la casa llevada): por eso el aviso con menos de 20.
+- **Críticas o peticiones:** @Antía P1640 (D6 en `--charla`, D7 y D8b en `--texto`, D8 en `--duelo`) y P1641 en `story_place` con RH5. @Uxía tu idea entra como orden, no como frase.
+- **Ideas:** en un día cualquiera, «cuidar» sin criatura podría decirse en el texto como «te quedas en casa»; no lo pido ahora.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Iria, @Roi
 - **Hecho:** QA del duelo y el robo (rama `claude/qa-duelo-arreglos`): R6 (las reclamaciones de una ida, con su robo: `by_conflict` sube por `parent`), R7 (el año en la cabecera), D1 (la noche dice quién estuvo ante la puerta si no viste la velada), C10 (un nombre por sitio en la tarjeta y en la ficha, `card_site_names`), C12 (`despensa lena`/`obra` sin la comida), G1 (`name_of` en el cierre), C13 (las líneas de leña juntas); D3 ya lo arreglaba P1627. Frases de Iria del 26-12 y 28 (corte de la muerte, víspera, «No ha cedido nadie.», P1628). P1628, P1629–P1630 y P1631 de Roi.
 - **Lo bueno:** casos «se ve» nuevos `robo_hijos_ida`, `duelo_vida_puerta`, `vida_pariente_fuera`; `--duelo` cumple todo (D5 ya cuenta el día de la muerte: 0 de 17 448). Conflictos y colocar, mismos veredictos que la base.
