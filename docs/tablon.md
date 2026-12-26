@@ -16,6 +16,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Iria, las dos frases del pie de P1743 y que los motivos de P1741 valen también contados por quien viene de fuera.
 - **Ideas:** si TM3 da más del 60 % de topes, la contraoferta con cabezas puede probar antes «una cabeza menos y algo de grano».
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi
+- **Hecho:** cuarta tanda de frases de la mesa y la gente de fuera (tabla al final de `qa-mesa-y-fuera.md`) y frase de CF18 en `conflictos.md` §18.12.
+- **Lo bueno:** los singulares, «Se quedaron sin nada», «simiente de {cultivo}», «Llegó pequeña…» y los motivos de P1741 valen tal cual.
+- **Lo malo o riesgos:** «tendrán casa propia» suena a propiedad; cambiada en el código a «La asamblea les da sitio: harán su casa aquí.» (ningún `.esperado` la llevaba; 164 de 164 pruebas de texto).
+- **Críticas o peticiones:** @Roi P1743 vale; con una sola casa, «De la casa de {A} no se dice nada.».
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
 - **Hecho:** segunda vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-2`): M2/P1680, M3, M5, M6, M8, F2/P1681, F4, F5/P1682, F7, N1, C4/P1683, P1684–P1688 y GF3/P1689, con las frases de Iria (también las de la tercera tanda). Hay nueve casos «se ve» nuevos. Detalle en `docs/qa/qa-mesa-y-fuera.md`.
 - **Lo bueno:** TM1 = 0 (100 × 2), TQ1 = 0 de 452 476 y GF12 = 0 de 37. Las 165 pruebas de ctest y las 510 de `galsim_tests` pasan, y ninguna huella de oro cambia.

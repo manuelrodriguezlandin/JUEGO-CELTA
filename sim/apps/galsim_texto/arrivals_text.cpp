@@ -218,9 +218,9 @@ std::vector<std::string> TextGame::arrival_dawn_lines() const {
                            (one ? ", que viene " : ", que vienen ") + arrivals_->data().places[a->origin].from + ".";
         switch (a->cause) {
             case kHunger: line += " Allí pasan hambre."; break;
-            case kDispute: line += one ? " Ha roto con los suyos." : " Han roto con los suyos."; break;  // [→ IRIA] the singular
+            case kDispute: line += one ? " Ha roto con los suyos." : " Han roto con los suyos."; break;  // Iria, 26-12
             case kRuinedTheft:
-            case kRuinedFire: line += one ? " Se quedó sin nada." : " Se quedaron sin nada."; break;  // [→ IRIA] the singular
+            case kRuinedFire: line += one ? " Se quedó sin nada." : " Se quedaron sin nada."; break;  // Iria, 26-12
             default: break;
         }
         lines.push_back(line);
@@ -245,11 +245,11 @@ std::vector<std::string> TextGame::arrival_night_lines() const {
         const bool one = a->members.size() == 1;
         const bool own_house = a->group == kCouple || a->group == kHouse;
         if (what == kDecidedYes) {
-            lines.push_back(own_house ? "La asamblea les da sitio: tendrán casa propia."  // [→ IRIA]
-                            : one     ? "La asamblea le da sitio: se queda en tu casa."   // [→ IRIA] the singular
+            lines.push_back(own_house ? "La asamblea les da sitio: harán su casa aquí."  // Iria, 26-12
+                            : one     ? "La asamblea le da sitio: se queda en tu casa."   // Iria, 26-12
                                       : "La asamblea les da sitio: se quedan en tu casa.");
         } else {
-            lines.push_back(one ? "La asamblea no le da sitio: mañana se va." : "La asamblea no les da sitio: mañana se van.");  // singular [→ IRIA]
+            lines.push_back(one ? "La asamblea no le da sitio: mañana se va." : "La asamblea no les da sitio: mañana se van.");  // Iria, 26-12
         }
     }
     return lines;
