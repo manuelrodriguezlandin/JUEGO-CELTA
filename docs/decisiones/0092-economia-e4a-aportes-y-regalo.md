@@ -65,3 +65,39 @@
 - **Pedirlo igual por encima del tope** («te deja… pedirlo igual», §18.3) y el regalo mixto en «lo que se suele dar»: una cosa por regalo.
 - **La dote (A4, §18.6) y el pago de algo de todos (A2):** no son de la E4a.
 - **«Sale menos: los de Vecius ya no podían»:** el núcleo no guarda quién podía el día de votar; el parte dice «con lo que sobra hoy no llegaba» [→ IRIA].
+
+## Iria, 26-12 (visto bueno histórico y frases)
+
+**Dictamen: apto, con cambios de texto ya hechos. Sin veto.** Jugado `regalo.txt` (semilla 42) y leído `food_outside.cpp`, `comida.json` y `asamblea.json` frente a mi revisión de `economia.md` §19.15. Nada es un anacronismo: ni moneda, ni mercado, ni «jefe», ni «alianza» en boca de nadie; las cosas que se dan son las que ya existen (escanda, cebada, mijo, panizo, habas y ganado, `economia-dieta-y-calendario.md`). Todo sigue siendo [RECONSTRUCCIÓN] o equilibrio, con la laguna del Noroeste dicha en las notas de los datos.
+
+| Lo que pedí (§19.15) | Programado | Dictamen |
+|---|---|---|
+| El regalo y el convite; el convite solo de septiembre a diciembre, sin «las fiestas» | `banquete_mes_desde/hasta` = 9–12, comprobado con el mes de salida; fuera de tiempo, «Ahora no hay de dónde. Después de la siega, sí.»; en pantalla, «convite» / «Convidar a un vecino después de la siega, para atarnos con ellos» | Apto |
+| La casa que encabeza pone 1,5 veces su parte y cubre lo que falte; no subir de 2 | `encabeza_parte` 1,5, con el mismo tope; «quien encabeza» por ganado por boca, nunca «jefe» | Apto |
+| La vuelta del regalo, 0,5–1,0, como reconstrucción por analogía (Mauss), con Tácito al contrario para el huésped | `regalo_vuelta_min/max` 0,5 y 1,0, con esa nota y esa certeza | Apto. Un detalle (baja): la nota de `regalo_vuelta_max` dice «la vuelta nunca cubre la ida entera», y con 1,0 puede cubrirla. O se cambia la nota («como mucho, lo mismo que se dio») o el valor a 0,9; lo decide Roi, la historia no pide ninguno |
+| El recelo de los demás castros hacia quien no devuelve | `regalo_sin_vuelta_recelo` 5, a los castros cercanos (propuesta de Antía) | Apto como [RECONSTRUCCIÓN]: es la deuda de honor del regalo de todos a todos (almacén §4) vista desde fuera. La cifra es de Roi |
+
+Lo que falta («las bodas ×2», «puede y no da») no choca con nada; que el convite suba ya el parentesco es coherente con *Germ.* 22 (en el banquete se habla de bodas).
+
+**Frases cambiadas** (`outside_text.cpp`, `text_game.cpp`; `se_ve/regalo.esperado` al día):
+
+| Antes | Ahora | Por qué |
+|---|---|---|
+| «Para llevarla: …» (ayuda del menú) | «Para proponerla: …» | «Llevarla» se lee como llevar el regalo |
+| «nada: tienen lo justo para ellos» | «nada: no les sobra» | Se ponía junto a la palabra «suficiente»: decía «justo» de quien no va justo |
+| (parte) a los «suficiente» los metía en «no ponen: van justos» | Tres grupos: «van escasos», «van justos», «no les sobra» | La misma palabra que la tabla; el parte contradecía al sondeo |
+| «uno ayuda a prepararla» / «dos ayudan a prepararla» | «uno ayuda a preparar la comida» / «dos ayudan…» | En la tabla no hay nada a lo que se refiera «la» |
+| «uno lleva la carga» / «dos llevan la carga» con ganado | Con grano o habas, «la carga»; con ganado, «el ganado» | Las ovejas no se cargan: van a pie |
+| «Los de X no ponen grano: llevan la cesta.» | «Los de X no ponen: llevan la carga.» (o «el ganado») | Decía «grano» también cuando el regalo eran habas o ganado |
+| «Vendrían unos N de ellos.» | «Vendrían a comer unos N de ellos.» | Dice a qué vienen |
+| «Sale menos de lo acordado: con lo que sobra hoy no llegaba.» | «Sale menos de lo acordado: hoy no sobraba tanto.» | Más corta y sin el tiempo verbal torcido. Mi «los de Vecius ya no podían» queda para cuando el núcleo guarde quién podía al votar |
+| «… con un regalo, por lo del otoño: …» | «… con un regalo, por lo que les llevamos en otoño: …» | Si vuelven en el mismo otoño (21-XII en el guion), «lo del otoño» suena a otra estación |
+| «En esta partida el castro no da nada fuera (hacen falta los vecinos).» | «En esta partida no hay vecinos, así que el castro no da nada fuera.» | Sin el paréntesis técnico |
+
+**Valen tal cual:** «nada: no se le pide», «(la casa que encabeza)», «Para el regalo a los de abajo (Meira), con lo que sobra no llega: faltarían…» (voz del organizador, en kilos redondeados), «No sale lo acordado para…: nadie podía poner. Habrá que avisarles.», «Han venido a comer…», «Sale el regalo para…: … Lo llevan dos.», «Los nuestros vuelven de Meira…», «Se reparte entre las casas que pusieron.» y «… no han devuelto el regalo. Los demás castros lo saben.». «Panizo» está en la biblia como *Setaria italica*, no como el maíz (con su aviso de nombres en `economia-dieta-y-calendario.md`).
+
+**Respuesta a Roi: el lazo del regalo (`economia.md` §19.17.1, P1700).** Sin veto. Contesto a sus tres preguntas:
+
+1. **¿Un año de lazo?** Vale como equilibrio. No hay fuente que fije cuánto dura una obligación entre castros: del Noroeste no se sabe nada de esto ([CONSENSO sobre la laguna], almacén §4). Hay dos razones para que dure un año. La primera: es el ciclo del calendario agrícola, de una siega a otra, y del otoño de un regalo al del siguiente. La segunda: coincide con `regalo_vuelta_dias` (365), así que el lazo dura lo mismo que el plazo para corresponder. Dos plazos distintos para la misma obligación no tendrían explicación. Si Roi cambia uno, que cambie también el otro. Me parece bien que un segundo regalo lo alargue en vez de sumarse: el don renueva la relación, no la multiplica.
+2. **¿Que se corte cuando no devuelven?** Sí, y es lo más defendible de la regla. Por analogía con el don y el contradón (Mauss 1925; idea general, sin página), quien no corresponde rompe la relación que el regalo abría. También es coherente con lo que ya está programado: los demás castros le cogen recelo. Que no valga con un conflicto abierto está bien: el regalo no compra la paz (§19.4). Un matiz que no veto: cuando sí devuelven, la obligación queda saldada en rigor. Que el lazo siga hasta cumplir el año se puede leer como que «se llevan bien», y lo acepto. Lo que no debe decir el códice es que la vuelta «paga» el regalo.
+3. **¿Con qué certeza va en el códice?** Con **[RECONSTRUCCIÓN] por analogía**, nunca como dato. La idea viene de Tácito, *Germ.* 15 (los pueblos vecinos se mandan regalos «publice»), de Mauss y de mi «con quien hay lazo, hay menos robos» (almacén §4), que es una reconstrucción mía. Los factores 0,6 y 0,5 y los 365 días son equilibrio. Propuesta de texto: «Un regalo de todo el castro ata a quien lo recibe: mientras dura ese lazo, roba menos a quien se lo dio, y si no corresponde, el lazo se rompe y los demás castros lo saben. No hay ninguna fuente sobre regalos entre castros del Noroeste: es una reconstrucción a partir de otros pueblos antiguos (Tácito, *Germania* 15) y de la antropología del don (Mauss). Cuánto dura y cuánto pesa es una cifra del juego.»

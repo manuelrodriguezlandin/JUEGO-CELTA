@@ -9,11 +9,14 @@ E4a (ADR 0092): la 115 en El común. El menú la ofrece con los vecinos; el sond
 + «Lo que se pone para fuera»: Un regalo para un vecino
 + Para el regalo a los de abajo (Meira), con lo que sobra no llega: faltarían
 + Para el regalo a los de abajo (Meira) han puesto: Deocena, unos 10 kg de cebada.
-+ no ponen grano: llevan la cesta.
-+ Sale menos de lo acordado: con lo que sobra hoy no llegaba.
++ no ponen: llevan la carga.
++ Sale menos de lo acordado: hoy no sobraba tanto.
 + Sale el regalo para los de abajo: unos 10 kg de cebada. Lo llevan dos.
 + Los nuestros vuelven de Meira. Han dejado el regalo; los de abajo lo han recibido bien.
-+ Han venido los de abajo (Meira) con un regalo, por lo del otoño:
++ Han venido los de abajo (Meira) con un regalo, por lo que les llevamos en otoño:
 + Se reparte entre las casas que pusieron.
 - Esta versión todavía no la aplica
 ~ precio|vender|comprar|mercado|negocio|ganancia|alianza|jefe
++ · suficiente · nada: no les sobra
++ no ponen: no les sobra.
+- no ponen grano
