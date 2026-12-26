@@ -298,12 +298,20 @@ def make_crop_master():
     cover = param(unreal.MaterialExpressionScalarParameter, "Cubierta", 1.0, -2200, 400)
     rough = param(unreal.MaterialExpressionScalarParameter, "Aspereza", 0.8, -2200, 550)
     vc = expression(material, unreal.MaterialExpressionVertexColor, -2200, 700)
-    uv1 = expression(material, unreal.MaterialExpressionTextureCoordinate, -2200, 900)
+    uv1 = expression(material, unreal.MaterialExpressionTextureCoordinate, -2300, 900)
     uv1.set_editor_property("coordinate_index", 1)
+
+    def uv_channel(channel, y):
+        # TextureCoordinate has a single unnamed output: a mask takes each coordinate
+        e = expression(material, unreal.MaterialExpressionComponentMask, -2100, y)
+        for name in ("r", "g", "b", "a"):
+            e.set_editor_property(name, name == channel)
+        connect(uv1, "", e, "")
+        return e
     # t = saturate(Madurez * 1.3 + 0.25 u + 0.2 v + 0.3 B - 0.65)
     k1 = op(unreal.MaterialExpressionMultiply, -1900, 100, (madurez, ""), const_b=1.3)
-    k2 = op(unreal.MaterialExpressionMultiply, -1900, 900, (uv1, "R"), const_b=0.25)
-    k3 = op(unreal.MaterialExpressionMultiply, -1900, 1000, (uv1, "G"), const_b=0.2)
+    k2 = op(unreal.MaterialExpressionMultiply, -1900, 900, (uv_channel("r", 900), ""), const_b=0.25)
+    k3 = op(unreal.MaterialExpressionMultiply, -1900, 1000, (uv_channel("g", 1000), ""), const_b=0.2)
     k4 = op(unreal.MaterialExpressionMultiply, -1900, 700, (vc, "B"), const_b=0.3)
     s1 = op(unreal.MaterialExpressionAdd, -1700, 300, (k1, ""), (k2, ""))
     s2 = op(unreal.MaterialExpressionAdd, -1700, 600, (k3, ""), (k4, ""))
