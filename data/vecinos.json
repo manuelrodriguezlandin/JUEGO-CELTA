@@ -530,10 +530,10 @@
       "id": "robo_convite",
       "tipo": "parametro",
       "unidad": "multiplicador",
-      "valor": 0.5,
+      "valor": 0.4,
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E4a (§19.17.1, P1700): como robo_regalo, tras un convite; con regalo y convite vale el más bajo. La cifra es del juego."
+      "nota": "E4a (§19.17.1, P1700): como robo_regalo, tras un convite; con regalo y convite vale el más bajo. 0,4 (P1751): el convite cuesta más y se come juntos, así que pesa algo más que el regalo (0,5). La cifra es del juego."
     },
     {
       "id": "robo_dias_entre",

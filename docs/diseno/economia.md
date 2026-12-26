@@ -1871,3 +1871,14 @@ Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la
 | Regalo con varias cosas | E4c, con lo apalabrado de los tratos | La cesta de varias cosas la necesita el trato; el regalo la usa entonces sin trabajo aparte |
 
 **Nota de medida:** E-M37 salió «no cumple» (+86 ns) en la pasada que hice con otra a la vez; en la de 60 × 10 da −3 ns. Es la máquina compartida, no la E4.
+
+### 19.18 Segunda vuelta de la E4a: AS1 del regalo pequeño y el convite (26-12-2026; ADR 0092 «Segunda vuelta»; P1750–P1752; provisionales, 0020 §2; sin medir)
+
+**AS1 (P1750): opción b.** Lo que siente una casa a la que se pide no es «qué parte de mi sobra me piden» sino «cuántos días de mi comida me piden». Con la razón lo pedido / lo que puede dar, la única casa con sobra en los primeros años vota igual ante medio día que ante cuatro, y el jugador no entiende por qué un regalo pequeño cae como uno grande. La opción a arregla la cifra cambiando qué es «pequeño» según el castro, y el jugador no lo vería en la pantalla del regalo; la b se explica en la frase de la casa.
+- Regla: la casa a la que se pide suma −`peso_aporte` × mín(1, días de su propia comida que se le piden / `aporte_dias_tope`); la que solo lleva, −`peso_aporte` × 0,1 (igual que antes). Lo que puede dar sigue siendo el tope de lo que se le pide (no cambia).
+- Parámetros: `aporte_dias_tope` = 4 (rango 3–6; con 4, pedir los cuatro días del regalo grande cuesta el peso entero y medio día, un octavo); `peso_aporte` sigue en 0,8.
+- Objetivos de AS1 sin cambiar: grande 55–80 %, pequeño ≥ 85 %. Si con `aporte_dias_tope` en 3–6 no hay un valor que cumpla los dos, se me pasa la tabla antes de tocar el objetivo.
+
+**`robo_convite` (P1751): 0,4.** El convite cuesta más que el regalo y se come juntos (Iria: es el lazo más fuerte), así que debe notarse algo más; 0,5 los dejaría iguales y el jugador no tendría motivo para preferirlo. Sin medir.
+
+**Medida (P1752):** E-M30-c, la misma tanda de E-M30 (60 × 10) con el jugador «convida» frente a «nunca»: los robos bajan al menos tanto como con «regala» (−28 %), y como mucho −45 %; los demás vecinos, dentro de ±10 %.
