@@ -55,7 +55,7 @@ private:
 
 	// One per row of the table, created the first time the row shows (index = row).
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> Layers;
+	TArray<TObjectPtr<UStaticMeshComponent>> PieceMeshes;
 
 	TArray<float> ShownAdvance; // by row; -1 hidden
 	int32 WorkId = 0;
