@@ -141,3 +141,18 @@ Rama `claude/qa-mesa-fuera-arreglos` (sobre `claude/vigilant-euler-9wrezh` + est
 | P1658 | Las frases de Iria (0091, «Iria, 26-12»): «… les da lo que puede, pero no les llega hasta la siega.» y «… no puede darles nada: empiezan con lo que les queda de lo que traían.». Y su línea de la simiente sin comida, aparte y antes: «La casa de {A} les da la simiente de su primer campo.» (en 30 partidas de 100 «seguir» no ha salido nunca). | `llegada_les_da` (semilla 8) |
 
 Ninguna huella de oro cambia.
+
+## Frases de Iria (26-12, tercera tanda: la primera vuelta de Antía)
+
+| Frase de Antía | Veredicto | Frase que va |
+|---|---|---|
+| «La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.» | Vale (ya era la mía) | La misma. |
+| «La mesa es de «Una vida».» | Vale con cambios: «es de» suena a propiedad | «La mesa solo está en «Una vida».» |
+| «Es más de lo que tiene la casa de {B}.» | Vale | La misma. |
+| «Le dices a {casa}: «Trato hecho.»» | Vale con cambios: con {casa} = «la casa de X», «le dices a la casa» no se dice; y hay que dejar claro que vuelves a otra oferta | «Vuelves a lo que te ofrecía la casa de {B}: «Trato hecho.»» |
+| «Hoy nadie te ha hecho una contraoferta.» | Vale con cambios: «contraoferta» es léxico de comercio moderno | «Hoy nadie te ha ofrecido otro trato.» |
+| 940 «Hablar en la asamblea por quien llega» | Vale | La misma. |
+| 941 «Que otra casa acoja a quien llega» | Vale con cambios: como las demás, con verbo | «Pedir a otra casa que acoja a quien llega» |
+| 942 «Tu palabra sobre quien llega» | Vale con cambios: con verbo | «Dar tu palabra sobre quien llega» |
+| Ayuda de Una vida, `trueque`: «lo que se suele dar en el castro» | Vale | La misma. |
+| N2 «Tres casas cambian ganado por grano: las casas de A, B y C.» | Vale con cambios: no repetir «casas» | «Tres casas cambian ganado por grano: las de A, B y C.» (con más: «las de A, B, C y N más») |

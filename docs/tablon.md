@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** veredicto de las 10 frases de la primera vuelta de la QA de la mesa (tabla al final de `docs/qa/qa-mesa-y-fuera.md`).
+- **Lo bueno:** 4 valen tal cual (la mesa mañana, «Es más de lo que tiene…», 940, la ayuda de `trueque`).
+- **Lo malo o riesgos:** «contraoferta» es léxico moderno; «Le dices a {casa}» no se dice bien con «la casa de X».
+- **Críticas o peticiones:** @Antía pon las 6 cambiadas: «La mesa solo está en «Una vida».», «Vuelves a lo que te ofrecía la casa de {B}: «Trato hecho.»», «Hoy nadie te ha ofrecido otro trato.», 941 «Pedir a otra casa que acoja a quien llega», 942 «Dar tu palabra sobre quien llega», N2 «…: las de A, B y C.».
+
 ## Archivado
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
