@@ -1821,3 +1821,45 @@ Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la
 - «Eso no nos hace falta.» · «Por eso no damos tanto.» · «Este año no podemos: lo traemos después de la siega.» (piden esperar)
 - Incumplido: «Los de abajo no han traído lo apalabrado. Ya van dos veces.»
 - Nosotros incumplimos (lo dicen ellos): «Dijisteis que vendríais. No vinisteis.»
+
+### 19.17 Respuesta de Roi a la E4a: el regalo se nota en los robos (26-12-2026; ADR 0092; P1700–P1706; provisionales, 0020 §2; E-M30 sin medir, lo demás medido)
+
+**Lo que he medido** (release, `galsim_economy_criteria --e4`; los datos tocados para probar se han devuelto como estaban):
+
+| Prueba | Robos de los de abajo «regala» / «nunca» | Salen en la asamblea |
+|---|---|---|
+| Tal cual, 20 × 10 | 23 / 23 (+0 %) | 172 de 200 |
+| Tal cual, 60 × 10 | 56 / 54 (+4 %) | 541 de 600 |
+| `fama_alta` 70 → 55 (`vecinos.json`), 40 × 10 | 36 / 38 (−5 %) | 357 de 400 |
+| `reparto` del regalo 0,6 → 0,3 y → 0 (`asamblea.json`), 20 × 10 | 24 / 23 | 184 y 182 de 200 |
+
+**Lo que he encontrado al leer el núcleo (para @Antía):** hay **dos recelos**. El que ve el jugador (`postura`, `robos`: «os miran con recelo: no mediarán») es `ConflictSystem::distrust_us`, la suma de los rencores. El regalo baja **otro**, `NeighbourState::distrust`, que solo mueven las llegadas de fuera y que no se enseña en ninguna pantalla. Además, el recelo de los demás castros hacia quien no devuelve (`pair_distrust_` de los vecinos) se escribe y no lo lee nadie. Con eso, el regalo no cambia nada que el jugador vea ni nada del robo: por eso E-M30 da 0. Bajar el umbral de la fama tampoco sirve (−5 %): el regalo sube la fama poco y por pocos meses, y el umbral más bajo cambia a la vez los robos de todos los vecinos por cualquier otra subida de la fama.
+
+**1. El lazo del regalo (P1700).** Quien recibe un regalo o un convite queda obligado: **mientras dura el lazo, ese vecino os roba menos.** Es la lectura de Iria (almacén §4, [RECONSTRUCCIÓN]: «con quien hay lazo, hay menos robos») hecha regla, y se ve en el parte.
+- **Regla:** desde el día de la entrega (106) a un vecino, durante `regalo_lazo_dias` (365), su probabilidad de robarnos × `robo_regalo` (**0,6**); con un convite, × `robo_convite` (**0,5**). No se suman: un segundo regalo en el lazo lo alarga desde su día; si hay regalo y convite, vale el más bajo. **Se corta** el día del 107 «no lo han devuelto» (rompieron la obligación) y **no vale** mientras haya con ellos un conflicto abierto (§19.4: el regalo no compra la paz; ya lo marca `grievance`).
+- **Dónde:** un factor más en `NeighbourSystem::theft_chance`, leído del registro (106 y 107) o de un día guardado por vecino. Datos nuevos en `vecinos.json` (`regalo_lazo_dias`, `robo_regalo`, `robo_convite`; `equilibrio`).
+- **La cifra, a ojo y sin medir:** con un regalo cada otoño, el lazo cubre unos 9 de los 10 años de la tanda; 0,6 × 0,9 da **−35 %** de robos de los de abajo, dentro de −20 a −50, y el 65 % sigue (≥ 50 %: ni gratis ni inútil). Los demás no cambian. Si sale fuera: por abajo (menos del 20 %), `robo_regalo` 0,5; por arriba (más del 50 %), 0,7.
+- **Lo que no hago:** no meto el recelo en el peso del robo ahora. Movería todos los criterios W y CF de la ADR 0063, que cumplen, y el regalo pocas veces tiene recelo que bajar (con un vecino que no os ha robado es 0). Queda como idea para cuando se repase el robo.
+
+**2. Un solo recelo, el que se ve (P1701).** El regalo y el convite bajan **el recelo que enseñan `postura` y `robos`** (los rencores de los conflictos), no uno escondido. La regla «la mitad si su recelo ≥ `regalo_recelo_alto`» lee ese mismo. Cómo (un rencor negativo con plazo, rebajar los que hay o juntar los dos recelos en uno) es de Antía. **Criterio:** con un rencor de los de abajo de 20 y un regalo de más de 3 días, `postura` enseña 5 al día siguiente (prueba de la biblioteca); en la tanda «regala», el recelo medio de los de abajo el 1-XII es más bajo que en «nunca» (se enseña sin juzgar).
+
+**3. E-M30 con más partidas (P1702).** 23 robos son pocos para juzgar un −35 %. E-M30 se juzga con **60 × 10** (unos 55 robos en «nunca»), con las mismas semillas en las dos tandas; con menos de 40 robos en «nunca», AVISO de muestra corta. El resto de `--e4` puede seguir con 20 × 10.
+
+**4. AP7 (P1703).** El 70 % era una forma de decir «llevan primero los que no ponen», y eso ya se cumple: **0 casas que ponen llevan mientras una justa tiene brazos libres**. Un regalo grande pide 4 o 5 portadores y no hay tantas casas justas, así que el 70 % no depende del reparto sino del castro. **AP7 se juzga ya así:** (a) esa cuenta en 0, siempre; (b) el porcentaje se enseña sin juzgar; (c) con la E4b, ninguna casa pierde una siega o una siembra propia por llevar (0).
+
+**5. El recelo de los demás hacia quien no devuelve (P1704).** **5 vale:** es lo mismo que negar el techo a un huésped (`huesped_recelo_sin_techo`) y que rechazar a uno de fuera; no devolver un regalo es una falta de la misma clase. Pero tiene que ir a un recelo que lea algo (con P1701, el de los conflictos entre dos vecinos, que ya pesa en quién media). Como en la tanda ningún vecino deja de devolver (168 de 168), se comprueba con una prueba de la biblioteca: un 107 «no lo han devuelto» sube 5 el recelo de cada otro castro hacia él, una vez por regalo.
+
+**6. Cómo vota la 115 (P1705).** Bajar el `reparto` del regalo **sube** el sí (las casas celosas dejan de votar en contra), así que los pesos de los datos no frenan nada: hoy una casa vota igual a un regalo de medio día que a uno de cuatro. Falta lo que §19.3 ya decía: **la casa a la que se pide vota por lo que se le pide.**
+- **Regla:** a la postura de cada casa a la que el reparto pide cosas se suma −`peso_aporte` × (lo pedido / lo que puede dar), con `peso_aporte` **0,8** en `asamblea.json`: una casa a la que se pide su tope (0,6) suma −0,48, como una casa en escasez frente a una ración corta. Las que solo llevan, −`peso_aporte` × 0,1. Los pesos de los datos se quedan como están.
+- **Criterio (AS1, nuevo en `--e4`):** con el jugador «regala» (cuatro días cada otoño, venga o no a cuento) salen en la asamblea **el 55–80 %**; con un regalo pequeño (medio día, tanda nueva de 20 × 10) **≥ 85 %**. Si el grande pasa de 80, `peso_aporte` 1,0; si baja de 55, 0,6. Se enseña, sin juzgar, cuántas casas a las que se pide votan no.
+
+**7. Lo que falta de la E4a (P1706).**
+
+| Qué | Dónde va | Por qué |
+|---|---|---|
+| Bodas ×2 tras el convite | Con las bodas entre castros (CF18), no en la E4 | Sin bodas con los vecinos en el núcleo no hay nada que doblar. El convite ya sube el parentesco y ahora el lazo (P1700): ya se nota. El texto no promete bodas hasta entonces |
+| «Puede y no da» en la concordia | E4d, con la decisión de Una vida (930) | Hoy nadie pone menos de la mitad: la causa no tendría casos |
+| Pedir por encima del tope | Después de la demo, solo con «imponer» (751) y su coste de prestigio; nunca bajo «lo justo» | Con A1 nadie queda bajo su margen, que es lo que hace el regalo un dilema con coste y no un castigo; romperlo es una decisión de mando, con su precio |
+| Regalo con varias cosas | E4c, con lo apalabrado de los tratos | La cesta de varias cosas la necesita el trato; el regalo la usa entonces sin trabajo aparte |
+
+**Nota de medida:** E-M37 salió «no cumple» (+86 ns) en la pasada que hice con otra a la vez; en la de 60 × 10 da −3 ns. Es la máquina compartida, no la E4.
