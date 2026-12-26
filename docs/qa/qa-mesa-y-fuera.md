@@ -102,3 +102,23 @@ Sin veto: nada de esto toca la historia salvo M6 (las medidas). Todas en el regi
 | N1 (coma) | «la casa de Aucalus, el de Burnus, pidió grano a sus parientes…»; «da una oveja a la de Vecius, el de Reburrus, por …» | Toda frase con el inciso en medio | El inciso se cierra siempre con coma |
 | Revisión M7 | «La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.» | `mesa` el día 0 | «no se lleva la comida» se lee como «llevar» (acarrear); cambiada |
 | Revisión C3 | «Es más de lo que tiene la casa de {B}.»; con cabezas: «Son más cabezas de las que tiene la casa de {B}.» | `cambiar` por encima de lo que hay | La de kilos, buena tal cual |
+
+## Frases de Iria (26-12, segunda tanda: P1680–P1688)
+
+Sin veto. Todas en el registro sobrio de la guía de habla; tratamiento «os» como en el resto de la mesa (la otra casa habla a tu casa).
+
+| Decisión | Frase | Dónde va | Notas |
+|---|---|---|---|
+| P1680 (con segunda cosa) | «{lo suyo} y {la segunda}; más no podemos.» → «Una oveja y unos 40 kg de cebada; más no podemos.» | Contraoferta de la 912, 915 y 914 cuando no llega | Kilos siempre con «unos» (redondeo de la despensa) |
+| P1680 (solo el tope) | «Más de {lo suyo} no podemos daros.» → «Más de una oveja no podemos daros.» | Lo mismo, sin segunda cosa | «daros», no «darte»: habla la casa a la casa. Nunca se dice como precio |
+| P1684 (de oídas) | «Se dice que les sobran {a}, y que les falta {b}.»; con un solo lado: «Se dice que les sobran {a}.» / «Se dice que les falta {b}.» | Bajo la cabecera de `mesa <casa>` | Concordancia: «les sobra cebada», «les sobran ovejas y cabras»; «les falta» con singular, «les faltan» con plural. Lista con «y» entre las dos |
+| P1684 (nada) | «De esa casa no se dice nada: ni que les sobre ni que les falte.» | Lo mismo, si nada sobra ni falta; antes del primer día de trueque: «De esa casa aún no se dice nada.» | |
+| P1685 | «Ya os hemos dicho lo que tenemos.» | Tercer tanteo del día a la misma casa | Buena tal cual |
+| P1681 | «{quien} se va lejos con los suyos. Aquí no le han dado sitio, y a su castro no puede volver.» (solo: «{quien} se va lejos. Aquí…») | Novedades, el día siguiente al «no» o al irse antes | Sustituye a F2 «sin destino» para la causa pleito. Sin nombrar destino |
+| P1682 (alba) | «Esta noche duermen en tu casa {Aetura} y sus hijos, que vienen de {la otra ladera}. {Allí pasan hambre.}» | Alba de Una vida, primer día | La de Roi, buena. Causas en presente: «Allí pasan hambre.» / «Han roto con los suyos.» / «Se quedaron sin nada.» / sin causa, nada |
+| P1682 (asamblea) | «La asamblea les da sitio: se quedan en tu casa.» / «La asamblea no les da sitio: mañana se van.» | Noche de la asamblea, si son de tu casa | Buenas tal cual |
+| P1687 | «Come con ellos: {Aetura y sus dos hijos} (de fuera, desde {la primavera}).» | Ficha de la casa que acoge (`despensa <casa>`, `gente`) | Buena. Desde el año siguiente: «(de fuera, desde la primavera pasada)» |
+| P1688 (1) | Ella: «Se quedó viuda y allí no tiene casa.»; él: «Se quedó viudo y allí ya no tiene casa propia.» | «Busca dónde quedarse» con motivo; ficha en pasado: «Llegó viuda: allí no tenía casa.» | [RECONSTRUCCIÓN]: que la viuda pierda su sitio supone residencia en la casa del marido; no hay dato castreño directo (analogía etnográfica y de la Hispania céltica, con la discutida matrilocalidad que lee Estrabón III 4,18 en el norte). Por eso no se dice por qué no tiene casa |
+| P1688 (2) | Él: «Son muchos hermanos y allí no hay tierra para todos.»; ella: «Son muchas hermanas y allí no hay sitio para todas.» | Lo mismo; ficha: «Eran muchos hermanos y allí no había tierra para todos.» | [RECONSTRUCCIÓN] por analogía con sociedades campesinas con tierra escasa; «tierra» solo para hombres para no afirmar una herencia de la tierra por línea femenina o masculina que no consta |
+| P1688 (3) | «Ya no le queda nadie allí.» | Lo mismo; ficha: «Allí ya no le quedaba nadie.» | 25 años es edad adulta de sobra con la demografía de la biblia (esperanza al nacer baja, adultez ~15–20): plausible [RECONSTRUCCIÓN] |
+| P1686 | Cabecera «LO QUE SE DICE DE CADA CASA» y, por casa, «{casa}: les sobran {a}; les falta {b}.» o «{casa}: no se dice nada.» | `trueque`, El común y Una vida | Mismas palabras de estado que P1684; nada nuevo |

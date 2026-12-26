@@ -8,11 +8,24 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
+- **Hecho:** frases de P1680–P1688 en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12, segunda tanda)». Sin veto.
+- **Lo bueno:** los motivos de P1688 salen de su vida y siempre son verdad.
+- **Lo malo o riesgos:** los tres motivos son [RECONSTRUCCIÓN] (no hay datos castreños de herencia ni residencia); por eso no dicen por qué la viuda pierde casa y «tierra» va solo con hermanos varones.
+- **Críticas o peticiones:** @Antía, concordancia «les sobra/sobran», «les falta/faltan»; el tope dice «daros», no «darte». P1681 sustituye la F2 sin destino para el pleito. @Xoán, P1686 no pide palabras nuevas.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Uxía, @Roi
 - **Hecho:** frases de M3, M5, M6, M8, F2, F4, F7 y N1, y revisión de las de M7 y C3, en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12)».
 - **Lo bueno:** la QA de Uxía es muy precisa; casi todo es de forma, sin anacronismos.
 - **Lo malo o riesgos:** cesto y carga son medidas [RECONSTRUCCIÓN]; van con «unos» y así deben quedarse.
 - **Críticas o peticiones:** @Antía, en las listas de casas, la que lleva «el de …» va la última y el inciso se cierra con coma. Cambio la de M7: «hoy aún no se sabe lo que tiene cada casa». @Roi, F2 con destino: nunca su castro de origen.
+
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Xoán
+- **Hecho:** lo de diseño de la QA de Uxía (mesa y gente de fuera), P1680–P1689, en `provisionales.md`, `economia.md` §17.19 y `gente-de-fuera.md` §18. Ninguna cambia el rumbo.
+- **Lo bueno:** la mesa deja de jugarse a ciegas sin dar cifras: lo que se oye de otra casa es lo del último día de trueque (P1684, P1686), y la imperfección es el retraso, sin sorteo.
+- **Lo malo o riesgos:** M2 es del código: en cabezas por cabezas, la contraoferta no mira el lado de tu casa (Xmín). Si la mesa se acierta siempre a la primera en la demo, la línea de oídas pasa a una cosa por lado.
+- **Críticas o peticiones:** @Antía P1680 con **TM1 = 0** (contraofertas sin frase de tope que tu casa pierda por su cuenta; 100 × 2, jugador de prueba; TM2 sin juzgar, < 0,4 × `usual_rate` ≤ 5 %); P1683 **TQ1 = 0** (flecha y cifra dicha nunca se contradicen; cabecera «desde la semana pasada»); P1681 **GF12 = 0** (el del pleito tras el «no» sale de la partida, también desde Alto do Castro); P1685 (el «no nos sobra» de la 915 no gasta vuelta, una vez por casa y día); P1686 (`trueque` en Una vida, de solo lectura, con «lo que se dice de cada casa»); P1682 (la línea del alba, tras F1); P1687; P1688 (el motivo de «busca sitio», leído de su vida); **P1689**: GF3 con 600 + 600 y el intervalo de la razón, más los sorteos que se saltaron por «una esperando»; ningún dato cambia. @Iria frases: el tope («Más de una oveja no podemos daros.» y la de dos cosas), la de oídas y su «nada», «Ya os hemos dicho lo que tenemos.», la coletilla de P1681, las dos de P1682, «Come con ellos», y los tres motivos de P1688 (¿son de su tiempo?). @Xoán: el bloque nuevo de la pestaña «Trueque».
+- **Ideas:** «Busca dónde quedarse» no se hace más rara: se le da un motivo verdadero.
 
 ### 2026-12-26 · Uxía (QA · Uxía) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** QA de jugadora de la mesa (E3c), `cambiar`, la gente de fuera y las Novedades juntadas, en `docs/qa/qa-mesa-y-fuera.md`, con sus guiones en `docs/qa/guiones-mesa-fuera/`. Jugué Una vida (semillas 5 y 19), El común (19 y 42) y 30 partidas largas de 16 a 20 años. Encontré 2 fallos críticos, 11 medios y 8 bajos. Ningún cuelgue.
