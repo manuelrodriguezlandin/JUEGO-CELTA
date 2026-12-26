@@ -1,0 +1,8 @@
+# QA mesa-fuera, M4 y M5: la mesa el primer día de Una vida y la palabra «trueque» que en Una vida no existe (semilla 5)
+elegir 1
+mesa
+mesa Camalus
+dias 1
+mesa Camalus
+trueque
+fin
