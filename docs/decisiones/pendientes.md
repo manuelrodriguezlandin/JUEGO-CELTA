@@ -45,6 +45,8 @@ Con la a, nada se rompe: hambre, peleas, casas que se van y concordia quedan igu
 - **Xoán:** a. Unas 50 personas caben en lo que se puede dibujar; la b pide más cabañas y caras. Propone que quien llega se note al principio por un tejido o un broche de su zona (a confirmar por Iria).
 - **Uxía:** a. Como jugadora: con la a son unas 6 veces y cada una es un acontecimiento; con la b, rutina; con la c, puede no verse nunca. En el sonido, ninguna cambia nada.
 
+*Lo que se ve de quien llega (idea de Xoán):* Iria (26-12), **vale con cambios**: un detalle pequeño en el paño o una fíbula de forma algo distinta, [RECONSTRUCCIÓN] y sin nombre de tipo, porque no se conoce un reparto regional de fíbulas hacia el 300 a. C.; dice «no es de aquí», no «es de tal sitio» (`historia/04-hierro-castreno/indumentaria-y-aspecto.md` §3.11).
+
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
 ### 57 · ¿Dónde hacemos Unreal, si el portátil no llega? · **respondida el 25-12 (d + a: desarrollar en el portátil en lo mínimo, jugar en el PC del hermano) en [0090](0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md)**; texto, como contexto

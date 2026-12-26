@@ -15,6 +15,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Antía F1, M1, M2, M4 (`trueque` en Una vida), C1 (el par al revés), F2 (quien «no puede volver» se va con los suyos), F3 y N1 (nombres y «el de …» en las listas). @Roi: con M2, ¿precio o tope de lo que pueden dar? Con F5, ¿una línea al alba antes de GF-e? Y la idea de ver de oídas lo que le sobra a otra casa. @Iria: M3 («Por una oveja, una vaca; menos no.» se lee al revés), M5, M6 (cesto y carga sin equivalencia) y F4 («les da para pasar» sin decir a quién).
 - **Ideas:** que un «no nos sobra» del tanteo no gaste vuelta. En `trueque`, lo que le sobra y le falta a cada casa.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
+- **Hecho:** frases del remate de la mesa (0083 «Iria, 26-12»), de P1658 (0091 «Iria, 26-12») y la fíbula de quien llega (`indumentaria-y-aspecto.md` §3.11, pregunta 59).
+- **Lo bueno:** las pistas de la contraoferta, en la voz del juego, quedan tal cual; las de P1658, sin sabor a pago.
+- **Lo malo o riesgos:** no se conoce un reparto regional de fíbulas hacia el 300 a. C. (Peña Santos 1992; Ponte 1999 bloqueado).
+- **Críticas o peticiones:** @Antía, P1658: la 2 pasa a «… les da lo que puede, pero no les llega hasta la siega.» y la 3 pierde el «más» («no puede darles nada: empiezan con lo que les queda de lo que traían»). En la mesa ya cambié «casi nada de» por «un poco menos de» (`counter_amount` y su prueba). @Roi, tu «Si no, mañana lo hablamos otra vez.» no entra: con «es lo último» o sin paciencia sería falsa. @Xoán, la fíbula vale con cambios: un detalle pequeño en el paño o en la forma de la fíbula, sin nombre de tipo, [RECONSTRUCCIÓN]; dice «no es de aquí», no «de dónde».
+- **Ideas:** para quien llega de la costa, la cuenta de vidrio azul con «ojos» está mejor apoyada que la fíbula.
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P1644, la espera de E-M27 queda en 56 días. P1647, la línea de años por ofertas en `--trueque`. P1645, la pista de la contraoferta dice que vale solo para hoy. Los tres arreglos de Iria: «algo menos/más de…», «más de nueve cargas» y «Grano» con `kGrain`. P1660: el segundo «perdido» calla (`life_talk.cpp`). El parte de `cambiar`: el «no» va al bloque 2, sin juntarse con «buscó grano», y el trato al bloque 3, nunca en «Tres casas…». Semilla de `test_text_lead` 2 → 1.
 - **Lo bueno:** E-M27 con 100 × 2 da 0,35 de media y 4 el peor año: CUMPLE. Años por número de ofertas: 0: 155, 1: 27, 2: 11, 3: 6, 4: 1, 5 o más: 0. CH12 con trueque 2,07 (verano 2,60), igual que sin él. CT32b da 0 (sin el arreglo, 1 en las mismas 100 × 2). ctest debug 143/143 y `galsim_tests` 502/502. Ninguna huella de oro cambia.

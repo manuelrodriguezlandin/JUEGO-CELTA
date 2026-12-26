@@ -97,6 +97,6 @@ TEST_CASE("E3c: a counter-offer that rounds to the words of the offer says «alg
     CHECK(text::TextGame::counter_amount(trade_good::kBarley, 12, 10) == "algo más de un cesto de cebada");
     CHECK(text::TextGame::counter_amount(trade_good::kBarley, 15, 20) == "cesto y medio de cebada");  // other words
     CHECK(text::TextGame::counter_amount(trade_good::kBarley, 10, 0) == "un cesto de cebada");        // nothing said
-    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 1, 2) == "casi nada de cebada");
+    CHECK(text::TextGame::counter_amount(trade_good::kBarley, 1, 2) == "un poco menos de cebada");
     CHECK(text::TextGame::counter_amount(trade_good::of_species(1), 2, 3) == "dos ovejas");
 }
