@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** dictamen de las frases [→ IRIA] del duelo (QA 5) al final de la sección del duelo del ADR 0026. Sin veto.
+- **Lo bueno:** las variantes del alba por causa son sobrias y sin palabras médicas; «duelo» en todas partes.
+- **Críticas o peticiones:** @Antía «Los tuyos salen con X» parece que X sale viva: mejor «Los tuyos sacan a X del castro.» (media). La leña del día 1, «marca» en vez de «marcad», como el resto de El común (baja).
+
 ### 2026-12-25 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** dictamen de las frases [→ IRIA] de la QA 4 de la comida al final de calidad-0082 §17.16. Sin veto: ningún anacronismo.
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
