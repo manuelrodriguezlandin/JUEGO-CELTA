@@ -1,0 +1,12 @@
+# QA mesa-fuera, M1: la contraoferta de Burnus sigue en pie tras «Lo dejamos aquí» (semilla 5, Una vida)
+elegir 1
+dias 1
+mesa Burnus
+ofrecer Burnus 1 vaca por 3 oveja
+ofrecer Burnus 1 cabra por 20 mijo
+ofrecer Burnus 1 cerdo por 10 escanda
+ofrecer Burnus 1 cerdo por 10 cebada
+aceptar
+dias 1
+mesa Burnus
+fin

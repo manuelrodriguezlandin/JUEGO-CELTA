@@ -1,0 +1,13 @@
+# QA mesa-fuera, F1: «Sin nombre [153]» en Una vida el día que llega Aetura a la casa de Praenia (semilla 19, 1-VI-300)
+ver-todos
+llevar Praenia
+dias 70
+casa
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+casa
+fin

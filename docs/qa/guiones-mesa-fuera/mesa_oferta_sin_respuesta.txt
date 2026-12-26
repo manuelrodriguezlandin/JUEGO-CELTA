@@ -1,0 +1,50 @@
+# QA mesa-fuera, M7: la oferta de Burnus (15-XI-300) sin responder se pierde sin una palabra (semilla 5, Una vida)
+ver-todos
+elegir 1
+dias 1
+mesa
+mesa Camalus
+ofrecer Camalus 1 oveja por 500 cebada
+tantear Camalus 1 oveja por cebada
+# Mitad: las vueltas de hoy van con las decisiones del día
+aceptar
+ofrecer Camalus 1 oveja por 5 cebada
+mesa Camalus
+dias 225
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+# Burnus: «¿Nos daríais cesto y medio de escanda por una oveja?»
+seguir
+seguir
+seguir
+responder 1
+fin
