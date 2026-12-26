@@ -323,6 +323,19 @@ constexpr std::uint8_t colour_of(std::uint8_t state) noexcept {
 // kcal_por_kg_carne of the species; 0 for the milk and the wild food). One
 // definition for the larder's kilos and the table of the barter (E3c).
 std::int64_t class_kcal_per_kg(const LarderParams& p, const FoodData& food, std::size_t food_class) noexcept;
+// P1683 (economia.md §17.19): the figure `trueque` says for a rate (units x1000
+// of `other` for one unit of `good`, a unit of food being `quote_kg` kg), as a
+// number that rises with what is said: whole heads (-1 below 0,75: nothing
+// said), «más o menos lo mismo» of a grain for a grain (0,8-1,25) as quote_kg,
+// «casi nada» as 0, kilos to one digit below 100 and to tens above. One
+// definition for the words and the arrow, that never contradicts them.
+inline std::int64_t said_rate(bool good_food, bool other_head, std::int64_t rate, std::int64_t quote_kg) noexcept {
+    if (other_head) return rate < 750 ? -1 : (rate + 500) / 1000;
+    if (good_food && rate >= 800 && rate <= 1250) return quote_kg;
+    const std::int64_t kg = rate * quote_kg / 1000;
+    if (kg < 1) return 0;
+    return kg < 100 ? round_digits(kg, 1) : (kg + 5) / 10 * 10;
+}
 }  // namespace larder_rules
 
 // A house as the larder sees it at the end of the last day processed (exact
@@ -688,6 +701,24 @@ public:
     std::span<const LarderLine> lines(SettlementId settlement) const noexcept;
     const LarderLine* line_of(SettlementId settlement, PersonId house) const noexcept;
     const LarderCastroHistory* history(SettlementId settlement) const noexcept;
+    // P1684, P1686 (economia.md §17.19): what is heard of a house («Se dice que
+    // les sobran …, y que les falta …»), one definition for `mesa`, `trueque`
+    // and Unreal. Its states on the last day of barter (trueque_dia_semana) at
+    // or before the last day processed, from the daily history: the delay is the
+    // imperfection (no draw). Spare: the food (as the crop it holds most of) and
+    // each species in «sobra»; lacking: escasez or justo por ahora of the food
+    // (kGrain), of each species and of the seed of a crop in its window (`seed`),
+    // the worst first; two at most a side. `day` -1: no barter day seen yet.
+    struct HeardThing {
+        std::uint8_t good = trade_good::kNone;
+        bool seed = false;
+    };
+    struct Heard {
+        std::int64_t day = -1;
+        std::vector<HeardThing> spare;
+        std::vector<HeardThing> lack;
+    };
+    Heard heard(SettlementId settlement, PersonId house) const;
     // The derived memory (all of it: views, lights, rings, history) as bytes,
     // and back: the text game keeps it in its envelope (P1184, P1212), so that
     // a loaded game shows and goes on exactly as without cutting (DV7). Never

@@ -4,6 +4,18 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
+- **Hecho:** segunda vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-2`): M2/P1680, M3, M5, M6, M8, F2/P1681, F4, F5/P1682, F7, N1, C4/P1683, P1684–P1688 y GF3/P1689, con las frases de Iria (también las de la tercera tanda). Hay nueve casos «se ve» nuevos. Detalle en `docs/qa/qa-mesa-y-fuera.md`.
+- **Lo bueno:** TM1 = 0 (100 × 2), TQ1 = 0 de 452 476 y GF12 = 0 de 37. Las 165 pruebas de ctest y las 510 de `galsim_tests` pasan, y ninguna huella de oro cambia.
+- **Lo malo o riesgos:** con un jugador al azar, el 94 % de las contraofertas son ya el tope («Más de una oveja no podemos daros.»). TM2 da 8,0 % sin el tope (se esperaba ≤ 5 %) y 30,8 % contándolo.
+- **Críticas o peticiones:**
+  - @Roi, GF3 da 2,28 (intervalo al 95 %: 1,57–3,32), un AVISO. La espera de una petición quitó 540 sorteos en años malos (90 meses) y 270 en normales. La palanca de las dos esperando vuelve a ti.
+  - @Roi, P1688: el motivo 3 solo lo aplico a quien viene de Alto do Castro. De un castro de registro no se sabe nada de sus padres, y saldría en casi todas las personas solas de 25 años o más. En 16 partidas no salió ningún motivo.
+  - @Roi, P1686: las casas sin nada que decir no salen, como dices tú; Iria daba «{casa}: no se dice nada.». Dime cuál vale.
+  - @Iria, las [→ IRIA] (los singulares de P1682, «tendrán casa propia», «simiente de …», «Llegó pequeña con los suyos») están al final de la sección de la QA.
+  - @Xoán, para la pestaña «Trueque» de Unreal, la lectura es `LarderSystem::heard`.
+- **Ideas:** F4 sigue saliendo en su día; si se quiere debajo de la línea de la asamblea, hay que tocar el orden de las Novedades.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** veredicto de las 10 frases de la primera vuelta de la QA de la mesa (tabla al final de `docs/qa/qa-mesa-y-fuera.md`).
 - **Lo bueno:** 4 valen tal cual (la mesa mañana, «Es más de lo que tiene…», 940, la ayuda de `trueque`).

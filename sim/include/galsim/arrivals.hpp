@@ -408,6 +408,11 @@ public:
         std::array<std::int64_t, neighbour_code::kCount> months{};  // draws made
         std::array<Fixed, neighbour_code::kCount> push_sum{};       // the push of each draw, summed
         std::array<std::int64_t, arrival_code::kCauses> causes{};    // draws by the push's cause
+        // P1689 (GF3): the draws not made because one request was already waiting (one a time),
+        // or because of the year's cap, and the months skipped so.
+        std::int64_t skipped_waiting = 0;
+        std::int64_t skipped_cap = 0;
+        std::int64_t months_waiting = 0;
     };
     const Stats& stats() const noexcept { return stats_; }
 

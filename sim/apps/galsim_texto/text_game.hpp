@@ -601,7 +601,8 @@ private:
     std::string house_label(const HouseFood& house) const;
     // E2d (ADR 0079, §16.5): the report lines of the help and the debts
     // (events 90-94; empty: no line) and the command `deudas` (debts_text.cpp).
-    std::string debt_event_line(const Event& e) const;
+    std::string debt_event_line(const Event& e) const;  // N1: through tidy_commas (the incise closed)
+    std::string debt_event_text(const Event& e) const;
     // P1297, P1298 (news_text.cpp): the block, kind and subject of the lines of an event, a house's
     // subject (its household id), and the lines of a kind that come 3 or more, joined in one.
     NewsInfo news_info(const Event& e) const;
@@ -620,6 +621,12 @@ private:
     // el de Clutamus» (the father, alive or dead), else the mother, else
     // «el mayor» / «el más joven». `lower_match` compares a typed name.
     std::string head_name(PersonId head) const;
+    // N1 (QA mesa-fuera; Iria, 26-12): in the middle of a sentence the incise closes with a comma
+    // («Aucalus, el de Burnus,»); tidy_commas drops it before a stop. And a list of houses with the
+    // incised ones last, «de» repeated and «;» between two or more of them («Camala y de Vecius, el
+    // de Reburrus»; «Vecius, el de Reburrus; y de Aucalus, el de Burnus»), with `de` for «las casas de».
+    std::string head_name_mid(PersonId head) const;
+    static std::string house_list(std::span<const std::string> names, bool de);
     bool head_name_matches(PersonId head, std::string_view typed) const;
     std::string debt_kin_words(PersonId giver_head, PersonId taker_head) const;
     void show_debts(std::ostream& out) const;
@@ -652,7 +659,8 @@ private:
     // report lines of the events 100 and 101, the card's line of what a house
     // gave this year and the command `trueque`.
     std::string trade_amount(std::uint8_t good, std::int64_t qty, bool grain) const;
-    std::string trade_event_line(const Event& e) const;
+    std::string trade_event_line(const Event& e) const;  // N1: through tidy_commas
+    std::string trade_event_text(const Event& e) const;
     struct TradeNews {
         std::int64_t day = 0;
         std::string text;
@@ -677,6 +685,9 @@ private:
     std::string trade_offer_answer(std::size_t answer) const;
     bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
     std::vector<std::string> trade_heard_lines() const;
+    // P1684, P1686: what is heard of a house (LarderSystem::heard, one definition), as «les sobran
+    // ovejas y cabras» / «les falta cebada» (`spare`); empty if nothing on that side.
+    static std::string heard_side(std::span<const LarderSystem::HeardThing> things, bool spare);
     // Their words for a reply of the table (event 102), and a thing in the people's words
     // («dos ovejas», «un cesto de cebada»; with `article`, «la cebada», «las ovejas»).
     // `said`: her offer that the reply answers (a counter of the same thing never repeats its words).
@@ -701,6 +712,16 @@ private:
     std::string arrival_line(const Event& e) const;  // the news of the events 160-164 (empty: none)
     std::string arrival_seed_line(const Event& e) const;  // P1658: the seed given without food (Iria)
     std::string arrival_card_line(PersonId id) const;
+    // QA mesa-fuera, segunda vuelta: who came, as a group («Aetura y sus dos hijos», «Triteus y Deocena»,
+    // «Deocena y los suyos»; `count`: the number of the children) in the world `w` (the copy, for the
+    // dawn of their day); P1688, the motive of «Busca dónde quedarse» read of their life (empty: none;
+    // `past`: the card's words); P1687, «Come con ellos: …» of a house (empty: no guests); P1682, the
+    // lines of Una vida at dawn and at night; F7, «…, que llegó pequeña, ya es de aquí.».
+    std::string arrival_people(const Arrival& a, const World& w, bool count) const;
+    std::string arrival_motive(const Arrival& a, bool past) const;
+    std::string guests_line(std::span<const PersonId> members) const;
+    std::vector<std::string> arrival_dawn_lines() const;
+    std::vector<std::string> arrival_night_lines() const;
     void show_take_in(const AssemblyDecision& d, bool probe, std::ostream& out) const;
     void show_take_in_eve(std::int64_t day, std::ostream& out) const;
     void show_arrivals(std::ostream& out) const;

@@ -209,6 +209,30 @@ std::string TextGame::head_name(PersonId head) const {
     return name;
 }
 
+std::string TextGame::head_name_mid(PersonId head) const {
+    std::string name = head_name(head);
+    if (name.find(", ") != std::string::npos) name += ",";
+    return name;
+}
+
+std::string TextGame::house_list(std::span<const std::string> names, bool de) {
+    std::vector<std::string> plain;
+    std::vector<std::string> incised;
+    for (const std::string& n : names) (n.find(", ") != std::string::npos ? incised : plain).push_back(n);
+    std::string out;
+    for (std::size_t k = 0; k < plain.size(); ++k) {
+        out += (k == 0 ? "" : k + 1 == plain.size() && incised.empty() ? " y " : ", ") + plain[k];
+    }
+    const std::string d = de ? "de " : "";
+    for (std::size_t k = 0; k < incised.size(); ++k) {
+        const bool first = out.empty();
+        const bool last = k + 1 == incised.size();
+        if (incised.size() == 1) out += (first ? "" : " y " + d) + incised[k];
+        else out += (first ? "" : last ? "; y " + d : "; " + d) + incised[k];
+    }
+    return out;
+}
+
 bool TextGame::head_name_matches(PersonId head, std::string_view typed) const {
     const auto norm = [](std::string_view s) {
         std::string out;
@@ -225,11 +249,13 @@ bool TextGame::head_name_matches(PersonId head, std::string_view typed) const {
 
 // The line of the report of an event 90-94, or empty (no line: a refusal that
 // was not the last, a part paid back, a debt whose house is gone).
-std::string TextGame::debt_event_line(const Event& e) const {
+std::string TextGame::debt_event_line(const Event& e) const { return tidy_commas(debt_event_text(e)); }
+
+std::string TextGame::debt_event_text(const Event& e) const {
     const std::span<const Person> all = world_.people().all();
     const auto ours = [&](std::uint32_t id) { return id >= 1 && id <= all.size() && all[id - 1].home == castro_; };
-    const auto casa = [&](std::uint32_t id) { return "la casa de " + head_name(house_head(id)); };
-    const auto de_la = [&](std::uint32_t id) { return "la de " + head_name(house_head(id)); };
+    const auto casa = [&](std::uint32_t id) { return "la casa de " + head_name_mid(house_head(id)); };
+    const auto de_la = [&](std::uint32_t id) { return "la de " + head_name_mid(house_head(id)); };
     const std::int64_t kcal = loan_value::kcal_of(e.value);
     const std::int32_t start_year = world_.config().start_year;
     // The loan of a repayment or an overdue debt: the last 90 from the one to the other before it.
@@ -378,8 +404,8 @@ std::vector<std::pair<std::int64_t, std::string>> TextGame::debt_month_lines(std
             static constexpr const char* kTimes[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
             const std::int32_t more = count - 1;
             const std::string times = more == 1 ? "otra vez" : (more < 10 ? std::string(kTimes[more]) : std::to_string(more)) + " veces más";
-            out.emplace_back(day, "este mes, la casa de " + head_name(house_head(key.first)) + " ha prestado algo de grano " + times +
-                                      " a la casa de " + head_name(house_head(key.second)) + ".");
+            out.emplace_back(day, tidy_commas("este mes, la casa de " + head_name_mid(house_head(key.first)) + " ha prestado algo de grano " + times +
+                                      " a la casa de " + head_name_mid(house_head(key.second)) + "."));
         }
     }
     return out;

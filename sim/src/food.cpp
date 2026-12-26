@@ -3387,6 +3387,8 @@ bool FoodSystem::load(Reader& in) {
     life_offer_day_ = -1;
     counters_.clear();
     counter_day_ = -1;
+    table_log_.clear();
+    table_log_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;

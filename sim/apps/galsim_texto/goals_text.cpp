@@ -149,7 +149,9 @@ std::string TextGame::concord_words(const Concord& k, std::int64_t day) const {
 }
 
 std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonId b, std::int64_t day) const {
-    const auto house = [&](PersonId id) { return head_name(house_head(id)); };
+    // N1 (Iria, 26-12): the incise closed with a comma in the middle of the sentence (tidy_commas drops it at the end).
+    const auto house = [&](PersonId id) { return head_name_mid(house_head(id)); };
+    const auto words = [&]() -> std::string {
     switch (kind) {
         case concord_code::kDispute: return "los de " + house(a) + " y los de " + house(b) + " andan a malas";
         case concord_code::kLeaving: return "los de " + house(a) + " hablan de irse";
@@ -177,6 +179,8 @@ std::string TextGame::concord_cause_words(std::uint8_t kind, PersonId a, PersonI
         case concord_code::kLowTrust: return "las casas se fían poco de ti (confianza " + std::to_string(a) + ")";
         default: return {};
     }
+    };
+    return tidy_commas(words());
 }
 
 std::string TextGame::goal_bar() const {

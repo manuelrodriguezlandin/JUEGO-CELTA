@@ -12,6 +12,15 @@
 // the use value of its heads, §17.2) against the same seed without the player
 // (the twin), from round 10 to round 100, over the twin's at round 100: <= 5 %.
 // The E-M27 (the offers to her house) is in galsim_life_criteria --trueque.
+//
+// TM1 and TM2 (P1680, economia.md §17.19): a test player in Una vida who heads
+// her house; every week one 912 and one 915 to a house at random, of random
+// things her house holds, for random things (100 games of 2 years). TM1: the
+// counter-offers and questions without the phrase of their cap in which what
+// her house gets is worth to it, by its own reckoning (demand 1,00), less than
+// what it gives: 0. TM2, not judged: the share of the counter-offers in which
+// what she gets, at what is usually given (the larder's table), is worth less
+// than 0,4 times what she gives (≤ 5 % expected).
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -23,7 +32,9 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/life.hpp"
+#include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
 
@@ -200,7 +211,138 @@ Run play(std::uint64_t seed) {
     return out;
 }
 
+struct TmTotals {
+    std::int64_t games = 0;
+    std::int64_t offers = 0;     // 912 and 915 sent
+    std::int64_t counters = 0;   // counter-offers (kCounter) logged
+    std::int64_t capped = 0;     // ... with the phrase of their cap (P1680)
+    std::int64_t capped_extra = 0;  // ... of them with a second thing of theirs
+    std::int64_t tm1 = 0;        // without the cap, worth less to her house than what it gives
+    std::int64_t priced = 0;     // counter-offers with both sides in the table
+    std::int64_t tm2 = 0;        // ... got < 0,4 x given at what is usually given
+    std::int64_t tm2_plain = 0;  // ... of them without the cap
+    std::int64_t priced_plain = 0;
+    std::int64_t worst_seed = 0;
+};
+
+void play_tm(std::uint64_t seed, std::int64_t years, TmTotals& t) {
+    FoundingSetup p = create_founding(seed, from_bce(300), kE3cDataDir, e3c_options());
+    if (!p) return;
+    World& w = *p.world;
+    w.step_days(1);
+    // The led: the head of the house with most heads (she has something to give).
+    PersonId led = kNobody;
+    std::int64_t most = -1;
+    for (const HouseFood& h : p.food->houses(w, p.founded)) {
+        const PersonId head = p.assembly->head_of(w, h.members, w.days_elapsed());
+        std::int64_t heads = 0;
+        for (const Fixed f : h.heads) heads += f.raw();
+        if (head != kNobody && p.life->can_lead(w, head) && heads > most) {
+            most = heads;
+            led = head;
+        }
+    }
+    if (led == kNobody) return;
+    submit(w, order_kind::kPersonLead, led, 0, 0, 0, 0);
+    w.step_days(1);
+    if (p.life->led() != led) return;
+    ++t.games;
+    Rng rng(seed * 7919 + 17);
+    const std::int64_t end = w.days_elapsed() + years * kDaysPerYear;
+    const std::int64_t qkg = p.larder != nullptr ? p.larder->data().params.quote_kg : 10;
+    const auto all_goods = [] {
+        std::vector<std::uint8_t> g;
+        for (std::uint8_t k = 0; k <= trade_good::kBean; ++k) g.push_back(k);
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) g.push_back(trade_good::of_species(k));
+        return g;
+    }();
+    while (w.days_elapsed() < end) {
+        if (p.life->led() != led || w.people().all()[led - 1].is_dead()) return;
+        const std::vector<HouseFood> hs = p.food->houses(w, p.founded);
+        const HouseFood* mine = house_of(hs, led);
+        if (mine == nullptr) return;
+        if (w.days_elapsed() % 7 == 3) {
+            std::vector<const HouseFood*> others;
+            for (const HouseFood& h : hs) {
+                if (&h != mine && p.food->house_bond(w, mine->members, h.members) != 1) others.push_back(&h);
+            }
+            std::vector<std::uint8_t> held;
+            for (const std::uint8_t g : all_goods) {
+                if (p.food->table_worth(w, led, g, trade_good::is_head(g) ? 1 : 10).holds >= (trade_good::is_head(g) ? 1 : 10)) held.push_back(g);
+            }
+            if (!others.empty() && !held.empty()) {
+                for (int k = 0; k < 2; ++k) {
+                    const HouseFood* o = others[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(others.size()) - 1))];
+                    const std::uint8_t g1 = held[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(held.size()) - 1))];
+                    std::uint8_t g2 = g1;
+                    while (g2 == g1) g2 = all_goods[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(all_goods.size()) - 1))];
+                    const std::int64_t has = p.food->table_worth(w, led, g1, 1).holds;
+                    const std::int64_t q1 = trade_good::is_head(g1) ? rng.uniform_int(1, std::min<std::int64_t>(2, has))
+                                                                    : rng.uniform_int(10, std::max<std::int64_t>(10, std::min<std::int64_t>(100, has)));
+                    const std::int64_t q2 = trade_good::is_head(g2) ? rng.uniform_int(1, 3) : rng.uniform_int(10, 100);
+                    if (k == 0) submit(w, order_kind::kLifeOffer, o->house, g1, q1, g2, q2);
+                    else submit(w, order_kind::kLifeAskOffer, o->house, g1, q1, g2, 0);
+                    ++t.offers;
+                }
+            }
+        }
+        w.step_days(1);
+        const LarderTradeTable* table = p.larder != nullptr ? p.larder->trade_table(p.founded) : nullptr;
+        const auto usual = [&](std::uint8_t g, std::int64_t qty) -> std::int64_t {  // kcal of the reference grain
+            if (table == nullptr || g >= trade_good::kGoods || !table->quotes[g].known) return -1;
+            const std::int64_t per = table->quotes[g].rate_kcal;
+            return trade_good::is_head(g) ? qty * per : qty * per / std::max<std::int64_t>(1, qkg);
+        };
+        for (const FoodSystem::TableLog& l : p.food->table_log(w.days_elapsed())) {
+            const offer_value::Offer& o = l.offer;
+            ++t.counters;
+            if (o.cap) {
+                ++t.capped;
+                t.capped_extra += o.extra != trade_good::kNone ? 1 : 0;
+            } else if (l.her_get < l.her_give) {
+                ++t.tm1;
+                if (t.worst_seed == 0) t.worst_seed = static_cast<std::int64_t>(seed);
+            }
+            const bool extra = o.extra != trade_good::kNone && o.extra_qty > 0;
+            std::int64_t got = usual(o.gets, o.gets_qty);
+            std::int64_t gave = usual(o.gives, o.gives_qty);
+            if (extra) {
+                const std::int64_t e = usual(o.extra, o.extra_qty);
+                if (e < 0) got = gave = -1;
+                else if (o.cap) got += e;
+                else gave += e;
+            }
+            if (got < 0 || gave <= 0) continue;
+            ++t.priced;
+            if (!o.cap) ++t.priced_plain;
+            if (got * 10 < gave * 4) {
+                ++t.tm2;
+                if (!o.cap) ++t.tm2_plain;
+            }
+        }
+    }
+}
+
 }  // namespace
+
+int run_tm(std::int64_t seeds, std::int64_t years, bool check) {
+    TmTotals t;
+    for (std::int64_t seed = 1; seed <= seeds; ++seed) play_tm(static_cast<std::uint64_t>(seed), years, t);
+    const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    const bool ok = t.games > 0 && t.tm1 == 0;
+    std::printf("TM1 la contraoferta nunca por debajo de lo que tu casa pediría (P1680; jugador de prueba, %lld partidas de %lld años,"
+                " una 912 y una 915 por semana): %lld ofertas, %lld contraofertas, %lld con la frase del tope (%lld con segunda cosa suya);"
+                " sin el tope y peor para tu casa por su cuenta: %lld (0)%s — %s\n",
+                static_cast<long long>(t.games), static_cast<long long>(years), static_cast<long long>(t.offers),
+                static_cast<long long>(t.counters), static_cast<long long>(t.capped), static_cast<long long>(t.capped_extra),
+                static_cast<long long>(t.tm1), t.worst_seed != 0 ? (" (la primera en la semilla " + std::to_string(t.worst_seed) + ")").c_str() : "",
+                ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("TM2 (sin juzgar; se espera ≤ 5 %%): contraofertas en que lo recibido, a lo que se suele dar, vale menos de 0,4 veces lo dado:"
+                " %lld de %lld (%.1f %%); sin la frase del tope, %lld de %lld (%.1f %%)\n",
+                static_cast<long long>(t.tm2), static_cast<long long>(t.priced), pct(t.tm2, t.priced), static_cast<long long>(t.tm2_plain),
+                static_cast<long long>(t.priced_plain), pct(t.tm2_plain, t.priced_plain));
+    return check && !ok ? 1 : 0;
+}
 
 int run_e3c(std::int64_t seeds, bool check) {
     std::int64_t played = 0, sold = 0, bought = 0, rounds = 0, enough = 0;

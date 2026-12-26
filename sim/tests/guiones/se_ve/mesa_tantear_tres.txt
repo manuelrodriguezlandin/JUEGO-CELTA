@@ -1,0 +1,10 @@
+# P1685 (QA mesa-fuera, segunda vuelta; semilla 5, Una vida, Vecius): el primer «no nos sobra» del tanteo no
+# gasta vuelta, el segundo sí y el tercero trae «Ya os hemos dicho lo que tenemos.» (y gasta otra).
+elegir 1
+dias 1
+tantear Burnus 1 oveja por mijo
+mesa Burnus
+tantear Burnus 1 oveja por escanda
+tantear Burnus 1 oveja por cebada
+mesa Burnus
+fin

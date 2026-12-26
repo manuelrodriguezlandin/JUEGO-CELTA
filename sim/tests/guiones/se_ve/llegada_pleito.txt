@@ -1,0 +1,40 @@
+# P1681 · F2 (QA mesa-fuera, segunda vuelta; semilla 5, El común): Arquius llegó por un pleito («no puede
+# volver»); la asamblea no le da sitio y se va lejos, fuera de la partida (23-IX-294).
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin
