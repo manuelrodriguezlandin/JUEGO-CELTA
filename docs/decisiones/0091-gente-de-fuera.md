@@ -194,3 +194,14 @@ En las Novedades (bloque 3), el día en que se da sitio a una pareja o a una cas
 2. «La casa de {A} les da lo que puede; no les llega para la siega.» (le da algo, pero no llega: margen corto o el tope de 90 días)
 3. «La casa de {A} no puede darles nada más: empiezan con lo que les queda de lo que traían.» (sin regalo, con algo de lo que trajeron)
 4. «La casa de {A} no puede darles nada: empiezan sin nada.» (ni regalo ni nada de lo suyo)
+
+#### Iria, 26-12
+
+Van detrás de «La asamblea le da sitio a {…}. Se queda en {casa}.»; el «les» es la pareja o la casa nueva, y vale. Sin veto: dar al recién llegado para que pase hasta la cosecha encaja con la hospitalidad y la ayuda entre casas de la biblia (H4 de arriba; `intercambio-y-trueque.md`), sin que suene a pago.
+
+1. «La casa de {A} les da para pasar hasta la siega.» **Apta.**
+2. «La casa de {A} les da lo que puede; no les llega para la siega.» → **«La casa de {A} les da lo que puede, pero no les llega hasta la siega.»** «Llegar hasta la siega» hace pareja con la 1 («pasar hasta la siega») y con «llega a la siega» de la despensa; «no les llega *para* la siega» se lee como si faltara algo para segar.
+3. «La casa de {A} no puede darles nada más: empiezan con lo que les queda de lo que traían.» → **«La casa de {A} no puede darles nada: empiezan con lo que les queda de lo que traían.»** El «más» insinúa que ya les dio antes, y lo que comieron en la casa fue hospitalidad, no un regalo; además, la 3 y la 4 deben empezar igual porque en las dos la casa no da nada.
+4. «La casa de {A} no puede darles nada: empiezan sin nada.» **Apta.**
+
+Si un día hay simiente sin comida (la casa da la simiente del primer campo y nada de comida), ninguna de las cuatro lo dice; si Antía lo ve necesario: «La casa de {A} les da la simiente de su primer campo.» (como línea aparte, antes de la de la comida).

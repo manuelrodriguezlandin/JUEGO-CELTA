@@ -32,7 +32,7 @@ Decidiste que la gente de fuera llegue «rara vez y con causa» (0087). Ya está
 - **b) Más a menudo:** una cada 5–6 años, con más parejas con críos y casas enteras. Unas 59 frente a 38 (**+54 %**): la gente de fuera pasa a ser lo que más hace crecer el castro.
 - **c) Casi nunca:** una cada 20 años. Como mucho un 10 % más; en una partida de 10–20 años puede no verse ninguna.
 
-**Recomendación: a.** Se nota y da una decisión de vez en cuando sin quitarle al jugador el reto de crecer él (0087, 50 a). La b choca con la poca movilidad que lee Pereira Menaut (1982: 258); con la c el sistema casi no se juega. **Posturas:** Roi, a. Iria, Antía, Xoán y Uxía, por pedir.
+**Recomendación: a.** Se nota y da una decisión de vez en cuando sin quitarle al jugador el reto de crecer él (0087, 50 a). La b choca con la poca movilidad que lee Pereira Menaut (1982: 258); con la c el sistema casi no se juega. **Posturas:** Roi, a. Iria, Antía, Xoán y Uxía, por pedir. *Lo que se ve de quien llega (idea de Xoán):* Iria (26-12), **vale con cambios**: un detalle pequeño en el paño o una fíbula de forma algo distinta, [RECONSTRUCCIÓN] y sin nombre de tipo, porque no se conoce un reparto regional de fíbulas hacia el 300 a. C.; dice «no es de aquí», no «es de tal sitio» (`historia/04-hierro-castreno/indumentaria-y-aspecto.md` §3.11).
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 

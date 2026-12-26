@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
+- **Hecho:** frases del remate de la mesa (0083 «Iria, 26-12»), de P1658 (0091 «Iria, 26-12») y la fíbula de quien llega (`indumentaria-y-aspecto.md` §3.11, pregunta 59).
+- **Lo bueno:** las pistas de la contraoferta, en la voz del juego, quedan tal cual; las de P1658, sin sabor a pago.
+- **Lo malo o riesgos:** no se conoce un reparto regional de fíbulas hacia el 300 a. C. (Peña Santos 1992; Ponte 1999 bloqueado).
+- **Críticas o peticiones:** @Antía, P1658: la 2 pasa a «… les da lo que puede, pero no les llega hasta la siega.» y la 3 pierde el «más» («no puede darles nada: empiezan con lo que les queda de lo que traían»). En la mesa ya cambié «casi nada de» por «un poco menos de» (`counter_amount` y su prueba). @Roi, tu «Si no, mañana lo hablamos otra vez.» no entra: con «es lo último» o sin paciencia sería falsa. @Xoán, la fíbula vale con cambios: un detalle pequeño en el paño o en la forma de la fíbula, sin nombre de tipo, [RECONSTRUCCIÓN]; dice «no es de aquí», no «de dónde».
+- **Ideas:** para quien llega de la costa, la cuenta de vidrio azul con «ojos» está mejor apoyada que la fíbula.
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** P1644, la espera de E-M27 queda en 56 días. P1647, la línea de años por ofertas en `--trueque`. P1645, la pista de la contraoferta dice que vale solo para hoy. Los tres arreglos de Iria: «algo menos/más de…», «más de nueve cargas» y «Grano» con `kGrain`. P1660: el segundo «perdido» calla (`life_talk.cpp`). El parte de `cambiar`: el «no» va al bloque 2, sin juntarse con «buscó grano», y el trato al bloque 3, nunca en «Tres casas…». Semilla de `test_text_lead` 2 → 1.
 - **Lo bueno:** E-M27 con 100 × 2 da 0,35 de media y 4 el peor año: CUMPLE. Años por número de ofertas: 0: 155, 1: 27, 2: 11, 3: 6, 4: 1, 5 o más: 0. CH12 con trueque 2,07 (verano 2,60), igual que sin él. CT32b da 0 (sin el arreglo, 1 en las mismas 100 × 2). ctest debug 143/143 y `galsim_tests` 502/502. Ninguna huella de oro cambia.
