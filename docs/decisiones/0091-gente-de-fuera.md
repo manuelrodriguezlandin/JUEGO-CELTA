@@ -15,12 +15,12 @@
 
 | Qué | Código | Nota |
 |---|---|---|
-| Sucesos | **160** `kArrival`, **161** `kArrivalDecided` (sí, no, se va antes, pasa a otra casa), **162** `kArrivalLeft`, **163** `kArrivalLocal`, **164** `kOrphanArrives`; 165–169 reservados | Roi proponía 150–159, pero **150–154 son del duelo** (`kMourning`). Valores en `arrival_value` |
+| Sucesos | **160** `kArrival`, **161** `kArrivalDecided` (sí, no, se va antes, pasa a otra casa), **162** `kArrivalLeft`, **163** `kArrivalLocal`, **164** `kOrphanArrives`, **165** `kArrivalProvision` (P1658, segunda vuelta); 166–169 reservados | Roi proponía 150–159, pero **150–154 son del duelo** (`kMourning`). Valores en `arrival_value` |
 | Órdenes | **940** `kSpeakForArrival` (hablar a favor, en contra o callar); **941** `kArrivalHost` y **942** `kLifeSpeakFor` definidas (`is_designed`) sin sistema: el mundo las rechaza con `kNoSystemYet` | Una vida rechaza la 940 con `kNotInMode` en `ArrivalsSystem::on_order` |
 | Propuesta | **116** `kTakeIn`: un tipo de decisión, **no una orden** (fuera de `is_proposal`) | La trae la casa que acoge; ver «La 116» |
 | Mudanzas | `move_reason` **5** `kArrival`, **6** `kReturn`, **7** `kOrphan` | |
 | Confianza | `trust_cause` **20** `kTookIn`, **21** `kTurnedAway` | Roi pedía 19 y 20: la 17–19 ya son del 804 |
-| Prestigio | `prestige_code` **25** `kHosted`, **26** `kTurnedAway` | Roi pedía 24 y 25: la 24 es `kRaidFailed`. Fuera de la cuenta de la estación (24 huecos) |
+| Prestigio | `prestige_code` **26** `kHosted`, **27** `kTurnedAway` | Roi pedía 24 y 25: la 24 es `kRaidFailed` y la 25, de la E3c (`kTradeOffended`; pasadas a 26–27 al juntar las ramas). Fuera de la cuenta de la estación (24 huecos) |
 | Razones de la 116 | `ShownReason::reason` = `arrival_code::kFirstReason` (32) + razón (0–7) | Fuera del rango de las razones de la fórmula (0–5) |
 | Flujo de azar | etiqueta `ARRV`: propósito 1 el sorteo del mes (vecino, día), 2 la vuelta (llegada, día), 3 el gancho de prueba | |
 
@@ -149,3 +149,48 @@ No pasan a `main` sin el visto bueno de Iria:
 - Lo demás (el huésped, el «no» sin «sin techo», el huérfano, de fuera y de aquí) está como lo dejé en §14. La 116 guardada en la llegada y no en las decisiones de la asamblea es técnico y no se ve.
 
 **Visto bueno para `main`**: las nueve frases, con los tres cambios ya hechos. H-F1 debería arreglarse antes de que la vuelta y la marcha se jueguen en una demo; H-F2 y H-F3 pueden ir en la siguiente entrega como provisionales.
+
+## Segunda vuelta (Antía, 26-12-2026)
+
+Tras la revisión de Iria y la respuesta de Roi (`gente-de-fuera.md` §17, P1650–P1659). Rama `claude/gente-de-fuera-2`, junta con la del estudio (E3c, duelo, NV1…).
+
+- **Choque de códigos al juntar:** la E3c usa la causa de prestigio 25 (`kTradeOffended`). Las de la gente de fuera pasan a **26** `kHosted` y **27** `kTurnedAway` (fuera de la cuenta de la estación, como antes). Suceso nuevo **165** `kArrivalProvision` (de 165–169, reservados).
+- **H-F1 (Iria, alta): la familia no se parte.** `ArrivalsSystem::who_leaves(mundo, llegada, por qué)` es la única regla de quién se va (vuelta por hambre, marcha tras el «no», «se va antes»): los del grupo que siguen aquí (en la vuelta, solo los de fuera); quien tiene aquí pareja que se queda, se queda con ella; y los hijos menores de `adult_age` que viven aquí de quienes se van, y los menores del grupo, se van con ellos (también los nacidos aquí y los que llegaron con menos de `de_aqui_edad`), salvo que un progenitor suyo se quede aquí. Los que se llevan y no eran del grupo van en `Arrival::taken` (en la partida y en la huella; bloque versión 2), y cuentan en «fuera del mundo» (`away`) y en las personas del suceso 162. «De aquí si llegó menor de 7» sigue valiendo para votar y para `gente`. Prueba «H-F1» de `test_arrivals.cpp`: una madre de Meira con hambre y sus hijos, una criatura nacida aquí de ella sola y otra con un hombre de aquí; con el gancho `send_back_for_test` (la vuelta al alba siguiente) se van ella, sus hijos y la primera criatura, y la segunda se queda con su padre; guardar → cargar idéntico.
+- **P1658: lo que se lleva la casa nueva** (`FoodSystem::give_place`, el día de la votación, antes de que nada mueva comida). Lo que tenían repartido en la casa que los acogía vuelve a ella entero, **ganado incluido** (no traen ganado propio: P1559 sigue pendiente). Después, la casa que acoge les da: (1) lo que trajeron y les queda (los días de `trae` de su causa menos los que han comido allí), nunca por debajo de C; (2) lo justo hasta la siega (`just_kcal` de la casa nueva), con el tope `sitio_comida_dias_max` (90 días de lo que come la casa nueva; dato nuevo en `llegadas.json`, rango 30–180), solo de lo que tenga **por encima de su margen**; (3) la simiente de su primer campo, cultivo por cultivo (`seed_lack` de la casa nueva, `seed_lack_spare` de la que acoge), del margen que quede. La comida sale de sus clases con `take_give` y la simiente con `take_share` del cultivo; la cuenta del castro no cambia (pasa de una casa a otra). Suceso 165 con los días dados, si llega a la siega, si hubo simiente y el regalo en días. Prueba «P1658» de `test_arrivals.cpp` (la casa nueva sin cabezas; la que acoge, si dio algo, fuera de escasez).
+- **P1659: sin pariente, acoge primero una casa «es de dar»** (generosidad de quien encabeza > 0); dentro, la de más comida sobre su margen. En el guion `llegada.txt` (semilla 19) Aetura duerme ahora en la casa de Clutamus en vez de en la de Caturo; `llegada.esperado` y `texto_llegada` al día.
+- **H-F3 (Iria): la ficha** (`arrival_card_line`) con los textos exactos de Iria: quien no encabeza el grupo, «Vino {de_donde} {cuando} con su {relación}, {nombre}.» (la relación es la de `herd_kin`: madre, padre, marido, mujer… o «pariente»); quien encabeza, la causa en pasado («Allí pasaban hambre.», «Les habían robado el ganado.», «El fuego del monte les había quemado casi todo.», «Contaban que había roto con los suyos.», «Aquí vivía su {relación}, {pariente}.», «Buscaba dónde quedarse.»). El caso «se ve» `llegada` busca ahora también la ficha de Tridia («… con su madre, Aetura.»).
+- **La herramienta** (`galsim_arrival_criteria`): GF3 sobre el segundo año agrícola entero (1-X a 30-IX, forzado malo o normal con `force_next_year`, P1652); GF4 y GF5 con el intervalo de Wilson al 95 % por debajo de 300 casos (`judge_share`, la misma regla que los conflictos: dentro, cumple; el intervalo lo toca, AVISO; fuera entero, no cumple); GF2 sin juzgar hasta CF18; GF7 con los objetivos de `llegadas.json` y «parentesco» con «sin causa» (P1656); GF10 con 15–35 % y, debajo, H1.4 del castro con y sin llegadas (aproximado: extinción, la mitad y el triple, crecimiento, mortalidad infantil, edad al morir, primer hijo y casos absurdos; sin juzgar). CF3, CF12, QC2 y CC2 se miden con `--llegadas`, nuevo en `galsim_conflict_criteria` y `galsim_prestige_criteria`.
+
+### Medidas de la segunda vuelta
+
+`galsim_arrival_criteria --comprobar` (release; las mismas tandas; con H-F1, P1658 y P1659):
+
+| N.º | Resultado | Objetivo | Veredicto |
+|---|---|---|---|
+| GF1 | 0,122 al año; ningún año con más de 2; 20 casas enteras, ninguna a menos de 5 años de otra | 0,1–0,3 | cumple |
+| GF2 | 555 / 293 = 1,89 | 0,15–0,5 | sin juzgar hasta CF18 (P1655) |
+| GF3 | segundo año agrícola entero: 19 peticiones en 150 años malos / 9 en 150 normales = 2,11 | ≥ 2,5 | **no cumple** (para Roi; muy pocos casos) |
+| GF4 | 165 / 196 = 84,2 % (Wilson 78,4–88,6 %); con escasez 0 de 1 | 65–85 %; ≤ 15 % | cumple |
+| GF5 | 91 / 245 = 37 % (Wilson 31–43 %) | 40–70 % | AVISO |
+| GF6 | 160 / 47 = 3,40; empuje 1,3209 / 1,3233 | 2–5 | cumple |
+| GF7 | hambre 46/26/15/13 (35/30/20/15), arruinada 45/19/17/19 (30/30/20/20), pleito 45/30/11/14 (60/25/5/10), parentesco y sin causa 57/29/14/0 (60/25/15/0) | ±10 | aviso (hambre y arruinada, solas; pleito) |
+| GF8 | 36 se quedaron, vuelven 10 = 28 % | 15–40 % | cumple |
+| GF9, GF11 | 0 | 0 | cumple |
+| GF10 | 48,6 con llegadas / 38,3 sin = +26,8 % | 15–35 % | cumple |
+
+**La otra mitad de GF10** (con y sin llegadas, sin juzgar):
+
+- H1.4 del castro (40 × 50): sin extinción ni bajar de la mitad ni pasar del triple 39 de 40 con llegadas y 40 de 40 sin; crecimiento anual +1,09 % y +0,56 %; mortalidad infantil 286 ‰ y 304 ‰; edad media al morir 18,9 y 18,6 (de los que pasan de 15, 43,7 y 43,6); primer hijo a los 21,7 y 21,2; casos absurdos 0 y 0.
+- `galsim_conflict_criteria --semillas 200 --anios 10 --largas 40 --anios-largas 50 [--llegadas]`: CF3 B apagarse/arreglo/compensación/juramento/pelea/ruptura 31,8/23,6/24,8/1,9/12,0/5,9 sin y 30,9/24,3/24,9/2,0/11,9/6,1 con; CF3 C 16,5/6,8/25,6/0/37,6/13,4 y 16,9/7,9/25,0/0/37,1/13,1; CF12 media 0,18, máximo 5 sin y 4 con (A, B y C: 0,29 y 5 en los dos); QC2 11 casas que se van (0,55 por siglo) y 10 (0,50); QC2e avisos 0,90 y 0,85 por siglo.
+- `galsim_prestige_criteria --concordia 100 [--llegadas]`: CC2 buena/tensa/mala 62/32/6 % sin y 58/35/6 % con (pide 50–80, 15–40, ≤ 10).
+
+Nada se rompe con las llegadas. **Huellas:** con las llegadas apagadas ninguna huella de oro cambia (`test_golden` en verde). Con ellas encendidas (el texto), `test_text_lead` «la partida que encabezas alcanza a los ladrones» pasa de la semilla 2 (de la rama del estudio, sin llegadas) a la 1.
+
+### Frases nuevas de P1658 [→ IRIA]
+
+En las Novedades (bloque 3), el día en que se da sitio a una pareja o a una casa:
+
+1. «La casa de {A} les da para pasar hasta la siega.» (le da algo y, con lo suyo, llega a la siega)
+2. «La casa de {A} les da lo que puede; no les llega para la siega.» (le da algo, pero no llega: margen corto o el tope de 90 días)
+3. «La casa de {A} no puede darles nada más: empiezan con lo que les queda de lo que traían.» (sin regalo, con algo de lo que trajeron)
+4. «La casa de {A} no puede darles nada: empiezan sin nada.» (ni regalo ni nada de lo suyo)

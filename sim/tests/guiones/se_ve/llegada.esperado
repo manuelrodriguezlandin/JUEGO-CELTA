@@ -1,12 +1,13 @@
 ADR 0091 (gente-de-fuera.md §7.1, §15.1): la llegada, la 116 y quien es de fuera.
 opciones: --seed 19
-+ Ha llegado Aetura, de la otra ladera (Xinzo), con sus dos hijos. Busca dónde quedarse. Duerme en la casa de Caturo, que pedirá sitio para ellos en la asamblea de verano. · acoger 1 si|no
-+ «Darle sitio a Aetura y los suyos» (lo pide la casa de Caturo)
++ Ha llegado Aetura, de la otra ladera (Xinzo), con sus dos hijos. Busca dónde quedarse. Duerme en la casa de Clutamus, que pedirá sitio para ellos en la asamblea de verano. · acoger 1 si|no
++ «Darle sitio a Aetura y los suyos» (lo pide la casa de Clutamus)
 + (Sin tu voz: lo deciden las casas
 + Para hablar: «acoger 1 si» (a favor) o «acoger 1 no» (en contra)
 + Esperan la asamblea:
 + hablarás a favor de darle sitio a Aetura
-+ → La asamblea le da sitio a Aetura. Se queda en la casa de Caturo.
++ → La asamblea le da sitio a Aetura. Se queda en la casa de Clutamus.
 + Tu voz             a favor
 + (de fuera), mujer de 9
-+ Vino de la otra ladera (Xinzo) en primavera del año 1. Busca dónde quedarse. La acogió la casa de Caturo.
++ Vino de la otra ladera (Xinzo) en primavera del año 1. Buscaba dónde quedarse. La acogió la casa de Clutamus.
++ Vino de la otra ladera (Xinzo) en primavera del año 1 con su madre, Aetura.

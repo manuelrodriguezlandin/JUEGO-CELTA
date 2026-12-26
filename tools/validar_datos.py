@@ -2826,6 +2826,7 @@ ARRIVAL_PARAMETERS = {
     "de_aqui_anios": ("anios", 1, 20, "int"), "de_aqui_edad": ("anios", 0, 18, "int"),
     "vuelta_hambre": ("hambre", 0, 100, "int"), "vuelta_prob": ("proporcion", 0, 1, "num"),
     "vuelta_mes": ("mes", 1, 12, "int"),
+    "sitio_comida_dias_max": ("dias", 30, 180, "int"),
 }
 ARRIVAL_CAUSES = ("hambre", "arruinada", "arruinada_fuego", "pleito", "parentesco", "sin_causa", "huerfano")
 ARRIVAL_REASONS = ("casa", "pariente", "despensa", "brazos", "caracter", "causa", "recelo", "muchos")

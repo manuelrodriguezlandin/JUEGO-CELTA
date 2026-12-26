@@ -151,6 +151,18 @@ constexpr std::uint8_t left_people_of(std::int64_t v) noexcept { return static_c
 constexpr std::uint8_t what_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
 constexpr std::uint8_t distrust_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 32) & 0xFF); }
 constexpr std::uint8_t kinship_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 40) & 0xFF); }
+// kArrivalProvision (P1658): number | days of their food given (what they
+// brought and is left, and the gift; capped 255) << 16 | reaches the harvest
+// << 24 | some seed << 25 | the gift alone, in days (capped 255) << 32.
+constexpr std::int64_t provision(std::uint32_t number, std::int64_t days, bool full, bool seed, std::int64_t gift_days) noexcept {
+    const auto cap = [](std::int64_t d) { return static_cast<std::uint64_t>(d < 0 ? 0 : d > 255 ? 255 : d); };
+    return static_cast<std::int64_t>(std::uint64_t{number & 0xFFFFU} | cap(days) << 16 | std::uint64_t{full ? 1U : 0U} << 24 |
+                                     std::uint64_t{seed ? 1U : 0U} << 25 | cap(gift_days) << 32);
+}
+constexpr std::uint8_t provision_days_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
+constexpr bool provision_full_of(std::int64_t v) noexcept { return ((v >> 24) & 1) != 0; }
+constexpr bool provision_seed_of(std::int64_t v) noexcept { return ((v >> 25) & 1) != 0; }
+constexpr std::uint8_t provision_gift_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 32) & 0xFF); }
 }  // namespace arrival_value
 
 // Named parameters (kArrivalParameters in arrivals.cpp, ARRIVAL_PARAMETERS in
@@ -212,6 +224,7 @@ struct ArrivalParams {
     std::int32_t back_hunger = 30;        // vuelta_hambre
     Fixed back_chance;                    // vuelta_prob
     std::int32_t back_month = 9;          // vuelta_mes: the first day of this month, after the harvest
+    std::int32_t place_food_days = 90;    // sitio_comida_dias_max: the most the host gives a new house (P1658)
 };
 
 // Words of a neighbour in the phrases (Iria §15: «de abajo», «abajo»).
@@ -267,6 +280,9 @@ struct Arrival {
     std::uint8_t stance = arrival_code::kStanceNone;  // the player's word (940)
     bool has_kin = false;           // kin here when they came (suma <= llegada_pariente_suma)
     std::vector<PersonId> members;  // the first one is who leads them
+    // H-F1: the children who went with them when they left (born here, or
+    // come under de_aqui_edad and so «de aquí»), not members. Saved.
+    std::vector<PersonId> taken;
     PersonId woman = kNobody;       // a couple created here (records): the demography pairs them
     PersonId man = kNobody;
     PersonId host = kNobody;        // the person whose house takes them in (lodgers)
@@ -376,6 +392,14 @@ public:
     void force_arrival_for_test(std::uint8_t origin, std::uint8_t cause, std::uint8_t group) {
         forced_ = Forced{true, origin, cause, group};
     }
+    // Test hook (H-F1): on the next dawn the arrival `number` goes back to its
+    // castro (as kLeftBack, before anything else). Not saved, not hashed.
+    void send_back_for_test(std::uint32_t number) noexcept { send_back_ = number; }
+    // H-F1: who goes when the arrival leaves for `why`, sorted (the one rule):
+    // its members still here (by hunger, only the «de fuera»), without whoever
+    // has a partner here who stays; then every child under adult_age living
+    // here of those who go, or of the arrival, unless a parent of it stays.
+    std::vector<PersonId> who_leaves(const World& world, const Arrival& arrival, std::uint8_t why) const;
     // Test hook (criteria GF6): the share's food factor as if the castro were
     // in this state (larder_code; kNoState: the real one). Not saved.
     void set_food_state_for_test(std::uint8_t state) noexcept { forced_food_ = state; }
@@ -436,6 +460,7 @@ private:
     std::vector<std::pair<PersonId, PersonId>> lodgers_;
     std::vector<PersonId> away_;
     Forced forced_;
+    std::uint32_t send_back_ = 0;
     std::uint8_t forced_food_ = 0;
     Stats stats_;
 };

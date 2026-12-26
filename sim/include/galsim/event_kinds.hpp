@@ -469,6 +469,11 @@ inline constexpr std::uint32_t kArrivalLocal = 163;
 // heading a house here (0018 §9): subject = the orphan, object = that head,
 // value = the arrival's number.
 inline constexpr std::uint32_t kOrphanArrives = 164;
+// kArrivalProvision: a couple or a house given a place makes its own house
+// and the house that took them in gives it what it can (P1658; recorded by
+// the food, the day of the vote): subject = who leads them, object = the
+// host, value = arrival_value::provision (number, days of food, seed, full).
+inline constexpr std::uint32_t kArrivalProvision = 165;
 inline constexpr std::uint32_t kLastArrivalEvent = 169;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

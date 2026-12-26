@@ -192,6 +192,19 @@ std::string TextGame::arrival_line(const Event& e) const {
             return who + " deja " + arrival_house(before) + ", que ya va corta, y pasa a " +
                    arrival_house(static_cast<PersonId>(e.object)) + ".";
         }
+        case event_kind::kArrivalProvision: {
+            // P1658: what the house that took them in gives the new house. [→ IRIA] the three lines.
+            const std::string host = arrival_house(static_cast<PersonId>(e.object));
+            const std::string cap = host.empty() ? host : std::string(1, static_cast<char>(host[0] - 'a' + 'A')) + host.substr(1);
+            if (arrival_value::provision_gift_of(e.value) > 0) {
+                if (arrival_value::provision_full_of(e.value)) return cap + " les da para pasar hasta la siega.";
+                return cap + " les da lo que puede; no les llega para la siega.";
+            }
+            if (arrival_value::provision_days_of(e.value) > 0) {
+                return cap + " no puede darles nada más: empiezan con lo que les queda de lo que traían.";
+            }
+            return cap + " no puede darles nada: empiezan sin nada.";
+        }
         case event_kind::kArrivalLeft: {
             const std::uint8_t why = arrival_value::what_of(e.value);
             if (why == kLeftEarly) {
@@ -219,8 +232,29 @@ std::string TextGame::arrival_card_line(PersonId id) const {
         return "Vino " + arrival_from(*a, true) + " " + cuando + ": se había quedado sin padre ni madre. " + (woman ? "La" : "Lo") +
                " acogió " + arrival_house(a->host) + ".";  // [→ IRIA] the orphan's card
     }
-    return "Vino " + arrival_from(*a, true) + " " + cuando + ". " + arrival_cause_words(*a) + " " + (woman ? "La" : "Lo") +
-           " acogió " + arrival_house(a->host) + ".";
+    // H-F3 (Iria, ADR 0091): who does not lead the group, with whom they came
+    // (the card of who leads them tells the rest).
+    const PersonId lead = a->members.front();
+    if (id != lead) {
+        const std::string kin = herd_kin(id, lead);
+        return "Vino " + arrival_from(*a, true) + " " + cuando + " con " + (kin.empty() ? std::string() : "su " + kin + ", ") +
+               plain_name(lead) + ".";
+    }
+    // Who leads them: the cause in the past.
+    std::string cause;
+    switch (a->cause) {
+        case kHunger: cause = "Allí pasaban hambre."; break;
+        case kRuinedTheft: cause = "Les habían robado el ganado."; break;
+        case kRuinedFire: cause = "El fuego del monte les había quemado casi todo."; break;
+        case kDispute: cause = "Contaban que había roto con los suyos."; break;
+        case kKin:
+            cause = a->host != kNobody ? "Aquí vivía su " + herd_kin(lead, a->host) + ", " + plain_name(a->host) + "."
+                                       : "Buscaba dónde quedarse.";
+            break;
+        default: cause = "Buscaba dónde quedarse."; break;
+    }
+    return "Vino " + arrival_from(*a, true) + " " + cuando + ". " + cause + " " + (woman ? "La" : "Lo") + " acogió " +
+           arrival_house(a->host) + ".";
 }
 
 // The 116 in the assembly's lines: the outcome in Iria's words, then the houses.

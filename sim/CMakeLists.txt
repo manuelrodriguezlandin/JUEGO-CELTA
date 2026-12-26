@@ -582,7 +582,7 @@ if(GALSIM_BUILD_TESTS)
         "-DTEXTO_OPTS=--seed;19"
         "-DGALSIM_OPTS=--vecinos"
         -DSEED=19
-        "-DNEEDLES=Ha llegado Aetura, de la otra ladera (Xinzo), con sus dos hijos.;«Darle sitio a Aetura y los suyos»;Esperan la asamblea:;La asamblea le da sitio a Aetura. Se queda en la casa de Caturo.;(de fuera), mujer de 9;Vino de la otra ladera (Xinzo) en primavera del año 1."
+        "-DNEEDLES=Ha llegado Aetura, de la otra ladera (Xinzo), con sus dos hijos.;«Darle sitio a Aetura y los suyos»;Esperan la asamblea:;La asamblea le da sitio a Aetura. Se queda en la casa de Clutamus.;(de fuera), mujer de 9;Vino de la otra ladera (Xinzo) en primavera del año 1."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_llegada_guardar
       COMMAND ${CMAKE_COMMAND}

@@ -54,6 +54,7 @@ NewsInfo TextGame::news_info(const Event& e) const {
         // never cutting the time); the orphan, the departures and the changes of house, the castro's news.
         case event_kind::kArrival: return house(e.object, 2);
         case event_kind::kOrphanArrives:
+        case event_kind::kArrivalProvision:  // P1658
         case event_kind::kArrivalDecided: return house(e.object, 3);
         case event_kind::kArrivalLeft: return person(e.subject, 3);
         case event_kind::kMove: return person(e.subject, 3, news_group::kMove);

@@ -5,22 +5,25 @@
 //                           [--sin-pares] [--comprobar] [--detalle SEMILLA]
 //
 // Tandas (§9): larga N × Y years with the neighbours, the conflicts and the
-// command (40 × 50); malos, M foundings with a bad first agricultural year
-// and M with a normal one, measured from the founding to 30 September (the
-// end of that agricultural year); bonanza and penuria, B × Z years with the
-// castro's food forced up or down in the share (40 × 30); pares, the larga
-// again without the arrivals (GF10).
+// command (40 × 50); malos, M foundings whose second agricultural year (1-X to
+// 30-IX, a whole one: P1652) is forced bad and M forced normal; bonanza and
+// penuria, B × Z years with the castro's food forced up or down in the share
+// (40 × 30); pares, the larga again without the arrivals (GF10).
 //
 //   GF1  requests a year (without orphans) in the larga: mean 0.1-0.3; no year > 2; whole houses <= 1 every 5 years
-//   GF2  people by request / people come by a union from another castro: 0.15-0.5
-//   GF3  requests in a bad agricultural year / in a normal one: >= 2.5
+//   GF2  people by request / people come by a union from another castro: 0.15-0.5 (shown, not judged until CF18: P1655)
+//   GF3  requests in a whole bad agricultural year / in a normal one: >= 2.5 (P1652)
 //   GF4  the 116 without the player: «sí» with the castro «suficiente» or better and no quarrel 65-85 %; with «escasez» <= 15 %
-//   GF5  share from Alto do Castro: 40-70 %
+//        (Wilson at 95 % below 300 votes, as judge_share of the conflicts: P1653)
+//   GF5  share from Alto do Castro: 40-70 % (Wilson: P1654)
 //   GF6  requests in bonanza / in penuria: 2-5, and the push of the neighbours the same in both
-//   GF7  the groups by cause within ±10 points of §3.5 (shown; a warning outside)
+//   GF7  the groups by cause within ±10 points of llegadas.json (shown; a warning outside; «parentesco» and
+//        «sin causa» together: P1656)
 //   GF8  of those who came by hunger and stayed, who went back: 15-40 %
 //   GF9  orphans of Alto do Castro whose nearest kin heading a house lives here that did not come: 0
-//   GF10 living in the castro at the end, with and without arrivals: difference <= 10 %
+//   GF10 living in the castro at the end, with and without arrivals: difference 15-35 % (P1650, question 59 a);
+//        its other half (H1.4 of the castro, shown with and without; CF3, CF12, QC2 and CC2 with --llegadas
+//        of galsim_conflict_criteria and galsim_prestige_criteria)
 //   GF11 coherence: the host's house never «escasez» at the vote; nobody «de fuera» heads a voting house
 //        in their first year; every guest in their host's house: 0
 //
@@ -40,6 +43,8 @@
 #include "galsim/agenda.hpp"
 #include "galsim/arrivals.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/demography.hpp"
+#include "galsim/food.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
@@ -88,6 +93,21 @@ struct Run {
     Fixed push_sum;
     std::int64_t draws = 0;
     std::array<std::int64_t, kCauses> draw_causes{};
+    // GF3: requests in the whole agricultural year forced (P1652).
+    std::int64_t window_requests = 0;
+    // GF10's other half: H1.4 of the castro (ADR 0008), with and without arrivals.
+    std::int64_t living_start = 0;
+    std::int64_t living_min = 0;
+    std::int64_t living_max = 0;
+    std::int64_t births = 0;
+    std::int64_t infant_deaths = 0;   // died before their first year
+    std::int64_t deaths = 0;
+    std::int64_t death_age_days = 0;  // summed age at death
+    std::int64_t adult_deaths = 0;    // died at 15 or more
+    std::int64_t adult_death_age_days = 0;
+    std::int64_t first_child = 0;     // women of the castro with a first child in the run
+    std::int64_t first_child_age_days = 0;
+    std::int64_t absurd = 0;          // a parent born after the child; a union with a minor
 };
 
 FoundingOptions founding_options(bool arrivals) {
@@ -172,21 +192,38 @@ std::vector<PersonId> expected_orphans(const World& world, const FoundingSetup& 
     return out;
 }
 
-Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t forced_food, std::uint8_t first_year,
-         std::int64_t until_doy) {
+Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t forced_food, std::uint8_t second_year) {
     Run r;
     FoundingOptions options = founding_options(arrivals);
-    if (first_year != food_code::kAnyYear) options.forced_first_year = first_year;
     FoundingSetup s = create_founding(seed, from_bce(300), GALSIM_DATA_DIR, options);
     if (!s) return r;
     World& world = *s.world;
     const ArrivalsSystem& a = *s.arrivals;
     if (arrivals) s.arrivals->set_food_state_for_test(forced_food);
+    // P1652: the next agricultural year drawn (the second, from 1-X) is the one forced.
+    if (second_year != food_code::kAnyYear) s.food->force_next_year(second_year);
+    const std::int32_t year_start = s.food->data().climate.year_start_day;
+    std::int64_t window_from = -1;
     r.by_year.assign(static_cast<std::size_t>(years), 0);
     const std::int64_t start = world.days_elapsed();
     const std::int64_t end = start + static_cast<std::int64_t>(years) * kDaysPerYear;
+    const auto living_here = [&] {
+        std::int64_t n = 0;
+        for (const PersonId id : world.people().living()) n += world.people().all()[id - 1].home == s.founded ? 1 : 0;
+        return n;
+    };
+    r.living_start = living_here();
+    r.living_min = r.living_start;
+    r.living_max = r.living_start;
     std::vector<PersonId> expected;
     for (std::int64_t day = start; day < end; ++day) {
+        if ((day - start) % kDaysPerYear == 0) {
+            const std::int64_t n = living_here();
+            r.living_min = std::min(r.living_min, n);
+            r.living_max = std::max(r.living_max, n);
+        }
+        if (window_from < 0 && world.date().day_of_year == year_start && day > start) window_from = day;
+        if (second_year != food_code::kAnyYear && window_from >= 0 && day >= window_from + kDaysPerYear) break;
         // GF4, GF11: before a vote (at the next dawn), the castro's food and the host's house.
         bool stepped = false;
         if (arrivals) {
@@ -220,7 +257,6 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             }
         }
         if (!stepped) world.step_days(1);
-        if (until_doy >= 0 && world.date().day_of_year == until_doy) break;
         if (!arrivals) continue;
         // GF9: the orphans of yesterday's deaths came today.
         for (const PersonId c : expected) {
@@ -254,6 +290,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             ++r.by_year[static_cast<std::size_t>(y)];
         }
         ++r.requests;
+        if (window_from >= 0 && x.day >= window_from && x.day < window_from + kDaysPerYear) ++r.window_requests;
         if (x.origin == neighbour_code::kAltoDoCastro) ++r.from_mother;
         r.people_requests += static_cast<std::int64_t>(x.members.size());
         if (x.group == kHouse) {
@@ -273,6 +310,51 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
         }
     }
     for (const PersonId id : world.people().living()) r.living_end += world.people().all()[id - 1].home == s.founded ? 1 : 0;
+    // H1.4 of the castro (approximate: the castro's people by their last home).
+    {
+        const std::span<const Person> all = world.people().all();
+        const std::int64_t now = world.days_elapsed();
+        const std::int32_t adult = s.agenda->data().params.adult_age;
+        std::vector<std::int64_t> first(all.size() + 1, -1);
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            const Person& p = all[i];
+            for (const PersonId parent : {p.mother, p.father}) {
+                if (parent != kNobody && all[parent - 1].birth_day >= p.birth_day) ++r.absurd;
+            }
+            if (p.home != s.founded) continue;
+            if (p.birth_day >= start) {
+                ++r.births;
+                if (p.is_dead() && p.death_day - p.birth_day < kDaysPerYear) ++r.infant_deaths;
+                if (p.mother != kNobody && all[p.mother - 1].home == s.founded &&
+                    (first[p.mother] < 0 || p.birth_day < first[p.mother])) {
+                    first[p.mother] = p.birth_day;
+                }
+            }
+            if (p.is_dead() && p.death_day >= start && p.death_day <= now) {
+                ++r.deaths;
+                r.death_age_days += p.death_day - p.birth_day;
+                if (p.death_day - p.birth_day >= 15 * kDaysPerYear) {
+                    ++r.adult_deaths;
+                    r.adult_death_age_days += p.death_day - p.birth_day;
+                }
+            }
+        }
+        for (std::size_t m = 1; m < first.size(); ++m) {
+            if (first[m] < 0) continue;
+            // A first child only if she had none before the run.
+            bool before = false;
+            for (const PersonId c : world.people().children_of(static_cast<PersonId>(m))) before = before || all[c - 1].birth_day < start;
+            if (before) continue;
+            ++r.first_child;
+            r.first_child_age_days += first[m] - all[m - 1].birth_day;
+        }
+        for (const Event& e : world.events().between(start, now)) {
+            if (e.kind != event_kind::kUnion) continue;
+            for (const PersonId id : {static_cast<PersonId>(e.subject), static_cast<PersonId>(e.object)}) {
+                if (id != kNobody && id <= all.size() && People::age_years(all[id - 1], e.day) < adult) ++r.absurd;
+            }
+        }
+    }
     for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
         r.push_sum += a.stats().push_sum[c];
         r.draws += a.stats().months[c];
@@ -285,6 +367,66 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
 double ratio(double a, double b) { return b > 0 ? a / b : 0.0; }
 
 const char* verdict(bool ok) { return ok ? "cumple" : "NO CUMPLE"; }
+
+// The share hits/n against [lo, hi] (in %) with the 95 % Wilson interval
+// below kSmallSample cases: in range, «cumple»; the interval touching it,
+// «AVISO»; the whole interval outside, it fails (judge_share of the conflicts).
+constexpr std::int64_t kSmallSample = 300;
+struct WilsonShare {
+    double pct = 0;
+    double lo = 0;
+    double hi = 0;
+};
+WilsonShare wilson(std::int64_t hits, std::int64_t n) {
+    if (n <= 0) return {};
+    const double z = 1.96;
+    const double nn = static_cast<double>(n);
+    const double p = static_cast<double>(hits) / nn;
+    const double mid = (p + z * z / (2 * nn)) / (1 + z * z / nn);
+    const double half = z * std::sqrt(p * (1 - p) / nn + z * z / (4 * nn * nn)) / (1 + z * z / nn);
+    return {100 * p, 100 * (mid - half), 100 * (mid + half)};
+}
+enum class Judged { kMeets, kWarning, kFails };
+Judged judge_share(std::int64_t hits, std::int64_t n, double lo, double hi) {
+    if (n <= 0) return Judged::kFails;
+    const WilsonShare s = wilson(hits, n);
+    if (s.pct >= lo && s.pct <= hi) return Judged::kMeets;
+    if (n >= kSmallSample) return Judged::kFails;
+    return s.hi >= lo && s.lo <= hi ? Judged::kWarning : Judged::kFails;
+}
+const char* judged_word(Judged j) { return j == Judged::kMeets ? "cumple" : j == Judged::kWarning ? "AVISO" : "NO CUMPLE"; }
+
+// H1.4 of the castro, one line (shown, not judged: GF10's other half).
+void print_h14(const char* name, const std::vector<Run>& runs, std::int32_t years) {
+    std::int64_t ok = 0;
+    std::int64_t births = 0, infant = 0, deaths = 0, age = 0, adults = 0, adult_age = 0, first = 0, first_age = 0, absurd = 0;
+    double growth = 0;
+    for (const Run& r : runs) {
+        if (r.living_end > 0 && 2 * r.living_min >= r.living_start && r.living_max <= 3 * r.living_start) ++ok;
+        births += r.births;
+        infant += r.infant_deaths;
+        deaths += r.deaths;
+        age += r.death_age_days;
+        adults += r.adult_deaths;
+        adult_age += r.adult_death_age_days;
+        first += r.first_child;
+        first_age += r.first_child_age_days;
+        absurd += r.absurd;
+        if (r.living_start > 0 && r.living_end > 0) {
+            growth += std::pow(static_cast<double>(r.living_end) / static_cast<double>(r.living_start), 1.0 / years) - 1;
+        }
+    }
+    const double n = static_cast<double>(std::max<std::size_t>(1, runs.size()));
+    const double day = static_cast<double>(kDaysPerYear);
+    std::printf("     %-13s sin extinción ni bajar de la mitad ni pasar del triple %lld de %zu; crecimiento anual %+.2f %%; "
+                "mortalidad infantil %.0f ‰; edad media al morir %.1f (de los que pasan de 15, %.1f); primer hijo a los %.1f; "
+                "casos absurdos %lld\n",
+                name, static_cast<long long>(ok), runs.size(), 100 * growth / n,
+                1000 * ratio(static_cast<double>(infant), static_cast<double>(births)),
+                ratio(static_cast<double>(age), static_cast<double>(deaths)) / day,
+                ratio(static_cast<double>(adult_age), static_cast<double>(adults)) / day,
+                ratio(static_cast<double>(first_age), static_cast<double>(first)) / day, static_cast<long long>(absurd));
+}
 
 }  // namespace
 
@@ -334,9 +476,11 @@ int main(int argc, char** argv) {
     std::int64_t years_counted = 0;
     std::int64_t house_violations = 0;
     std::vector<std::int64_t> living_with;
+    std::vector<Run> runs_with;
     for (std::uint32_t k = 0; k < o.seeds; ++k) {
-        const Run r = play(1000 + k, o.years, true, larder_code::kNoState, food_code::kAnyYear, -1);
+        const Run r = play(1000 + k, o.years, true, larder_code::kNoState, food_code::kAnyYear);
         if (!r.ok) continue;
+        runs_with.push_back(r);
         for (const std::int32_t n : r.by_year) max_year = std::max(max_year, n);
         years_counted += o.years;
         for (std::size_t i = 1; i < r.house_days.size(); ++i) {
@@ -377,12 +521,16 @@ int main(int argc, char** argv) {
                 per_year, max_year, total.houses, static_cast<long long>(house_violations),
                 judge(per_year >= 0.1 && per_year <= 0.3 && max_year <= 2 && house_violations == 0));
     const double gf2 = ratio(static_cast<double>(total.people_requests), static_cast<double>(total.people_unions));
-    std::printf("GF2  personas por petición / por pareja de otro castro: %lld / %lld = %.2f (0,15-0,5) · %s\n",
-                static_cast<long long>(total.people_requests), static_cast<long long>(total.people_unions), gf2,
-                judge(gf2 >= 0.15 && gf2 <= 0.5));
-    const double gf5 = ratio(static_cast<double>(total.from_mother), static_cast<double>(total.requests));
-    std::printf("GF5  de Alto do Castro: %lld de %lld = %.0f %% (40-70 %%) · %s\n", static_cast<long long>(total.from_mother),
-                static_cast<long long>(total.requests), 100 * gf5, judge(gf5 >= 0.4 && gf5 <= 0.7));
+    std::printf("GF2  personas por petición / por pareja de otro castro: %lld / %lld = %.2f (0,15-0,5) · sin juzgar hasta CF18 (P1655)\n",
+                static_cast<long long>(total.people_requests), static_cast<long long>(total.people_unions), gf2);
+    {
+        const WilsonShare w = wilson(total.from_mother, total.requests);
+        const Judged j = judge_share(total.from_mother, total.requests, 40, 70);
+        failed = failed || j == Judged::kFails;
+        std::printf("GF5  de Alto do Castro: %lld de %lld = %.0f %% (40-70 %%; Wilson 95 %% %.0f-%.0f %%) · %s\n",
+                    static_cast<long long>(total.from_mother), static_cast<long long>(total.requests), w.pct, w.lo, w.hi,
+                    judged_word(j));
+    }
     // What pushes in the month's draws (for GF3 and the push of §3.2).
     std::printf("     sorteos del mes %lld: hambre %.0f %%, casa arruinada por un robo %.0f %%, por el fuego %.0f %%, sin causa %.0f %%\n",
                 static_cast<long long>(total.draws),
@@ -397,33 +545,54 @@ int main(int argc, char** argv) {
         ok_votes += total.votes[s];
         ok_yes += total.yes[s];
     }
-    const double gf4a = ratio(static_cast<double>(ok_yes), static_cast<double>(ok_votes));
-    const double gf4b = ratio(static_cast<double>(total.yes[larder_code::kScarce]), static_cast<double>(total.votes[larder_code::kScarce]));
-    std::printf("GF4  la 116 sin jugador: «sí» con el castro suficiente o mejor y sin pleito %lld de %lld = %.0f %% (65-85 %%); "
-                "con escasez %lld de %lld = %.0f %% (<= 15 %%); justo por ahora %lld de %lld; con pleito %lld de %lld · %s\n",
-                static_cast<long long>(ok_yes), static_cast<long long>(ok_votes), 100 * gf4a,
-                static_cast<long long>(total.yes[larder_code::kScarce]), static_cast<long long>(total.votes[larder_code::kScarce]),
-                100 * gf4b, static_cast<long long>(total.yes[larder_code::kTight]),
-                static_cast<long long>(total.votes[larder_code::kTight]), static_cast<long long>(total.yes_quarrel),
-                static_cast<long long>(total.votes_quarrel),
-                judge(gf4a >= 0.65 && gf4a <= 0.85 && (total.votes[larder_code::kScarce] == 0 || gf4b <= 0.15)));
+    {
+        const WilsonShare wa = wilson(ok_yes, ok_votes);
+        const WilsonShare wb = wilson(total.yes[larder_code::kScarce], total.votes[larder_code::kScarce]);
+        const Judged ja = judge_share(ok_yes, ok_votes, 65, 85);
+        const Judged jb = total.votes[larder_code::kScarce] == 0
+                              ? Judged::kMeets
+                              : judge_share(total.yes[larder_code::kScarce], total.votes[larder_code::kScarce], 0, 15);
+        const Judged j = ja == Judged::kFails || jb == Judged::kFails ? Judged::kFails
+                         : ja == Judged::kWarning || jb == Judged::kWarning ? Judged::kWarning
+                                                                            : Judged::kMeets;
+        failed = failed || j == Judged::kFails;
+        std::printf("GF4  la 116 sin jugador: «sí» con el castro suficiente o mejor y sin pleito %lld de %lld = %.1f %% "
+                    "(65-85 %%; Wilson 95 %% %.1f-%.1f %%); con escasez %lld de %lld = %.0f %% (<= 15 %%; Wilson %.0f-%.0f %%); "
+                    "justo por ahora %lld de %lld; con pleito %lld de %lld · %s\n",
+                    static_cast<long long>(ok_yes), static_cast<long long>(ok_votes), wa.pct, wa.lo, wa.hi,
+                    static_cast<long long>(total.yes[larder_code::kScarce]),
+                    static_cast<long long>(total.votes[larder_code::kScarce]), wb.pct, wb.lo, wb.hi,
+                    static_cast<long long>(total.yes[larder_code::kTight]), static_cast<long long>(total.votes[larder_code::kTight]),
+                    static_cast<long long>(total.yes_quarrel), static_cast<long long>(total.votes_quarrel), judged_word(j));
+    }
     // GF7
     {
-        static const char* const kCause[] = {"hambre", "arruinada", "", "pleito", "parentesco", "sin causa"};
-        static const std::array<std::array<int, 4>, 6> kWant = {{{25, 30, 25, 20}, {20, 30, 20, 30}, {0, 0, 0, 0}, {60, 25, 5, 10},
-                                                                 {50, 30, 20, 0}, {50, 30, 20, 0}}};
+        // P1656: the objectives are llegadas.json's; «parentesco» and «sin causa» together (the
+        // cause is set at the arrival on the same draw, with the row of «sin causa»).
+        static const char* const kCause[] = {"hambre", "arruinada", "", "pleito", "", "parentesco y sin causa"};
+        const ArrivalLoadResult data = load_arrivals(std::string(GALSIM_DATA_DIR) + "/llegadas.json");
+        if (!data) {
+            std::fprintf(stderr, "llegadas.json: %s\n", data.error.c_str());
+            return 2;
+        }
+        std::array<std::array<std::int64_t, kGroups>, kCauses> groups = total.groups;
+        for (std::size_t g = 0; g < kGroups; ++g) {
+            groups[kNone][g] += groups[kKin][g];
+            groups[kKin][g] = 0;
+        }
         bool warn = false;
-        std::printf("GF7  grupos por causa (sola, pareja, madre, casa; %%, objetivo de §3.5):\n");
+        std::printf("GF7  grupos por causa (sola, pareja, madre, casa; %%, objetivo de llegadas.json):\n");
         for (std::size_t c = 0; c < 6; ++c) {
-            if (c == kRuinedFire) continue;
+            if (c == kRuinedFire || c == kKin) continue;
             std::int64_t n = 0;
-            for (const std::int64_t g : total.groups[c]) n += g;
+            for (const std::int64_t g : groups[c]) n += g;
             if (n == 0) continue;
-            std::printf("     %-11s %4lld:", kCause[c], static_cast<long long>(n));
+            std::printf("     %-22s %4lld:", kCause[c], static_cast<long long>(n));
             for (std::size_t g = 0; g < kGroups; ++g) {
-                const double share = 100.0 * static_cast<double>(total.groups[c][g]) / static_cast<double>(n);
-                std::printf(" %3.0f (%d)", share, kWant[c][g]);
-                warn = warn || (n >= 20 && std::fabs(share - kWant[c][g]) > 10);
+                const double share = 100.0 * static_cast<double>(groups[c][g]) / static_cast<double>(n);
+                const std::int32_t want = data.data->groups[c][g];
+                std::printf(" %3.0f (%d)", share, want);
+                warn = warn || (n >= 20 && std::fabs(share - want) > 10);
             }
             std::printf("\n");
         }
@@ -441,18 +610,18 @@ int main(int argc, char** argv) {
                 static_cast<long long>(total.guests_apart),
                 judge(total.host_scarce == 0 && total.foreign_heads == 0 && total.guests_apart == 0));
 
-    // ---- malos (GF3): from the founding to 30 September (doy 272).
+    // ---- malos (GF3): the second agricultural year, whole (1-X to 30-IX), forced (P1652).
     if (o.bad > 0) {
         std::int64_t bad = 0;
         std::int64_t normal = 0;
         for (std::uint32_t k = 0; k < o.bad; ++k) {
-            const Run b = play(5000 + k, 1, true, larder_code::kNoState, food_code::kBadYear, 272);
-            const Run n = play(5000 + k, 1, true, larder_code::kNoState, food_code::kNormalYear, 272);
-            bad += b.requests;
-            normal += n.requests;
+            const Run b = play(5000 + k, 2, true, larder_code::kNoState, food_code::kBadYear);
+            const Run n = play(5000 + k, 2, true, larder_code::kNoState, food_code::kNormalYear);
+            bad += b.window_requests;
+            normal += n.window_requests;
         }
         const double gf3 = ratio(static_cast<double>(bad), static_cast<double>(normal));
-        std::printf("GF3  peticiones de la fundación al 30 de septiembre, %u años malos frente a %u normales: %lld / %lld = %.2f (>= 2,5) · %s\n",
+        std::printf("GF3  peticiones en el segundo año agrícola entero (1-X a 30-IX), %u malos frente a %u normales: %lld / %lld = %.2f (>= 2,5) · %s\n",
                     o.bad, o.bad, static_cast<long long>(bad), static_cast<long long>(normal), gf3, judge(gf3 >= 2.5));
     }
 
@@ -465,8 +634,8 @@ int main(int argc, char** argv) {
         std::int64_t draws_rich = 0;
         std::int64_t draws_poor = 0;
         for (std::uint32_t k = 0; k < o.bonanza; ++k) {
-            const Run a = play(7000 + k, o.bonanza_years, true, larder_code::kSpare, food_code::kAnyYear, -1);
-            const Run b = play(7000 + k, o.bonanza_years, true, larder_code::kScarce, food_code::kAnyYear, -1);
+            const Run a = play(7000 + k, o.bonanza_years, true, larder_code::kSpare, food_code::kAnyYear);
+            const Run b = play(7000 + k, o.bonanza_years, true, larder_code::kScarce, food_code::kAnyYear);
             rich += a.requests;
             poor += b.requests;
             push_rich += a.push_sum;
@@ -486,17 +655,22 @@ int main(int argc, char** argv) {
     if (o.pairs) {
         double with = 0;
         double without = 0;
+        std::vector<Run> runs_without;
         for (std::uint32_t k = 0; k < o.seeds && k < living_with.size(); ++k) {
-            const Run r = play(1000 + k, o.years, false, larder_code::kNoState, food_code::kAnyYear, -1);
+            const Run r = play(1000 + k, o.years, false, larder_code::kNoState, food_code::kAnyYear);
             with += static_cast<double>(living_with[k]);
             without += static_cast<double>(r.living_end);
+            runs_without.push_back(r);
         }
         const double diff = without > 0 ? (with - without) / without : 0;
-        std::printf("GF10 vivos en el castro al final: con llegadas %.1f, sin %.1f de media (diferencia %+.1f %%, <= 10 %%) · %s\n",
+        std::printf("GF10 vivos en el castro al final: con llegadas %.1f, sin %.1f de media (diferencia %+.1f %%, 15-35 %%; P1650) · %s\n",
                     with / static_cast<double>(std::max<std::size_t>(1, living_with.size())),
                     without / static_cast<double>(std::max<std::size_t>(1, living_with.size())), 100 * diff,
-                    judge(std::fabs(diff) <= 0.10));
-        std::printf("     (H1.4, CF3, CF12, QC2 y CC2 con y sin llegadas: sin medir en esta entrega; ADR 0091)\n");
+                    judge(diff >= 0.15 && diff <= 0.35));
+        std::printf("     H1.4 del castro (aproximado, sin juzgar; los rangos son los de la biblia):\n");
+        print_h14("con llegadas", runs_with, o.years);
+        print_h14("sin llegadas", runs_without, o.years);
+        std::printf("     CF3, CF12, QC2: galsim_conflict_criteria --llegadas; CC2: galsim_prestige_criteria --concordia N --llegadas\n");
     }
     if (o.check) return failed ? 1 : 0;
     return 0;

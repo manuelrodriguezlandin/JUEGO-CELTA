@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <fstream>
 #include <sstream>
@@ -16,8 +17,10 @@
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/json.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/world.hpp"
 
@@ -265,4 +268,108 @@ TEST_CASE("The month's draw: no push from our bonanza, a share from it (GF6, ADR
     CHECK(rich.push == poor.push);
     CHECK(rich.share > poor.share);
     CHECK_FALSE(arrivals.draw_of(world, neighbour_code::kOutsideCoast).exists);  // «los de fuera» never ask
+}
+
+TEST_CASE("H-F1: who goes back takes their children, born here or «de aquí», unless the other parent stays (ADR 0091)") {
+    FoundingSetup setup = create_founding(11, from_bce(300), kDataDir, with_arrivals());
+    REQUIRE(setup);
+    World& world = *setup.world;
+    ArrivalsSystem& arrivals = *setup.arrivals;
+    arrivals.force_arrival_for_test(neighbour_code::kMeira, kHunger, kMother);
+    world.step_days(1);
+    REQUIRE(arrivals.arrivals().size() == 1);
+    const Arrival a = arrivals.arrivals().front();
+    REQUIRE(a.members.size() >= 2);
+    const PersonId mother = a.members.front();
+    const std::span<const Person> all = world.people().all();
+    REQUIRE(all[mother - 1].sex == Sex::Female);
+    // Her children that came with her under de_aqui_edad are «de aquí» from the first day.
+    bool any_local = false;
+    for (std::size_t i = 1; i < a.members.size(); ++i) any_local = any_local || !arrivals.foreign(a.members[i], world.days_elapsed());
+    // A baby born here: never a member.
+    const PersonId baby = world.record_birth(Sex::Female, mother);
+    REQUIRE(baby != kNobody);
+    CHECK(world.people().all()[baby - 1].home == setup.founded);
+    // A man of here who is the father of a second baby: that one stays with him.
+    PersonId local_man = kNobody;
+    for (const PersonId id : world.people().living()) {
+        const Person& p = world.people().all()[id - 1];
+        if (p.home == setup.founded && p.sex == Sex::Male && People::age_years(p, world.days_elapsed()) >= 20 &&
+            std::find(a.members.begin(), a.members.end(), id) == a.members.end()) {
+            local_man = id;
+            break;
+        }
+    }
+    REQUIRE(local_man != kNobody);
+    const PersonId his = world.record_birth(Sex::Male, mother, local_man);
+    REQUIRE(his != kNobody);
+    const std::vector<PersonId> going = arrivals.who_leaves(world, arrivals.arrivals().front(), kLeftBack);
+    for (const PersonId m : a.members) CHECK(std::binary_search(going.begin(), going.end(), m));
+    CHECK(std::binary_search(going.begin(), going.end(), baby));
+    CHECK_FALSE(std::binary_search(going.begin(), going.end(), his));
+    arrivals.send_back_for_test(a.number);
+    world.step_days(1);
+    const Arrival& b = arrivals.arrivals().front();
+    CHECK(b.state == kBack);
+    for (const PersonId m : a.members) {
+        CHECK(world.people().all()[m - 1].home == kNoSettlement);
+        CHECK(arrivals.away(m));
+    }
+    CHECK(world.people().all()[baby - 1].home == kNoSettlement);
+    CHECK(arrivals.away(baby));
+    CHECK(std::find(b.taken.begin(), b.taken.end(), baby) != b.taken.end());
+    CHECK(world.people().all()[his - 1].home == setup.founded);
+    CHECK_FALSE(arrivals.away(his));
+    // The news: everyone who left, counted (members and the baby).
+    bool told = false;
+    for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+        if (e.kind != event_kind::kArrivalLeft || arrival_value::number_of(e.value) != a.number) continue;
+        told = true;
+        CHECK(arrival_value::left_people_of(e.value) == a.members.size() + 1);
+    }
+    CHECK(told);
+    (void)any_local;
+    // Saved and loaded with the children taken.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 3;
+    World loaded(config);
+    REQUIRE(setup_castro(loaded, 0, kDataDir));
+    REQUIRE(loaded.load(std::span<const std::byte>(save)));
+    CHECK(loaded.state_hash() == world.state_hash());
+}
+
+TEST_CASE("P1658: a couple given a place takes what it brought and food from above the host's margin, no cattle (ADR 0091)") {
+    bool seen = false;
+    for (std::uint64_t seed = 11; seed <= 40 && !seen; ++seed) {
+        FoundingSetup setup = create_founding(seed, from_bce(300), kDataDir, with_arrivals());
+        REQUIRE(setup);
+        World& world = *setup.world;
+        ArrivalsSystem& arrivals = *setup.arrivals;
+        arrivals.force_arrival_for_test(neighbour_code::kMeira, kNone, kCouple);
+        world.step_days(1);
+        if (arrivals.arrivals().size() != 1) continue;
+        step_until_decided(world, arrivals, 1);
+        const Arrival& a = arrivals.arrivals().front();
+        if (a.state != kStays) continue;
+        seen = true;
+        // The day of the vote the food told what it gave.
+        std::int64_t value = -1;
+        for (const Event& e : world.events().between(a.end_day, a.end_day)) {
+            if (e.kind == event_kind::kArrivalProvision && arrival_value::number_of(e.value) == a.number) value = e.value;
+        }
+        REQUIRE(value >= 0);
+        CHECK(arrival_value::provision_days_of(value) <= arrivals.data().params.place_food_days + 1);
+        // The new house has no cattle of its host; the host's house is never left short by it.
+        for (const HouseFood& h : setup.food->houses(world, setup.founded)) {
+            if (std::find(h.members.begin(), h.members.end(), a.woman) == h.members.end()) continue;
+            for (const Fixed heads : h.heads) CHECK(heads == Fixed::zero());
+        }
+        std::vector<PersonId> host_house;
+        for (const PersonId id : world.people().living()) {
+            if (setup.agenda->household_of(id) == setup.agenda->household_of(a.host)) host_house.push_back(id);
+        }
+        if (arrival_value::provision_gift_of(value) > 0) CHECK(arrivals.food_state(world, host_house) > larder_code::kScarce);
+    }
+    CHECK(seen);
 }

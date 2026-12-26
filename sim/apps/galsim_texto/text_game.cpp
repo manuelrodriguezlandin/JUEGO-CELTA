@@ -1229,6 +1229,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kArrivalDecided:
             case event_kind::kArrivalLeft:
             case event_kind::kOrphanArrives:
+            case event_kind::kArrivalProvision:
                 // ADR 0091 (§7.1, Iria §15.1).
                 if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
                 break;

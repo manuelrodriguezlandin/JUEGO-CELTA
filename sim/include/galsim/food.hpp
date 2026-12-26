@@ -1374,6 +1374,9 @@ private:
     // Prestige cause 12 for food that reaches a house in need on your word
     // (900, 901): +2 / +1, capped a season (recorded, applied by the prestige).
     void share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given);
+    // P1658 (ADR 0091): the day a couple or a house is given a place, what is
+    // theirs and what the house that took them in gives them.
+    void give_place(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups);
     void lend_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                    const std::vector<PersonId>& ids);
     // E3 (food_trade.cpp): each house as the barter sees it this week (one

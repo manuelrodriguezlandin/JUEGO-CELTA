@@ -1,6 +1,6 @@
 # La gente de fuera (decisión 0087 §1, ADR 0091; gente-de-fuera.md §7.1). Semilla 19, con los
 # vecinos (como juega galsim_texto): el 1 de junio llega Aetura, de la otra ladera (Xinzo), con sus
-# dos hijos, y duerme en la casa de Caturo. Es una llegada de verdad, no un gancho de prueba: la
+# dos hijos, y duerme en la casa de Clutamus (P1659: la de carácter «es de dar»). Es una llegada de verdad, no un gancho de prueba: la
 # partida se repite desde sus órdenes (texto_llegada) y se corta con guardar y cargar
 # (texto_llegada_guardar).
 seguir

@@ -990,6 +990,7 @@ std::int64_t castro_heads(const World& world, const FoodSystem& food, Settlement
 }
 
 bool g_conflicts = true;
+bool g_arrivals = false;  // --llegadas: the people from outside on (GF10 of ADR 0091, P1650)
 std::string g_data = GALSIM_DATA_DIR;  // --datos DIR: a copy of data/ to try values (W12, P775)
 
 bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool detail, bool neighbours = true) {
@@ -997,6 +998,7 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = g_conflicts;
+    options.arrivals = g_arrivals && neighbours;
     FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
     if (!setup || setup.neighbours == nullptr || (neighbours && !setup.neighbours->enabled())) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -2515,6 +2517,8 @@ int main(int argc, char** argv) {
             detail = std::atoll(argv[++i]);
         } else if (a == "--sin-conflictos") {
             g_conflicts = false;
+        } else if (a == "--llegadas") {
+            g_arrivals = true;
         } else if (a == "--datos" && i + 1 < argc) {
             g_data = argv[++i];
         } else if (a == "--largas" && more) {

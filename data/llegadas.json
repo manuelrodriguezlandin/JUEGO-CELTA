@@ -643,6 +643,15 @@
    "nota": "El primer día de este mes (tras la siega) se mira la vuelta."
   },
   {
+   "id": "sitio_comida_dias_max",
+   "tipo": "parametro",
+   "unidad": "dias",
+   "valor": 90,
+   "certeza": "equilibrio",
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Tope de lo que la casa que acoge da a la casa nueva al darle sitio: días de lo que come la casa nueva, sacados solo de lo que tenga por encima de su margen (§17.3, P1658)."
+  },
+  {
    "id": "grupo_hambre",
    "tipo": "grupo",
    "causa": "hambre",

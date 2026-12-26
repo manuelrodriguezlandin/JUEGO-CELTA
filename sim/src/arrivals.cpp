@@ -135,6 +135,7 @@ const ParamSlot kArrivalParameters[] = {
     GALSIM_INT("vuelta_hambre", "hambre", 0, 100, p.back_hunger),
     GALSIM_FIX("vuelta_prob", "proporcion", 0, 1, p.back_chance),
     GALSIM_INT("vuelta_mes", "mes", 1, 12, p.back_month),
+    GALSIM_INT("sitio_comida_dias_max", "dias", 30, 180, p.place_food_days),
 };
 
 #undef GALSIM_INT
@@ -453,6 +454,7 @@ void ArrivalsSystem::rebuild_derived() {
         }
         if ((a.state == kGone || a.state == kEarly || a.state == kBack) && a.origin != neighbour_code::kAltoDoCastro) {
             for (const PersonId m : a.members) away_.push_back(m);
+            for (const PersonId m : a.taken) away_.push_back(m);
         }
     }
     std::sort(lodgers_.begin(), lodgers_.end());
@@ -607,7 +609,8 @@ PersonId ArrivalsSystem::choose_host(const World& world, std::span<const PersonI
         return best;
     }
     // 2. Without kin, the house with most food over its margin that is not
-    //    short (P1560; the core has no «house that heads the castro»: ADR 0091).
+    //    short (P1560; the core has no «house that heads the castro»: ADR 0091),
+    //    a house whose head «es de dar» first (P1659: generosity above zero).
     if (food_ == nullptr || !food_->enabled_for(settlement_)) {
         for (const PersonId id : people.living()) {
             if (all[id - 1].home == settlement_ && !mine(id) && !guest(id) && houses[id - 1] != exclude_house) return id;
@@ -616,6 +619,7 @@ PersonId ArrivalsSystem::choose_host(const World& world, std::span<const PersonI
     }
     PersonId host = kNobody;
     std::int64_t best_over = 0;
+    bool best_giving = false;
     for (const HouseFood& h : food_->houses(world, settlement_)) {
         if (h.house == exclude_house || h.members.empty()) continue;
         if (std::any_of(h.members.begin(), h.members.end(), [&](PersonId id) { return mine(id); })) continue;
@@ -625,9 +629,11 @@ PersonId ArrivalsSystem::choose_host(const World& world, std::span<const PersonI
         if (food_state(world, h.members) <= larder_code::kScarce) continue;
         const std::int64_t just = food_->just_kcal(world, settlement_, h, today);
         const std::int64_t over = h.food + h.acorns - food_->margin_line(just, h.need_day, 0);
-        if (host == kNobody || over > best_over) {
+        const bool giving = assembly_ != nullptr && assembly_->generosity_of(world, head) > Fixed::zero();
+        if (host == kNobody || (giving && !best_giving) || (giving == best_giving && over > best_over)) {
             host = head;
             best_over = over;
+            best_giving = giving;
         }
     }
     return host;
@@ -969,18 +975,85 @@ void ArrivalsSystem::orphans(World& world) {
     }
 }
 
+std::vector<PersonId> ArrivalsSystem::who_leaves(const World& world, const Arrival& a, std::uint8_t why) const {
+    const People& people = world.people();
+    const std::span<const Person> all = people.all();
+    const std::int64_t today = world.days_elapsed();
+    const auto here = [&](PersonId id) {
+        return id != kNobody && id <= all.size() && !all[id - 1].is_dead() && all[id - 1].home == settlement_;
+    };
+    std::vector<PersonId> going;
+    for (const PersonId id : a.members) {
+        if (!here(id)) continue;
+        // Who became «de aquí» stays (going back by hunger only takes the «de fuera»);
+        // a child among them goes with its parents below (H-F1).
+        if (why == kLeftBack && !foreign(id, today)) continue;
+        going.push_back(id);
+    }
+    std::sort(going.begin(), going.end());
+    const auto goes = [&](PersonId id) { return std::binary_search(going.begin(), going.end(), id); };
+    // H-F1: whoever has a partner here who does not go stays with them.
+    if (demography_ != nullptr) {
+        for (bool changed = true; changed;) {
+            changed = false;
+            for (std::size_t i = 0; i < going.size(); ++i) {
+                const PersonId partner = demography_->partner_of(going[i]);
+                if (partner != kNobody && here(partner) && !goes(partner)) {
+                    going.erase(going.begin() + static_cast<std::ptrdiff_t>(i));
+                    changed = true;
+                    break;
+                }
+            }
+        }
+    }
+    if (going.empty()) return going;
+    // H-F1: the children under adult_age living here go with them (also the
+    // ones born here, and the ones come under de_aqui_edad), unless a parent
+    // of theirs stays here.
+    const std::int32_t adult = agenda_ != nullptr ? agenda_->data().params.adult_age : 16;
+    const auto minor = [&](PersonId id) { return here(id) && People::age_years(all[id - 1], today) < adult; };
+    for (bool changed = true; changed;) {
+        changed = false;
+        std::vector<PersonId> kids;
+        for (const PersonId m : a.members) {
+            if (minor(m) && !goes(m)) kids.push_back(m);
+        }
+        for (const PersonId g : going) {
+            for (const PersonId c : people.children_of(g)) {
+                if (minor(c) && !goes(c)) kids.push_back(c);
+            }
+        }
+        std::sort(kids.begin(), kids.end());
+        kids.erase(std::unique(kids.begin(), kids.end()), kids.end());
+        for (const PersonId c : kids) {
+            const Person& q = all[c - 1];
+            const bool parent_stays = (here(q.mother) && !goes(q.mother)) || (here(q.father) && !goes(q.father));
+            if (parent_stays) continue;
+            going.insert(std::upper_bound(going.begin(), going.end(), c), c);
+            changed = true;
+        }
+    }
+    return going;
+}
+
 void ArrivalsSystem::leave(World& world, Arrival& a, std::uint8_t why) {
-    const std::span<const Person> all = world.people().all();
     const bool to_mother = a.origin == neighbour_code::kAltoDoCastro && world.settlements().contains(mother_);
+    const std::vector<PersonId> going = who_leaves(world, a, why);
     std::uint8_t gone = 0;
     PersonId lead = kNobody;
+    // The members first (who leads them goes first in the log), then the children.
+    std::vector<PersonId> order;
     for (const PersonId id : a.members) {
-        if (all[id - 1].is_dead() || all[id - 1].home != settlement_) continue;
-        // Who became «de aquí» stays (going back by hunger only takes the «de fuera»).
-        if (why == kLeftBack && !foreign(id, world.days_elapsed())) continue;
+        if (std::binary_search(going.begin(), going.end(), id)) order.push_back(id);
+    }
+    for (const PersonId id : going) {
+        if (std::find(a.members.begin(), a.members.end(), id) == a.members.end()) order.push_back(id);
+    }
+    for (const PersonId id : order) {
         const bool ok = to_mother ? world.move_person(id, mother_, event_kind::move_reason::kReturn)
                                   : world.leave_world(id, event_kind::move_reason::kReturn);
         if (!ok) continue;
+        if (std::find(a.members.begin(), a.members.end(), id) == a.members.end()) a.taken.push_back(id);
         if (lead == kNobody) lead = id;
         if (gone < 255) ++gone;
     }
@@ -1139,6 +1212,13 @@ void ArrivalsSystem::go_back(World& world) {
 void ArrivalsSystem::on_dawn(World& world) {
     if (!enabled_ || neighbours_ == nullptr || !neighbours_->enabled()) return;
     const std::int64_t today = world.days_elapsed();
+    if (send_back_ != 0) {
+        const std::uint32_t number = std::exchange(send_back_, 0);
+        if (number <= arrivals_.size() && arrivals_[number - 1].state != kGone) {
+            leave(world, arrivals_[number - 1], kLeftBack);
+            rebuild_derived();
+        }
+    }
     const std::size_t before = arrivals_.size();
     orphans(world);
     depart(world);
@@ -1243,7 +1323,7 @@ std::int8_t ArrivalsSystem::reason_which(const World& world, const Arrival& /*ar
 // ------------------------------------------------------------------ save
 
 namespace {
-constexpr std::uint32_t kBlockVersion = 1;
+constexpr std::uint32_t kBlockVersion = 2;  // 2: Arrival::taken (H-F1)
 }
 
 std::uint64_t ArrivalsSystem::state_hash() const noexcept {
@@ -1265,6 +1345,8 @@ std::uint64_t ArrivalsSystem::state_hash() const noexcept {
         h = hash_mix(h, a.has_kin ? 1U : 0U);
         h = hash_mix(h, a.members.size());
         for (const PersonId m : a.members) h = hash_mix(h, m);
+        h = hash_mix(h, a.taken.size());
+        for (const PersonId m : a.taken) h = hash_mix(h, m);
         h = hash_mix(h, a.woman);
         h = hash_mix(h, a.man);
         h = hash_mix(h, a.host);
@@ -1322,6 +1404,8 @@ void ArrivalsSystem::save(Writer& out) const {
         out.boolean(a.has_kin);
         out.u32(static_cast<std::uint32_t>(a.members.size()));
         for (const PersonId m : a.members) out.u32(m);
+        out.u32(static_cast<std::uint32_t>(a.taken.size()));
+        for (const PersonId m : a.taken) out.u32(m);
         out.u32(a.woman);
         out.u32(a.man);
         out.u32(a.host);
@@ -1406,6 +1490,13 @@ bool ArrivalsSystem::load(Reader& in) {
             const PersonId id = in.u32();
             if (id == kNobody) return false;
             a.members.push_back(id);
+        }
+        const std::uint32_t taken = in.u32();
+        if (!in.ok() || taken > 255 || taken > in.remaining() / 4) return false;
+        for (std::uint32_t m = 0; m < taken; ++m) {
+            const PersonId id = in.u32();
+            if (id == kNobody) return false;
+            a.taken.push_back(id);
         }
         a.woman = in.u32();
         a.man = in.u32();
@@ -1492,6 +1583,7 @@ void ArrivalsSystem::after_load(const World& world) {
     bool bad = false;
     for (const Arrival& a : arrivals_) {
         for (const PersonId m : a.members) bad = bad || m > n;
+        for (const PersonId m : a.taken) bad = bad || m > n;
         bad = bad || a.host > n || a.woman > n || a.man > n;
     }
     for (const Newcomer& c : newcomers_) bad = bad || c.person > n;

@@ -1858,6 +1858,113 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
     return events.size();
 }
 
+void FoodSystem::give_place(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups) {
+    const std::int64_t today = world.days_elapsed();
+    const SettlementId sid = castro.id;
+    const auto group_with = [&](PersonId id) {
+        for (std::size_t g = 0; g < groups.size(); ++g) {
+            if (std::find(groups[g].begin(), groups[g].end(), id) != groups[g].end()) return g;
+        }
+        return groups.size();
+    };
+    for (const Arrival& a : arrivals_->arrivals()) {
+        if (a.end_day != today || a.state != arrival_code::kStays || !a.decision ||
+            (a.group != arrival_code::kCouple && a.group != arrival_code::kHouse)) {
+            continue;
+        }
+        std::size_t mine = groups.size();
+        for (const PersonId m : a.members) {
+            mine = group_with(m);
+            if (mine < groups.size()) break;
+        }
+        const std::size_t host = group_with(a.host);
+        if (mine >= groups.size() || host >= groups.size() || mine == host) continue;
+        // 1. What they hold was the host's house's (shared by units while they
+        //    were guests): it goes back to the host, the herd included (H-F2:
+        //    only their own cattle would go with them; they bring none yet, P1559).
+        Share& to_host = share(a.host);
+        for (const PersonId id : groups[mine]) {
+            Share& s = share(id);
+            to_host.food += s.food;
+            for (std::size_t k = 0; k < kClasses; ++k) to_host.classes[k] += s.classes[k];
+            to_host.acorns += s.acorns;
+            to_host.reserve += s.reserve;
+            for (std::size_t k = 0; k < kCrops; ++k) {
+                to_host.seed_g[k] += s.seed_g[k];
+                to_host.area_m2[k] += s.area_m2[k];
+            }
+            for (std::size_t k = 0; k < kSpecies; ++k) to_host.heads[k] += s.heads[k];
+            s.food = 0;
+            s.classes = {};
+            s.acorns = 0;
+            s.reserve = 0;
+            s.seed_g = {};
+            s.area_m2 = {};
+            s.heads = {};
+        }
+        // 2. Their food: what they brought and is left (their need for the days
+        //    it was meant for, less the days they ate in the host's house), and
+        //    lo justo until the harvest, up to sitio_comida_dias_max days, only from
+        //    what the host's house has above its margin and never below C.
+        const HouseFood theirs = group(world, groups[mine], today);
+        const HouseFood hosts = group(world, groups[host], today);
+        const std::int64_t need = theirs.need_day;
+        if (need <= 0) continue;
+        const ArrivalParams& ap = arrivals_->data().params;
+        const std::int64_t brought_days = arrivals_->brought_days(a.members.front());
+        const std::int64_t left = need * std::max<std::int64_t>(0, brought_days - (today - a.day));
+        const std::int64_t want = std::min(just_kcal(world, sid, theirs, today), need * ap.place_food_days);
+        const std::int64_t host_food = hosts.food + hosts.acorns;
+        const std::int64_t floor_c = hosts.need_day * ap.scarce_days;
+        const std::int64_t over = host_food - margin_line(just_kcal(world, sid, hosts, today), hosts.need_day, 0);
+        const std::int64_t back = std::clamp<std::int64_t>(std::min(left, host_food - floor_c), 0, hosts.food);
+        const std::int64_t gift = std::clamp<std::int64_t>(std::min(want - back, over - back), 0, hosts.food - back);
+        const std::int64_t food_out = back + gift;
+        Share& to_new = share(groups[mine].front());
+        std::int64_t rest = food_out;
+        for (const PersonId id : groups[host]) {
+            if (rest <= 0) break;
+            Share& s = share(id);
+            const std::int64_t taken = std::min(s.food, rest);
+            if (taken <= 0) continue;
+            s.food -= taken;
+            food_classes::Classes moved{};
+            food_classes::take_give(s.classes, taken, &moved);
+            for (std::size_t k = 0; k < kClasses; ++k) to_new.classes[k] += moved[k];
+            to_new.food += taken;
+            rest -= taken;
+        }
+        // 3. The seed of their first field, crop by crop, with the same rule:
+        //    the host's grain of that crop above its own seed and margin, out of
+        //    what is left above the host's margin.
+        std::int64_t budget = std::max<std::int64_t>(0, over - food_out);
+        bool seed = false;
+        for (std::size_t crop = 0; crop < kCrops && budget > 0; ++crop) {
+            const HouseFood now_theirs = group(world, groups[mine], today);
+            const HouseFood now_hosts = group(world, groups[host], today);
+            const std::int64_t lack = seed_lack(world, sid, now_theirs, crop);
+            if (lack <= 0) continue;
+            std::int64_t amount = std::min({lack, seed_lack_spare(world, sid, now_hosts, crop).second, budget});
+            const std::uint8_t mask = static_cast<std::uint8_t>(1U << crop);
+            for (const PersonId id : groups[host]) {
+                if (amount <= 0) break;
+                Share& s = share(id);
+                food_classes::Classes moved{};
+                const std::int64_t taken = food_classes::take_share(s.classes, std::min(amount, s.food), mask, &moved);
+                if (taken <= 0) continue;
+                s.food -= taken;
+                for (std::size_t k = 0; k < kClasses; ++k) to_new.classes[k] += moved[k];
+                to_new.food += taken;
+                amount -= taken;
+                budget -= taken;
+                seed = true;
+            }
+        }
+        world.record_event(event_kind::kArrivalProvision, a.members.front(), a.host,
+                           arrival_value::provision(a.number, food_out / need, food_out >= want && want > 0, seed, gift / need));
+    }
+}
+
 void FoodSystem::on_day(World& world) {
     acorns_filled_.clear();
     harvested_today_.clear();
@@ -2399,6 +2506,8 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
     // vecinos"): the house with most weeks of food, if it has more than
     // ayuda_semanas_minimas, gives it ayuda_dias days of its need. Moves food
     // between shares, so the ledger does not change.
+    // P1658: a couple or a house given a place today, before anything moves food.
+    if (arrivals_ != nullptr && arrivals_->enabled() && arrivals_->settlement() == sid) give_place(world, castro, groups);
     // E2c-2 (§16.4): the weekly help between kin, before P118 (the last resort).
     if (lending_ && p.ask_houses > 0 && today % 7 == 0) lend_week(world, castro, groups, ids);
     // E3 (§17.5): the weekly barter, after the help between kin, before P118.
