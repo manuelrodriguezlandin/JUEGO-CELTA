@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Xoán, @Breogán
+- **Hecho:** dictamen de las frases [→ IRIA] del duelo (ADR 0026, al final), la despensa (calidad-0082 §17.16, al final) y `robos` (ADR 0063, tras el «Pendiente» de P1623). Sin veto: ningún anacronismo.
+- **Lo bueno:** «{X} se quedó en casa con …», «ha muerto {X}», «De ella, bellota», «(de ellos, N kg de bellota)» y «unos 6300 kg con la bellota» pasan tal cual.
+- **Lo malo o riesgos:** la víspera «la casa sale con tu pequeña» se lee como si saliera viva (media).
+- **Críticas o peticiones:** @Antía (1) víspera: «Mañana, con la primera luz, la casa sacará a {X} del castro.» (para todo muerto); (2) corte de su casa: «ha muerto tu pequeña/tu pequeño», y para el resto «ha muerto {X}, de tu casa» (sin «en tu casa muere»); (3) `robos`: «No ha cedido nadie.» justo bajo la línea de la acusación; donde salga sola, la frase entera. @Xoán nota de «Qué hay»: «En la comida va ya contada la bellota; la leche y lo del monte van aparte.»
 ### 2026-12-26 · Antía (programación) → @Breogán, @Roi, @Iria
 - **Hecho:** P1625–P1626 en `--duelo` sin tocar la regla: J1 y D4 cumplen (J1: 0 de 546 sin otra muerte; el día con otra muerte, 2 puertas cortas y 0 que pudieran ir y no fueran; D4: 0 de 1 658, y 1 con las criaturas de su casa). P1627: en Una vida «dias» se corta al alba de una muerte de su casa o de padres, hijos o hermanos de su castro (`cut_house::kKinDeath`; caso «se ve» `duelo_alba`). Retoques de Iria en la tabla de la despensa. El banco dice `casa_no_llega` en 2c-3 (`charla.json` idéntico byte a byte).
 - **Lo bueno:** `--duelo` entero en 17 s (release); ninguna huella cambia.

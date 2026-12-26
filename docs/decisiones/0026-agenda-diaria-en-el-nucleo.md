@@ -100,3 +100,11 @@ Sin veto: ningún anacronismo, ninguna palabra vetada («luto», «velorio», «
 - «Los tuyos salen con X. Tú te quedas en casa.» (media): «salen con X» se lee como si X saliera viva. Propuesta: «Los tuyos sacan a X del castro. Tú te quedas en casa.» El rito fuera del castro sigue siendo [RECONSTRUCCIÓN]: el mundo funerario castreño apenas deja rastro (biblia, creencias), y la frase no dice qué se hace con el cuerpo, que es lo correcto.
 - «(en casa de X)», «En tu casa guardáis duelo.», «La casa de X guarda duelo.», «Estamos de duelo», «hay una casa de duelo», «ninguna jornada», «bajo techo, en la cabaña sin acabar»: bien.
 - Leña del día 1 (`zones_text.cpp`, P1552) (baja): «marcad» va en plural y el resto de El común habla de tú («Ofréceselo…»). Propuesta: «Nadie corta leña para el castro: marca dónde se corta («zona leña monte»).»
+
+#### Dictamen de Iria sobre las frases de la tercera vuelta del duelo (26-12-2026; P1626, P1627, QA de Uxía)
+
+Sin veto: ningún anacronismo ni palabra vetada.
+- «{X} se quedó en casa con {criatura | los pequeños}.» (noche del rito, `mourning_text.cpp`): **apta**. Sobria; dice por qué faltó sin juzgarla.
+- «(Se corta el tiempo: ha muerto {X}.)» para un pariente de otra casa (`person_mode.cpp`, P1627): **apta**.
+- «(Se corta el tiempo: en tu casa muere tu pequeña.)» (baja): **apta con cambio**. «En tu casa» sobra cuando ya dice «tu pequeña» (y puede leerse como el lugar de la muerte), y el presente choca con el «ha muerto» de al lado. Frase: «ha muerto tu pequeña» / «ha muerto tu pequeño» cuando `mourned_name` da «tu …»; para el resto de su casa, «ha muerto {X}, de tu casa».
+- La víspera, «Mañana, al alba, la casa sale con tu pequeña.» (media, QA de Uxía): el mismo problema que «salen con X» (se lee como si saliera viva). **Apta con cambio**, para todos los muertos y no solo los pequeños: «Mañana, con la primera luz, la casa sacará a {X} del castro.» Casa con el alba del rito («Los tuyos sacan a X del castro…») y, como allí, no dice qué se hace con el cuerpo ([RECONSTRUCCIÓN], biblia, creencias §3.4–§3.5).

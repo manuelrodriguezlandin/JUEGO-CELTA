@@ -775,3 +775,8 @@ _Lo de §17.14 que no es del robo (puntos 5–12 y la tabla de paradas). Los pun
 - Retoque 1 (`larder_text.cpp:798`): «… con la bellota (N kg de bellota)» repite la palabra; propongo «… (de ellos, N kg de bellota)».
 - Retoque 2 (`larder_text.cpp:788`): la columna «Comida (con la bellota)» convive con otra «Bellota»; si esta es la misma bellota ya sumada, conviene rotularla «de ella, bellota» o quitarla para que nadie la sume dos veces. Si es otra cosa (la que no cabe), dilo en el rótulo.
 - Banco: la plantilla 2c-3 «A {los_de} no les llega hasta la siega» lleva ya `si: comida_no_llega` (la condición existe, §tabla de condiciones). Falta pasar el generador (Antía).
+
+**Dictamen de Iria sobre las frases de la despensa tras los retoques (26-12-2026).** Sin veto.
+- Columna «De ella, bellota» y «unos 2500 kg (de ellos, 119 kg de bellota)» (`larder_text.cpp:788`, `:798`): **aptas**; son mis retoques de arriba, bien aplicados.
+- Maqueta de Xoán, tarjeta Comida «unos 6300 kg con la bellota»: **apta** (sale de la misma fila «Castro»).
+- Nota de la maqueta «La comida lleva dentro la bellota; la leche y lo del monte van aparte.» (baja): **apta con cambio**; «lleva dentro» se lee como si la bellota estuviera dentro de otro alimento. Frase: «En la comida va ya contada la bellota; la leche y lo del monte van aparte.»
