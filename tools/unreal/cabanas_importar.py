@@ -1033,7 +1033,16 @@ def import_animals(source_dir, dest):
 
 def main():
     sets = [(src, dest) for src, dest in SETS if os.path.isfile(os.path.join(src, "manifiesto.json"))]
-    if not sets:
+    # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
+    only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
+    if only:
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0])]
+        lost = [name for name in only if name not in known]
+        if lost:
+            raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
+        sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
+    with_animals = not only or os.path.basename(ANIMALS[0]) in only
+    if not sets and not with_animals:
         raise Failure("no hay manifiesto en game/Fuentes: genera las piezas con tools/render/cabanas_juego.py")
     unreal.EditorAssetLibrary.make_directory(MATERIALS)
     master = make_master()
@@ -1081,7 +1090,7 @@ def main():
             except Exception:  # noqa: BLE001 - one broken piece does not stop the others
                 problems.append("%s: excepcion de Python:\n%s" % (piece["nombre"], traceback.format_exc()))
         unreal.EditorAssetLibrary.save_directory(dest, True, True)
-    if os.path.isfile(os.path.join(ANIMALS[0], "manifiesto.json")):
+    if with_animals and os.path.isfile(os.path.join(ANIMALS[0], "manifiesto.json")):
         found, meshes, skeletons, anims = import_animals(*ANIMALS)
         problems += found
         done += meshes
