@@ -21,8 +21,10 @@
 # -Altura <m>, -Angulo <deg below the horizon> and -Mirar <east>,<north> (m from the croa) start the camera close
 # (with -Command, not -File, so that PowerShell reads the pair); -Rumbo 168 turns the camera
 # to that compass bearing; -Recorrido castro+zonas+persona:18+clic+rueda opens the
-# interface step by step from second 25 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
+# interface step by step from second 15 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
 # (primera_juego_02.png, _03...). -SinVentana draws off screen: nobody's mouse or keys can change the pictures of a tour.
+# -SinParar: the clock does not wait on the day of the huts (always so with -Recorrido, -Seguir, -Velocidad or -SinVentana).
+# In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), huellas:3 (the newest trail, 3 m above).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
@@ -66,6 +68,7 @@ param(
     [int]$CapturaCada = 0,
     [string]$Recorrido = "",
     [switch]$SinVentana,
+    [switch]$SinParar,
     [switch]$Vida,
     [switch]$Info,
     [switch]$Portatil,
@@ -257,6 +260,8 @@ function Invoke-Juego {
     if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
     if ($SinVentana) { $Arguments += "-RenderOffscreen" }
     if ($Vida) { $Arguments += "-LethesVida" }
+    # The day of the huts the clock waits for the player to choose their sites: not in a measure nor a tour.
+    if ($Recorrido -ne "" -or $Seguir -gt 0 -or $Velocidad -ne "1" -or $SinVentana -or $SinParar) { $Arguments += "-LethesSinParar" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {
         Write-Host ("   Modo portatil (0090): calidad baja, DirectX 11, " + $ResX + "x" + $ResY + ", sin Nanite, texturas a la mitad, " +

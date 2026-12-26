@@ -15,6 +15,7 @@
 class ALethesAnimal;
 class ALethesHut;
 class ALethesPerson;
+class ALethesTracks;
 class FLethesPlaces;
 class UAnimSequence;
 class UGalSimSubsystem;
@@ -82,6 +83,9 @@ public:
 	// A hut where somebody sleeps today, or none yet.
 	ALethesHut* AnyLivedIn() const;
 
+	// The newest trail of a theft on the ground, or none (the tests look at it).
+	ALethesTracks* NewestTracks() const;
+
 private:
 	void FindMannequin();
 	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
@@ -91,13 +95,17 @@ private:
 	// of each slot at x1.
 	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
 	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places);
+	// The footprints of the thefts of the last days (docs/tareas-pc.md 3.29).
+	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places);
+	// Where the beasts of a house spend the night: by its dwelling, or a corner of the croa.
+	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
 	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
 		const FLethesPlaces& Places, FName& OutArea) const;
 	FVector HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVector2D& OutCentre, float& OutDiameter) const;
 	bool FastForward() const;
 	UAnimSequence* GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare, bool bMinding,
-		const FGalSimSnapshot& Snapshot);
+		const FGalSimSnapshot& Snapshot, FString& OutObject);
 	void SetPaused(bool bPaused);
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
@@ -118,6 +126,9 @@ private:
 
 	UPROPERTY()
 	TMap<int64, TObjectPtr<ALethesAnimal>> Animals; // by house, species and number (AnimalKey)
+
+	UPROPERTY()
+	TMap<int32, TObjectPtr<ALethesTracks>> Tracks; // by the number of the theft
 
 	// The animation of each gesture of game/Datos/gestos.json, loaded once (null while it has none).
 	UPROPERTY()

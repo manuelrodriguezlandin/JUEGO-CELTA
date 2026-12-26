@@ -147,6 +147,7 @@ size_t galsim_game_warning_text(const galsim_game* game, uint32_t index, char* o
 #define GALSIM_PANEL_ASSEMBLY 18u /* «asamblea» */
 #define GALSIM_PANEL_ORDERS 19u  /* «mis-ordenes» */
 #define GALSIM_PANEL_PLAN 20u    /* «plan» (with the neighbours) */
+#define GALSIM_PANEL_SITES 21u   /* «sitios»: the card of the huts to place as the orders of today leave it */
 size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* out, size_t capacity);
 
 /*

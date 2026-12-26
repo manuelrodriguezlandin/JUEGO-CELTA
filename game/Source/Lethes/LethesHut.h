@@ -34,6 +34,15 @@ public:
 	// Whether the work is drawn as a hut (a type of the table with a plot of its own).
 	static bool IsDrawn(const FGalSimWork& Work);
 
+	// Where a hut stands on the plot under a point: on the ground, with the plot's small shift and its door (yaw 0 the
+	// door to +X); DoorDegrees, the bearing of the core if it gives one (0: none). The one rule of the huts and of the
+	// sites to choose (ALethesSites).
+	static FTransform PlotPose(const UWorld* World, const FLethesPlaces& Places, const FVector2D& PositionCm, float DoorDegrees,
+		double FallbackZ, const AActor* Ignore);
+
+	// Whether a dwelling of that interior diameter takes the pieces of 4 m (else those of 5).
+	static bool IsSmall(float InDiameterCm);
+
 	// Places the hut on its plot and shows the layers of the day. Cheap when nothing changed.
 	void ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places);
 

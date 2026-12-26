@@ -390,6 +390,14 @@ static void check_sites(galsim_game* game) {
             if (sites[i].site == second) given = sites[i].chosen_by;
         }
         EXPECT(given == houses[0]);
+        /* The card after the order (the one of the report is of the morning): that house has its site. */
+        EXPECT(galsim_game_sheet(game, GALSIM_PANEL_SITES, 0, line, TEXT_MAX) > 0 && strstr(line, "→ sin elegir") != NULL);
+        given = 0;
+        for (count = 0; line[count] != '\0'; ++count) given += strncmp(line + count, "→ sin elegir", strlen("→ sin elegir")) == 0;
+        EXPECT(given == n);
+        EXPECT(galsim_game_sheet(other_game, GALSIM_PANEL_SITES, 0, line, TEXT_MAX) > 0);
+        for (count = 0; line[count] != '\0'; ++count) given -= strncmp(line + count, "→ sin elegir", strlen("→ sin elegir")) == 0;
+        EXPECT(given == 1u);
         galsim_game_destroy(other_game);
     }
 }

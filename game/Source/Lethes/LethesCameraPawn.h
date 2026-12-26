@@ -39,6 +39,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Lethes|Camera")
 	void LookAt(const FVector& GroundPoint);
 
+	// The same from a height and a pitch (metres above the ground, degrees; the sites of the huts are seen from above).
+	void LookFrom(const FVector& GroundPoint, double InHeightCm, double InPitchDeg);
+
 	// Keeps a person in the middle of the view (P1320); 0 lets her go.
 	UFUNCTION(BlueprintCallable, Category = "Lethes|Camera")
 	void FollowPerson(int32 PersonId);

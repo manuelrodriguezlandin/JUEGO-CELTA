@@ -1178,6 +1178,7 @@ enum class EGalSimSheet : uint8
 	Assembly = 18,
 	Orders = 19,
 	Plan = 20,
+	Sites = 21,
 };
 
 USTRUCT(BlueprintType)
@@ -1458,6 +1459,38 @@ struct GALSIMRUNTIME_API FGalSimSitesView
 	TArray<FGalSimSitePlot> Plots; // every solar of the castro for every house of the card
 };
 
+// A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
+// robbed: the text says it when the castro knows it.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimTheft
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0; // the night of the theft (days elapsed)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Number = 0; // the number of "robos"
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 HouseMember = 0; // someone of the house robbed
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Trail = 255; // GALSIM_TRAIL_...: 0 to one neighbour, 4 wiped by the rain, 5 lost in the river, 6 not followed, 7 to several
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bRained = false; // that night or the morning after: the prints are not fresh
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Thieves = 0; // 0: unknown
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bOpen = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Heads; // that left the enclosure: cattle, sheep, goats, pigs
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -1482,6 +1515,7 @@ struct FGalSimSnapshot
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	FGalSimLarderView LarderView;           // D5: the larder v2, while watched (UGalSimSubsystem::WatchLarder)
 	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
+	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
 	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)

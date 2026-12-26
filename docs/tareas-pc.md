@@ -77,10 +77,11 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **Con `main` hasta 8cf64d0a (26-12, 19:30):** núcleo y editor compilan y **139 de 139** pruebas. De las 3 lentas, **`rendimiento_sistemas_6000` no cumple aquí**: 27–30 s (tope 25), y `rendimiento_texto` falló una vez y pasó a la siguiente. No es de los cambios: la versión de antes de juntar (f7b24877), medida a la vez, da lo mismo (3 000 fundadores, 8,8 y 8,9 s antes y 8,5 y 8,6 ahora; 6 000, 23,1 antes y 23,1 ahora). El portátil iba más lento que por la mañana (11,7 s las tres), en parte con batería; repetirlas enchufado y en frío.
 - **Las pruebas, más deprisa:** `galsim_tests` tarda casi 6 min de los que dura todo; se puede partir con `-first=` y `-last=` (494 casos) en varias ventanas a la vez, y el resto con `ctest -j 6 -E "^galsim_tests$"`. Las lentas, siempre solas.
 - ✅ **§3.32, los interiores:** montados y vistos en Unreal de día, en la velada y de noche; lo hecho y lo que falta, allí. De paso, la gente ya no sube a los tejados.
+- ✅ **§3.29, §3.30 (elegir sitio) y §3.31 (en la mano), 26-12, 21:00:** huellas del robo, sitios de las cabañas y herramientas, montados y vistos; el detalle, en cada tarea. Núcleo y editor compilan y **139 de 139** pruebas; de las 3 lentas, `rendimiento_sistemas_6000` sigue sin cumplir aquí (25,7 s, tope 25).
 - **`primera.ps1 -SinVentana`** dibuja sin ventana: en dos recorridos los paneles salieron cerrados y la cámara movida, seguramente porque alguien usaba el ratón o las teclas en la ventana; sin ventana salió bien a la primera.
 - **Para Xoán:** `LethesFundido`; en los refugios bajos, a quien está dentro de pie le asoma la cabeza por la cubierta (hace falta la postura sentada o tumbada); el tiempo del día no cabe bajo la estación («Llueve por la tarde, en la…», queda en el rótulo al pasar el ratón).
 - **Para Antía:** `EGalSimSheet` y `FGalSimSheet` se llaman igual en Python (aviso, no rompe). Al empezar Una vida, el panel de respuesta enseña las instrucciones del texto («escribe «ayuda»», «> seguir · hacer <tarea>…»; `person_mode.cpp`), que en Unreal no se pueden teclear y tapan el centro de la pantalla: habría que quitarlas de lo que recibe la interfaz. Lo mismo con «Escribe «meta <n.º>»…» (Asamblea) y ««sitios <casa>» enseña…» (Zonas): piden botones. «Alluquius [119]» no es un fallo: hay dos vivos con ese nombre (30 y 8 años).
-- **Ayudas de prueba nuevas:** `primera.ps1 -SoloJugar` (abre el juego sin rehacer el nivel), `-Altura`, `-Angulo`, `-Rumbo`, `-Mirar`, `-CapturaCada` y `-Recorrido castro+zonas+persona:18+casa+clic` (en Una vida, `elegir:2+rueda`).
+- **Ayudas de prueba nuevas:** `primera.ps1 -SoloJugar` (abre el juego sin rehacer el nivel), `-Altura`, `-Angulo`, `-Rumbo`, `-Mirar`, `-CapturaCada` y `-Recorrido castro+zonas+persona:18+casa+clic` (en Una vida, `elegir:2+rueda`). Pasos nuevos: `sitios`, `sitio:5` (`:cerca`, las estacas), `dar:5`, `huellas:2` (`:0`, `:1` o `:2`, el estado) y `mano` (`:SM_Herr_Hoz`).
 - **Lo importado no se sube** (`game/.gitignore`): `Content/Castro`, `Interfaz`, `Slate`, `Terreno/Capas` y `Terreno/Sustitutos` se generan en cada PC. El editor añade líneas a `DefaultEngine.ini` (con una clave de Android): se apartan con `git stash`, no se suben.
 - **Firma de los commits:** el git del portátil lleva el nombre y el correo del director y el repositorio es público; se firma con `git -c user.name=Claude -c user.email=noreply@anthropic.com commit`.
 
@@ -1062,9 +1063,15 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 2. Nada cambia en pantalla ni en el registro; el tiempo de lectura de la foto (`GetLastReadMilliseconds`) es el de antes mientras nadie llame a `WatchLarder`.
 3. Apunta el resultado en una rama `claude/pc-despensa-d5`.
 
-### 3.29 ⏳ Las huellas que borra la lluvia en Unreal, por montar en el PC (U3c; Xoán, 24-12-2026; rama `claude/xoan-huellas`)
+### 3.29 ✅ Las huellas que borra la lluvia en Unreal: montadas en el portátil (26-12); falta juzgarlas en el PC del hermano (U3c; Xoán, 24-12-2026; rama `claude/xoan-huellas`)
 
 **Qué es:** calcas (decals) **propias** de huella en barro para el robo de U3c: vaca, oveja, cabra, cerdo, pie descalzo y zapato bajo de cuero, cada una en tres pasos (`Fresca`, `Media`, `Perdida`), y una tira de rastro de 6,4 × 0,8 m (tres vacas y dos personas) para verla de lejos. En `game/Fuentes/Huellas/` (84 PNG y `manifiesto.json`, 14 MB); lámina `docs/capturas/render/huellas-barro.jpg`. **No hay importador todavía**: es poco y se hace a mano o con el de la interfaz cuando Antía monte el robo.
+
+> **Montado en el portátil (26-12-2026, noche; rama `claude/pc-portatil`).** Lámina: `docs/capturas/unreal/sitios-huellas-herramientas-portatil.jpg` (arriba a la derecha y abajo a la izquierda; colores provisionales).
+> - **Cómo:** `cabanas.ps1 -Solo Huellas` importa los mapas BC, N y ORM y hace `M_Lethes_Huella` con 21 instancias. `ALethesTracks` pone el rastro del día del robo y hasta 5 días después: calcas sueltas a menos de 15 m de la cámara y la tira más lejos (solo si se llevaron vacas). El núcleo da el estado (`galsim_world_theft_cases` → `FGalSimTheft`); cada día de lluvia posterior lo baja un paso.
+> - **El rastro sale del corral de la casa robada y sigue el camino más cercano hasta 90 m; ahí acaba.** Hacia dónde fueron lo dice el texto: la interfaz no da el rumbo y la imagen no debe inventarlo.
+> - **Probado:** robo del 13 de abril (una vaca, dos personas), con el paso que da el núcleo (`Perdida`) y, forzados con `huellas:2:0` y `:1`, los otros dos. Pie y zapato izquierdos en espejo.
+> - **Falta:** rastro sin vacas y con más de una cabeza; el relieve POM (`_H` sin importar); el coste de unas 300 calcas; el suelo de verdad (hoy va sobre el color plano del terreno). `Trail` 5 (río) se ve igual que los demás: el río queda fuera de los 90 m.
 
 **Pasos (cuando toque U3c):**
 1. Importar `game/Fuentes/Huellas/*.png` en `/Game/Castro/Huellas`. `_BC`: sRGB (alfa = opacidad). `_N`: Normalmap, **sin** invertir el verde (ya va en DirectX). `_ORM`: sRGB apagado, compresión Masks. `_H`: Grayscale/HDR de 16 bits, sRGB apagado (solo si se usa POM).
@@ -1074,9 +1081,18 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 
 **Qué mirar:** que de cerca (2–5 m) la vaca se lea como pezuña partida y el pie con sus dedos; que con luz rasante de mañana el normal dé hondura sin brillo de plástico (si brilla, subir G de ORM); que la tira de lejos no se vea repetida (si se ve, alternar con la tira espejada); y el coste de unas 300 calcas en pantalla en calidad baja (`stat gpu`, apartado DBuffer).
 
-### 3.30 ⏳ Colocar cabañas y campos: solares, cabaña fantasma y capa de pintar, por montar en el PC (U3b, decisión 0085 46a; Xoán, 24-12-2026; rama `claude/xoan-solares`)
+### 3.30 ⏳ Colocar cabañas y campos: elegir el sitio de cada cabaña, montado en el portátil (26-12); falta la capa de pintar campos y pastos (U3b, decisión 0085 46a; Xoán, 24-12-2026; rama `claude/xoan-solares`)
 
 **Qué es:** lo de arte para elegir el sitio de cada cabaña entre los que marca la ayuda y pintar campos y pastos (`demo-unreal.md` §15.1). En `game/Fuentes/Solares/` (33 FBX, 6 PNG y `manifiesto.json`); los 4 iconos de la ayuda, en el kit (`game/Fuentes/Interfaz/ic_ayuda_*.png`); lámina `docs/capturas/render/solares-juego.jpg`. **No hay importador todavía**: los FBX van con el de las cabañas (mismo contrato) cuando Antía monte U3b.
+
+> **Elegir el sitio, montado en el portátil (26-12-2026, noche; rama `claude/pc-portatil`).** Misma lámina que §3.29 (arriba a la izquierda).
+> - **Cómo se juega:** el día que una casa abre su cabaña el tiempo se para una vez y sale la tarjeta (el primer día, con las nueve casas). Se pulsa una casa: la cámara baja a la croa y sus sitios marcados salen con cordel, remate, icono, número y palabra; los demás, solo con estacas. Al pasar el ratón, la cabaña fantasma y la ficha. Un clic da el sitio (`sitio <casa> <n.º>`), la tarjeta se rehace y pasa a la casa siguiente. «Listo: que sigan los días» (o Esc) cierra. Se vuelve a abrir desde el aviso o desde Zonas («Elegir dónde va cada cabaña»).
+> - **Código:** `ALethesSites` (en el suelo), `ULethesSitesWidget` (la tarjeta y las palabras) y `ALethesHud` (`OpenSites`, `GiveSite`). El sitio y la puerta de la cabaña salen de `ALethesHut::PlotPose`, la misma función que la obra. En el núcleo, el panel nuevo `GALSIM_PANEL_SITES` («sitios»): la tarjeta del parte es la de la mañana y no cambiaba al dar un sitio.
+> - **Importación:** `cabanas.ps1 -Solo Solares`: `CABANAS: OK 11 piezas`, con `M_Lethes_Fantasma` y los dos surcos como calco.
+> - **Probado con `-Recorrido sitios+sitio:5+dar:5+sitio:12`** y arrancando sin recorrido (el tiempo se para solo). **Sin probar: el ratón de verdad**, la tarjeta corta de una sola casa, el rayado de «no se puede» (en el año 1 caben todas) y colocar en años siguientes.
+> - **Provisional, para Roi y Xoán:** los rótulos `elegir_sitios` y `sitios_listo`; el cordel va con el color del estado, sin multiplicarlo por la fibra como pide el manifiesto (así, a ojo, quedaría muy oscuro; sin comparar); la veladura es floja sobre suelo claro (el material no pudo deshacer la exposición: aviso al importar); en el año 1 casi todos los sitios tienen ya la obra empezada encima y las estacas se pierden entre los postes.
+> - **Falta:** la capa de pintar campos y pastos (`T_Pintar_*`, sin importar).
+> - **En las medidas el tiempo no se para:** `primera.ps1` pasa `-LethesSinParar` con `-Recorrido`, `-Seguir`, `-Velocidad` o `-SinVentana`; con ventana y sin nada de eso, añade `-SinParar`.
 
 **Pasos (cuando toque U3b):**
 1. Importar `SM_Solar_*` como las cabañas (`/Game/Castro/Solares`, 1 unidad = 1 cm, LOD de pantalla del manifiesto). Slots nuevos: `cordel` (material `M_Lethes_Cordel` con el parámetro Estado y los colores de `estados_solar`) y `ramo` (retama verde); los demás, los de biblioteca de las cabañas.
@@ -1089,6 +1105,12 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae funcione
 ### 3.31 ⏳ Las herramientas de mano de la primera persona, con sus sockets de agarre, por probar en el PC (U4a, decisión 0085 48b; Xoán, 25-12-2026; rama `claude/xoan-herramientas`)
 
 **Qué es:** las 10 herramientas para verlas a 40 cm en la mano (`demo-unreal.md` §15.1): hoz, hacha, azada de madera, cántaro, cesto de mano, huso con fusayola, lanza, caetra, cuchillo y palo. En `game/Fuentes/Herramientas/` (30 FBX en cm, LOD0 para la mano y LOD1–2 para cuando las lleva otro, y `manifiesto.json`); lámina `docs/capturas/herramientas-mano.jpg` (Blender, no Unreal). Cada agarre es un socket: el FBX trae vacíos `SOCKET_<nombre>` hijos de la malla y el manifiesto, en «agarres», su ubicación y rotador de Unreal.
+
+> **En la mano, montado en el portátil (26-12-2026, noche; rama `claude/pc-portatil`).** Misma lámina que §3.29 (abajo a la derecha).
+> - `ALethesPerson::SetTool` pega el socket `Agarre_D` de la herramienta a la palma derecha, calculada con los huesos de la mano (probado solo con el maniquí). La herramienta no encoge con la talla de quien la lleva. El cesto de espalda va detrás del cuerpo.
+> - **Qué lleva cada uno** sale de `game/Datos/gestos.json` («objeto»), con la tabla de Iria (`decoracion-y-objetos-personales.md` §2.8): azada al cavar, hoz al segar, hacha con la leña, palo con el ganado y cesto al acarrear. **Para Iria:** a quien persigue un robo le he puesto lanza; dice si vale o mejor lanza y palo.
+> - **Probado:** palo (en la partida), hoz, azada, lanza y cesto (con `mano:<pieza>`). El hacha, sin mirar.
+> - **Falta:** los gestos (hoy el brazo cuelga y el mango apunta hacia delante y abajo); la primera persona; las dos manos (`Agarre_I`), la caetra, el cántaro en la cabeza y las vainas al cinto (§3.33); y que no haya más hachas que casas.
 
 **Pasos:**
 1. `primera.ps1` o el importador de las cabañas (`tools/unreal/cabanas_importar.py`) ya las trae a `/Game/Castro/Herramientas`, sin colisión; la línea del veredicto dice «sockets N (M hechos desde el manifiesto)» por pieza. Si M no es 0, el importador de FBX de esta versión no leyó los vacíos y los creó desde el manifiesto: comprobar a ojo uno (la hoz) en el editor de la malla, pestaña Socket Manager.

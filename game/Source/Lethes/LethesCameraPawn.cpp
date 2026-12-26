@@ -358,6 +358,13 @@ void ALethesCameraPawn::PollKeys()
 	}
 }
 
+void ALethesCameraPawn::LookFrom(const FVector& GroundPoint, double InHeightCm, double InPitchDeg)
+{
+	HeightCm = InHeightCm;
+	PitchDeg = FMath::Clamp(InPitchDeg, static_cast<double>(MinPitchDeg), static_cast<double>(MaxPitchDeg));
+	LookAt(GroundPoint);
+}
+
 void ALethesCameraPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);

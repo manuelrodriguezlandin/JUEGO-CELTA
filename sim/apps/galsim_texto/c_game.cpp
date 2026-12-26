@@ -307,6 +307,7 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
                 case GALSIM_PANEL_ASSEMBLY: command = "asamblea"; break;
                 case GALSIM_PANEL_ORDERS: command = "mis-ordenes"; break;
                 case GALSIM_PANEL_PLAN: command = "plan"; break;
+                case GALSIM_PANEL_SITES: command = "sitios"; break;
                 default: return 0;
             }
             if (t.led() != galsim::kNobody || t.life_mode()) return 0;

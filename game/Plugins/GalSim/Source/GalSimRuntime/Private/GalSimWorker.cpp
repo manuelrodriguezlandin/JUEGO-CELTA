@@ -776,7 +776,8 @@ void FGalSimWorker::ReadNames()
 }
 
 static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && static_cast<uint32>(EGalSimSheet::Larder) == GALSIM_SHEET_LARDER &&
-	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN,
+	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN &&
+	static_cast<uint32>(EGalSimSheet::Sites) == GALSIM_PANEL_SITES,
 	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
 
 // Colocar (construccion.md 5.8, P1480-P1489): the houses of the card of today and every solar for each,
@@ -824,6 +825,27 @@ void FGalSimWorker::PublishSites(FGalSimSnapshot& Snapshot)
 				}
 			}
 		}
+	}
+}
+
+// The thefts as the castro knows them (galsim_world_theft_cases, the same call as c_frontend_sequence).
+void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
+{
+	TArray<galsim_theft_case> Cases;
+	Cases.SetNumZeroed(static_cast<int32>(galsim_world_theft_cases(World, nullptr, 0)));
+	const uint32 Count = galsim_world_theft_cases(World, Cases.GetData(), static_cast<uint32>(Cases.Num()));
+	for (int32 Index = 0; Index < Cases.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_theft_case& In = Cases[Index];
+		FGalSimTheft& Out = Snapshot.Thefts.AddDefaulted_GetRef();
+		Out.Day = static_cast<int32>(In.day);
+		Out.Number = static_cast<int32>(In.number);
+		Out.HouseMember = static_cast<int32>(In.house);
+		Out.Trail = In.dawn;
+		Out.bRained = In.night_rain != 0 || In.morning_rain != 0;
+		Out.Thieves = In.thieves;
+		Out.bOpen = In.phase == GALSIM_CASE_OPEN;
+		Out.Heads = {In.heads[0], In.heads[1], In.heads[2], In.heads[3]};
 	}
 }
 
@@ -1235,6 +1257,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
+	PublishThefts(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 

@@ -45,7 +45,7 @@ namespace LethesHudLayout
 	// The causes that ask for something stay until clicked (the assembly's eve, a theft to answer).
 	bool Asks(int32 Cause)
 	{
-		return Cause == 9 || Cause == 100; // GALSIM_WARNING_ASSEMBLY_EVE, GALSIM_WARNING_THEFT
+		return Cause == 9 || Cause == 100 || Cause == 103; // GALSIM_WARNING_ASSEMBLY_EVE, GALSIM_WARNING_THEFT, GALSIM_WARNING_SITE
 	}
 
 	// The icon of a warning by its cause (GALSIM_WARNING_...); the news, the chronicle's.
@@ -59,7 +59,11 @@ namespace LethesHudLayout
 			case 10: return TEXT("ic_comida");   // a house short of food
 			case 13: return TEXT("ic_lena");     // the fire escaped
 			case 14: return TEXT("ic_lena");     // the eve of a burn
-			case 100: return TEXT("ic_defensa"); // a theft
+			case 100:                            // a theft, what is known of it, a fight, a party to their castro
+			case 101:
+			case 102:
+			case 104: return TEXT("ic_defensa");
+			case 103: return TEXT("ic_castro");  // where does a house raise its hut
 			default: return TEXT("ic_cronica");
 		}
 	}
@@ -1562,6 +1566,12 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 			const FString Command = FCString::Strcmp(Key, TEXT("sugerir")) == 0 ? FString(TEXT("zona sugerir")) : FString(TEXT("zona"));
 			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
 			Button->SetLabel(*WidgetTree, LethesUi::LabelString(Key), nullptr, 13.0f);
+			AddH(*Row, Button, 6.0f);
+		}
+		if (Hud != nullptr && Hud->HasSites())
+		{
+			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this]() { Hud->OpenSites(true); });
+			Button->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("elegir_sitios")), nullptr, 13.0f);
 			AddH(*Row, Button, 6.0f);
 		}
 		AddV(*LeftBody, Band(*WidgetTree), 6.0f);

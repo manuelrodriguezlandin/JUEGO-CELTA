@@ -27,12 +27,16 @@
 #include "LethesHut.h"
 #include "LethesPerson.h"
 #include "LethesPlaces.h"
+#include "LethesTracks.h"
 
 namespace LethesSceneRules
 {
 	const FName Croa(TEXT("croa"));
 	const FName Home(TEXT("casa"));
 	const FName AltoDoCastro(TEXT("alto_do_castro"));
+
+	// How many days the footprints of a theft stay (each day of rain also takes them a step down).
+	constexpr int32 TrackDays = 5;
 
 	int64 AnimalKey(int32 House, int32 Species, int32 Number)
 	{
@@ -143,7 +147,7 @@ void ALethesScene::BeginPlay()
 }
 
 UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
-	bool bMinding, const FGalSimSnapshot& Snapshot)
+	bool bMinding, const FGalSimSnapshot& Snapshot, FString& OutObject)
 {
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 	const FLethesGestures& Gestures = FLethesGestures::Get();
@@ -161,6 +165,7 @@ UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32
 	Query.bMinding = bMinding;
 	Query.SlotShare = SlotShare;
 	const FName Gesture = Gestures.GestureOf(Query);
+	OutObject = Gestures.ObjectOf(Gesture, Query.Activity);
 	if (const TObjectPtr<UAnimSequence>* Cached = GestureAnims.Find(Gesture))
 	{
 		return Cached->Get();
@@ -350,6 +355,17 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
 		SyncHerds(*Snapshot, Slot, Places);
+	}
+	if (bNewSnapshot)
+	{
+		SyncTracks(*Snapshot, bNewDay, Places);
+	}
+	for (const TPair<int32, TObjectPtr<ALethesTracks>>& Pair : Tracks)
+	{
+		if (Pair.Value != nullptr && ALethesPerson::Rhythm.bCamera)
+		{
+			Pair.Value->Watch(ALethesPerson::Rhythm.CameraLocation);
+		}
 	}
 	// The insides follow the camera and the light, not the day of the core.
 	if (bShowHuts && ALethesPerson::Rhythm.bCamera)
@@ -716,7 +732,9 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bJumpAll, bFast && bFar, Places);
-		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot));
+		FString Object;
+		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object));
+		Actor->SetTool(Object);
 	}
 	// The dead and those who left go (the core keeps them; the scene draws the living of the castro).
 	TArray<int32> Gone;
@@ -734,6 +752,94 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			Actor->Destroy();
 		}
 		People.Remove(Id);
+	}
+}
+
+FVector ALethesScene::FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const
+{
+	using namespace LethesSceneRules;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		if (Person.Household == House && Person.SleepsInWork != 0)
+		{
+			FVector2D Hut;
+			float Diameter = 0.0f;
+			const FVector At = HomeOf(Person.SleepsInWork, Snapshot, Hut, Diameter);
+			// A few metres outside the hut, on its own side (the fold will come with the cercados).
+			return Around(Hut, At.Z, FLethesPlaces::Mix(static_cast<uint32>(House), 32), Diameter * 0.5 + 600.0, Diameter * 0.5 + 900.0);
+		}
+	}
+	if (const FLethesArea* CroaArea = Places.Place(Croa))
+	{
+		return Places.PointIn(*CroaArea, FLethesPlaces::Mix(static_cast<uint32>(House), 33), 2500.0);
+	}
+	return FVector(0.0, 0.0, 24260.0);
+}
+
+ALethesTracks* ALethesScene::NewestTracks() const
+{
+	int32 Newest = 0;
+	for (const TPair<int32, TObjectPtr<ALethesTracks>>& Pair : Tracks)
+	{
+		Newest = FMath::Max(Newest, Pair.Key);
+	}
+	return Newest != 0 ? Tracks[Newest].Get() : nullptr;
+}
+
+void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places)
+{
+	using namespace LethesSceneRules;
+	const int32 Today = Snapshot.Date.DaysElapsed;
+	const FGalSimWeather& Sky = Snapshot.Weather;
+	const bool bRainToday = Sky.RainMorning != EGalSimRain::Dry || Sky.RainAfternoon != EGalSimRain::Dry || Sky.RainEvening != EGalSimRain::Dry ||
+		Sky.RainNight != EGalSimRain::Dry;
+	TSet<int32> Seen;
+	for (const FGalSimTheft& Theft : Snapshot.Thefts)
+	{
+		int32 Heads = 0;
+		for (const int32 Count : Theft.Heads)
+		{
+			Heads += Count;
+		}
+		if (Heads == 0 || Today < Theft.Day || Today - Theft.Day > TrackDays)
+		{
+			continue;
+		}
+		Seen.Add(Theft.Number);
+		if (const TObjectPtr<ALethesTracks>* Found = Tracks.Find(Theft.Number))
+		{
+			// The rain of the night and of the morning after is already in the core's word; the later days, here.
+			if (bNewDay && bRainToday && Today > Theft.Day + 1)
+			{
+				Found->Get()->SetWear(Found->Get()->GetWear() + 1);
+			}
+			continue;
+		}
+		int32 House = Theft.HouseMember;
+		for (const FGalSimPerson& Person : Snapshot.People)
+		{
+			House = Person.Id == Theft.HouseMember ? Person.Household : House;
+		}
+		FActorSpawnParameters Parameters;
+		Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		Parameters.Owner = this;
+		if (ALethesTracks* Trail = GetWorld()->SpawnActor<ALethesTracks>(ALethesTracks::StaticClass(), FTransform::Identity, Parameters))
+		{
+			const bool bWinter = Snapshot.Date.Month >= 9 || Snapshot.Date.Month <= 2; // October to March (0 = January)
+			Trail->Lay(Theft, FoldOf(House, Snapshot, Places), bWinter, Places);
+			Tracks.Add(Theft.Number, Trail);
+		}
+	}
+	for (auto It = Tracks.CreateIterator(); It; ++It)
+	{
+		if (!Seen.Contains(It.Key()))
+		{
+			if (It.Value() != nullptr)
+			{
+				It.Value()->Destroy();
+			}
+			It.RemoveCurrent();
+		}
 	}
 }
 
@@ -760,27 +866,7 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 		}
 		if (!bFound)
 		{
-			for (const FGalSimPerson& Person : Snapshot.People)
-			{
-				if (Person.Household == House.House && Person.SleepsInWork != 0)
-				{
-					FVector2D Hut;
-					float Diameter = 0.0f;
-					const FVector At = HomeOf(Person.SleepsInWork, Snapshot, Hut, Diameter);
-					// A few metres outside the hut, on its own side (the fold will come with the cercados).
-					Centre = Around(Hut, At.Z, FLethesPlaces::Mix(static_cast<uint32>(House.House), 32), Diameter * 0.5 + 600.0,
-						Diameter * 0.5 + 900.0);
-					bFound = true;
-					break;
-				}
-			}
-		}
-		if (!bFound)
-		{
-			if (const FLethesArea* CroaArea = Places.Place(Croa))
-			{
-				Centre = Places.PointIn(*CroaArea, FLethesPlaces::Mix(static_cast<uint32>(House.House), 33), 2500.0);
-			}
+			Centre = FoldOf(House.House, Snapshot, Places);
 		}
 		for (int32 Species = 0; Species < ALethesAnimal::Species && Species < House.Heads.Num(); ++Species)
 		{

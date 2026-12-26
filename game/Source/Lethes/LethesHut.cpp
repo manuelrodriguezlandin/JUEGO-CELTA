@@ -219,6 +219,40 @@ void ALethesHut::SetAdvance(UStaticMeshComponent* Component, float Advance)
 	}
 }
 
+bool ALethesHut::IsSmall(float InDiameterCm)
+{
+	return InDiameterCm < LethesHuts::SmallDwellingBelowCm;
+}
+
+FTransform ALethesHut::PlotPose(const UWorld* World, const FLethesPlaces& Places, const FVector2D& PositionCm, float DoorDegrees,
+	double FallbackZ, const AActor* Ignore)
+{
+	const FLethesPlot* Plot = Places.PlotNear(PositionCm, 100.0);
+	FVector2D Centre = PositionCm;
+	double Yaw = 45.0; // south-east, for a work off every plot
+	if (Plot != nullptr)
+	{
+		Centre = FVector2D(Plot->PointCm.X, Plot->PointCm.Y) + Plot->ShiftCm;
+		// The slope under the plot from four ground traces at its radius (Y = -north).
+		const double Radius = FMath::Max(static_cast<double>(Plot->DiameterCm) * 0.5, 100.0);
+		const FVector& P = Plot->PointCm;
+		double East = 0.0, West = 0.0, North = 0.0, South = 0.0;
+		const bool bSlope = LethesGround::TraceZ(World, P.X + Radius, P.Y, East, Ignore) &&
+			LethesGround::TraceZ(World, P.X - Radius, P.Y, West, Ignore) &&
+			LethesGround::TraceZ(World, P.X, P.Y - Radius, North, Ignore) &&
+			LethesGround::TraceZ(World, P.X, P.Y + Radius, South, Ignore);
+		Yaw = bSlope ? LethesHuts::DoorYaw(Plot->TurnDraw, (East - West) / (2.0 * Radius), (North - South) / (2.0 * Radius))
+		             : LethesHuts::DoorYaw(Plot->TurnDraw, 0.0, 0.0);
+	}
+	if (DoorDegrees != 0.0f)
+	{
+		Yaw = DoorDegrees - 90.0;
+	}
+	const double Fallback = Plot != nullptr ? Plot->PointCm.Z : FallbackZ;
+	const FVector Where(Centre.X, Centre.Y, LethesGround::Z(World, Centre.X, Centre.Y, Fallback, Ignore));
+	return FTransform(FRotator(0.0, Yaw, 0.0), Where);
+}
+
 void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 {
 	WorkId = Work.Id;
@@ -241,31 +275,9 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 	// LethesHuts::DoorYaw; otherwise the bearing of order 400, clockwise from the north.
 	if (!bPlaced)
 	{
-		const FLethesPlot* Plot = Places.PlotNear(Work.PositionCm, 100.0);
-		FVector2D Centre = Work.PositionCm;
-		double Yaw = 45.0; // south-east, for a work off every plot
-		if (Plot != nullptr)
-		{
-			Centre = FVector2D(Plot->PointCm.X, Plot->PointCm.Y) + Plot->ShiftCm;
-			// The slope under the plot from four ground traces at its radius (Y = -north).
-			const double Radius = FMath::Max(static_cast<double>(Plot->DiameterCm) * 0.5, 100.0);
-			const FVector& P = Plot->PointCm;
-			double East = 0.0, West = 0.0, North = 0.0, South = 0.0;
-			const UWorld* World = GetWorld();
-			const bool bSlope = LethesGround::TraceZ(World, P.X + Radius, P.Y, East, this) &&
-				LethesGround::TraceZ(World, P.X - Radius, P.Y, West, this) &&
-				LethesGround::TraceZ(World, P.X, P.Y - Radius, North, this) &&
-				LethesGround::TraceZ(World, P.X, P.Y + Radius, South, this);
-			Yaw = bSlope ? LethesHuts::DoorYaw(Plot->TurnDraw, (East - West) / (2.0 * Radius), (North - South) / (2.0 * Radius))
-			             : LethesHuts::DoorYaw(Plot->TurnDraw, 0.0, 0.0);
-		}
-		if (Work.DoorDegrees != 0.0f)
-		{
-			Yaw = Work.DoorDegrees - 90.0;
-		}
-		const double Fallback = Plot != nullptr ? Plot->PointCm.Z : GetActorLocation().Z;
-		const FVector Where(Centre.X, Centre.Y, LethesGround::Z(GetWorld(), Centre.X, Centre.Y, Fallback, this));
-		SetActorLocationAndRotation(Where, FRotator(0.0, Yaw, 0.0));
+		const FTransform Pose = PlotPose(GetWorld(), Places, Work.PositionCm, Work.DoorDegrees, GetActorLocation().Z, this);
+		const FVector Where = Pose.GetLocation();
+		SetActorLocationAndRotation(Where, Pose.GetRotation());
 		// The floor over the highest ground inside the walls (the core's task "allanar el sitio"; the relief is not dug).
 		double Top = Where.Z;
 		for (const double Share : {0.5, 0.95})
@@ -281,7 +293,7 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 		bPlaced = true;
 	}
 
-	const bool bSmall = Work.DiameterCm < LethesHuts::SmallDwellingBelowCm;
+	const bool bSmall = IsSmall(Work.DiameterCm);
 	if (ShownAdvance.Num() != LethesHuts::PieceCount)
 	{
 		ShownAdvance.Init(-1.0f, LethesHuts::PieceCount);
@@ -377,7 +389,7 @@ UStaticMeshComponent* ALethesHut::InsideComponent(int32 Index, const FLethesInsi
 		return nullptr;
 	}
 	// The layout is for a hut of 4 or 5 m: the plan scales as that of its walls does, the objects keep their size.
-	const double Scale = DiameterCm / (DiameterCm < LethesHuts::SmallDwellingBelowCm ? 400.0 : 500.0);
+	const double Scale = DiameterCm / (IsSmall(DiameterCm) ? 400.0 : 500.0);
 	UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this, FName(*FString::Printf(TEXT("Inside%d_%s"), Index, *Row.Mesh)));
 	Component->SetStaticMesh(Mesh);
 	Component->SetupAttachment(SceneRoot);
@@ -418,7 +430,7 @@ void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, const FVector& C
 	bInsideNear = bLivedIn && Distance < (bInsideNear ? LethesHuts::InsideFarCm : LethesHuts::InsideNearCm);
 
 	// The closed door and the lit hearth only take the place of pieces that the core has already given.
-	const bool bSmall = DiameterCm < LethesHuts::SmallDwellingBelowCm;
+	const bool bSmall = IsSmall(DiameterCm);
 	bool bHasDoor = false;
 	bool bHasHearth = false;
 	for (int32 Index = 0; Index < LethesHuts::PieceCount; ++Index)

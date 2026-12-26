@@ -48,7 +48,7 @@
    "id": "cavar",
    "nombre": "Cavar",
    "animacion": null,
-   "objeto": null,
+   "objeto": "SM_Herr_Azada",
    "hito": "U2b",
    "nota": "Con laya o palo de cavar; nunca arar (R9 de Iria).",
    "edad_minima": 14,
@@ -59,7 +59,7 @@
    "id": "segar",
    "nombre": "Segar con hoz",
    "animacion": null,
-   "objeto": "SM_Hoz",
+   "objeto": "SM_Herr_Hoz",
    "hito": "U2b",
    "nota": "Agachada, la hoz en la derecha y el manojo en la izquierda.",
    "edad_minima": 12,
@@ -70,7 +70,7 @@
    "id": "cortar_lena",
    "nombre": "Cortar leña",
    "animacion": null,
-   "objeto": "SM_Hacha",
+   "objeto": "SM_Herr_Hacha",
    "hito": "U2b",
    "nota": "Hacha de ojo a dos manos.",
    "edad_minima": 14,
@@ -89,7 +89,7 @@
    "id": "cuidar_ganado",
    "nombre": "Cuidar el ganado",
    "animacion": null,
-   "objeto": null,
+   "objeto": "SM_Herr_Palo",
    "hito": "U3a",
    "nota": "De pie con una vara, mirando al rebaño; a ratos lo arrea."
   },
@@ -249,6 +249,7 @@
   {
    "actividad": "perseguir",
    "gesto": "estar",
+   "objeto": "SM_Herr_Lanza",
    "nota": "Correr llega con la locomoción de U4; hasta entonces anda."
   },
   {

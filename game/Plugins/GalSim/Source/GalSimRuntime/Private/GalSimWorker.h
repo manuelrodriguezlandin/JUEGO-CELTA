@@ -80,6 +80,7 @@ private:
 	void PublishSheets(FGalSimSnapshot& Snapshot);
 	void PublishLarder(FGalSimSnapshot& Snapshot);
 	void PublishSites(FGalSimSnapshot& Snapshot);
+	void PublishThefts(FGalSimSnapshot& Snapshot);
 	FString LarderText(uint32 What, uint32 Category, uint32 Index);
 	void ReadLarderSeries(uint32 House, uint32 Resolution, uint32 Unit, TArray<FGalSimLarderPoint>& Out);
 	void ReadLarderAhead(uint32 House, uint32 Unit, FGalSimLarderAhead& Out);

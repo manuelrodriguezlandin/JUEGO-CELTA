@@ -64,6 +64,10 @@ docs/tareas-pc.md 3.22) come into /Game/Castro/Campos: crop tiles, soil, sheaves
 their slots listed in "maestro_cultivo" get MI_<slot> of M_Lethes_Cultivo (two-sided: Madurez, Lluvia, Cubierta,
 ColorVerde, ColorMaduro, ColorSeco, ColorSuelo, Aspereza), and no field piece has collision ("colision": false).
 
+The sites of the huts (game/Fuentes/Solares, tools/render/solares_juego.py; docs/tareas-pc.md 3.30) come like the huts
+into /Game/Castro/Solares, with M_Lethes_Fantasma (the hut that is not there yet) and the furrow of the wall as a decal;
+the footprints of a theft (game/Fuentes/Huellas, 3.29) are only textures and decal materials, in /Game/Castro/Huellas.
+
 Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
 and what is missing is written to the log rather than guessed. ASCII only in what it writes.
 """
@@ -83,7 +87,9 @@ SETS = ((os.path.join(GAME_DIR, "Fuentes", "Cabanas"), "/Game/Castro/Cabanas"),
         (os.path.join(GAME_DIR, "Fuentes", "Herramientas"), "/Game/Castro/Herramientas"),
         (os.path.join(GAME_DIR, "Fuentes", "Interiores"), "/Game/Castro/Interiores"),
         (os.path.join(GAME_DIR, "Fuentes", "Montones"), "/Game/Castro/Montones"),
-        (os.path.join(GAME_DIR, "Fuentes", "Campos"), "/Game/Castro/Campos"))
+        (os.path.join(GAME_DIR, "Fuentes", "Campos"), "/Game/Castro/Campos"),
+        (os.path.join(GAME_DIR, "Fuentes", "Solares"), "/Game/Castro/Solares"))
+PRINTS = (os.path.join(GAME_DIR, "Fuentes", "Huellas"), "/Game/Castro/Huellas")
 ANIMALS = (os.path.join(GAME_DIR, "Fuentes", "Animales"), "/Game/Castro/Animales")
 SOURCE_DIR, DEST = SETS[0]
 MANIFEST = os.path.join(SOURCE_DIR, "manifiesto.json")
@@ -94,6 +100,8 @@ IMPOSTOR = "M_Lethes_Impostor"
 ANIMAL = "M_Lethes_Animal"
 CROP = "M_Lethes_Cultivo"
 INSIDE = "M_Lethes_Interior"
+GHOST = "M_Lethes_Fantasma"
+PRINT = "M_Lethes_Huella"
 BOUNDS_TOLERANCE_CM = 2.0
 MUD = (0.10, 0.075, 0.05)
 # Slot -> preview colour (linear) and roughness: the same as tools/render/cabanas_juego.py SLOTS.
@@ -123,6 +131,8 @@ SLOT_LOOK = {
     "helecho": ((0.16, 0.095, 0.045), 0.95), "lana_manta": ((0.075, 0.062, 0.05), 0.95),
     "hollin": ((0.012, 0.010, 0.009), 0.4), "carne": ((0.09, 0.035, 0.02), 0.55), "hierbas": ((0.10, 0.10, 0.05), 0.9),
     "cuerda": ((0.13, 0.10, 0.065), 0.9),
+    # tools/render/solares_juego.py (the game gives "cordel" the colour of the state of the site: LethesSites.cpp)
+    "cordel": ((0.32, 0.25, 0.15), 0.9), "ramo": ((0.06, 0.11, 0.03), 0.75),
     # tools/render/campos_juego.py CROP_SLOTS (roughness; the colours come from "maestro_cultivo" of the manifest)
     "tierra_labor": ((0.11, 0.08, 0.055), 0.95), "maleza": ((0.05, 0.08, 0.03), 0.85),
     "flor_haba": ((0.62, 0.62, 0.58), 0.6), "flor_guisante": ((0.58, 0.52, 0.62), 0.6),
@@ -139,7 +149,8 @@ INSIDE_LOOK = {
 EMBER = (1.0, 0.24, 0.035)
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo",
-                "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho", "SM_Herr_")
+                "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho", "SM_Herr_",
+                "SM_Solar_", "SM_Fantasma_")
 
 
 class Failure(Exception):
@@ -494,6 +505,199 @@ def inside_instance(master, slot):
     return mi
 
 
+def srgb(text):
+    """A "#rrggbb" of a manifest as the linear colour of a material."""
+    values = [int(text[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    r, g, b = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in values]
+    return unreal.LinearColor(r, g, b, 1.0)
+
+
+def new_material(name, folder=MATERIALS):
+    path = folder + "/" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    return unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, unreal.Material, unreal.MaterialFactoryNew())
+
+
+def new_instance(name, folder, master):
+    path = folder + "/" + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    mi = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, unreal.MaterialInstanceConstant,
+                                                                 unreal.MaterialInstanceConstantFactoryNew())
+    unreal.MaterialEditingLibrary.set_material_instance_parent(mi, master)
+    return mi
+
+
+def parameter(material, cls, name, default, x, y):
+    e = expression(material, cls, x, y)
+    e.set_editor_property("parameter_name", name)
+    if default is not None:
+        e.set_editor_property("default_value", default)
+    return e
+
+
+def binary(material, cls, x, y, a, b, alpha=None):
+    """An expression with inputs A and B (and Alpha): each one (expression, output) or a number."""
+    e = expression(material, cls, x, y)
+    for source, pin in ((a, "A"), (b, "B")):
+        if isinstance(source, float):
+            e.set_editor_property("const_" + pin.lower(), source)
+        else:
+            connect(source[0], source[1], e, pin)
+    if alpha is not None:
+        connect(alpha[0], alpha[1], e, "Alpha")
+    return (e, "")
+
+
+def make_ghost(ghost):
+    """The hut that is not there yet (manifest of Solares, "fantasma"): a veil with its edge by Fresnel and, where the
+    hut cannot go, bars at 45 degrees 25 cm apart; one instance per state."""
+    material = new_material(GHOST)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    scalar, vector = unreal.MaterialExpressionScalarParameter, unreal.MaterialExpressionVectorParameter
+    lerp, times = unreal.MaterialExpressionLinearInterpolate, unreal.MaterialExpressionMultiply
+    grey = unreal.LinearColor(0.8, 0.7, 0.5, 1.0)
+    rim = expression(material, unreal.MaterialExpressionFresnel, -1200, 300)
+    rim.set_editor_property("exponent", 2.5)
+    rim.set_editor_property("base_reflect_fraction", 0.0)
+    tint = binary(material, lerp, -700, -200, (parameter(material, vector, "ColorBase", grey, -1200, -300), ""),
+                  (parameter(material, vector, "ColorBorde", grey, -1200, -50), ""), (rim, ""))
+    veil = binary(material, lerp, -700, 200, (parameter(material, scalar, "Opacidad", 0.3, -1200, 150), ""),
+                  (parameter(material, scalar, "OpacidadBorde", 0.75, -1200, 220), ""), (rim, ""))
+    # The bars: frac((x + y + z) / (25 * 1.73)), half of them full.
+    where = expression(material, unreal.MaterialExpressionWorldPosition, -1700, 600)
+    axis = expression(material, unreal.MaterialExpressionConstant3Vector, -1700, 750)
+    axis.set_editor_property("constant", unreal.LinearColor(0.0231, 0.0231, 0.0231, 0.0))
+    along = expression(material, unreal.MaterialExpressionDotProduct, -1500, 650)
+    connect(where, "", along, "A")
+    connect(axis, "", along, "B")
+    turn = expression(material, unreal.MaterialExpressionFrac, -1350, 650)
+    connect(along, "", turn, "")
+    half = binary(material, unreal.MaterialExpressionSubtract, -1200, 650, (turn, ""), 0.5)
+    sharp = binary(material, times, -1050, 650, half, 40.0)
+    bar = expression(material, unreal.MaterialExpressionSaturate, -900, 650)
+    connect(sharp[0], "", bar, "")
+    bars = binary(material, lerp, -750, 600, 0.35, 1.0, (bar, ""))
+    striped = binary(material, lerp, -550, 500, 1.0, bars, (parameter(material, scalar, "Rayado", 0.0, -900, 800), ""))
+    opacity = binary(material, times, -350, 300, veil, striped)
+    # The light of the level changes with the hour: undone, the veil looks the same by day and in the evening.
+    colour = tint
+    if hasattr(unreal, "MaterialExpressionEyeAdaptationInverse"):
+        eye = expression(material, unreal.MaterialExpressionEyeAdaptationInverse, -500, -200)
+        for pin in ("LightValueInput", "Light Value", ""):
+            if mel.connect_material_expressions(tint[0], "", eye, pin):
+                colour = (eye, "")
+                break
+        else:
+            warn("%s: without the inverse of the exposure (no input of it takes the colour)" % GHOST)
+    mel.connect_material_property(colour[0], "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.connect_material_property(opacity[0], "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    for state, name in (("se_puede", "MI_Fantasma_SePuede"), ("no_se_puede", "MI_Fantasma_NoSePuede")):
+        look = ghost["estados"][state]
+        mi = new_instance(name, MATERIALS, material)
+        mel.set_material_instance_vector_parameter_value(mi, "ColorBase", srgb(look["color_base"]))
+        mel.set_material_instance_vector_parameter_value(mi, "ColorBorde", srgb(look["color_borde"]))
+        for param, key in (("Opacidad", "opacidad"), ("OpacidadBorde", "opacidad_borde"), ("Rayado", "rayado")):
+            mel.set_material_instance_scalar_parameter_value(mi, param, float(look[key]))
+        unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+
+
+def make_decal_master(name, textured):
+    """A decal laid on the ground (DBuffer): colour with its alpha and, if textured, the normal (DirectX, as it is)
+    and the ORM (R occlusion over the colour, G roughness)."""
+    material = new_material(name)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("material_domain", unreal.MaterialDomain.MD_DEFERRED_DECAL)
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    sample = unreal.MaterialExpressionTextureSampleParameter2D
+    base = parameter(material, sample, "Color", None, -900, -200)
+    if textured:
+        normal = parameter(material, sample, "Normal", None, -900, 100)
+        normal.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        normal.set_editor_property("texture", unreal.load_asset("/Engine/EngineMaterials/DefaultNormal"))
+        orm = parameter(material, sample, "ORM", None, -900, 400)
+        orm.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+        orm.set_editor_property("texture", PRINT_MASK[0])
+        lit = binary(material, unreal.MaterialExpressionMultiply, -500, -200, (base, "RGB"), (orm, "R"))
+        mel.connect_material_property(lit[0], "", unreal.MaterialProperty.MP_BASE_COLOR)
+        mel.connect_material_property(normal, "RGB", unreal.MaterialProperty.MP_NORMAL)
+        mel.connect_material_property(orm, "G", unreal.MaterialProperty.MP_ROUGHNESS)
+    else:
+        mel.connect_material_property(base, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+        rough = expression(material, unreal.MaterialExpressionConstant, -500, 100)
+        rough.set_editor_property("r", 0.95)
+        mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(base, "A", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+PRINT_MASK = [None]  # a masks texture for the default of ORM (its sampler takes no other kind)
+
+
+def import_map(path, folder, name, kind):
+    """kind: BC (sRGB with alpha), N (normal map, green as it is) or ORM (linear masks)."""
+    task = unreal.AssetImportTask()
+    for key, value in (("filename", path), ("destination_path", folder), ("destination_name", name),
+                       ("replace_existing", True), ("automated", True), ("save", False)):
+        task.set_editor_property(key, value)
+    unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
+    tex = unreal.load_asset(folder + "/" + name)
+    if tex is None:
+        raise Failure("%s: the import gave no texture" % os.path.basename(path))
+    settings = unreal.TextureCompressionSettings
+    tex.set_editor_property("compression_settings", {"BC": settings.TC_DEFAULT, "N": settings.TC_NORMALMAP,
+                                                     "ORM": settings.TC_MASKS}[kind])
+    tex.set_editor_property("srgb", kind == "BC")
+    unreal.EditorAssetLibrary.save_loaded_asset(tex, False)
+    return tex
+
+
+def import_furrows(source_dir, dest, textures):
+    """The furrow of the wall as a decal, for the slope (manifest of Solares, "pintar"."texturas")."""
+    master = make_decal_master("M_Lethes_Surco", False)
+    made = 0
+    for name, info in textures.items():
+        if "calco_cm" not in info:
+            continue  # the painting of fields and pastures is not mounted yet
+        tex = import_map(os.path.join(source_dir, info["archivo"]), dest, name, "BC")
+        mi = new_instance("MI" + name[1:], dest, master)
+        unreal.MaterialEditingLibrary.set_material_instance_texture_parameter_value(mi, "Color", tex)
+        unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+        made += 1
+    return made
+
+
+def import_prints(source_dir, dest):
+    """The footprints in the mud (game/Fuentes/Huellas, tools/render/huellas_juego.py; docs/tareas-pc.md 3.29): the
+    maps BC, N and ORM of each print and step, and MI_Huella_<species>_<step> and MI_Rastro_Tira_<step>."""
+    with open(os.path.join(source_dir, "manifiesto.json"), encoding="utf-8") as f:
+        manifest = json.load(f)
+    unreal.EditorAssetLibrary.make_directory(dest)
+    stems = [p["texturas"][step].split("_{")[0] for p in manifest["piezas"] + [manifest["tira"]] for step in p["texturas"]]
+    maps = {}
+    for stem in stems:
+        for kind in ("ORM", "BC", "N"):
+            name = "%s_%s" % (stem, kind)
+            maps[name] = import_map(os.path.join(source_dir, name + ".png"), dest, name, kind)
+    PRINT_MASK[0] = maps[stems[0] + "_ORM"]
+    master = make_decal_master(PRINT, True)
+    mel = unreal.MaterialEditingLibrary
+    for stem in stems:
+        mi = new_instance("MI" + stem[1:], dest, master)
+        for param, kind in (("Color", "BC"), ("Normal", "N"), ("ORM", "ORM")):
+            mel.set_material_instance_texture_parameter_value(mi, param, maps["%s_%s" % (stem, kind)])
+        unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+    unreal.EditorAssetLibrary.save_directory(dest, True, True)
+    return len(stems)
+
+
 def make_impostor_master():
     """Two-sided, masked: base colour and coverage from the baked side view, the flower mask lifting it to the
     flower colour by Floracion (0-1, the share of bloom of the month)."""
@@ -741,6 +945,14 @@ def check_bounds(mesh, expected):
         mesh.get_name(), [(round(a), round(b)) for a, b in got], [(round(a), round(b)) for a, b in zip(lo, hi)], hint)
 
 
+def unreal_box(lod):
+    """The box of a piece in Unreal's frame; a manifest with only Blender's ("caja_cm") has the Y flipped."""
+    if "caja_unreal_cm" in lod:
+        return lod["caja_unreal_cm"]
+    lo, hi = lod["caja_cm"]
+    return [[lo[0], -hi[1], lo[2]], [hi[0], -lo[1], hi[2]]]
+
+
 def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, impostor_master=None):
     source_dir = source_dir or SOURCE_DIR
     dest = dest or DEST
@@ -771,7 +983,7 @@ def import_piece(piece, instances, screen_sizes, source_dir=None, dest=None, imp
     n = lod_count(mesh)
     if n != len(lods):
         problems.append("%s: %d LOD, se esperaban %d" % (name, n, len(lods)))
-    bounds = check_bounds(mesh, lods[0]["caja_unreal_cm"])
+    bounds = check_bounds(mesh, unreal_box(lods[0]))
     if bounds:
         problems.append(bounds)
     problems.extend(lod_slot_problems(mesh, lods))
@@ -1135,13 +1347,14 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), "Materiales"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
-    if not sets and not with_animals and "Materiales" not in only:
+    with_prints = not only or os.path.basename(PRINTS[0]) in only
+    if not sets and not with_animals and not with_prints and "Materiales" not in only:
         raise Failure("no hay manifiesto en game/Fuentes: genera las piezas con tools/render/cabanas_juego.py")
     unreal.EditorAssetLibrary.make_directory(MATERIALS)
     master = make_master()
@@ -1161,7 +1374,9 @@ def main():
             crop_master = make_crop_master()
         for slot, colours in crops.items():
             instances[slot] = crop_instance(crop_master, slot, colours, SLOT_LOOK.get(slot, ((0, 0, 0), 0.8))[1])
-        for slot in manifest["slots"]:
+        # A piece may use a slot of another folder that the manifest does not describe again (the ghost huts).
+        used = [slot for piece in manifest["piezas"] for lod in piece["lods"] for slot in lod["slots"]]
+        for slot in list(manifest["slots"]) + sorted(set(used) - set(manifest["slots"])):
             if slot in INSIDE_LOOK and slot not in instances:
                 if inside_master is None:
                     inside_master = make_inside_master()
@@ -1170,6 +1385,9 @@ def main():
                 instances[slot] = make_instance(master, slot)
         if any("impostor" in p for p in manifest["piezas"]) and impostor_master is None:
             impostor_master = make_impostor_master()
+        if "fantasma" in manifest:
+            make_ghost(manifest["fantasma"])
+            extras.append("Solares: cabana fantasma y %d surcos" % import_furrows(source_dir, dest, manifest["pintar"]["texturas"]))
         if "colocacion" in manifest:
             names = set(p["nombre"] for p in manifest["piezas"])
             lost = sorted(set(c["pieza"] for c in manifest["colocacion"]) - names)
@@ -1201,6 +1419,8 @@ def main():
         problems += found
         done += meshes
         extras.append("Animales: %d mallas con esqueleto, %d esqueletos y %d animaciones" % (meshes, skeletons, anims))
+    if with_prints and os.path.isfile(os.path.join(PRINTS[0], "manifiesto.json")):
+        extras.append("Huellas: %d calcas" % import_prints(*PRINTS))
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

@@ -21,6 +21,8 @@
 
 class ULethesHudWidget;
 class ULethesLifeWidget;
+class ULethesSitesWidget;
+class ALethesSites;
 class UGalSimSubsystem;
 class ALethesCameraPawn;
 
@@ -47,6 +49,13 @@ public:
 	// A warning clicked (menus.md 4.1): the camera goes to its place and, for the assembly's eve, its panel opens.
 	void OnWarning(int32 Cause, int32 Who);
 
+	// Choosing the sites of the huts (colocar, U3b): the days a house opens its hut it opens by itself and the clock
+	// waits; bLook takes the camera over the croa. A house of the card chosen; closing it goes on with the clock.
+	void OpenSites(bool bLook);
+	void ChooseSiteFor(int32 House);
+	void CloseSites(bool bGoOn);
+	bool HasSites() const;
+
 	UGalSimSubsystem* GetSim() const;
 
 	// Two clicks closer than this (s, px) are a double click.
@@ -64,6 +73,9 @@ private:
 	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
 	void HandleMouse(double Now);
 	void HandleKeys();
+	void TickSites(const FGalSimSnapshotPtr& Snapshot);
+	int32 SiteAt(const FVector2D& Mouse) const;
+	void GiveSite(int32 Site);
 	// The tour of the interface for the tests of the PC (-LethesRecorrido=castro+zonas+persona:18+clic:18+rueda;
 	// tools/unreal/primera.ps1 -Recorrido): a step every few seconds, each with its screenshot ui_<n>_<step>.png.
 	void Tour(double Now);
@@ -75,6 +87,19 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ULethesLifeWidget> Life;
+
+	UPROPERTY()
+	TObjectPtr<ULethesSitesWidget> SitesPanel;
+
+	UPROPERTY()
+	TObjectPtr<ALethesSites> SitesOnGround;
+
+	int32 SiteHouse = 0;         // the house whose site is being chosen; 0 the screen is closed
+	int32 HoverSite = 0;
+	int32 TourSite = 0;          // the site under the cursor in a tour
+	int32 SitesOpenedDay = -1;   // the day it opened by itself: once a day
+	bool bSitesPaused = false;   // the clock waits for the choice
+	FGalSimSnapshotPtr SitesShown;
 
 	double LastClickAt = -10.0;
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;

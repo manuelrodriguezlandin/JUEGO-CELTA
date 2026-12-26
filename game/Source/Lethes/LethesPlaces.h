@@ -64,6 +64,7 @@ public:
 
 	// The path from the croa to a site or to alto_do_castro (null if none).
 	const FLethesPath* PathTo(FName Id) const { return PathsTo.Find(Id); }
+	const TMap<FName, FLethesPath>& Paths() const { return PathsTo; }
 
 	// The path between two sites or places along the paths of the data, through the croa ("croa" is the hub;
 	// the shared stretch near the croa is walked once). Empty when either end has no path: walk straight.

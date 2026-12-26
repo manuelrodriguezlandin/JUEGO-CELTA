@@ -36,6 +36,8 @@ What the cloud can check before the first build on the PC:
   game/Fuentes/Interiores/manifiesto.json has its three FBX and a state (ambos, dia, noche), the two
   states are described, and every row of the layout points at a piece of Interiores, Objetos or Herramientas, inside
   the hut, with the Unreal location (Y flipped);
+- the sites of the huts (LethesSites.cpp) and the footprints of a theft (LethesTracks.cpp) against the manifests
+  of game/Fuentes/Solares and Huellas (docs/tareas-pc.md 3.29 and 3.30);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
@@ -453,6 +455,9 @@ def check_gestures() -> None:
         for key in row.get("por_sitio", {}):
             if key not in sites and key not in places:
                 problem(f"{where}: {row.get('actividad')}: {key} no es un sitio de data/zonas.json ni un lugar de data/actividades.json")
+        thing = row.get("objeto")
+        if thing and pieces is not None and thing not in pieces:
+            problem(f"{where}: {row.get('actividad')} lleva {thing}, que no es una pieza de los objetos")
         for name in names:
             if name not in defined:
                 problem(f"{where}: {row.get('actividad')} usa el gesto {name}, que no está en «gestos»")
@@ -489,6 +494,28 @@ def check_gestures() -> None:
         share = case.get("parte_inicial", 0.5)
         if not isinstance(share, (int, float)) or isinstance(share, bool) or not 0 < share < 1:
             problem(f"{where}: el caso {name}: parte_inicial {share!r} no está entre 0 y 1")
+
+
+SOLARES = GAME / "Fuentes" / "Solares" / "manifiesto.json"
+HUELLAS = GAME / "Fuentes" / "Huellas" / "manifiesto.json"
+SITE_ROW = re.compile(r'\{TEXT\("(SM_Solar_Remate_\w+)"\), 0x([0-9a-f]{6})\},')
+PRINT_ROW = re.compile(r'\{TEXT\("(\w+)"\), ([\d.]+), [\d.]+, [\d.]+\},')
+
+
+def check_sites_and_tracks() -> None:
+    """The looks of LethesSites.cpp are «estados_solar» of Solares (docs/tareas-pc.md 3.30) and the prints of
+    LethesTracks.cpp, the pieces of Huellas with their «calca_cm» (3.29)."""
+    code = GAME / "Source" / "Lethes" / "LethesSites.cpp"
+    if SOLARES.is_file() and code.is_file():
+        states = load_json(SOLARES).get("estados_solar", {})
+        want = [(states[s]["remate"], states[s]["color_cordel"].lstrip("#")) for s in ("bueno", "sirve", "malo")]
+        if SITE_ROW.findall(code.read_text(encoding="utf-8")) != want:
+            problem(f"LethesSites.cpp: la tabla Looks no es «estados_solar» del manifiesto de los solares ({want})")
+    code = GAME / "Source" / "Lethes" / "LethesTracks.cpp"
+    if HUELLAS.is_file() and code.is_file():
+        want = [(p["nombre"], p["calca_cm"][0]) for p in load_json(HUELLAS).get("piezas", [])]
+        if [(n, float(c)) for n, c in PRINT_ROW.findall(code.read_text(encoding="utf-8"))] != want:
+            problem(f"LethesTracks.cpp: la tabla Kinds no son las piezas del manifiesto de las huellas ({want})")
 
 
 FADE = re.compile(r'const FName ALethesPerson::FadeParameter\(TEXT\("(\w+)"\)\);')
@@ -699,7 +726,8 @@ UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-
 UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
                      "casilla_")
-UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp")
+UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
+              "LethesSitesWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
 
@@ -900,6 +928,7 @@ def main() -> int:
     check_gestures()
     check_hand_tools()
     check_interiors()
+    check_sites_and_tracks()
     check_fade()
     check_ui_kit()
     check_ui_code()

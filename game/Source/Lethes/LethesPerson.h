@@ -23,6 +23,7 @@
 class UAnimSequence;
 class USkeletalMesh;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 class FLethesPlaces;
 
 // What the scene tells every person each frame (ALethesScene::Tick): the clock and the camera.
@@ -92,6 +93,11 @@ public:
 
 	// The animation of her task once she is there (U2-U3, the gesture table); null: stand.
 	void SetGesture(UAnimSequence* Gesture);
+
+	// What she carries (a piece of game/Fuentes, docs/tareas-pc.md 3.31): a hand tool by its grip socket in the right
+	// hand, the carrying basket on her back; the other objects stay on the ground (not shown here) and empty, nothing.
+	void SetTool(const FString& Piece);
+	const FString& GetTool() const { return ToolName; }
 
 	// The pause of the clock: it stops where it is, and so do its animations.
 	void SetPaused(bool bInPaused);
@@ -165,6 +171,16 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Mesh;
+
+	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
+	// it into the palm ("agarres_convenio" of the manifest of the tools).
+	FTransform PalmGrip() const;
+	void PlaceTool();
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Tool;
+
+	FString ToolName;
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> IdleAnim;

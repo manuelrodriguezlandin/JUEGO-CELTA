@@ -4,7 +4,10 @@
 #include "Animation/AnimSequence.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshSocket.h"
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
@@ -98,6 +101,7 @@ void ALethesPerson::SetAge(int32 AgeYears)
 	const double Height = FMath::Clamp(75.0 + 6.0 * AgeYears, 60.0, Adult) * HeightJitter;
 	Scale = static_cast<float>(Height / MeshHeightCm);
 	Mesh->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+	PlaceTool();
 }
 
 void ALethesPerson::Play(UAnimSequence* Animation, float Rate)
@@ -117,6 +121,92 @@ void ALethesPerson::Play(UAnimSequence* Animation, float Rate)
 void ALethesPerson::SetGesture(UAnimSequence* Gesture)
 {
 	GestureAnim = Gesture;
+}
+
+namespace LethesToolRules
+{
+	const FName Hand(TEXT("hand_r"));
+	const FName Index(TEXT("index_01_r"));
+	const FName Middle(TEXT("middle_01_r"));
+	const FName Little(TEXT("pinky_01_r"));
+	const FName GripSocket(TEXT("Agarre_D"));
+	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
+	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
+	const TCHAR* const Basket = TEXT("SM_Cesto_Espalda"); // its straps are on its -X side
+	const FVector OnBack(-36.0, 0.0, 78.0); // the foot of the basket, behind someone of 163 cm
+}
+
+FTransform ALethesPerson::PalmGrip() const
+{
+	using namespace LethesToolRules;
+	// The bones of the palm do not move among themselves, so any pose gives the same frame.
+	const FTransform HandAt = Mesh->GetSocketTransform(Hand, RTS_Component);
+	const auto At = [this, &HandAt](FName Bone)
+	{
+		return HandAt.InverseTransformPosition(Mesh->GetSocketTransform(Bone, RTS_Component).GetLocation());
+	};
+	const FVector Fingers = At(Middle).GetSafeNormal();
+	const FVector ToIndex = (At(Index) - At(Little)).GetSafeNormal();
+	const FVector OutOfPalm = FVector::CrossProduct(Fingers, ToIndex).GetSafeNormal();
+	if (ToIndex.IsNearlyZero() || OutOfPalm.IsNearlyZero())
+	{
+		return FTransform::Identity;
+	}
+	return FTransform(FRotationMatrix::MakeFromXZ(ToIndex, -OutOfPalm).ToQuat(), At(Middle) * 0.85 + OutOfPalm * (PalmCm + HandleCm));
+}
+
+void ALethesPerson::PlaceTool()
+{
+	using namespace LethesToolRules;
+	if (Tool == nullptr || Tool->GetStaticMesh() == nullptr)
+	{
+		return;
+	}
+	if (ToolName == Basket)
+	{
+		const double Share = Scale * MeshHeightCm / 163.0; // a young one carries a smaller one
+		Tool->AttachToComponent(SceneRoot, FAttachmentTransformRules::KeepRelativeTransform);
+		Tool->SetRelativeTransform(FTransform(FRotator(0.0, 180.0, 0.0), OnBack * Share, FVector(Share)));
+		return;
+	}
+	// The grip of the tool on the grip of the palm; the tool keeps its own size whatever the size of the body.
+	const UStaticMeshSocket* Socket = Tool->GetStaticMesh()->FindSocket(GripSocket);
+	const FTransform Grip = Socket != nullptr ? FTransform(Socket->RelativeRotation, Socket->RelativeLocation / Scale) : FTransform::Identity;
+	Tool->AttachToComponent(Mesh, FAttachmentTransformRules::KeepRelativeTransform, Hand);
+	FTransform Held = Grip.Inverse() * PalmGrip();
+	Held.SetScale3D(FVector(1.0 / Scale));
+	Tool->SetRelativeTransform(Held);
+}
+
+void ALethesPerson::SetTool(const FString& Piece)
+{
+	const bool bBasket = Piece == LethesToolRules::Basket;
+	const FString Wanted = bBasket || Piece.StartsWith(TEXT("SM_Herr_")) ? Piece : FString();
+	if (Wanted == ToolName)
+	{
+		return;
+	}
+	ToolName = Wanted;
+	UStaticMesh* Shape = Wanted.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr,
+		*FString::Printf(TEXT("/Game/Castro/%s/%s.%s"), bBasket ? TEXT("Objetos") : TEXT("Herramientas"), *Wanted, *Wanted), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Shape == nullptr && !Wanted.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Lethes: no %s (tools/unreal/cabanas.ps1, docs/tareas-pc.md 3.31)"), *Wanted);
+	}
+	if (Tool == nullptr && Shape != nullptr)
+	{
+		Tool = NewObject<UStaticMeshComponent>(this, TEXT("Tool"));
+		Tool->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Tool->SetCanEverAffectNavigation(false);
+		Tool->SetupAttachment(Mesh);
+		Tool->RegisterComponent();
+	}
+	if (Tool != nullptr)
+	{
+		Tool->SetStaticMesh(Shape);
+		Tool->SetVisibility(Shape != nullptr);
+		PlaceTool();
+	}
 }
 
 TArray<FVector4> ALethesPerson::Floors;
