@@ -3,13 +3,13 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\maniqui.ps1
 #
-# The pack comes with the engine (Templates of the launcher install): the script looks for SKM_Manny.uasset
+# The pack comes with the engine (Templates of the launcher install): the script looks for SKM_Manny*.uasset
 # under the engine's Templates folder and copies the whole Mannequins folder next to it, so that the
 # references inside the assets (/Game/Characters/Mannequins/...) stay right. Nothing to compile; the editor
 # need not be open. Not committed (game/.gitignore): Epic content, for this project in Unreal only.
 # Prints "MANIQUI: OK ..." or "MANIQUI: ERROR ..." and exits with 0 or 1. Windows PowerShell 5.1; ASCII only.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [switch]$Forzar
 )
 $ErrorActionPreference = "Stop"
@@ -20,15 +20,15 @@ if (-not (Test-Path $Plantillas)) {
     Write-Host ("MANIQUI: ERROR no existe " + $Plantillas + " (otra carpeta: -Motor)") -ForegroundColor Red
     exit 1
 }
-if ((Test-Path (Join-Path $Destino "Meshes\SKM_Manny.uasset")) -and -not $Forzar) {
+if ((Test-Path (Join-Path $Destino "Meshes\SKM_Manny*.uasset")) -and -not $Forzar) {
     Write-Host ("MANIQUI: OK ya estaba en " + $Destino + " (-Forzar lo copia de nuevo)") -ForegroundColor Green
     exit 0
 }
 # The first SKM_Manny.uasset of the templates, preferring a folder ...\Characters\...\Mannequins\Meshes.
-$Encontrados = @(Get-ChildItem -Path $Plantillas -Recurse -Filter "SKM_Manny.uasset" -ErrorAction SilentlyContinue |
+$Encontrados = @(Get-ChildItem -Path $Plantillas -Recurse -Filter "SKM_Manny*.uasset" -ErrorAction SilentlyContinue |
     Where-Object { $_.Directory.Name -eq "Meshes" -and $_.Directory.Parent.Name -eq "Mannequins" })
 if ($Encontrados.Count -eq 0) {
-    Write-Host ("MANIQUI: ERROR no hay SKM_Manny.uasset en Mannequins\Meshes bajo " + $Plantillas) -ForegroundColor Red
+    Write-Host ("MANIQUI: ERROR no hay SKM_Manny*.uasset en Mannequins\Meshes bajo " + $Plantillas) -ForegroundColor Red
     Write-Host "  Alternativa a mano: en el editor, Add > Add Feature or Content Pack > Third Person, y cerrar." -ForegroundColor Yellow
     exit 1
 }

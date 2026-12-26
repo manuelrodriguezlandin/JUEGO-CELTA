@@ -15,7 +15,7 @@
 # montones_juego.py and campos_juego.py).
 # Log: game\Saved\Logs\Cabanas.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [int]$Minutos = 20
 )
 $ErrorActionPreference = "Stop"

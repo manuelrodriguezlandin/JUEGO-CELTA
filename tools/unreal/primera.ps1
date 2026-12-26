@@ -35,7 +35,7 @@
 # Logs: game\Saved\Logs\Primera_<modo>.log and Primera_juego.log. Windows PowerShell 5.1; this
 # file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [ValidateSet("auto", "commandlet", "editor")]
     [string]$Modo = "auto",
     [switch]$SinCompilar,

@@ -9,7 +9,7 @@
 # comes from the repository (game/Fuentes/Terreno, written in the cloud by tools/unreal/terreno_horneado.py).
 # Log: game\Saved\Logs\Terreno.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [int]$Minutos = 20
 )
 $ErrorActionPreference = "Stop"

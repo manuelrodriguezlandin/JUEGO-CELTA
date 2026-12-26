@@ -8,7 +8,7 @@
 # prints the verdict line of the log ("INTERFAZ: OK ..." or "INTERFAZ: ERROR ...") and exits with 0 (OK) or 1.
 # No C++ changes. Log: game\Saved\Logs\Interfaz.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
-    [string]$Motor = "C:\Program Files\Epic Games\UE_5.9",
+    [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
     [int]$Minutos = 10
 )
 $ErrorActionPreference = "Stop"
