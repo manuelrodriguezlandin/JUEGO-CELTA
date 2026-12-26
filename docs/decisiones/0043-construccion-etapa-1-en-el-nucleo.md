@@ -142,6 +142,14 @@ _Lo de Roi en `construccion.md` §5.8 «Tras la QA 6» y las frases de Iria en �
 - **Casos «se ve»:** `sitios_rehacer` (semilla 23, el 1-IX-290) y `sitios_por_el_sitio` (semilla 23, Clutosus en el 3); `sitios_tarjeta`, `sitios_elegir`, `sitios_ayuda` y `sitios_desplaza`, al día.
 - **Lo que queda:** la frase de «desmontan …» y la de una o dos casas al día siguiente («la casa de … ya tiene sitio para su cabaña: el 3 (malo).») son mías [→ IRIA]. La línea del códice sobre la cabaña bajo las casas de Castrolandín es de Iria.
 
+### Dictamen de las frases de la cuarta vuelta (Iria, 26-12-2026)
+
+- «desmontan la cabaña de …: la nueva se levanta en el mismo sitio.» **Vale.** Casa con §5.8.3: en el mismo sitio de una casa anterior [CONSENSO]; la misma casa, [RECONSTRUCCIÓN] (ya va al códice).
+- «la casa de … ya tiene sitio para su cabaña: el 3 (malo).» **Vale.** Concuerda con la de tres o más («las cabañas ya tienen sitio: la casa de …, en el 3 (malo); …»).
+- «prefiere donde estaba la vieja (11)» **Vale.** Repite «donde estaba la vieja» de la ficha, como debe.
+- Mis frases de §5.8.3 están tal cual en `sites_text.cpp` («El sitio N, el …», «el que quería es para la casa de …», «Su cabaña: sitio 3, malo · …», «(queda lejos)», «el suelo ya está hecho», «no queda otro mejor», «CABAÑAS QUE HAY QUE LEVANTAR», «da al viento», «a la sombra del parapeto», C4 y C6). Sin anacronismos. **Sin veto.**
+- 2c-3 del banco: sigue diciendo «`comida_no_llega` de esa casa», pero el generador ya lo traduce a `casa_no_llega` (`NOTE_TO_COND`) y `charla.json` lleva `casa_no_llega`: no lo pisa. No lo reescribo: con otra redacción el generador se para («nota sin condición»). Si se quiere el nombre limpio en el banco, Antía cambia a la vez el fragmento de `NOTE_TO_COND`.
+
 ## Consecuencias
 
 - La partida de la fundación cambia (las casas construyen de verdad y la norma 100 siembra menos), así que la huella de oro cambia; los mundos sin construcción no.
