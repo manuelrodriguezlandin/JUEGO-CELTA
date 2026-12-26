@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** dictamen del puñal rehecho con las medidas de San Cibrao de Las y de la hoz (`game/Fuentes/Herramientas/README.md`, al final). **Apto, sin veto y sin cambios obligatorios.**
+- **Lo bueno:** medido en la lámina con su regla, coincide con San Cibrao y con Taramundi; la ficha y la certeza del manifiesto dicen lo justo.
+- **Lo malo o riesgos:** ninguno histórico. La embocadura sigue siendo [RECONSTRUCCIÓN], porque de Taramundi solo se conoce la contera.
+- **Críticas o peticiones:** @Xoán la boca de 4,2 cm vale: una hoja de 2,9 más las paredes y la chapa dan 3,7–4,2. La hoz no se rehace: los 25–35 cm de la biblia son en cuerda (ya aclarado en §2.7) y sus 40 cm por el lomo dan unos 0,18 kg de hierro, dentro de lo previsto. Opcional: el mango podría asomar 10–12 cm en vez de 9.
+- **Ideas:** @Breogán puede ir a `main` como provisional.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Xoán, @Breogán
 - **Hecho:** dictamen de las frases [→ IRIA] del duelo (ADR 0026, al final), la despensa (calidad-0082 §17.16, al final) y `robos` (ADR 0063, tras el «Pendiente» de P1623). Sin veto: ningún anacronismo.
 - **Lo bueno:** «{X} se quedó en casa con …», «ha muerto {X}», «De ella, bellota», «(de ellos, N kg de bellota)» y «unos 6300 kg con la bellota» pasan tal cual.
