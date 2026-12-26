@@ -921,6 +921,12 @@ int main(int argc, char** argv) {
                     trade_mean, static_cast<long long>(trade_worst), trade_years.size(), static_cast<long long>(trade_decides),
                     static_cast<long long>(trade_done), em27_ok ? "CUMPLE" : "NO CUMPLE");
         em27 = em27_ok;
+        // P1647: how the offers fall over the years (0, 1, 2, 3, 4 and 5 or more), not judged.
+        std::array<std::int64_t, 6> spread{};
+        for (const std::int64_t n : trade_years) ++spread[static_cast<std::size_t>(n < 5 ? n : 5)];
+        std::printf("E-M27 años por ofertas (P1647, sin juzgar): 0: %lld · 1: %lld · 2: %lld · 3: %lld · 4: %lld · 5 o más: %lld\n",
+                    static_cast<long long>(spread[0]), static_cast<long long>(spread[1]), static_cast<long long>(spread[2]),
+                    static_cast<long long>(spread[3]), static_cast<long long>(spread[4]), static_cast<long long>(spread[5]));
     }
     const double ch5 = per_day(cut_count);
     std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,

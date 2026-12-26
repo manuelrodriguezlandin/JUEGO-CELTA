@@ -113,6 +113,9 @@ struct GameOptions {
 
 class TextGame {
 public:
+    // A counter-offer of `good` in the people's words, never the same words as what she said
+    // (`said_qty`; 0: nothing said): «algo menos de un cesto de cebada» (Iria, 26-12; E3c table).
+    static std::string counter_amount(std::uint8_t good, std::int64_t qty, std::int64_t said_qty);
     // The command's bar shows the rank's threshold below within this distance (P703).
     static constexpr std::int32_t kNearThreshold = 10;
     // Builds the founding; nullptr (and the reason in `error`) on failure.
@@ -660,7 +663,8 @@ private:
     std::vector<std::string> trade_heard_lines() const;
     // Their words for a reply of the table (event 102), and a thing in the people's words
     // («dos ovejas», «un cesto de cebada»; with `article`, «la cebada», «las ovejas»).
-    std::string table_reply_words(const offer_value::Offer& o) const;
+    // `said`: her offer that the reply answers (a counter of the same thing never repeats its words).
+    std::string table_reply_words(const offer_value::Offer& o, const offer_value::Offer* said = nullptr) const;
     static std::string people_amount(std::uint8_t good, std::int64_t qty, bool article = false);
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
