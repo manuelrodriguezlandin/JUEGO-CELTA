@@ -119,9 +119,19 @@ void ALethesPerson::SetGesture(UAnimSequence* Gesture)
 	GestureAnim = Gesture;
 }
 
+TArray<FVector4> ALethesPerson::Floors;
+
 void ALethesPerson::PlaceOnGround(const FVector& Where)
 {
-	const double Z = LethesGround::Z(GetWorld(), Where.X, Where.Y, Where.Z, this);
+	double Z = LethesGround::Z(GetWorld(), Where.X, Where.Y, Where.Z, this);
+	for (const FVector4& Floor : Floors)
+	{
+		if (FVector2D::Distance(FVector2D(Where.X, Where.Y), FVector2D(Floor.X, Floor.Y)) < Floor.W)
+		{
+			Z = FMath::Max(Z, Floor.Z);
+			break;
+		}
+	}
 	SetActorLocation(FVector(Where.X, Where.Y, Z));
 }
 

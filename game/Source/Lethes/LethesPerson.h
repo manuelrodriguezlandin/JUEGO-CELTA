@@ -102,6 +102,9 @@ public:
 	static FLethesRhythm Rhythm;
 	static FLethesTripStats Stats;
 
+	// The floors of the dwellings where somebody sleeps (X, Y, Z of the floor, inner radius), written by the scene.
+	static TArray<FVector4> Floors;
+
 	// In the camera's view and how far from it (the frustum of Rhythm, with a margin for the body).
 	static bool InView(const FVector& Where, double& OutDistanceCm);
 

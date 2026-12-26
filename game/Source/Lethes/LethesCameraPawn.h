@@ -46,6 +46,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Lethes|Camera")
 	int32 GetFollowedPersonId() const { return FollowedId; }
 
+	// For the tests of the PC (ALethesHud::Tour): the camera there, with no limits, until the end of the game.
+	void SetTestView(const FVector& Location, const FRotator& Rotation);
+
+	// Inside a hut the eye opens only so far (manifest "estados", "exposicion": the night never looks like the day):
+	// the brightest and the darkest EV100 of the automatic exposure; off, the level's own.
+	void SetInsideExposure(bool bInside, float MinEv, float MaxEv);
+
 	// Limits (demo-unreal.md 5.3).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
 	float MinHeightCm = 500.0f;
@@ -156,6 +163,7 @@ private:
 	double PitchDeg = -10.0;
 	double SmoothGroundCm = 0.0;
 	bool bHasGround = false;
+	bool bTestView = false;
 
 	FVector2D MoveInput = FVector2D::ZeroVector;
 	float TurnInput = 0.0f;

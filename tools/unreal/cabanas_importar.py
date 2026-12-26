@@ -93,6 +93,7 @@ MASTER = "M_Lethes_Canales"
 IMPOSTOR = "M_Lethes_Impostor"
 ANIMAL = "M_Lethes_Animal"
 CROP = "M_Lethes_Cultivo"
+INSIDE = "M_Lethes_Interior"
 BOUNDS_TOLERANCE_CM = 2.0
 MUD = (0.10, 0.075, 0.05)
 # Slot -> preview colour (linear) and roughness: the same as tools/render/cabanas_juego.py SLOTS.
@@ -126,6 +127,16 @@ SLOT_LOOK = {
     "tierra_labor": ((0.11, 0.08, 0.055), 0.95), "maleza": ((0.05, 0.08, 0.03), 0.85),
     "flor_haba": ((0.62, 0.62, 0.58), 0.6), "flor_guisante": ((0.58, 0.52, 0.62), 0.6),
 }
+# The slots of the insides of the huts that need more than the master (docs/tareas-pc.md 3.32), M_Lethes_Interior:
+# "joven" is the slot with Edad 0 (the first year), SLOT_LOOK with Edad 1 (colour, roughness, share of the soot R);
+# "brillo", the glow of the embers (the game sets it by the state of the light); "g", the colour of G (ash).
+INSIDE_LOOK = {
+    "suelo": {"joven": ((0.115, 0.085, 0.06), 0.95, 0.35), "g": (0.30, 0.29, 0.27)},
+    "hollin": {"joven": ((0.085, 0.06, 0.042), 0.95, 0.35)},
+    "brasas": {"brillo": 2.0, "g": (0.30, 0.29, 0.27)},
+    "helecho": {}, "lana_manta": {},
+}
+EMBER = (1.0, 0.24, 0.035)
 FLOWER_COLOUR = {"tojo": (0.75, 0.52, 0.03), "xesta": (0.80, 0.66, 0.06), "brezo": (0.42, 0.13, 0.30)}
 NO_COLLISION = ("_Cubierta", "_Puerta", "_Hogar", "Monton_Brezo", "Abrigo_Ramas", "SM_Tojo", "SM_Xesta", "SM_Brezo",
                 "SM_Hoz", "SM_Hacha", "SM_Molino_Mano", "SM_Cuenco", "SM_Olla", "SM_Piel_Lecho", "SM_Herr_")
@@ -391,6 +402,94 @@ def make_instance(master, slot):
     rgb, rough = SLOT_LOOK.get(slot, ((0.2, 0.15, 0.1), 0.9))
     mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
+    return mi
+
+
+def refresh_instances(master, done):
+    """The MI_<slot> of the master that this run does not make: remaking the master (make_master) leaves those of the
+    folders not imported without it, and the game draws them with the engine's grey checks (-Solo, 26-12-2026)."""
+    mended = []
+    names = [str(p).split("/")[-1].split(".")[0] for p in unreal.EditorAssetLibrary.list_assets(MATERIALS, False, False)]
+    for slot in [name[3:] for name in names if name.startswith("MI_") and not name.startswith("MI_animal_")]:
+        path = MATERIALS + "/MI_" + slot
+        if slot in done or slot in INSIDE_LOOK or not unreal.EditorAssetLibrary.does_asset_exist(path):
+            continue
+        mi = unreal.load_asset(path)
+        parent = mi.get_editor_property("parent") if mi is not None else None
+        if parent is None or parent.get_name() == MASTER:
+            make_instance(master, slot)
+            mended.append(slot)
+    log("materials of the other folders with the new master: " + (", ".join(mended) or "none"))
+
+
+def make_inside_master():
+    """Two-sided, opaque: the vertex channels as in the master, with Edad (0-1) between the first year and the smoked
+    hut (colour, roughness and how much the soot R darkens) and the embers: emissive = B^2 x orange x Brillo."""
+    path = MATERIALS + "/" + INSIDE
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    tools = unreal.AssetToolsHelpers.get_asset_tools()
+    material = tools.create_asset(INSIDE, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("two_sided", True)
+
+    def param(cls, name, default, y):
+        e = expression(material, cls, -1600, y)
+        e.set_editor_property("parameter_name", name)
+        e.set_editor_property("default_value", default)
+        return e
+
+    def join(cls, x, y, a, b, alpha=None):
+        e = expression(material, cls, x, y)
+        for source, pin in ((a, "A"), (b, "B")):
+            if isinstance(source, float):
+                e.set_editor_property("const_" + pin.lower(), source)
+            else:
+                connect(source[0], source[1], e, pin)
+        if alpha is not None:
+            connect(alpha[0], alpha[1], e, "Alpha")
+        return (e, "")
+    scalar, vector = unreal.MaterialExpressionScalarParameter, unreal.MaterialExpressionVectorParameter
+    lerp, times = unreal.MaterialExpressionLinearInterpolate, unreal.MaterialExpressionMultiply
+    colour = unreal.LinearColor
+    vc = expression(material, unreal.MaterialExpressionVertexColor, -1600, 900)
+    age = (param(scalar, "Edad", 0.0, 0), "")
+    tint = join(lerp, -1200, -300, (param(vector, "ColorJoven", colour(0.2, 0.15, 0.1, 1.0), -450), ""),
+                (param(vector, "Color", colour(0.2, 0.15, 0.1, 1.0), -250), ""), age)
+    rough = join(lerp, -1200, 150, (param(scalar, "AsperezaJoven", 0.9, 150), ""), (param(scalar, "Aspereza", 0.9, 300), ""), age)
+    soot = join(times, -1000, 500, (vc, "R"), join(lerp, -1200, 450, (param(scalar, "HollinJoven", 1.0, 450), ""), 1.0, age))
+    shade = join(times, -600, 500, join(lerp, -800, 500, 1.0, 0.4, soot), join(lerp, -800, 650, 0.85, 1.15, (vc, "B")))
+    base = join(lerp, -200, 0, join(times, -400, 0, tint, shade),
+                (param(vector, "ColorG", colour(MUD[0], MUD[1], MUD[2], 1.0), 600), ""), (vc, "G"))
+    ember = expression(material, unreal.MaterialExpressionConstant3Vector, -800, 1000)
+    ember.set_editor_property("constant", colour(EMBER[0], EMBER[1], EMBER[2], 1.0))
+    # Encendido is 0 in every slot but the embers: the game gives Brillo to the whole piece.
+    lit = join(times, -1000, 850, (param(scalar, "Encendido", 0.0, 750), ""), (param(scalar, "Brillo", 2.0, 1100), ""))
+    glow = join(times, -400, 950, join(times, -600, 1000, (ember, ""), join(times, -1000, 1000, (vc, "B"), (vc, "B"))), lit)
+    mel.connect_material_property(base[0], "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(rough[0], "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(glow[0], "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+    return material
+
+
+def inside_instance(master, slot):
+    mi = make_instance(master, slot)
+    look = INSIDE_LOOK[slot]
+    (r, g, b), rough = SLOT_LOOK[slot]
+    young, young_rough, soot = look.get("joven", ((r, g, b), rough, 1.0))
+    mel = unreal.MaterialEditingLibrary
+    mel.set_material_instance_vector_parameter_value(mi, "ColorJoven", unreal.LinearColor(young[0], young[1], young[2], 1.0))
+    mel.set_material_instance_scalar_parameter_value(mi, "AsperezaJoven", young_rough)
+    mel.set_material_instance_scalar_parameter_value(mi, "HollinJoven", soot)
+    if "g" in look:
+        ash = look["g"]
+        mel.set_material_instance_vector_parameter_value(mi, "ColorG", unreal.LinearColor(ash[0], ash[1], ash[2], 1.0))
+    if "brillo" in look:
+        mel.set_material_instance_scalar_parameter_value(mi, "Encendido", 1.0)
+        mel.set_material_instance_scalar_parameter_value(mi, "Brillo", look["brillo"])
     unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
     return mi
 
@@ -1036,18 +1135,19 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0])]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), "Materiales"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
-    if not sets and not with_animals:
+    if not sets and not with_animals and "Materiales" not in only:
         raise Failure("no hay manifiesto en game/Fuentes: genera las piezas con tools/render/cabanas_juego.py")
     unreal.EditorAssetLibrary.make_directory(MATERIALS)
     master = make_master()
     impostor_master = None
     crop_master = None
+    inside_master = None
     problems = []
     done = total = 0
     extras = []
@@ -1062,6 +1162,10 @@ def main():
         for slot, colours in crops.items():
             instances[slot] = crop_instance(crop_master, slot, colours, SLOT_LOOK.get(slot, ((0, 0, 0), 0.8))[1])
         for slot in manifest["slots"]:
+            if slot in INSIDE_LOOK and slot not in instances:
+                if inside_master is None:
+                    inside_master = make_inside_master()
+                instances[slot] = inside_instance(inside_master, slot)
             if slot != "impostor" and slot not in instances:
                 instances[slot] = make_instance(master, slot)
         if any("impostor" in p for p in manifest["piezas"]) and impostor_master is None:
@@ -1090,6 +1194,8 @@ def main():
             except Exception:  # noqa: BLE001 - one broken piece does not stop the others
                 problems.append("%s: excepcion de Python:\n%s" % (piece["nombre"], traceback.format_exc()))
         unreal.EditorAssetLibrary.save_directory(dest, True, True)
+    if only:
+        refresh_instances(master, instances)
     if with_animals and os.path.isfile(os.path.join(ANIMALS[0], "manifiesto.json")):
         found, meshes, skeletons, anims = import_animals(*ANIMALS)
         problems += found

@@ -8,6 +8,7 @@
 #include "GameFramework/Actor.h"
 
 #include "GalSimTypes.h"
+#include "LethesInterior.h"
 
 #include "LethesScene.generated.h"
 
@@ -65,7 +66,21 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Lethes|Mannequin")
 	float WalkAnimCmPerSecond = 150.0f;
 
+	// The darkest EV100 the eye gets used to inside a hut (to judge on the brother's PC, with Lumen).
+	UPROPERTY(EditAnywhere, Category = "Lethes|Inside")
+	float EveningEv = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Inside")
+	float NightEv = 2.0f;
+
 	UGalSimSubsystem* GetSim() const;
+
+	// A finished hut of that diameter (400 or 500 cm) on the croa with its inside in that light, for the tests
+	// (primera.ps1 -Recorrido interior:4:noche); with the sun and the sky off but by day, as the level has no night yet.
+	ALethesHut* ShowSample(float DiameterCm, ELethesInside State);
+
+	// A hut where somebody sleeps today, or none yet.
+	ALethesHut* AnyLivedIn() const;
 
 private:
 	void FindMannequin();
@@ -90,6 +105,13 @@ private:
 
 	UPROPERTY()
 	TMap<int32, TObjectPtr<ALethesHut>> Huts; // by work id
+
+	TSet<int32> LivedIn; // works where somebody sleeps (SyncHuts)
+
+	UPROPERTY()
+	TObjectPtr<ALethesHut> Sample; // ShowSample
+
+	ELethesInside SampleState = ELethesInside::Day;
 
 	UPROPERTY()
 	TMap<int32, TObjectPtr<ALethesPerson>> People; // by person id

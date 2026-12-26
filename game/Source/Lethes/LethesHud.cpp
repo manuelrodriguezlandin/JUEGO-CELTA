@@ -23,6 +23,7 @@
 #include "LethesHut.h"
 #include "LethesLifeWidget.h"
 #include "LethesPerson.h"
+#include "LethesScene.h"
 
 ALethesHud::ALethesHud()
 {
@@ -254,6 +255,39 @@ void ALethesHud::Tour(double Now)
 		FGalSimLarderWatch Watch;
 		Watch.bOn = true;
 		GetSim()->WatchLarder(Watch);
+	}
+	else if (Step == TEXT("aviso"))
+	{
+		GetSim()->SetSpeedMode(EGalSimSpeed::UntilWarning); // once more, to get some weeks ahead
+	}
+	else if (Step == TEXT("interior"))
+	{
+		// interior:4:noche, a finished hut of 4 or 5 m made for the test, seen from the door; interior:4:noche:puerta,
+		// from the back towards the door; interior:real, the first hut where somebody sleeps, as it is now.
+		TArray<FString> Parts;
+		Rest.ParseIntoArray(Parts, TEXT(":"));
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesHut* Hut = nullptr;
+		if (Scene && Parts.Num() > 0)
+		{
+			ELethesInside State = ELethesInside::Day;
+			if (Parts.Num() > 1)
+			{
+				FLethesInterior::StateOf(Parts[1], State);
+			}
+			Hut = Parts[0] == TEXT("real") ? Scene->AnyLivedIn() : Scene->ShowSample(FCString::Atof(*Parts[0]) * 100.0f, State);
+		}
+		ALethesCameraPawn* Pawn = Cast<ALethesCameraPawn>(GetOwningPawn());
+		if (Hut != nullptr && Pawn != nullptr)
+		{
+			const bool bToDoor = Parts.Last() == TEXT("puerta");
+			const double Radius = Hut->GetDiameterCm() * 0.5;
+			const FVector Eyes = Hut->GetActorTransform().TransformPosition(FVector(bToDoor ? -Radius * 0.55 : Radius * 0.8, 0.0, 155.0 + Hut->GetFloorCm()));
+			const bool bOutside = Parts.Last() == TEXT("fuera"); // eight metres in front of the door
+			Pawn->SetTestView(bOutside ? Hut->GetActorTransform().TransformPosition(FVector(Radius + 800.0, 300.0, 300.0)) : Eyes,
+				FRotator(bOutside ? -12.0 : -20.0, Hut->GetActorRotation().Yaw + (bToDoor ? 0.0 : bOutside ? 195.0 : 180.0), 0.0));
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: interior de prueba %s: %s"), *Rest, Hut != nullptr ? TEXT("a la vista") : TEXT("SIN CABANA"));
 	}
 	else if (Step == TEXT("cerrar"))
 	{

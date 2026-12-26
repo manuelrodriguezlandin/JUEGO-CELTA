@@ -4,11 +4,16 @@
 #include "Animation/AnimSequence.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
+#include "Components/LightComponent.h"
 #include "Components/SceneComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/Light.h"
+#include "Engine/SkyLight.h"
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
+#include "Components/SkyLightComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "Modules/ModuleManager.h"
@@ -119,6 +124,12 @@ void ALethesScene::BeginPlay()
 	}
 	const UGalSimSubsystem* Sim = GetSim();
 	const FLethesPlaces& Places = FLethesPlaces::Get(Sim != nullptr ? Sim->GetDataDirectory() : FString());
+	ALethesHut::SunShare = 1.0f;
+	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
+	{
+		ALethesHut::SunShare = FMath::Clamp(It->GetLightComponent()->Intensity / 100000.0f, 0.0f, 1.0f);
+	}
+	UE_LOG(LogTemp, Log, TEXT("Lethes: el sol del nivel es %.5f del de verdad"), ALethesHut::SunShare);
 	UE_LOG(LogTemp, Log, TEXT("Lethes: escena con %d solares (%s)"), Places.Plots().Num(),
 		Places.IsLoaded() ? TEXT("lugares_terreno.json") : TEXT("sin lugares_terreno.json"));
 	if (bShowPeople)
@@ -340,6 +351,33 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		SyncHerds(*Snapshot, Slot, Places);
 	}
+	// The insides follow the camera and the light, not the day of the core.
+	if (bShowHuts && ALethesPerson::Rhythm.bCamera)
+	{
+		const ELethesInside Inside = bNight ? ELethesInside::Night : Phase == 2 ? ELethesInside::Evening : ELethesInside::Day;
+		const double Seconds = GetWorld()->GetTimeSeconds();
+		const FVector& Eyes = ALethesPerson::Rhythm.CameraLocation;
+		ELethesInside EyesIn = ELethesInside::Day; // by day the eye is free: the sun of the level is not yet in real lux
+		for (const TPair<int32, TObjectPtr<ALethesHut>>& Pair : Huts)
+		{
+			if (ALethesHut* Hut = Pair.Value.Get())
+			{
+				Hut->ShowInside(Inside, LivedIn.Contains(Pair.Key), Eyes, Seconds);
+				EyesIn = Hut->Contains(Eyes) ? Inside : EyesIn;
+			}
+		}
+		if (Sample != nullptr)
+		{
+			Sample->ShowInside(SampleState, true, Eyes, Seconds);
+			EyesIn = Sample->Contains(Eyes) ? SampleState : EyesIn;
+		}
+		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+		if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
+		{
+			const bool bNightEye = EyesIn == ELethesInside::Night;
+			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
+		}
+	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).
 	const bool bPausedNow = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
 	if (bPausedNow != bShownPaused || bNewSnapshot)
@@ -378,6 +416,14 @@ void ALethesScene::Tick(float DeltaSeconds)
 
 void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
 {
+	LivedIn.Reset();
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		if (Person.SleepsInWork != 0)
+		{
+			LivedIn.Add(Person.SleepsInWork);
+		}
+	}
 	TSet<int32> Seen;
 	for (const FGalSimWork& Work : Snapshot.Works)
 	{
@@ -412,6 +458,17 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			ALethesAnimal::Obstacles.Add(FVector(At.X, At.Y, Hut->Get()->GetDiameterCm() * 0.5 + 130.0)); // half a cow
 		}
 	}
+	// Inside a dwelling people stand on its floor, not on the relief under it.
+	ALethesPerson::Floors.Reset();
+	for (const int32 Id : LivedIn)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Id);
+		if (Hut != nullptr && Hut->Get() != nullptr && Hut->Get()->WorkType == FName(TEXT("cabana_perecedera")))
+		{
+			const FVector At = Hut->Get()->GetActorLocation();
+			ALethesPerson::Floors.Add(FVector4(At.X, At.Y, At.Z + Hut->Get()->GetFloorCm(), Hut->Get()->GetDiameterCm() * 0.5));
+		}
+	}
 	// A closed work (a shelter that rotted, a hut given up) goes.
 	TArray<int32> Gone;
 	for (const TPair<int32, TObjectPtr<ALethesHut>>& Pair : Huts)
@@ -429,6 +486,81 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 		}
 		Huts.Remove(Id);
 	}
+}
+
+ALethesHut* ALethesScene::AnyLivedIn() const
+{
+	for (const TPair<int32, TObjectPtr<ALethesHut>>& Pair : Huts)
+	{
+		if (LivedIn.Contains(Pair.Key) && Pair.Value != nullptr && Pair.Value->WorkType == FName(TEXT("cabana_perecedera")))
+		{
+			return Pair.Value.Get();
+		}
+	}
+	return nullptr;
+}
+
+ALethesHut* ALethesScene::ShowSample(float DiameterCm, ELethesInside State)
+{
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	const FGalSimWork* Model = Snapshot.IsValid() ? Snapshot->Works.FindByPredicate([](const FGalSimWork& Work)
+	{
+		return Work.TypeLabel == FName(TEXT("cabana_perecedera"));
+	}) : nullptr;
+	if (Model == nullptr)
+	{
+		return nullptr;
+	}
+	if (Sample != nullptr)
+	{
+		Sample->Destroy();
+	}
+	FActorSpawnParameters Parameters;
+	Parameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	Parameters.Owner = this;
+	Sample = GetWorld()->SpawnActor<ALethesHut>(ALethesHut::StaticClass(), FTransform::Identity, Parameters);
+	if (Sample == nullptr)
+	{
+		return nullptr;
+	}
+	// One of the core's works, as if every task were done, in the middle of the croa.
+	FGalSimWork Work = *Model;
+	Work.Id = 0;
+	Work.Status = EGalSimWorkStatus::Finished;
+	Work.Condition = 0;
+	Work.DiameterCm = DiameterCm;
+	// On a plot with nothing near.
+	const FLethesPlaces& Places = FLethesPlaces::Get(Sim->GetDataDirectory());
+	Work.PositionCm = FVector2D::ZeroVector;
+	for (const FLethesPlot& Plot : Places.Plots())
+	{
+		const FVector2D At(Plot.PointCm.X, Plot.PointCm.Y);
+		if (!Snapshot->Works.ContainsByPredicate([&At](const FGalSimWork& Other) { return FVector2D::Distance(Other.PositionCm, At) < 900.0; }))
+		{
+			Work.PositionCm = At;
+			break;
+		}
+	}
+	for (float& Done : Work.TaskProgress)
+	{
+		Done = 1.0f;
+	}
+	Sample->ShowWork(Work, Places);
+	SampleState = State;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (It->IsA<ALight>() || It->IsA<ASkyLight>())
+		{
+			TArray<ULightComponentBase*> Lamps;
+			It->GetComponents(Lamps);
+			for (ULightComponentBase* Lamp : Lamps)
+			{
+				Lamp->SetVisibility(State == ELethesInside::Day);
+			}
+		}
+	}
+	return Sample;
 }
 
 FVector ALethesScene::HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVector2D& OutCentre, float& OutDiameter) const

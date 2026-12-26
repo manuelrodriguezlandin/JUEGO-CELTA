@@ -14,8 +14,11 @@
 
 #include "GalSimTypes.h"
 
+#include "LethesInterior.h"
+
 #include "LethesHut.generated.h"
 
+class UPointLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 class FLethesPlaces;
@@ -34,6 +37,23 @@ public:
 	// Places the hut on its plot and shows the layers of the day. Cheap when nothing changed.
 	void ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places);
 
+	// What is inside (docs/tareas-pc.md 3.32), each frame. A hut where nobody sleeps has nothing inside; with the
+	// camera near, the bench, the beds, the hearth and the objects of the state of the light, and its embers lit. The
+	// closed door of the evening and the night shows from any distance.
+	void ShowInside(ELethesInside State, bool bLivedIn, const FVector& Camera, double Seconds);
+
+	// 0 the first year; 1 after a winter or two of smoke (the core does not say yet when a hut was finished).
+	UPROPERTY(EditAnywhere, Category = "Lethes")
+	float SmokeAge = 0.0f;
+
+	// Whether a point (the camera) is inside the walls, and how high its floor is over the ground at its centre.
+	bool Contains(const FVector& Point) const;
+	float GetFloorCm() const { return FloorCm; }
+
+	// How strong the sun of the level is beside the real one (100 000 lux): by day the embers go down with it, or in
+	// a level with a sun of 10 lux they would light the hut like a second sun.
+	static float SunShare;
+
 	int32 GetWorkId() const { return WorkId; }
 
 	// Interior diameter of the work (cm): how far from its centre a click still picks it (ALethesHud).
@@ -49,6 +69,9 @@ public:
 private:
 	UStaticMeshComponent* LayerComponent(int32 Index, const TCHAR* MeshName);
 	void SetAdvance(UStaticMeshComponent* Component, float Advance);
+	UStaticMeshComponent* InsideComponent(int32 Index, const FLethesInsideRow& Row);
+	void ShowInsideRow(int32 Index, const FLethesInsideRow& Row, bool bShow);
+	void ShowOuterPieces(); // the door and the hearth of the hut, unless the inside has its own now
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USceneComponent> SceneRoot;
@@ -58,6 +81,21 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> PieceMeshes;
 
 	TArray<float> ShownAdvance; // by row; -1 hidden
+	// One per row of the layout of its diameter, created the first time the row shows, and the embers.
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> InsideMeshes;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UPointLightComponent>> InsideLights;
+
+	TArray<float> LampLumens;   // of each light in the state shown
+	TSet<int32> InsideMissing;  // rows whose mesh is not imported: not tried again
+	int32 InsideKey = -1;       // what is shown (state, near, lived in, roof): nothing is done while it is the same
+	bool bInsideNear = false;
+	bool bInsideDoor = false;
+	bool bInsideHearth = false;
+	bool bRoofless = false;
+	float FloorCm = 0.0f;       // the plot is levelled to its highest ground: the relief does not come up through the floor
 	int32 WorkId = 0;
 	float DiameterCm = 0.0f;
 	bool bPlaced = false;

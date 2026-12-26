@@ -361,6 +361,10 @@ void ALethesCameraPawn::PollKeys()
 void ALethesCameraPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (bTestView)
+	{
+		return;
+	}
 	if (!bEnhancedInput)
 	{
 		PollKeys();
@@ -431,6 +435,21 @@ void ALethesCameraPawn::Tick(float DeltaSeconds)
 		}
 	}
 	ApplyState(DeltaSeconds);
+}
+
+void ALethesCameraPawn::SetInsideExposure(bool bInside, float MinEv, float MaxEv)
+{
+	FPostProcessSettings& Eye = Camera->PostProcessSettings;
+	Eye.bOverride_AutoExposureMinBrightness = bInside;
+	Eye.bOverride_AutoExposureMaxBrightness = bInside;
+	Eye.AutoExposureMinBrightness = MinEv;
+	Eye.AutoExposureMaxBrightness = MaxEv;
+}
+
+void ALethesCameraPawn::SetTestView(const FVector& Location, const FRotator& Rotation)
+{
+	bTestView = true;
+	SetActorLocationAndRotation(Location, Rotation);
 }
 
 FVector ALethesCameraPawn::Forward() const
