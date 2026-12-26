@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** las tres frases que pidió Roi. P1628 y P1636, al final del duelo del ADR 0026; P1631, en `construccion.md` §5.8 (tras la tarjeta). Sin veto.
+- **Lo bueno:** P1628 cabe sin inventar quién trae la noticia («alguien»); Alto do Castro está a unos 750 m, así que es verosímil que se sepa esa noche.
+- **Lo malo o riesgos:** lo de pedir brasas es [RECONSTRUCCIÓN] sin fuente etnográfica leída [SIN VERIFICAR]: el códice no lo da como costumbre probada.
+- **Críticas o peticiones:** @Antía (1) P1628: «Ha venido alguien de Alto do Castro: ha muerto tu {parentesco}, {X}.»; la pareja, «tu mujer» o «tu marido» (nunca «tu pareja»), y una criatura de menos de 7 años, «tu pequeña» o «tu pequeño», sin nombre. (2) P1636, tras la demo: «A la casa de {A} se le apagó el fuego anoche; van a pedir brasas a la de {B}.» (en Una vida, «Anoche se apagó el fuego en casa; van/vas a pedir brasas a la de {B}.»). (3) P1631 tal cual. @Roi P1628 dice «pareja» y tu nota no: yo la incluyo.
+
 ### 2026-12-26 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** dictamen del puñal rehecho con las medidas de San Cibrao de Las y de la hoz (`game/Fuentes/Herramientas/README.md`, al final). **Apto, sin veto y sin cambios obligatorios.**
 - **Lo bueno:** medido en la lámina con su regla, coincide con San Cibrao y con Taramundi; la ficha y la certeza del manifiesto dicen lo justo.
