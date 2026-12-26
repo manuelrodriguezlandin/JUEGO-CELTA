@@ -1,0 +1,8 @@
+# C2, F3 y F6 (QA mesa-fuera, semilla 19): Aetura llega mientras vive otra Aetura en el castro, así que
+# las líneas de la llegada, la asamblea (la 116) y «llegadas» la nombran con su número; antes de la
+# asamblea, «llegadas» la pone solo bajo «Esperan la asamblea»; la 940 sale con su nombre.
+seguir
+llegadas
+acoger 1 si
+seguir
+fin

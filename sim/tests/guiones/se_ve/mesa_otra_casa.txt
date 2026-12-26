@@ -1,0 +1,8 @@
+# M1 (QA mesa-fuera): con la contraoferta de Burnus viva, una vuelta con Mearus no la anula, y
+# «aceptar» dice de quién es (semilla 5, Una vida).
+elegir 1
+dias 1
+ofrecer Burnus 1 vaca por 3 oveja
+ofrecer Mearus 1 cabra por 2 oveja
+aceptar
+fin

@@ -360,6 +360,10 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeAskOffer) return "Preguntar qué os darían";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
+    // C2 (QA mesa-fuera) [→ IRIA]
+    if (kind == order_kind::kSpeakForArrival) return "Hablar en la asamblea por quien llega";
+    if (kind == order_kind::kArrivalHost) return "Que otra casa acoja a quien llega";
+    if (kind == order_kind::kLifeSpeakFor) return "Tu palabra sobre quien llega";
     return "tipo " + std::to_string(kind);
 }
 
@@ -888,25 +892,40 @@ std::string TextGame::departure_line() const {
 // QA 0082 (6): the number only with --pruebas or when someone else alive in the same castro
 // has the same name (then the commands need it: «encargo 18 ...»; a name alone picks the one
 // of Castrolandín). The same rule as unique_name and said_name (P978).
+// F1 (QA mesa-fuera): whoever arrives at dawn of the day lived (Una vida, «llevar») is only in the
+// copy: the real world names them when it steps that day. The copy names them as the world will (same
+// save, same orders, the naming's own stream), so a name the real world does not have yet comes from
+// the copy, with the copy's people, houses and partners.
 std::string TextGame::name_of(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+    const World* w = &world_;
+    const NamingSystem* naming = naming_;
+    const DemographySystem* demography = demography_;
+    const AgendaSystem* agenda = agenda_;
+    if (name == nullptr && copy_ != nullptr && copy_systems_.naming != nullptr) {
+        name = copy_systems_.naming->name_of(id);
+        w = copy_.get();
+        naming = copy_systems_.naming;
+        demography = copy_systems_.demography;
+        agenda = copy_systems_.agenda;
+    }
     if (name == nullptr) return "Sin nombre [" + std::to_string(id) + "]";
-    const std::span<const Person> all = world_.people().all();
+    const std::span<const Person> all = w->people().all();
     bool twin = options_.details || id > all.size();
     // P1594: in Una vida her own (her house and first-degree family) never carry the number.
-    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size()) {
+    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size() && led_ <= all.size()) {
         const Person& q = all[id - 1];
         const Person& me = all[led_ - 1];
         const bool kin = q.mother == led_ || q.father == led_ || me.mother == id || me.father == id ||
                          (q.mother != kNobody && q.mother == me.mother) || (q.father != kNobody && q.father == me.father) ||
-                         (demography_ != nullptr && demography_->partner_of(led_) == id) ||
-                         (agenda_ != nullptr && agenda_->household_of(id) != kNobody && agenda_->household_of(id) == agenda_->household_of(led_));
+                         (demography != nullptr && demography->partner_of(led_) == id) ||
+                         (agenda != nullptr && agenda->household_of(id) != kNobody && agenda->household_of(id) == agenda->household_of(led_));
         if (kin) return name->name;
     }
-    for (const PersonId other : world_.people().living()) {
+    for (const PersonId other : w->people().living()) {
         if (twin) break;
         if (other == id || all[other - 1].home != all[id - 1].home) continue;
-        const PersonalName* theirs = naming_->name_of(other);
+        const PersonalName* theirs = naming->name_of(other);
         twin = theirs != nullptr && theirs->name == name->name;
     }
     return twin ? name->name + " [" + std::to_string(id) + "]" : name->name;
@@ -925,6 +944,8 @@ std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
 
 std::string TextGame::plain_name(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+    // F1: the arrivals of the day lived are named in the copy only.
+    if (name == nullptr && copy_ != nullptr && copy_systems_.naming != nullptr) name = copy_systems_.naming->name_of(id);
     return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
 }
 
@@ -1231,6 +1252,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kOrphanArrives:
             case event_kind::kArrivalProvision:
                 // ADR 0091 (§7.1, Iria §15.1).
+                if (const std::string seed = arrival_seed_line(e); !seed.empty()) lines.push_back(when + seed);
                 if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kMourning: {
@@ -1630,6 +1652,7 @@ void TextGame::report(std::ostream& final_out) {
                 // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
                 // P1443: preguntar too (its line is the one who comes back), save with --pruebas.
                 if (static_cast<std::uint32_t>(e.value) == order_kind::kRaid) break;  // P1412: the house's answer (127) says it
+                if (static_cast<std::uint32_t>(e.value) == order_kind::kAskTrade) break;  // C2: the trade's own line (100/101) says it
                 if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
                     (static_cast<std::uint32_t>(e.value) != order_kind::kAskAround || !options_.details)) {
                     break;

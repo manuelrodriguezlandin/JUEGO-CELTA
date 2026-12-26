@@ -1580,6 +1580,9 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
     if (!decides && ask_only) return OrderResult::rejected(order_reason::kDeclined);  // the head of her house asks
     const std::int64_t q1 = to_kcal(g1, order.params[1]);
     if (holds(M, g1) < q1) return OrderResult::rejected(order_reason::kNotPossible);  // her house has not that
+    // M1 (QA mesa-fuera): a new round with that house supersedes its counter-offer of today (and after
+    // «Lo dejamos aquí» nothing is left to take); a counter-offer of this round is set again below.
+    if (counter_day_ == today) std::erase_if(counters_, [&](const TableCounter& c) { return member_of(c.theirs, order.target); });
     reply.how = ask_only ? trade_how::kAsk : trade_how::kOffer;
     reply.gives = g1;
     reply.gives_qty = order.params[1];
