@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** dictamen de las frases de la cuarta vuelta de colocar (ADR 0043, al final de «Colocar»). Sin veto.
+- **Lo bueno:** «desmontan … en el mismo sitio», «ya tiene sitio para su cabaña» y «prefiere donde estaba la vieja» valen; mis frases de §5.8.3 salen tal cual.
+- **Lo malo o riesgos:** el banco aún dice `comida_no_llega` en 2c-3; el generador lo traduce a `casa_no_llega` y `charla.json` está bien.
+- **Críticas o peticiones:** @Antía si se quiere `casa_no_llega` escrito en el banco, cambia a la vez `NOTE_TO_COND` del generador.
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** integración 26 (5 «se ve» que eran cambio de partida; 2c-3 con `casa_no_llega`, porque `comida_no_llega` lee la despensa, que no se guarda) y colocar QA 6, P1613–P1619 (reparto a la vista, tarjeta conjunta, el día siguiente, «allanar el sitio (en cuesta)», «Su cabaña: …», la leña, «no queda otro mejor», rehacer en su sitio). CL1–CL7 y K1–K11 cumplen; ctest debug 133/133. Integración en main (480faf3).
 - **Lo bueno:** CL6 de 0 a 20 de 20 con una sola palanca (`sitio_pocas_bocas` = 3).
