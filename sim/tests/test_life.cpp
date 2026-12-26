@@ -709,3 +709,64 @@ TEST_CASE("Life: a fight of her house, or her house set aside, cuts the evening 
         if (c.kind == cut_code::kConflict) CHECK(c.slot == agenda_code::kSlots - 1);
     }
 }
+
+TEST_CASE("Life: the death of her close kin of another house cuts the dawn, other deaths do not (P1627)") {
+    FoundingSetup s = founding(42, play_mode::kLife);
+    World& w = *s.world;
+    const std::span<const Person> all = w.people().all();
+    const auto close = [&](PersonId a, PersonId b) {
+        const Person& x = all[a - 1];
+        const Person& y = all[b - 1];
+        return x.mother == b || x.father == b || y.mother == a || y.father == a ||
+               (x.mother != kNobody && x.mother == y.mother) || (x.father != kNobody && x.father == y.father);
+    };
+    // Someone she can lead with a parent, child, brother or sister in another house.
+    PersonId led = kNobody;
+    PersonId kin = kNobody;
+    for (const PersonId id : w.people().living()) {
+        if (!s.life->can_lead(w, id)) continue;
+        for (const PersonId k : w.people().living()) {
+            if (k != id && all[k - 1].home == all[id - 1].home && s.agenda->household_of(k) != s.agenda->household_of(id) && close(id, k)) {
+                led = id;
+                kin = k;
+                break;
+            }
+        }
+        if (led != kNobody) break;
+    }
+    REQUIRE(led != kNobody);
+    REQUIRE(w.submit_order(order(w, order_kind::kPersonLead, led)) != kNoOrder);
+    w.step_days(1);
+    REQUIRE(s.life->led() == led);
+    DayStart start;
+    PersonId stranger = kNobody;
+    for (const PersonId id : w.people().living()) {
+        if (id == led) continue;
+        if (s.agenda->household_of(id) == s.agenda->household_of(led)) {
+            start.housemates.push_back(id);
+        } else if (stranger == kNobody && id != kin && all[id - 1].home == all[led - 1].home && !close(led, id) &&
+                   all[id - 1].birth_day < w.days_elapsed() - 400) {
+            stranger = id;
+        }
+    }
+    REQUIRE(stranger != kNobody);
+    CHECK(s.life->close_kin(w, kin));
+    CHECK_FALSE(s.life->close_kin(w, stranger));
+    REQUIRE(s.demography->kill(w, stranger, death_cause::kBackground));
+    const auto death_cuts = [&](PersonId who) {
+        std::size_t n = 0;
+        for (const TimeCut& c : s.life->life_cuts(w, start)) {
+            n += c.kind == cut_code::kHouse && (c.detail == cut_house::kDeath || c.detail == cut_house::kKinDeath) && c.who == who ? 1U : 0U;
+        }
+        return n;
+    };
+    CHECK(death_cuts(stranger) == 0);
+    REQUIRE(s.demography->kill(w, kin, death_cause::kBackground));
+    CHECK(death_cuts(kin) == 1);
+    for (const TimeCut& c : s.life->life_cuts(w, start)) {
+        if (c.who == kin && c.kind == cut_code::kHouse) {
+            CHECK(c.detail == cut_house::kKinDeath);
+            CHECK(c.slot == 0);
+        }
+    }
+}

@@ -785,7 +785,7 @@ void TextGame::larder_table(std::ostream& out) const {
         herd_w = std::max(herd_w, width(r.herd) + 2);
         acorn_w = std::max(acorn_w, width(r.acorns) + 2);
     }
-    out << " " << pad("Casa", name_w) << pad("Comida (con la bellota)", food_w) << pad("Ganado (v·o·c·p)", herd_w) << pad("Bellota", acorn_w) << "Simiente\n";
+    out << " " << pad("Casa", name_w) << pad("Comida (con la bellota)", food_w) << pad("Ganado (v·o·c·p)", herd_w) << pad("De ella, bellota", acorn_w) << "Simiente\n";  // Iria (§17.16): already in «Comida», not to be added again
     for (const Row& r : rows) {
         out << " " << pad(r.name, name_w) << pad(r.food, food_w) << pad(r.herd, herd_w) << pad(r.acorns, acorn_w) << r.seed << "\n";
     }
@@ -795,7 +795,7 @@ void TextGame::larder_table(std::ostream& out) const {
     // P1315: «unos» with two significant figures, as the bar says it.
     std::string row = all_exact ? std::to_string(total) + " kg" : "unos " + std::to_string(larder_rules::round_digits(total, 2)) + " kg";
     // P1537: the total judged is with the acorns; how much of it is acorns, beside it.
-    if (castro.acorn_kg > 0) row += " con la bellota (" + std::to_string(castro.acorn_kg) + " kg de bellota)";  // [→ IRIA]
+    if (castro.acorn_kg > 0) row += " (de ellos, " + std::to_string(castro.acorn_kg) + " kg de bellota)";  // Iria, calidad-0082 §17.16
     if (castro.arrow) {
         const std::int64_t per_day = castro.per_day;
         row += "  (" + std::string(per_day < 0 ? "−" : per_day > 0 ? "+" : "") + std::to_string(per_day < 0 ? -per_day : per_day) +

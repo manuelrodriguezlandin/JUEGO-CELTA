@@ -30,9 +30,9 @@ M2B = set(M2B_ORDER)
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
-    # Iria (QA 4 of the food, 2c-3): «si: `comida_no_llega` de esa casa» is the fact's house, by the
-    # core's count (casa_no_llega): comida_no_llega reads the larder's light, only for the replies.
-    ("`comida_no_llega` de esa casa", "casa_no_llega"),
+    # Iria (QA 4 of the food, 2c-3): the fact's house, by the core's count (comida_no_llega reads
+    # the larder's light, only for the replies).
+    ("`casa_no_llega`", "casa_no_llega"),
     # M2b (§13.4, conversacion-frases.md §12; Iria 19-12-2026: con_fuera, castro_viejo, herido_pariente)
     ("herido_pariente", "herido_pariente"),
     ("pariente_ofendida", "pariente_ofendida"),

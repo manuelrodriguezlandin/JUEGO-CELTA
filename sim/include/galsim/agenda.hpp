@@ -479,6 +479,9 @@ public:
     // edad_reunion_duelo or more, of another house) is this evening, or
     // kNobody. Derived like wake_of; house_at gives it for the evening.
     PersonId birth_visit_of(PersonId id) const noexcept;
+    // Whether `slot` of `id` was left to free choice in the last plan (scratch of
+    // plan_today, not saved; the gathering at the door takes it: J1, P1625).
+    bool slot_free(PersonId id, std::size_t slot) const noexcept;
     // Whether `day` is a harvest day for the mourning (month VII-IX with
     // segar_trillar in season): mourning lasts dias_duelo_faena there.
     bool harvest_day(std::int32_t day_of_year) const noexcept;
