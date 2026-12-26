@@ -1770,6 +1770,12 @@ void TextGame::report(std::ostream& final_out) {
         li.variant = n.variant;
         tag_from(lines.size() - 1, li);
     }
+    // E4a (ADR 0092): what the castro gave out and what came back.
+    for (const TradeNews& n : outside_report_lines(reported_until_ + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(n.text);
+        tag_from(lines.size() - 1, NewsInfo{n.block});
+    }
     for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
@@ -2113,7 +2119,8 @@ bool TextGame::applied(std::uint32_t kind) const {
     // The food carries out its norms (ADR 0031) and the construction the norm 100 (ADR 0043; QA 4 of 0050).
     return (food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind)) ||
            (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind)) ||
-           (kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_));
+           (kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_)) ||
+           (kind == order_kind::kGiveOut && give_out_on());  // E4a (ADR 0092)
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
@@ -2238,6 +2245,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     }
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
+        if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
         out << "  " << p.id << " · " << p.name << "\n";
         for (const ProposalOption& o : p.options) {
             out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
@@ -2247,6 +2255,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
         }
         if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
+        if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
     }
     show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
@@ -2541,7 +2550,28 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     std::string site_word;
     std::int64_t patch_number = 0;
     std::vector<std::string_view> rest;
-    if (words.size() >= 3) {
+    // E4a (ADR 0092): the 115 takes the neighbour and the basket aside.
+    bool give_out = false;
+    std::int64_t give_neighbour = 0;
+    std::int64_t give_basket = 0;
+    if (!words.empty()) {
+        std::string first = lower_ascii(words[0]);
+        for (char& c : first) c = c == '-' ? '_' : c;
+        if (first == "para_fuera" || first == "115" || first == "regalo" || first == "convite") {
+            if (!give_out_on()) {
+                out << "En esta partida el castro no da nada fuera (hacen falta los vecinos).\n";  // [→ IRIA]
+                return;
+            }
+            if (!parse_give_out(words, rest, give_neighbour, give_basket, out)) {
+                if (rest.empty()) out << "Escribe «" << (send ? "proponer" : "sondear") << " para_fuera a <vecino> <cantidad> <cosa>» o «"
+                                      << (send ? "proponer" : "sondear") << " para_fuera b <vecino>».\n";
+                return;
+            }
+            give_out = true;
+            words = rest;
+        }
+    }
+    if (!give_out && words.size() >= 3) {
         std::string first = lower_ascii(words[0]);
         for (char& c : first) {
             if (c == '-') c = '_';
@@ -2630,6 +2660,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         request.params[0] = *site;
         request.params[1] = patch_number;
     }
+    if (give_out) {
+        request.params[1] = give_neighbour;
+        request.params[2] = give_basket;
+    }
     request.params[kOrderParams - 1] = insist ? 1 : 0;
     if (request.day < 0) {
         out << "No hay ninguna asamblea a la vista.\n";
@@ -2643,6 +2677,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         case order_reason::kPostponed:
         case order_reason::kDeclined: break;
         case order_reason::kNotPossible:
+            if (proposal->kind == order_kind::kGiveOut) {
+                out << "Ahora no hay de dónde. Después de la siega, sí.\n";  // Iria §19.16 (the feast, September to December)
+                return;
+            }
             if (proposal->kind == order_kind::kBurnShared && proposal->in_season(season)) {
                 out << "Este año les toca quemar a los del castro viejo.\n";
                 return;
@@ -2658,6 +2696,13 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             return;
         }
         case order_reason::kInvalidTarget: out << "Ese castro no es vecino vuestro.\n"; return;
+        case order_reason::kNoSystemYet:
+            if (proposal->kind == order_kind::kGiveOut) {
+                out << "Eso todavía no se puede llevar a la asamblea.\n";  // [→ IRIA]
+                return;
+            }
+            out << "Eso no se puede proponer así.\n";
+            return;
         default:
             if (proposal->kind == order_kind::kBurnShared) {
                 out << "Ese monte no lo compartís, o no tiene ese trozo.\n";
@@ -2674,6 +2719,9 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "  " << herd << "\n";
         }
         show_votes(probe.decision, true, out);
+        if (proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+            show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
+        }
         out << "  Resultado probable: ";
     } else {
         const OrderId order = world_.submit_order(request);
@@ -2689,6 +2737,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Resultado probable: ";
     }
     out << outlook(probe.decision) << ".";
+    if (send && proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+        out << "\n";
+        show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
+    }
     if (options_.details) {
         switch (probe.decision.outcome) {
             case assembly_outcome::kPassed: out << " (Exacto: sale adelante.)"; break;
@@ -4193,6 +4245,7 @@ void TextGame::finish(std::ostream& out) {
             << options_.founding.history_years << (vida() ? " --modo vida" : "")
             << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "")
             << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "")
+            << (food_ == nullptr || !food_->outside() ? " --sin-e4" : "")
             << (construction_ != nullptr && !construction_->sites() ? " --sin-colocar" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }

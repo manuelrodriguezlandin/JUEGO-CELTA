@@ -1,0 +1,387 @@
+// What the castro gives out in the text (E4a of the economy, ADR 0092;
+// economia.md §18.7, §19.2-§19.5 and the words of Iria, §19.16): the proposal
+// 115 in the assembly («proponer para_fuera a <vecino> <n> <cosa>», with the
+// aliases «regalo» and «convite»), «Lo que pone cada casa» in the probe and
+// in the proposal, and the lines of the events 104-107 in the report. The
+// organizer says kilos, rounded; in the mouth of the people, never kilos. The
+// lines marked [→ IRIA] are of Antía and wait for her review.
+
+#include <algorithm>
+#include <cstddef>
+#include <iterator>
+#include <cstdint>
+#include <optional>
+#include <ostream>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "galsim/calendar.hpp"
+#include "galsim/conflict_data.hpp"
+#include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
+#include "galsim/larder.hpp"
+#include "galsim/neighbours.hpp"
+#include "galsim/orders.hpp"
+#include "galsim/outside.hpp"
+#include "galsim/trade.hpp"
+#include "text_game.hpp"
+
+namespace galsim::text {
+
+namespace {
+
+constexpr const char* kCropWord[trade_good::kBean + 1] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+constexpr const char* kHeadOne[food_code::kSpecies] = {"una vaca", "una oveja", "una cabra", "un cerdo"};
+constexpr const char* kHeadMany[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
+constexpr const char* kNumberF[] = {"", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"};
+constexpr const char* kNumberM[] = {"", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"};
+
+std::string lower(std::string_view text) {
+    std::string out(text);
+    for (char& c : out) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+    return out;
+}
+
+std::optional<std::int64_t> count_of(std::string_view word) {
+    if (word.empty() || word.size() > 6) return std::nullopt;
+    std::int64_t n = 0;
+    for (const char c : word) {
+        if (c < '0' || c > '9') return std::nullopt;
+        n = n * 10 + (c - '0');
+    }
+    return n;
+}
+
+// A grain, the beans or a species (one or many).
+std::uint8_t good_named(std::string_view word) {
+    const std::string w = lower(word);
+    for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) {
+        if (w == kCropWord[g]) return g;
+    }
+    static constexpr const char* kOne[food_code::kSpecies] = {"vaca", "oveja", "cabra", "cerdo"};
+    for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+        if (w == kOne[k] || w == kHeadMany[k]) return trade_good::of_species(k);
+    }
+    return trade_good::kNone;
+}
+
+// «dos ovejas», «una vaca», «un cerdo» (words up to ten, as the guide §4.2).
+std::string heads_said(std::size_t species, std::int64_t n) {
+    if (species >= food_code::kSpecies || n <= 0) return {};
+    if (n == 1) return kHeadOne[species];
+    const bool male = species == food_code::kPig;
+    return (n <= 10 ? std::string(male ? kNumberM[n] : kNumberF[n]) : std::to_string(n)) + " " + kHeadMany[species];
+}
+
+// The map name without what follows the comma («Meira, «O Castelo»» -> «Meira»).
+std::string short_map_name(const std::string& name) {
+    const std::size_t at = name.find(',');
+    return at == std::string::npos ? name : name.substr(0, at);
+}
+
+// People counted: «uno», «cuatro», «veinte».
+std::string number_word(std::size_t n, bool) {
+    static constexpr const char* kWords[] = {"cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez",
+                                             "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho",
+                                             "diecinueve", "veinte"};
+    return n < std::size(kWords) ? kWords[n] : std::to_string(n);
+}
+
+constexpr const char* kSeasonOf[4] = {"del invierno", "de la primavera", "del verano", "del otoño"};  // Season order
+
+}  // namespace
+
+bool TextGame::give_out_on() const {
+    return food_ != nullptr && food_->outside() && food_->enabled_for(castro_) && neighbours_ != nullptr && neighbours_->enabled();
+}
+
+std::string TextGame::give_out_menu_lines() const {
+    // [→ IRIA] the help of the 115 in the menu.
+    return "      Para llevarla: «proponer para_fuera a <vecino> <cantidad> <cosa>» (por ejemplo «... a meira 2 ovejas» o\n"
+           "      «... a meira 100 cebada», en kilos) o «proponer para_fuera b <vecino>» (el convite, de septiembre a diciembre).\n"
+           "      Vecinos: " + give_out_neighbour_list() + ".\n";
+}
+
+std::string TextGame::give_out_neighbour_list() const {
+    std::string out;
+    if (neighbours_ == nullptr) return out;
+    const NeighbourData& data = neighbours_->neighbours();
+    const std::int32_t year = world_.date().year;
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        const Neighbour& n = data.neighbours[c];
+        if (n.kind != neighbour_code::kCastro || !neighbours_->exists(world_, c, year)) continue;
+        out += (out.empty() ? "" : ", ") + n.id + " (" + n.speech + ")";
+    }
+    return out;
+}
+
+std::optional<std::uint8_t> TextGame::give_out_neighbour(std::string_view word) const {
+    if (neighbours_ == nullptr) return std::nullopt;
+    const NeighbourData& data = neighbours_->neighbours();
+    const std::string w = lower(word);
+    if (const std::optional<std::int64_t> n = count_of(w); n && *n < static_cast<std::int64_t>(neighbour_code::kCount)) {
+        return static_cast<std::uint8_t>(*n);
+    }
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        const Neighbour& n = data.neighbours[c];
+        if (w == n.id || w == lower(short_map_name(n.map_name))) return c;
+    }
+    return std::nullopt;
+}
+
+std::string TextGame::give_out_speech(std::uint8_t neighbour, bool with_name) const {
+    if (neighbours_ == nullptr || neighbour >= neighbour_code::kCount) return {};
+    const Neighbour& n = neighbours_->neighbours().neighbours[neighbour];
+    return with_name ? n.speech + " (" + short_map_name(n.map_name) + ")" : n.speech;
+}
+
+// How much of a good, as the organizer says it: «unas dos ovejas», «unos 80 kg de cebada».
+std::string TextGame::give_out_amount(std::uint8_t good, std::int64_t qty, bool about) const {
+    if (trade_good::is_head(good)) {
+        const std::string words = heads_said(trade_good::species_of(good), qty);
+        if (!about || words.empty()) return words;
+        return (qty == 1 ? std::string() : trade_good::species_of(good) == food_code::kPig ? "unos " : "unas ") + words;
+    }
+    return trade_amount(good == trade_good::kGrain ? trade_good::kBarley : good, qty, good == trade_good::kGrain);
+}
+
+void TextGame::show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostream& out) const {
+    if (plan.reason != order_reason::kNone) return;
+    const bool feast = plan.cls == outside_code::kFeast;
+    // The line above the table (Iria §19.16).
+    out << "  Hace falta: " << give_out_amount(plan.good, plan.target, true) << ".";
+    if (plan.can_total >= plan.target) {
+        out << " Con lo que sobra: llega.\n";
+    } else {
+        const std::int64_t missing = plan.target - plan.can_total;
+        out << " Con lo que sobra no llega: faltarían " << give_out_amount(plan.good, missing, true) << ".\n";
+    }
+    if (feast) out << "  Vendrían unos " << number_word(static_cast<std::size_t>(plan.guests), false) << " de ellos.\n";  // [→ IRIA]
+    out << "  Lo que pone cada casa:\n";
+    for (const FoodSystem::GiveOutHouse& h : plan.houses) {
+        std::string row = "    " + head_name(h.head) + " · " + larder_state_lower(h.state) + " · ";
+        switch (h.word) {
+            case outside_code::kMuch: row += "mucho · " + give_out_amount(plan.good, h.puts, true); break;
+            case outside_code::kSome: row += "algo · " + give_out_amount(plan.good, h.puts, true); break;
+            case outside_code::kLittle: row += "poco · " + give_out_amount(plan.good, h.puts, true); break;
+            case outside_code::kArms:
+                // Iria §19.16: «uno lleva la carga»; [→ IRIA] the plural and the feast.
+                row += "brazos · " + (feast ? std::string(h.carries == 1 ? "uno ayuda a prepararla" : number_word(static_cast<std::size_t>(h.carries), false) + " ayudan a prepararla")
+                                            : std::string(h.carries == 1 ? "uno lleva la carga" : number_word(static_cast<std::size_t>(h.carries), false) + " llevan la carga"));
+                break;
+            default:
+                // Iria §19.16: «nada: van justos» / «nada: van escasos»; [→ IRIA] the others.
+                row += h.state == larder_code::kScarce  ? "nada: van escasos"
+                       : h.state == larder_code::kTight ? "nada: van justos"
+                       : h.state == larder_code::kEnough ? "nada: tienen lo justo para ellos"
+                                                         : "nada: no se le pide";
+                break;
+        }
+        if (h.leader && h.puts > 0) row += " (la casa que encabeza)";  // [→ IRIA]
+        out << row << "\n";
+    }
+}
+
+bool TextGame::parse_give_out(std::span<const std::string_view> words, std::vector<std::string_view>& rest, std::int64_t& neighbour,
+                              std::int64_t& basket, std::ostream& out) const {
+    // «para_fuera a <vecino> <n> <cosa> [insistir]», «para_fuera b <vecino> [insistir]»;
+    // «regalo <vecino> <n> <cosa>» and «convite <vecino>» say the letter themselves.
+    std::string first = lower(words[0]);
+    for (char& c : first) c = c == '-' ? '_' : c;
+    static constexpr std::string_view kId = "para_fuera";
+    std::size_t at = 1;
+    std::string_view letter;
+    if (first == "regalo") {
+        letter = "a";
+    } else if (first == "convite") {
+        letter = "b";
+    } else {
+        if (words.size() < 2) return false;
+        letter = words[1];
+        at = 2;
+    }
+    rest.assign({kId, letter});
+    const bool gift = lower(letter) == "a";
+    if (!gift && lower(letter) != "b") return true;  // the general rules answer (an unknown letter, the default)
+    if (words.size() <= at) {
+        out << "Di a qué vecino: " << give_out_neighbour_list() << ".\n";
+        return false;
+    }
+    const std::optional<std::uint8_t> n = give_out_neighbour(words[at]);
+    if (!n) {
+        out << "No conozco al vecino «" << words[at] << "». Los vecinos: " << give_out_neighbour_list() << ".\n";
+        return false;
+    }
+    neighbour = *n;
+    ++at;
+    basket = 0;
+    if (gift) {
+        const std::optional<std::int64_t> qty = words.size() > at + 1 ? count_of(words[at]) : std::nullopt;
+        const std::uint8_t good = words.size() > at + 1 ? good_named(words[at + 1]) : trade_good::kNone;
+        if (!qty || *qty <= 0 || good == trade_good::kNone) {
+            out << "Di cuánto y qué: «proponer para_fuera a " << words[at - 1]
+                << " 2 ovejas» o «... 100 cebada» (en kilos el grano; escanda, cebada, mijo, panizo, habas, vacas, ovejas, cabras o cerdos).\n";
+            return false;
+        }
+        basket = outside_value::basket(good, *qty);
+        at += 2;
+    }
+    if (words.size() > at) {
+        if (words.size() != at + 1 || lower(words[at]) != "insistir") {
+            out << "Lo último solo puede ser «insistir».\n";
+            return false;
+        }
+        rest.push_back(words[at]);
+    }
+    return true;
+}
+
+// The lines of the report for the events 104-107 of days [from, to].
+std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t from, std::int64_t to) const {
+    std::vector<TradeNews> out;
+    if (from > to || !give_out_on()) return out;
+    const std::int32_t start_year = world_.config().start_year;
+    // The 115 of an order (its decision): the class, the neighbour.
+    const auto decision_of = [&](std::uint32_t order) -> const AssemblyDecision* {
+        for (const AssemblyDecision& d : assembly_->decisions()) {
+            if (d.order == order && d.kind == order_kind::kGiveOut) return &d;
+        }
+        return nullptr;
+    };
+    const auto names = [&](const std::vector<std::string>& list) {
+        std::string text;
+        for (std::size_t i = 0; i < list.size(); ++i) text += (i == 0 ? "" : i + 1 == list.size() ? " y " : ", ") + list[i];
+        return text;
+    };
+    std::uint32_t order = 0;
+    std::int64_t day = -1;
+    std::vector<std::string> put;     // «Alluquius, dos ovejas»
+    std::vector<std::string> putters; // «Alluquius»
+    std::vector<std::string> nothing; // «Burnus»
+    std::vector<std::string> arms;
+    std::vector<std::string> tight;   // nothing put: their state below the margin
+    bool less = false;
+    std::uint8_t good = trade_good::kNone;
+    std::int64_t total = 0;
+    std::int32_t carriers = 0;
+    const auto flush = [&]() {
+        put.clear();
+        putters.clear();
+        nothing.clear();
+        arms.clear();
+        tight.clear();
+        less = false;
+        total = 0;
+        carriers = 0;
+        order = 0;
+    };
+    for (const Event& e : world_.events().between(std::max<std::int64_t>(0, from), to)) {
+        if (e.kind < event_kind::kGiveOutShare || e.kind > event_kind::kNeighbourGives) continue;
+        if (e.kind != event_kind::kGiveOutShare && e.subject != castro_) continue;
+        const AssemblyDecision* d = decision_of(static_cast<std::uint32_t>(e.object));
+        if (d == nullptr) continue;
+        const std::uint8_t cls = static_cast<std::uint8_t>(d->approved[0]);
+        const auto neighbour = static_cast<std::uint8_t>(d->approved[1]);
+        const bool feast = cls == outside_code::kFeast;
+        if (e.object != order || e.day != day) flush();
+        order = static_cast<std::uint32_t>(e.object);
+        day = e.day;
+        const std::string date = format_date_es(date_from_days(start_year, e.day)) + ": ";
+        if (e.kind == event_kind::kGiveOutShare) {
+            const std::string who = head_name(house_head(static_cast<PersonId>(e.subject)));
+            good = outside_value::share_good(e.value);
+            const std::int64_t p = outside_value::share_put(e.value);
+            carriers += outside_value::share_arms(e.value);
+            if (p > 0) {
+                put.push_back(who + ", " + give_out_amount(good, p, false));
+                putters.push_back(who);
+                total += p;
+            } else {
+                nothing.push_back(who);
+                if (outside_value::share_arms(e.value) > 0) {
+                    arms.push_back(who);
+                } else if (outside_value::share_state(e.value) <= larder_code::kEnough) {
+                    tight.push_back(who);
+                }
+            }
+            continue;
+        }
+        if (e.kind == event_kind::kGiveOutShort) {
+            const std::uint8_t kind = outside_value::short_kind(e.value);
+            const std::int64_t missing = outside_value::short_missing(e.value);
+            std::string line;
+            if (kind == outside_code::kShortAtVote) {
+                // Iria §18.12 («Con lo que sobra no llega: faltarían unas dos ovejas.»); [→ IRIA] the beginning.
+                line = "Para " + std::string(feast ? "convidar a " : "el regalo a ") + give_out_speech(neighbour, true) +
+                       ", con lo que sobra no llega: faltarían " + give_out_amount(outside_value::short_good(e.value), missing, true) + ".";
+            } else if (kind == outside_code::kNoneOut) {
+                line = "No sale lo acordado para " + give_out_speech(neighbour, true) + ": nadie podía poner. Habrá que avisarles.";  // Iria §19.16
+            } else {
+                less = true;  // said with the departure, below
+                continue;
+            }
+            out.push_back(TradeNews{e.day, date + line, kNobody, kind == outside_code::kShortAtVote ? std::uint8_t{2} : std::uint8_t{3}});
+            continue;
+        }
+        if (e.kind == event_kind::kDelivery) {
+            const outside_value::Delivery dv = outside_value::delivery_of(e.value);
+            std::string line;
+            if (feast) {
+                // Iria §19.16: «Han venido a comer los de abajo (Meira), unos veinte. Han puesto la comida …; Burnus ha ayudado a prepararla.»
+                const FoodParams& fp = food_->data().params;
+                const std::int32_t size = neighbours_->state(neighbour).size;
+                const std::int32_t guests = std::clamp<std::int32_t>(size / 2, 1, std::max(1, fp.feast_guests_max));
+                line = "Han venido a comer " + give_out_speech(neighbour, true) + ", unos " + number_word(static_cast<std::size_t>(guests), false) + ".";
+                if (!putters.empty()) line += " Han puesto la comida " + names(putters);
+                if (!arms.empty()) line += std::string(putters.empty() ? " " : "; ") + names(arms) + (arms.size() == 1 ? " ha ayudado" : " han ayudado") + " a prepararla";
+                line += ".";
+            } else {
+                // Iria §19.16 (the parte, §18.7).
+                line = "Para el regalo a " + give_out_speech(neighbour, true) + " han puesto: ";
+                for (std::size_t i = 0; i < put.size(); ++i) line += (i == 0 ? "" : "; ") + put[i];
+                line += ".";
+                if (!tight.empty()) line += " Los de " + names(tight) + " no ponen: van justos.";
+                if (!arms.empty()) line += " Los de " + names(arms) + " no ponen grano: llevan la cesta.";  // Roi §19.2.1; [→ IRIA]
+                // [→ IRIA] (Iria: «Sale menos de lo acordado: los de Vecius ya no podían.»; the core does not keep who could at the vote)
+                if (less) line += "\n    Sale menos de lo acordado: con lo que sobra hoy no llegaba.";
+                line += "\n    Sale el regalo para " + give_out_speech(neighbour, false) + ": " + give_out_amount(good, total, false) + ". Lo llevan " +
+                        number_word(static_cast<std::size_t>(std::max(carriers, 1)), false) + ".";
+                // Iria §19.16, the arrival the same day (escala B; E4b brings the way).
+                line += "\n    Los nuestros vuelven de " + short_map_name(neighbours_->neighbours().neighbours[neighbour].map_name) +
+                        ". Han dejado el regalo; " + give_out_speech(neighbour, false) + " lo han recibido bien.";
+            }
+            if (options_.details) {
+                line += " (--pruebas: " + std::to_string(dv.days_x10 / 10) + "," + std::to_string(dv.days_x10 % 10) + " días de su comida; recelo -" +
+                        std::to_string(dv.distrust) + ", fama +" + std::to_string(dv.fame) + (dv.kinship > 0 ? ", parentesco +" + std::to_string(dv.kinship) : "") +
+                        (dv.halves > 0 ? ", a la mitad x" + std::to_string(dv.halves) : "") + ")";
+            }
+            out.push_back(TradeNews{e.day, date + line, kNobody, 3});
+            flush();
+            continue;
+        }
+        // 107: the gift given back, or a year without it.
+        if (outside_value::gives_what(e.value) == outside_code::kReturned) {
+            // Iria §19.16: «Han venido los de abajo con un regalo, por lo del otoño: una vaca. Se reparte entre las casas que pusieron.»
+            std::int64_t gift_day = d->day;
+            for (const Event& g : world_.events().between(d->day, e.day)) {
+                if (g.kind == event_kind::kDelivery && g.object == e.object) gift_day = g.day;
+            }
+            const Season season = season_of(date_from_days(start_year, gift_day).day_of_year);
+            out.push_back(TradeNews{e.day,
+                                    date + "Han venido " + give_out_speech(neighbour, true) + " con un regalo, por lo " +
+                                        kSeasonOf[static_cast<int>(season)] + ": " +
+                                        give_out_amount(outside_value::gives_good(e.value), outside_value::gives_qty(e.value), false) +
+                                        ". Se reparte entre las casas que pusieron.",
+                                    kNobody, 3});
+        } else {
+            std::string speech = give_out_speech(neighbour, false);
+            if (!speech.empty() && speech[0] >= 'a' && speech[0] <= 'z') speech[0] = static_cast<char>(speech[0] - 'a' + 'A');
+            out.push_back(TradeNews{e.day, date + speech + " no han devuelto el regalo. Los demás castros lo saben.", kNobody, 3});  // Iria §19.16
+        }
+    }
+    return out;
+}
+
+}  // namespace galsim::text

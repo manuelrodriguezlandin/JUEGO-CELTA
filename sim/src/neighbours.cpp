@@ -9,6 +9,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/outside.hpp"
 
 namespace galsim {
 
@@ -528,6 +529,33 @@ void NeighbourSystem::on_day(World& world) {
             } else if (e.kind == event_kind::kArrivalLocal && arrival_value::kinship_of(e.value) > 0) {
                 s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + arrival_value::kinship_of(e.value));
                 kin_year_ = date.year;
+            }
+        }
+    }
+    // E4a (ADR 0092): what the castro gave out today (the food records it
+    // before this day): the distrust, fame and kinship of the delivery, and
+    // the distrust of the other castros towards one that did not return a gift.
+    if (food_ != nullptr && food_->outside()) {
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.subject != settlement_) continue;
+            if (e.kind == event_kind::kDelivery) {
+                const outside_value::Delivery d = outside_value::delivery_of(e.value);
+                if (d.neighbour >= neighbour_code::kCount) continue;
+                NeighbourState& s = state_[d.neighbour];
+                s.distrust = clamp100(static_cast<std::int64_t>(s.distrust) - d.distrust);
+                s.fame = clamp100(static_cast<std::int64_t>(s.fame) + d.fame);
+                if (d.kinship > 0) {
+                    s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + d.kinship);
+                    kin_year_ = date.year;
+                }
+            } else if (e.kind == event_kind::kNeighbourGives && outside_value::gives_what(e.value) == outside_code::kNoReturn) {
+                const std::uint8_t n = outside_value::gives_neighbour(e.value);
+                if (n >= neighbour_code::kCount) continue;
+                for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
+                    if (c == n || data_.neighbours[c].kind != neighbour_code::kCastro) continue;
+                    pair_distrust_[c][n] = static_cast<std::uint8_t>(
+                        std::min<std::int32_t>(100, pair_distrust_[c][n] + outside_value::gives_distrust(e.value)));
+                }
             }
         }
     }

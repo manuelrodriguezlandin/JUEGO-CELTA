@@ -1182,6 +1182,348 @@
       "nota": "E3c (§17.7, E-M27; P1644: 56 días, 8 semanas; 0 la apaga): tras un trato de la semana ofrecido a la casa de tu persona, ninguna casa le ofrece otro hasta pasados estos días (las casas tratan entretanto con las demás)."
     },
     {
+      "id": "aporte_tope",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Sin datos del Noroeste sobre regalos, tratos ni hospitalidad entre castros [CONSENSO sobre la laguna]; analogías: Tácito, Germ. 14, 15, 21 y 22; Numancia (Liceras-Garrido et al. 2024). E4a (§18.3, P1421): a una casa nunca se le pide más de esta parte de lo que puede dar (lo que tiene por encima de su margen), para que nadie quede en el borde por un regalo."
+    },
+    {
+      "id": "encabeza_parte",
+      "tipo": "parametro",
+      "valor": 1.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§18.5, P1423): la casa que encabeza pone esto por su parte proporcional (con el mismo tope) y cubre lo que falte. Sin fuente para la cifra; Tácito, Germ. 14, para la idea. Iria (§18.12): no subirlo de 2 sin volver a hablarlo."
+    },
+    {
+      "id": "aporte_generosa",
+      "tipo": "parametro",
+      "valor": 1.2,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§18.3): lo que pone de lo pedido una casa cuyo cabeza es generosa (el carácter de la asamblea), sin pasar del tope."
+    },
+    {
+      "id": "aporte_celosa",
+      "tipo": "parametro",
+      "valor": 0.8,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§18.3): lo que pone de lo pedido una casa cuyo cabeza es celosa."
+    },
+    {
+      "id": "aporte_algo",
+      "tipo": "parametro",
+      "valor": 0.15,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.2.3, P1499): desde esta parte de lo que puede dar, la fila dice «algo»; por debajo, «poco»."
+    },
+    {
+      "id": "aporte_mucho",
+      "tipo": "parametro",
+      "valor": 0.4,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.2.3, P1499): desde esta parte de lo que puede dar, la fila dice «mucho»."
+    },
+    {
+      "id": "aporte_salida_dias",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.2.2, P1498): días entre la asamblea que aprueba la 115 y la salida; cada casa pone la mañana de la salida, con su estado de ese día."
+    },
+    {
+      "id": "aporte_escasez_dias",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a: la raya C de la comida de una casa en el núcleo (días de su necesidad), para «escasez» (el prestigio 15) y el estado de la fila; gemela de llegada_escasez_dias."
+    },
+    {
+      "id": "aporte_carga_kg",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "kg",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.7, P1504): un portador por cada carga de estos kilos (la carga de la guía de habla §4.2)."
+    },
+    {
+      "id": "aporte_cabezas_portador",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "cabezas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.7): un portador por cada tantas ovejas, cabras o cerdos (y uno por vaca)."
+    },
+    {
+      "id": "aporte_portadores_min",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "personas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.7): portadores como poco."
+    },
+    {
+      "id": "regalo_kcal_persona",
+      "tipo": "parametro",
+      "valor": 2000,
+      "unidad": "kcal",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4, P1502): un día de comida del castro vecino, por cabeza; el regalo vale lo que da de comer / (su gente x esto)."
+    },
+    {
+      "id": "regalo_dias_pequeno",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): por debajo de estos días de comida de su castro, el regalo es «pequeño»."
+    },
+    {
+      "id": "regalo_dias_grande",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): por encima de estos días, «grande»; entre los dos, «bueno»."
+    },
+    {
+      "id": "regalo_recelo_pequeno",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "recelo",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4, P1502): lo que baja su recelo un regalo pequeño; la fama sube la mitad."
+    },
+    {
+      "id": "regalo_recelo_bueno",
+      "tipo": "parametro",
+      "valor": 10,
+      "unidad": "recelo",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): un regalo bueno."
+    },
+    {
+      "id": "regalo_recelo_grande",
+      "tipo": "parametro",
+      "valor": 15,
+      "unidad": "recelo",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): un regalo grande."
+    },
+    {
+      "id": "regalo_recelo_alto",
+      "tipo": "parametro",
+      "valor": 50,
+      "unidad": "recelo",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): con su recelo desde aquí, el regalo baja la mitad (no compra la paz)."
+    },
+    {
+      "id": "regalo_vuelta_min",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Sin datos del Noroeste sobre regalos, tratos ni hospitalidad entre castros [CONSENSO sobre la laguna]; analogías: Tácito, Germ. 14, 15, 21 y 22; Numancia (Liceras-Garrido et al. 2024). E4a (§19.4, P1502): lo que devuelve un vecino de lo que recibió, como poco ([RECONSTRUCCIÓN] por analogía antropológica, Mauss 1925; Tácito dice lo contrario del regalo al huésped, Germ. 21; Iria §19.15, 1)."
+    },
+    {
+      "id": "regalo_vuelta_max",
+      "tipo": "parametro",
+      "valor": 1.0,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): como mucho (la vuelta nunca cubre la ida entera)."
+    },
+    {
+      "id": "regalo_vuelta_hambre",
+      "tipo": "parametro",
+      "valor": 50,
+      "unidad": "hambre",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): un vecino devuelve el regalo el primer día de una estación con su hambre por debajo de esto."
+    },
+    {
+      "id": "regalo_vuelta_dias",
+      "tipo": "parametro",
+      "valor": 365,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): días que tiene un vecino para devolver un regalo; después, «no lo han devuelto»."
+    },
+    {
+      "id": "regalo_sin_vuelta_recelo",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "recelo",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.4): el recelo de los demás castros cercanos hacia el que no devolvió un regalo (su fama ante los demás); propuesta de Antía para Roi."
+    },
+    {
+      "id": "banquete_dias",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5, P1503): días de comida por cada convidado (la mitad de su castro, hasta banquete_convidados_max)."
+    },
+    {
+      "id": "banquete_dias_castro",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5): un día más de comida para cada uno del castro."
+    },
+    {
+      "id": "banquete_convidados_max",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "personas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5): convidados como mucho."
+    },
+    {
+      "id": "banquete_factor",
+      "tipo": "parametro",
+      "valor": 1.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "Sin datos del Noroeste sobre regalos, tratos ni hospitalidad entre castros [CONSENSO sobre la laguna]; analogías: Tácito, Germ. 14, 15, 21 y 22; Numancia (Liceras-Garrido et al. 2024). E4a (§19.5): lo que baja el recelo un convite, por lo que bajaría un regalo del mismo valor en días de su castro. Tácito, Germ. 22 (en los banquetes se tratan las paces y las bodas), analogía."
+    },
+    {
+      "id": "banquete_parentesco",
+      "tipo": "parametro",
+      "valor": 5,
+      "unidad": "parentesco",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5): lo que sube el parentesco con ese vecino un convite (las bodas x2 esperan a que haya bodas con los vecinos en el núcleo)."
+    },
+    {
+      "id": "banquete_mes_desde",
+      "tipo": "parametro",
+      "valor": 9,
+      "unidad": "mes",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5; Iria §19.15, 2): el convite, desde este mes (después de la siega)."
+    },
+    {
+      "id": "banquete_mes_hasta",
+      "tipo": "parametro",
+      "valor": 12,
+      "unidad": "mes",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.5): hasta este mes."
+    },
+    {
+      "id": "prestigio_regalo_parte_1",
+      "tipo": "parametro",
+      "valor": 0.01,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (modos-de-juego §4.10.2 bis, causa 13): un regalo que vale esta parte de lo guardado del castro da prestigio_regalo_1."
+    },
+    {
+      "id": "prestigio_regalo_parte_2",
+      "tipo": "parametro",
+      "valor": 0.03,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13): esta parte da prestigio_regalo_2."
+    },
+    {
+      "id": "prestigio_regalo_parte_3",
+      "tipo": "parametro",
+      "valor": 0.05,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13): esta parte da prestigio_regalo_3."
+    },
+    {
+      "id": "prestigio_regalo_1",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13): el prestigio del regalo pequeño frente a lo guardado; la mitad si es el segundo al mismo vecino en el año."
+    },
+    {
+      "id": "prestigio_regalo_2",
+      "tipo": "parametro",
+      "valor": 4,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13)."
+    },
+    {
+      "id": "prestigio_regalo_3",
+      "tipo": "parametro",
+      "valor": 6,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13)."
+    },
+    {
+      "id": "prestigio_regalo_tope",
+      "tipo": "parametro",
+      "valor": 10,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (causa 13): como mucho en 365 días."
+    },
+    {
+      "id": "prestigio_regalo_acaparar",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "prestigio",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.2.5, causa 15 precisada): lo que pierdes si sale algo para fuera mientras alguna casa del castro está en escasez de comida."
+    },
+    {
       "id": "palabra_paciencia_nivel",
       "tipo": "parametro",
       "valor": 5,

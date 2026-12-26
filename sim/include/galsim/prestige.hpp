@@ -119,6 +119,14 @@ inline constexpr std::uint32_t kBurnEscaped = 20;
 // applies the order (902, 900) or the debt falls due; the prestige applies
 // them the same day.
 inline constexpr std::uint32_t kShare = 12;
+// E4a (ADR 0092, modos-de-juego §4.10.2 bis): a gift or a feast for a
+// neighbour went out (a gain: the amount is negative; +2/+4/+6 by its worth
+// against what the castro keeps, half for the second to them in the year,
+// prestigio_regalo_tope in 365 days). Recorded by the food the day it goes
+// out; applied the same day. 14 (a guest) comes with the E4d. 15 (kHoarding)
+// is also recorded by the food, as a loss, when anything goes out while a
+// house is in escasez of food.
+inline constexpr std::uint32_t kGiftOut = 13;
 inline constexpr std::uint32_t kLoanUnpaid = 21;
 inline constexpr std::uint32_t kForgiveAsked = 22;
 // Opening the castro's reserve to a house (901): a spending like a command.
