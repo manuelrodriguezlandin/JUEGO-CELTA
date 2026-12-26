@@ -421,7 +421,7 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mesa.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mesa_vida
         -DSEED=5
-        "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Por una oveja, un cesto de cebada;más no. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais un cesto de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
+        "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Por una oveja, cesto y medio de cebada;más no. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais cesto y medio de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).

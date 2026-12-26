@@ -111,7 +111,8 @@ std::string TextGame::table_reply_words(const offer_value::Offer& o) const {
             break;
         case trade_reply::kNoSpare:
             words = heads_asked ? std::string(kHeadCapital[trade_good::species_of(o.gets)]) + " no nos sobran."  // [→ IRIA] the plural
-                                : std::string(kCropCapital[std::min<std::uint8_t>(o.gets, trade_good::kMeat)]) + " no nos sobra.";
+                                : std::string(kCropCapital[std::min<std::uint8_t>(o.gets, trade_good::kMeat)]) +
+                                      (o.gets == trade_good::kBean ? " no nos sobran." : " no nos sobra.");  // Iria: «Habas no nos sobran.»
             break;
         case trade_reply::kOffended:
             words = "¿Todo eso por " + people_amount(o.gives, o.gives_qty) + "? Eso no se le pide a un vecino.";
@@ -121,7 +122,7 @@ std::string TextGame::table_reply_words(const offer_value::Offer& o) const {
             words = heads_asked ? "Entre nosotros no se cambia." : "Entre nosotros no se cambia: si os hace falta, os lo dejamos.";
             break;
         case trade_reply::kDispute: words = "Con lo que hay entre nuestras casas, ahora no."; break;  // [→ IRIA]
-        case trade_reply::kOverdue: words = "Primero hay que arreglar lo que se dejó."; break;      // [→ IRIA]
+        case trade_reply::kOverdue: words = "Primero hay que arreglar lo que quedó sin devolver."; break;  // Iria, 26-12
         case trade_reply::kNothing: words = "Por eso no os podemos dar nada."; break;               // [→ IRIA]
         case trade_reply::kLeft: words = "Como queráis."; break;                                    // [→ IRIA]
         default: break;
@@ -571,12 +572,14 @@ std::vector<std::string> TextGame::trade_heard_lines() const {
     if (trade_good::is_head(o.gets)) {
         spare = std::string("les sobran ") + kHeadMany[trade_good::species_of(o.gets)];
     } else {
-        spare = "les sobra " + std::string(o.gets == trade_good::kGrain ? "grano" : kCrop[std::min<std::uint8_t>(o.gets, trade_good::kMeat)]);  // [→ IRIA] «les sobra grano»
+        spare = (o.gets == trade_good::kBean ? "les sobran " : "les sobra ") +
+                std::string(o.gets == trade_good::kGrain ? "grano" : kCrop[std::min<std::uint8_t>(o.gets, trade_good::kMeat)]);  // Iria: apta
     }
     std::string line = "Dicen que a los de " + plain_name(head != kNobody ? head : static_cast<PersonId>(last->subject)) + " " + spare;
     if (o.gives != trade_good::kNone) {
         line += trade_good::is_head(o.gives) ? std::string(" y les faltan ") + kHeadMany[trade_good::species_of(o.gives)]  // [→ IRIA] the plural
-                                             : std::string(" y les falta ") + kCrop[std::min<std::uint8_t>(o.gives, trade_good::kMeat)];
+                                             : std::string(o.gives == trade_good::kBean ? " y les faltan " : " y les falta ") +
+                                                   kCrop[std::min<std::uint8_t>(o.gives, trade_good::kMeat)];
     }
     lines.push_back(line + ".");
     return lines;

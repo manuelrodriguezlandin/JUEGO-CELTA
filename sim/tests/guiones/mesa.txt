@@ -48,7 +48,7 @@ seguir
 seguir
 seguir
 seguir
-# Burnus: «¿Nos daríais un cesto de escanda por una oveja?»
+# Burnus: «¿Nos daríais cesto y medio de escanda por una oveja?»
 responder 1
 seguir
 seguir

@@ -170,3 +170,38 @@ Ninguna huella de oro cambia (el trueque va apagado en ellas). Cambian, a propó
 - Las medidas: `measure_words` (banco §20: de 20 a 44 kg, «una carga») frente a la tabla de §17.13 («cesto y medio», «carga y media»): cuál queda.
 
 Sin «precio», «vender», «comprar», «mercado», «valor», «barato», «caro», «negocio» ni «ganancia» (los «se ve» lo comprueban con `~`).
+
+### Revisión de Iria de la E3c (26-12-2026)
+
+**Veredicto: apta con tres cambios de palabras, ya aplicados. Sin veto.** Nada suena a mercado: no hay moneda, ni precio, ni medida única. Cada casa valora lo que le dan por su propia necesidad. «Para ellos» va en días de *su* comida, y eso cambia de una casa a otra: es el aprecio, no un patrón de valor. Encaja con la decisión 0064 (33) y con `intercambio-y-trueque.md`. Lo de «semana», «vueltas» y «mesa» va en la voz del juego, no en la de la gente: vale.
+
+**Frases, una a una:**
+
+- **En boca de la gente:**
+  - Aptas: «Por {una oveja}, {…} de {cebada}; menos no.», «{Ovejas} no nos sobran.», «Con lo que hay entre nuestras casas, ahora no.», «Por eso no os podemos dar nada.», «Como queráis.», «Hecho. Mañana os llevamos {las ovejas}.», «Hecho. Mañana os traemos {la oveja}.», «Nos falta simiente de {mijo}. ¿Nos daríais…?» y «Nos faltan {ovejas}. ¿Nos daríais…?».
+  - **Cambiada:** «Primero hay que arreglar lo que se dejó.» → **«Primero hay que arreglar lo que quedó sin devolver.»** «Lo que se dejó» se lee también como «lo que quedó a medias», y no dice de qué casa a cuál. La nueva sirve en los dos sentidos y sigue sin decir «deuda».
+  - **Cambiada (concordancia):** con las habas, «Habas no nos sobra.» → **«Habas no nos sobran.»**. Lo mismo en `sabes`: «les sobran habas» y «les faltan habas».
+- **Tuyas:** «Os damos {una oveja} por {…}.» y «Así no.»: aptas.
+- **Narración de Una vida:** aptas todas: «{Cabeza} hace el trato con ellos.» y su negativa, «acepta» y «no lo acepta», «Dice {cabeza}: …», «ya lo dejó aquí esta semana», «Tu casa no tiene tanto para dar.», la cabecera de `mesa` con sus vueltas, «Para ellos (de cada uno o cada cesto)», «unos 3–7 días de su comida», «menos de un día de su comida», la lista de casas, «(familia: entre vosotros no se cambia, se presta)», «(aceptar o rechazar: es lo último)» y las dos de `sabes`.
+- **Voz del organizador (`cambiar` y el parte):** aptas todas. Los kilos exactos y «deuda vencida» o «pleito abierto» valen aquí (37a).
+
+**Las medidas: manda la tabla de §17.13, que es la de la guía de habla §4.2.** La del banco §20 (de 20 a 44 kg, «una carga») era más gruesa. En un préstamo no se notaba, pero en la mesa sí: una oferta de 25 kg y una contraoferta de 40 se decían igual. Lo dejo en una sola definición, `measure_words`, para los préstamos y los tratos, con estos cortes:
+
+- menos de 3 kg, «un poco»;
+- de 3 a 7 kg, «medio cesto»;
+- de 8 a 12 kg, «un cesto»;
+- de 13 a 17 kg, «cesto y medio»;
+- de 18 a 22 kg, «dos cestos»;
+- de 23 a 37 kg, «una carga»;
+- de 38 a 52 kg, «carga y media»;
+- desde 53 kg, cargas enteras.
+
+He movido el paso de cestos a cargas de 25 kg a 23 kg para no tener que decir «dos cestos y medio». Los nombres y los kilos siguen siendo [RECONSTRUCCIÓN] y `equilibrio`. He puesto los mismos cortes en la guía §4.2 y en la fila `{cantidad}` del banco §20; `charla.json` no cambia. No hacen falta `cesto_kg` ni `carga_kg`.
+
+**Para Antía (baja, sin tocar):**
+
+1. **Contraoferta igual a la oferta.** Si la contraoferta redondea a las mismas palabras que la oferta («un cesto» frente a «un cesto»), suena absurda. Propuesta: en ese caso, «algo menos de {un cesto}» (con «más no») o «algo más de {un cesto}» (con «menos no»).
+2. **Más de nueve cargas.** Por encima de unos 285 kg, el texto se queda en «nueve cargas». Propuesta: «más de nueve cargas».
+3. **«Carne» en lugar de «grano».** En `kNoSpare`, si alguna vez llega `kGrain`, `kCropCapital` dice «Carne». Hoy no se alcanza desde la mesa.
+
+**Comprobado:** compila (`galsim_texto` y `galsim_cli`, debug), y pasan los 108 casos de `texto_se_ve|texto_mesa|texto_trueque|deuda|prestar`. Cambian a propósito `mesa_vueltas`, `mesa_trato_semana` y `texto_mesa_vida`, que ahora dicen «cesto y medio».

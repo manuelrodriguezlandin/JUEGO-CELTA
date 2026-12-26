@@ -83,8 +83,9 @@ struct NewsInfo {
     std::uint32_t fevers = 0;      // the colds: with fever
 };
 
-// The measures of the guide §4.2 (§20 of the bank, debts_text.cpp): «un poco», «medio cesto»,
-// «un cesto», «una carga», «dos cargas»… (no kilos in the mouth of the people).
+// The measures of the guide §4.2 (economia.md §17.13, debts_text.cpp): «un poco», «medio cesto»,
+// «un cesto», «cesto y medio», «dos cestos», «una carga», «carga y media», «dos cargas»… (no kilos
+// in the mouth of the people).
 std::string measure_words(std::int64_t kg);
 
 struct GameOptions {

@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión de las frases de la E3c, la mesa y `cambiar` (ADR 0083, «Revisión de Iria de la E3c»). **Apta, sin veto.**
+- **Lo bueno:** nada suena a mercado ni a moneda. El aprecio va en días de *su* comida, distinto para cada casa, así que no hay una medida única (0064).
+- **Cambios hechos:** «Primero hay que arreglar lo que quedó sin devolver.» (antes, «lo que se dejó»). Las habas, en plural: «no nos sobran», «les sobran», «les faltan».
+- **Medidas:** manda la tabla de §17.13 (la de la guía §4.2), en una sola definición, `measure_words`: medio cesto, un cesto, cesto y medio, dos cestos, una carga, carga y media y cargas enteras. Cambian a propósito tres «se ve» («cesto y medio»).
+- **Peticiones:** @Antía, tres cosas de poca importancia en la ADR: la contraoferta que suena igual que la oferta, más de nueve cargas y la «Carne» de `kGrain`.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi
 - **Hecho:** frases de las Novedades juntadas del bloque 2 (P1643), en `calidad-0082.md`, sección «Novedades juntadas (P1643)»: escasez que no llega, simiente, «buscó grano» (las dos salidas) y «pidió a sus parientes», con 3, 4 y «y N más», y la coletilla «(dos veces)».
 - **Lo bueno:** mismo molde que `join_news` (fecha delante, casas tras los dos puntos); sin cifras de comida.
