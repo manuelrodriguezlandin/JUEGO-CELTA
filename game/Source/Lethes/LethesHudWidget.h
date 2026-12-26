@@ -55,6 +55,10 @@ public:
 	void TogglePanel(FName Panel);
 	void ClosePanels();
 
+	// A tab of the open panel by its name (the click of its button), and a command as if typed in the zones panel.
+	void ShowTab(FName Name);
+	void RunCommand(const FString& Command) { Send(Command); }
+
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and
 	// "Que se sabe" (off until U4 and the codex). At the cursor.
 	void ShowPersonMenu(int32 PersonId);

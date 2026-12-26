@@ -1283,6 +1283,17 @@ void ULethesHudWidget::BuildPanelHeader()
 	AddV(*LeftHeader, Band(*WidgetTree), 4.0f);
 }
 
+void ULethesHudWidget::ShowTab(FName Name)
+{
+	Tab = Name;
+	PanelShownLines.Reset();
+	BuildPanelHeader();
+	if (Shown.IsValid())
+	{
+		UpdatePanel(*Shown);
+	}
+}
+
 void ULethesHudWidget::AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs)
 {
 	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
@@ -1292,16 +1303,7 @@ void ULethesHudWidget::AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs)
 		const bool bOn = Name == Current;
 		FSlateBrush None;
 		None.DrawAs = ESlateBrushDrawType::NoDrawType;
-		ULethesButton* Button = ULethesButton::MakeWith(*WidgetTree, None, None, LethesUi::Color(bOn ? TEXT("texto") : TEXT("texto_suave")), [this, Name]()
-		{
-			Tab = Name;
-			PanelShownLines.Reset();
-			BuildPanelHeader();
-			if (Shown.IsValid())
-			{
-				UpdatePanel(*Shown);
-			}
-		});
+		ULethesButton* Button = ULethesButton::MakeWith(*WidgetTree, None, None, LethesUi::Color(bOn ? TEXT("texto") : TEXT("texto_suave")), [this, Name]() { ShowTab(Name); });
 		UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 		Column->SetVisibility(ESlateVisibility::HitTestInvisible);
 		AddV(*Column, LethesUi::Text(*WidgetTree, LethesUi::LabelString(*Name.ToString()), EFont::Body, 17.0f, bOn ? TEXT("texto") : TEXT("texto_suave"), false), 3.0f);

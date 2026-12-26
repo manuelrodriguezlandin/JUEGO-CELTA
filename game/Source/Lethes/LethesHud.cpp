@@ -192,6 +192,18 @@ void ALethesHud::Tour(double Now)
 	{
 		Select(EGalSimSheet::Work, Id != 0 ? Id : Snapshot->Works[0].Id);
 	}
+	else if (Step == TEXT("rebano") && Snapshot.IsValid() && Snapshot->Houses.Num() > 0)
+	{
+		Select(EGalSimSheet::Herd, Id != 0 ? Id : Snapshot->Houses[0].House);
+	}
+	else if (Step == TEXT("pestana"))
+	{
+		Gestor->ShowTab(FName(*Rest));
+	}
+	else if (Step == TEXT("orden"))
+	{
+		Gestor->RunCommand(Rest.Replace(TEXT("_"), TEXT(" ")));
+	}
 	else if (Step == TEXT("clic"))
 	{
 		// What a click on every person in view would pick: herself, or somebody or something in front of her.
