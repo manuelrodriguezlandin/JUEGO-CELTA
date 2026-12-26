@@ -28,7 +28,10 @@
 //       expected: 0. VM1 and VM2 (P1191): 20 seeds × 3 years of «seguir»
 //       only, no command that moves nothing twice in a row, every end of a life
 //       told when it happens, and the relay from the first circle of §5.8
-//       (children of 12 or more, her house, her blood) with people.
+//       (children of 12 or more, her house, her blood) with people. D7 and D8b
+//       (P1640): the deaths of her own told when known, and «sin nadie de los
+//       tuyos» never with her house or a child in her charge (d7_pass);
+//       with --duelo, D7 and D8b alone (50 seeds × 3 years).
 //   QC7 (ADR 0063 §18.3, P806), the text in Una vida with the conflicts on (as
 //       the game): every conflict event of the led person's house (52, 54, 68)
 //       that has a line in the parte is told that night: 100 %; the cuts by a
@@ -46,12 +49,14 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <map>
 #include <memory>
+#include <span>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -64,6 +69,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/kinship.hpp"
 #include "galsim/life.hpp"
+#include "galsim/naming.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/scenario.hpp"
@@ -102,11 +108,216 @@ private:
 
 }  // namespace
 namespace galsim {
+// E3c (economia.md §17.9, E-M27): --trueque plays Una vida with the barter on, as galsim_texto
+// (off by default: the other criteria keep their before); read by talk_criteria too.
+bool g_life_trade = false;
 int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
                   bool m2b_long);
 int rhythm_criteria(int seeds, int years, const std::string& data_dir, bool check);  // --ritmo: CT-R1, CT-R2 (calidad-0082 §17.11)
 }
 namespace {
+
+// D7 and D8b (P1640): Una vida played with «seguir» only (as VM1), each view read as it
+// is written. D7: a death of her house (the house of the dead, house_at_death, was hers)
+// or of her first degree in her castro is told that same day, at dawn or in a slot (never
+// only at night); of her first degree in another castro (P1628), that night, never by day
+// nor cutting; and none of them untold. D8b: «sin nadie de los tuyos» with someone of her
+// house in the same slot and place (at home, the same house_at) or a child in her charge.
+struct D7Count {
+    std::int64_t near = 0, near_day = 0, near_night_only = 0, near_untold = 0, near_hunger = 0, near_hunger_day = 0;
+    std::int64_t far = 0, far_night = 0, far_by_day = 0, far_cut = 0, far_untold = 0;
+    std::int64_t alone = 0, alone_house = 0, alone_child = 0, missed_views = 0, days = 0;
+};
+
+// DUELO_DETALLE=1 prints the cases of D7 and D8b (std::getenv is C4996 on MSVC: _dupenv_s there).
+bool mourning_detail() {
+#ifdef _MSC_VER
+    char* value = nullptr;
+    std::size_t length = 0;
+    const bool set = _dupenv_s(&value, &length, "DUELO_DETALLE") == 0 && value != nullptr;
+    std::free(value);
+    return set;
+#else
+    return std::getenv("DUELO_DETALLE") != nullptr;
+#endif
+}
+
+bool death_words(std::string_view line) {
+    for (const std::string_view w : {"ha muerto", "Muere ", "murió", "ya no despertó", "no salió del parto", "no pasó la noche",
+                                     "Ha muerto", "Ha venido alguien de"}) {
+        if (line.find(w) != std::string_view::npos) return true;
+    }
+    return false;
+}
+
+// A line of `text` telling the death of `name` (or «tu pequeño/a» for a small child of hers).
+bool tells_death(std::string_view text, const std::string& name, bool little) {
+    std::size_t at = 0;
+    while (at < text.size()) {
+        const std::size_t eol = std::min(text.find('\n', at), text.size());
+        const std::string_view line = text.substr(at, eol - at);
+        const bool who = (!name.empty() && line.find(name) != std::string_view::npos) ||
+                         (little && (line.find("tu pequeñ") != std::string_view::npos || line.find("Tu pequeñ") != std::string_view::npos));
+        if (who && death_words(line)) return true;
+        at = eol + 1;
+    }
+    return false;
+}
+
+D7Count d7_pass(int seeds, int years, const std::string& data_dir, bool played) {
+    D7Count n;
+    for (int seed = 1; seed <= seeds; ++seed) {
+        text::GameOptions o;
+        o.seed = static_cast<std::uint64_t>(seed);
+        o.data_dir = data_dir;
+        o.founding.mode = play_mode::kLife;
+        o.founding.neighbours = played;
+        std::string error;
+        std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+        if (game == nullptr) {
+            std::fprintf(stderr, "%s\n", error.c_str());
+            return n;
+        }
+        std::ostringstream out;
+        game->intro(out);
+        (void)game->execute("elegir 1", out);
+        const std::int64_t start = game->world().days_elapsed();
+        std::string day_text;          // the slots of the day being lived
+        std::vector<std::string> cuts;  // the cut words of its slots
+        std::int64_t day_of_text = -1;
+        PersonId day_led = kNobody;
+        PersonId house_before = kNobody;  // her house in the plan of the day before
+        std::int64_t house_day = -1;
+        std::int32_t still = 0;
+        while (game->world().days_elapsed() < start + years * kDaysPerYear) {
+            if (game->led() == kNobody) {
+                out.str({});
+                (void)game->execute("elegir 1", out);
+                if (game->led() == kNobody) break;
+            }
+            const std::uint64_t views = game->views();
+            const std::int64_t before_day = game->world().days_elapsed();
+            const std::size_t before_slot = game->living_slot();
+            const PersonId before_led = game->led();
+            out.str({});
+            (void)game->execute(game->living_slot() < agenda_code::kSlots ? "seguir" : "dormir", out);
+            const bool moved = game->world().days_elapsed() != before_day || game->living_slot() != before_slot || game->led() != before_led;
+            still = moved ? 0 : still + 1;
+            if (still >= 2) break;
+            if (game->views() == views) continue;
+            n.missed_views += static_cast<std::int64_t>(game->views() - views - 1);
+            const text::TextGame::ViewText& v = game->last_view();
+            const World* copy = game->life_copy();
+            const AgendaSystem* agenda = game->life_systems().agenda;
+            if (copy == nullptr || agenda == nullptr || copy->days_elapsed() != v.day || game->led() == kNobody) continue;
+            const PersonId led = game->led();
+            if (v.day != day_of_text || led != day_led) {
+                day_text.clear();
+                cuts.clear();
+                day_of_text = v.day;
+                day_led = led;
+            }
+            const std::span<const Person> all = copy->people().all();
+            if (v.slot < agenda_code::kSlots) {
+                day_text += v.text;
+                if (v.cut) cuts.push_back(v.cut_words);
+                // D8b
+                if (v.text.find("sin nadie de los tuyos") == std::string::npos) continue;
+                ++n.alone;
+                const SlotPlan* mine = agenda->plan(led, v.slot);
+                const PersonId house = agenda->household_of(led);
+                bool with_house = false;
+                bool with_child = false;
+                for (const PersonId id : copy->people().living()) {
+                    if (id == led) continue;
+                    with_child = with_child || agenda->minder_of(id, v.slot) == led;
+                    const SlotPlan* theirs = agenda->plan(id, v.slot);
+                    if (mine == nullptr || theirs == nullptr || house == kNobody || agenda->household_of(id) != house || theirs->place != mine->place) continue;
+                    with_house = with_house || mine->place != agenda_code::kHome || agenda->house_at(id, v.slot) == agenda->house_at(led, v.slot);
+                }
+                n.alone_house += with_house ? 1 : 0;
+                n.alone_child += with_child ? 1 : 0;
+                if ((with_house || with_child) && mourning_detail()) {
+                    std::printf("    D8b semilla %d día %lld franja %zu: %s\n", seed, static_cast<long long>(v.day), v.slot,
+                                with_house ? "alguien de su casa" : "una criatura a su cargo");
+                }
+                continue;
+            }
+            // The night of day v.day: its deaths.
+            ++n.days;
+            const Person& me = all[led - 1];
+            const DemographySystem* demography = game->life_systems().demography;
+            const NamingSystem* naming = game->life_systems().naming;
+            for (const Event& e : copy->events().between(v.day, v.day)) {
+                if (e.kind != event_kind::kDeath || e.subject == led || e.subject < 1 || e.subject > all.size()) continue;
+                const auto dead = static_cast<PersonId>(e.subject);
+                const Person& d = all[dead - 1];
+                const bool first = me.mother == dead || me.father == dead || d.mother == led || d.father == led ||
+                                   (d.mother != kNobody && d.mother == me.mother) || (d.father != kNobody && d.father == me.father) ||
+                                   (demography != nullptr && demography->partner_of(led) == dead);
+                const bool ours = house_day == v.day - 1 && house_before != kNobody && agenda->house_at_death(dead) == house_before;
+                const bool same_castro = d.home == me.home;
+                if (!(ours || first)) continue;
+                const PersonalName* pn = naming != nullptr ? naming->name_of(dead) : nullptr;
+                const std::string name = pn != nullptr ? pn->name : std::string();
+                const bool little = (d.mother == led || d.father == led) && People::age_years(d, d.death_day) < 7;
+                const bool by_day = tells_death(day_text, name, little);
+                bool cut = false;
+                for (const std::string& c : cuts) cut = cut || tells_death(c, name, little);
+                const bool at_night = tells_death(v.text, name, little);
+                const char* fail = nullptr;
+                if (same_castro) {
+                    ++n.near;
+                    const bool hunger = e.value == death_cause::kHunger;
+                    n.near_hunger += hunger ? 1 : 0;
+                    n.near_hunger_day += hunger && (by_day || cut) ? 1 : 0;
+                    if (by_day || cut) {
+                        ++n.near_day;
+                    } else if (at_night) {
+                        ++n.near_night_only;
+                        fail = "solo de noche";
+                    } else {
+                        ++n.near_untold;
+                        fail = "sin línea";
+                    }
+                } else {
+                    ++n.far;
+                    n.far_night += at_night ? 1 : 0;
+                    n.far_by_day += by_day ? 1 : 0;
+                    n.far_cut += cut ? 1 : 0;
+                    n.far_untold += !at_night && !by_day && !cut ? 1 : 0;
+                    if (!at_night || by_day || cut) fail = !at_night && !by_day && !cut ? "sin línea" : by_day ? "de día" : cut ? "cortando" : "no de noche";
+                }
+                if (fail != nullptr && mourning_detail()) {
+                    std::printf("    D7 semilla %d día %lld: %s (%u, causa %lld, %s): %s\n", seed, static_cast<long long>(v.day), name.c_str(), dead,
+                                static_cast<long long>(e.value), same_castro ? (ours ? "su casa" : "primer grado") : "otro castro", fail);
+                }
+            }
+            house_before = agenda->household_of(led);
+            house_day = v.day;
+        }
+    }
+    return n;
+}
+
+bool report_d7(const D7Count& d7, int seeds, int years) {
+    const bool d7_ok = d7.near_night_only == 0 && d7.near_untold == 0 && d7.far_by_day == 0 && d7.far_cut == 0 && d7.far_untold == 0 &&
+                       d7.far_night == d7.far;
+    std::printf("D7 (P1640, solo «seguir», %d × %d años, %lld noches): de su casa o de primer grado de su castro %lld, "
+                "el mismo día %lld (100 %%), solo de noche %lld, sin línea %lld (de hambre %lld, de día %lld); "
+                "de primer grado de otro castro %lld, esa noche %lld (100 %%), de día %lld, cortando %lld, sin línea %lld %s%s\n",
+                seeds, years, static_cast<long long>(d7.days), static_cast<long long>(d7.near), static_cast<long long>(d7.near_day),
+                static_cast<long long>(d7.near_night_only), static_cast<long long>(d7.near_untold), static_cast<long long>(d7.near_hunger),
+                static_cast<long long>(d7.near_hunger_day), static_cast<long long>(d7.far), static_cast<long long>(d7.far_night),
+                static_cast<long long>(d7.far_by_day), static_cast<long long>(d7.far_cut), static_cast<long long>(d7.far_untold),
+                d7_ok ? "CUMPLE" : "NO CUMPLE", d7.near + d7.far < 20 ? " · AVISO: muestra corta (< 20 muertes; --duelo, 50 × 3)" : "");
+    const bool d8b_ok = d7.alone_house == 0 && d7.alone_child == 0;
+    const std::string missed = d7.missed_views > 0 ? " · vistas sin leer " + std::to_string(d7.missed_views) : std::string();
+    std::printf("D8b «sin nadie de los tuyos» %lld veces: con alguien de su casa en la franja y el lugar %lld, con una criatura a su cargo %lld (0)%s %s\n",
+                static_cast<long long>(d7.alone), static_cast<long long>(d7.alone_house), static_cast<long long>(d7.alone_child), missed.c_str(),
+                d8b_ok ? "CUMPLE" : "NO CUMPLE");
+    return d7_ok && d8b_ok;
+}
 
 void lead_someone(World& world, const LifeSystem& life) {
     for (const PersonId id : world.people().living()) {
@@ -274,6 +485,7 @@ int main(int argc, char** argv) {
     bool played = true;
     bool m2b_long = false;
     bool common_rhythm = false;  // --ritmo: CT-R1 and CT-R2 (QA 4, calidad-0082 §17.11)
+    bool mourning = false;       // --duelo: D7 and D8b only (P1640), 50 × 3 unless said otherwise
     bool seeds_given = false, years_given = false;
     std::string data_dir = GALSIM_DATA_DIR;
     for (int i = 1; i < argc; ++i) {
@@ -292,10 +504,14 @@ int main(int argc, char** argv) {
             neighbours = true;
         } else if (std::strcmp(argv[i], "--ritmo") == 0) {
             common_rhythm = true;
+        } else if (std::strcmp(argv[i], "--duelo") == 0) {
+            mourning = true;
         } else if (std::strcmp(argv[i], "--sin-ritmo") == 0) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--sin-mundo") == 0) {
             played = false;  // Una vida without neighbours, conflicts, mountain nor larder (the before of P1162)
+        } else if (std::strcmp(argv[i], "--trueque") == 0) {
+            galsim::g_life_trade = true;  // E3c: the barter on, as galsim_texto (E-M27)
         } else if (std::strcmp(argv[i], "--sin-visitas") == 0) {
             visitors = false;  // --charla without P1175 (the before of VV3)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -307,7 +523,7 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--duelo] [--trueque] [--datos DIR]\n");
             return 2;
         }
     }
@@ -319,6 +535,12 @@ int main(int argc, char** argv) {
     if (common_rhythm) return galsim::rhythm_criteria(seeds, years_given ? years : 3, data_dir, check);
     if (talk) return galsim::talk_criteria(seeds, years, data_dir, check, rhythm, visitors, played, m2b_long);  // M2 (conversacion.md §12.5)
     if (neighbours) return run_uv1(seeds, years, data_dir, check);
+    if (mourning) {
+        const int n = seeds_given ? seeds : 50;
+        const int y = years_given ? years : 3;
+        const bool ok = report_d7(d7_pass(n, y, data_dir, played), n, y);
+        return check && !ok ? 1 : 0;
+    }
 
     // ---- R1: El común.
     std::int64_t cut_days = 0;
@@ -417,6 +639,11 @@ int main(int argc, char** argv) {
     std::int64_t lend_asked = 0;  // days the food took her house's answer (shown or not)
     std::int64_t lend_shown = 0;
     std::int64_t lend_decides = 0;
+    // E-M27 (economia.md §17.9): the trades of the week offered to her house (E3c, approach kTrade), by year.
+    std::vector<std::int64_t> trade_years;
+    std::int64_t trade_year = 0;
+    std::int64_t trade_decides = 0;
+    std::int64_t trade_done = 0;
     int chat_days = 3;
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -426,6 +653,7 @@ int main(int argc, char** argv) {
         options.mountain = true;
         options.larder = true;
     }
+    options.trade = galsim::g_life_trade;  // E3c (E-M27)
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {
@@ -504,6 +732,8 @@ int main(int argc, char** argv) {
                 close_year();
                 year_end += kDaysPerYear;
                 lend_years.push_back(lend_year);  // E-M21: whole years only
+                trade_years.push_back(trade_year);  // E-M27: whole years only
+                trade_year = 0;
                 if (lend_year > 6) std::printf("    (E-M21: semilla %d, %lld peticiones en un año)\n", seed, static_cast<long long>(lend_year));
                 lend_year = 0;
             }
@@ -579,6 +809,12 @@ int main(int argc, char** argv) {
                 if (a.motive == approach_code::kLend) {
                     ++lend_year;
                     ++lend_shown;
+                }
+                if (a.motive == approach_code::kTrade) {
+                    ++trade_year;
+                    const FoodSystem::LifeOffer* offer = s.food->life_offer(today);
+                    trade_decides += offer != nullptr && offer->decides ? 1 : 0;
+                    trade_done += offer != nullptr && offer->done ? 1 : 0;
                 }
                 said += a.cuts ? 0 : 1;
                 if (a.motive == approach_code::kHowAreYou && a.detail == how_code::kExpecting) {
@@ -669,6 +905,23 @@ int main(int argc, char** argv) {
                 " el núcleo le dejó decidir %lld días y llegaron %lld (decide ella %lld) — %s\n",
                 lend_mean, static_cast<long long>(lend_worst), lend_years.size(), static_cast<long long>(lend_asked),
                 static_cast<long long>(lend_shown), static_cast<long long>(lend_decides), em21_ok ? "CUMPLE" : "NO CUMPLE");
+    // E-M27 (§17.9): the trades of the week offered to her house <= 2 a year on average and <= 4 in the worst year.
+    bool em27 = true;
+    if (galsim::g_life_trade) {
+        std::int64_t trade_total = 0;
+        std::int64_t trade_worst = 0;
+        for (const std::int64_t n : trade_years) {
+            trade_total += n;
+            trade_worst = n > trade_worst ? n : trade_worst;
+        }
+        const double trade_mean = trade_years.empty() ? 0 : static_cast<double>(trade_total) / static_cast<double>(trade_years.size());
+        const bool em27_ok = trade_mean <= 2 && trade_worst <= 4;
+        std::printf("E-M27 tratos de la semana ofrecidos a su casa (E3c, sin respuesta del jugador): media %.2f al año (≤ 2), peor año %lld (≤ 4), en %zu años;"
+                    " decide ella %lld, hechos por la regla de quien encabeza %lld — %s\n",
+                    trade_mean, static_cast<long long>(trade_worst), trade_years.size(), static_cast<long long>(trade_decides),
+                    static_cast<long long>(trade_done), em27_ok ? "CUMPLE" : "NO CUMPLE");
+        em27 = em27_ok;
+    }
     const double ch5 = per_day(cut_count);
     std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
@@ -869,6 +1122,8 @@ int main(int argc, char** argv) {
         const bool vm = stuck == 0 && untold == 0 && wrong_circle == 0;
         std::printf("%s VM1, VM2\n", vm ? "CUMPLE" : "NO CUMPLE");
         text_ok = text_ok && vm;
+        // D7 and D8b (P1640): the deaths of her own told when they are known, and «sin nadie de los tuyos».
+        text_ok = report_d7(d7_pass(seeds, years, data_dir, played), seeds, years) && text_ok;
         // EP1 (calidad 0082 §1, P1285-P1287): a woman of 16-35 years (the one expecting soonest,
         // else one with a partner) lived 2 years with «seguir»: in every life with a birth, a line
         // of the pregnancy in «yo» before it, a cut the day of the birth and no slot of work in the
@@ -1099,6 +1354,6 @@ int main(int argc, char** argv) {
     std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5 · %s CE1-CE4 · %s CH6-CH10 · %s CU1-CU2%s\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
-                cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1" : " · NO CUMPLE CH11, PA1, TP1") : "");
-    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok) ? 1 : 0;
+                cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1, D7, D8b" : " · NO CUMPLE CH11, PA1, TP1, D7, D8b") : "");
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok && em27) ? 1 : 0;
 }

@@ -95,17 +95,6 @@ void replace_in(std::string& text, std::string_view from, std::string_view to) {
     }
 }
 
-// The measures of the guide §4.2 (§20 of the bank): below 3 kg «un poco», 3-7 «medio cesto»,
-// 8-19 «un cesto», 20-44 «una carga», then «dos cargas», «tres cargas»…
-std::string measure_words(std::int64_t kg) {
-    if (kg < 3) return "un poco";
-    if (kg < 8) return "medio cesto";
-    if (kg < 20) return "un cesto";
-    if (kg < 45) return "una carga";
-    static constexpr const char* kNumber[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
-    const std::int64_t loads = std::min<std::int64_t>((kg + 15) / 30, 9);
-    return std::string(kNumber[std::max<std::int64_t>(loads, 2)]) + " cargas";
-}
 
 // The crop typed by its name («escanda», «cebada», «mijo», «panizo», «habas»), or kCrops.
 std::size_t crop_named(std::string_view word) {
@@ -125,6 +114,23 @@ std::string capital(std::string s) {
 }
 
 }  // namespace
+
+// The measures of the guide §4.2 (Iria, economia.md §17.13, confirmed for the E3c table on 26-12):
+// below 3 kg «un poco»; 3-7 «medio cesto»; by half cestos of 10 kg up to 22 («un cesto», «cesto y
+// medio», «dos cestos»); by half cargas of 30 kg up to 52 («una carga», «carga y media»); then whole
+// cargas («dos cargas», «tres cargas»…). One definition for the loans (E2d) and the table (E3c).
+std::string measure_words(std::int64_t kg) {
+    if (kg < 3) return "un poco";
+    if (kg < 8) return "medio cesto";
+    if (kg < 13) return "un cesto";
+    if (kg < 18) return "cesto y medio";
+    if (kg < 23) return "dos cestos";
+    if (kg < 38) return "una carga";
+    if (kg < 53) return "carga y media";
+    static constexpr const char* kNumber[] = {"", "", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"};
+    const std::int64_t loads = std::min<std::int64_t>((kg + 15) / 30, 9);
+    return std::string(kNumber[std::max<std::int64_t>(loads, 2)]) + " cargas";
+}
 
 // The heads of the two houses and how they are kin: « (son hermanos)», « (Burnus
 // es primo de Boutius)», or nothing (consuegros, a repaid loan: no word yet).

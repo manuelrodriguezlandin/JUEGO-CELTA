@@ -1,7 +1,8 @@
 // The story of a theft in the news after Uxía's QA 6 (ADR 0063 §21.37-§21.39,
 // P1620-P1624): RH1-RH3 on every report of a long game of El común with the
 // neighbours (the cause before the wound, no cure inside a story, no step told
-// twice), and RH4, «parte» repeats the last report and never empties
+// twice), RH5 (P1641: a death of a wound never between two wounds of its
+// day), and RH4, «parte» repeats the last report and never empties
 // «novedades».
 #include <doctest.h>
 
@@ -35,6 +36,9 @@ bool wound_line(std::string_view s) {
            has(s, "salió de la pelea con");
 }
 bool cure_line(std::string_view s) { return has(s, "ya está bien de la herida") || has(s, "se curó, pero"); }
+bool death_line(std::string_view s) {
+    return has(s, "murió de la herida") || has(s, "murió de camino") || has(s, "murió de una herida");
+}
 bool blows_claim(std::string_view s) { return has(s, " reclaman a ") && has(s, "por los golpes"); }
 
 // What a wound can hang under: a chase, a raid, a fight, or another wound of it.
@@ -66,6 +70,8 @@ struct StoryCount {
     int wounds = 0;      // wound steps inside them
     int headings = 0;    // P1621
     int failures = 0;
+    int deaths = 0;          // P1641: death steps inside them
+    int deaths_between = 0;  // RH5: a death between two wounds of its day
 };
 
 void check_report(const text::TextGame& game, StoryCount& count) {
@@ -87,6 +93,22 @@ void check_report(const text::TextGame& game, StoryCount& count) {
         const bool bad_first = wound_line(steps.front()) || cure_line(steps.front()) || blows_claim(steps.front());
         CHECK_FALSE(bad_first);
         count.failures += bad_first ? 1 : 0;
+        // RH5 (P1641): a death of a wound never between two wounds of the same day.
+        // A step without its date is of the day of the step before.
+        std::vector<int> day(steps.size(), 0);
+        for (std::size_t i = 1; i < steps.size(); ++i) day[i] = day[i - 1] + (without_date(steps[i]) != steps[i] ? 1 : 0);
+        for (std::size_t i = 0; i < steps.size(); ++i) {
+            if (!death_line(steps[i])) continue;
+            ++count.deaths;
+            bool before = false;
+            bool after = false;
+            for (std::size_t j = 0; j < steps.size(); ++j) {
+                if (day[j] != day[i] || !wound_line(steps[j])) continue;
+                (j < i ? before : after) = true;
+            }
+            CHECK_FALSE((before && after));
+            count.deaths_between += before && after ? 1 : 0;
+        }
         for (std::size_t i = 0; i < steps.size(); ++i) {
             // RH3: no cure inside a story, and no step told twice.
             CHECK_FALSE(cure_line(steps[i]));
@@ -103,15 +125,17 @@ void check_report(const text::TextGame& game, StoryCount& count) {
 
 }  // namespace
 
-TEST_CASE("RH1-RH3: the story of a theft goes cause before effect, without cures or a voice twice (P1620, P1622)") {
+TEST_CASE("RH1-RH3, RH5: the story of a theft goes cause before effect, without cures or a voice twice, the death under the wounds (P1620, P1622, P1641)") {
     // Seed 5: the houses that go alone for their cows (February 293 BC) and their
-    // wounds; seed 41: the rumour said three times (spring 300 BC).
+    // wounds; seed 41: the rumour said three times (spring 300 BC); seed 19: one of
+    // theirs dies of the fight of the claim (28 January 290 BC, RH5) and seed 7, of the
+    // houses that went for their cow (18 September 292 BC).
     struct Run {
         std::uint64_t seed;
         int follows;
     };
     StoryCount count;
-    for (const Run run : {Run{5, 41}, Run{41, 3}}) {
+    for (const Run run : {Run{5, 41}, Run{41, 3}, Run{19, 55}, Run{7, 55}}) {
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(story_options(run.seed), error);
         REQUIRE_MESSAGE(game != nullptr, error);
@@ -124,8 +148,11 @@ TEST_CASE("RH1-RH3: the story of a theft goes cause before effect, without cures
         }
     }
     MESSAGE("RH: " << count.entries << " stories, " << count.wounds << " wounds in them, " << count.headings
-                   << " with a heading, " << count.failures << " out of order");
+                   << " with a heading, " << count.failures << " out of order; RH5: " << count.deaths << " deaths in them, "
+                   << count.deaths_between << " between two wounds of their day");
     CHECK(count.failures == 0);
+    CHECK(count.deaths_between == 0);
+    CHECK(count.deaths > 0);  // RH5 saw deaths
     CHECK(count.wounds > 0);    // the check saw wounds (else it proves nothing)
     CHECK(count.headings > 0);  // and stories from an older parte
 }

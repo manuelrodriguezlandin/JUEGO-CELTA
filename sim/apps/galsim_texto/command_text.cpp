@@ -155,7 +155,7 @@ std::string TextGame::season_close_text(const Event& e) const {
             }
             if (cause == prestige_code::kHoarding) {
                 economy_loss -= amount;
-                economy.push_back("Casa de " + plain_name(h.object) +
+                economy.push_back("Casa de " + name_of(h.object) +  // G1: the number if two alive are called so
                                   ": pasó hambre mientras lo apartado o lo que sobraba a otras casas podía cubrirla: " +
                                   (amount != 0 ? signed_text(amount) + " de prestigio." : std::string("no resta más (ya llegas al tope).")));
             }
@@ -172,7 +172,7 @@ std::string TextGame::season_close_text(const Event& e) const {
         const auto why = static_cast<std::uint32_t>((h.value >> 8) & 0xFF);
         const std::int64_t errands = (h.value >> 24) & 0xFFFF;
         const std::int64_t commanded = (h.value >> 40) & 0xFF;
-        const std::string who = plain_name(h.subject);
+        const std::string who = name_of(h.subject);  // G1 (QA of Uxía): «Caturo [18]» and «Caturo [49]»
         if (verdict == prestige_code::kVerdictWell) {
             good.push_back(who);
             continue;

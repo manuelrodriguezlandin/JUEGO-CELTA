@@ -83,6 +83,11 @@ struct NewsInfo {
     std::uint32_t fevers = 0;      // the colds: with fever
 };
 
+// The measures of the guide §4.2 (economia.md §17.13, debts_text.cpp): «un poco», «medio cesto»,
+// «un cesto», «cesto y medio», «dos cestos», «una carga», «carga y media», «dos cargas»… (no kilos
+// in the mouth of the people).
+std::string measure_words(std::int64_t kg);
+
 struct GameOptions {
     std::uint64_t seed = 42;
     std::int32_t start_year = from_bce(300);
@@ -133,6 +138,7 @@ public:
     bool own_kin(PersonId dead) const;
     std::string mourned_name(PersonId dead) const;
     bool death_told_at_dawn(const Event& e) const;
+    std::string far_kin_death_line(const Event& e) const;
     std::vector<std::string> dawn_death_lines() const;
     // P1627: «dias» stops at the dawn of a death of her house or close kin (life_cuts,
     // slot 0, told at dawn): the words of the cut, or empty. Rebuilds the copy.
@@ -140,7 +146,8 @@ public:
     std::string rite_dawn_line() const;
     std::vector<std::string> mourning_night_lines() const;
     std::string own_mourning_line() const;
-    std::string wake_scene_line() const;
+    std::string wake_scene_line(bool night = false) const;
+    std::string own_death_cut_words(PersonId dead) const;
     // Runs one command line. Returns false when the player ends the game.
     bool execute(std::string_view line, std::ostream& out);
     // Closing lines: final date, state hash, where the orders are and how to
@@ -360,12 +367,21 @@ public:
         bool all = false;  // every house of the card still without a choice
     };
     std::vector<SiteDispute> site_disputes(const std::vector<SiteCardLine>& card) const;
+    // C10: the name of each solar of the card (solar, reason code; kNoReason: «el sitio N»).
+    std::vector<std::pair<std::size_t, std::uint8_t>> card_site_names(const std::vector<SiteCardLine>& card) const;
     // P1615, P1616: «Su cabaña: sitio 3, malo · en cuesta; en el borde, de cara a la lluvia.» for a
     // house whose hut already has its solar (out of its window); empty if none or colocar is off.
     std::string hut_site_line(PersonId house) const;
     // P1615: «La casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.» for a house
     // that sleeps in a hut on a solar against the wind; empty if none.
     std::string wood_site_line(PersonId house) const;
+    std::string wood_site_why(PersonId house) const;
+    // C13: the same reason of several houses in one line («Las casas de X e Y gastan más leña: …»).
+    struct WoodSiteLine {
+        PersonId house = kNobody;  // the first house of the line
+        std::string text;
+    };
+    std::vector<WoodSiteLine> wood_site_lines(const std::vector<PersonId>& houses) const;
     // P1616: the news line(s) of the day after a card: where each hut of `day - 1` went.
     std::vector<std::string> sited_lines(std::int64_t day) const;
     // P1615: «allanar el sitio (en cuesta)» / «acarrear la piedra (queda lejos)» for the task in
@@ -630,6 +646,23 @@ private:
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_trade(std::ostream& out) const;
+    // E3c (ADR 0083, §17.6-§17.7): the table (table_text.cpp). El común: «cambiar <casa A> <casa B>
+    // <cosa que da A> por <n> <cosa que recibe A>» (910). Una vida: «ofrecer <casa> <n> <cosa> por <n>
+    // <cosa>» (912), «tantear <casa> <n> <cosa> por <cosa>» (915), «aceptar» / «rechazar» (913),
+    // «mesa <casa>», the trade of the week offered to her house (approach kTrade, «responder <1-2>»,
+    // 914) and what is heard of who has to spare what her house lacks (`sabes`).
+    void errand_trade_command(std::span<const std::string_view> words, std::ostream& out);
+    void table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
+    void show_table(std::span<const std::string_view> words, std::ostream& out) const;
+    const LifeSystem::Approach* trade_offered() const;
+    std::string trade_offer_words(const LifeSystem::Approach& a) const;
+    std::string trade_offer_answer(std::size_t answer) const;
+    bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
+    std::vector<std::string> trade_heard_lines() const;
+    // Their words for a reply of the table (event 102), and a thing in the people's words
+    // («dos ovejas», «un cesto de cebada»; with `article`, «la cebada», «las ovejas»).
+    std::string table_reply_words(const offer_value::Offer& o) const;
+    static std::string people_amount(std::uint8_t good, std::int64_t qty, bool article = false);
     void show_assembly_menu(std::ostream& out) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).
@@ -997,7 +1030,8 @@ private:
     bool act_ordered(std::int64_t day, std::uint32_t kind) const;
     // `from`: the world of `e` (Una vida's night: the copy of the day lived, P1541); by default the real one.
     std::string case_short_line(const Event& e, const TheftCase& k, const World* from = nullptr) const;
-    std::vector<std::string> case_marks(const TheftCase& k) const;
+    // `under`: the event of the last short line said just above (its accusation mark is then «No ha cedido nadie.»).
+    std::vector<std::string> case_marks(const TheftCase& k, const Event* under = nullptr) const;
     std::string case_state_words(const TheftCase& k) const;
     // P1474, P1477, P1478 (Iria §21.19.3, §21.19.5): how a case known or ended goes, one
     // definition with two outputs: `robos` (case_state_words) and the reply to
@@ -1135,7 +1169,7 @@ private:
     std::vector<LarderNews> larder_news(std::int64_t from, std::int64_t to) const;
     void larder_table(std::ostream& out) const;
     void larder_card(const LarderHouse& house, std::ostream& out) const;
-    void larder_commons(std::ostream& out) const;
+    void larder_commons(std::ostream& out, bool food = true) const;
     std::string larder_commons_line(const LarderCastro& castro) const;
     std::string larder_house_name(const LarderHouse& house) const;
     // Calidad 0082 (P1292-P1296): one voice for «hasta cuándo llega». The
@@ -1363,6 +1397,7 @@ private:
     // The activities shown to her as expected today («Se espera de ti», the
     // warning of «dormir», «dejas …»): the night only calls left what is here (P591).
     std::vector<std::uint8_t> shown_expected_;
+    std::int64_t door_seen_day_ = -1;  // D1: the day the evening at her mourning door was shown (derived, not saved)
     std::int64_t night_told_day_ = -1;
     std::int64_t sleep_warned_ = -1;  // day * 4 + slot of the last warning of «dormir» by day (P589)
     mutable Stats stats_;  // TP1 counts in the const words of a chat

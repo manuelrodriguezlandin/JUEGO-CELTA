@@ -405,6 +405,8 @@ bool TextGame::decide(const OrderRequest& request, std::ostream& out) {
         if (r.kind != request.kind) return false;
         if (r.kind == order_kind::kPersonNight) return true;
         if (r.kind == order_kind::kPersonTalk || r.kind == order_kind::kPersonLead) return false;
+        // E3c: each round of the table counts (912, 913, 915 add up); 914 is one answer per house.
+        if (order_kind::is_life_trade(r.kind)) return r.kind == order_kind::kLifeTradeAnswer && r.target == request.target;
         // 607: the answer to a chat (p0) and the one to the request for food (p2 = 1) are apart.
         if (r.kind == order_kind::kTalkAnswer && r.params[2] != request.params[2]) return false;
         return r.params[0] == request.params[0];
@@ -662,6 +664,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
     }
     if (const std::string door = wake_scene_line(); !door.empty()) {
         out << door;  // P1592 (Iria): at the door of a house in mourning, or the people at yours
+        door_seen_day_ = copy.days_elapsed();  // D1: the night does not say it again
     } else {
         out << tidy_commas("Estás " + here + (with.empty() ? (visiting ? std::string(", sin nadie más") : std::string(", sin nadie de los tuyos")) : ", con " + with) + baby);
     }
@@ -1021,7 +1024,14 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
         const Event& e = events[i];
         const bool here = e.subject >= 1 && e.subject <= copy.people().size() &&
                           copy.people().all()[e.subject - 1].home == castro_;
-        if (!here) continue;
+        if (!here) {
+            // P1628: a first-degree kin of hers in another castro, said tonight as news that came.
+            if (const std::string far = far_kin_death_line(e); !far.empty() && std::find(said.begin(), said.end(), far) == said.end()) {
+                said.push_back(far);
+                mine.push_back(far);
+            }
+            continue;
+        }
         std::string line;
         switch (e.kind) {
             case event_kind::kBirth: {
@@ -1130,6 +1140,10 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
                              !LifeSystem::slot_in_vain(copy.events().between(e.day, e.day), led_, e.object)
                          ? 1
                          : 0;
+    }
+    // D1: the people at her door the first evening, if she did not see the evening.
+    if (door_seen_day_ != copy.days_elapsed()) {
+        if (const std::string door = wake_scene_line(true); !door.empty()) out << door << "\n";
     }
     for (const std::string& line : mourning_night_lines()) out << line << "\n";  // P1590 (Iria)
     if (neglected >= 3 && !neglected_tasks.empty()) {  // «hoy», only if she left something today (QA 3 of Uxía, 5)
@@ -1365,6 +1379,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "                         («ayuda robos»: los tres caminos para averiguar quién fue)\n"
                "  pedir <casa> [semanas] · pedir <casa> simiente <cultivo>   tu casa pide a una casa pariente\n"
                "  devolver <casa> [porcentaje] · perdonar <casa>   lo que tu casa debe a otra, o lo que otra le debe\n"
+               "  mesa [<casa>]          las casas con las que puedes tratar, o lo tuyo y lo que vale para ellos\n"
+               "  ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa> · tantear <casa> <cuánto> <cosa> por <cosa>\n"
+               "                         cambiar con otra casa (kilos de grano o cabezas); «tantear» pregunta qué os darían\n"
+               "  aceptar · rechazar     la contraoferta que te han hecho hoy\n"
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
         return true;
     }
@@ -1700,6 +1718,14 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         life_debt_command(command, rest, out);  // E2d (§16.6): 903, 904, 906
         return true;
     }
+    if (vida() && (command == "ofrecer" || command == "tantear" || command == "aceptar" || command == "rechazar")) {
+        table_command(command, rest, out);  // E3c (§17.7): 912, 913, 915
+        return true;
+    }
+    if (vida() && command == "mesa") {
+        show_table(rest, out);
+        return true;
+    }
     if (vida() && (command == "perseguir" || command == "encuentro")) {
         lead_command(command, rest, out);  // P1100: only if she leads the party
         return true;
@@ -2020,7 +2046,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
                 if (mother != kNobody) return plain_name(mother) + " se pone de parto";
             }
             return c.detail == cut_house::kBirth ? "en tu casa nace " + who()
-                   : c.detail == cut_house::kDeath ? "en tu casa muere " + mourned_name(static_cast<PersonId>(c.who))  // P1594
+                   : c.detail == cut_house::kDeath ? own_death_cut_words(static_cast<PersonId>(c.who))  // P1594 (Iria, 26-12)
                    : c.detail == cut_house::kKinDeath ? "ha muerto " + mourned_name(static_cast<PersonId>(c.who))  // P1627
                                                    : "en tu casa, " + who() + " ha caído con calentura";
         case cut_code::kAssembly: return "hoy es la asamblea: suena el cuerno";
@@ -2145,6 +2171,7 @@ std::string TextGame::approach_words(const LifeSystem::Approach& a) const {
                    (answers.empty() ? std::string(" (dar comida de casa a casa llegará con el comercio)") : "\n " + answers);
         }
         case approach_code::kLend: return lend_words(a);  // E2d (§16.6, P1279)
+        case approach_code::kTrade: return trade_offer_words(a);  // E3c (§17.7, P1133)
         case approach_code::kHelp: {
             // P546: whoever is with her asks her to change to their task here, now.
             const SlotPlan* theirs = copy_systems_.agenda->plan(who, a.slot);

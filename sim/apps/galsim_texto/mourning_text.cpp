@@ -67,8 +67,42 @@ bool TextGame::death_told_at_dawn(const Event& e) const {
     // The deaths of the demography come at the start of the day (the night or the dawn);
     // only the hunger kills during the day (the food). P1589: of hers, told at dawn.
     const World& w = copy_ != nullptr ? *copy_ : world_;
-    return vida() && e.kind == event_kind::kDeath && e.day == w.days_elapsed() && e.value != death_cause::kHunger &&
-           own_kin(static_cast<PersonId>(e.subject));
+    if (!vida() || e.kind != event_kind::kDeath || e.day != w.days_elapsed() || e.value == death_cause::kHunger) return false;
+    // P1628 (Roi): of another castro it is not known at dawn (the night says it, far_kin_death_line).
+    const std::span<const Person> all = w.people().all();
+    if (led_ == kNobody || e.subject < 1 || e.subject > all.size() || all[e.subject - 1].home != all[led_ - 1].home) return false;
+    return own_kin(static_cast<PersonId>(e.subject));
+}
+
+// P1628 (Roi; Iria's words, claude/iria-frases-28): a first-degree kin of hers who lived in another castro died
+// today: «Ha venido alguien de Alto do Castro: ha muerto tu madre, Fulana.» (empty: not so).
+std::string TextGame::far_kin_death_line(const Event& e) const {
+    const World& w = copy_ != nullptr ? *copy_ : world_;
+    const std::span<const Person> all = w.people().all();
+    if (!vida() || led_ == kNobody || e.kind != event_kind::kDeath || e.subject < 1 || e.subject > all.size()) return {};
+    const auto dead = static_cast<PersonId>(e.subject);
+    const Person& d = all[dead - 1];
+    const Person& me = all[led_ - 1];
+    if (dead == led_ || d.home == me.home) return {};
+    const bool female = d.sex == Sex::Female;
+    std::string who;
+    if (me.mother == dead) {
+        who = "tu madre";
+    } else if (me.father == dead) {
+        who = "tu padre";
+    } else if (d.mother == led_ || d.father == led_) {
+        who = female ? "tu hija" : "tu hijo";
+    } else if ((d.mother != kNobody && d.mother == me.mother) || (d.father != kNobody && d.father == me.father)) {
+        who = female ? "tu hermana" : "tu hermano";
+    } else if (demography_ != nullptr && demography_->partner_of(led_) == dead) {
+        who = female ? "tu mujer" : "tu marido";  // Iria (P1628): never «tu pareja»
+    } else {
+        return {};
+    }
+    // Iria (P1628): a child under 7, without the name («ha muerto tu pequeña»).
+    const std::string little = mourned_name(dead);
+    if (little.rfind("tu pequeñ", 0) == 0) return "Ha venido alguien de " + settlement_name(d.home) + ": ha muerto " + little + ".";
+    return "Ha venido alguien de " + settlement_name(d.home) + ": ha muerto " + who + ", " + plain_name(dead) + ".";
 }
 
 std::vector<std::string> TextGame::dawn_death_lines() const {
@@ -157,7 +191,10 @@ std::vector<std::string> TextGame::mourning_night_lines() const {
     }
     // The eve of the rite.
     for (const AgendaSystem::Mourner& m : agenda.mourners()) {
-        if (m.person == led_ && m.first == today + 1) lines.push_back("Mañana, al alba, la casa sale con " + mourned_name(m.dead) + ".");
+        // Iria (26-12): «sacará a», never «sale con» (as if alive).
+        if (m.person == led_ && m.first == today + 1) {
+            lines.push_back("Mañana, con la primera luz, la casa sacará a " + mourned_name(m.dead) + " del castro.");
+        }
     }
     return lines;
 }
@@ -172,12 +209,19 @@ std::string TextGame::own_mourning_line() const {
     return "En tu casa guardáis duelo por " + mourned_name(m->dead) + " " + mourning_until_words(m->last) + ".";
 }
 
-std::string TextGame::wake_scene_line() const {
-    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr || slot_ != agenda_code::kEvening) return {};
+// The cut of a death in her house (Iria, 26-12): «ha muerto tu pequeña», or «ha muerto {X}, de tu casa».
+std::string TextGame::own_death_cut_words(PersonId dead) const {
+    const std::string who = mourned_name(dead);
+    return who.rfind("tu ", 0) == 0 ? "ha muerto " + who : "ha muerto " + who + ", de tu casa";
+}
+
+std::string TextGame::wake_scene_line(bool night) const {
+    if (!vida() || copy_ == nullptr || led_ == kNobody || copy_systems_.agenda == nullptr) return {};
+    if (!night && slot_ != agenda_code::kEvening) return {};
     const AgendaSystem& agenda = *copy_systems_.agenda;
     const World& w = *copy_;
     // At the door of another house in mourning.
-    if (const PersonId door = agenda.wake_of(led_); door != kNobody) {
+    if (const PersonId door = agenda.wake_of(led_); door != kNobody && !night) {
         const AgendaSystem::MourningHouse* mh = agenda.house_mourning(door);
         return "Estás ante la casa de " + said_name(house_head(door)) + ", con los demás" +
                (mh != nullptr ? ", por " + mourned_name(mh->dead) : std::string());
@@ -201,6 +245,11 @@ std::string TextGame::wake_scene_line() const {
         names += " y " + (more < std::size(kMore) ? std::string(kMore[more]) : std::to_string(more)) + " más";
     }
     const std::string dead = mourned_name(mh->dead);
+    // D1 (QA of Uxía): the night says it if the evening was not seen. [→ IRIA]
+    if (night) {
+        return came.size() == 1 ? "Ante vuestra puerta estuvo " + names + ": vino por " + dead + "."
+                                : "Ante vuestra puerta estuvieron " + names + ": vinieron por " + dead + ".";
+    }
     return came.size() == 1 ? "Ante vuestra puerta está " + names + ": ha venido por " + dead
                             : "Ante vuestra puerta están " + names + ": han venido por " + dead;
 }

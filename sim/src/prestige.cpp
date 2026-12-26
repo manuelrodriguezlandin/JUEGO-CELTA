@@ -419,7 +419,8 @@ void PrestigeSystem::apply_today(World& world) {
         if (cause == prestige_code::kCommanded) ++c->commands;
         if (cause == prestige_code::kImposed) ++c->impositions;
         if (agenda_ == nullptr || assembly_ == nullptr) continue;
-        const bool economy_trust = (cause == prestige_code::kLoanUnpaid || cause == prestige_code::kForgiveAsked) &&
+        const bool economy_trust = (cause == prestige_code::kLoanUnpaid || cause == prestige_code::kForgiveAsked ||
+                                    cause == prestige_code::kTradeOffended) &&
                                    e.object != kNobody && food_ != nullptr;
         const bool raid_trust = (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded || cause == prestige_code::kRaidFailed) &&
                                 e.object != kNobody && conflicts_ != nullptr;
@@ -454,8 +455,13 @@ void PrestigeSystem::apply_today(World& world) {
             if (const AssemblyHouse* h = house_of(e.object)) {
                 const FoodParams& fp = food_->data().params;
                 const bool unpaid = cause == prestige_code::kLoanUnpaid;
-                change_house_trust(world, houses, h->house, h->head, h->base_trust, unpaid ? -fp.trust_loan_unpaid : fp.trust_forgive,
-                                   unpaid ? event_kind::trust_cause::kLoanUnpaid : event_kind::trust_cause::kForgiveThanks);
+                if (cause == prestige_code::kTradeOffended) {  // E3c: the offence of a 910
+                    change_house_trust(world, houses, h->house, h->head, h->base_trust, -fp.trade_offence_trust,
+                                       event_kind::trust_cause::kTradeOffended);
+                } else {
+                    change_house_trust(world, houses, h->house, h->head, h->base_trust, unpaid ? -fp.trust_loan_unpaid : fp.trust_forgive,
+                                       unpaid ? event_kind::trust_cause::kLoanUnpaid : event_kind::trust_cause::kForgiveThanks);
+                }
             }
         } else if (raid_trust) {
             // P1495: the house robbed (the cattle came home) or every other

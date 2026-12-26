@@ -1,0 +1,14 @@
+E3c (912, 913, 915): las vueltas de la mesa con sus frases (Iria, §17.13) y la paciencia de la semana.
+opciones: --sin-vecinos --seed 5 --modo vida
++ Las casas del castro (escribe «mesa <casa>»):
++ LA MESA CON LA CASA DE CAMALUS · aguantan 3 vueltas esta semana
++ días de su comida
++ Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»
++ Camalus: «Por una oveja, cesto y medio de cebada
++ más no. Lo dejamos aquí.»
++ (aceptar o rechazar: es lo último)
++ Le dices: «Trato hecho.»
++ Camalus: «Hecho. Mañana os llevamos la cebada.»
++ La casa de Camalus ya lo dejó aquí esta semana.
++ LA MESA CON LA CASA DE CAMALUS · ya lo dejaron aquí esta semana
+~ precio|vender|comprar|mercado|barato|caro|negocio|ganancia| kg de cebada»

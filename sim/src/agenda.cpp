@@ -3126,6 +3126,32 @@ void AgendaSystem::plan_today(const World& world) {
             minder_[child - 1][s] = minding_led;
         }
     }
+    // P1629, P1630 (Roi): the day of a death (known at dawn: the demography kills at the start of
+    // the day), the house of the dead does nothing «meanwhile» (P1588 from that day), and its
+    // «cuidar» at home stays only with a living child in its charge that slot (minder_of) or
+    // someone in bed it cares for; else the slot is at home, without a task.
+    if (!mourners_.empty() && care_activity_ != kNone) {
+        std::vector<std::uint8_t> charge;  // by person, a bit per slot
+        for (const Mourner& m : mourners_) {
+            if (m.first != today + 1 || m.person > plans_.size() || !facts[m.person].planned) continue;
+            if (charge.empty()) {
+                charge.assign(all.size() + 1, 0);
+                for (const PersonId id : people.living()) {
+                    for (std::size_t s = 0; s < kSlots; ++s) {
+                        const PersonId by = id <= minder_.size() ? minder_[id - 1][s] : kNobody;
+                        if (by != kNobody && by <= all.size()) charge[by] = static_cast<std::uint8_t>(charge[by] | (1U << s));
+                    }
+                    const PersonId carer = id <= carer_.size() ? carer_[id - 1] : kNobody;
+                    if (carer != kNobody && carer <= all.size()) charge[carer] = static_cast<std::uint8_t>((1U << kSlots) - 1);
+                }
+            }
+            for (std::size_t s = 0; s < kSlots; ++s) {
+                SlotPlan& slot = plans_[m.person - 1][s];
+                slot.secondary = kRest;
+                if (slot.activity == care_activity_ && slot.place == kHome && !has_slot(charge[m.person], s)) slot.activity = kRest;
+            }
+        }
+    }
     // P1546: who is not at the door after all (the led person's evening) is
     // at home; a small child resting where its mother is goes with her.
     for (std::vector<PersonId>* gathering : {&wake_, &birth_visit_}) {

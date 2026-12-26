@@ -202,9 +202,19 @@ constexpr bool is_arrival(std::uint32_t kind) noexcept { return kind >= kSpeakFo
 // Proposal 116 «darle sitio» (gente-de-fuera.md §4.2): a decision kind of the
 // arrivals' vote, never an order (the houses bring it, not the player).
 inline constexpr std::uint32_t kTakeIn = 116;
-constexpr bool is_economy(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kLifeForgive; }
+// E3c, the barter (economia.md §17.6-§17.8; 910-919): El común's errand 910 and
+// Una vida's table (912-915). Quantities in kg (grain, beans, meat) or whole
+// heads (trade_good of trade.hpp); 911 and 916-919 reserved.
+inline constexpr std::uint32_t kAskTrade = 910;           // target = a person of house A; p0 = one of house B; p1 = what A gives; p2 = what A gets; p3 = how much A gets
+inline constexpr std::uint32_t kLifeOffer = 912;          // target = a person of the house offered; p0 = what hers gives; p1 = how much; p2 = what she asks; p3 = how much
+inline constexpr std::uint32_t kLifeCounterAnswer = 913;  // target = a person of that house; p0 = 1 takes / 0 leaves today's counter-offer
+inline constexpr std::uint32_t kLifeTradeAnswer = 914;    // target = a person of the house that offers; p0 = 1 yes / 0 no (her word, if she does not head hers)
+inline constexpr std::uint32_t kLifeAskOffer = 915;       // target = a person of the house; p0 = what hers gives; p1 = how much; p2 = what she would want
+constexpr bool is_trade(std::uint32_t kind) noexcept { return kind == kAskTrade || (kind >= kLifeOffer && kind <= kLifeAskOffer); }
+constexpr bool is_life_trade(std::uint32_t kind) noexcept { return kind >= kLifeOffer && kind <= kLifeAskOffer; }
+constexpr bool is_economy(std::uint32_t kind) noexcept { return (kind >= kAskLend && kind <= kLifeForgive) || is_trade(kind); }
 constexpr bool is_theft(std::uint32_t kind) noexcept { return kind >= kAskNeighbour && kind <= kAskAround; }  // 826-829 (0085)
-constexpr bool is_economy_common(std::uint32_t kind) noexcept { return kind >= kAskLend && kind <= kAskForgive; }
+constexpr bool is_economy_common(std::uint32_t kind) noexcept { return (kind >= kAskLend && kind <= kAskForgive) || kind == kAskTrade; }
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
 constexpr bool is_zone(std::uint32_t kind) noexcept {

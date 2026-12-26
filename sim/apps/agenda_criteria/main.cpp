@@ -7,7 +7,8 @@
 //   galsim_agenda_criteria --ninos [--semillas 20]: Q1-Q3 of P505 (small
 //   children never alone by day), also in Una vida with random decisions.
 //   galsim_agenda_criteria --duelo [--semillas 50] [--anios 10]: D1 and D3 of the
-//   mourning (P854-P856) and J1-J2 of the gathering at the door (P1546).
+//   mourning (P854-P856), J1-J2 of the gathering at the door (P1546), D4, D5
+//   and D8 (P1640: «cuidar» the day of the death only with someone in her charge).
 
 #include <algorithm>
 #include <cstdint>
@@ -244,6 +245,8 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     std::int64_t rite_children = 0;   // P1626: ... of them, staying with the house's children (P505)
     std::int64_t mourning_slots = 0;  // D5: slots of someone in mourning
     std::int64_t mourning_extra = 0;  // ... with something done «meanwhile»
+    std::int64_t death_care = 0;      // D8 (P1640): «cuidar» at home in the house of the dead, the day of the death
+    std::int64_t death_care_idle = 0;  // ... without a living child in her charge that slot nor someone in bed
     std::int64_t births = 0;          // P1548: births of the day before in the castro
     std::int64_t visited = 0;         // ... with someone of another house in the house that evening
     std::int64_t visitors = 0;
@@ -258,6 +261,7 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
         const AgendaParams& params = agenda.data().params;
         const int mourn = code_of(agenda.data(), "duelo");
         const int gather = code_of(agenda.data(), "reunirse");
+        const int care = code_of(agenda.data(), "cuidar");
         const SettlementId castro = setup.founded;
         std::vector<char> in_bed;  // last night's beds and wounds: what the agenda read when it planned
         const int out_place = [&] {
@@ -289,6 +293,29 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
                 if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr && harvest) {
                     ++harvest_days;
                     if (today - m->first >= params.mourning_harvest_days) ++harvest_long;
+                }
+                // P1629: D5 also on the day of the death (the day before the rite).
+                if (const AgendaSystem::Mourner* d = agenda.mourning(id, today + 1); d != nullptr && d->first == today + 1) {
+                    for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
+                        const SlotPlan* plan = agenda.plan(id, s);
+                        if (plan == nullptr) continue;
+                        ++mourning_slots;
+                        if (plan->secondary != agenda_code::kRest) ++mourning_extra;
+                        // D8 (P1640, P1639): «cuidar» at home only with someone in her charge.
+                        if (static_cast<int>(plan->activity) != care || plan->place != agenda_code::kHome) continue;
+                        ++death_care;
+                        bool charge = false;
+                        for (const PersonId c : world.people().living()) {
+                            charge = charge || agenda.minder_of(c, s) == id || agenda.carer_of(c) == id;
+                        }
+                        if (!charge) {
+                            ++death_care_idle;
+                            if (mourning_detail()) {
+                                std::printf("    D8 semilla %d día %lld: %u cuida en casa en la franja %zu sin nadie a cargo\n", seed,
+                                            static_cast<long long>(today), id, s);
+                            }
+                        }
+                    }
                 }
                 if (const AgendaSystem::Mourner* m = agenda.mourning(id, today); m != nullptr) {
                     for (std::size_t s = 0; s < agenda_code::kSlots; ++s) {
@@ -447,6 +474,9 @@ int mourning_criteria(const std::string& data_dir, int seeds, int years, bool ch
     std::snprintf(buffer, sizeof buffer, "franjas de duelo con algo hecho a la vez (hilar…): %lld de %lld (0)",
                   static_cast<long long>(mourning_extra), static_cast<long long>(mourning_slots));
     line("D5", mourning_extra == 0, buffer);
+    std::snprintf(buffer, sizeof buffer, "el día de la muerte, en la casa del muerto, «cuidar» sin criatura viva a cargo ni nadie en cama: %lld de %lld (0)",
+                  static_cast<long long>(death_care_idle), static_cast<long long>(death_care));
+    line("D8", death_care_idle == 0, buffer);
     std::printf("  P1548: %lld nacimientos; con parientes en casa la velada siguiente %lld (%.0f %%), %.1f de media en esas\n",
                 static_cast<long long>(births), static_cast<long long>(visited),
                 births > 0 ? 100.0 * static_cast<double>(visited) / static_cast<double>(births) : 0.0,

@@ -1677,7 +1677,10 @@ bool LifeSystem::day_has_something(const World& world, bool body_cut) const {
 // no weather, assembly nor requests. Without a candidate, nothing (nothing is made up).
 bool LifeSystem::mourning_quiet(const World& world, std::size_t slot) const {
     if (agenda_ == nullptr || led_ == kNobody) return false;
-    return agenda_->mourning(led_, world.days_elapsed()) != nullptr ||
+    const std::int64_t today = world.days_elapsed();
+    // P1629 (Roi): also the day of the death, from when it is known (the dawn).
+    const AgendaSystem::Mourner* next = agenda_->mourning(led_, today + 1);
+    return agenda_->mourning(led_, today) != nullptr || (next != nullptr && next->first == today + 1) ||
            (slot == agenda_code::kEvening && agenda_->wake_of(led_) != kNobody);
 }
 

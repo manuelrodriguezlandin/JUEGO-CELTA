@@ -1174,6 +1174,10 @@ FOOD_PARAMETERS = {
     "trueque_por_semana": ("tratos", 0, 10, "int"), "trueque_suelo_ganado": ("proporcion", 0, 1, "num"),
     "palabra_paso": ("proporcion", 0, 0.2, "num"),
     "palabra_max": ("proporcion", 0, 0.5, "num"),
+    "ofensa": ("proporcion", 0, 1, "num"), "confianza_ofensa": ("confianza", 0, 20, "int"),
+    "paciencia_base": ("vueltas", 1, 10, "int"), "paciencia_min": ("vueltas", 1, 10, "int"),
+    "paciencia_max": ("vueltas", 1, 10, "int"), "palabra_paciencia_nivel": ("nivel", 0, 10, "int"),
+    "espera_trueque_vida_dias": ("dias", 0, 365, "int"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -3670,6 +3674,7 @@ LARDER_PARAMETERS = {
     # E3b (economia.md §17.6): what is usually given, only to show it.
     "equivalencia_semanas": ("semanas", 1, 52, "int"), "equivalencia_flecha": ("proporcion", 0, 1, "num"),
     "equivalencia_kg": ("kg", 1, 100, "int"),
+    "mesa_horquilla": ("proporcion", 0, 0.9, "num"),
     # Despensa v2 (despensa-v2.md §2, P1362-P1368, §2.6).
     "corto_plazo_dias": ("dias", 1, 365, "int"), "ganado_escasez": ("proporcion", 0, 2, "num"),
     "lena_escasez_dias": ("dias", 0, 120, "int"), "racion_entera_dias": ("dias", 1, 60, "int"),

@@ -32,7 +32,7 @@
   {
    "nombre": "SM_Herr_Hoz",
    "obra": "herramienta",
-   "ficha": "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm que abraza el mango de madera (asoman 9 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: 34 cm de alto y 29 de ancho.",
+   "ficha": "Hoz de hierro de enmangue tubular, como la de Torroso: la base de la hoja enrollada en un cubo abierto de 5,6 cm que abraza el mango de madera (asoman 10,6 cm, 3,0 × 2,6 cm), con un clavo; hoja en media luna abierta de unos 40 cm por el lomo, 3,2 cm en el arranque y 1,3 cerca de la punta, con el filo por dentro: 34 cm de alto y 29 de ancho.",
    "certeza": "consenso: hoces de hierro en Galicia desde la de Torroso (fin del s. VII a. C.) y en el Hierro II, pocas y valiosas; enmangue tubular, de la única pieza gallega leída (Torroso; Iria, 25-12); [RECONSTRUCCIÓN] la forma de la hoja, las mellas del filo y las medidas (35-50 cm, 0,25-0,5 kg; decoracion-y-objetos-personales.md 2.7)",
    "pivote": "agarre",
    "colision": false,
@@ -84,7 +84,7 @@
       [
        -1.7,
        -1.6,
-       -6.8
+       -8.8
       ],
       [
        27.8,
@@ -96,7 +96,7 @@
       [
        -1.7,
        -1.6,
-       -6.8
+       -8.8
       ],
       [
        27.8,
@@ -117,7 +117,7 @@
       [
        -1.7,
        -1.6,
-       -6.8
+       -8.8
       ],
       [
        27.5,
@@ -129,7 +129,7 @@
       [
        -1.7,
        -1.6,
-       -6.8
+       -8.8
       ],
       [
        27.5,
@@ -150,7 +150,7 @@
       [
        -1.7,
        -1.5,
-       -6.8
+       -8.8
       ],
       [
        26.9,
@@ -162,7 +162,7 @@
       [
        -1.7,
        -1.5,
-       -6.8
+       -8.8
       ],
       [
        26.9,

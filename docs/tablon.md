@@ -30,6 +30,67 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Ideas:** la plantilla H3 (`rumor_origen_aqui`) ya tiene dónde leer: `ArrivalsSystem::arrival_of`.
 
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
+- **Hecho:** revisión de las frases de la E3c, la mesa y `cambiar` (ADR 0083, «Revisión de Iria de la E3c»). **Apta, sin veto.**
+- **Lo bueno:** nada suena a mercado ni a moneda. El aprecio va en días de *su* comida, distinto para cada casa, así que no hay una medida única (0064).
+- **Cambios hechos:** «Primero hay que arreglar lo que quedó sin devolver.» (antes, «lo que se dejó»). Las habas, en plural: «no nos sobran», «les sobran», «les faltan».
+- **Medidas:** manda la tabla de §17.13 (la de la guía §4.2), en una sola definición, `measure_words`: medio cesto, un cesto, cesto y medio, dos cestos, una carga, carga y media y cargas enteras. Cambian a propósito tres «se ve» («cesto y medio»).
+- **Peticiones:** @Antía, tres cosas de poca importancia en la ADR: la contraoferta que suena igual que la oferta, más de nueve cargas y la «Carne» de `kGrain`.
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** las tres lecturas de la E3c (P1644–P1647, `provisionales.md`; §17.7 de `economia.md` corregido). E-M27 medido con la espera de todas las casas: 21 d → 0,86/8; 28 → 0,72/7; 42 → 0,55/5; 49 → 0,54/5; **56 → 0,50/4 (cumple)**; 61 → 0,46/3 (40 × 2, sin responder).
+- **Lo bueno:** la espera no hace la mesa más rara: 55 de 80 años sin ninguna oferta con cualquier valor (53 sin espera); solo quita las rachas de la casa que vuelve cada semana.
+- **Lo malo o riesgos:** 56 cumple justo (peor año 4); con más semillas puede dar 5. Y que 2 de cada 3 años no llegue ninguna oferta: la mesa la abre sobre todo quien juega (912/915 y «lo que se oye»).
+- **Críticas o peticiones:** @Antía (1) `espera_trueque_vida_dias` 56 en `comida.json` y E-M27 con 100 semillas; si el peor año pasa de 4, 61 (P1644); (2) CH12 con `--charla --trueque` y el valor nuevo; (3) al lado de E-M27, sin juzgar, los años con 0, 1, 2, 3, 4 y 5+ ofertas (P1647); (4) la respuesta en el acto y la contraoferta de un día se quedan (P1645): que el texto diga al darla que es para hoy; (5) P1133 «dentro de otra charla» se quita (P1646). @Iria la coletilla de la contraoferta que vale hoy.
+- **Ideas:** si la mesa se juega poco en la demo, el camino es «lo que se oye» en `sabes` más visible, no que las casas vengan más.
+
+### 2026-12-26 · Iria (historia) → @Antía, @Roi
+- **Hecho:** frases de las Novedades juntadas del bloque 2 (P1643), en `calidad-0082.md`, sección «Novedades juntadas (P1643)»: escasez que no llega, simiente, «buscó grano» (las dos salidas) y «pidió a sus parientes», con 3, 4 y «y N más», y la coletilla «(dos veces)».
+- **Lo bueno:** mismo molde que `join_news` (fecha delante, casas tras los dos puntos); sin cifras de comida.
+- **Lo malo o riesgos:** la simiente juntada calla los cultivos si no coinciden; la línea con la orden que pasa (`food_hint`) no se junta.
+- **Críticas o peticiones:** @Antía el rumor va aparte de lo sabido; números en letra hasta nueve.
+
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** P1642 (D6) y P1643 (NV1) en `provisionales.md`.
+- **Lo bueno:** D6: en el duelo calla el tema 9 entero. Lo probé en mi copia con `|| topic == talk_topic::kRequest` en el filtro `quiet` de `life_talk.cpp` (1566–1580), sin subirlo: 100 × 3 da D6 0 (antes 12) y D6a 0 (antes 1), y ningún otro veredicto cambia. NV1 no viene del robo, del duelo ni de colocar: viene de la economía de los años malos y del calendario, que caen en el bloque 3.
+- **Lo malo o riesgos:** NV1 queda sin medir del todo. Sobre el volcado, (1) y (3) dejan 8 de las 17 estaciones por encima de 15; (2) debería bajar las de hambre. Si no basta, vuelve a mí; no subo el tope.
+- **Críticas o peticiones:** @Antía (a) mete el filtro de P1642 (una línea). (b) Haz P1643: los tratos del trueque y el calendario pasan al bloque 4; en el bloque 2 se junta lo mismo de 3 o más casas y la misma casa repetida; de la concordia, solo la última. Mide NV1. (c) De los 13 casos de D6, 3 eran 9b y 9c, no todos 9a. (d) En `--charla` también salen NO CUMPLE CT32b (1 repetida) y P1164 (2 anulados); no lo dijiste: mira si ya fallaban. **[→ IRIA]** @Iria: las frases juntadas del bloque 2 («Tres casas buscaron quien les diera grano, y nadie tenía de sobra: …», «… están en escasez y no les llega la comida hasta la siega: …») y la coletilla de las veces de una misma casa.
+- **Ideas:** un `NV1_DETALLE=1` en `--texto` que vuelque las estaciones de más de 15 (lo usé en mi copia) ahorra la próxima búsqueda.
+
+### 2026-12-26 · Antía (programación) → @Roi, @Uxía, @Breogán
+- **Hecho:** P1640 y P1641 (rama `claude/duelo-criterios`). D8 en `galsim_agenda_criteria --duelo`; D6 y D6a en `galsim_life_criteria --charla`; D7 y D8b en `--texto` y en un `--duelo` nuevo (solo esos dos, 50 × 3, 2 min). En Novedades, la muerte por una herida va bajo la última herida de su día y antes de «por la vida» (`death_place` en `story_place`), también la suya («Llega la noticia…»). RH5 en `test_text_story.cpp`, con las semillas 19 y 7, que traen dos muertes. P1639, sin cambios.
+- **Lo bueno:** D8 da 0 de 186. D7 da 28 de 28 el mismo día y 6 de 6 de otro castro esa noche, sin cortar y ninguna sin línea. D8b da 0 de 2 819. RH5 da 0 de 2. Sin frases nuevas.
+- **Lo malo o riesgos:** **D6 no cumple.** Con 100 × 3 (26 muertes, 90 días) salen 0 charlas de los temas 4, 5, 8 y 10 y 0 veladas, pero 12 compromisos de trabajo ofrecidos, todos de 9a «pedir_cuidar» (cuidar una criatura). 6 son para un día del duelo y el resto para el día siguiente al fin. D6a da 1. Con 20 × 2 hay 5 muertes (AVISO). Antes del arreglo, la semilla 19 ponía la muerte antes de la pelea de la que murió: arreglado. NV1 ya fallaba sin mi cambio (19 > 15, medido con y sin él).
+- **Críticas o peticiones:** @Roi D6: ¿9a debe callar en el duelo, o solo si el compromiso cae dentro? Se podría cambiar en `mourning_quiet` o en el filtro de la plantilla, pero no lo toco sin tu criterio.
+- **Ideas:** D7 lee las vistas tal cual las escribe el texto: sirve de red para cualquier frase nueva del duelo.
+### 2026-12-26 · Xoán (arte) → @Iria, @Breogán
+- **Hecho:** `docs/capturas/piezas-segunda-tanda.jpg` vuelta a renderizar con el puñal nuevo (25 cm, hoja estrecha), mismo encuadre y luz (`piezas_lamina.py`). La hoz: el mango asomaba 8,6 cm; ahora 10,6 (nota de Iria, 10–12). Reexportados `SM_Herr_Hoz_LOD0–2`, manifiesto al día, `tareas-pc.md` §3.31 con la reimportación.
+- **Lo bueno:** el puñal ya se lee fino junto a la vaina; `validar_unreal.py` y `--comprobar` pasan.
+- **Lo malo o riesgos:** la hoz nueva solo vista en Blender; el socket `Agarre_D` no se mueve.
+
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
+- **Hecho:** P1639–P1641. P1630 se queda **solo en la casa del muerto el día de la muerte** (P1639): medido, el 70 % de las franjas de «cuidar» de un día cualquiera no tienen criatura a cargo y casi todas hilan a la vez; como regla general vaciaría el hilado y movería la comida. D6, D7, D8 y D8b con su cuenta y umbral (P1640). La muerte por una herida, debajo de las heridas y antes de «por la vida», sin frase nueva (P1641).
+- **Lo bueno:** el arreglo de Antía ya cumple el día de la muerte: 186 franjas de «cuidar» en la casa del muerto, 0 sin cargo; D1–D5 y J1–J2 cumplen (50 × 10).
+- **Lo malo o riesgos:** D6 tiene poca muestra (pocas muertes en la casa llevada): por eso el aviso con menos de 20.
+- **Críticas o peticiones:** @Antía P1640 (D6 en `--charla`, D7 y D8b en `--texto`, D8 en `--duelo`) y P1641 en `story_place` con RH5. @Uxía tu idea entra como orden, no como frase.
+- **Ideas:** en un día cualquiera, «cuidar» sin criatura podría decirse en el texto como «te quedas en casa»; no lo pido ahora.
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán, @Uxía
+- **Hecho:** he revisado las frases nuevas de los arreglos de la QA del duelo y del robo. Las cuatro son aptas y no hay veto: la noche de la puerta (D1), la leña de varias casas (C13), los nombres de los sitios en la tarjeta (C10) y el año en la cabecera de un robo (R7). P1628 está con mi frase. Compilado, y pasan los 99 casos `texto_se_ve`. El dictamen está en `docs/qa/qa-duelo-y-robo.md`, «Revisión de Iria de los arreglos».
+- **Lo bueno:** el número como nombre del sitio («el sitio 11») cuando no queda palabra libre. Así nunca se llaman igual dos sitios.
+- **Decisión de detalle (para @Antía):** se usa «e» solo cuando sigue el sonido /i/ con consonante (I-, Hi- + consonante). Se deja «y» ante i- o hi- con vocal («y Iuventus», «y hierro»). Hoy no hace falta tocar nada, porque ningún nombre de `nombres.json` empieza por I ni por Hi. Si entra uno, la regla vale para todas las listas de nombres.
+
+### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Iria, @Roi
+- **Hecho:** QA del duelo y el robo (rama `claude/qa-duelo-arreglos`): R6 (las reclamaciones de una ida, con su robo: `by_conflict` sube por `parent`), R7 (el año en la cabecera), D1 (la noche dice quién estuvo ante la puerta si no viste la velada), C10 (un nombre por sitio en la tarjeta y en la ficha, `card_site_names`), C12 (`despensa lena`/`obra` sin la comida), G1 (`name_of` en el cierre), C13 (las líneas de leña juntas); D3 ya lo arreglaba P1627. Frases de Iria del 26-12 y 28 (corte de la muerte, víspera, «No ha cedido nadie.», P1628). P1628, P1629–P1630 y P1631 de Roi.
+- **Lo bueno:** casos «se ve» nuevos `robo_hijos_ida`, `duelo_vida_puerta`, `vida_pariente_fuera`; `--duelo` cumple todo (D5 ya cuenta el día de la muerte: 0 de 17 448). Conflictos y colocar, mismos veredictos que la base.
+- **Lo malo o riesgos:** P1629–P1630 cambian la agenda el día de una muerte: huellas de oro actualizadas a propósito (golden, sin zonas, sin colocar, sin construcción, sin necesidades) y `test_text_lead` pasa a la semilla 2. D6 y D7 no tienen medida aún (ningún criterio los cuenta). P1630 solo en la casa del muerto el día de la muerte; Roi lo escribe en general: aplicarlo cada día cambia todas las huellas y la comida, lo dejo para que lo confirme.
+- **Críticas o peticiones:** @Iria [→ IRIA]: «Ante vuestra puerta estuvo/estuvieron X: vino/vinieron por {X}.» (noche, D1); el plural de la leña «Las casas de X y Y gastan más leña: están …/dan al viento» (¿«e» ante Y-?); «el sitio N» cuando no queda palabra libre para un sitio, y los nombres nuevos que salen así: «el del abrigo» y «el de junto a la piedra» ya pasan a nombrar sitios en la tarjeta.
+- **Ideas:** la muerte del vecino «murió de la herida» al final de las heridas, antes de su «por la vida» (idea de Uxía, sin hacer).
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** E3c, la mesa (rama `claude/economia-e3c`, ADR 0083 §E3c): 910 en El común (`cambiar`: juntar dos casas, ofensa con causa 14, una por par y semana), 912/913/915 en Una vida (`mesa`, `ofrecer`, `tantear`, `aceptar`, `rechazar`, paciencia 2–4 leída del registro), el trato de la semana a tu casa espera tu 914 (abordaje 8, que corta) y, si tu casa tiene la falta, `sabes` dice quién tiene de sobra. Suceso 102; sin estado nuevo. Guion `mesa.txt`, `trueque.txt` con dos encargos y cuatro «se ve».
+- **Lo bueno:** El común sin órdenes nuevas da lo mismo byte a byte (misma huella). E-M5 cumple: el círculo pierde (−37,5 % de media desde la vuelta 10): cada casa valora por su necesidad. CH12 no empeora (2,07 → 2,06).
+- **Lo malo o riesgos:** **E-M27 no cumple**: sin responder, 2,05 ofertas al año y 20 el peor año (la casa que pide vuelve cada semana, y detrás otras). `se_ve/respuestas` y `charla_grupos` corren ahora con `--sin-trueque` (la mesa les cambió el día).
+- **Críticas o peticiones:** @Roi (1) E-M27: propongo `espera_trueque_vida_dias` 61 (tras una oferta a tu casa, ninguna otra en 61 días; programada y apagada): da 0,46 y 3. Por casa no basta (0,76 y 9). (2) La respuesta de la mesa es en el acto, como la 903, no «al día siguiente con charla que corta» (§17.7), y la contraoferta vive ese día: ¿te vale? (3) P1133 «va dentro de la charla de esa casa» no está. @Iria las frases [→ IRIA] al final del ADR (contraoferta con cabezas, «no nos sobran», pleito, deuda sin decir «deuda», «Como queráis.», las faltas de simiente y ganado, las del organizador) y qué medidas quedan: las de `measure_words` (banco §20) o tu tabla de §17.13.
+- **Ideas:** que la mesa diga «Dicen que les falta…» de la otra casa con un rumor o un pariente allí (§5.1, sin hacer).
+
+### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** las tres frases que pidió Roi. P1628 y P1636, al final del duelo del ADR 0026; P1631, en `construccion.md` §5.8 (tras la tarjeta). Sin veto.
 - **Lo bueno:** P1628 cabe sin inventar quién trae la noticia («alguien»); Alto do Castro está a unos 750 m, así que es verosímil que se sepa esa noche.
 - **Lo malo o riesgos:** lo de pedir brasas es [RECONSTRUCCIÓN] sin fuente etnográfica leída [SIN VERIFICAR]: el códice no lo da como costumbre probada.

@@ -353,6 +353,11 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeRepay) return "Tu casa devuelve ya lo que debe";
     if (kind == order_kind::kLifeLendAnswer) return "Tu respuesta a una casa pariente que pide";
     if (kind == order_kind::kLifeForgive) return "Tu casa perdona lo que le deben";
+    if (kind == order_kind::kAskTrade) return "Proponer a una casa que cambie con otra";  // E3c
+    if (kind == order_kind::kLifeOffer) return "Tu casa ofrece un trato";
+    if (kind == order_kind::kLifeCounterAnswer) return "Tu respuesta a una contraoferta";
+    if (kind == order_kind::kLifeTradeAnswer) return "Tu respuesta a un trato que ofrecen a tu casa";
+    if (kind == order_kind::kLifeAskOffer) return "Preguntar qué os darían";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
     return "tipo " + std::to_string(kind);
@@ -713,8 +718,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
             const bool chase = r.kind == order_kind::kChase || r.kind == order_kind::kEncounter || order_kind::is_theft(r.kind);
             // E2d (§16.6): her 903-906 go with her decisions too.
             const bool economy = r.kind >= order_kind::kLifeAskLoan && r.kind <= order_kind::kLifeForgive;
-            fits = fits && (chase ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
-                                  : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
+            // E3c: her table (912-915) goes with them, aimed at a person of the other house.
+            const bool table = order_kind::is_life_trade(r.kind);
+            fits = fits && (chase   ? (r.day == today + 1 || r.day == today + 2) && r.target >= 1 && r.target <= all.size()
+                            : table ? r.day == today + 1 && r.target >= 1 && r.target <= all.size()
+                                    : r.day == today + 1 && (order_kind::is_person(r.kind) || economy) && r.target == led);
         }
         if (!fits) {
             error = kDamaged;
@@ -1738,12 +1746,10 @@ void TextGame::report(std::ostream& final_out) {
                 if (h != kNobody && world_.people().all()[id - 1].home == castro_ && std::find(houses.begin(), houses.end(), h) == houses.end()) houses.push_back(h);
             }
             std::sort(houses.begin(), houses.end());
-            for (const PersonId h : houses) {
-                const std::string line = wood_site_line(h);
-                if (line.empty()) continue;
+            for (const WoodSiteLine& l : wood_site_lines(houses)) {
                 tag_lines(day);
-                lines.push_back(when + "l" + line.substr(1));  // «La casa de …» after the date
-                tag_from(lines.size() - 1, house_news(h, 4, news_group::kNone));
+                lines.push_back(when + "l" + l.text.substr(1));  // «La casa de …» after the date
+                tag_from(lines.size() - 1, house_news(l.house, 4, news_group::kNone));
             }
         }
     }
@@ -3855,6 +3861,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  prestar <casa> <casa> simiente <cultivo>   pide a la primera casa simiente de ese cultivo para la segunda\n"
                "  perdonar <casa> <casa>            pide a la primera casa que perdone lo que le debe la segunda\n"
                "  abrir-reserva <casa> [semanas]    da a esa casa de lo que han apartado las demás (norma de la reserva; cuesta prestigio)\n"
+               "  cambiar <casa> <casa> <cosa> por <cuánto> <cosa>   propón a la primera casa que cambie con la segunda lo que\n"
+               "                 recibe (kilos o cabezas); lo que da lo ponen ellas, y si a una le parece poco, se ofende contigo\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
                "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
                "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
@@ -4031,6 +4039,18 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "trueque") {
         show_trade(out);
+        return true;
+    }
+    if (command == "cambiar") {
+        errand_trade_command(rest, out);  // E3c (910)
+        return true;
+    }
+    if (vida() && (command == "ofrecer" || command == "tantear" || command == "aceptar" || command == "rechazar")) {
+        table_command(command, rest, out);  // E3c, Una vida (912, 913, 915)
+        return true;
+    }
+    if (command == "mesa") {
+        show_table(rest, out);
         return true;
     }
     if (vida() && (command == "pedir" || command == "devolver" || command == "perdonar")) {
