@@ -44,6 +44,7 @@ Con la a, nada se rompe: hambre, peleas, casas que se van y concordia quedan igu
 - **Antía:** a. Un 30 % más de gente cuesta un 30 % más por persona y día, muy dentro del presupuesto. Con la c casi no habría casos con que medir.
 - **Xoán:** a. Unas 50 personas caben en lo que se puede dibujar; la b pide más cabañas y caras. Propone que quien llega se note al principio por un tejido o un broche de su zona (a confirmar por Iria).
 - **Uxía:** a. Como jugadora: con la a son unas 6 veces y cada una es un acontecimiento; con la b, rutina; con la c, puede no verse nunca. En el sonido, ninguna cambia nada.
+**Recomendación: a.** Se nota y da una decisión de vez en cuando sin quitarle al jugador el reto de crecer él (0087, 50 a). La b choca con la poca movilidad que lee Pereira Menaut (1982: 258); con la c el sistema casi no se juega. **Posturas:** Roi, a. Iria, Antía, Xoán y Uxía, por pedir. *Lo que se ve de quien llega (idea de Xoán):* Iria (26-12), **vale con cambios**: un detalle pequeño en el paño o una fíbula de forma algo distinta, [RECONSTRUCCIÓN] y sin nombre de tipo, porque no se conoce un reparto regional de fíbulas hacia el 300 a. C.; dice «no es de aquí», no «es de tal sitio» (`historia/04-hierro-castreno/indumentaria-y-aspecto.md` §3.11).
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 

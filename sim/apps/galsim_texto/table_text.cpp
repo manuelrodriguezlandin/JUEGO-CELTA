@@ -102,7 +102,7 @@ std::string TextGame::counter_amount(std::uint8_t good, std::int64_t qty, std::i
     const std::string measure = measure_words(qty);
     const std::string rest = words.substr(measure.size());
     if (measure.rfind("más de", 0) == 0) return words;  // above nine cargas there is nothing finer to say
-    if (measure == "un poco") return (qty < said_qty ? "casi nada" : "un poco más") + rest;  // [→ IRIA] («casi nada de cebada», as in E3b)
+    if (measure == "un poco") return (qty < said_qty ? "un poco menos" : "un poco más") + rest;  // Iria, 26-12 (not «casi nada»: in their mouth it scorns)
     return (qty < said_qty ? "algo menos de " : "algo más de ") + words;                    // Iria, 26-12
 }
 
@@ -405,8 +405,8 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
     const std::string words_back = table_reply_words(o, o.how == trade_how::kOffer && said ? &*said : nullptr);
     if (!words_back.empty()) out << tidy_commas(said_name(static_cast<PersonId>(last->subject)) + ":") << " «" << words_back << "»\n";
     // P1645: the counter-offer is for today only (the table answers at once; tomorrow it is gone).
-    if (o.reply == trade_reply::kCounter && !o.enough && decides) out << "  (aceptar o rechazar: vale solo para hoy)\n";  // [→ IRIA]
-    if (o.reply == trade_reply::kCounter && o.enough && decides) out << "  (aceptar o rechazar: es lo último, y vale solo para hoy)\n";  // [→ IRIA]
+    if (o.reply == trade_reply::kCounter && !o.enough && decides) out << "  (aceptar o rechazar: vale solo para hoy)\n";  // Iria, 26-12
+    if (o.reply == trade_reply::kCounter && o.enough && decides) out << "  (aceptar o rechazar: es lo último, y vale solo para hoy)\n";  // Iria, 26-12
     if (!decides && o.reply == trade_reply::kTaken) out << said_name(head) << " acepta.\n";        // [→ IRIA]
     if (!decides && o.reply == trade_reply::kLeft) out << said_name(head) << " no lo acepta.\n";    // [→ IRIA]
     if (o.reply == trade_reply::kKin && !trade_good::is_head(o.gets)) out << "  (para pedir: pedir <casa>)\n";
