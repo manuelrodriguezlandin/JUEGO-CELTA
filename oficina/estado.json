@@ -1,21 +1,21 @@
 {
   "juego": "Lethes: Terra Castrexa",
-  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados y el robo según la situación (pistas, acusar, preguntar, ver el ganado, el cercado, dos robos en una noche). Unreal: la despensa ya pasa por la interfaz; el arte de las huellas y de colocar, listo; todo a falta de compilar en el PC.",
-  "actualizado": "2026-12-26 17:30",
-  "siguiente": "Juntar los datos nuevos de la comida y el trabajo (Antía), la mesa del trueque en Una vida (E3c), la gente de fuera y los criterios del duelo; después la E4 (lo que se da fuera). El portátil sigue con tareas-pc §0.",
+  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados, el robo según la situación, el duelo, la mesa del trueque en Una vida y la gente de fuera que pide sitio. Unreal: la despensa ya pasa por la interfaz; el portátil compila el editor; el resto, a falta del PC.",
+  "actualizado": "2026-12-26 21:30",
+  "siguiente": "Los arreglos de la QA de la mesa y la gente de fuera (dos vueltas), juntar los datos nuevos de la comida, la E4a (lo que pone cada casa y el regalo). Pregunta 59 lista (no bloquea). El portátil sigue con tareas-pc §0.",
   "equipo": [
     {
       "id": "breogan",
       "nombre": "Breogán",
       "rol": "Producción · productor y CEO",
       "estado": "trabajando",
-      "tarea": "Juntar los cuatro encargos de Antía y subirlos a main",
-      "ultimo_mensaje": "Arreglos de la QA del duelo en main (138/138).",
+      "tarea": "Juntar las ramas de la noche y subirlas a main",
+      "ultimo_mensaje": "Mesa del trueque, gente de fuera y Novedades juntadas en main.",
       "entregas": [
+        "E3c, gente de fuera y NV1 en main (c6eafe5)",
         "Arreglos de la QA del duelo en main",
         "Duelo y lo del portátil en main",
-        "Decisiones 0089 y 0090",
-        "Disco de la nube limpiado"
+        "Decisiones 0089 y 0090"
       ],
       "actualizado": "2026-12-26"
     },
@@ -24,13 +24,13 @@
       "nombre": "Antía",
       "rol": "Programación",
       "estado": "trabajando",
-      "tarea": "Datos nuevos, la mesa del trueque, la gente de fuera y criterios del duelo",
-      "ultimo_mensaje": "Los siete fallos de la QA de Uxía, arreglados.",
+      "tarea": "Arreglos de la QA de la mesa y fuera; juntar los datos nuevos; la E4a",
+      "ultimo_mensaje": "Gente de fuera, segunda vuelta: H-F1, P1658 y P1659.",
       "entregas": [
+        "Gente de fuera, 2.ª vuelta",
         "Arreglos de la QA del duelo y el robo",
         "P1625–P1631",
-        "Modo portátil (0090)",
-        "Colocar 2 y 3"
+        "Modo portátil (0090)"
       ],
       "actualizado": "2026-12-26"
     },
@@ -54,13 +54,13 @@
       "nombre": "Uxía",
       "rol": "Sonido",
       "estado": "libre",
-      "tarea": "Siguiente: QA de lo que junte Antía",
-      "ultimo_mensaje": "QA del duelo y el robo: sin críticos.",
+      "tarea": "Siguiente: QA de los arreglos",
+      "ultimo_mensaje": "QA de la mesa y la gente de fuera: 21 fallos, 2 críticos.",
       "entregas": [
+        "QA de la mesa y la gente de fuera",
         "QA del duelo, el robo y colocar",
         "Tema de la apertura (0089)",
-        "QA 6: colocar y robo junto",
-        "Sonido de la primera persona"
+        "QA 6: colocar y robo junto"
       ],
       "actualizado": "2026-12-26"
     },
@@ -69,13 +69,13 @@
       "nombre": "Roi",
       "rol": "Jugabilidad",
       "estado": "libre",
-      "tarea": "Siguiente: medir con los datos nuevos",
-      "ultimo_mensaje": "P1630 solo el día de la muerte; criterios D6–D8b.",
+      "tarea": "Siguiente: lo que pida la segunda vuelta",
+      "ultimo_mensaje": "P1661–P1666 y P1680–P1689: G7, la parida, QC7 y la QA de la mesa.",
       "entregas": [
+        "P1680–P1689 (QA de la mesa)",
         "P1639–P1641",
         "P1628–P1638",
-        "P1625–P1627",
-        "QA 6 (P1613–P1624)"
+        "P1625–P1627"
       ],
       "actualizado": "2026-12-26"
     },
@@ -84,19 +84,58 @@
       "nombre": "Iria",
       "rol": "Historia y realismo",
       "estado": "libre",
-      "tarea": "Siguiente: las frases nuevas de la E3c y la gente de fuera",
-      "ultimo_mensaje": "Las cuatro frases de los arreglos, aptas.",
+      "tarea": "Siguiente: las frases de la E4a",
+      "ultimo_mensaje": "Frases de la mesa, de la casa nueva y de P1680–P1689, sin veto.",
       "entregas": [
+        "Frases 31–33",
         "Frases de los arreglos del duelo",
         "Fuentes del PC en la biblia",
-        "Puñal: apto",
-        "Frases de P1628 y P1636"
+        "Puñal: apto"
       ],
       "actualizado": "2026-12-26"
     }
   ],
-  "preguntas": [],
+  "preguntas": [
+    {
+      "n": 1,
+      "pregunta": "59 · ¿Cuánto hace crecer el castro la gente que llega de fuera?",
+      "contexto": "Sin gente de fuera, Castrolandín pasa de 28 a unas 38 personas en 50 años. No bloquea: mientras no respondas, va la a. Los cinco departamentos, a.",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Poco a poco: una petición cada 8 años, casi siempre una persona sola o una pareja; unas 49 personas a los 50 años (+27 %).",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Más a menudo: una cada 5–6 años, con familias enteras; unas 59 (+54 %): pasa a ser lo que más hace crecer el castro."
+        },
+        {
+          "letra": "c",
+          "texto": "Casi nunca: una cada 20 años; como mucho un 10 % más, y en una partida corta puede no verse."
+        }
+      ]
+    }
+  ],
   "tablon": [
+    {
+      "fecha": "2026-12-26",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "Mesa del trueque, gente de fuera y Novedades juntadas en main (c6eafe5; 147/147 y 510 casos)."
+    },
+    {
+      "fecha": "2026-12-26",
+      "autor": "Uxía",
+      "para": [
+        "Antía",
+        "Roi",
+        "Iria"
+      ],
+      "texto": "QA de la mesa y la gente de fuera: «Sin nombre» el día de la llegada y «aceptar» que cierra una contraoferta vieja."
+    },
     {
       "fecha": "2026-12-26",
       "autor": "Breogán",
@@ -120,22 +159,6 @@
         "Antía"
       ],
       "texto": "«e» solo ante /i/ + consonante; «y Iuventus», «y hierro»."
-    },
-    {
-      "fecha": "2026-12-26",
-      "autor": "Antía",
-      "para": [
-        "Breogán"
-      ],
-      "texto": "R6: la reclamación sube por el conflicto padre hasta su robo."
-    },
-    {
-      "fecha": "2026-12-26",
-      "autor": "Breogán",
-      "para": [
-        "Todos"
-      ],
-      "texto": "0090: Unreal en el portátil en lo mínimo; jugar y afinar en el PC del hermano."
     }
   ]
 }
