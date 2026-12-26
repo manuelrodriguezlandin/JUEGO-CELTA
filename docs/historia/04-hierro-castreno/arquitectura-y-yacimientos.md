@@ -70,6 +70,7 @@
 ### 3.1 bis Puertas
 
 - **[DEBATIDO]** **Orientación.** González Ruibal (2006: 159) relaciona la orientación dominante de los edificios del Hierro gallego con principios cosmológicos, con el ejemplo de Santa Luzia (sobre todo al SE); Alberro ve un predominio de puertas al S y SE en Galicia, Asturias occidental y el NO de León. Lo leí **solo a través de** Alberro (2008: 36–37, *Anuario Brigantino* 31; leído), un autor que defiende el carácter «céltico» de los castros; el texto de González Ruibal está [SIN VERIFICAR]. En Britania, donde está mejor estudiado, la lectura cosmológica se discute (Pope 2003 y 2006, según Alberro).
+  - **Para el códice (P1606, 25-12-2026):** «En el juego, el sol y la sombra aún no cuentan al elegir solar: llegarán cuando se pueda colocar una casa en cualquier punto de la croa. De momento, el abrigo de cada sitio sale del relieve y del viento. Que las casas se orientaran al sol o por otras razones se discute.» [RECONSTRUCCIÓN] solo en lo que dice del juego; la orientación sigue [DEBATIDO] como arriba.
 - **[SIN VERIFICAR]** **Cómo era la puerta.** No he encontrado restos ni descripciones publicadas de puertas de casas castreñas: ni de qué eran (tablas o varas tejidas) ni cómo giraban (un eje de madera en un hueco del umbral o una piedra con agujero, como en tantas arquitecturas antiguas, es [RECONSTRUCCIÓN] por lógica constructiva). Que en la fase final del sur haya umbrales y jambas de piedra labrada es [CONSENSO] (`oficios-y-artesania.md` §4).
 
 ### 3.2 Interior

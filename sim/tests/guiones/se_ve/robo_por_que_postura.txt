@@ -1,0 +1,18 @@
+# P1608 y §21.34 (ADR 0063 §21.35-§21.36): en «robos», la relación con cada vecino sin la
+# causa, con «(por qué: postura)» solo la primera vez; la causa, en «postura», con la frase
+# de Iria. Semilla 42, el guion de robo_investigacion: acusar y pedir ver el ganado de los
+# del otro lado del río.
+seguir hasta aviso
+perseguir dejar
+dia
+robos
+semana
+semana
+robos
+acusar 1 4
+dia
+ver-ganado 1 4
+dia
+robos
+postura
+fin

@@ -1,8 +1,12 @@
 # Colocar (P1482; Iria §5.8.2, 4): los sitios de una casa y la ficha de uno bueno (su primero), uno
-# bueno que no es el suyo, uno malo, uno ocupado y un número que no existe.
+# bueno que no es el suyo, el de su cabaña empezada (P1604), uno malo, uno del segundo recinto (no se
+# ofrece el año 1, P1603), uno que ya es de otra casa y un número que no existe.
 sitios Vecius
-sitios Vecius 23
+sitios Vecius 11
 sitios Vecius 5
-sitios Vecius 9
+sitios Vecius 6
 sitios Vecius 3
+sitios Vecius 23
+sitio Burnus 12
+sitios Vecius 12
 sitios Vecius 99

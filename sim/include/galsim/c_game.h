@@ -98,7 +98,8 @@ typedef struct galsim_line {
  * command writes a new one. */
 int galsim_game_report(const galsim_game* game, galsim_report* out);
 /* Line `index` of a part: the text as written, without the newline (a news
- * line without its «  - »; the blank lines are skipped). `info` may be NULL.
+ * line without its «  - »; the blank lines are skipped). A theft's story is
+ * one news line whose steps are joined by "\n    " (P1607). `info` may be NULL.
  * 0 if there is no such line. */
 size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t index, galsim_line* info, char* out,
                                size_t capacity);
@@ -108,9 +109,10 @@ size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t 
 #define GALSIM_WARNING_DEATH 7u         /* someone of the castro died (who: the person) */
 #define GALSIM_WARNING_CHEST 8u         /* a mal de pecho (who: the person) */
 #define GALSIM_WARNING_ASSEMBLY_EVE 9u  /* tomorrow is the assembly */
-#define GALSIM_WARNING_FOOD_LOW 10u     /* a house has food for `detail` days (who: the house) */
+#define GALSIM_WARNING_FOOD_LOW 10u     /* a house in escasez that does not reach the harvest (P1536; detail 1 first, 2 again; who: the house) */
 #define GALSIM_WARNING_FIRE 13u         /* the fire of a burn escaped (who: the house that answers) */
 #define GALSIM_WARNING_BURN_EVE 14u     /* the eve of a common burn */
+#define GALSIM_WARNING_SEED_LOW 16u     /* a house short of the seed of crop `detail` in its sowing window (P1538; who: the house) */
 #define GALSIM_WARNING_THEFT 100u       /* tonight they took cattle */
 #define GALSIM_WARNING_THEFT_CASE 101u  /* more is known of a theft against us (who: the case number; P1441) */
 #define GALSIM_WARNING_FIGHT 102u       /* a revenge announced, or one of ours in bed or dead of a fight (P1448) */
@@ -539,6 +541,11 @@ size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t in
  * the tries of --pruebas; 0 for a loaded game. */
 size_t galsim_game_departure(const galsim_game* game, char* out, size_t capacity);
 
+/* The line of the firewood (P1552, demo-unreal.md §17.2): while El común has no
+ * wood zone, open or marked for tomorrow, the words that send the player to
+ * Zonas (the third card of day 1); 0 once there is one, and in Una vida. */
+size_t galsim_game_wood_hint(const galsim_game* game, char* out, size_t capacity);
+
 /*
  * Colocar (construccion.md 5.8, P1480-P1489; decision 0085, 46a): where each house
  * raises its hut. The houses with a hut to place today (the card of the report,
@@ -573,7 +580,8 @@ typedef struct galsim_site {
 /* The houses with a hut to place today, in the card's order (household ids):
  * returns how many, writes up to `capacity`. */
 uint32_t galsim_game_site_houses(const galsim_game* game, uint32_t* out, uint32_t capacity);
-/* The solars of the player's castro for `house`: returns how many, writes up to `capacity`. */
+/* The solars of the player's castro offered today for `house` (in the year 1, the 13 of the first
+ * enclosure, P1603): returns how many, writes up to `capacity`. */
 uint32_t galsim_game_sites(const galsim_game* game, uint32_t house, galsim_site* out, uint32_t capacity);
 /* The sheet of a solar for a house (four lines at most, Iria's words). 0 if none. */
 size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t site, char* out, size_t capacity);

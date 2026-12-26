@@ -72,6 +72,10 @@ inline constexpr std::string_view kTalkConditions[] = {
     // M2b (Iria, 19-12-2026): a dispute of scale B with a house of ours; the house would go to
     // the old castro; the wounded of 2g is kin of the led person
     "con_fuera", "castro_viejo", "herido_pariente",
+    // Iria (QA 4 of the food, 2c-3): the fact's house does not reach the harvest, by the core's
+    // own count (FoodSystem::just_kcal, pure): never the larder's light, which lives in memory
+    // that is not saved (a template drawn by the core cannot read it)
+    "casa_no_llega",
 };
 inline constexpr std::size_t kTalkConditionCount = std::size(kTalkConditions);
 inline constexpr std::uint8_t kNoCondition = 0xFF;

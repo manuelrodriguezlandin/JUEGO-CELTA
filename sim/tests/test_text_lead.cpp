@@ -31,6 +31,9 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     o.data_dir = GALSIM_DATA_DIR;
     o.founding.neighbours = true;
     if (life) o.founding.mode = play_mode::kLife;
+    // The night of the theft of seed 9 (Veroblius, 21 March) is a history of before colocar's second
+    // round (P1603), like robo_vida.txt in ctest: without colocar, the first free solar.
+    if (seed == 9) o.founding.sites = false;
     return o;
 }
 
@@ -143,8 +146,10 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
 }
 
 TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone else is told who does") {
-    // Seed 42: the theft of 13 April, nobody heard; Reburrus [7] leads, Vecius [39] does not.
-    const text::GameOptions o = lead_options(42, true);
+    // Seed 42: the theft of 13 April, nobody heard; Reburrus [7] leads, Vecius [39] does not. A history of
+    // before colocar's QA 6 (P1614 moves the founding and the rain of the trail): the first free solar.
+    text::GameOptions o = lead_options(42, true);
+    o.founding.sites = false;
     std::string error;
     const std::unique_ptr<text::TextGame> leader = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(leader != nullptr, error);
@@ -324,7 +329,7 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 
 
 // Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
-// said «encuentro hablar». Seed 34 (seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
+// said «encuentro hablar». Seed 14 (seed 34 until the mourning of the house, P1587-P1591, moved the agenda; seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
 // to her moves the chats and the log; seed 34 until the QA 2 of the theft, ADR 0063 §21.13: the new
 // cases, clues and 10g move the log; seed 62 until ADR 0063 §21.5, the investigation's QA 1; seed 11 until P1411 and P1432, the enclosure and the clue of the speech,
 // moved the log of the thefts; seed 9 until P1403, the pile's line with no work, moved the agenda again; seed 2 until P1352, the stores that stop), the first card: at each theft she leads («dias» stops there),
@@ -335,8 +340,10 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 // with the mourning and the QA 5 of the theft: the claim for a life by the house he lived in, P1601).
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
-    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51.
-    text::GameOptions o = lead_options(51, true);
+    // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51; 51 until
+    // colocar's second round (P1603: the year 1 offers the first enclosure): 72 (the mourning's second
+    // delivery chose 19 without colocar's rounds; with both, 72 still reaches them).
+    text::GameOptions o = lead_options(72, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});
@@ -351,3 +358,4 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     MESSAGE("thefts she led: " << stops);
     CHECK(talked);
 }
+

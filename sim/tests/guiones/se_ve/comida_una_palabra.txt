@@ -1,0 +1,10 @@
+# QA 4 (calidad-0082 §17.3-§17.5, P1535-P1537): la comida de una casa con una sola palabra y una sola cifra de lo justo.
+# Semilla 23 (el caso de Uxía): meta 1, zona sugerir, seguir (20-VI) y dia 36 hasta el 26-VII-300; Viriatus va justo por ahora y llega a la siega.
+meta 1
+zona sugerir
+seguir
+dia 36
+despensa Viriatus
+grafica comida Viriatus
+dia 2
+fin

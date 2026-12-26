@@ -1,0 +1,7 @@
+# QA 4 (calidad-0082 §17.4, P1536): el corte por comida es solo de una casa en escasez que no llega a la siega.
+# Semilla 23: el 26 y el 28 de julio Viriatus y Clutosus van justos por ahora y llegan a la siega: «seguir hasta aviso» no se corta hasta la víspera de la asamblea de otoño.
+meta 1
+zona sugerir
+seguir
+seguir hasta aviso
+fin

@@ -1,6 +1,9 @@
 # QA 2 del robo, punto 7 (P1463): quien vio pasar el ganado de día y dice con quién iba es
 # una pista fuerte: da el caso por sabido y corta el tiempo. Semilla 42: robo del 13-IV, sin
 # oír; se junta a cuatro y se pregunta donde viven los del otro lado del río.
+# Colocar QA 6 (P1614, el agua por bocas): la fundación cambia y con ella el índice de los sucesos que
+# sortea el rastro; «meta ninguna» (una orden del primer día, sin efecto en el castro) lo devuelve.
+meta ninguna
 seguir hasta aviso
 perseguir juntar 4
 dia

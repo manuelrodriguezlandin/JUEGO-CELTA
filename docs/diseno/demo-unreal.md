@@ -1138,6 +1138,8 @@ _Responde a F1, F2 y E3 de `docs/qa/qa5-duelo-y-su-castro.md` y a las ideas de U
 
 ---
 
+**J1 y D4 tras la segunda medida (Roi, 26-12; P1625–P1627).** No se toca la regla en ninguno: los dos fallos son casos en que la regla ya hace lo único sensato. **J1 (P1625):** los 2 de 546 casos caen el día de otra muerte, con todos los disponibles ya repartidos; llegar a 3 exigiría sacar a alguien de cama o vaciar la otra puerta, y eso se leería peor. Se juzga salvo esos días (allí, «van todos los que pueden»). **D4 (P1626):** la casa sin nadie de fuera que cuide a sus niños deja a uno con ellos; dejar criaturas solas sería peor y P505 manda. Se cuenta aparte, con tope ≤ 1 de 1 000; la noche puede decirlo («X se quedó con los niños»), si Iria da la frase. **Corte al alba en Una vida (P1627):** entra, pero solo si el muerto es de su casa o pariente cercano: es justo el momento en que el jugador quiere decidir qué hace su persona ese día; con toda muerte del castro cortaría demasiado (CH12) y perdería peso.
+
 ### 17.9 Revisión de las frases de §17.8 (Iria, 26-12-2026)
 
 _Sin veto. Criterio: castellano sobrio, sin giros de otra época, y no afirmar del rito más de lo que se sabe: cómo enterraban los castreños es en gran parte desconocido [DEBATIDO]: hay muy pocos enterramientos de la Edad del Hierro en el noroeste, y el texto solo dice que la casa sale y vuelve, nunca qué hace fuera._

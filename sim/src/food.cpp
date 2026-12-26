@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstddef>
 #include <iterator>
+#include <limits>
 #include <utility>
 
 #include "galsim/construction.hpp"
@@ -2402,8 +2403,12 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             for (std::size_t d = 0; d < groups.size(); ++d) {
                 if (d == g || need_of_house[d] <= 0) continue;
                 const std::int64_t spare = stock[d] - need_of_house[d] * 7 * p.help_min_weeks;
-                const std::int64_t weeks = spare * 1000 / (need_of_house[d] * 7);
-                if (spare > 0 && weeks > best) {
+                if (spare <= 0) continue;
+                // spare * 1000 / week without the product (a corrupt save's stock overflowed it; the same integer).
+                const std::int64_t week = need_of_house[d] * 7;
+                const std::int64_t whole = std::min<std::int64_t>(spare / week, std::numeric_limits<std::int64_t>::max() / 2000);
+                const std::int64_t weeks = whole * 1000 + (spare % week) * 1000 / week;
+                if (weeks > best) {
                     best = weeks;
                     donor = d;
                 }

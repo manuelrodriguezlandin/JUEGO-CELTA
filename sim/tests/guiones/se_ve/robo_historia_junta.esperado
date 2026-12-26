@@ -1,0 +1,8 @@
+P1607 (ADR 0063 §21.35): la historia de un robo, una sola entrada con la fecha de su primer paso; el día de cada paso solo si cambia; P1621: el robo es del parte anterior, así que la entrada empieza por su cabecera.
+opciones: --seed 23
++   - Lo de la vaca de la casa de Colupata [23], robada el 1 de noviembre:
++     2 de noviembre de 300 a. C.: Nicer juntó gente y salieron por la tarde. Llegaron tarde
++     La casa de Colupata [23] reclama a los de la costa la vaca que se llevaron.
++     8 de noviembre de 300 a. C.: Lo de la vaca de la casa de Colupata [23] se queda así: no ha vuelto.
+- 2 de noviembre de 300 a. C.: La casa de Colupata [23] reclama
+-   - 8 de noviembre de 300 a. C.: Lo de la vaca

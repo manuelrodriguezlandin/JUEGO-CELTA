@@ -29,6 +29,12 @@ namespace {
 
 constexpr const char* kCropWord[trade_good::kBean + 1] = {"escanda", "cebada", "mijo", "panizo", "habas"};
 constexpr const char* kHeadOne[food_code::kSpecies] = {"una vaca", "una oveja", "una cabra", "un cerdo"};
+// P1543 (Iria, §17.15 6): the thing with its article, for «la escanda vale menos».
+std::string thing_article(std::uint8_t good) {
+    static constexpr const char* kFood[trade_good::kBean + 1] = {"la escanda", "la cebada", "el mijo", "el panizo", "las habas"};
+    static constexpr const char* kHead[food_code::kSpecies] = {"la vaca", "la oveja", "la cabra", "el cerdo"};
+    return trade_good::is_head(good) ? kHead[trade_good::species_of(good)] : good <= trade_good::kBean ? kFood[good] : "";
+}
 constexpr const char* kHeadMany[food_code::kSpecies] = {"vacas", "ovejas", "cabras", "cerdos"};
 constexpr const char* kNumber[] = {"", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"};
 
@@ -276,10 +282,31 @@ void TextGame::show_trade(std::ostream& out) const {
             const std::int64_t shown = kg < 100 ? larder_rules::round_digits(kg, 1) : (kg + 5) / 10 * 10;
             return "unos " + std::to_string(shown) + " kg de " + kCropWord[other];
         };
+        // P1543 (calidad-0082 §17.9): one row per pair of things (the inverse is not shown), headed by
+        // the one that moved (an arrow) and, both or neither, by the castro's grain; the arrow names it.
+        const auto row_of = [&](std::uint8_t a, std::uint8_t b) {
+            const LarderQuote& qa = table->quotes[a];
+            const LarderQuote& qb = table->quotes[b];
+            const bool a_moved = qa.known && qa.arrow_known && qa.arrow != 0;
+            const bool b_moved = qb.known && qb.arrow_known && qb.arrow != 0;
+            if (a_moved != b_moved) return a_moved ? a : b;
+            return b == table->ref ? b : a;
+        };
+        std::vector<std::pair<std::uint8_t, std::uint8_t>> shown;
+        const auto pair_done = [&](std::uint8_t a, std::uint8_t b) {
+            return std::any_of(shown.begin(), shown.end(), [&](const auto& p) { return (p.first == a && p.second == b) || (p.first == b && p.second == a); });
+        };
         for (const std::uint8_t g : {trade_good::kCattle, trade_good::kSheep, trade_good::kGoat, trade_good::kPig, trade_good::kSpelt,
                                      trade_good::kBarley, trade_good::kMillet, trade_good::kFoxtail, trade_good::kBean}) {
             const LarderQuote& q = table->quotes[g];
             if (q.holders == 0) continue;
+            if (q.known && trade_good::is_food(q.ref) && q.ref != g) {
+                const LarderQuote& back = table->quotes[q.ref];
+                const bool mutual = back.holders > 0 && back.known && back.ref == g;
+                if (pair_done(g, q.ref)) continue;
+                if (mutual && row_of(g, q.ref) != g) continue;  // the other row heads this pair
+                shown.emplace_back(g, q.ref);
+            }
             out << " " << pad_to(unit_words(g), 18);
             if (!q.known) {
                 out << "no se sabe (pocas casas tienen)\n";
@@ -292,7 +319,8 @@ void TextGame::show_trade(std::ostream& out) const {
             }
             out << pad_to(said, 46);
             if (!q.arrow_known) out << "—";
-            else out << (q.arrow > 0 ? "sube" : q.arrow < 0 ? "baja" : "igual");
+            else if (q.arrow == 0) out << "igual";
+            else out << thing_article(g) << " vale" << (g == trade_good::kBean ? "n" : "") << (q.arrow > 0 ? " más" : " menos");  // Iria, §17.15 6
             // The reason of the arrow (Iria, §17.13: «igual»).
             if (q.arrow != 0) {
                 switch (q.why) {

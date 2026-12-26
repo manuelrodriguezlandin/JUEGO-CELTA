@@ -30,6 +30,9 @@ M2B = set(M2B_ORDER)
 
 # Note of a text -> condition (first matching fragment wins).
 NOTE_TO_COND = [
+    # Iria (QA 4 of the food, 2c-3): «si: `comida_no_llega` de esa casa» is the fact's house, by the
+    # core's count (casa_no_llega): comida_no_llega reads the larder's light, only for the replies.
+    ("`comida_no_llega` de esa casa", "casa_no_llega"),
     # M2b (§13.4, conversacion-frases.md §12; Iria 19-12-2026: con_fuera, castro_viejo, herido_pariente)
     ("herido_pariente", "herido_pariente"),
     ("pariente_ofendida", "pariente_ofendida"),
@@ -197,7 +200,9 @@ def parse_bank(text, dowry=None):
         m = re.match(r"^(\d+)\. «(.*?)»(.*)$", line)
         if m:
             n, body, rest = int(m.group(1)), m.group(2), m.group(3)
-            note = re.search(r"\(\*(.*?)\*\)", rest) or re.search(r"\(\*([a-z_]+)\*", rest)
+            # «(*a*)», «(*a*; *b*)», «(*word*…» and «(*a*; a note)» (2c-3, Iria)
+            note = (re.search(r"\(\*(.*?)\*\)", rest) or re.search(r"\(\*([a-z_]+)\*", rest)
+                    or re.search(r"\(\*(.*?)\*;", rest))
             first = False
             later = None
             marks = set()

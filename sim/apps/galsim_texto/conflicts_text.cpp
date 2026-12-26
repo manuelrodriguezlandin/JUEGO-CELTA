@@ -1166,6 +1166,8 @@ std::string TextGame::war_event_line(const Event& e, const ConflictSystem* from,
                 if (old == war_code::kAlert && stance == war_code::kAlert) {  // P1190 (Iria, 20-12)
                     return "Se acaba el plazo de Atentos por el robo; el castro sigue atento porque lo dijiste tú.";
                 }
+                // R4 (P1623): never on a day of a theft, a raid or a fight with the neighbours (it changes in silence).
+                if (old == war_code::kAlert && stance == war_code::kCalm && war_step_on(w, *source, e.day)) return {};
                 return old == war_code::kAlert && stance == war_code::kCalm ? "El castro vuelve a dormir tranquilo." : std::string();
             }
             if (stance == old) return {};
@@ -4237,12 +4239,12 @@ std::vector<std::string> TextGame::case_marks(const TheftCase& k) const {
             }
             continue;
         }
-        if (vida()) {
-            marks.push_back("Desde que " + case_house(k.house) + " los acusó, " + fuera + " nos miran mal.");
-        } else if (act_ordered(e.day, order_kind::kAccuse)) {
-            marks.push_back("Desde que los acusasteis, " + fuera + " os miran mal.");
+        // P1623 (Iria §21.38): the state of the case, without «desde que» (the relation's cause is «postura»'s).
+        const std::string on = " el " + day_month(world_.config().start_year, e.day) + "; no ha cedido nadie.";
+        if (!vida() && act_ordered(e.day, order_kind::kAccuse)) {
+            marks.push_back("Acusasteis a " + fuera + on);
         } else {
-            marks.push_back("Desde que " + case_house(k.house) + " los acusó, " + fuera + " os miran mal.");
+            marks.push_back(capital(case_house(k.house)) + " acusó a " + fuera + on);
         }
     }
     return marks;
@@ -4405,12 +4407,32 @@ std::string TextGame::relation_words(std::uint8_t n, bool why) const {
         if (g.a == conflict_value::kNoNeighbour && g.b == n && g.amount > 0 && g.until > today && (last == nullptr || g.from >= last->from)) last = &g;
     }
     if (last == nullptr) return text;
+    const std::string cause = relation_cause(n);
+    if (cause.empty()) return text;
+    // The longest grudge of theirs that still lasts says when it all passes.
+    std::int64_t until = 0;
+    for (const Grudge& g : conflicts_->grudges()) {
+        if (g.a == conflict_value::kNoNeighbour && g.b == n && g.amount > 0) until = std::max(until, g.until);
+    }
+    return text + " (" + cause + (until - today > kDaysPerYear ? "; se pasará con los años)" : "; se pasará con el tiempo)");
+}
+
+// P1623: the latest cause of a neighbour's distrust (its latest grudge that still
+// lasts; of that day, the latest act in the log), one definition for «postura».
+std::string TextGame::relation_cause(std::uint8_t n) const {
+    if (conflicts_ == nullptr || n >= neighbour_code::kCount) return {};
+    const std::int64_t today = world_.days_elapsed();
+    const Grudge* last = nullptr;
+    for (const Grudge& g : conflicts_->grudges()) {
+        if (g.a == conflict_value::kNoNeighbour && g.b == n && g.amount > 0 && g.until > today && (last == nullptr || g.from >= last->from)) last = &g;
+    }
+    if (last == nullptr) return {};
     std::string cause;
     for (const Event& e : world_.events().between(last->from, last->from)) {
         if (e.object != n) continue;
         if (e.kind == event_kind::kRaid) cause = "fuisteis a su castro el ";
-        if (e.kind == event_kind::kAccusation && cause.empty()) cause = "los acusasteis el ";
-        if (e.kind == event_kind::kShowHerd && cause.empty()) cause = "les pedisteis sacar su ganado el ";
+        if (e.kind == event_kind::kAccusation) cause = "los acusasteis el ";
+        if (e.kind == event_kind::kShowHerd) cause = "les pedisteis que sacaran su ganado el ";  // §21.34 (Iria)
     }
     if (!cause.empty()) {
         cause += day_month(world_.config().start_year, last->from);
@@ -4424,12 +4446,7 @@ std::string TextGame::relation_words(std::uint8_t n, bool why) const {
     } else {
         cause = "por lo del " + day_month(world_.config().start_year, last->from);
     }
-    // The longest grudge of theirs that still lasts says when it all passes.
-    std::int64_t until = 0;
-    for (const Grudge& g : conflicts_->grudges()) {
-        if (g.a == conflict_value::kNoNeighbour && g.b == n && g.amount > 0) until = std::max(until, g.until);
-    }
-    return text + " (" + cause + (until - today > kDaysPerYear ? "; se pasará con los años)" : "; se pasará con el tiempo)");
+    return cause;
 }
 
 std::string TextGame::case_toll_words(const CaseState& st) const {
@@ -4820,7 +4837,10 @@ void TextGame::show_thefts(std::ostream& out) const {
             out << "  acusar <robo> <vecino> | ver-ganado <robo> <vecino> | preguntar <persona> <robo> <vecino> | dejarlo <robo>\n";
         }
         out << theft_paths_words();
-        out << "  vecinos: " << list << "\n";
+        // P1608: the cause is in «postura»; said the first time the line is seen (not
+        // saved: a loaded game says it once more, ADR 0063 §21.36).
+        out << "  vecinos: " << list << (relation_hint_said_ ? "" : " («postura» dice por qué)") << "\n";
+        relation_hint_said_ = true;
     }
     // QA 2 of the theft, point 12: known with the claim going on, apart from the ended ones.
     const auto claim_goes_on = [&](const TheftCase& k) {
@@ -4917,6 +4937,13 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
         }
         // The insult of an accusation of a case (P1446).
         const Conflict* c = conflicts->get(id);
+        // P1620: a conflict born of the case's claim (the revenge «por los golpes»), by its root.
+        if (c != nullptr && c->root != 0 && c->root != id) {
+            for (const TheftCase& k : cases) {
+                const Conflict* kc = k.conflict != 0 ? conflicts->get(k.conflict) : nullptr;
+                if (kc != nullptr && kc->root == c->root) return k.number;
+            }
+        }
         const std::span<const Event> log = world.events().events();
         if (c != nullptr && c->cause == conflict_code::kCauseInsults && c->origin >= 0 &&
             static_cast<std::size_t>(c->origin) < log.size() && log[static_cast<std::size_t>(c->origin)].kind == event_kind::kAccusation) {
@@ -4951,6 +4978,10 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
             const Conflict* c = id != 0 ? conflicts->get(id) : nullptr;
             return c != nullptr && c->inside() ? kInsideStory | id : 0;  // P1542
         }
+        case event_kind::kDeath:  // P1622: a death of a wound of the case stays in its story
+            if (e.value != death_cause::kViolence) return 0;
+            if (const Event* f = mortal_wound_of(e, world); f != nullptr) return by_conflict(chase_code::wound_conflict_of(f->value));
+            return 0;
         case event_kind::kStanceChange:  // point 10: «el castro se pone atento» after the theft of that night
             for (auto it = cases.rbegin(); it != cases.rend(); ++it) {
                 if (it->day == e.day) return it->number;
@@ -4966,6 +4997,122 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
         }
         default: return 0;
     }
+}
+
+// P1622: the mortal wound a violent death came of (the latest of that person up to its day; null: none).
+const Event* TextGame::mortal_wound_of(const Event& death, const World& w) {
+    const std::span<const Event> log = w.events().events();
+    for (std::size_t i = log.size(); i-- > 0;) {
+        const Event& f = log[i];
+        if (f.day > death.day || f.kind != event_kind::kWound || f.subject != death.subject) continue;
+        const std::uint8_t phase = chase_code::wound_phase_of(f.value);
+        if (phase == chase_code::kPhaseMortal || phase == chase_code::kPhaseDead || phase == chase_code::kPhaseWound) return &f;
+    }
+    return nullptr;
+}
+
+// P1620 (ADR 0063 §21.37): cause before effect in the story of a theft. Each
+// wound right under what caused it (the chase or the raid, or the fight of the
+// claim that day); then the claim «por los golpes» born of it, and how it stays.
+std::uint8_t TextGame::story_place(const Event& e, std::uint32_t story, bool& child) const {
+    child = false;
+    // Outside a case (the attempt at the enclosure, P1460) and a fight between houses (P1542): as it was.
+    if (story == 0 || (story & kInsideStory) != 0 || conflicts_ == nullptr) return story_step(e.kind, story);
+    const TheftCase* k = conflicts_->theft_case(story);
+    const std::uint32_t own = k != nullptr ? k->conflict : 0;
+    const auto born = [&](std::uint32_t id) { return id != 0 && id != own && conflicts_->get(id) != nullptr; };
+    const auto fight_on = [&](std::uint32_t id) {
+        for (const Event& f : world_.events().between(e.day, e.day)) {
+            if (f.kind == event_kind::kConflictClosed && conflict_value::id_of(f.value) == id &&
+                conflict_value::outcome_of(f.value) == conflict_code::kFight) {
+                return true;
+            }
+        }
+        return false;
+    };
+    switch (e.kind) {
+        case event_kind::kCattleTheft: return 10;
+        case event_kind::kPenTheft: return 20;
+        case event_kind::kChase:
+        case event_kind::kThievesChoice:
+        case event_kind::kRaidAnswer:
+        case event_kind::kRaid:
+        case event_kind::kClash: return 30;
+        case event_kind::kWound: {
+            const std::uint32_t id = chase_code::wound_conflict_of(e.value);
+            child = born(id);
+            return id != 0 && fight_on(id) ? 62 : 35;  // under the fight of that day, else under the chase
+        }
+        case event_kind::kDeath:
+            if (const Event* f = mortal_wound_of(e, world_); f != nullptr) child = born(chase_code::wound_conflict_of(f->value));
+            return 40;
+        case event_kind::kConflictOpened: {
+            child = born(conflict_value::id_of(e.value));
+            return child ? 70 : 50;  // the claim; the claim «por los golpes» after the fight
+        }
+        case event_kind::kConflictClosed:
+            child = born(conflict_value::id_of(e.value));
+            return conflict_value::outcome_of(e.value) == conflict_code::kFight ? 60 : 80;
+        case event_kind::kCompensationPaid:
+        case event_kind::kStanceChange: return 80;
+        default: return 0;
+    }
+}
+
+// P1621 (Iria §21.38): the heading of a story from an older parte, or of the claim «por los golpes» apart.
+std::string TextGame::story_heading(std::uint32_t story, bool blows) const {
+    const TheftCase* k = conflicts_ != nullptr ? conflicts_->theft_case(story) : nullptr;
+    if (k == nullptr) return {};
+    const Heads heads = case_heads(world_, *k);
+    std::size_t species = 0;
+    for (const std::int32_t h : heads) species += h > 0 ? 1 : 0;
+    const bool many = count(heads) > 1;
+    const std::string lo = species == 1 ? the_heads(heads) : std::string("el ganado");
+    const std::string robbed = species == 1 && all_feminine(heads) ? (many ? "robadas" : "robada")
+                               : species == 1 && many              ? "robados"
+                                                                   : "robado";
+    if (!blows) return "Lo " + de(lo) + " de " + case_house(k->house) + ", " + robbed + " el " + day_month(world_.config().start_year, k->day) + ":";
+    const Conflict* c = k->conflict != 0 ? conflicts_->get(k->conflict) : nullptr;
+    const std::uint8_t n = c != nullptr ? c->neighbour : k->thief;
+    return "Lo de los golpes con " + people(told_speech(neighbours_->neighbours(), n)) + ", por " + lo + " de " + case_house(k->house) + ":";
+}
+
+// P1622 (Iria §21.38): the same voice said again by `others`, the last on `last_day`.
+std::string TextGame::same_voice_words(std::int32_t others, std::int64_t first_day, std::int64_t last_day) const {
+    const std::string when = day_month(world_.config().start_year, last_day);
+    if (others == 1) return last_day == first_day ? "(y otro dijo lo mismo)" : "(y otro dijo lo mismo el " + when + ")";
+    const std::string text = "(y otros " + number_word(others, false) + " dijeron lo mismo";
+    return last_day == first_day ? text + ")" : text + "; el último, el " + when + ")";
+}
+
+// R4 (P1623): a step of a theft of ours, a raid, a chase or a fight with the neighbours on `day`.
+bool TextGame::war_step_on(const World& w, const ConflictSystem& cs, std::int64_t day) const {
+    const auto outside = [&](std::uint32_t id) {
+        const Conflict* c = cs.get(id);
+        return c != nullptr && !c->inside();
+    };
+    for (const Event& f : w.events().between(day, day)) {
+        switch (f.kind) {
+            case event_kind::kCattleTheft:
+                if (f.subject != 0) return true;
+                break;
+            case event_kind::kPenTheft:
+            case event_kind::kChase:
+            case event_kind::kClash:
+            case event_kind::kRaid: return true;
+            case event_kind::kWound:
+                if (chase_code::wound_phase_of(f.value) == chase_code::kPhaseWound &&
+                    (f.subject == 0 || outside(chase_code::wound_conflict_of(f.value)))) {
+                    return true;
+                }
+                break;
+            case event_kind::kConflictClosed:
+                if (conflict_value::outcome_of(f.value) == conflict_code::kFight && outside(conflict_value::id_of(f.value))) return true;
+                break;
+            default: break;
+        }
+    }
+    return false;
 }
 
 // P1446 (Iria §21.6.5): the insult of those who denied, closed by the proof seen.

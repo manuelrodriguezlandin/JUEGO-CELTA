@@ -1,0 +1,5 @@
+QA 4 (P1542): «acabó a golpes» va antes de «salió de la pelea con un golpe».
+opciones: --seed 23
++ Lo de la casa de Colupata [23] y la casa de Apana acabó a golpes
++ Colupata [23] salió de la pelea con un golpe
+~ salió de la pelea con un golpe.*acabó a golpes

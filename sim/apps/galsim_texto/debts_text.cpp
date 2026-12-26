@@ -31,6 +31,12 @@ namespace galsim::text {
 
 namespace {
 
+std::string lower_ascii(std::string_view text) {
+    std::string out(text);
+    for (char& c : out) c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
+    return out;
+}
+
 // «grano», «habas» or the crop for the seed (a loan of the class it gave most of).
 std::string_view lent_what(std::uint8_t food_class, bool seed) {
     using namespace food_code;
@@ -236,6 +242,11 @@ std::string TextGame::debt_event_line(const Event& e) const {
                 return "Se abre lo apartado de las casas para " + casa(e.object) + ": " + amount + " de grano, porque lo mandaste.";
             }
             if (!ours(e.subject) || !ours(e.object)) return {};
+            if (loan_value::field(e.value, 2) == loan_value::kOrderedSeed) {
+                // P1538 (Iria, calidad-0082 §17.15 3): the seed lent by your errand, always said (however small).
+                return capital(casa(e.subject)) + " presta simiente de " + std::string(lent_what(loan_value::field(e.value, 0), true)) + " a " +
+                       de_la(e.object) + ": la devolverá de la siega.";
+            }
             if (small_loan(e)) {
                 // P1278: only the first small one of the month between the two; the rest at the month's end.
                 const Date date = date_from_days(start_year, e.day);
@@ -427,9 +438,21 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
         return;
     }
     const bool lend = command == "prestar";
-    if (words.size() < 2 || words.size() > (lend ? 3U : 2U)) {
-        out << (lend ? "Escribe «prestar <casa que da> <casa que recibe> [semanas]».\n" : "Escribe «perdonar <casa a la que se debe> <casa que debe>».\n");
+    // P1538: «prestar <da> <recibe> simiente <cultivo>».
+    const bool seed = lend && words.size() == 4 && lower_ascii(words[2]) == "simiente";
+    if (words.size() < 2 || (words.size() > (lend ? 3U : 2U) && !seed)) {
+        out << (lend ? "Escribe «prestar <casa que da> <casa que recibe> [semanas]» o «prestar <casa que da> <casa que recibe> simiente <cultivo>».\n"
+                     : "Escribe «perdonar <casa a la que se debe> <casa que debe>».\n");
         return;
+    }
+    std::size_t crop = food_code::kCrops;
+    if (seed) {
+        static constexpr const char* kCropWord[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+        for (std::size_t c = 0; c < food_code::kCrops; ++c) crop = lower_ascii(words[3]) == kCropWord[c] ? c : crop;
+        if (crop == food_code::kCrops) {
+            out << "El cultivo: escanda, cebada, mijo, panizo o habas.\n";
+            return;
+        }
     }
     const std::span<const LarderHouse> houses = larder_->houses(castro_);
     const auto find = [&](std::string_view word) -> const LarderHouse* {
@@ -457,7 +480,7 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
         out << "Tienen que ser dos casas distintas.\n";
         return;
     }
-    std::int64_t weeks = 4;
+    std::int64_t weeks = seed ? 0 : 4;
     if (lend && words.size() == 3) {
         const std::string w(words[2]);
         weeks = w.size() == 1 && w[0] >= '1' && w[0] <= '8' ? w[0] - '0' : 0;
@@ -473,10 +496,38 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
         out << "La casa de " << name_a << " y la de " << name_b << " no son parientes: entre ellas no se presta, se cambia.\n";
         return;
     }
-    if (lend && a->food <= a->food_just) {
-        // The sure «no» (§16.5): nothing above its lo justo.
-        out << "La casa de " << name_a << " no tiene nada por encima de lo justo: te dirá que no.\n";
-        return;
+    if (lend) {
+        // The sure «no» as the core checks it (P686: FoodSystem::lend_can, one definition).
+        const std::vector<HouseFood> hf = food_->houses(world_, castro_);
+        const HouseFood* fa = nullptr;
+        const HouseFood* fb = nullptr;
+        for (const HouseFood& h : hf) {
+            fa = h.house == a->house ? &h : fa;
+            fb = h.house == b->house ? &h : fb;
+        }
+        if (fa == nullptr || fb == nullptr) {
+            out << "No encuentro esa casa: escribe el nombre de quien la encabeza, como en «despensa».\n";
+            return;
+        }
+        static constexpr const char* kCropWord[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+        if (seed && ((static_cast<unsigned>(b->seed_window) >> crop) & 1U) == 0) {
+            out << "Ya no es tiempo de sembrar " << kCropWord[crop] << ".\n";  // Iria, §17.15 3
+            return;
+        }
+        if (seed && food_->seed_lack(world_, castro_, *fb, crop) <= 0) {
+            out << "A la casa de " << name_b << " no le falta simiente de " << kCropWord[crop] << ".\n";
+            return;
+        }
+        if (food_->lend_can(world_, castro_, *fa, *fb, crop) <= 0) {
+            if (seed && fa->classes[crop] <= 0) {
+                out << "La casa de " << name_a << " no tiene simiente de " << kCropWord[crop] << " de sobra.\n";
+            } else if (seed) {
+                out << "Si la presta, la casa de " << name_a << " se queda corta para su propia siembra.\n";
+            } else {
+                out << "La casa de " << name_a << " no tiene nada por encima de lo justo: te dirá que no.\n";
+            }
+            return;
+        }
     }
     if (!lend) {
         const auto meets = [](std::span<const PersonId> v, std::span<const PersonId> m) {
@@ -495,19 +546,51 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
     request.target = a->house;
     request.params[0] = b->house;
     request.params[1] = lend ? weeks : 0;
+    request.params[2] = seed ? static_cast<std::int64_t>(crop) + 1 : 0;
     request.day = world_.days_elapsed() + 1;
     if (world_.submit_order(request) == kNoOrder) {
         out << "Mañana ya no cabe otro encargo.\n";
         return;
     }
     record_order(request);
-    if (lend) {
+    if (seed) {
+        static constexpr const char* kCropWord[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+        out << "Mañana se lo pides a la casa de " << name_a << ": que preste simiente de " << kCropWord[crop] << " a la de " << name_b
+            << ". Puede decir que no.\n";  // [→ IRIA]
+    } else if (lend) {
         out << "Mañana se lo pides a la casa de " << name_a << ": que preste a la de " << name_b << " hasta " << weeks
             << (weeks == 1 ? " semana" : " semanas") << " de comida. Puede decir que no.\n";
     } else {
         out << "Mañana se lo pides a la casa de " << name_a << ": que perdone lo que le debe la de " << name_b << ". Puede decir que no.\n";
     }
     (void)write_record(out);
+}
+
+std::string TextGame::house_typed(PersonId house) const {
+    std::string name = head_name(house_head(house));
+    if (larder_ != nullptr && larder_->enabled_for(castro_)) {
+        for (const LarderHouse& h : larder_->houses(castro_)) {
+            if (h.house == house) name = larder_house_name(h);
+        }
+    }
+    return name.find(' ') == std::string::npos ? name : std::to_string(house);
+}
+
+std::string TextGame::food_hint(PersonId house, std::size_t crop) const {
+    if (food_ == nullptr || larder_ == nullptr || !food_->enabled_for(castro_) || !larder_->enabled_for(castro_)) return {};
+    const std::vector<HouseFood> hs = food_->houses(world_, castro_);
+    const PersonId lender = food_->lend_suggestion(world_, castro_, hs, house, crop);
+    if (crop < food_code::kCrops) {
+        static constexpr const char* kCropWord[food_code::kCrops] = {"escanda", "cebada", "mijo", "panizo", "habas"};
+        if (lender == kNobody) return {};
+        // Iria, calidad-0082 §17.15 3.
+        return "La de " + head_name(house_head(lender)) + " tiene de sobra: «prestar " + house_typed(lender) + " " + house_typed(house) +
+               " simiente " + kCropWord[crop] + "».";
+    }
+    std::string hint;
+    if (lender != kNobody) hint = "«prestar " + house_typed(lender) + " " + house_typed(house) + "»";
+    if (food_->reserve_possible(world_, castro_, hs, house)) hint += (hint.empty() ? "" : " o ") + std::string("«abrir-reserva ") + house_typed(house) + "»";
+    return hint;
 }
 
 // «abrir-reserva <casa> [semanas]» (901): checked as the core will check it

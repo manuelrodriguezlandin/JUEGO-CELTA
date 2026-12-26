@@ -1155,6 +1155,10 @@ bool LifeSystem::talk_holds(const World& world, std::uint8_t c, const TalkLine& 
         if (name == "alguien_cuida") return n->cared != 0;
         return needs_->bedridden(f.about) && n->health != needs_code::kChest;
     }
+    if (name == "casa_no_llega") {
+        const std::optional<HouseFood> h = house_food(f.house != kNobody ? f.house : who);
+        return h && food_ != nullptr && !food_->reaches_harvest(world, castro_, *h);
+    }
     if (name == "se_saltan_comidas" || name == "casa_con_bellota" || name == "casa_sin_escasez") {
         const std::optional<HouseFood> h = house_food(f.house != kNobody ? f.house : who);
         if (!h) return false;
@@ -1418,7 +1422,13 @@ std::int64_t LifeSystem::rumor_wait(const World& world, const TalkFact& fact, Pe
 std::uint8_t LifeSystem::food_light(PersonId who) const {
     if (larder_ == nullptr || agenda_ == nullptr || who == kNobody || !larder_->enabled_for(castro_)) return larder_code::kNoColour;
     for (const LarderHouse& h : larder_->houses(castro_)) {
-        if (std::find(h.members.begin(), h.members.end(), who) != h.members.end()) return h.colour[larder_code::kFood];
+        if (std::find(h.members.begin(), h.members.end(), who) == h.members.end()) continue;
+        // P1535 (calidad-0082 §17.3): «no llega» only by the rule of the larder (reaches_harvest);
+        // «justa» for escasez and justo por ahora that reach; «bien» above.
+        const std::uint8_t st = h.state[larder_code::kFood];
+        if (st == larder_code::kNoState) return larder_code::kNoColour;
+        if (!h.reaches_harvest()) return larder_code::kRed;
+        return st <= larder_code::kTight ? larder_code::kAmber : larder_code::kGreen;
     }
     return larder_code::kNoColour;
 }
@@ -1551,6 +1561,9 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
     }
     std::vector<Pair> pairs;
     Fixed total;
+    // P1591: while her house keeps mourning, or at the door of a house in mourning, no gossip,
+    // work, assembly nor disputes of others (the offers of a hand go with the work).
+    const bool quiet = mourning_quiet(world, slot);
     for (const PersonId id : who) {
         const Fixed factor = speaker_factor(world, id);
         for (std::size_t i = 0; i < facts.size(); ++i) {
@@ -1563,6 +1576,10 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             const std::uint8_t tmpl = template_for(world, *facts[i], id);
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
+            if (quiet && (topic == talk_topic::kWork || topic == talk_topic::kAssembly || topic == talk_topic::kGossip ||
+                          topic == talk_topic::kDispute)) {
+                continue;
+            }
             // Never the same topic twice a day; one new request a day at most (§3).
             if (std::any_of(talks_.begin(), talks_.end(), [&](const TalkLine& l) { return l.topic == topic; })) continue;
             if (topic == talk_topic::kRequest && requests >= p.max_requests_day) continue;
@@ -1658,8 +1675,15 @@ bool LifeSystem::day_has_something(const World& world, bool body_cut) const {
 // at home and awake, tells a fact of another house she does not know yet (topics 2, 3,
 // 4, 6 and 8), as «se dice». It cuts (it is the only thing of the day). No second voice,
 // no weather, assembly nor requests. Without a candidate, nothing (nothing is made up).
+bool LifeSystem::mourning_quiet(const World& world, std::size_t slot) const {
+    if (agenda_ == nullptr || led_ == kNobody) return false;
+    return agenda_->mourning(led_, world.days_elapsed()) != nullptr ||
+           (slot == agenda_code::kEvening && agenda_->wake_of(led_) != kNobody);
+}
+
 void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<const PersonId> housemates) {
     if (evening.place != agenda_code::kHome || evening.activity == agenda_code::kNone) return;
+    if (mourning_quiet(world, agenda_code::kEvening)) return;  // P1591: no evening «of a day with nothing» in mourning
     const TalkData& talk = *data_.talk;
     const std::int64_t today = world.days_elapsed();
     constexpr std::size_t kSlot = agenda_code::kEvening;

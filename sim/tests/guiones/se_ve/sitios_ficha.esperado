@@ -1,16 +1,19 @@
-Colocar, P1482 (construccion.md §5.8.2, 4): la ficha de un sitio, semilla 42.
+Colocar, P1482, P1603, P1604 y P1612 (construccion.md §5.8.2, 4): la ficha de un sitio, semilla 42. Desde P1609
+(«bueno» desde +1) el 6 es bueno, y el 11 lleva antes de sus razones la cabaña empezada de Reburrus (P1612).
 + SITIOS PARA LA CASA DE VECIUS
-+   * 23  bueno · abrigo
-+     10  malo · lo que queda
++   * 11  bueno · llano
++      1  malo · lo que queda
 + SITIO PARA LA CASA DE VECIUS · bueno
-+   [abrigo] Al abrigo del parapeto: menos leña en invierno.
 +   [llano] Suelo llano: se empieza a levantar enseguida.
-+   La casa: «Aquí estaremos bien.»
 +   [abrigo] Resguardado de donde viene la lluvia: algo menos de leña en invierno.
-+   La casa: «Preferiríamos el del abrigo.»
++   La casa: «Aquí estaremos bien.»
++   La casa: «Preferiríamos el llano.»
++   Aquí tiene empezada su cabaña la casa de Reburrus [7]: tendrá que volver a empezarla en otro sitio.
+1   Ya está empezada aquí.
 + SITIO PARA LA CASA DE VECIUS · malo
 +   [llano] En cuesta: hay que allanar antes de levantar.
-+   La casa: «Aquí lo pasaremos mal. Preferiríamos el del abrigo.»
++   [abrigo] En el borde, de cara a la lluvia: más leña en invierno.
++   La casa: «Aquí lo pasaremos mal. Preferiríamos el llano.»
 + Aquí ya se va a levantar otra.
 + No hay ningún sitio con ese número para esa casa.
 - (ramo)

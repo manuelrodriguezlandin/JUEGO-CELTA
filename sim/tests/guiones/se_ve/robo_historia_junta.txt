@@ -1,0 +1,16 @@
+# P1607 (ADR 0063 §21.35): la historia de un robo es una entrada de su bloque de Novedades,
+# con la fecha de su primer paso delante y cada paso debajo, con su día solo si cambia.
+# Semilla 23 sin --pruebas, el principio de robo_caso_cerrado: el robo del 1-XI-300, la
+# partida que llega tarde y la reclamación del 2-XI, y el «se queda así» del 8-XI.
+# Colocar QA 6 (P1614, el agua por bocas): la fundación cambia y con ella los sorteos del robo;
+# con este encargo del primer día la historia vuelve a ser la de Colupata [23].
+encargo 43 explorar monte 3
+meta 1
+zona sugerir
+seguir
+seguir hasta aviso
+seguir
+seguir
+seguir hasta aviso
+seguir
+fin

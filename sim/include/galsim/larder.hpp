@@ -337,6 +337,10 @@ struct LarderHouse {
     std::int64_t reserve = 0;
     std::int64_t food_just = 0;    // kcal: lo justo (§15.3, P902; less the sown floor, P1015)
     std::int64_t food_margin = 0;  // kcal: el margen
+    // QA 4 (calidad-0082 §17.3, P1535): J0, lo justo to the harvest without the
+    // floor of dias_minimos_comida in its last days (= food_just further off).
+    // Never shown as a figure: it only decides «llega / no llega» (reaches_harvest).
+    std::int64_t food_reach = 0;
     std::int64_t days_to_harvest = 0;
     // E1c (P1015): the floor of what the beans and millets in the ground give
     // before the harvest (kcal, FoodSystem::sown_floor), taken off lo justo,
@@ -395,6 +399,17 @@ struct LarderHouse {
     std::int64_t arrow_kcal = 0;
     std::int32_t arrow_days = 0;
     std::int32_t history = 0;
+    // P1535 (rule 2): the one definition of «llega a la siega» on every screen,
+    // the cut (P1536), the concord's words and the replies of the chats: what
+    // the state counts (food with the acorns) covers J0.
+    bool reaches_harvest() const noexcept { return need_day <= 0 || food >= food_reach; }
+    // P1535, P1536: the days its food lasts, one count for the date said and the second cut: the
+    // amount over the falling arrow (P1296), or at full ration with no falling arrow.
+    std::int64_t days_left() const noexcept {
+        const std::int64_t falls = arrow_days > 0 && arrow_kcal < 0 ? -arrow_kcal / arrow_days : 0;
+        const std::int64_t per_day = falls > 0 ? falls : need_day;
+        return per_day > 0 ? std::max<std::int64_t>(0, food) / per_day : 0;
+    }
 };
 
 // Despensa v2, D2 (§4.7, P1380): the history. A point is what the core
@@ -611,7 +626,7 @@ struct LarderWarning {
     // P1021: the house trusts the player less than confianza_una_cifra (read
     // only when a warning comes out): the organizer hears it as a rumour.
     bool rumour = false;
-    std::int64_t runs_out = 0;  // kWarnCastro: the world day the food runs out
+    std::int64_t runs_out = 0;  // kWarnCastro: the world day the food runs out; kWarnScarce: 1 if it reaches the harvest (P1535)
 };
 
 class LarderSystem final : public System {
@@ -699,21 +714,26 @@ public:
     std::int64_t kcal_per_kg(std::size_t food_class) const noexcept;
     std::int64_t kg_of_class(std::size_t food_class, std::int64_t kcal) const noexcept;
     std::int64_t kg_of_acorns(std::int64_t kcal) const noexcept;
-    // P1200: the food of a house in real kilos, without acorns or seed: the
-    // grams of each class of «de qué» (grain, beans and meat) summed, and of
+    // P1200: the food of a house in real kilos without acorns or seed (grain_kg:
+    // the grams of each class of «de qué», grain, beans and meat, summed), and of
     // each class (rounded to the nearest kilo; ±1 kg each against the total).
+    // QA 4 (calidad-0082 §17.5, P1537): food_kg is what the state counts, the
+    // same with the acorns (their grams added): the one amount every screen
+    // puts beside lo justo.
     std::int64_t class_grams(const LarderHouse& house, std::size_t food_class) const noexcept;
     std::int64_t class_kg(const LarderHouse& house, std::size_t food_class) const noexcept;
+    std::int64_t grain_kg(const LarderHouse& house) const noexcept;
     std::int64_t food_kg(const LarderHouse& house) const noexcept;
     // P1211 (E2c): `kcal` of the house's food turned into real kilos with the
     // house's factor today (the grams of «Comida» over its kcal; the grain's
     // kcal_por_kg without food). Rounded to the nearest kilo. Only on demand
     // (the card, the criteria): never in observe (P1213).
     std::int64_t real_kg(const LarderHouse& house, std::int64_t kcal) const noexcept;
-    // Lo justo and el margen of the food in real kilos: what the acorns, the
-    // milk and the wild food do not cover, with the factor (so that «Comida ≥ lo justo» is exactly the kcal
-    // of the core, P1211), each rounded once (P1214).
-    // The kcal outside «Comida» that cover lo justo: acorns, milk and the wild food.
+    // Lo justo and el margen of the food in real kilos: what the milk and the
+    // wild food do not cover (P1537: the acorns are in «Comida»), with the factor
+    // (so that «Comida ≥ lo justo» is exactly the kcal of the core, P1211), each
+    // rounded once (P1214). The kcal outside «Comida» that cover lo justo: the
+    // milk and the wild food (shown in days of the house).
     std::int64_t outside_comida(const LarderHouse& house) const noexcept;
     std::int64_t just_kg(const LarderHouse& house) const noexcept;
     std::int64_t margin_kg(const LarderHouse& house) const noexcept;

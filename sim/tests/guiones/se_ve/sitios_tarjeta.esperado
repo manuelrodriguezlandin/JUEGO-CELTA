@@ -1,10 +1,17 @@
-Colocar, P1480 (construccion.md §5.8.2, 5): la tarjeta del año 1, semilla 42.
+Colocar, P1480 y P1604 (construccion.md §5.8.2, 5): la tarjeta del año 1, semilla 42; las cabañas empezadas no viajan.
 1 LAS CABAÑAS DEL CERRO NUEVO
 + Cada casa levanta la suya. Hay sitio para todas, pero no todos los sitios son iguales:
 + lo que das a una casa, se lo quitas a otra.
-+   Casa de Vecius · cuatro en casa, una criatura · prefiere el del abrigo → sin elegir
-+   Casa de Alluquius [18] · cinco en casa, dos criaturas · prefiere el del abrigo → sin elegir
-1     (Reburrus y Alluquius querían el mismo.)
+1 Las cabañas ya están empezadas: la que cambies de sitio vuelve a empezar, y de la madera y el barro
++ juntados solo se aprovecha la mitad.
+QA 6, P1613 (Iria §5.8.3): una línea por sitio disputado encima de las casas, y en cada casa su segunda opción.
++   Casa de Vecius · cuatro en casa, una criatura · prefiere el llano (11)
++ si no, el llano (5) → sin elegir
++   Casa de Alluquius [18] · cinco en casa, dos criaturas · prefiere el de junto al agua (11)
++ si no, el llano (5) → sin elegir
+1 El sitio 11, el llano, lo quieren seis casas: solo una puede tenerlo.
+1 El sitio 5, el llano, lo quieren tres casas: solo una puede tenerlo.
+- querían el mismo
 + Si no eliges, mañana cada casa irá al sitio que prefiere.
 + «sitios <casa>» enseña sus sitios y «sitio <casa> <n.º>» le da uno.
 ~ [Ss]olar

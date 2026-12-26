@@ -48,6 +48,8 @@ BAKE_DIR = os.path.join(GAME_DIR, "Fuentes", "Terreno")
 BAKE = os.path.join(BAKE_DIR, "terreno.json")
 ALTO = os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro", "manifiesto.json")
 ALTO_DIR = "/Game/Castro/AltoDoCastro"
+# Cull distance per plant shape in m (0 = none), hand-written data next to the bake.
+CULL = os.path.join(BAKE_DIR, "corte_plantas.json")
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"
@@ -424,7 +426,7 @@ def draw_paths_line(meshes):
         len(with_nanite), len(single), ", ".join(single) or "ninguna")
 
 
-def place_plants(actors, bake):
+def place_plants(actors, bake, cull):
     placed, stand_ins, groups = 0, [], 0
     for key, group in sorted(bake["plantas"]["especies"].items()):
         found = [path for path in group.get("mallas", []) if asset_exists(path)]
@@ -450,7 +452,15 @@ def place_plants(actors, bake):
                                                    unreal.Vector(*scale)))
         label = "Veg_" + key + ("" if real else "_SUSTITUTO")
         actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), label)
-        add_transforms(add_instanced(actor, mesh, material), transforms)
+        component = add_instanced(actor, mesh, material)
+        metres = cull.get(group["forma"], 0)
+        if metres > 0:
+            # Fade starts at 80 % so the cut is a dissolve, not a pop (needs the material's dither on real meshes).
+            try:
+                component.set_cull_distances(int(metres * 80), int(metres * 100))
+            except Exception as error:  # noqa: BLE001
+                warn("cull distance of %s (%s)" % (label, error))
+        add_transforms(component, transforms)
         placed += len(transforms)
         groups += 1
     return placed, groups, stand_ins
@@ -558,7 +568,12 @@ def main():
     material = layer_material(bake, textures)
     relief = relief_actor(actors)
     relief.static_mesh_component.set_material(0, material)
-    plants, groups, stand_ins = place_plants(actors, bake)
+    if not os.path.isfile(CULL):
+        raise Failure("no existe %s" % CULL)
+    with open(CULL, encoding="utf-8") as f:
+        cull = json.load(f)["corte_m"]
+    plants, groups, stand_ins = place_plants(actors, bake, cull)
+    cull_line = ", ".join("%s %s" % (k, ("%d m" % v) if v else "sin corte") for k, v in sorted(cull.items()))
     points, bends = place_points(actors, bake)
     huts, huts_ok = place_huts(actors, bake)
     banks = place_banks(actors, bake)
@@ -574,9 +589,9 @@ def main():
     if alto < alto_rows:
         problems.append("Alto do Castro sin importar (cabanas.ps1)")
     summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
-               "cabanas de vista previa %d; lindes %d tramos; Alto do Castro %d de %d piezas; navegacion %s; %s; guardado %s" % (
+               "corte de plantas: %s; cabanas de vista previa %d; lindes %d tramos; Alto do Castro %d de %d piezas; navegacion %s; %s; guardado %s" % (
                    len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
-                   huts, banks, alto, alto_rows, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
+                   cull_line, huts, banks, alto, alto_rows, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
     if problems:
         raise Failure(summary + "; " + "; ".join(problems))
     unreal.log("TERRENO: OK " + summary)

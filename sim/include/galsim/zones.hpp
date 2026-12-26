@@ -552,6 +552,12 @@ public:
     std::pair<Fixed, Fixed> season_range(const Zone& zone, std::int32_t month, const AgendaSystem& agenda) const;
     // The zone a person worked in a slot today (after on_day), or kNoZone.
     ZoneId worked_zone(PersonId id, std::size_t slot) const noexcept;
+    // DU12a (ADR 0033): today's zone and site of each person and slot as bytes,
+    // out of the world's save and hash, for the text's envelope («hoy:» of
+    // «zonas» after loading). load_day rejects bytes that do not fit the loaded
+    // `world` and then keeps nothing (day_memory.cpp).
+    std::vector<std::byte> save_day() const;
+    bool load_day(const World& world, std::span<const std::byte> bytes);
     // The site a person worked on in a slot today (morning 0, afternoon 1;
     // after on_day): its zone's, or where its work falls (the default site of
     // its place and kind, the house's field of the mountain); 0xFF when the
@@ -566,7 +572,9 @@ public:
     std::vector<OrderRequest> suggested(const World& world, SettlementId settlement, std::int64_t day) const;
     // After a "no" to a field (P514): someone of the house most likely to say
     // yes (no field, with arms, the most trust), other than the house of
-    // `refused`; kNobody if none.
+    // `refused`; kNobody if none. P1540 (calidad-0082 §17.8): never a house
+    // that said no to a field of the same site (and has not taken one since)
+    // nor one with the sure «no» (yes_chance 0).
     PersonId house_to_offer(const World& world, const Zone& zone, PersonId refused) const;
     // Fields that fit a site (its hectares / hectareas_campo_casa, at least
     // one) and the open fields on it.

@@ -1,5 +1,8 @@
 # QA 2 del robo, punto 1 (Iria §21.12.1, P1462 §21.12.2): si no los alcanzan, no se dice
 # quiénes eran. Semilla 42: robo del 13-IV sin oír, con lluvia; se junta a cuatro.
+# Colocar QA 6 (P1614, el agua por bocas): la fundación cambia y con ella el índice de los sucesos que
+# sortea el rastro; «meta ninguna» (una orden del primer día, sin efecto en el castro) lo devuelve.
+meta ninguna
 seguir hasta aviso
 perseguir juntar 4
 dia

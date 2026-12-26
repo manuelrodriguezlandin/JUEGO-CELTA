@@ -580,6 +580,7 @@ inline constexpr std::uint8_t kReserve = 2;    // la reserva del castro abierta 
 inline constexpr std::uint8_t kSeed = 3;       // simiente (P1067)
 inline constexpr std::uint8_t kLife = 4;       // Una vida: your house asked (903)
 inline constexpr std::uint8_t kNoReturn = 5;   // sin devolver (P1074: a house that cannot work)
+inline constexpr std::uint8_t kOrderedSeed = 6;  // encargo tuyo de simiente (900 with a crop, P1538)
 // Reasons of a refusal (kLoanRefused).
 inline constexpr std::uint8_t kNoSpare = 0;    // no le sobra
 inline constexpr std::uint8_t kSaidNo = 1;     // dijo que no
@@ -808,11 +809,22 @@ public:
     std::vector<HouseFood> houses_processed(const World& world, SettlementId settlement) const;
     // The same into `out`, keeping the memory of its vectors (the larder, every day; DV8).
     void houses_processed(const World& world, SettlementId settlement, std::vector<HouseFood>& out) const;
+    // DU12a (ADR 0033): those groups as bytes, out of the world's save and hash,
+    // for the text's envelope, so that a loaded game reads the day it was saved
+    // as without cutting (the concord, the larder's cover). load_day rejects
+    // bytes that do not fit the loaded `world` and then keeps nothing (day_memory.cpp).
+    std::vector<std::byte> save_day() const;
+    bool load_day(const World& world, std::span<const std::byte> bytes);
     // E2e: the houses as the food grouped them today with their lo justo, el
     // margen and what the castro could give each one (empty if the food did not
     // process `settlement` today). For the prestige's causes 15 and 16; read only.
     // Without `with_could`, `hungry` and `could` stay empty (the concord, P1350: no kinship per pair).
     CastroCover cover_today(const World& world, SettlementId settlement, bool with_could = true) const;
+    // Iria (QA 4 of the food, 2c-3): «no les llega hasta la siega» of a house by the core's own count,
+    // the larder's J0 (larder.cpp: lo justo without the floor of dias_minimos_comida in its last days)
+    // with just_kcal's floor; pure, for the talk condition casa_no_llega (a template drawn by the core
+    // never reads the larder, whose memory is not saved).
+    bool reaches_harvest(const World& world, SettlementId sid, const HouseFood& house) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.
@@ -992,6 +1004,28 @@ public:
     // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
     // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
     std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
+    // QA 4 (calidad-0082 §17.2, §17.6; P1531, P1538): what house `a` could
+    // lend house `b` by the order 900 as the core checks it before its draw
+    // (kcal; 0: the sure «no»: not kin, nothing above its lo justo or, for
+    // the seed of `crop` (< kCrops), nothing of that grain above its own seed
+    // and margin, or `b` lacks none of it). One definition for the order, the
+    // text's checks (P686) and the suggestion beside a stop.
+    std::int64_t lend_can(const World& world, SettlementId sid, const HouseFood& a, const HouseFood& b,
+                          std::size_t crop = food_code::kCrops) const;
+    // The house (lowest member) that could lend most to house `b` (lend_can),
+    // or kNobody; `houses` as houses(world, sid) gives them.
+    PersonId lend_suggestion(const World& world, SettlementId sid, std::span<const HouseFood> houses, PersonId b,
+                             std::size_t crop = food_code::kCrops) const;
+    // What house `b` lacks of the seed of `crop` for its sowing (kcal of that grain; 0 if none).
+    std::int64_t seed_lack(const World& world, SettlementId sid, const HouseFood& b, std::size_t crop) const {
+        return std::max<std::int64_t>(0, seed_lack_spare(world, sid, b, crop).first);
+    }
+    // P1538: today is within pedir_simiente_dias before the sowing of `crop`
+    // (the window where the kin are asked for seed, lend_week step 3).
+    bool in_seed_ask_window(const World& world, std::size_t crop) const;
+    // P1536: the order 901 for house `b` would pass its checks today (something
+    // set aside by the other houses and the prestige to open it).
+    bool reserve_possible(const World& world, SettlementId sid, std::span<const HouseFood> houses, PersonId b) const;
     // The same bond for the pairs of a castro's houses (ADR 0041): the heads
     // once, and the kin of each house found once, going up to its ancestors and
     // down to their descendants, instead of a kinship per pair. grade(a, b) is
@@ -1147,6 +1181,7 @@ public:
     // The larder's data (lo justo and el margen of E1 for the help: the
     // donor knows its own exactly; may be null: 14 days and 25 %).
     void set_larder_data(const LarderData* larder) noexcept { larder_ = larder; }
+    const LarderData* larder_data() const noexcept { return larder_; }
     // E2d (901): the prestige it costs to open the reserve (can_spend).
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
     // E2d, Una vida (§16.6): who the player is (read only; null or El común: nothing changes).

@@ -2,9 +2,9 @@
 
 _Uxía (QA), 25-12-2026. Para `demo-unreal.md` §16.6 (DU12a) y §16.3 (el inventario del «¿por qué?»). Guion: `docs/qa/du12-cinco-cosas-raras.txt` (no está en ctest)._
 
-**La partida:** semilla 42 (la de siempre), El común, **14 de marzo de 299 a. C., día 359** (invierno, a seis días de la asamblea de primavera del año 2), huella `4a3422e16e366414`. Comprobado con `galsim_texto` de `main` + `claude/vigilant-euler-9wrezh` el 25-12; si cambia el núcleo o `data/`, hay que volver a mirar las cinco (la tabla dice dónde).
+**La partida:** semilla 42 (la de siempre), El común, **14 de marzo de 299 a. C., día 359** (invierno, a seis días de la asamblea de primavera del año 2), huella `7030329c3abe65fb` desde colocar (antes `4a3422e16e366414`; las cinco siguen igual). Comprobado con `galsim_texto` de `main` + `claude/vigilant-euler-9wrezh` el 25-12 y otra vez el 26-12 (QA 6); si cambia el núcleo o `data/`, hay que volver a mirar las cinco (la tabla dice dónde).
 
-**Cómo jugarla:** `cat docs/qa/du12-cinco-cosas-raras.txt - | galsim_texto` (el guion juega hasta el día 359, enseña `obras`, `zonas`, `despensa Vecius` y `gente`, y deja seguir con el teclado). Para la prueba de verdad, el director no debería ver lo que ha salido por pantalla: mejor limpiar la pantalla tras el guion y empezar con un `parte`. **No usar `--cargar du12.partida`** (el guion la guarda igual): al cargarla se pierde lo que hace falta (fallos abajo).
+**Cómo jugarla:** desde el 26-12 (DU12a arreglado, QA 6), `galsim_texto --cargar docs/qa/du12.partida`: sale el parte del día con sus Novedades, la concordia «tensa» y `obras` con su causa, byte a byte como de corrido. **No escribas `parte` nada más cargar:** da un parte nuevo «Sin novedades.» y `novedades` pasa a decir «El último parte no trajo novedades.» (pasa igual de corrido; fallo en `qa6-colocar-y-robo-junto.md`). Si se borra la pantalla, usar `novedades`, no `parte`. La otra vía sigue valiendo: `cat docs/qa/du12-cinco-cosas-raras.txt - | galsim_texto`.
 
 **Prueba (DU12a):** el director, con la partida cargada y sin preguntar, señala la causa de cada una en 5 minutos y la dice con sus palabras. Cumple con 4 de 5.
 
@@ -22,7 +22,7 @@ _Uxía (QA), 25-12-2026. Para `demo-unreal.md` §16.6 (DU12a) y §16.3 (el inven
 
 **Para Antía y Roi (`texto_porque`):** de las cinco, tres tienen la causa en el texto de hoy (1, 2, 4), una a medias (5) y una sin causa (3). Con lo de hoy el director solo podría llegar a 3–4 de 5, y la 3 solo leyendo la concordia. Dos peticiones: (a) la «siega corta» de Iria, porque es la causa más común de una casa justa en el año 1; (b) que «Prestigio» diga también lo gastado desde el último cierre («mandaste a Reburrus [7] después de que dijera que no»), que es la frase 2 de la confianza de Iria.
 
-**Fallos que salen al cargar `du12.partida` (QA · Uxía; a Antía):**
+**Fallos que salían al cargar `du12.partida` (QA · Uxía; a Antía; los cuatro arreglados, comprobado en la QA 6 del 26-12):**
 1. **Las Novedades del día desaparecen** («Sin novedades.», y `novedades`: «El último parte no trajo novedades»). Se pierden las causas 2 y 5. Si U2b carga una partida para DU12, la mitad de los «¿por qué?» que leen el parte quedan vacíos.
 2. **La concordia cambia al cargar:** antes de guardar, «tensa (a los de Vecius no les llega hasta la siega y los de Deocena van sobrados)»; tras cargar, «buena». Con `--repetir` sale «tensa». Algo derivado de la concordia no se rehace al cargar (`after_load`) o la cabecera la lee de otra memoria.
 3. **`obras` pierde el detalle de la causa:** antes, «falta gente: Deocena está con el ganado.»; tras cargar, «falta gente.». Lo que hace cada uno (la agenda del día) no está tras cargar.

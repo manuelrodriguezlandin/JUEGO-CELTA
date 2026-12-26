@@ -454,9 +454,11 @@ TEST_CASE("After the first report, the day tells what changed since the last one
     std::ostringstream full;
     REQUIRE(game->execute("hoy", full));
     CHECK(full.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    // P1624 (G1): «parte» repeats the last report as it came out, its table «Hoy» too.
     std::ostringstream again;
     REQUIRE(game->execute("parte", again));
-    CHECK(again.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    CHECK(again.str() == game->last_report().text);
+    CHECK(again.str().find("Hoy en Castrolandín, respecto al último parte: ") != std::string::npos);
 }
 
 namespace {
@@ -517,7 +519,7 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{7};  // envelope format 7 (6 is today's: colocar, P1487; 5 the larder's memory, despensa v2 D2)
+    bad[4] = std::byte{8};  // envelope format 8 (7 is today's: the last day of the text, DU12a; 6 colocar, P1487)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;
@@ -1612,6 +1614,8 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     text::GameOptions o = options(42);
     o.founding.mode = play_mode::kLife;
     o.founding.neighbours = true;
+    // A history of before colocar's QA 6 (P1614 moves the founding and the rain of the trail): the first free solar.
+    o.founding.sites = false;
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
@@ -1694,7 +1698,8 @@ TEST_CASE("QA 1 of 4b (PT1, P1098): the lines of the war are never cut by «… 
     std::size_t grave = 0;
     for (const text::TextGame::NewsLine& n : game->last_report().news) {
         if (!n.kept) continue;
-        ++grave;
+        // P1607: a theft's story is one entry, its steps on lines of their own.
+        grave += 1 + static_cast<std::size_t>(std::count(n.text.begin(), n.text.end(), '\n'));
         CHECK(n.shown);
         const std::size_t at = out.find(n.text);
         CHECK(at != std::string::npos);

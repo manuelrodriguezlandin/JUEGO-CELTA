@@ -75,6 +75,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 
 Lo de §1–§3 de abajo se hizo en el PC del hermano. Para el portátil hay un script que hace casi todo solo: `tools/unreal/instalar_portatil.ps1`. Se puede repetir cuando quieras: lo que ya está instalado no lo toca y nunca borra nada.
 
+> **25-12-2026, noche: resultado de `-SoloComprobar` en el portátil (`LAPTOP-EL4OODVA`): NO LLEGA.** Windows 11 Home 26H2 (26300, verde); i7-1355U, 10 núcleos y 12 hilos (verde); 16 GB (amarillo); **gráfica Intel Iris Xe integrada, 2 GB compartidos (rojo)**; SSD NVMe WD SN560 con 681 GB libres (verde). El script se bajó con `Invoke-WebRequest` (el navegador no lo había guardado en Descargas). Dónde se hace Unreal: pregunta 57 de `pendientes.md`. Instalar sin Unreal para compilar y leer fuentes: pregunta 58 (con `-Forzar -SinEpic`).
+
 ### 1.1 Lo que haces tú (15 minutos de tu tiempo; el resto, esperar)
 
 1. **Enchufa el portátil** a la corriente y conéctalo a internet.
@@ -529,6 +531,8 @@ NumUnusedShaderCompilingThreads=6
 5. Si se rehace el terreno (`terreno.ps1`, §3.15), la línea `TERRENO: OK` dice `sin Nanite: N con Nanite (malla de reserva), M sin LOD (…)`: lo que lleva Nanite se ve en el portátil con su malla de reserva, más tosca, y lo que no tiene LOD pesa más de lo debido. Es para Xoán, no un error.
 
 **Riesgos que solo se ven en el portátil:** que el *commandlet* con `-dx11` no compile el material del relieve (entonces, `-Modo editor`, sin gráficos); que la Iris Xe no arranque ni con DirectX 11 (se apunta el error del registro); que 2 GB no lleguen y salgan avisos de `Texture streaming pool over budget` (entonces, `r.Streaming.PoolSize` más bajo en `primera.ps1`, para Antía).
+
+**¿Caben las texturas en los 512 MB del modo portátil? Sí, con margen (Xoán, 25-12; `tools/render/presupuesto_vista.py`).** Hoy el proyecto solo trae texturas pequeñas (capas del suelo, huellas, carteles de las matas, solares: menos de 60 MB); la interfaz y los retratos (unos 36 MB) no cuentan en la reserva porque no se transmiten por partes. Lo que pesará son los juegos de biblioteca (color, normal y rugosidad) que se pongan en el PC: unos 16 propios a la vista, 7 del suelo y unos 20 de las plantas de Fab. Con `r.Streaming.MipBias 1` y 1280 × 720, la vista del gestor pide unos **70 MB** y la de Una vida unos **275 MB**; en alta a 1080p sin rebaja, cerca de 1,1 GB (para la RX 7600, bien). **Lo que hay que vigilar** es U4: las caras MetaHuman pueden sumar 100–200 MB de cerca. Si entonces sale `Texture streaming pool over budget` en el portátil, se baja **solo en `-Portatil`** y en este orden: `r.Streaming.MipBias 2`; `r.SkeletalMeshLODBias 1` (las caras y el ganado un LOD más lejos); y, si aún no cabe, un perfil de dispositivo del portátil con `MaxLODSize` 1024 para los grupos World, WorldNormalMap, Foliage y Character. Nada se rebaja en las texturas originales (0090 §3).
 
 **En el PC del hermano (RX 7600; sin `-Portatil`).** La medida de verdad, en baja y, si cumple, en media y en alta:
 ```powershell
@@ -1321,3 +1325,56 @@ Con el repositorio público, las comprobaciones automáticas (CI) son gratis y s
 4. Avísanos en el chat. El estudio relanza la CI y comprueba que pasa en Linux y Windows.
 
 Si lo prefieres privado, la alternativa es subir el límite de gasto en **Settings → Billing and licensing → Budgets and alerts** y revisar la tarjeta en **Payment information**.
+
+## 9. ⏳ La sesión de lo visual en el PC del hermano (decisión 0090; Xoán, 25-12-2026)
+
+Una sesión por hito (U3, U4 y U5), hecha de una vez. El director solo lanza las órdenes y deja el PC a la sesión de Claude Code (§0); la sesión afina, mide y guarda una captura por punto en `game\Saved\Capturas\hermano_<hito>_<n.º>.png`. Xoán las juzga después contra sus láminas de `docs/capturas/render/` (la misma hora y el mismo sitio). Nada de esto se puede juzgar en el portátil (Iris Xe, modo portátil).
+
+**Cómo se juzga siempre.** Cada plano con `CsvProfile Frames=1800` como en §3.11: **p95 del fotograma ≤ 33,3 ms** a 1080p (0074) y memoria de vídeo ≤ 7 GB de 8 (`stat RHI`, demo-unreal §3). Cada ajuste visual se mide encendido y apagado y se apuntan los ms que cuesta. El orden de lo que se apaga si no cabe: primero la niebla volumétrica, luego la densidad de matas lejos, luego las sombras virtuales (a mapas en cascada) y, lo último, Lumen.
+
+**Antes de la primera sesión (U3), en el portátil o en la nube:**
+- El PC del hermano se limpió el 19-12: hay que **reinstalar** Unreal 5.9 y Visual Studio como en §2–§3, o llevar la carpeta del portátil.
+- **Las plantas de Fab, con LOD.** Hoy no hay ninguna en el proyecto (en su lugar salen conos y esferas del motor, o las matas de Xoán). Al bajarlas (§7.3) se coge de cada especie la versión **con cadena de LOD y cartel lejano** (los Megascans de siempre: aliso, avellano, sauco, helecho), no solo la Megaplant con Nanite. Sin Nanite (el portátil), una Megaplant se pinta con su malla de reserva y sin LOD: con los 12 000 robles que caben en el plano A serían **130–320 M de triángulos** (estimación de `tools/render/presupuesto_vista.py`, [SIN VERIFICAR] hasta abrir una), frente a unos **6 M** con LOD. Se apunta en `docs/licencias.md` la fecha y la versión de cada una. El roble y la queiroga solo están como Megaplant: si no traen LOD en la 5.9, Xoán les hace el cartel lejano como el de las matas.
+- **Distancias de corte** de las plantas en `terreno_nivel.py` (Antía): hoy las 110 000 matas y árboles no tienen ninguna. Propuesta: matas 350 m, arbustos 700 m, árboles sin corte, tocones 150 m.
+
+### 9.1 Sesión de U3 (tras el 7-5-2027): el plano A, la croa y el interior
+
+| N.º | Qué mirar | Cómo se juzga |
+|---|---|---|
+| 1 | **Fps de los planos A, B y C** en alta, y media si alta no cabe | p95 ≤ 33,3 ms y vídeo ≤ 7 GB; se apunta la media, el hilo del juego y la GPU. Si manda `GameThreadTime`, es para Antía, no para el arte |
+| 2 | **Luz y exposición de día**: el sol de mediodía, la tarde baja y el día nublado (el más gallego) | La exposición, con rango fijo (EV100 mínimo y máximo, sin que «bombee» al girar). El cielo nublado no se quema a blanco; la sombra bajo el alero y de los robles conserva color. El granito y el brezo de la cubierta se leen con textura al sol y a la sombra, como en `cabana-dia.jpg` |
+| 3 | **La noche y la velada** | Oscuro de verdad, no un día azulado. Desde el plano A se cuentan las casas por el fuego de sus puertas. Al pasar del hogar a lo oscuro, la exposición tarda 1–2 s, sin saltos. Como `cabana-noche.jpg` |
+| 4 | **Lumen fuera** | Sin manchas que tiemblan al mover la cámara ni luz que se cuela por la junta del barro y la cubierta. Coste en ms frente a `r.DynamicGlobalIlluminationMethod 0` |
+| 5 | **Niebla**: la de altura y la volumétrica; la néboa de la mañana en la vega | La comarca se pierde a gris azulado como en las fotos de la zona; la costura entre el relieve fino y el lejano no se ve; la niebla de la vega queda abajo y no tapa la croa. Coste de la volumétrica |
+| 6 | **Sombras virtuales** | Ni parpadeo ni dientes en las matas y en la cubierta con la cámara a 40 m en marcha; coste frente a las de cascada |
+| 7 | **Densidad y saltos de LOD de la vegetación y los campos** | Al mover la cámara a la velocidad normal, ningún salto visible a menos de 50 m. Los campos pasan al LOD1 a unos 50 m y a la lámina a unos 120 m (nuevos tamaños de pantalla, 25-12); las matas, al cartel a unos 20–30 m. La mancha de monte y de bosque cuadra con la ortofoto y con `suelo-vegetacion.jpg` |
+| 8 | **Los campos en 4 estados** (criterio 4 de U3) bajo la luz de su mes | Sembrado, crecido, segado y rastrojo se distinguen desde el plano A también con nublado; nada de amarillo de trigal moderno en primavera |
+| 9 | **El interior del plano C**: la puerta como única luz de día, el hogar y el humo bajo el cono | El fondo en penumbra y el telar y el molino a la luz de la puerta (manifiesto de `Interiores`, «estados»). Sin luz de Lumen que atraviese la pared. El humo se ve contra la puerta y no llena la cabaña de gris. p95 del plano C. Si Lumen no cabe, luces falsas de rebote (riesgo 8 de demo-unreal) |
+| 10 | **Barro y hollín** con las texturas de biblioteca | El hollín (canal R), solo arriba por dentro y alrededor del hogar; el barro salpicado (G), en los 40 cm de abajo por fuera. Tras la lluvia, más oscuro y con brillo bajo |
+| 11 | **La cubierta** de brezo | Con el sol bajo, las hiladas hacen sombra y no brilla como plástico (rugosidad alta); el salto de LOD a 0,35 y 0,12 no se nota desde el plano A |
+| 12 | **El agua**: el regato y la fuente, si ya están en `Primera` | Agua oscura y parda, que refleja el cielo nublado; nada de azul de piscina. Hoy no hay agua en el nivel: si sigue sin haberla, se apunta |
+| 13 | **Las huellas** (U3c), en los tres pasos de lluvia | Se leen a 2–5 m y la tira del rastro sigue el camino pasados 15 m; el coste del relieve de la calca (POM) |
+| 14 | **El corte de las plantas** (`game/Fuentes/Terreno/corte_plantas.json`: matas y helechos 350 m, arbustos 700 m, tocones 150 m, árboles sin corte) | `TERRENO: OK` dice las distancias. Al alejar la cámara del gestor y girar, las matas y los arbustos se disuelven (fundido del 80 al 100 %) sin desaparecer de golpe ni dejar el monte calvo a media distancia; si salta, se sube la distancia en el JSON o se añade el fundido por píxeles al material de Fab |
+
+### 9.2 Sesión de U4 (tras el 18-6-2027): la gente de cerca
+
+| N.º | Qué mirar | Cómo se juzga |
+|---|---|---|
+| 1 | **Plano D**: tercera persona en la croa a la hora de comer, con todos cerca; y A, B y C otra vez | p95 ≤ 33,3 ms y vídeo ≤ 7 GB con las caras MetaHuman. Si no cabe, LOD más agresivo y pelo en tarjetas, no en hebras, lejos de la cámara |
+| 2 | **Las caras y la piel** a la luz del día nublado y del hogar | Piel con transluminación suave, sin cera ni maquillaje; las manos y las uñas de trabajo de la biblia (`indumentaria-y-aspecto.md` §2.12) |
+| 3 | **La lana**: de diario, mojada y con vendas | La mojada, más oscura y pesada; sin brillo de tela sintética |
+| 4 | **Herramientas a 40 cm** | El hierro forjado y la madera del mango con detalle a esa distancia (texturas de 2K que cargan), sin mipmaps borrosos (`stat streaming`, sin «over budget») |
+| 5 | **El interior de noche** (yacijas durmiendo): solo las brasas | Se distinguen las formas dormidas; la exposición no levanta la noche a día |
+| 6 | **El ganado de cerca** | El pelo y la lana con su color de la biblia (§3.4); las pezuñas con barro |
+
+### 9.3 Sesión de U5 (antes del 16-7-2027): la demo entera
+
+| N.º | Qué mirar | Cómo se juzga |
+|---|---|---|
+| 1 | **El recorrido de 10 minutos** grabado y los planos A–D, **en el paquete** (sin editor) | p95 ≤ 33,3 ms en todo; el paquete no rinde peor que el editor |
+| 2 | **La luz de las cuatro estaciones** | El sol de mediodía, a unos 24° en el solsticio de invierno y unos 71° en el de verano (latitud 42,6° N); el invierno más frío de color, no solo más oscuro |
+| 3 | **La quema de febrero**: fuego, humo y ceniza | Se ve desde el plano A; el humo se va con el viento del día; cuesta lo medido y no hunde el p95 |
+| 4 | **Las calidades del menú** (baja, media y alta) | Cada una cumple 0074 en el PC del hermano y apaga lo que dice el orden de arriba; nada se ve roto en baja |
+| 5 | **Las 20 capturas del pase de Iria** | En alta, con la misma exposición y el pie «reconstrucción» donde toque; sin nada que la lámina no tuviera |
+
+**Al acabar cada sesión:** las capturas y los CSV se suben a una rama `claude/pc-hermano-<hito>`, con una tabla de cada punto (ms, captura y «bien» o qué falla) al final de este apartado. Lo que haya que cambiar en las piezas, para Xoán; en los ajustes y el código, para Antía.

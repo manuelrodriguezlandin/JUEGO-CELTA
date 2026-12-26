@@ -315,7 +315,8 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
         const FoodVerdict v = food_verdict(house, t, false, true);
         j.object("comida");
         j.field("kcal", house.food);
-        j.field("kg", larder_->food_kg(house));
+        j.field("kg", larder_->food_kg(house));  // with the acorns (P1537)
+        j.field("llega_a_la_siega", house.reaches_harvest());  // P1535, rule 2
         j.field("lo_justo_kcal", house.food_just);
         j.field("margen_kcal", house.food_margin);
         j.field("lo_justo_kg", larder_->just_kg(house));

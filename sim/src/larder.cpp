@@ -917,29 +917,44 @@ std::int64_t LarderSystem::class_kg(const LarderHouse& house, std::size_t food_c
     return (class_grams(house, food_class) + 500) / 1000;
 }
 
-std::int64_t LarderSystem::food_kg(const LarderHouse& house) const noexcept {
+std::int64_t LarderSystem::grain_kg(const LarderHouse& house) const noexcept {
     std::int64_t grams = 0;
     for (std::size_t c = 0; c <= food_code::kClassMeat; ++c) grams += class_grams(house, c);
     return (grams + 500) / 1000;
 }
 
+namespace {
+// The grams and kcal of «Comida» (P1537: grain, beans, meat and the acorns).
+std::pair<std::int64_t, std::int64_t> comida_grams_kcal(const LarderSystem& l, const LarderHouse& house) {
+    std::int64_t grams = 0;
+    std::int64_t kcal = 0;
+    for (std::size_t c = 0; c <= food_code::kClassMeat; ++c) {
+        grams += l.class_grams(house, c);
+        kcal += std::max<std::int64_t>(0, house.classes[c]);
+    }
+    if (house.acorns > 0 && l.data().params.kcal_kg_acorn > 0) {
+        grams += house.acorns * 1000 / l.data().params.kcal_kg_acorn;
+        kcal += house.acorns;
+    }
+    return {grams, kcal};
+}
+}  // namespace
+
+std::int64_t LarderSystem::food_kg(const LarderHouse& house) const noexcept {
+    return (comida_grams_kcal(*this, house).first + 500) / 1000;
+}
+
 std::int64_t LarderSystem::real_kg(const LarderHouse& house, std::int64_t kcal) const noexcept {
     if (kcal <= 0) return 0;
-    std::int64_t grams = 0;
-    std::int64_t food_kcal = 0;
-    for (std::size_t c = 0; c <= food_code::kClassMeat; ++c) {
-        grams += class_grams(house, c);
-        food_kcal += std::max<std::int64_t>(0, house.classes[c]);
-    }
+    const auto [grams, food_kcal] = comida_grams_kcal(*this, house);
     if (grams <= 0 || food_kcal <= 0) return kg_of(kcal + (food_ != nullptr ? food_->data().params.kcal_per_kg.floor_int() / 2 : 0));
     return (food_classes::mul_div(kcal, grams, food_kcal) + 500) / 1000;
 }
 
-// What covers lo justo outside «Comida»: the acorns, and the milk and the
-// wild food in the house (shown in days, not in kilos).
+// What covers lo justo outside «Comida»: the milk and the wild food in the
+// house (shown in days, not in kilos); the acorns are in «Comida» (P1537).
 std::int64_t LarderSystem::outside_comida(const LarderHouse& house) const noexcept {
-    return house.acorns + std::max<std::int64_t>(0, house.classes[food_code::kClassMilk]) +
-           std::max<std::int64_t>(0, house.classes[food_code::kClassWild]);
+    return std::max<std::int64_t>(0, house.classes[food_code::kClassMilk]) + std::max<std::int64_t>(0, house.classes[food_code::kClassWild]);
 }
 
 std::int64_t LarderSystem::just_kg(const LarderHouse& house) const noexcept {
@@ -1187,6 +1202,8 @@ void LarderSystem::process(const World& world, Castro& castro) {
         const std::int64_t to_harvest =
             times(h.need_day * days_to_harvest, outside) - v.sown_floor - v.expected_milk - v.expected_meat;
         v.food_just = std::max(to_harvest, h.need_day * lp.min_food_days);
+        // P1535: J0, without the floor of the last dias_minimos_comida days.
+        v.food_reach = days_to_harvest < lp.min_food_days ? std::max<std::int64_t>(0, to_harvest) : v.food_just;
         v.food_margin = v.food_just + std::max(times(v.food_just, lp.food_margin), v.reserve_weeks * 7 * h.need_day);
         // Despensa v2 (P1361, P1362): the raya C, lo justo of the next
         // corto_plazo_dias days with the same count (never above J), and S,
@@ -1352,7 +1369,9 @@ void LarderSystem::process(const World& world, Castro& castro) {
         const std::size_t first_warning = castro.warnings.size();
         // warn() does nothing out of red with no warning standing (DV8: no call then).
         const auto warn_if = [&](std::size_t thing) {
-            if (v.colour[thing] == kRed || m.warned[thing]) warn(castro, m, thing, v.colour[thing], today, h.house);
+            // P1535 (calidad-0082 §17.3): «no le llega la comida hasta la siega» only if it does not reach (rule 2).
+            const std::uint8_t c = thing == kFood && v.colour[thing] == kRed && v.reaches_harvest() ? kAmber : v.colour[thing];
+            if (c == kRed || m.warned[thing]) warn(castro, m, thing, c, today, h.house);
         };
         warn_if(kFood);
         for (std::size_t c = 0; c < food_code::kCrops; ++c) warn_if(kSeedFirst + c);
@@ -1379,6 +1398,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
             w.day = today;
             w.kind = kWarnScarce;
             w.house = h.house;
+            w.runs_out = v.reaches_harvest() ? 1 : 0;
             castro.warnings.push_back(w);
             m.food_warned = today;
         }

@@ -12,9 +12,11 @@
 #include <vector>
 
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/construction.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/zones.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -94,12 +96,18 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kChase:
         case event_kind::kStanceChange:
         case event_kind::kAskToGo: return NewsInfo{1};
-        case event_kind::kWound: return person(e.subject, 1);
+        case event_kind::kWound:
+            // P1622: a cure goes with the health lines (joined from three); a sequel is what changes.
+            if (chase_code::wound_phase_of(e.value) == chase_code::kPhaseCured) return person(e.subject, 4, news_group::kWoundCured);
+            if (chase_code::wound_phase_of(e.value) == chase_code::kPhaseSequel) return person(e.subject, 3);
+            return person(e.subject, 1);
         case event_kind::kHerdInherited:
         case event_kind::kHerdDowry: return person(e.subject, 3);
         case event_kind::kAcornFull: return house(e.subject, 4, news_group::kAcornFull);
         case event_kind::kStockpile: return NewsInfo{4};  // P1352: what changes by itself
         case event_kind::kOrderRejected: return NewsInfo{2};
+        // P1540: a field a house does not want asks you to decide (block 2, with its order beside it).
+        case event_kind::kZoneOffered: return (e.value & 0xFF) == zone_code::kYes ? house(e.object, 3) : house(e.object, 2);
         default: return NewsInfo{3};
     }
 }
@@ -146,7 +154,8 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
         }
     }
     for (const auto& [key, indices] : kinds) {
-        if (indices.size() < 3) continue;
+        // P1544 (calidad-0082 §17.9): the routine of block 4 joins from two; blocks 1-3 from three.
+        if (indices.size() < (key.first == 4 ? 2U : 3U)) continue;
         const std::uint8_t group = key.second;
         std::int64_t first = news[indices.front()].day;
         std::int64_t last = first;
@@ -186,6 +195,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
             case news_group::kUnion: body = n + " parejas se juntan: " + names; break;
             case news_group::kMove: body = n + " personas cambian de castro: " + names; break;
             case news_group::kWorkOpened: body = "empiezan " + n + " obras: " + the_houses; break;
+            case news_group::kHutOpened: body = "van a levantar su cabaña: " + the_houses; break;  // P1616
             case news_group::kHousingOld: body = "duermen en " + settlement_name(mother_) + ": " + the_houses; break;
             case news_group::kHousingShelter: body = "duermen en un abrigo: " + the_houses; break;
             case news_group::kHousingKin: body = "duermen con parientes: " + the_houses; break;
@@ -195,13 +205,14 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
                        (fevers == 0 ? std::string(", ninguno con calentura") : ", " + std::to_string(fevers) + " con calentura") + ": " + names;
                 break;
             case news_group::kExhausted: body = "acaban el día agotados: " + names; break;
-            case news_group::kRation: body = "ven que la comida no llega a la siega y racionan: " + the_houses; break;
+            case news_group::kRation: body = "racionan y tiran de la bellota, por si no llegan a la siega: " + the_houses; break;  // P1535 ([→ IRIA])
             case news_group::kAcornFull: body = "ya tienen toda la bellota que pueden guardar: " + the_houses; break;
             case news_group::kFoodHelp: body = n + " veces una casa da comida a otra que se había quedado sin nada; reciben " + the_houses; break;
             case news_group::kSeedEaten: body = "se comen parte de la simiente: " + the_houses; break;
             case news_group::kPlainFeast: body = "celebran con lo de cada día, que no están para gastar: " + the_houses; break;
             case news_group::kSownLess: body = "siembran menos de lo que querían, que no les quedaba simiente: " + the_houses; break;
             case news_group::kLoan: body = n + " préstamos de grano entre casas parientes; reciben " + the_houses; break;
+            case news_group::kWoundCured: body = "ya están bien de sus heridas: " + names; break;
             case news_group::kTheftAway: body = "dicen que entre los de fuera se han robado ganado " + n + " veces"; break;
             default: continue;
         }
@@ -225,6 +236,92 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
         }
     }
     news.resize(w);
+}
+
+// P1607 (ADR 0063 §21.35): the lines of one theft are one entry of its block,
+// already placed by the day of its first step and in the order of the story
+// (the sort of report()). The first keeps its date in front; each next step
+// goes on its own line under it, with its date only if the day changes. The
+// interface gets the entry as one news line, its steps joined by «\n    »
+// (c_game.h, galsim_game_report_line).
+// §21.37: the same voice once, with how many said it again (P1622); a theft
+// before this parte starts with a heading (P1621); above kStoryLines, the
+// claim «por los golpes» and what came of it go apart with their own (P1620).
+void TextGame::join_stories(std::vector<NewsLine>& news, std::int64_t from_day) const {
+    const std::int32_t start = world_.config().start_year;
+    const auto plain = [&](const NewsLine& n) {
+        const std::string when = format_date_es(date_from_days(start, n.day)) + ": ";
+        return n.text.compare(0, when.size(), when) == 0 ? n.text.substr(when.size()) : n.text;
+    };
+    // One entry from the lines `at` (in order), under `heading` if any.
+    std::vector<NewsLine> out;
+    out.reserve(news.size());
+    const auto emit = [&](const std::vector<std::size_t>& at, const std::string& heading) {
+        if (at.empty()) return;
+        NewsLine entry = std::move(news[at.front()]);
+        std::int64_t last_day = entry.day;
+        if (!heading.empty()) entry.text = heading + "\n    " + entry.text;
+        for (std::size_t k = 1; k < at.size(); ++k) {
+            NewsLine& n = news[at[k]];
+            const std::string when = format_date_es(date_from_days(start, n.day)) + ": ";
+            std::string text = std::move(n.text);
+            if (n.day == last_day && text.compare(0, when.size(), when) == 0) text.erase(0, when.size());
+            entry.text += "\n    " + text;
+            last_day = n.day;
+            entry.kept = entry.kept || n.kept;
+            if (entry.who == kNobody) {
+                entry.who = n.who;
+                entry.house = n.house;
+            }
+        }
+        out.push_back(std::move(entry));
+    };
+    std::size_t i = 0;
+    while (i < news.size()) {
+        if (news[i].story == 0) {
+            out.push_back(std::move(news[i]));
+            ++i;
+            continue;
+        }
+        const std::uint32_t story = news[i].story;
+        std::size_t end = i + 1;
+        while (end < news.size() && news[end].story == story) ++end;
+        // P1622: a step told again (the same kind of voice, or the same words) joins the first.
+        std::vector<std::size_t> kept;
+        std::vector<std::int32_t> again(news.size(), 0);
+        std::vector<std::int64_t> again_day(news.size(), 0);
+        for (std::size_t j = i; j < end; ++j) {
+            const auto first = std::find_if(kept.begin(), kept.end(), [&](std::size_t k) {
+                return news[k].child == news[j].child &&
+                       ((news[j].same != 0 && news[k].same == news[j].same) || plain(news[k]) == plain(news[j]));
+            });
+            if (first == kept.end()) {
+                kept.push_back(j);
+                continue;
+            }
+            ++again[*first];
+            again_day[*first] = news[j].day;
+            news[*first].kept = news[*first].kept || news[j].kept;
+        }
+        for (const std::size_t k : kept) {
+            if (again[k] > 0) news[k].text += " " + same_voice_words(again[k], news[k].day, again_day[k]);
+        }
+        const bool inside = (story & kInsideStory) != 0;
+        const TheftCase* k = !inside && conflicts_ != nullptr ? conflicts_->theft_case(story) : nullptr;
+        const bool before = k != nullptr && k->day < from_day;
+        std::vector<std::size_t> own;
+        std::vector<std::size_t> born;
+        for (const std::size_t j : kept) (news[j].child ? born : own).push_back(j);
+        const bool apart = k != nullptr && !own.empty() && !born.empty() && kept.size() + (before ? 1 : 0) > kStoryLines;
+        if (apart) {
+            emit(own, before ? story_heading(story, false) : std::string());
+            emit(born, story_heading(story, true));
+        } else {
+            emit(kept, before ? story_heading(story, false) : std::string());
+        }
+        i = end;
+    }
+    news = std::move(out);
 }
 
 }  // namespace galsim::text

@@ -1601,10 +1601,11 @@ CONSTRUCTION_PARAMETERS = {
     "sitio_llano_pct": ("porcentaje", 0, 100, "num"), "sitio_cuesta_pct": ("porcentaje", 0, 100, "num"),
     "sitio_agua_cerca_min": ("minutos", 0, 60, "num"), "sitio_agua_lejos_min": ("minutos", 0, 60, "num"),
     "sitio_piedra_cerca_min": ("minutos", 0, 60, "num"), "sitio_piedra_lejos_min": ("minutos", 0, 60, "num"),
-    "sitio_muchas_bocas": ("personas", 1, 100, "int"), "sitio_bueno_nota": ("nota", -10, 10, "int"),
+    "sitio_muchas_bocas": ("personas", 1, 100, "int"), "sitio_pocas_bocas": ("personas", 0, 100, "int"), "sitio_bueno_nota": ("nota", -10, 10, "int"),
     "sitio_malo_nota": ("nota", -10, 10, "int"), "sitio_allanar_jornadas": ("jornadas", 0, 20, "num"),
     "sitio_acarreo_jornadas": ("jornadas", 0, 100, "num"), "sitio_lena_abrigo_pct": ("porcentaje", 0, 40, "int"),
     "sitio_agua_turno_pct": ("porcentaje", 0, 20, "num"), "sitio_elegir_dias": ("dias", 1, 30, "int"),
+    "sitio_mover_vuelve_pct": ("porcentaje", 0, 100, "int"),
 }
 # "abrigo_por" of a solar's "sitio" (paleoambiente.md §1.3): in favour and against.
 SITE_SHELTER_FOR = {"sol", "muralla", "lluvia"}
@@ -1744,6 +1745,9 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
         for key in ("sitio_allanar", "sitio_acarreo"):  # P1484: the tasks that take a solar's extra workdays
             if key in rec and (cls != "casa" or rec[key] not in work_tasks):
                 errors.append(f"{where}: '{key}' debe ser una tarea de una obra de clase casa")
+        keep = rec.get("sitio_mover_guarda")  # P1604: what a moved hut keeps of the wood and the clay
+        if keep is not None and (cls != "casa" or not isinstance(keep, list) or any(t not in work_tasks for t in keep)):
+            errors.append(f"{where}: 'sitio_mover_guarda' debe ser una lista de tareas de una obra de clase casa")
         if cls in ("casa", "abrigo"):
             if not rec.get("habitable_tras"):
                 errors.append(f"{where}: una casa o un abrigo necesita 'habitable_tras'")
@@ -1782,6 +1786,8 @@ def check_construction(rel, records: list, errors: list[str]) -> None:
         num(where, rec, "x_dm", -100000, 100000, True)
         num(where, rec, "y_dm", -100000, 100000, True)
         num(where, rec, "diametro_max_dm", 1, 1000, True)
+        if "desde_anio" in rec:  # P1603: the year of the castro from which it is offered
+            num(where, rec, "desde_anio", 1, 100, True)
         site = rec.get("sitio")  # P1488: baked by tools/render/lugares_terreno.py --hornear-sitios
         if not isinstance(site, dict):
             errors.append(f"{where}: falta el objeto 'sitio' (pendiente, abrigo, agua y piedra; P1488)")
@@ -2307,7 +2313,6 @@ LIFE_PARAMETERS = {
     "p_como_esta": ("probabilidad", 0, 1, "num"), "p_comida": ("probabilidad", 0, 1, "num"),
     "p_ayuda": ("probabilidad", 0, 1, "num"), "p_charla": ("probabilidad", 0, 1, "num"),
     "charlas_que_cortan": ("charlas", 0, 3, "int"),
-    "aviso_comida_dias": ("dias", 0, 120, "int"),
     "aviso_comida_dias_ultimo": ("dias", 0, 120, "int"),
     "aviso_comida_rearme": ("dias", 0, 365, "int"),
     "ayuda_dias_misma_persona": ("dias", 0, 60, "int"),
@@ -2445,6 +2450,8 @@ TALK_CONDITIONS = [
     "de_tu_casa",
     # M2b (Iria, 19-12-2026)
     "con_fuera", "castro_viejo", "herido_pariente",
+    # Iria (QA 4 of the food, 2c-3): the fact's house does not reach the harvest (core count)
+    "casa_no_llega",
 ]
 CHARACTER_CONDITIONS = {"callada", "habladora", "audaz", "timida"}
 # Twin of kTalkSourceNames in sim/include/galsim/talk.hpp: only append.

@@ -2,7 +2,9 @@ Colocar, P1480 (construccion.md §5.8.2, 5): la tarjeta después del año 1 y el
 opciones: --sin-vecinos
 1 (Se corta el tiempo tras 73 días: la casa de Comea va a levantar su cabaña.)
 + La casa de Comea va a levantar su cabaña: ¿dónde?
-+   Prefieren el de junto al agua. Si no eliges, irán mañana.
++   Prefieren el llano. Si no eliges, irán mañana.
 + SITIOS PARA LA CASA DE COMEA
+Desde el año 2 se ofrece también el segundo recinto (P1603):
++   * 23  bueno · llano
 + «sitios <casa>» enseña sus sitios y «sitio <casa> <n.º>» le da uno.
 ~ [Ss]olar

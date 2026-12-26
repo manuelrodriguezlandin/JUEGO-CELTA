@@ -346,6 +346,31 @@ SOLAR PARA LA CASA DE BOUTIA · bueno (ramo)
 - **Piedra** (P1605): la razón principal pasa a ser la nota a favor en la que **ese solar destaca más frente a los demás libres** (su nota menos la mediana de los libres); al empate, el orden de la tabla. La piedra sale cuando de verdad distingue al sitio. Si aun así no sale nunca, se queda en la ficha y en la consecuencia, sin icono: no se inventan diferencias.
 - **Sol y sombra** (P1606): no se fuerzan. En la demo el abrigo es del relieve y del viento; «sol» y «sombra» quedan para cuando se coloque en cualquier punto de la croa (§5.6). El códice lo dice.
 
+**Tras la segunda medida de Antía** (Roi, 25-12-2026; provisionales P1609–P1612). Con los 13 solares, solo el 29 % de las casas encuentra libre un sitio bueno en su turno: faltan buenos, no sobran (con ≥ +3 baja al 12 %, la palanca iba al revés).
+- **«Bueno» = valor ≥ +1** (P1609): medido por Antía, la mediana sube al 50 % y CL5 cumple. Es una línea de datos y no mueve huellas.
+- **K4a con tope 21,0 %** (P1610): el 20,8 % viene de que las casas del año 1 caen en sitios peores y allanan más en primavera. Ese es justo el coste que colocar debe enseñar; bajar `sitio_allanar_jornadas` lo borraría. Si pasa de 21,0 %, se revisa.
+- **Los abrigos, primero a los solares que aún no se ofrecen** (P1611, se confirma lo de Antía): si no, se comían 4 de los 13 y el reparto de la tarjeta perdía sentido.
+- **La cabaña desplazada porque otra casa eligió su sitio también empieza de cero** (P1612, se confirma con un matiz): misma regla que P1604 (la mitad de material al montón, las jornadas se pierden), pero la tarjeta lo avisa a la casa que elige («Desplaza la obra empezada de …») antes del clic, para que sea su dilema y no una sorpresa.
+
+**Tras la QA 6 de Uxía** (Roi, 26-12-2026; provisionales P1613–P1619; `docs/qa/qa6-colocar-y-robo-junto.md`, sin medir). Colocar se entiende en la ficha, pero el reparto queda escondido y la consecuencia no se ve. Si el jugador no ve por qué importa a quién da cada sitio, la tarjeta es un trámite. Así que toca **contar más, no castigar más**: K4a ya está en el tope (P1610) y siete jornadas de más son reales. Solo que nadie las nombra.
+
+- **El reparto, a la vista** (P1613; C1). La nota «(A y B querían el mismo.)» se cambia por **una línea por sitio disputado**, encima de las casas, de más a menos casas y como mucho dos: «El 23, al abrigo, lo quieren las ocho casas: solo una puede tenerlo.» Además, en la línea de cada casa va **su segunda opción**: «prefiere el del abrigo (23); si no, el llano (19)». Así se ve la cadena de una vez: si das el 23, las demás bajan al 19. Al elegir, las líneas se rehacen. Si el sitio disputado ya no es de nadie más, la línea desaparece. La frase de la casa desplazada sigue el orden que pide Uxía: «el suyo lo tiene Nicer; ahora prefiere el llano (19)» (Iria da la frase final).
+- **Que el reparto dependa de la casa** (P1614; C2). Hoy solo el agua cambia con la casa (las bocas), y la lista sale igual para todas. Repartir el mejor sitio ya es una decisión, pero se queda pobre si a todas les sirve igual. **CL6 (nueva):** en el año 1, con los 13 sitios, en al menos 10 de 20 semillas hay dos casas con distinto primer marcado. Si no cumple, se mueve **una sola palanca**: el peso del agua por bocas. No se añade un quinto criterio («junto a los suyos»), porque el director nombró cuatro. Si con la palanca sigue sin cumplir, se lleva al director.
+- **La consecuencia, contada «por el sitio»** (P1615; lo que se entiende mal). En tres sitios, y en ninguno más:
+  1. **`obras`:** las tareas `sitio_allanar` y `sitio_acarreo` se nombran por lo que son y por su motivo: «Va por allanar el sitio (en cuesta)», «Va por acarrear la piedra (lejos)». Desaparece el «Va por desbroce» al 42 %, que suena a retroceso.
+  2. **La ficha de la casa:** una primera línea, «Su cabaña: sitio 3 · malo: en cuesta; en el borde, de cara a la lluvia.» (las mismas razones de la ficha del sitio, sin cifras).
+  3. **La leña:** en la despensa de la leña de esa casa, y en el parte solo la primera noche de fuego del invierno, una línea: «La casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.» (frase de Iria). Una vez por invierno, nunca cada día.
+  - La cifra de la cabaña es **una sola**: la tabla de casas y `obras` dan el mismo porcentaje, el de «para entrar», y `obras` añade después el total si es distinto.
+  - **CL7 (nueva):** en 20 semillas, toda casa del año 1 en un sitio malo tiene al menos una línea «por el sitio» de las tres anteriores antes del 1-XI.
+- **El día siguiente** (P1616; C5, C9). La obra **no «empieza»** el día de la tarjeta: ese día la casa «va a levantar su cabaña». Al día siguiente, en el bloque de las obras, una línea por casa, o una sola si son tres o más: «Las cabañas ya tienen sitio: Clutosus en el 3 (malo), Nicer en el 23 (bueno) y…». `sitios <casa>` de una casa que ya tiene sitio empieza por «Su cabaña: sitio 3 · malo» y no enseña la lista con «*». La lista solo sale mientras la casa aún puede cambiar de sitio, con la línea de P1612.
+- **Varias casas el mismo día, una tarjeta** (P1617; C7). Si dos o más casas abren cabaña el mismo día, en cualquier año, sale **la tarjeta del año 1**: una sola, con las líneas de P1613 y un solo corte. La cabecera cambia según el caso: «CABAÑAS QUE HAY QUE REHACER» si todas se pudren, «CABAÑAS NUEVAS» si no (frases de Iria). Con una sola casa, la tarjeta corta de siempre.
+- **Rehacer en su sitio** (P1618; idea de Uxía). Una casa cuya cabaña hay que rehacer tiene **su propio sitio** como opción, aunque esté ocupado por su cabaña vieja. Sale con sus cuatro razones de siempre y una más a favor, sin icono: «Donde estaba: ya allanado» (sin jornadas de allanar; el acarreo, como siempre). Si su sitio es bueno o sirve, la casa sola lo elige. Si es malo, elige como hoy. Así, en el año 10 una casa no acaba por fuerza en un sitio malo, y quien quiera mudarla a un sitio mejor que haya quedado libre puede hacerlo: eso es el dilema.
+  - **El coste de quedarse,** si el núcleo lo permite: levantar donde estaba obliga a desmontar la vieja, y la casa duerme sin techo propio (con los suyos o al abrigo, §6.1) hasta que la nueva sea habitable. Mudarse deja vivir en la vieja mientras tanto. Antía dice si una cabaña podrida aún da techo en el núcleo. Si no lo da, no hay coste que añadir y «Donde estaba» queda tal cual.
+  - **Base** (Iria, §5.8.3): está documentado que se levantaba en el mismo sitio que una casa anterior: en Castrolandín, una cabaña de materiales perecederos bajo la construcción de piedra (Parcero-Oubiña et al. 2009: 100), y en Alto do Castro, casas reutilizadas y suelos rehechos (Cobas y Parcero 2006: 79–84) [CONSENSO]. Que lo hiciera la misma casa al pudrirse la suya es [RECONSTRUCCIÓN]. Sin veto.
+- **La ayuda con sitios malos** (P1619). Si un sitio marcado es malo, la marca lo dice («* 9 malo · no queda nada mejor») en lugar de hacer creer que se recomienda. La lista lleva una línea: «De mejor a peor para esta casa». «Sobre cada estaca…» solo sale en Unreal; en el texto sale «El estado: bueno, sirve o malo.»
+
+**Fallos de texto que no piden regla** (van a Antía; las frases son de Iria): C3 «parapeto»: se queda (Iria, §5.8.3; ADR 0043); C4, la orden sin `--pruebas` («La casa de Clutosus levanta su cabaña en el sitio 3.»); C6 «Aquí ya hay una casa.» con una casa en pie; C8, los nombres de la casa iguales en toda la tarjeta y en sus novedades (`name_of`); y la coma en las jornadas de `--pruebas`.
+
 #### 5.8.1 Para Antía (lo programa después; no ahora)
 
 **Lo que ya hay:** los 13 solares de `construccion.json` (`tipo: solar`, `x_dm`, `y_dm`, `diametro_max_dm`), `ConstructionSystem::find_site` (el primer solar libre de la lista) y `site_free`, la orden 400 con su sitio (`sugerir-obra <casa> cabaña x y` en el texto) y, como modelo de «la ayuda propone», `ZonesSystem::suggested()` y `zona sugerir`. No hay ninguna valoración de sitios.
@@ -364,7 +389,7 @@ _Voz del juego, de tú y corta (`historia/guia-de-habla.md` §1–§2). Sin cifr
 
 **1. Lo que se ve y lo que no.**
 - En pantalla se dice **«sitio»**, nunca «solar»: «solar», «parcela», «lote» y «plano» suenan a reparto de terreno de hoy. En el código y en los datos sigue `solar`.
-- Tampoco: «orientación», «aislamiento», «barrio», «calle», «urbanizar», «rendimiento», «puntos», «valor» ni «nota». La muralla es «la muralla» (el parapeto es palabra de arqueólogo). El viento, «el viento de la lluvia» y «el frío», no «el viento dominante». La planta del monte es «retama», no «xesta».
+- Tampoco: «orientación», «aislamiento», «barrio», «calle», «urbanizar», «rendimiento», «puntos», «valor» ni «nota». La defensa de tierra de Castrolandín es «el parapeto» (no «la muralla», que promete piedra; ADR 0043, «La palabra para la defensa de Castrolandín»). El viento, «el viento de la lluvia» y «el frío», no «el viento dominante». La planta del monte es «retama», no «xesta».
 - Norte, sur, este y oeste, solo en la ayuda y el códice; en la ficha, «de cara al sol» y «de donde viene la lluvia».
 
 **2. La palabra sobre la estaca** (la razón principal, P1486):
@@ -407,7 +432,7 @@ El encabezado no repite la forma del remate («(ramo)»): ya la enseña el icono
 | Agua, si la casa tiene muchas bocas | Cerca del agua, y son muchos en casa: menos camino con los cántaros. | Lejos del agua, y son muchos en casa: mucho camino con los cántaros. |
 | Piedra | La piedra a mano: menos acarreo para la obra. | Lejos de la piedra: más acarreo para la obra. |
 
-- **Si el horneado dice de dónde viene el abrigo** (un campo opcional; idea para Antía, no hace falta en la demo), las del abrigo pueden ser más concretas: «Al abrigo de la muralla: …», «De cara al sol: …», «Resguardado de donde viene la lluvia: …»; en contra, «En el borde, de cara a la lluvia: …» (el borde oeste, sin parapeto) y «A la sombra de la muralla en invierno: …» (pegado al parapeto sur). La base, en `historia/paleoambiente.md` §1.3.
+- **Si el horneado dice de dónde viene el abrigo** (un campo opcional; idea para Antía, no hace falta en la demo), las del abrigo pueden ser más concretas: «Al abrigo del parapeto: …», «De cara al sol: …», «Resguardado de donde viene la lluvia: …»; en contra, «En el borde, de cara a la lluvia: …» (el borde oeste, sin parapeto) y «A la sombra del parapeto en invierno: …» (pegado al parapeto sur). La base, en `historia/paleoambiente.md` §1.3.
 
 **Lo que dice la casa** (última línea; nunca una amenaza ni un reproche):
 
@@ -450,7 +475,37 @@ Un sitio malo también se puede elegir: costará más leña, más camino o más 
 ```
 
 **7. Para el códice** (una entrada corta, «Elegir el sitio de la casa»):
-> Nadie sabe cómo repartían los castreños el sitio de cada casa dentro del castro. Los estudios de los castros de la zona explican dónde se levantaba el castro entero (cerca de las tierras de cultivo y con buena vista), pero no dicen nada del viento ni del sol [CONSENSO]. Que cada casa buscara abrigo, agua y piedra cerca es una reconstrucción de sentido común [RECONSTRUCCIÓN]. En esta comarca la lluvia y los temporales llegan con el viento del suroeste, y en Castrolandín el borde oeste no tiene muralla de tierra (`historia/paleoambiente.md` §1.3). Las estacas, el ramo, la madeja y el aspa son señales del juego, no costumbres de entonces: el ramo en la casa es una costumbre de hoy (`game/Fuentes/Solares/README.md`).
+> Nadie sabe cómo repartían los castreños el sitio de cada casa dentro del castro. Los estudios de los castros de la zona explican dónde se levantaba el castro entero (cerca de las tierras de cultivo y con buena vista), pero no dicen nada del viento ni del sol [CONSENSO]. Que cada casa buscara abrigo, agua y piedra cerca es una reconstrucción de sentido común [RECONSTRUCCIÓN]. En esta comarca la lluvia y los temporales llegan con el viento del suroeste, y en Castrolandín el borde oeste no tiene parapeto (`historia/paleoambiente.md` §1.3). Las estacas, el ramo, la madeja y el aspa son señales del juego, no costumbres de entonces: el ramo en la casa es una costumbre de hoy (`game/Fuentes/Solares/README.md`).
+
+#### 5.8.3 Revisión de «Tras la QA 6» (Iria, 26-12-2026)
+
+**P1618, rehacer en su propio sitio: sin veto. Entra en `main`.**
+- **[CONSENSO]** Que se volviera a construir en el mismo sitio del castro está documentado en Castrolandín mismo. Debajo de la construcción rectangular de la ocupación principal se conservan **un fondo de cabaña de materiales perecederos y una pequeña construcción oval de piedra** de una fase anterior, «probablemente del siglo II ane» (Parcero-Oubiña et al. 2009: 100 y nota 33, con información de los excavadores; leído, `historia/castros/castrolandin.md` §3). En Alto do Castro, en la fase 3, **se reutilizan las casas** (la del sector 1 sigue en uso), **se rehacen los suelos** y se levantan otras nuevas. En la fase 2, los que llegan **nivelan los escombros** con una capa de tierra y construyen encima (Cobas y Parcero 2006: 79–84; leído, `historia/castros/alto-do-castro.md` §3.2).
+- **[RECONSTRUCCIÓN]** Que fuera **la misma casa** la que rehacía su cabaña donde estaba, y justo al pudrirse la vieja, no se puede ver en la excavación: con la precisión de las fechas no se distingue una casa que se rehace al momento de otra que llega años después. La analogía es de lógica constructiva. El sitio ya está hecho (el suelo nivelado, la piedra del zócalo y lo aprovechable de la vieja a mano), y las cabañas de postes duran lo que duran sus postes. Basta para una regla del juego, siempre que no se presente como costumbre probada.
+- **Coste de quedarse** (desmontar la vieja y dormir con los suyos o al abrigo hasta que la nueva dé techo): **[RECONSTRUCCIÓN] razonable.** Si se rehace en el mismo hueco, no se puede vivir dentro. Matiz para Antía, sin regla nueva: «ya allanado» no quiere decir «sin trabajo». Hay que desmontar y nivelar los escombros, como en Alto do Castro. Si el núcleo no cuenta ese trabajo, vale tal cual; no lo veto.
+- **Revisar «Base:»** de P1618 (arriba): donde pone «[SIN VERIFICAR]», va «levantar en el mismo sitio de una casa anterior está documentado (Castrolandín, Alto do Castro) [CONSENSO]; que lo hiciera la misma casa al pudrirse la suya, [RECONSTRUCCIÓN]». **Códice**, una línea en «Elegir el sitio de la casa»: «En Castrolandín, bajo las casas de piedra, quedan los restos de una cabaña de madera más antigua: se volvía a construir donde ya se había vivido. Si era la misma familia, no se sabe.»
+- **Lo que no he leído:** superposiciones concretas en Santa Trega, Borneiro o Baroña. No las cito.
+
+**Las frases.**
+
+| Frase de Roi | Dictamen |
+|---|---|
+| «El 23, al abrigo, lo quieren las ocho casas: solo una puede tenerlo.» | **Cambiar:** «El sitio 23, el del abrigo, lo quieren las ocho casas: solo una puede tenerlo.» Así casa con «prefiere el del abrigo (23)». «Al abrigo» suena a que las casas se quedan resguardadas. |
+| «prefiere el del abrigo (23); si no, el llano (19)» | **Vale.** |
+| La casa desplazada, «el suyo lo tiene Nicer; ahora prefiere el llano (19)» | **Cambiar:** «el que quería es para la casa de Nicer; ahora prefiere el llano (19)». «El suyo» da a entender que ya era suyo. |
+| «Su cabaña: sitio 3 · malo: en cuesta; en el borde, de cara a la lluvia.» | **Cambiar:** «Su cabaña: sitio 3, malo · en cuesta; en el borde, de cara a la lluvia.» Con dos «:» seguidos no se lee bien. Con un sitio bueno: «Su cabaña: sitio 23, bueno · al abrigo del parapeto.» |
+| «Va por allanar el sitio (en cuesta)» | **Vale.** |
+| «Va por acarrear la piedra (lejos)» | **Cambiar:** «Va por acarrear la piedra (queda lejos)». |
+| «La casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.» | **Vale.** Con otras razones del abrigo: «… gasta más leña: da al viento.» / «… está a la sombra del parapeto.» |
+| «Donde estaba: ya allanado» | **Cambiar:** «Donde estaba la vieja: el suelo ya está hecho.» Dice lo mismo, sin repetir «allanar», y no promete que no haya trabajo. |
+| «* 9 malo · no queda nada mejor» | **Cambiar:** «* 9 malo · no queda otro mejor». |
+| «De mejor a peor para esta casa» y «El estado: bueno, sirve o malo.» | **Valen.** |
+| «CABAÑAS QUE HAY QUE REHACER» / «CABAÑAS NUEVAS» | **Valen.** Si hay de las dos: «CABAÑAS QUE HAY QUE LEVANTAR». |
+| «Las cabañas ya tienen sitio: Clutosus en el 3 (malo), Nicer en el 23 (bueno) y…» | **Vale,** con «la casa de» la primera vez: «Las cabañas ya tienen sitio: la casa de Clutosus, en el 3 (malo); la de Nicer, en el 23 (bueno); …». |
+| C4 «La casa de Clutosus levanta su cabaña en el sitio 3.» | **Vale.** |
+| C6 «Aquí ya hay una casa.» | **Vale.** |
+
+**C3 se cierra sin cambio de palabra.** «Parapeto → la muralla» en «Fallos de texto» va **al revés**. Queda **«el parapeto»**: así lo decidí el 25-12 (ADR 0043, «La palabra para la defensa de Castrolandín»), porque Castrolandín tiene un parapeto de tierra, no una muralla de piedra (Ayán coord. 2002: 51). La QA citaba mi texto viejo del 24-12. «[abrigo] Al abrigo del parapeto: menos leña en invierno.» está bien. He corregido las dos «muralla» que quedaban en §5.8.2 (las cabezas del abrigo y el códice).
 
 ---
 

@@ -1,5 +1,6 @@
 #include <doctest.h>
 
+#include <array>
 #include <algorithm>
 #include <fstream>
 #include <sstream>
@@ -207,7 +208,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0xBE23F89F0B191B72 until calidad 0082 (moler as strength work, the lying-in days; P1286, P1287).
     // 0x924846E98E43BD9B until calidad 0082c (a woman of another house stays at a birth; Iria's veto).
     // 0x15BF328C09324091 until the mourning of the house (P854-P856: the agenda stops the house of a dead).
-    CHECK(setup.world->state_hash() == 0x2F31C0A81AEE99D9ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
+    // 0x2F31C0A81AEE99D9 until its second delivery (the whole house at the rite, the kin after a birth; P1548, P1587).
+    CHECK(setup.world->state_hash() == 0x46E1AFBDC5B80CE8ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {
@@ -481,6 +483,9 @@ TEST_CASE("Colocar: the four data of each solar load, and broken ones are reject
     CHECK_FALSE(load_edited("\"sitio\": {\"pendiente_pct\": 9.5, \"abrigo\": 0,", "\"sitio\": {\"pendiente_pct\": 9.5, \"abrigo\": 3,"));
     CHECK_FALSE(load_edited("\"abrigo\": 1, \"abrigo_por\": \"lluvia\"", "\"abrigo\": 1, \"abrigo_por\": \"borde\""));
     CHECK_FALSE(load_edited("\"sitio_acarreo\": \"suelo_hogar\"", "\"sitio_acarreo\": \"abrigo_armar\""));
+    // P1603 and P1604: a year of the castro out of range and a task of another work to keep.
+    CHECK_FALSE(load_edited("\"desde_anio\": 2,", "\"desde_anio\": 0,"));
+    CHECK_FALSE(load_edited("\"sitio_mover_guarda\": [\n        \"cortar_postes\",", "\"sitio_mover_guarda\": [\n        \"abrigo_ramas\","));
     CHECK_FALSE(load_edited("\"id\": \"sitio_malo_nota\",\n      \"tipo\": \"parametro\",\n      \"valor\": -1,",
                             "\"id\": \"sitio_malo_nota\",\n      \"tipo\": \"parametro\",\n      \"valor\": 5,"));
 }
@@ -623,4 +628,149 @@ TEST_CASE("Colocar: the solar weighs, deterministic and saved: workdays, wood an
         wood = true;
     }
     CHECK(wood);
+}
+
+TEST_CASE("Colocar: the year 1 offers the first enclosure, the main reason stands out and a begun hut does not travel (P1603-P1605)") {
+    FoundingSetup setup = founding(42);
+    World& world = *setup.world;
+    ConstructionSystem& c = *setup.construction;
+    const ConstructionData& data = c.data();
+    const std::vector<WorkId> huts = window_huts(setup, world.days_elapsed() + 1);
+    REQUIRE(huts.size() >= 2);
+    const ConstructionSystem::Work& first = *c.find(huts.front());
+    const PersonId house = house_of_work(setup, first);
+    // P1603: the 13 solars of the first enclosure in the year 1; the others say no.
+    std::size_t year_one = 0;
+    std::size_t later = solar_code::kNoSite;
+    for (std::size_t i = 0; i < data.sites.size(); ++i) {
+        if (data.sites[i].from_year <= 1) ++year_one;
+        else if (later == solar_code::kNoSite) later = i;
+    }
+    CHECK(year_one == 13);
+    REQUIRE(later != solar_code::kNoSite);
+    CHECK_FALSE(c.site_open(world, setup.founded, later));
+    const std::vector<ConstructionSystem::SiteValue> values = c.site_values(world, setup.founded, house, first.diameter_dm, true);
+    CHECK(values.size() == year_one);
+    for (const auto& v : values) CHECK(data.sites[v.site].from_year == 1);
+    // P1605: the main reason is the note in favour most over the free ones' median, table order on a tie.
+    std::array<std::int32_t, solar_code::kCriteria> median2{};
+    for (std::size_t k = 0; k < solar_code::kCriteria; ++k) {
+        std::vector<std::int32_t> notes;
+        for (const auto& v : values) {
+            if (v.free == solar_code::kFree) notes.push_back(v.notes[k]);
+        }
+        REQUIRE_FALSE(notes.empty());
+        std::sort(notes.begin(), notes.end());
+        median2[k] = notes[(notes.size() - 1) / 2] + notes[notes.size() / 2];
+    }
+    for (const auto& v : values) {
+        if (v.reason == solar_code::kNoReason) {
+            for (std::size_t k = 0; k < solar_code::kCriteria; ++k) CHECK(v.notes[k] <= 0);
+            continue;
+        }
+        REQUIRE(v.notes[v.reason] > 0);
+        for (std::size_t k = 0; k < solar_code::kCriteria; ++k) {
+            if (v.notes[k] <= 0 || k == v.reason) continue;
+            const std::int32_t mine = 2 * v.notes[v.reason] - median2[v.reason];
+            const std::int32_t other = 2 * v.notes[k] - median2[k];
+            CHECK((mine > other || (mine == other && v.reason < k)));
+        }
+    }
+    Order order;
+    order.day = world.days_elapsed();
+    order.kind = order_kind::kWorkSite;
+    order.target = first.id;
+    order.params[0] = static_cast<std::int64_t>(later + 1);
+    CHECK(c.on_order(world, order).handling == OrderResult::Handling::kRejected);
+    // P1604: the hut of the founding is begun; moved to a free solar it starts from zero but for part
+    // of the wood and the clay gathered, and back on its solar the same day it is as it was.
+    REQUIRE(ConstructionSystem::begun(first));
+    const ConstructionSystem::Work before = first;
+    const std::uint32_t keep_mask = data.works[before.type].move_keep_mask;
+    REQUIRE(keep_mask != 0);
+    std::size_t to = solar_code::kNoSite;
+    for (const auto& v : c.site_values(world, setup.founded, house, first.diameter_dm, false)) {
+        if (v.free == solar_code::kFree && v.site != c.site_of(before) && to == solar_code::kNoSite) to = v.site;
+    }
+    REQUIRE(to != solar_code::kNoSite);
+    order.params[0] = static_cast<std::int64_t>(to + 1);
+    REQUIRE(c.on_order(world, order).handling == OrderResult::Handling::kApplied);
+    const ConstructionSystem::Work& after = *c.find(first.id);
+    CHECK(c.site_of(after) == to);
+    CHECK(after.initial == Fixed::zero());
+    const Fixed keep = Fixed::ratio(data.params.site_move_keep_pct, 100);
+    bool kept_some = false;
+    for (std::size_t pos = 0; pos < after.tasks.size(); ++pos) {
+        CAPTURE(pos);
+        const bool kept = ((keep_mask >> pos) & 1U) != 0;
+        CHECK(after.tasks[pos].done == (kept ? before.tasks[pos].done * keep : Fixed::zero()));
+        CHECK(after.tasks[pos].hours == (kept ? before.tasks[pos].hours * keep : Fixed::zero()));
+        kept_some = kept_some || (kept && after.tasks[pos].done > Fixed::zero());
+    }
+    CHECK(kept_some);  // the posts were cut before the start (P37)
+    order.params[0] = static_cast<std::int64_t>(c.site_of(before) + 1);
+    REQUIRE(c.on_order(world, order).handling == OrderResult::Handling::kApplied);
+    CHECK(c.find(first.id)->tasks == before.tasks);
+    CHECK(c.find(first.id)->initial == before.initial);
+    // From the year 2, the second enclosure is offered.
+    world.step_days(kDaysPerYear);
+    CHECK(c.site_open(world, setup.founded, later));
+}
+
+TEST_CASE("Colocar: a house raises its rotten hut where it stood, without levelling, and the old one comes down (P1618)") {
+    FoundingSetup setup = founding(23);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const ConstructionData& data = c.data();
+    // Until the first old hut taken down (the posts last about ten years).
+    const std::size_t start = world.events().events().size();
+    std::size_t at = 0;
+    for (int month = 0; month < 13 * 12 && at == 0; ++month) {
+        world.step_days(30);
+        const std::span<const Event> all = world.events().events();
+        for (std::size_t i = start; i < all.size() && at == 0; ++i) {
+            if (all[i].kind == event_kind::kWorkClosed && all[i].value == event_kind::work_close::kDismantled) at = i;
+        }
+    }
+    REQUIRE(at != 0);
+    const Event e = world.events().events()[at];
+    const ConstructionSystem::Work& old = *c.find(static_cast<WorkId>(e.subject));
+    CHECK(old.status == build_code::kClosed);
+    CHECK(old.close_reason == event_kind::work_close::kDismantled);
+    CHECK(old.condition == build_code::kTwisted);  // only a twisted hut is raised again
+    // The new hut of its house stands on the same solar, without the levelling a steep solar adds.
+    const ConstructionSystem::Work* fresh = nullptr;
+    for (const ConstructionSystem::Work& w : c.works()) {
+        if (w.id != old.id && w.x_dm == old.x_dm && w.y_dm == old.y_dm && data.works[w.type].cls == build_code::kHouse &&
+            w.opened <= e.day && w.opened > old.opened) {
+            fresh = &w;
+        }
+    }
+    REQUIRE(fresh != nullptr);
+    const std::size_t site = c.site_of(*fresh);
+    REQUIRE(site != solar_code::kNoSite);
+    CHECK(e.day > fresh->opened + data.params.site_choose_days - 1);  // taken down once the window is over
+    const BuildWorkDef& def = data.works[fresh->type];
+    if (def.level_task < fresh->tasks.size()) {
+        // The task as open_work makes it, without the solar's levelling (the hauling goes on another task).
+        const BuildTaskDef& task = data.tasks[def.tasks[def.level_task]];
+        const Fixed ratio = def.diameter_default_dm > 0 ? Fixed::ratio(fresh->diameter_dm, def.diameter_default_dm) : Fixed::one();
+        const Fixed scale = task.scale == build_code::kPerimeter ? ratio : task.scale == build_code::kSurface ? ratio * ratio : Fixed::one();
+        const Fixed plain = task.days * scale * Fixed::from_int(data.params.hours_per_day);
+        if (def.level_task != def.haul_task) CHECK(fresh->tasks[def.level_task].required == plain);
+    }
+    // Determinism, and save, load and continue identically.
+    FoundingSetup twin = founding(23);
+    twin.world->step_days(static_cast<std::int32_t>(world.days_elapsed() - twin.world->days_elapsed()));
+    CHECK(twin.world->state_hash() == world.state_hash());
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 5;
+    World restored(config);
+    const CastroSetup systems = setup_castro(restored, 0, kDataDir);
+    REQUIRE(systems);
+    REQUIRE(restored.load(save));
+    world.step_days(120);
+    restored.step_days(120);
+    CHECK(restored.state_hash() == world.state_hash());
 }

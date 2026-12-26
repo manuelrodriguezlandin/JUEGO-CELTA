@@ -51,6 +51,11 @@
       ],
       "sitio_allanar": "desbroce",
       "sitio_acarreo": "suelo_hogar",
+      "sitio_mover_guarda": [
+        "cortar_postes",
+        "cortar_varas",
+        "sacar_barro"
+      ],
       "componentes": {
         "cubierta": {
           "anios": 12,
@@ -1200,6 +1205,7 @@
       "x_dm": -125,
       "y_dm": 285,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 14.6, "abrigo": 0, "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1212,6 +1218,7 @@
       "x_dm": 200,
       "y_dm": -50,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 4.2, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.0, "piedra_min": 0.6, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1224,6 +1231,7 @@
       "x_dm": 200,
       "y_dm": 50,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 4.2, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.1, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1236,6 +1244,7 @@
       "x_dm": 50,
       "y_dm": -245,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 8.7, "abrigo": 0, "agua_min": 2.7, "piedra_min": 0.8, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1248,6 +1257,7 @@
       "x_dm": -55,
       "y_dm": 315,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 10.8, "abrigo": 0, "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1260,6 +1270,7 @@
       "x_dm": 200,
       "y_dm": -150,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 3.3, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 2.8, "piedra_min": 0.6, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1272,6 +1283,7 @@
       "x_dm": 200,
       "y_dm": 150,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 9.5, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 3.2, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1284,6 +1296,7 @@
       "x_dm": 45,
       "y_dm": -320,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 14.6, "abrigo": 0, "agua_min": 2.6, "piedra_min": 0.8, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1296,6 +1309,7 @@
       "x_dm": 20,
       "y_dm": 325,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 5.9, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.3, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1308,6 +1322,7 @@
       "x_dm": 240,
       "y_dm": -215,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 3.9, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 2.7, "piedra_min": 0.5, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1320,6 +1335,7 @@
       "x_dm": 205,
       "y_dm": 225,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 14.7, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 3.2, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1332,6 +1348,7 @@
       "x_dm": 115,
       "y_dm": -285,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 4.1, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 2.6, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1344,6 +1361,7 @@
       "x_dm": 80,
       "y_dm": 275,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 1.8, "abrigo": 1, "abrigo_por": "lluvia", "agua_min": 3.3, "piedra_min": 0.8, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1356,6 +1374,7 @@
       "x_dm": 220,
       "y_dm": -290,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 6.4, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 2.6, "piedra_min": 0.6, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1368,6 +1387,7 @@
       "x_dm": 160,
       "y_dm": 285,
       "diametro_max_dm": 60,
+      "desde_anio": 2,
       "sitio": {"pendiente_pct": 13.1, "abrigo": 2, "abrigo_por": "muralla", "agua_min": 3.2, "piedra_min": 0.7, "certeza": "reconstruccion", "fuentes": ["ign_mdt05", "ign_base_hidrografia", "ayan_coord_2002"], "documento": "docs/historia/paleoambiente.md"},
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion-contrato.md",
@@ -1754,13 +1774,22 @@
       "nota": "Una casa con tantas personas o más cuenta el agua doble (+2/−2) (§5.8: «pesa más cuantas más bocas»)."
     },
     {
+      "id": "sitio_pocas_bocas",
+      "tipo": "parametro",
+      "valor": 3,
+      "unidad": "personas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "Una casa con menos personas no cuenta el agua (0): acarrea poca (§5.8 «Tras la QA 6», P1614: la palanca del peso del agua por bocas, para que el reparto dependa de la casa, CL6)."
+    },
+    {
       "id": "sitio_bueno_nota",
       "tipo": "parametro",
-      "valor": 2,
+      "valor": 1,
       "unidad": "nota",
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion.md",
-      "nota": "Suma de las cuatro notas desde la que el sitio es bueno, si ninguna está en −2 (P1485)."
+      "nota": "Suma de las cuatro notas desde la que el sitio es bueno, si ninguna está en −2 (P1485; +1 desde P1609: con +2 solo el 29 % de las casas encontraba uno libre en su turno)."
     },
     {
       "id": "sitio_malo_nota",
@@ -1815,6 +1844,15 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/construccion.md",
       "nota": "Días tras abrir una cabaña en los que el jugador puede cambiarle el sitio (orden 404; la tarjeta corta el tiempo una vez, P1480)."
+    },
+    {
+      "id": "sitio_mover_vuelve_pct",
+      "tipo": "parametro",
+      "valor": 50,
+      "unidad": "porcentaje",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/construccion.md",
+      "nota": "La cabaña empezada no viaja (P1604, §5.8): si el jugador la cambia de sitio, la obra empieza de cero en el nuevo y de las tareas de «sitio_mover_guarda» (la madera y el barro ya juntados) queda este porcentaje; lo demás se pierde."
     }
   ]
 }

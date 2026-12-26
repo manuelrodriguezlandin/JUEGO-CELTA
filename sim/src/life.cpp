@@ -15,6 +15,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/kinship.hpp"
+#include "galsim/larder.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/orders.hpp"
 
@@ -66,7 +67,6 @@ constexpr ParamSlot kLifeParameters[] = {
     {"p_ayuda", "probabilidad", nullptr, nullptr, approach_code::kHelp, Fixed::lit(0), Fixed::lit(1)},
     {"p_charla", "probabilidad", nullptr, nullptr, approach_code::kChat, Fixed::lit(0), Fixed::lit(1)},
     {"charlas_que_cortan", "charlas", &LP::chats_that_cut, nullptr, -1, Fixed::lit(0), Fixed::lit(3)},
-    {"aviso_comida_dias", "dias", &LP::food_warn_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
     {"aviso_comida_dias_ultimo", "dias", &LP::food_warn_last_days, nullptr, -1, Fixed::lit(0), Fixed::lit(120)},
     {"aviso_comida_rearme", "dias", &LP::food_warn_rearm_days, nullptr, -1, Fixed::lit(0), Fixed::lit(365)},
     {"ayuda_dias_misma_persona", "dias", &LP::help_same_person_days, nullptr, -1, Fixed::lit(0), Fixed::lit(60)},
@@ -1240,26 +1240,84 @@ std::vector<TimeCut> LifeSystem::common_cuts(const World& world, SettlementId ca
     if (assembly_ != nullptr && assembly_->is_assembly_day(world, castro, today + 1)) {
         cuts.push_back(TimeCut{0, cut_code::kAssemblyEve, 0, 0});
     }
-    // P522: a house crossed today into food for two weeks or for one: the stores
-    // are at or under the mark and were over it before today's meals.
-    if (food_ != nullptr && food_->enabled_for(castro)) {
-        for (const HouseFood& h : food_->houses(world, castro)) {
-            if (h.need_day <= 0) continue;
-            const std::int64_t stores = h.food + h.acorns + h.reserve;
-            const std::int64_t eaten = h.need_day * std::max<std::int32_t>(h.ration_pct, 1) / 100;
-            for (const std::int32_t mark : {data_.params.food_warn_days, data_.params.food_warn_last_days}) {
-                const std::int64_t line = h.need_day * mark;
-                if (mark > 0 && stores <= line && stores + eaten > line) {
-                    const auto [it, fresh] = food_warned_.try_emplace({h.house, mark}, today);
-                    if (!fresh && it->second != today && today - it->second < data_.params.food_warn_rearm_days) break;
-                    it->second = today;
+    food_cuts(world, castro, cuts);
+    return cuts;
+}
+
+// QA 4 (calidad-0082 §17.1, §17.4, §17.6): the cuts of the food, read from the
+// larder (one word on every screen). P1536: a house in «escasez» of food that
+// does not reach the harvest (LarderHouse::reaches_harvest), once a house
+// every aviso_comida_rearme days, and once more if it still does not reach
+// with aviso_comida_dias_ultimo days left and nobody lent it nor opened the
+// reserve since. P1538: a house in «escasez» of the seed of a crop within
+// pedir_simiente_dias before its sowing, on the day of the kin's weekly round
+// (lend_week), once a house, crop and sowing. P1530 (test 1): only with an
+// order that passes its checks (FoodSystem::lend_suggestion, reserve_possible).
+void LifeSystem::food_cuts(const World& world, SettlementId castro, std::vector<TimeCut>& cuts) const {
+    if (food_ == nullptr || larder_ == nullptr || !food_->enabled_for(castro) || !larder_->enabled_for(castro)) return;
+    const std::span<const LarderHouse> houses = larder_->houses(castro);
+    if (houses.empty()) return;
+    const std::int64_t today = world.days_elapsed();
+    const LifeParams& p = data_.params;
+    std::vector<HouseFood> food;  // read only when a cut is near (0041)
+    const auto food_houses = [&]() -> std::span<const HouseFood> {
+        if (food.empty()) food = food_->houses(world, castro);
+        return food;
+    };
+    constexpr std::int32_t kFirst = 1;
+    constexpr std::int32_t kSecond = 2;
+    constexpr std::int32_t kSeedMark = 0x100;  // + crop
+    for (const LarderHouse& h : houses) {
+        if (h.need_day <= 0) continue;
+        const std::uint8_t st = h.state[larder_code::kFood];
+        if (st == larder_code::kScarce && !h.reaches_harvest()) {
+            const auto first = food_warned_.find({h.house, kFirst});
+            const auto second = food_warned_.find({h.house, kSecond});
+            const bool fresh = first == food_warned_.end() || today - first->second >= p.food_warn_rearm_days;
+            std::int32_t mark = 0;
+            if (first != food_warned_.end() && first->second == today) {
+                cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(kFirst), h.house});  // asked again today
+            } else if (second != food_warned_.end() && second->second == today) {
+                cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(kSecond), h.house});
+            } else if (fresh) {
+                mark = kFirst;
+            } else if (p.food_warn_last_days > 0 && h.days_left() < p.food_warn_last_days && second == food_warned_.end() &&
+                       today - first->second >= p.food_warn_last_days) {  // not the day after the first: it had its days
+                // The second, only if nobody lent nor opened the reserve since the first.
+                bool helped = false;
+                for (const Event& e : world.events().between(first->second, today)) {
+                    helped = helped || (e.kind == event_kind::kLoan &&
+                                        std::find(h.members.begin(), h.members.end(), static_cast<PersonId>(e.object)) != h.members.end());
+                }
+                if (!helped) mark = kSecond;
+            }
+            if (mark != 0) {
+                const std::span<const HouseFood> hs = food_houses();
+                if (food_->lend_suggestion(world, castro, hs, h.house) != kNobody || food_->reserve_possible(world, castro, hs, h.house)) {
+                    if (mark == kFirst) food_warned_.erase({h.house, kSecond});
+                    food_warned_[{h.house, mark}] = today;
                     cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(mark), h.house});
-                    break;
                 }
             }
         }
+        if (today % 7 != 0) continue;  // the seed: after the kin's weekly round (lend_week)
+        for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
+            if (((static_cast<unsigned>(h.seed_window) >> crop) & 1U) == 0 || h.state[larder_code::kSeedFirst + crop] != larder_code::kScarce ||
+                !food_->in_seed_ask_window(world, crop)) {
+                continue;
+            }
+            const std::pair<PersonId, std::int32_t> key{h.house, kSeedMark + static_cast<std::int32_t>(crop)};
+            const auto it = food_warned_.find(key);
+            if (it != food_warned_.end() && it->second == today) {
+                cuts.push_back(TimeCut{0, cut_code::kSeedLow, static_cast<std::uint8_t>(crop), h.house});  // asked again today
+                continue;
+            }
+            if (it != food_warned_.end() && today - it->second < kDaysPerYear / 2) continue;  // once a sowing
+            if (food_->lend_suggestion(world, castro, food_houses(), h.house, crop) == kNobody) continue;
+            food_warned_[key] = today;
+            cuts.push_back(TimeCut{0, cut_code::kSeedLow, static_cast<std::uint8_t>(crop), h.house});
+        }
     }
-    return cuts;
 }
 
 std::uint64_t LifeSystem::state_hash() const noexcept {
