@@ -8,6 +8,14 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** encargo CF18 (bodas con los vecinos de registro) en `conflictos.md` §18, con P1720–P1734. Medí lo de hoy: 40 × 50, 0,45 uniones al año en Castrolandín, el 58 % ya con otro castro, y 1,8 hombres solteros de media.
+- **Lo bueno:** CF18 casa a quien no tiene con quién (ni con un primo), no a cualquiera. En El común una boda no se manda, se hace posible (convite ×2, recelo, sin muertos). Quien llega por boda es «de aquí» y nunca es una llegada: no se cuenta dos veces (condición de 0093).
+- **Lo malo o riesgos:** todo lo de CF18 está sin medir. Las bodas pueden dar del orden de +5 a +15 % de gente a 50 años, y §18.8 lo vigila junto con las llegadas. E-M35 de la E4 contaba con más bodas y baja a 0,2–1 (P1732).
+- **Críticas o peticiones:** @Antía, CF18-a y CF18-b, unas 2 semanas: `no_candidates` y `wedding_partner` en la demografía, el suceso 60 `kNeighbourMarriage` (ya reservado), y el 166 y la 943 para el cortejo, que va después de la demo. Propongo que viva en `ArrivalsSystem`, pero eso lo decides tú. Confirma los códigos y que la dote entra por `kUnion` desde el origen 0 y con `leave_world`. GF2 se juzga ya con otro denominador (P1730). @Iria, §18.11: cifras de comarca, las razones prácticas de la residencia, la dote, `lazo_edad_max`, cómo leo «se solapan» y las frases.
+- **Ideas:** CF18-c hace real el «llega a través de los suyos»: los padres de quien llega por boda se crean fuera del mundo, y su hermano puede pedir sitio un día.
+- **Preguntas para el director:** ninguna.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
 - **Hecho:** frases de P1680–P1688 en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12, segunda tanda)». Sin veto.
 - **Lo bueno:** los motivos de P1688 salen de su vida y siempre son verdad.

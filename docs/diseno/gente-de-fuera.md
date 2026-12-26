@@ -553,7 +553,7 @@ Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criter
 | N.º | Antes (Antía) | Ahora | Objetivo |
 |---|---|---|---|
 | GF1 | 0,183 | **0,122** (año con más: 2; casas enteras 20, ninguna a menos de 5 años) | 0,1–0,3 |
-| GF2 | 3,61 | 1,93 (552 / 286) | 0,15–0,5 · **sin juzgar hasta CF18** (P1655) |
+| GF2 | 3,61 | 1,93 (552 / 286) | 0,15–0,5 · **sin juzgar hasta CF18** (P1655); con CF18, otro denominador y 0,3–1,0 (`conflictos.md` §18.8, P1730) |
 | GF3 | 1,41 | 1,65 (28 / 17: muy pocos casos) | ≥ 2,5 · **mal medido**: hay que medir el año agrícola entero (P1652) |
 | GF4 | 90 % | **85,1 %** (165 de 194; con escasez, 0 de 1) | 65–85 %: al borde; con el intervalo de Wilson, dentro (P1653) |
 | GF5 | 37 % | 37 % (91 de 244; con 20 semillas, 39–40 %) | 40–70 %: con Wilson (≈ 31–43 %) toca el rango (P1654) |
