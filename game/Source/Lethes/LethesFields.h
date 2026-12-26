@@ -34,7 +34,7 @@ namespace LethesFieldLand
 
 	// The manifest of the fields, read once (null without it), and its parcels.
 	LETHES_API TSharedPtr<FJsonObject> Manifest();
-	TSharedPtr<FJsonObject> ReadJson(const FString& Path);
+	LETHES_API TSharedPtr<FJsonObject> ReadJson(const FString& Path);
 	LETHES_API const TArray<FLethesParcel>& Parcels();
 
 	// The cells of 2 m, counted from a corner, whose centre is inside a ring, a row at a time (column, row).
@@ -51,6 +51,10 @@ public:
 
 	// The fields as they are on the day of the snapshot (each new day).
 	void Sync(const FGalSimSnapshot& Snapshot);
+
+	// Where someone of a house works in its own field on that site: the house together, on another stretch each week.
+	// False if it has no field there.
+	bool WorkPoint(FName Site, int32 House, uint32 Person, int32 Today, FVector& Out) const;
 
 private:
 	enum class EStage : uint8
@@ -83,6 +87,7 @@ private:
 		TArray<int32> PartOfTile;     // the index of its parcel
 		TArray<FStrip> Strips;
 		int32 House = 0;
+		bool bCleared = false;
 	};
 
 	struct FCropLook
@@ -99,6 +104,7 @@ private:
 
 	bool Load(const FGalSimSnapshot& Snapshot);
 	void LayTiles();
+	void ClearPlants(const TArray<int32>& Taken); // the shrubs and young trees of the level on the fields just taken
 	EStage StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, double& OutRipeness) const;
 	bool SowStrips(FField& Field, const FGalSimSnapshot& Snapshot, int32 Members, const TArray<int32>& SownM2);
 	UHierarchicalInstancedStaticMeshComponent* Make(const TCHAR* Name, double CullCm);

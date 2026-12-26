@@ -24,6 +24,7 @@
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
 #include "LethesFields.h"
+#include "LethesHeaps.h"
 #include "LethesGestures.h"
 #include "LethesHut.h"
 #include "LethesPerson.h"
@@ -354,14 +355,6 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		SyncHuts(*Snapshot, Places);
 	}
-	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
-	{
-		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, Places);
-	}
-	if ((bNewSnapshot || bNewPhase) && bShowHerds)
-	{
-		SyncHerds(*Snapshot, Slot, Places);
-	}
 	if (bNewDay && bShowFields)
 	{
 		if (FieldLand == nullptr)
@@ -369,6 +362,33 @@ void ALethesScene::Tick(float DeltaSeconds)
 			FieldLand = GetWorld()->SpawnActor<ALethesFields>();
 		}
 		FieldLand->Sync(*Snapshot);
+	}
+	if (bNewDay && bShowHuts)
+	{
+		if (Heaps == nullptr)
+		{
+			Heaps = GetWorld()->SpawnActor<ALethesHeaps>();
+		}
+		TArray<int32> Ids = LivedIn.Array();
+		Ids.Sort();
+		TArray<TPair<FTransform, double>> Homes;
+		for (const int32 Id : Ids)
+		{
+			const TObjectPtr<ALethesHut>* Hut = Huts.Find(Id);
+			if (Hut != nullptr && Hut->Get() != nullptr)
+			{
+				Homes.Emplace(Hut->Get()->GetActorTransform(), Hut->Get()->GetDiameterCm() * 0.5);
+			}
+		}
+		Heaps->Sync(*Snapshot, Homes, Places);
+	}
+	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
+	{
+		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, Places);
+	}
+	if ((bNewSnapshot || bNewPhase) && bShowHerds)
+	{
+		SyncHerds(*Snapshot, Slot, Places);
 	}
 	if (bNewSnapshot)
 	{
@@ -674,6 +694,11 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		if (const FLethesArea* Area = Places.Site(Site))
 		{
 			OutArea = Site;
+			FVector Own;
+			if (FieldLand != nullptr && FieldLand->WorkPoint(Site, Person.Household, SeedOf(Person.Id, Site), Snapshot.Date.DaysElapsed, Own))
+			{
+				return Own;
+			}
 			return Places.PointIn(*Area, SeedOf(Person.Id, Site), SiteSpreadCm);
 		}
 	}

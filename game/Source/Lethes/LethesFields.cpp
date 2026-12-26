@@ -7,6 +7,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Misc/FileHelper.h"
@@ -118,6 +119,7 @@ namespace LethesFieldRules
 	constexpr int32 DaysPerYear = 365;
 	constexpr double TileCullCm = 45000.0;  // beyond, the soil has the colour of its crop ("cubierta_suelo")
 	constexpr double SheafCullCm = 60000.0;
+	constexpr double TogetherCm = 900.0;    // how far from one another those of a house work
 	const TCHAR* const StageNames[8] = {TEXT(""), TEXT("cavada"), TEXT("sembrada"), TEXT("brote"), TEXT("crecido"), TEXT("maduro"), TEXT("segado"), TEXT("rastrojo")};
 
 	int32 Since(int32 Day, int32 Today)
@@ -307,6 +309,51 @@ void ALethesFields::LayTiles()
 		(FPlatformTime::Seconds() - Start) * 1000.0);
 }
 
+void ALethesFields::ClearPlants(const TArray<int32>& Taken)
+{
+	// The bake lets the scrub into the land for crops, as it is while nobody works it; a house clears its own.
+	const double Start = FPlatformTime::Seconds();
+	TSet<FIntPoint> Cells;
+	const auto CellOf = [](const FVector& At)
+	{
+		return FIntPoint(FMath::FloorToInt32(At.X / LethesFieldLand::CellCm), FMath::FloorToInt32(At.Y / LethesFieldLand::CellCm));
+	};
+	for (const int32 Index : Taken)
+	{
+		Fields[Index].bCleared = true;
+		for (const FTransform& Tile : Fields[Index].Tiles)
+		{
+			Cells.Add(CellOf(Tile.GetLocation()));
+		}
+	}
+	int32 Cleared = 0;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (It->GetOwner() == this || *It == this)
+		{
+			continue;
+		}
+		TInlineComponentArray<UInstancedStaticMeshComponent*> Plants(*It);
+		for (UInstancedStaticMeshComponent* Component : Plants)
+		{
+			TArray<int32> Out;
+			for (int32 Index = 0; Index < Component->GetInstanceCount(); ++Index)
+			{
+				FTransform Plant;
+				if (Component->GetInstanceTransform(Index, Plant, true) && Cells.Contains(CellOf(Plant.GetLocation())))
+				{
+					Out.Add(Index);
+				}
+			}
+			if (Out.Num() > 0 && Component->RemoveInstances(Out))
+			{
+				Cleared += Out.Num();
+			}
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("Lethes: campos, %d matas y arboles quitados de %d campos con casa; %.0f ms"), Cleared, Taken.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
+}
+
 ALethesFields::EStage ALethesFields::StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, double& OutRipeness) const
 {
 	using namespace LethesFieldRules;
@@ -414,6 +461,27 @@ void ALethesFields::Dress(UHierarchicalInstancedStaticMeshComponent& Component, 
 	}
 }
 
+bool ALethesFields::WorkPoint(FName Site, int32 House, uint32 Person, int32 Today, FVector& Out) const
+{
+	const FField* Field = House != 0 ? Fields.FindByPredicate([Site, House](const FField& One) { return One.Site == Site && One.House == House && One.Tiles.Num() > 0; }) : nullptr;
+	if (Field == nullptr)
+	{
+		return false;
+	}
+	const FVector Middle = Field->Tiles[FLethesPlaces::Mix(static_cast<uint32>(House), static_cast<uint32>(Today / 7)) % Field->Tiles.Num()].GetLocation();
+	Out = Middle;
+	for (uint32 Try = 0; Try < 64; ++Try)
+	{
+		const FVector Spot = Field->Tiles[FLethesPlaces::Mix(Person, static_cast<uint32>(Today / 7) * 64 + Try) % Field->Tiles.Num()].GetLocation();
+		if (FVector::Dist2D(Spot, Middle) <= LethesFieldRules::TogetherCm)
+		{
+			Out = Spot;
+			break;
+		}
+	}
+	return true;
+}
+
 void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 {
 	if (!bTried)
@@ -435,6 +503,7 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 	}
 	bool bChanged = false;
 	TArray<int32> Houses;
+	TArray<int32> Taken;
 	for (FField& Field : Fields)
 	{
 		const FGalSimMountainNode* Node = Snapshot.Mountain.FindByPredicate([&Field](const FGalSimMountainNode& One)
@@ -443,16 +512,22 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 		});
 		const int32 House = Node != nullptr ? Node->House : 0;
 		Houses.Add(House);
-		if (House != Field.House)
+		// The house's lowest member may change without the field changing hands; a free field keeps what stands on it.
+		Field.House = House;
+		if (House != 0 && !Field.bCleared)
 		{
-			// The house's lowest member may change without the field changing hands; a free field keeps what stands on it.
-			Field.House = House;
+			Taken.Add(static_cast<int32>(&Field - Fields.GetData()));
 		}
 		const FGalSimHouse* Sower = Snapshot.Houses.FindByPredicate([House](const FGalSimHouse& One) { return One.House == House; });
 		if (Sower != nullptr)
 		{
 			bChanged = SowStrips(Field, Snapshot, Sower->Members, Sower->SownM2) || bChanged;
 		}
+	}
+
+	if (Taken.Num() > 0)
+	{
+		ClearPlants(Taken);
 	}
 
 	// The day's stage and colour of each crop (the same day for every house).

@@ -545,6 +545,31 @@ void ALethesHud::Tour(double Now)
 			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[Site], (High.IsEmpty() ? 60.0 : FCString::Atof(*High)) * 100.0, -35.0);
 		}
 	}
+	else if (Step == TEXT("croa"))
+	{
+		// croa:14, the middle of the croa from 14 m.
+		if (CameraPawn() != nullptr)
+		{
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->LookFrom(CameraPawn()->LookAtOnStart, FMath::Max(Id, 5) * 100.0, -32.0);
+		}
+	}
+	else if (Step == TEXT("quien"))
+	{
+		// quien:10, whom the camera goes to at 10 m: the first grown person at work in a field.
+		static const FName Fields(TEXT("campos"));
+		const FGalSimPerson* Someone = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([Sim](const FGalSimPerson& One)
+		{
+			return One.AgeYears >= 14 && One.Slots.IsValidIndex(Sim->GetCurrentSlot()) && One.Slots[Sim->GetCurrentSlot()].PlaceLabel == Fields;
+		}) : nullptr;
+		FVector Where;
+		if (Someone != nullptr && CameraPawn() != nullptr && WhereIs(EGalSimSheet::Person, Someone->Id, Where))
+		{
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->LookFrom(Where, FMath::Max(Id, 5) * 100.0, -28.0);
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: en el campo, persona %d"), Someone != nullptr ? Someone->Id : 0);
+	}
 	else if (Step == TEXT("dias"))
 	{
 		GetSim()->SkipDays(Id); // dias:60, as fast as the worker goes

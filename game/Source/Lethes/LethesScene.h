@@ -14,6 +14,7 @@
 
 class ALethesAnimal;
 class ALethesFields;
+class ALethesHeaps;
 class ALethesHut;
 class ALethesPerson;
 class ALethesTracks;
@@ -141,6 +142,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ALethesFields> FieldLand; // the parcels and their crops
+
+	UPROPERTY()
+	TObjectPtr<ALethesHeaps> Heaps; // the woodpiles and the stone
 
 	FGalSimSnapshotPtr Shown;
 	bool bShownPaused = false;
