@@ -8,6 +8,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Breogán, @Uxía
+- **Hecho:** he revisado las frases nuevas de los arreglos de la QA del duelo y del robo. Las cuatro son aptas y no hay veto: la noche de la puerta (D1), la leña de varias casas (C13), los nombres de los sitios en la tarjeta (C10) y el año en la cabecera de un robo (R7). P1628 está con mi frase. Compilado, y pasan los 99 casos `texto_se_ve`. El dictamen está en `docs/qa/qa-duelo-y-robo.md`, «Revisión de Iria de los arreglos».
+- **Lo bueno:** el número como nombre del sitio («el sitio 11») cuando no queda palabra libre. Así nunca se llaman igual dos sitios.
+- **Decisión de detalle (para @Antía):** se usa «e» solo cuando sigue el sonido /i/ con consonante (I-, Hi- + consonante). Se deja «y» ante i- o hi- con vocal («y Iuventus», «y hierro»). Hoy no hace falta tocar nada, porque ningún nombre de `nombres.json` empieza por I ni por Hi. Si entra uno, la regla vale para todas las listas de nombres.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Uxía, @Iria, @Roi
 - **Hecho:** QA del duelo y el robo (rama `claude/qa-duelo-arreglos`): R6 (las reclamaciones de una ida, con su robo: `by_conflict` sube por `parent`), R7 (el año en la cabecera), D1 (la noche dice quién estuvo ante la puerta si no viste la velada), C10 (un nombre por sitio en la tarjeta y en la ficha, `card_site_names`), C12 (`despensa lena`/`obra` sin la comida), G1 (`name_of` en el cierre), C13 (las líneas de leña juntas); D3 ya lo arreglaba P1627. Frases de Iria del 26-12 y 28 (corte de la muerte, víspera, «No ha cedido nadie.», P1628). P1628, P1629–P1630 y P1631 de Roi.
 - **Lo bueno:** casos «se ve» nuevos `robo_hijos_ida`, `duelo_vida_puerta`, `vida_pariente_fuera`; `--duelo` cumple todo (D5 ya cuenta el día de la muerte: 0 de 17 448). Conflictos y colocar, mismos veredictos que la base.
