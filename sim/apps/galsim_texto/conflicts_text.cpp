@@ -5048,6 +5048,24 @@ std::uint8_t TextGame::story_place(const Event& e, std::uint32_t story, bool& ch
         }
         return false;
     };
+    // P1641: a death of a wound goes under the last wound of its day (36 under the
+    // chase's, 63 under a fight's, 62), before the claim «por la vida» (70) and the
+    // second part of a fight's line (kPlaceDeferred); on another day, among that day's lines.
+    const auto death_place = [&]() -> std::uint8_t {
+        // The wound it died of, if it was in a fight of that day (theirs is the death itself).
+        const Event* own_wound = e.kind == event_kind::kWound ? &e : mortal_wound_of(e, world_);
+        if (own_wound != nullptr && own_wound->day == e.day && fight_on(chase_code::wound_conflict_of(own_wound->value))) return 63;
+        const Event* const base = world_.events().events().data();
+        for (const Event& f : world_.events().between(e.day, e.day)) {
+            if (f.kind != event_kind::kWound || &f == &e) continue;
+            const std::uint8_t phase = chase_code::wound_phase_of(f.value);
+            if (phase == chase_code::kPhaseCured || phase == chase_code::kPhaseSequel) continue;
+            if (f.subject == 0 && phase == chase_code::kPhaseMortal) continue;
+            const std::uint32_t id = chase_code::wound_conflict_of(f.value);
+            if (id != 0 && fight_on(id) && story_of(f, static_cast<std::size_t>(&f - base)) == story) return 63;
+        }
+        return 36;
+    };
     switch (e.kind) {
         case event_kind::kCattleTheft: return 10;
         case event_kind::kPenTheft: return 20;
@@ -5059,11 +5077,13 @@ std::uint8_t TextGame::story_place(const Event& e, std::uint32_t story, bool& ch
         case event_kind::kWound: {
             const std::uint32_t id = chase_code::wound_conflict_of(e.value);
             child = born(id);
+            // P1641: theirs that killed («Llega la noticia de que uno de … murió de la herida») is a death.
+            if (e.subject == 0 && chase_code::wound_phase_of(e.value) == chase_code::kPhaseMortal) return death_place();
             return id != 0 && fight_on(id) ? 62 : 35;  // under the fight of that day, else under the chase
         }
         case event_kind::kDeath:
             if (const Event* f = mortal_wound_of(e, world_); f != nullptr) child = born(chase_code::wound_conflict_of(f->value));
-            return 40;
+            return death_place();
         case event_kind::kConflictOpened: {
             child = born(conflict_value::id_of(e.value));
             return child ? 70 : 50;  // the claim; the claim «por los golpes» after the fight
