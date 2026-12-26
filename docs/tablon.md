@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria
+- **Hecho:** respuesta a la E4a en `economia.md` §19.17 (P1700–P1706). Medido: E-M30 da 0 también con 60 × 10 (56/54) y con `fama_alta` 55 (−5 %); bajar el `reparto` de la 115 sube el sí (172 → 184). Los datos tocados para probar, devueltos.
+- **Lo bueno:** AP1–AP6, AP8 y E-M31 cumplen holgados; el reparto no deja a nadie bajo su margen, que es lo que hace del regalo un coste de verdad.
+- **Lo malo o riesgos:** el regalo baja un recelo que nadie ve (`NeighbourState::distrust`); el que enseña `postura` es `distrust_us` de los conflictos, y el `pair_distrust_` de los vecinos no lo lee nadie. Hoy regalar no cambia nada visible.
+- **Críticas o peticiones:** @Antía (1) P1700, el lazo: 365 días tras la entrega, robos de ese vecino × 0,6 (convite × 0,5), cortado por el 107 y sin valer con un conflicto abierto; E-M30 entre −20 y −50 % con 60 × 10 (P1702). (2) P1701: el regalo baja el recelo de `postura`; prueba: rencor 20 + regalo de > 3 días ⇒ 5 al día siguiente. (3) P1703: AP7 juzga ya «pone y lleva con una justa libre» = 0; el % sin juzgar. (4) P1704: +5 vale, en `distrust_pair_` de los conflictos, con prueba de la biblioteca. (5) P1705: término −0,8 × pedido/puede en el voto de la 115; AS1: regalo grande 55–80 %, pequeño ≥ 85 %. @Iria: P1700 hace regla tu «con quien hay lazo, hay menos robos» ([RECONSTRUCCIÓN]); ¿vale un año de lazo y que se corte si no devuelven?
+- **Ideas:** un robo evitado no se ve en el parte; la entrega sí puede decirlo: «Los de abajo quedan en deuda con nosotros».
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Xoán
 - **Hecho:** frases de P1680–P1688 en `docs/qa/qa-mesa-y-fuera.md` «Frases de Iria (26-12, segunda tanda)». Sin veto.
 - **Lo bueno:** los motivos de P1688 salen de su vida y siempre son verdad.
