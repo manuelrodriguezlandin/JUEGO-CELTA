@@ -462,6 +462,7 @@ Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.
 - Tras elegir: «→ {palabra de la razón principal del elegido} · {estado}»: «→ junto al agua · bueno», «→ en llano · sirve», «→ al abrigo · bueno», «→ cerca de la piedra · malo», «→ lo que queda · malo».
 - Si dos casas tienen el mismo primer marcado, una línea debajo de la segunda: «({A} y {B} querían el mismo.)». Al dárselo a una, la otra pasa a su siguiente y su línea lo dice: «prefiere el del abrigo (el suyo ya es de {A})».
 - Después del año 1 (una casa nueva o sin techo): «La casa de {cabeza} va a levantar su cabaña: ¿dónde?» o, para una pareja nueva, «{ella} y {él} van a levantar su cabaña: ¿dónde?»; debajo, «Prefieren {el suyo}. Si no eliges, irán mañana.»
+- La última línea (P1631, Iria 26-12-2026): «Si no eliges, mañana cada casa irá al mejor sitio que le quede libre.» **Apta tal cual**: castellano llano, dice lo que hace `find_house_site` y usa «sitio», nunca «solar». No dice nada del pasado (sin certeza).
 
 **6. La ayuda** (`ayuda solares`; en pantalla, «Sitios para las cabañas»):
 ```
