@@ -369,7 +369,12 @@ void DemographySystem::start_tracking(World& world, PersonId id) {
                                      params_.women_union_age + signed_unit(fertility) * params_.women_union_spread);
     track.union_day = person.birth_day + years_to_days(union_age);
     track.sterile_day = person.birth_day + years_to_days(sterility_age(params_, fertility.uniform_fixed()));
-    if (track.union_day <= today) {
+    if (track.union_day <= today && arrivals_ != nullptr && arrivals_->arrival_of(id) != nullptr) {
+        // ADR 0091: a woman who comes from outside asking to stay is not a founder
+        // already in a couple (a couple that comes together is paired by
+        // track_new_people): she looks for a partner after the wait of a widow.
+        track.union_day = today + months_to_days(params_.remarriage_wait);
+    } else if (track.union_day <= today) {
         // Entered the simulation as an adult: she is treated as already living
         // in a couple, so her first birth is not delayed by a new-union wait.
         track.union_day = today + 1;

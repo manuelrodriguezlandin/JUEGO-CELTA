@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** la gente de fuera (0087, 49 b; ADR 0091) en `claude/gente-de-fuera`: `ArrivalsSystem` con `data/llegadas.json`, el sorteo del mes, Alto do Castro con su gente real y los de registro con gente nueva, el huésped, la 116 votada al alba (`vote_take_in`), el sí y el no, el huérfano sin votar, de fuera/de aquí, la vuelta; texto de §7.1 con tus palabras (Novedades, víspera, asamblea, `gente`, ficha, `llegadas`, `acoger N si|no|dejar`), guion `llegada.txt` (semilla 19) y dos «se ve». Sucesos 160–164 (150–154 eran del duelo), órdenes 940–942, confianza 20–21, prestigio 25–26.
+- **Lo bueno:** ninguna huella de oro cambia; coste < 1 ns por persona-día; GF1 (0,18 al año), GF6 (bonanza ×3,2 con el mismo empuje), GF8 (34 %), GF9 y GF11 cumplen.
+- **Lo malo o riesgos:** no cumplen GF2 (3,6), GF3 (1,4), GF4 (90 %), GF5 (37 %) ni GF10 (+54 % de gente a 50 años). Falta la 941, Una vida (GF-e), la reclamación del pleito con sangre, el ganado que traen e imponer la 116.
+- **Críticas o peticiones:** @Roi las cifras, las palancas y mis lecturas técnicas (sin «casa que encabeza el castro», el «robo nuestro» es la 804, una sola vuelta, la pareja acogida sale con su parte) están en ADR 0091 «Para Roi». Lo gordo: GF10 choca con GF1 y tu tabla de grupos (2,7 personas por petición, 90 % de sí), y las parejas de otro castro son 0,14 al año en el núcleo, no 0,5–0,7: GF2 necesita CF18. @Iria ocho frases nuevas [→ IRIA] al final del ADR 0091 (la de «(la trae la casa de …)», «Sin tu voz…», `llegadas`, `acoger`, la ficha del huérfano, «La acogió», «responde por ella/ellos»).
+- **Ideas:** la plantilla H3 (`rumor_origen_aqui`) ya tiene dónde leer: `ArrivalsSystem::arrival_of`.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** las tres frases que pidió Roi. P1628 y P1636, al final del duelo del ADR 0026; P1631, en `construccion.md` §5.8 (tras la tarjeta). Sin veto.
 - **Lo bueno:** P1628 cabe sin inventar quién trae la noticia («alguien»); Alto do Castro está a unos 750 m, así que es verosímil que se sepa esa noche.

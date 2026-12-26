@@ -3865,6 +3865,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"
                "  sitios [<casa>] [<n.º>]   dónde levanta cada casa su cabaña: sus sitios y la ficha de uno («ayuda sitios»)\n"
                "  sitio <casa> <n.º>        le da ese sitio, el día que abre su cabaña\n"
+               "  llegadas       quién ha venido de fuera a pedir sitio y quién es aún de fuera\n"
+               "  acoger <n.º> si|no|dejar  hablar a favor o en contra de darle sitio en la asamblea, o dejarlo a las casas\n"
                "  sugerir-obra <casa> cabaña|abrigo|reparar [x y] [diámetro] [paja|brezo|retama|junco]\n"
                "                 propón una obra a una casa (una persona de ella; x y y en metros desde el centro)\n"
                "  prioridad <n.º> urgente|normal|calma   ·   dirige <n.º> <persona>\n"
