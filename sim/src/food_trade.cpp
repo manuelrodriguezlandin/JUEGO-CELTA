@@ -26,8 +26,11 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/life.hpp"
+#include "galsim/prestige.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/trade.hpp"
+#include "galsim/world.hpp"
 
 namespace galsim {
 
@@ -215,7 +218,7 @@ std::uint64_t trade_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b)
     return hash_mix(hash_mix(hash_mix(kHashSeed, kTradeStreamTag | purpose), a), b);
 }
 
-constexpr std::uint8_t kStoreGood = 0xE;  // internal: grain and beans in proportion (what a short house asks)
+constexpr std::uint8_t kStoreGood = trade_good::kGrain;  // grain and beans in proportion (what a short house asks)
 
 }  // namespace
 
@@ -549,6 +552,47 @@ std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, Set
     return out;
 }
 
+namespace {
+
+// The demand of `self` towards `other` (§17.3, P1124): its own (character and
+// mood), with the pieces of the pair. Never below 1: a house never accepts to
+// lose by its own reckoning (E-M25 «por construcción»; with grade 2 and a
+// generous head the pieces of P1124 could add up to 0,90).
+Fixed trade_demand(const FoodParams& p, const TradeHouse& self, const TradeHouse& other, const detail::TradePair& pr) {
+    Fixed e = self.demand;
+    if (pr.grade == 2) e += p.ask_grade2;
+    if (pr.closed) e += p.ask_dispute;
+    if (other.overdue) e += p.ask_overdue;
+    return std::max(e, Fixed::one());
+}
+
+}  // namespace
+
+detail::TradePair FoodSystem::trade_pair(const World& world, SettlementId sid, const detail::TradeWeek& tw, Bonds& bonds,
+                                         std::size_t a, std::size_t b) const {
+    detail::TradePair pr;
+    const std::int64_t today = world.days_elapsed();
+    pr.grade = bonds.grade(a, b);
+    if (conflicts_ != nullptr) {
+        const std::int64_t window = static_cast<std::int64_t>(conflicts_->data().params.ladder_years) * kDaysPerYear;
+        for (const Conflict& c : conflicts_->conflicts()) {
+            if (!c.inside()) continue;
+            const std::size_t x = tw.group_of(c.house);
+            const std::size_t y = tw.group_of(c.accused);
+            if (!((x == a && y == b) || (x == b && y == a))) continue;
+            if (c.open()) pr.open = true;
+            else if (c.closed <= today && today - c.closed <= window) pr.closed = true;
+        }
+    }
+    for (const Debt& d : debts_) {
+        if (d.settlement != sid || !d.overdue || d.lender.empty()) continue;
+        const std::size_t x = tw.group_of_list(d.borrower);
+        const std::size_t y = tw.group_of_list(d.lender);
+        pr.overdue = pr.overdue || (x == a && y == b) || (x == b && y == a);
+    }
+    return pr;
+}
+
 void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                             const std::vector<PersonId>& ids) {
     using namespace trade_rules;
@@ -568,8 +612,6 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     trade_houses(world, castro, groups, ids, tw);
     std::vector<TradeHouse>& h = tw.h;
     const std::array<std::int32_t, kCrops>& until = tw.until;
-    const auto group_of = [&](PersonId id) { return tw.group_of(id); };
-    const auto group_of_list = [&](std::span<const PersonId> list) { return tw.group_of_list(list); };
     Valuer v{p, {}};
     for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
     const std::array<std::int64_t, kSpecies>& head_value = v.head_value;
@@ -644,50 +686,16 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
     // The pair: never close kin, an open conflict inside or an overdue debt
     // between them; a conflict closed within the window of the ladder adds
     // exigencia_pleito (P1124).
-    struct Pair {
-        std::uint8_t grade = 0;
-        bool open = false;
-        bool closed = false;
-        bool overdue = false;
-    };
+    using Pair = detail::TradePair;
     // Once per pair and week (symmetric): the bond reads the castro's living people.
     std::vector<std::optional<Pair>> pairs(n * n);
     Bonds bonds(*this, world, groups);
     const auto pair_of = [&](std::size_t a, std::size_t b) {
         std::optional<Pair>& memo = pairs[std::min(a, b) * n + std::max(a, b)];
-        if (memo) return *memo;
-        Pair pr;
-        pr.grade = bonds.grade(a, b);
-        if (conflicts_ != nullptr) {
-            const std::int64_t window = static_cast<std::int64_t>(conflicts_->data().params.ladder_years) * kDaysPerYear;
-            for (const Conflict& c : conflicts_->conflicts()) {
-                if (!c.inside()) continue;
-                const std::size_t x = group_of(c.house);
-                const std::size_t y = group_of(c.accused);
-                if (!((x == a && y == b) || (x == b && y == a))) continue;
-                if (c.open()) pr.open = true;
-                else if (c.closed <= today && today - c.closed <= window) pr.closed = true;
-            }
-        }
-        for (const Debt& d : debts_) {
-            if (d.settlement != sid || !d.overdue || d.lender.empty()) continue;
-            const std::size_t x = group_of_list(d.borrower);
-            const std::size_t y = group_of_list(d.lender);
-            pr.overdue = pr.overdue || (x == a && y == b) || (x == b && y == a);
-        }
-        memo = pr;
-        return pr;
+        if (!memo) memo = trade_pair(world, sid, tw, bonds, a, b);
+        return *memo;
     };
-    const auto demand_of = [&](std::size_t self, std::size_t other, const Pair& pr) {
-        Fixed e = h[self].demand;
-        if (pr.grade == 2) e += p.ask_grade2;
-        if (pr.closed) e += p.ask_dispute;
-        if (h[other].overdue) e += p.ask_overdue;
-        // Never below 1: a house never accepts to lose by its own reckoning
-        // (E-M25 «por construcción»; with grade 2 and a generous head the
-        // pieces of P1124 could add up to 0,90).
-        return std::max(e, Fixed::one());
-    };
+    const auto demand_of = [&](std::size_t self, std::size_t other, const Pair& pr) { return trade_demand(p, h[self], h[other], pr); };
 
     // Moving the goods (shares of the members, in order, into the lowest member of the other).
     const auto move_food = [&](std::size_t from, std::size_t to, std::int64_t amount, std::uint8_t mask) {
@@ -750,12 +758,15 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         return ask.lack == trade_lack::kHunger || ask.lack == trade_lack::kFood ||
                (ask.lack == trade_lack::kSeed && h[ask.g].free < h[ask.g].just());
     };
-    const auto evaluate = [&](const Ask& ask, std::size_t b, const Pair& pr, std::int64_t spare_b) {
+    // `b_factor` (E3c, §17.7): the word of the led person to the head of the house that gives (x
+    // consejo_si / consejo_no on what it gets); 1 for every other house.
+    const auto evaluate = [&](const Ask& ask, std::size_t b, const Pair& pr, std::int64_t spare_b, Fixed b_factor = Fixed::one()) {
         Deal d;
         const TradeHouse& A = h[ask.g];
         const TradeHouse& B = h[b];
         d.ea = demand_of(ask.g, b, pr);
         d.eb = demand_of(b, ask.g, pr);
+        if (b_factor != Fixed::one()) d.eb = d.eb / b_factor;
         // A gives heads with the food in red (P1333: also for the seed), with
         // the floors and the order of the food.
         const std::uint8_t floor_lack = ask.lack == trade_lack::kHunger ? trade_lack::kHunger : trade_lack::kFood;
@@ -907,6 +918,32 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         if (sourced) ++trade_stats_.sourced[ask.lack];
         else if (!cands.empty()) ++trade_stats_.near_sourced[ask.lack];
         const std::uint8_t asked_good = ask.good == kStoreGood ? kSpelt : ask.good;
+        // E3c (§17.7): her house lacks and she heads it: the trade of the week does not happen by
+        // itself; what is heard of the house with most of it to spare (`sabes`, once a week).
+        if (const PersonId led = led_in(world, groups[ask.g]); led != kNobody && heads_house(world, led, groups[ask.g])) {
+            if (!cands.empty()) {
+                const TradeHouse& B = h[cands.front().b];
+                offer_value::Offer heard;
+                heard.reply = trade_reply::kHeard;
+                heard.how = trade_how::kHeard;
+                heard.gets = ask.good;  // what they have to spare (kGrain: grain)
+                // What they lack that hers could give (food below their margin: grain; a species below ganado_ambar).
+                if (B.free < B.margin()) {
+                    for (std::uint8_t c = 0; c < kCrops && heard.gives == trade_good::kNone; ++c) {
+                        if (c != ask.good && spare_food(A, c) > 0) heard.gives = c;
+                    }
+                }
+                for (std::size_t k = 0; k < kSpecies && heard.gives == trade_good::kNone; ++k) {
+                    const std::uint8_t g = trade_good::of_species(k);
+                    if (g != ask.good && ((B.herd_known >> k) & 1U) != 0 && B.heads[k] < B.herd[k].breaks[1] &&
+                        spare_heads(A, k, ask.lack) > 0) {
+                        heard.gives = g;
+                    }
+                }
+                world.record_event(event_kind::kTradeOffer, B.head, led, offer_value::pack(heard));
+            }
+            continue;
+        }
         if (cands.empty()) {
             const std::uint8_t why = traded_week ? trade_reason::kTradedWeek : trade_reason::kNoSpare;
             ++trade_stats_.refused[why];
@@ -923,8 +960,80 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             if (asked >= p.trade_houses) break;
             ++asked;
             TradeHouse& B = h[c.b];
-            const Deal d = evaluate(ask, c.b, c.pair, c.spare);
+            // E3c (§17.7, P1133): the trade of the week reaches the house of the led person as the
+            // one that gives: if she heads it (or is the head's partner), it is done only with her
+            // «Trato hecho.» (914; without an answer, no); if not, her word weighs on the head's rule.
+            // One such offer a day (the life tells one).
+            const PersonId led_b = led_in(world, groups[c.b]);
+            bool to_her = false;
+            bool decides_b = false;
+            std::uint8_t answer_b = 2;
+            Fixed b_factor = Fixed::one();
+            if (led_b != kNobody) {
+                if (life_offer_day_ == today) continue;
+                // E-M27 lever (espera_trueque_vida_dias): after an offer to her house, no other one (of any
+                // house) until it has passed (the houses then trade with the others).
+                if (p.trade_life_wait_days > 0) {
+                    bool waits = false;
+                    for (const Event& e : world.events().between(std::max<std::int64_t>(0, today - p.trade_life_wait_days + 1), today)) {
+                        waits = waits || (e.kind == event_kind::kTradeOffer && e.object == led_b &&
+                                          (offer_value::unpack(e.value).how == trade_how::kToYou ||
+                                           offer_value::unpack(e.value).how == trade_how::kAdvice));
+                    }
+                    if (waits) continue;
+                }
+                decides_b = heads_house(world, led_b, groups[c.b]);
+                answer_b = trade_answer(world, groups[ask.g]);
+                if (!decides_b && answer_b != 2) b_factor = answer_b == 1 ? p.advice_yes : p.advice_no;
+                const Deal base = evaluate(ask, c.b, c.pair, c.spare);
+                if (base.ok) {
+                    to_her = true;
+                    LifeOffer& told = life_offer_;
+                    told = LifeOffer{};
+                    told.asker = A.head;
+                    told.asked = ids[c.b];
+                    told.lack = ask.lack;
+                    told.gives = base.offer;
+                    told.gives_qty = base.offer_qty;
+                    told.wants = ask.good;
+                    told.wants_qty = base.got_qty;
+                    told.decides = decides_b;
+                    told.answer = answer_b;
+                    life_offer_day_ = today;
+                }
+            }
+            const auto tell_her = [&](std::uint8_t reply) {
+                if (!to_her) return;
+                offer_value::Offer o;
+                o.reply = reply;
+                o.how = decides_b ? trade_how::kToYou : trade_how::kAdvice;
+                // Grain and beans in proportion: said as the grain her house holds most of.
+                std::uint8_t shown = ask.good;
+                if (ask.good == kStoreGood) {
+                    const std::uint8_t mask = store_mask(B);
+                    shown = kSpelt;
+                    for (std::uint8_t k = 0; k < kCrops; ++k) {
+                        if (((static_cast<unsigned>(mask) >> k) & 1U) != 0 && B.classes[k] > B.classes[shown]) shown = k;
+                    }
+                }
+                o.gives = shown;
+                o.gives_qty = trade_good::is_head(shown) ? life_offer_.wants_qty : life_offer_.wants_qty / good_kcal_per_kg(shown);
+                o.gets = life_offer_.gives;
+                o.gets_qty = trade_good::is_head(life_offer_.gives) ? life_offer_.gives_qty
+                                                                    : life_offer_.gives_qty / good_kcal_per_kg(life_offer_.gives);
+                world.record_event(event_kind::kTradeOffer, A.head, led_b, offer_value::pack(o));
+            };
+            if (to_her && decides_b && answer_b != 1) {
+                tell_her(answer_b == 0 ? trade_reply::kNo : trade_reply::kUnanswered);
+                if (first_head == kNobody) {
+                    first_head = B.head;
+                    first_reason = trade_reason::kNotInterested;
+                }
+                continue;
+            }
+            const Deal d = evaluate(ask, c.b, c.pair, c.spare, b_factor);
             if (!d.ok) {
+                tell_her(trade_reply::kNo);
                 if (first_head == kNobody) {
                     first_head = B.head;
                     first_reason = d.reason;
@@ -1018,9 +1127,14 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
             ++A.asked;
             ++B.gave;
             ++trade_stats_.done[ask.lack];
+            const std::uint8_t origin = to_her && (decides_b || answer_b != 2) ? trade_origin::kAnswer : trade_origin::kRule;
+            td.origin = origin;
             world.record_event(event_kind::kTrade, A.head, B.head,
-                               trade_value::pack(td.asker_gave, td.asker_gave_qty, td.giver_gave, td.giver_gave_qty,
-                                                 trade_origin::kRule, ask.lack));
+                               trade_value::pack(td.asker_gave, td.asker_gave_qty, td.giver_gave, td.giver_gave_qty, origin, ask.lack));
+            if (to_her) {
+                life_offer_.done = true;
+                tell_her(decides_b ? trade_reply::kYes : trade_reply::kAccept);
+            }
             trades_.push_back(td);
             done = true;
             break;
@@ -1048,6 +1162,575 @@ void FoodSystem::trade_week(World& world, CastroFood& castro, const std::vector<
         }
     }
     trade_pending_ = std::move(pending_now);
+}
+
+}  // namespace galsim
+
+// ------------------------------------------------------------ E3c, the table
+
+namespace galsim {
+
+namespace {
+
+using namespace food_code;
+using detail::TradeHouse;
+
+constexpr std::uint64_t kTableStreamTag = 0x54524445ULL << 32;  // "TRDE"
+constexpr std::uint64_t kPurposeErrand = 2;                     // (order id, day): whether A listens (910)
+
+// The replies that take a round of patience (§5.1): an answer to an offer or a question.
+constexpr bool takes_round(std::uint8_t reply) noexcept {
+    return reply == trade_reply::kAccept || reply == trade_reply::kCounter || reply == trade_reply::kHaveIt ||
+           reply == trade_reply::kNoSpare || reply == trade_reply::kOffended || reply == trade_reply::kNothing;
+}
+
+bool member_of(std::span<const PersonId> members, PersonId id) {
+    return std::find(members.begin(), members.end(), id) != members.end();
+}
+
+}  // namespace
+
+std::int64_t FoodSystem::good_kcal_per_kg(std::uint8_t good) const noexcept {
+    if (good > trade_good::kMeat) return 0;
+    if (larder_ != nullptr) return std::max<std::int64_t>(1, larder_rules::class_kcal_per_kg(larder_->params, data_, good));
+    return std::max<std::int64_t>(1, data_.params.kcal_per_kg.floor_int());
+}
+
+bool FoodSystem::table_week(const World& world, SettlementId sid, std::vector<HouseFood>& hs, std::vector<std::vector<PersonId>>& groups,
+                            detail::TradeWeek& tw) const {
+    const CastroFood* castro = nullptr;
+    for (const CastroFood& c : settlements_) castro = c.id == sid ? &c : castro;
+    if (castro == nullptr) return false;
+    hs = houses(world, sid);
+    groups.clear();
+    std::vector<PersonId> ids;
+    for (const HouseFood& h : hs) {
+        groups.push_back(h.members);
+        ids.push_back(h.house);
+    }
+    if (hs.size() < 2) return false;
+    trade_houses(world, *castro, groups, ids, tw, false, hs);
+    // Lo justo of an order's time (yesterday's houses) must not reach the day's barter.
+    trade_just_.clear();
+    trade_just_day_ = -1;
+    return true;
+}
+
+std::int64_t FoodSystem::give_heads(std::span<const PersonId> from, PersonId to, std::size_t species, std::int64_t whole) {
+    constexpr std::int64_t kOne = Fixed::kOneRaw;
+    std::int64_t left = whole * kOne;
+    for (const PersonId id : from) {
+        if (left <= 0) break;
+        Share& s = share(id);
+        const std::int64_t taken = std::min(left, s.heads[species]);
+        s.heads[species] -= taken;
+        left -= taken;
+    }
+    const std::int64_t done = whole * kOne - left;
+    share(to).heads[species] += done;
+    return done / kOne;
+}
+
+std::uint8_t FoodSystem::trade_answer(const World& world, std::span<const PersonId> members) const {
+    if (trade_answers_day_ != world.days_elapsed()) return 2;
+    for (const TradeAnswer& a : trade_answers_) {
+        if (member_of(members, a.from)) return a.answer;
+    }
+    return 2;
+}
+
+const offer_value::Offer* FoodSystem::table_counter(const World& world, PersonId member) const {
+    if (counter_day_ != world.days_elapsed()) return nullptr;
+    for (const TableCounter& c : counters_) {
+        if (member_of(c.theirs, member)) return &c.offer;
+    }
+    return nullptr;
+}
+
+FoodSystem::TablePatience FoodSystem::table_patience(const World& world, PersonId led, std::span<const PersonId> theirs) const {
+    TablePatience out;
+    if (theirs.empty()) return out;
+    const FoodParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    std::int32_t full = p.patience_base;
+    PersonId head = assembly_ != nullptr ? assembly_->head_of(world, theirs, today) : kNobody;
+    if (head == kNobody) head = theirs.front();
+    if (assembly_ != nullptr && assembly_->generosity_of(world, head) < Fixed::zero()) --full;  // celosa
+    // The bond with her house (grade 2: one more round).
+    std::vector<PersonId> mine;
+    for (const HouseFood& h : houses(world, world.people().all()[led - 1].home)) {
+        if (member_of(h.members, led)) mine = h.members;
+    }
+    if (!mine.empty() && house_bond(world, mine, theirs) == 2) ++full;
+    if (skills_ != nullptr && skills_->level(led, skill_code::kSpeech) >= p.speech_patience_level) ++full;
+    out.full = std::max(p.patience_min, std::min(p.patience_max, full));
+    // The rounds of this week (the events 102 of the week: no state).
+    const std::int64_t from = today / 7 * 7;
+    for (const Event& e : world.events().between(from, today)) {
+        if (e.kind != event_kind::kTradeOffer || e.object != led || !member_of(theirs, static_cast<PersonId>(e.subject))) continue;
+        const offer_value::Offer o = offer_value::unpack(e.value);
+        if (o.how != trade_how::kOffer && o.how != trade_how::kAsk && o.how != trade_how::kCounter) continue;
+        if (takes_round(o.reply)) ++out.used;
+        if (o.reply == trade_reply::kOffended) ++out.used;  // §17.7: an offence takes one more
+        if (o.enough || o.reply == trade_reply::kEnough) out.closed = true;
+    }
+    return out;
+}
+
+FoodSystem::TableWorth FoodSystem::table_worth(const World& world, PersonId member, std::uint8_t good, std::int64_t qty) const {
+    TableWorth out;
+    const std::span<const Person> all = world.people().all();
+    if (member == kNobody || member > all.size() || all[member - 1].is_dead() || qty <= 0) return out;
+    std::vector<HouseFood> hs;
+    std::vector<std::vector<PersonId>> groups;
+    detail::TradeWeek tw;
+    if (!table_week(world, all[member - 1].home, hs, groups, tw)) return out;
+    const std::size_t g = tw.group_of(member);
+    if (g >= tw.h.size()) return out;
+    const TradeHouse& t = tw.h[g];
+    Valuer v{data_.params, {}};
+    for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
+    out.need_day = t.need;
+    if (trade_good::is_head(good)) {
+        const std::size_t k = trade_good::species_of(good);
+        if (((t.herd_known >> k) & 1U) == 0) return out;
+        out.get = v.get_heads(t, k, qty);
+        out.give = t.heads[k] >= qty * Fixed::kOneRaw ? v.give_heads(t, k, qty) : 0;
+        out.spare = Valuer::spare_heads(t, k, 0) >= qty;
+        out.holds = t.heads[k] / Fixed::kOneRaw;
+    } else if (trade_good::is_food(good)) {
+        const std::int64_t kcal = qty * good_kcal_per_kg(good);
+        out.get = v.get_food(t, good, kcal);
+        out.give = v.give_food(t, kcal);
+        out.spare = Valuer::spare_food(t, good) >= kcal;
+        out.holds = std::max<std::int64_t>(0, t.classes[good]) / good_kcal_per_kg(good);
+    }
+    return out;
+}
+
+std::uint8_t FoodSystem::errand_trade_block(const World& world, PersonId a, PersonId b, std::uint8_t gives, std::uint8_t gets,
+                                            std::int64_t qty) const {
+    const std::span<const Person> all = world.people().all();
+    if (a == kNobody || b == kNobody || a > all.size() || b > all.size()) return trade_reason::kNoSpare;
+    const SettlementId sid = all[a - 1].home;
+    std::vector<HouseFood> hs;
+    std::vector<std::vector<PersonId>> groups;
+    detail::TradeWeek tw;
+    if (!table_week(world, sid, hs, groups, tw)) return trade_reason::kNoSpare;
+    const std::size_t ga = tw.group_of(a);
+    const std::size_t gb = tw.group_of(b);
+    if (ga >= tw.h.size() || gb >= tw.h.size() || ga == gb) return trade_reason::kNoSpare;
+    Bonds bonds(*this, world, groups);
+    const detail::TradePair pr = trade_pair(world, sid, tw, bonds, ga, gb);
+    if (pr.grade == 1) return trade_reason::kKin;
+    if (pr.open) return trade_reason::kDispute;
+    if (pr.overdue) return trade_reason::kOverdue;
+    const TradeHouse& A = tw.h[ga];
+    const TradeHouse& B = tw.h[gb];
+    const auto spare = [&](const TradeHouse& t, std::uint8_t good) -> std::int64_t {
+        if (trade_good::is_head(good)) return Valuer::spare_heads(t, trade_good::species_of(good), 0);
+        return Valuer::spare_food(t, good) / good_kcal_per_kg(good);  // kg
+    };
+    // One 910 a pair and week (the events 100 and 101 of your errands this week).
+    const std::int64_t today = world.days_elapsed();
+    for (const Event& e : world.events().between(today / 7 * 7, today)) {
+        const bool errand = (e.kind == event_kind::kTrade && trade_value::origin_of(e.value) == trade_origin::kErrand) ||
+                            (e.kind == event_kind::kTradeRefused && trade_value::refused_origin(e.value) == trade_origin::kErrand);
+        if (!errand) continue;
+        const std::size_t x = tw.group_of(static_cast<PersonId>(e.subject));
+        const std::size_t y = tw.group_of(static_cast<PersonId>(e.object));
+        if ((x == ga && y == gb) || (x == gb && y == ga)) return trade_reason::kTradedWeek;
+    }
+    if (spare(A, gives) < 1 || spare(B, gets) < std::max<std::int64_t>(1, qty)) return trade_reason::kNoSpare;
+    return 0xFF;
+}
+
+OrderResult FoodSystem::trade_order(World& world, const Order& order) {
+    using namespace trade_rules;
+    constexpr std::int64_t kOne = Fixed::kOneRaw;
+    const FoodParams& p = data_.params;
+    const bool life = order_kind::is_life_trade(order.kind);
+    const bool in_life = life_ != nullptr && life_->mode() == play_mode::kLife;
+    if (life != in_life) return OrderResult::rejected(order_reason::kNotInMode);  // 910 only in El común, 912-915 only in Una vida
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    const auto valid = [&](std::int64_t id) {
+        return id >= 1 && static_cast<std::size_t>(id) <= all.size() && !all[static_cast<std::size_t>(id) - 1].is_dead() &&
+               enabled_for(all[static_cast<std::size_t>(id) - 1].home);
+    };
+    const auto good_ok = [&](std::int64_t g, bool meat) {
+        return (g >= 0 && g <= trade_good::kBean) || (meat && g == trade_good::kMeat) || trade_good::is_head(static_cast<std::uint8_t>(g));
+    };
+    if (!valid(order.target)) return OrderResult::rejected(order_reason::kInvalidTarget);
+    if (!trade_) return OrderResult::rejected(order_reason::kNotPossible);
+    const auto to_kcal = [&](std::uint8_t good, std::int64_t units) {
+        return trade_good::is_head(good) ? units : units * good_kcal_per_kg(good);
+    };
+    const auto to_units = [&](std::uint8_t good, std::int64_t internal) {
+        return trade_good::is_head(good) ? internal : internal / good_kcal_per_kg(good);
+    };
+    Valuer v{p, {}};
+    for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
+    const auto val_get = [&](const TradeHouse& t, std::uint8_t g, std::int64_t q) {
+        return trade_good::is_head(g) ? v.get_heads(t, trade_good::species_of(g), q) : v.get_food(t, g, q);
+    };
+    const auto val_give = [&](const TradeHouse& t, std::uint8_t g, std::int64_t q) {
+        if (!trade_good::is_head(g)) return v.give_food(t, q);
+        const std::size_t k = trade_good::species_of(g);
+        return v.give_heads(t, k, std::min(q, t.heads[k] / kOne)) + (q > t.heads[k] / kOne ? kNever / 4 : 0);
+    };
+    const auto spare_of = [&](const TradeHouse& t, std::uint8_t g) {
+        return trade_good::is_head(g) ? Valuer::spare_heads(t, trade_good::species_of(g), 0) : Valuer::spare_food(t, g);
+    };
+    const auto holds = [&](const TradeHouse& t, std::uint8_t g) {
+        return trade_good::is_head(g) ? t.heads[trade_good::species_of(g)] / kOne : std::max<std::int64_t>(0, t.classes[g]);
+    };
+    // The least / most of `g` with a value reaching / not passing `value` (food: kcal; heads: whole).
+    const auto least_get = [&](const TradeHouse& t, std::uint8_t g, std::int64_t value, std::int64_t cap) -> std::int64_t {
+        if (!trade_good::is_head(g)) return v.food_for(t, g, value);
+        for (std::int64_t n = 1; n <= cap; ++n) {
+            if (val_get(t, g, n) >= value) return n;
+        }
+        return kNever;
+    };
+    const auto most_give = [&](const TradeHouse& t, std::uint8_t g, std::int64_t value, std::int64_t cap) -> std::int64_t {
+        if (!trade_good::is_head(g)) return std::min(cap, empty_for(t.food, t.free, value));
+        std::int64_t n = 0;
+        while (n < cap && val_give(t, g, n + 1) <= value) ++n;
+        return n;
+    };
+    // Moving a thing (food: kcal of that class; heads: whole) from one house to another's lowest member.
+    const auto move = [&](std::span<const PersonId> from, std::span<const PersonId> to, std::uint8_t g, std::int64_t q) {
+        if (q <= 0) return std::int64_t{0};
+        if (trade_good::is_head(g)) return give_heads(from, to.front(), trade_good::species_of(g), q);
+        return give_store(from, to.front(), q, static_cast<std::uint8_t>(1U << g)).first;
+    };
+
+    std::vector<HouseFood> hs;
+    std::vector<std::vector<PersonId>> groups;
+    detail::TradeWeek tw;
+    const SettlementId sid = all[order.target - 1].home;
+
+    // ---- 910 (§17.6, P1131): your errand, «propón a la casa A que cambie con la casa B».
+    if (order.kind == order_kind::kAskTrade) {
+        const std::uint8_t gives = static_cast<std::uint8_t>(order.params[1] & 0xF);
+        const std::uint8_t gets = static_cast<std::uint8_t>(order.params[2] & 0xF);
+        if (!valid(order.params[0]) || all[static_cast<std::size_t>(order.params[0]) - 1].home != sid) {
+            return OrderResult::rejected(order_reason::kInvalidTarget);
+        }
+        if (!good_ok(order.params[1], false) || !good_ok(order.params[2], false) || gives == gets || order.params[3] < 1 ||
+            order.params[3] > offer_value::kMaxQty) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        const auto b_id = static_cast<PersonId>(order.params[0]);
+        if (errand_trade_block(world, order.target, b_id, gives, gets, order.params[3]) != 0xFF) {
+            return OrderResult::rejected(order_reason::kNotPossible);  // the sure «no» (the text says it before)
+        }
+        if (!table_week(world, sid, hs, groups, tw)) return OrderResult::rejected(order_reason::kNotPossible);
+        const std::size_t ga = tw.group_of(order.target);
+        const std::size_t gb = tw.group_of(b_id);
+        Bonds bonds(*this, world, groups);
+        const detail::TradePair pr = trade_pair(world, sid, tw, bonds, ga, gb);
+        const TradeHouse& A = tw.h[ga];
+        const TradeHouse& B = tw.h[gb];
+        const std::int64_t got = to_kcal(gets, order.params[3]);
+        const auto refuse = [&](PersonId who, PersonId other, std::uint8_t why) {
+            world.record_event(event_kind::kTradeRefused, who, other, trade_value::refused(why, 0, gets, got, gives, trade_origin::kErrand));
+            return OrderResult::applied();
+        };
+        // A listens to you (the zones' yes_chance of its head, one definition for the errands).
+        const Fixed yes = std::min(errand_trust(world, groups[ga], today), Fixed::one());
+        if (!world.stream(hash_mix(hash_mix(hash_mix(kHashSeed, kTableStreamTag | kPurposeErrand), order.id), static_cast<std::uint64_t>(today)))
+                 .chance(yes)) {
+            return refuse(A.head, B.head, trade_reason::kNotHeard);
+        }
+        const Fixed ea = trade_demand(p, A, B, pr);
+        const Fixed eb = trade_demand(p, B, A, pr);
+        const std::int64_t a_gets = val_get(A, gets, got);
+        const std::int64_t b_gives = val_give(B, gets, got);
+        const std::int64_t cap = spare_of(A, gives);
+        // Xmín: the least B takes; Xmáx: the most A gives (§17.3).
+        const std::int64_t lo = least_get(B, gives, mul_fixed(b_gives, eb), trade_good::is_head(gives) ? cap : kNever);
+        const std::int64_t hi = most_give(A, gives, div_fixed(a_gets, ea), cap);
+        if (hi < 1) return refuse(A.head, B.head, trade_reason::kNotInterested);  // A would give nothing for it
+        // The offence (§17.6): what one is given worth less than ofensa of what it gives.
+        const bool b_offended = val_get(B, gives, hi) < mul_fixed(b_gives, p.trade_offence);
+        const bool a_offended = lo < kNever && a_gets < mul_fixed(val_give(A, gives, lo), p.trade_offence);
+        if (a_offended || b_offended) {
+            for (const auto& [off, house] : {std::pair{a_offended, &A}, std::pair{b_offended, &B}}) {
+                if (off) world.record_event(event_kind::kPrestigeSpent, sid, house->head, event_kind::prestige_value(0, prestige_code::kTradeOffended));
+            }
+            return refuse(b_offended ? B.head : A.head, b_offended ? A.head : B.head, trade_reason::kOffended);
+        }
+        if (lo >= kNever || lo > hi) return refuse(B.head, A.head, trade_reason::kNotInterested);
+        const std::int64_t mid = midpoint(lo, hi, speech_shift(B.speech - A.speech, p.speech_step, p.speech_max));  // B wants more
+        const std::int64_t gave = move(groups[ga], groups[gb], gives, mid);
+        const std::int64_t received = move(groups[gb], groups[ga], gets, got);
+        world.record_event(event_kind::kTrade, A.head, B.head,
+                           trade_value::pack(gives, gave, gets, received, trade_origin::kErrand, 0));
+        if (trades_day_ != today) {
+            trades_.clear();
+            trades_day_ = today;
+        }
+        TradeDone td;
+        td.day = today;
+        td.asker = A.id;
+        td.giver = B.id;
+        td.asker_head = A.head;
+        td.giver_head = B.head;
+        td.origin = trade_origin::kErrand;
+        td.asker_gave = gives;
+        td.asker_gave_qty = gave;
+        td.giver_gave = gets;
+        td.giver_gave_qty = received;
+        td.asker_got_value = a_gets;
+        td.asker_lost_value = val_give(A, gives, mid);
+        td.giver_got_value = val_get(B, gives, mid);
+        td.giver_lost_value = b_gives;
+        td.asker_demand = ea;
+        td.giver_demand = eb;
+        td.lo = lo;
+        td.hi = hi;
+        td.mid = mid;
+        td.bond = pr.grade;
+        trades_.push_back(td);
+        return OrderResult::applied();
+    }
+
+    // ---- Una vida (§17.7, P1132-P1133): only the led person, with a house of her castro.
+    const PersonId led = life_->led();
+    if (led == kNobody || !valid(led) || all[led - 1].home != sid) return OrderResult::rejected(order_reason::kNotInMode);
+    if (!table_week(world, sid, hs, groups, tw)) return OrderResult::rejected(order_reason::kNotPossible);
+    const std::size_t gm = tw.group_of(led);
+    const std::size_t go = tw.group_of(order.target);
+    if (gm >= tw.h.size() || go >= tw.h.size() || gm == go) return OrderResult::rejected(order_reason::kInvalidTarget);
+    const std::vector<PersonId>& mine = groups[gm];
+    const std::vector<PersonId>& theirs = groups[go];
+    TradeHouse& M = tw.h[gm];
+    const TradeHouse& O = tw.h[go];
+    M.speech = skills_ != nullptr ? std::max(0, skills_->level(led, skill_code::kSpeech)) : 0;  // her own Palabra (§17.3)
+    const bool decides = heads_house(world, led, mine);
+
+    if (order.kind == order_kind::kLifeTradeAnswer) {
+        // 914: for today's trade of the week to her house (taken by the barter, as 905).
+        if (order.params[0] < 0 || order.params[0] > 1 || order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (trade_answers_day_ != today) {
+            trade_answers_.clear();
+            trade_answers_day_ = today;
+        }
+        std::erase_if(trade_answers_, [&](const TradeAnswer& a) { return member_of(theirs, a.from); });
+        trade_answers_.push_back(TradeAnswer{order.target, static_cast<std::uint8_t>(order.params[0])});
+        return OrderResult::applied();
+    }
+
+    Bonds bonds(*this, world, groups);
+    const detail::TradePair pr = trade_pair(world, sid, tw, bonds, gm, go);
+    const Fixed em = trade_demand(p, M, O, pr);
+    const Fixed eo = trade_demand(p, O, M, pr);
+    offer_value::Offer reply;
+    const auto record = [&](offer_value::Offer& o) {
+        world.record_event(event_kind::kTradeOffer, O.head, led, offer_value::pack(o));
+        return OrderResult::applied();
+    };
+    const auto do_trade = [&](std::uint8_t g1, std::int64_t q1, std::uint8_t g2, std::int64_t q2, std::uint8_t g3, std::int64_t q3) {
+        const std::int64_t gave = move(mine, theirs, g1, q1);
+        move(mine, theirs, g3, q3);
+        const std::int64_t got = move(theirs, mine, g2, q2);
+        world.record_event(event_kind::kTrade, M.head, O.head, trade_value::pack(g1, gave, g2, got, trade_origin::kOffer, 0));
+    };
+
+    if (order.kind == order_kind::kLifeCounterAnswer) {
+        // 913: today's counter-offer of that house, taken (p0 = 1) or left (0).
+        if (order.params[0] < 0 || order.params[0] > 1 || order.params[1] != 0 || order.params[2] != 0 || order.params[3] != 0) {
+            return OrderResult::rejected(order_reason::kInvalidParams);
+        }
+        if (!decides) return OrderResult::rejected(order_reason::kDeclined);  // the head of her house decides
+        const offer_value::Offer* counter = table_counter(world, order.target);
+        if (counter == nullptr) return OrderResult::rejected(order_reason::kNotPossible);  // nothing offered today
+        reply = *counter;
+        std::erase_if(counters_, [&](const TableCounter& c) { return member_of(c.theirs, order.target); });
+        reply.how = trade_how::kCounter;
+        reply.enough = false;
+        if (order.params[0] == 0) {
+            reply.reply = trade_reply::kLeft;
+            return record(reply);
+        }
+        // They still stand by it (yesterday's houses, as they made it): she has it, they still give it.
+        const std::int64_t q1 = to_kcal(reply.gives, reply.gives_qty);
+        const std::int64_t q2 = to_kcal(reply.gets, reply.gets_qty);
+        const std::int64_t q3 = reply.extra == trade_good::kNone ? 0 : to_kcal(reply.extra, reply.extra_qty);
+        if (holds(M, reply.gives) < q1 || spare_of(O, reply.gets) < q2 || (q3 > 0 && holds(M, reply.extra) < q3)) {
+            return OrderResult::rejected(order_reason::kNotPossible);
+        }
+        reply.reply = trade_reply::kTaken;
+        do_trade(reply.gives, q1, reply.gets, q2, reply.extra, q3);
+        return record(reply);
+    }
+
+    // 912 (an offer) and 915 (a question).
+    const bool ask_only = order.kind == order_kind::kLifeAskOffer;
+    const auto g1 = static_cast<std::uint8_t>(order.params[0] & 0xF);
+    const auto g2 = static_cast<std::uint8_t>(order.params[2] & 0xF);
+    if (!good_ok(order.params[0], true) || !good_ok(order.params[2], true) || g1 == g2 || order.params[1] < 1 ||
+        order.params[1] > offer_value::kMaxQty || (ask_only ? order.params[3] != 0 : order.params[3] < 1 || order.params[3] > offer_value::kMaxQty)) {
+        return OrderResult::rejected(order_reason::kInvalidParams);
+    }
+    if (!decides && ask_only) return OrderResult::rejected(order_reason::kDeclined);  // the head of her house asks
+    const std::int64_t q1 = to_kcal(g1, order.params[1]);
+    if (holds(M, g1) < q1) return OrderResult::rejected(order_reason::kNotPossible);  // her house has not that
+    reply.how = ask_only ? trade_how::kAsk : trade_how::kOffer;
+    reply.gives = g1;
+    reply.gives_qty = order.params[1];
+    reply.gets = g2;
+    reply.gets_qty = ask_only ? 0 : order.params[3];
+    if (pr.grade == 1 || pr.open || pr.overdue) {
+        reply.reply = pr.grade == 1 ? trade_reply::kKin : pr.open ? trade_reply::kDispute : trade_reply::kOverdue;
+        return record(reply);
+    }
+    const TablePatience patience = table_patience(world, led, theirs);
+    if (patience.left() <= 0) {
+        reply.reply = trade_reply::kEnough;
+        return record(reply);
+    }
+    const std::int64_t m_gives = val_give(M, g1, q1);
+    // If she does not head her house, the head offers it only if it suits her house (its rule).
+    if (!decides) {
+        const std::int64_t m_gets = val_get(M, g2, to_kcal(g2, order.params[3]));
+        if (m_gets < mul_fixed(m_gives, em)) return OrderResult::rejected(order_reason::kDeclined);
+    }
+    std::int32_t rounds = 1;
+    const auto finish = [&](offer_value::Offer& o) {
+        o.enough = patience.used + rounds >= patience.full && !offer_value::done(o.reply);
+        return record(o);
+    };
+    const std::int64_t spare = spare_of(O, g2);
+    const std::int64_t unit = trade_good::is_head(g2) ? 1 : good_kcal_per_kg(g2);
+    if (spare < unit) {
+        reply.reply = trade_reply::kNoSpare;  // «Cebada no nos sobra.»
+        return finish(reply);
+    }
+    // «Ovejas tenemos.»: their need of what she gives is that of «le sobra» (x need_spare).
+    const bool have_it = trade_good::is_head(g1) ? (((O.herd_known >> trade_good::species_of(g1)) & 1U) != 0 &&
+                                                    O.heads[trade_good::species_of(g1)] >= O.herd[trade_good::species_of(g1)].breaks[2])
+                                                 : O.free >= O.food.breaks[2] && !(g1 < kCrops && O.in_window(g1) && O.seed_pos[g1] < O.seed[g1].breaks[1]);
+    if (have_it) {
+        reply.reply = trade_reply::kHaveIt;
+        return finish(reply);
+    }
+    const std::int64_t o_gets = val_get(O, g1, q1);
+    const std::int64_t asked = ask_only ? 0 : std::min(to_kcal(g2, order.params[3]), spare);
+    if (!ask_only) {
+        // The offence weighs all she asks («¿Todo eso por …?»), even beyond what they have to spare.
+        const std::int64_t o_gives = val_give(O, g2, asked);
+        if (o_gets < mul_fixed(val_give(O, g2, to_kcal(g2, order.params[3])), p.trade_offence)) {
+            // §17.7: «¿Todo eso por…?»: −1 of that house's trust in her (cause 14) and one more round.
+            reply.reply = trade_reply::kOffended;
+            world.record_event(event_kind::kTrustChange, O.head, led,
+                               event_kind::trust_value(-p.trade_offence_trust, event_kind::trust_cause::kTradeOffended));
+            rounds = 2;
+            return finish(reply);
+        }
+        if (asked == to_kcal(g2, order.params[3]) && o_gets >= mul_fixed(o_gives, eo)) {
+            reply.reply = trade_reply::kAccept;  // «Hecho. Mañana os llevamos …»
+            do_trade(g1, q1, g2, asked, trade_good::kNone, 0);
+            return finish(reply);
+        }
+    }
+    // The counter-offer (§17.7): the midpoint of what each side would do (§17.3).
+    const Fixed shift_m = speech_shift(M.speech - O.speech, p.speech_step, p.speech_max);  // + towards her
+    offer_value::Offer counter = reply;
+    counter.reply = trade_reply::kCounter;
+    counter.extra = trade_good::kNone;
+    counter.extra_qty = 0;
+    bool found = false;
+    if (!trade_good::is_head(g2)) {
+        // They give less of their grain for what she gives: [her least, their most].
+        const std::int64_t hi = most_give(O, g2, div_fixed(o_gets, eo), spare);
+        const std::int64_t lo = std::min(v.food_for(M, g2, mul_fixed(m_gives, em)), hi);
+        const std::int64_t x = hi >= unit ? midpoint(std::max<std::int64_t>(lo, 1), hi, shift_m) : 0;
+        if (to_units(g2, x) >= 1) {
+            counter.gets_qty = to_units(g2, x);
+            found = true;
+        }
+    } else {
+        // Whole heads of theirs: as many as she asked (or they can), and more of hers.
+        const std::int64_t n = ask_only ? std::min<std::int64_t>(spare, most_give(O, g2, div_fixed(o_gets, eo), spare)) : asked;
+        if (ask_only && n >= 1) {
+            counter.gets_qty = n;
+            found = true;
+        } else if (n >= 1) {
+            const std::int64_t o_wants = mul_fixed(val_give(O, g2, n), eo);
+            const std::int64_t m_has = holds(M, g1);
+            const std::int64_t need = least_get(O, g1, o_wants, trade_good::is_head(g1) ? m_has : kNever);
+            if (need < kNever && need <= m_has) {
+                std::int64_t qty = need;
+                if (!trade_good::is_head(g1)) {
+                    // Her most for those heads by her own reckoning; the midpoint, never above what she has.
+                    const std::int64_t m_most = std::min(m_has, empty_for(M.food, M.free, div_fixed(val_get(M, g2, n), em)));
+                    qty = std::min(m_has, midpoint(need, std::max(need, m_most), -shift_m));
+                }
+                counter.gives_qty = std::max<std::int64_t>(1, to_units(g1, qty));
+                counter.gets_qty = n;
+                found = to_kcal(g1, counter.gives_qty) <= m_has && val_get(O, g1, to_kcal(g1, counter.gives_qty)) >= o_wants;
+                if (!found && !trade_good::is_head(g1) && to_kcal(g1, counter.gives_qty + 1) <= m_has) {
+                    ++counter.gives_qty;  // the kilo floored below what they take
+                    found = true;
+                }
+            }
+            if (!found) {
+                // «Si añadís una cabra, sí.»: a second thing of hers that closes the gap (the one they value most a unit).
+                const std::int64_t gap_base = val_get(O, g1, q1);
+                std::uint8_t best = trade_good::kNone;
+                std::int64_t best_qty = 0;
+                std::int64_t best_unit_value = -1;
+                for (std::uint8_t g3 = 0; g3 < trade_good::kGoods; ++g3) {
+                    if (g3 == g1 || g3 == g2 || (!trade_good::is_head(g3) && (g3 > trade_good::kMeat || !trade_good::is_head(g1)))) continue;
+                    const std::int64_t has3 = holds(M, g3);
+                    if (has3 <= 0) continue;
+                    const std::int64_t u3 = trade_good::is_head(g3) ? 1 : good_kcal_per_kg(g3);
+                    const std::int64_t need3 = least_get(O, g3, std::max<std::int64_t>(1, o_wants - gap_base), trade_good::is_head(g3) ? has3 : kNever);
+                    if (need3 >= kNever || need3 > has3) continue;
+                    const std::int64_t per_unit = val_get(O, g3, u3);
+                    if (per_unit > best_unit_value) {
+                        best = g3;
+                        best_qty = std::max<std::int64_t>(1, (need3 + u3 - 1) / u3);
+                        best_unit_value = per_unit;
+                    }
+                }
+                if (best != trade_good::kNone) {
+                    counter.gives_qty = order.params[1];
+                    counter.gets_qty = n;
+                    counter.extra = best;
+                    counter.extra_qty = best_qty;
+                    found = true;
+                }
+            }
+        }
+    }
+    if (!found) {
+        reply.reply = trade_reply::kNothing;  // nothing they would do for that
+        return finish(reply);
+    }
+    // If she does not head her house, the head takes it if it suits her house; else leaves it.
+    if (!decides) {
+        const std::int64_t give_all = val_give(M, g1, to_kcal(g1, counter.gives_qty));
+        const std::int64_t get_all = val_get(M, g2, to_kcal(g2, counter.gets_qty));
+        counter.reply = get_all >= mul_fixed(give_all, em) ? trade_reply::kTaken : trade_reply::kLeft;
+        if (counter.reply == trade_reply::kTaken) {
+            do_trade(counter.gives, to_kcal(counter.gives, counter.gives_qty), counter.gets, to_kcal(counter.gets, counter.gets_qty),
+                  counter.extra, counter.extra == trade_good::kNone ? 0 : to_kcal(counter.extra, counter.extra_qty));
+        }
+        return finish(counter);
+    }
+    if (counter_day_ != today) {
+        counters_.clear();
+        counter_day_ = today;
+    }
+    std::erase_if(counters_, [&](const TableCounter& c) { return member_of(c.theirs, order.target); });
+    counters_.push_back(TableCounter{theirs, counter});
+    return finish(counter);
 }
 
 }  // namespace galsim

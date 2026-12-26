@@ -1,0 +1,71 @@
+# La mesa del trueque en Una vida (E3c de la economía, economia.md §17.7, ADR 0083): Vecius, semilla 5,
+# que encabeza su casa. El segundo día se sienta con la casa de Camalus («mesa»): les pregunta qué le
+# ofrece una oveja por demasiada cebada (912: se ofenden, y eso gasta dos vueltas), les pregunta qué le
+# darían por ella («tantear», 915: es la última vuelta) y acepta lo que dicen (913); otra oferta ya no la oyen.
+# El 15 de noviembre, Burnus viene a ofrecer a su casa el trato de la semana (914: «Trato hecho.»), y
+# una semana después Camalus («Por eso, no.»). La prueba texto_mesa_vida lo juega de corrido, lo repite
+# desde sus órdenes y lo corta en «# Mitad» (con las vueltas del día aún sin cerrar) con guardar y --cargar.
+ver-todos
+elegir 1
+dias 1
+mesa
+mesa Camalus
+ofrecer Camalus 1 oveja por 500 cebada
+tantear Camalus 1 oveja por cebada
+# Mitad: las vueltas de hoy van con las decisiones del día
+aceptar
+ofrecer Camalus 1 oveja por 5 cebada
+mesa Camalus
+dias 225
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+# Burnus: «¿Nos daríais un cesto de escanda por una oveja?»
+responder 1
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+# Camalus: «¿Nos daríais una carga de escanda por dos ovejas?»
+responder 2
+sabes
+fin

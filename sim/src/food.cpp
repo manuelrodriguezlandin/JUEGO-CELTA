@@ -200,6 +200,13 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("trueque_suelo_ganado", "proporcion", &FP::trade_herd_floor, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("palabra_paso", "proporcion", &FP::speech_step, Fixed::lit(0), Fixed::lit(0.2)),
     fslot<FP>("palabra_max", "proporcion", &FP::speech_max, Fixed::lit(0), Fixed::lit(0.5)),
+    fslot<FP>("ofensa", "proporcion", &FP::trade_offence, Fixed::lit(0), Fixed::lit(1)),
+    islot<FP>("confianza_ofensa", "confianza", &FP::trade_offence_trust, 0, 20),
+    islot<FP>("paciencia_base", "vueltas", &FP::patience_base, 1, 10),
+    islot<FP>("paciencia_min", "vueltas", &FP::patience_min, 1, 10),
+    islot<FP>("paciencia_max", "vueltas", &FP::patience_max, 1, 10),
+    islot<FP>("palabra_paciencia_nivel", "nivel", &FP::speech_patience_level, 0, 10),
+    islot<FP>("espera_trueque_vida_dias", "dias", &FP::trade_life_wait_days, 0, 365),
 };
 
 // Twin of CLIMATE_PARAMETERS in tools/validar_datos.py.
@@ -3252,6 +3259,13 @@ bool FoodSystem::load(Reader& in) {
     lend_answers_day_ = -1;
     life_ask_ = LifeAsk{};
     life_ask_day_ = -1;
+    // And the table of E3c (914, the offer to her house, the counter-offers of the day).
+    trade_answers_.clear();
+    trade_answers_day_ = -1;
+    life_offer_ = LifeOffer{};
+    life_offer_day_ = -1;
+    counters_.clear();
+    counter_day_ = -1;
     constexpr std::uint32_t kMaxCount = 10'000'000;
     // Bounds that keep every sum of the system far from overflowing.
     constexpr std::int64_t kMaxLedger = std::int64_t{1} << 58;

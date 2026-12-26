@@ -58,6 +58,7 @@ using namespace galsim::larder_code;
 
 // E3a (e3.cpp): economia.md §17.9.
 int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::int64_t pairs, bool check);
+int run_e3c(std::int64_t seeds, bool check);  // E3c: E-M5 (e3c.cpp)
 // Despensa v2 (despensa2.cpp): DV2-DV5 of despensa-v2.md §8.
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
                   std::int32_t seed_up_days,
@@ -993,6 +994,7 @@ int main(int argc, char** argv) {
     bool ds = false;
     std::int64_t ds_years = 2;
     bool e3 = false;
+    bool e3c = false;
     bool dv = false;
     std::int64_t long_seeds = 20;
     std::int64_t long_years = 20;
@@ -1006,6 +1008,7 @@ int main(int argc, char** argv) {
         const auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--e1" || a == "--e2") e1 = true;
         else if (a == "--e3") e3 = true;
+        else if (a == "--e3c") e3c = true;
         else if (a == "--comprobar") check = true;
         else if (a == "--semillas") { seeds = std::atoll(value()); seeds_given = true; }
         else if (a == "--anios") { years = std::atoll(value()); years_given = true; }
@@ -1024,7 +1027,7 @@ int main(int argc, char** argv) {
         else if (a == "--ds") ds = true;
         else {
             std::fprintf(stderr,
-                         "Uso: galsim_economy_criteria --e1|--e2|--e3 [--semillas N] [--anios Y] [--malos N] [--pares N] "
+                         "Uso: galsim_economy_criteria --e1|--e2|--e3|--e3c [--semillas N] [--anios Y] [--malos N] [--pares N] "
                          "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS] [--permanencia DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
@@ -1041,6 +1044,7 @@ int main(int argc, char** argv) {
         }
         return main_ds(seeds, ds_years, check, detail);
     }
+    if (e3c) return run_e3c(seeds_given ? seeds : 20, check);  // E-M5 (§17.9): 20 Una vida games by default
     if (e3) return run_e3(seeds, years, bad_seeds == 100 ? 200 : bad_seeds, pairs == 5 ? 20 : pairs, check);
     if (!e1) {
         std::fprintf(stderr, "Hay criterios de E1, E2 y E3: añade --e1, --e2 o --e3.\n");

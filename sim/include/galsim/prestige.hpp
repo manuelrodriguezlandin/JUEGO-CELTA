@@ -132,6 +132,10 @@ inline constexpr std::uint32_t kRaidWounded = 19;
 // P1598 (ADR 0063 §21.31): your 804 came back with nothing (the clash, and ours
 // gave way): the house robbed (the event's object; trust cause 19).
 inline constexpr std::uint32_t kRaidFailed = 24;
+// E3c (economia.md §17.6, P1131): a house took offence at a trade you put to
+// it (910): its trust alone (amount 0; trust cause 14, confianza_ofensa).
+// Recorded by the food when it applies the order; applied the same day.
+inline constexpr std::uint32_t kTradeOffended = 25;
 // The economy at the close of a season (P671, modos-de-juego §4.10.2 bis;
 // recorded by the prestige as kPrestigeSeason): 11 the houses that reach the
 // winter with their food above lo justo (object = how many); 15 a house that

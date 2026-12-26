@@ -108,6 +108,7 @@
 #include "galsim/talk.hpp"
 
 namespace galsim {
+extern bool g_life_trade;  // main.cpp: --trueque (E3c, E-M27)
 namespace {
 
 // DUELO_DETALLE=1 prints the cases of D6 (std::getenv is C4996 on MSVC: _dupenv_s there).
@@ -254,6 +255,7 @@ int talk_criteria(int seeds, int years, const std::string& data_dir, bool check,
     };
     D6Count d6, d6a;
     std::int64_t d6_deaths = 0, d6_hunger = 0;
+    options.trade = g_life_trade;  // E3c: CH12 with the barter against without it (E-M27)
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {

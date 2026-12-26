@@ -108,6 +108,9 @@ private:
 
 }  // namespace
 namespace galsim {
+// E3c (economia.md §17.9, E-M27): --trueque plays Una vida with the barter on, as galsim_texto
+// (off by default: the other criteria keep their before); read by talk_criteria too.
+bool g_life_trade = false;
 int talk_criteria(int seeds, int years, const std::string& data_dir, bool check, bool rhythm, bool visitors, bool played,
                   bool m2b_long);
 int rhythm_criteria(int seeds, int years, const std::string& data_dir, bool check);  // --ritmo: CT-R1, CT-R2 (calidad-0082 §17.11)
@@ -507,6 +510,8 @@ int main(int argc, char** argv) {
             rhythm = false;  // --charla without P948 and P949 (the before of §12.9)
         } else if (std::strcmp(argv[i], "--sin-mundo") == 0) {
             played = false;  // Una vida without neighbours, conflicts, mountain nor larder (the before of P1162)
+        } else if (std::strcmp(argv[i], "--trueque") == 0) {
+            galsim::g_life_trade = true;  // E3c: the barter on, as galsim_texto (E-M27)
         } else if (std::strcmp(argv[i], "--sin-visitas") == 0) {
             visitors = false;  // --charla without P1175 (the before of VV3)
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -518,7 +523,7 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--datos") == 0 && i + 1 < argc) {
             data_dir = argv[++i];
         } else {
-            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--duelo] [--datos DIR]\n");
+            std::fprintf(stderr, "Uso: galsim_life_criteria [--semillas N] [--anios N] [--comprobar] [--ayuda] [--texto] [--charla [--sin-ritmo] [--sin-visitas]] [--m2b-largo] [--sin-mundo] [--vecinos] [--ritmo] [--duelo] [--trueque] [--datos DIR]\n");
             return 2;
         }
     }
@@ -634,6 +639,11 @@ int main(int argc, char** argv) {
     std::int64_t lend_asked = 0;  // days the food took her house's answer (shown or not)
     std::int64_t lend_shown = 0;
     std::int64_t lend_decides = 0;
+    // E-M27 (economia.md §17.9): the trades of the week offered to her house (E3c, approach kTrade), by year.
+    std::vector<std::int64_t> trade_years;
+    std::int64_t trade_year = 0;
+    std::int64_t trade_decides = 0;
+    std::int64_t trade_done = 0;
     int chat_days = 3;
     FoundingOptions options;
     options.mode = play_mode::kLife;
@@ -643,6 +653,7 @@ int main(int argc, char** argv) {
         options.mountain = true;
         options.larder = true;
     }
+    options.trade = galsim::g_life_trade;  // E3c (E-M27)
     for (int seed = 1; seed <= seeds; ++seed) {
         FoundingSetup s = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, options);
         if (!s) {
@@ -721,6 +732,8 @@ int main(int argc, char** argv) {
                 close_year();
                 year_end += kDaysPerYear;
                 lend_years.push_back(lend_year);  // E-M21: whole years only
+                trade_years.push_back(trade_year);  // E-M27: whole years only
+                trade_year = 0;
                 if (lend_year > 6) std::printf("    (E-M21: semilla %d, %lld peticiones en un año)\n", seed, static_cast<long long>(lend_year));
                 lend_year = 0;
             }
@@ -796,6 +809,12 @@ int main(int argc, char** argv) {
                 if (a.motive == approach_code::kLend) {
                     ++lend_year;
                     ++lend_shown;
+                }
+                if (a.motive == approach_code::kTrade) {
+                    ++trade_year;
+                    const FoodSystem::LifeOffer* offer = s.food->life_offer(today);
+                    trade_decides += offer != nullptr && offer->decides ? 1 : 0;
+                    trade_done += offer != nullptr && offer->done ? 1 : 0;
                 }
                 said += a.cuts ? 0 : 1;
                 if (a.motive == approach_code::kHowAreYou && a.detail == how_code::kExpecting) {
@@ -886,6 +905,23 @@ int main(int argc, char** argv) {
                 " el núcleo le dejó decidir %lld días y llegaron %lld (decide ella %lld) — %s\n",
                 lend_mean, static_cast<long long>(lend_worst), lend_years.size(), static_cast<long long>(lend_asked),
                 static_cast<long long>(lend_shown), static_cast<long long>(lend_decides), em21_ok ? "CUMPLE" : "NO CUMPLE");
+    // E-M27 (§17.9): the trades of the week offered to her house <= 2 a year on average and <= 4 in the worst year.
+    bool em27 = true;
+    if (galsim::g_life_trade) {
+        std::int64_t trade_total = 0;
+        std::int64_t trade_worst = 0;
+        for (const std::int64_t n : trade_years) {
+            trade_total += n;
+            trade_worst = n > trade_worst ? n : trade_worst;
+        }
+        const double trade_mean = trade_years.empty() ? 0 : static_cast<double>(trade_total) / static_cast<double>(trade_years.size());
+        const bool em27_ok = trade_mean <= 2 && trade_worst <= 4;
+        std::printf("E-M27 tratos de la semana ofrecidos a su casa (E3c, sin respuesta del jugador): media %.2f al año (≤ 2), peor año %lld (≤ 4), en %zu años;"
+                    " decide ella %lld, hechos por la regla de quien encabeza %lld — %s\n",
+                    trade_mean, static_cast<long long>(trade_worst), trade_years.size(), static_cast<long long>(trade_decides),
+                    static_cast<long long>(trade_done), em27_ok ? "CUMPLE" : "NO CUMPLE");
+        em27 = em27_ok;
+    }
     const double ch5 = per_day(cut_count);
     std::printf("CH5 Una vida, cortes del tiempo al día: media %.2f (objetivo 0,7-3 hasta M2b, luego 0,8-3; P611, P928, P931); charlas al pasar, sin corte, %.3f/día\n", ch5,
                 per_day(passing));
@@ -1319,5 +1355,5 @@ int main(int argc, char** argv) {
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
                 cu_ok ? "CUMPLE" : "NO CUMPLE", text ? (text_ok ? " · CUMPLE CH11, PA1, TP1, D7, D8b" : " · NO CUMPLE CH11, PA1, TP1, D7, D8b") : "");
-    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok) ? 1 : 0;
+    return check && !(r1_ok && r2_ok && ch5_ok && ce_ok && ay_ok && ch_ok && cu_ok && text_ok && qc7_ok && em21_ok && em27) ? 1 : 0;
 }
