@@ -1,4 +1,4 @@
-# Calidad 0082 d, B4: the promise to mind a child, said at dawn with its slot, and the child in her list. Seed 42, Una vida with Alluquius (1). Since the mourning (P854) the answers come four days later (drive2.py).
+# Calidad 0082 d, B4: the promise to mind a child, said at dawn with its slot, and the child in her list. Seed 42, Una vida with Alluquius (1). Rebuilt with drive2.py after P854 and again after P1587-P1591.
 elegir 1
 seguir
 seguir
@@ -323,13 +323,9 @@ seguir
 seguir
 dormir
 seguir
-seguir
 responder 1 1
 seguir
 responder 1 1
-dormir
-seguir
-seguir
 seguir
 dormir
 seguir
@@ -425,6 +421,10 @@ dormir
 responder 1 1
 seguir
 responder 1 1
+seguir
+seguir
+dormir
+seguir
 seguir
 seguir
 dormir

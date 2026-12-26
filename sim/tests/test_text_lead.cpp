@@ -329,7 +329,7 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 
 
 // Calidad 0082 (6): «hablaste con ellos» when she leads the party, they reach the thieves and she
-// said «encuentro hablar». Seed 34 (seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
+// said «encuentro hablar». Seed 14 (seed 34 until the mourning of the house, P1587-P1591, moved the agenda; seed 50 until the QA 3 of the theft, ADR 0063 §21.20: one 10g line a step and case
 // to her moves the chats and the log; seed 34 until the QA 2 of the theft, ADR 0063 §21.13: the new
 // cases, clues and 10g move the log; seed 62 until ADR 0063 §21.5, the investigation's QA 1; seed 11 until P1411 and P1432, the enclosure and the clue of the speech,
 // moved the log of the thefts; seed 9 until P1403, the pile's line with no work, moved the agenda again; seed 2 until P1352, the stores that stop), the first card: at each theft she leads («dias» stops there),
@@ -341,7 +341,8 @@ TEST_CASE("JU1 (P1189): «juntar» with no more than «ya» warns and applies; w
 TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and you talk with them") {
     std::string error;
     // Seed 34 until colocar (P1487) and the mourning (P854-P856) moved the castro: 51; 51 until
-    // colocar's second round (P1603: the year 1 offers the first enclosure): 72.
+    // colocar's second round (P1603: the year 1 offers the first enclosure): 72 (the mourning's second
+    // delivery chose 19 without colocar's rounds; with both, 72 still reaches them).
     text::GameOptions o = lead_options(72, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
@@ -357,3 +358,4 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     MESSAGE("thefts she led: " << stops);
     CHECK(talked);
 }
+

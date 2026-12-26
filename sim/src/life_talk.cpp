@@ -1561,6 +1561,9 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
     }
     std::vector<Pair> pairs;
     Fixed total;
+    // P1591: while her house keeps mourning, or at the door of a house in mourning, no gossip,
+    // work, assembly nor disputes of others (the offers of a hand go with the work).
+    const bool quiet = mourning_quiet(world, slot);
     for (const PersonId id : who) {
         const Fixed factor = speaker_factor(world, id);
         for (std::size_t i = 0; i < facts.size(); ++i) {
@@ -1573,6 +1576,10 @@ void LifeSystem::draw_talk(World& world, std::size_t slot, std::span<const Perso
             const std::uint8_t tmpl = template_for(world, *facts[i], id);
             if (tmpl == kAny) continue;
             const std::uint8_t topic = talk.templates[tmpl].topic;
+            if (quiet && (topic == talk_topic::kWork || topic == talk_topic::kAssembly || topic == talk_topic::kGossip ||
+                          topic == talk_topic::kDispute)) {
+                continue;
+            }
             // Never the same topic twice a day; one new request a day at most (§3).
             if (std::any_of(talks_.begin(), talks_.end(), [&](const TalkLine& l) { return l.topic == topic; })) continue;
             if (topic == talk_topic::kRequest && requests >= p.max_requests_day) continue;
@@ -1668,8 +1675,15 @@ bool LifeSystem::day_has_something(const World& world, bool body_cut) const {
 // at home and awake, tells a fact of another house she does not know yet (topics 2, 3,
 // 4, 6 and 8), as «se dice». It cuts (it is the only thing of the day). No second voice,
 // no weather, assembly nor requests. Without a candidate, nothing (nothing is made up).
+bool LifeSystem::mourning_quiet(const World& world, std::size_t slot) const {
+    if (agenda_ == nullptr || led_ == kNobody) return false;
+    return agenda_->mourning(led_, world.days_elapsed()) != nullptr ||
+           (slot == agenda_code::kEvening && agenda_->wake_of(led_) != kNobody);
+}
+
 void LifeSystem::draw_evening(World& world, const SlotPlan& evening, std::span<const PersonId> housemates) {
     if (evening.place != agenda_code::kHome || evening.activity == agenda_code::kNone) return;
+    if (mourning_quiet(world, agenda_code::kEvening)) return;  // P1591: no evening «of a day with nothing» in mourning
     const TalkData& talk = *data_.talk;
     const std::int64_t today = world.days_elapsed();
     constexpr std::size_t kSlot = agenda_code::kEvening;
