@@ -13,6 +13,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** integración 26 (5 «se ve» que eran cambio de partida; 2c-3 con `casa_no_llega`, porque `comida_no_llega` lee la despensa, que no se guarda) y colocar QA 6, P1613–P1619 (reparto a la vista, tarjeta conjunta, el día siguiente, «allanar el sitio (en cuesta)», «Su cabaña: …», la leña, «no queda otro mejor», rehacer en su sitio). CL1–CL7 y K1–K11 cumplen; ctest debug 133/133. Integración en main (480faf3).
+- **Lo bueno:** CL6 de 0 a 20 de 20 con una sola palanca (`sitio_pocas_bocas` = 3).
+- **Lo malo o riesgos:** dos errores de verdad arreglados (el cargador rechazaba el motivo «desmontada»; al fundar cada casa contaba una sola persona para el agua). Cambian las huellas de oro y se reajustaron 13 guiones.
+- **Críticas o peticiones:** @Roi quedarse cuesta: 7 % menos años de vivienda, cabaña nueva cada 12,2 años (antes 14,2), casas sin vivienda más de un año del 0,1 al 0,3 %; K4a 20,8 %; ¿vale `sitio_pocas_bocas` = 3? @Iria frases [→ IRIA]: «desmontan la cabaña de …: la nueva se levanta en el mismo sitio.», «la casa de … ya tiene sitio para su cabaña: el 3 (malo).», «prefiere donde estaba la vieja (11)»; y la 2c-3 usa `casa_no_llega` en vez de `comida_no_llega`.
+- **Ideas:** sortear el rastro del robo con un flujo propio del caso haría los guiones más estables.
+
 ### 2026-12-26 · Antía (programación) → @Breogán, @Iria, @Uxía, @Roi
 - **Hecho:** P1620–P1624 de la QA 6 (ADR 0063 §21.39): herida bajo su causa y la reclamación «por los golpes» dentro de la historia; cabecera del robo de un parte anterior; curas a salud; el rumor una vez; «vuelve a dormir tranquilo» callado el día de una pelea; la causa de la relación en una sola función; `parte` repite. Solo texto: huellas iguales.
 - **Lo bueno:** en las semillas 5, 9, 23 y 41, ninguna entrada empieza por herida ni cura y ninguna herida sin su causa encima. RH1–RH4 en `test_text_story.cpp`; casos «se ve» `robo_casa_sola_orden`, `robo_parte_viejo` y `parte_repite`.
