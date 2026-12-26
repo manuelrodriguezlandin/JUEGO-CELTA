@@ -1260,6 +1260,9 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - un artículo de *Gladius* (`gladius.revistas.csic.es`, descarga 56/57/57) que el buscador da sobre el tema;
    - y, si se encuentra, la monografía de A. Veiga sobre los puñales de antenas galaico-asturianos (1980, según el extracto).
    Sirven para fijar el puño (de bronce o de hierro), el largo y si hay alguno fechado hacia el 300 a. C.
+31. La movilidad entre castros (Iria, 26-12-2026; pregunta 59 de `decisiones/pendientes.md` y `diseno/gente-de-fuera.md` §17). La cita de Pereira Menaut (1982: 258) sobre la poca movilidad de la gente entre castros: el códice (`codice/la-gente-de-fuera.md`) dice que se leyó en las páginas escaneadas, pero Iria no pudo volver a comprobarla al revisar la 59 y hasta entonces la pregunta no la usa como prueba. Leer:
+   - G. Pereira Menaut (1982), «Los *castella* y las comunidades de *Gallaecia*», *Zephyrus* 34–35, pp. 249–267: si la página 258 dice eso y con qué cifras;
+   - lo que digan las inscripciones con la «Ɔ» del *castellum* y el *origo* de gente que vive fuera de su castro (EDH o HEpOL, bloqueadas desde la nube), para saber si es frecuente o rara.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
