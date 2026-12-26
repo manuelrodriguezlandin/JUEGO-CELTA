@@ -1175,11 +1175,11 @@
     {
       "id": "espera_trueque_vida_dias",
       "tipo": "parametro",
-      "valor": 0,
+      "valor": 56,
       "unidad": "dias",
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E3c (§17.7, E-M27; palanca para Roi, apagada con 0): tras un trato de la semana ofrecido a la casa de tu persona, ninguna casa le ofrece otro hasta pasados estos días (las casas tratan entretanto con las demás)."
+      "nota": "E3c (§17.7, E-M27; P1644: 56 días, 8 semanas; 0 la apaga): tras un trato de la semana ofrecido a la casa de tu persona, ninguna casa le ofrece otro hasta pasados estos días (las casas tratan entretanto con las demás)."
     },
     {
       "id": "palabra_paciencia_nivel",

@@ -205,3 +205,21 @@ He movido el paso de cestos a cargas de 25 kg a 23 kg para no tener que decir «
 3. **«Carne» en lugar de «grano».** En `kNoSpare`, si alguna vez llega `kGrain`, `kCropCapital` dice «Carne». Hoy no se alcanza desde la mesa.
 
 **Comprobado:** compila (`galsim_texto` y `galsim_cli`, debug), y pasan los 108 casos de `texto_se_ve|texto_mesa|texto_trueque|deuda|prestar`. Cambian a propósito `mesa_vueltas`, `mesa_trato_semana` y `texto_mesa_vida`, que ahora dicen «cesto y medio».
+
+### Remate de la E3c (Antía, 26-12-2026)
+
+- **P1644:** `espera_trueque_vida_dias` = 56 en `comida.json`. E-M27 con 100 semillas (`galsim_life_criteria --semillas 100 --anios 2 --trueque --comprobar`, sin responder nunca): **media 0,35 al año, peor año 4 (cumple, justo)**, en 200 años; decide ella 71. Se queda en 56.
+- **P1647:** al lado, sin juzgar: años con 0 ofertas 155 · 1: 27 · 2: 11 · 3: 6 · 4: 1 · 5 o más: 0.
+- **CH12** (`--charla --semillas 40 --anios 2`): 2,07 de media con `--trueque` (verano 2,60, invierno 2,48) y 2,07 sin él (2,57 y 2,48). Cumple; no empeora.
+- **QC7** no cumple en esa tanda (415 de 417), **también sin `--trueque`**: no es de la E3c (a Roi).
+- **P1645:** al dar la contraoferta, la pista dice que vale para hoy.
+- **Iria 1:** si la contraoferta de la misma cosa redondea a las palabras de la oferta, «algo menos de …» («más no») o «algo más de …» («menos no») (`TextGame::counter_amount`). Con «un poco», «casi nada de …» y «un poco más de …». Por encima de nueve cargas no se afina.
+- **Iria 2:** desde 285 kg, «más de nueve cargas» (`measure_words`, también en los préstamos).
+- **Iria 3:** `kGrain` dice «Grano» en «… no nos sobra.» y en «… tenemos.» (`crop_capital`).
+- **El parte de `cambiar`** (con P1643): el «no» de un encargo 910 va al bloque 2, sin juntarse con «buscó quien le diera grano»; el trato que sale de un encargo va al bloque 3 (lo que cambia) y nunca entra en «Tres casas cambian ganado por grano».
+- **Cambian a propósito:** `se_ve/mesa_vueltas.esperado` (la pista nueva) y `guiones/mesa.txt`. Con la espera, la oferta de Camalus llega ocho semanas después, el 10 de enero, y no una semana después: se añaden 129 «seguir». Su prueba `texto_mesa_vida` mantiene las mismas agujas. Ninguna huella de oro cambia.
+
+**Frases nuevas [→ IRIA]:**
+
+- «(aceptar o rechazar: vale solo para hoy)» y «(aceptar o rechazar: es lo último, y vale solo para hoy)». Las dos van en la voz del juego, no en boca de la gente. Si prefieres que lo digan ellos, sirve «Si no, mañana lo hablamos otra vez.», la frase de Roi.
+- «casi nada de {cebada}» y «un poco más de {cebada}»: la contraoferta igual a la oferta cuando la cantidad es «un poco».
