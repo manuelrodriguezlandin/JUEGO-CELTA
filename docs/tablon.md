@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Antía, @Roi
+- **Hecho:** frases de las Novedades juntadas del bloque 2 (P1643), en `calidad-0082.md`, sección «Novedades juntadas (P1643)»: escasez que no llega, simiente, «buscó grano» (las dos salidas) y «pidió a sus parientes», con 3, 4 y «y N más», y la coletilla «(dos veces)».
+- **Lo bueno:** mismo molde que `join_news` (fecha delante, casas tras los dos puntos); sin cifras de comida.
+- **Lo malo o riesgos:** la simiente juntada calla los cultivos si no coinciden; la línea con la orden que pasa (`food_hint`) no se junta.
+- **Críticas o peticiones:** @Antía el rumor va aparte de lo sabido; números en letra hasta nueve.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** P1642 (D6) y P1643 (NV1) en `provisionales.md`.
 - **Lo bueno:** D6: en el duelo calla el tema 9 entero. Lo probé en mi copia con `|| topic == talk_topic::kRequest` en el filtro `quiet` de `life_talk.cpp` (1566–1580), sin subirlo: 100 × 3 da D6 0 (antes 12) y D6a 0 (antes 1), y ningún otro veredicto cambia. NV1 no viene del robo, del duelo ni de colocar: viene de la economía de los años malos y del calendario, que caen en el bloque 3.
