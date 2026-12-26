@@ -172,6 +172,15 @@ public:
     // Probability per day that `code` tries to steal from us today (0 if it
     // cannot: does not exist, too soon after the last one).
     Fixed theft_chance(const World& world, std::uint8_t code) const noexcept;
+    // E4a (P1700, ADR 0092 «Segunda vuelta»): the bond of a gift or a feast
+    // to `code` on `day`: robo_regalo or robo_convite (the lowest of the two
+    // in force), 1 without one. It lasts regalo_vuelta_dias (comida.json)
+    // from the delivery (event 106), a second one renews it from its day, an
+    // event 107 «no lo han devuelto» cuts it, and it does not count while a
+    // conflict with them is open (theft_chance). Derived from the log: not
+    // saved, outside the hash, rebuilt in after_load.
+    Fixed bond_factor(std::uint8_t code, std::int64_t day) const noexcept;
+    void after_load(const World& world) override;
 
     // The thefts of the night of `thefts_day()` (read by the food the next day).
     struct NightTheft {
@@ -236,6 +245,7 @@ private:
     bool grievance(std::uint8_t code) const noexcept;
     void change_stance(World& world, std::uint8_t stance, std::uint8_t reason);
     void auto_alert(World& world, std::int64_t today);
+    void read_bonds(const World& world, std::int64_t from, std::int64_t to);
 
     NeighbourData data_;
     WarData war_;
@@ -270,6 +280,10 @@ private:
         std::uint8_t neighbour = neighbour_code::kCount;
     };
     std::vector<Forced> forced_;
+    // P1700: the day of the last gift and the last feast delivered to each
+    // neighbour still bound (-1 none); derived from the events 106 and 107.
+    std::array<std::int64_t, neighbour_code::kCount> bond_gift_{};
+    std::array<std::int64_t, neighbour_code::kCount> bond_feast_{};
     std::vector<PersonId> forced_pen_houses_;
     std::int64_t forced_pen_day_ = -1;
 };

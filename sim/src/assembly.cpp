@@ -95,6 +95,7 @@ constexpr ParameterSlot kParameters[] = {
     fixed_slot("peso_razon_confianza", "factor", &AssemblyParams::weight_trust, Fixed::lit(0.0), Fixed::lit(10.0)),
     fixed_slot("inercia", "postura", &AssemblyParams::inertia, Fixed::lit(0.0), Fixed::lit(1.0)),
     fixed_slot("esfuerzo_base", "factor", &AssemblyParams::effort_base, Fixed::lit(0.0), Fixed::lit(10.0)),
+    fixed_slot("peso_aporte", "factor", &AssemblyParams::weight_share, Fixed::lit(0.0), Fixed::lit(10.0)),
     fixed_slot("cumplir_a_favor", "probabilidad", &AssemblyParams::comply_in_favour, Fixed::lit(0.0),
                Fixed::lit(1.0)),
     fixed_slot("cumplir_pendiente_postura", "factor", &AssemblyParams::comply_slope, Fixed::lit(0.0),
@@ -815,6 +816,7 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     Fixed support;
     for (const AssemblyHouse& house : session.houses) {
         std::array<Fixed, kReasons> terms{};
+        bool share_asked = false;
         Fixed need;
         std::size_t top_need = kIndicators;
         Fixed top_need_value;
@@ -832,13 +834,23 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         terms[kSolidarity] = p.weight_solidarity * option.share * house.generosity;
         if (give_out) {
             bool asked = true;  // a house the plan does not know (a birthday tomorrow) votes as asked
+            Fixed part;         // P1705: what it is asked of what it may give (only carrying: 0,1)
             for (const FoodSystem::GiveOutHouse& gh : give_out->houses) {
-                if (gh.house == house.house) asked = gh.asked > 0 || gh.carries > 0;
+                if (gh.house != house.house) continue;
+                asked = gh.asked > 0 || gh.carries > 0;
+                part = gh.asked > 0 && gh.can > 0 ? Fixed::ratio(std::min(gh.asked, gh.can), gh.can)
+                       : gh.carries > 0          ? Fixed::lit(0.1)
+                                                 : Fixed::zero();
             }
             if (!asked) {
                 terms[kNeed] = terms[kEffort] = terms[kRisk] = terms[kSolidarity] = Fixed::zero();
                 top_need = kIndicators;
                 top_need_value = Fixed::zero();
+            } else if (part > Fixed::zero()) {
+                // The house votes by what is asked of it (§19.3, P1705); said
+                // as «que cada casa mire por lo suyo» (the jealous phrase).
+                terms[kSolidarity] -= p.weight_share * part;
+                share_asked = true;
             }
         }
         terms[kTrust] = custom ? Fixed::zero() : p.weight_trust * Fixed::ratio(house.trust - 50, 50);
@@ -884,7 +896,7 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             } else if (best == kRisk) {
                 reason.which = house.boldness >= Fixed::zero() ? kBold : kPrudent;
             } else if (best == kSolidarity) {
-                reason.which = house.generosity >= Fixed::zero() ? kGenerous : kJealous;
+                reason.which = house.generosity >= Fixed::zero() && !(share_asked && terms[kSolidarity] < Fixed::zero()) ? kGenerous : kJealous;
             }
             (reason.sign > 0 ? shown_for : shown_against) = true;
             v.reasons[shown++] = reason;
