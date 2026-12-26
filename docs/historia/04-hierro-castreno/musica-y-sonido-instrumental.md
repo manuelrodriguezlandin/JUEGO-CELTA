@@ -39,7 +39,7 @@ _Iria, 26-12-2026, para la decisión 0089 (la apertura con el mundo y un tema su
 
 ### 3.3 Lo que trae la analogía atlántica
 
-- **[SIN VERIFICAR]** Un posible **puente de lira** de High Pasture Cave (Skye), de la Edad del Hierro; las dataciones que circulan no coinciden y un constructor de liras ha dudado de la lectura. Está publicado en la monografía de Birch y McKenzie (2025) y en *Studien zur Musikarchäologie* (Purser 2019), que no he podido abrir.
+- **[DEBATIDO]** Un posible **puente de lira** de High Pasture Cave (Skye), de la Edad del Hierro: solo hay un trozo de puente quemado; que sea de lira es interpretación de Purser y Lawson, y el resto del instrumento, conjetura (blog *Soundyngs*, Universidad de St Andrews, 2025, abierto con un lector que resume desde el PC el 26-12-2026, `../../informes/pc-fuentes-2026-12-26-b.md`, puntos 6–7). Las fechas varían entre fuentes: «Edad del Hierro». **La lira sigue sin prueba en el Noroeste**; las figuras galas con lira (Paule) que recuerda Ríos González (2022) son bretonas. Está publicado en la monografía de Birch y McKenzie (2025) y en *Studien zur Musikarchäologie* (Purser 2019), que no he podido abrir.
 - **[SIN VERIFICAR]** Trompas de bronce irlandesas del Bronce Final atlántico (Dowris) (ver `../guia-de-habla.md` §8.2).
 - **Conclusión:** en el arco atlántico hubo cuernos y trompas, y quizá liras, pero **nada liga ninguno de ellos al Noroeste** y se tiende a usar estas piezas para sostener una «música celta» común que la investigación no ha demostrado (ver el códice `castrenos-galaicos-y-celtas.md`).
 

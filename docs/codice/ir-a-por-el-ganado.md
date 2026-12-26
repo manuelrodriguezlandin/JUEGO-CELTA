@@ -21,7 +21,8 @@
 ## Lo que hemos reconstruido
 
 - **Ir con los suyos a buscarlo.** Sin rey ni juez por encima del castro, lo más verosímil es que quien sabe quién le ha robado fuera a reclamarlo en persona. Suponemos que lo que separaba recuperar lo propio de atacar era **el tiempo y la forma**: ir pronto, a cara descubierta y solo a por lo que es tuyo. Es un razonamiento nuestro, no algo que diga una fuente. Por eso el juego solo lo deja hacer durante un mes y solo cuando se sabe quién fue; pasado ese plazo, ir por la fuerza ya no es recuperar, es atacar.
-- **El derecho irlandés como comparación.** Las leyes de la Irlanda temprana (escritas en los siglos VII y VIII d. C., mil años después y lejos de aquí) regulaban el *athgabál*, el embargo: llevarse ganado de quien debía y no respondía, con un aviso previo, un plazo para pagar y testigos. No es lo mismo que recuperar ganado robado, y es muy posterior: lo usamos solo para mostrar que **llevarse ganado de otro podía ser una vía aceptada, con reglas**, y no siempre un acto de guerra.
+- **El derecho irlandés como comparación.** Las leyes de la Irlanda temprana (escritas en los siglos VII y VIII d. C., mil años después y lejos de aquí) regulaban el *athgabál*, el embargo: llevarse ganado de quien debía y no respondía, con un aviso previo, plazos de uno, tres, cinco o diez días y testigos, y quien lo hacía mal pagaba una multa. **Valía también para el robo**, no solo para las deudas. Es muy posterior y de otra tierra: lo usamos solo para mostrar que **llevarse ganado de otro podía ser una vía aceptada, con reglas**, y no siempre un acto de guerra.
+- **El rastro y el plazo.** Otras leyes de la alta Edad Media (una franca y dos inglesas, una de ellas un acuerdo con los galeses) cuentan que quien seguía el rastro de su ganado hasta la tierra de otros podía pedirles que le ayudaran a seguirlo o que respondieran del robo, y la ley franca daba ventaja a quien encontraba su animal antes de tres noches. Tampoco son de aquí: nos sirven para pensar que **lo fresco pesaba más que lo viejo**. Esa ley habla de quién tiene que probar, no de cuándo ir a por el ganado deja de ser recuperar: el límite de un mes del juego sigue siendo nuestro.
 - **Quién va.** La casa robada, sus parientes y quien quiera sumarse, como en una persecución; el ganado es suyo y la decisión de ir también («Es su ganado: dirá sí o no»).
 - **Quién defiende.** En el castro del ladrón no sale todo el mundo: la partida llega de día y sin avisar, mucha gente está en el campo o con el ganado, y el robo es asunto de la casa que robó y de sus parientes. A veces devuelven el ganado al ver que se va en serio; otras, hay golpes.
 - **Lo que deja.** Pase lo que pase, el otro castro lo recuerda, y si hay heridos puede querer devolverlo.
@@ -29,14 +30,15 @@
 ## Fuentes
 
 - Estrabón III 3, 5 y III 3, 8. Traducción de Jones (Loeb), en LacusCurtius. Cotejado (otra vez el 25-12-2026).
-- *Athgabál*: Wikipedia en inglés, «Cethairṡlicht Athgabálae», y la bibliografía sobre el embargo del proyecto CODECS, que remiten a Kelly, F. (1988), *A Guide to Early Irish Law*, pp. 177–186, y a Binchy, D. A. (1973), «Distraint in Irish Law», *Celtica*. **No hemos leído ni a Kelly ni a Binchy**: solo esas fichas.
+- *Athgabál*: Bemmer, *The Early Irish Law of Pledging*, tesis doctoral de Oxford, pp. 193–194 (el robo) y alrededores, leída en parte el 26-12-2026. Kelly, F. (1988), *A Guide to Early Irish Law*, pp. 177–186, y Binchy, D. A. (1973), «Distraint in Irish Law», *Celtica*, siguen sin leer.
+- El rastro: Ordenanza de la Centena del rey Edgar (959–975), cláusula 5 (leída); la ordenanza de los Dunsæte, a través de Brady (2017), *Writing the Welsh Borderlands in Anglo-Saxon England*, introducción; *Lex Salica*, título XXXVII (leído con ayuda de una traducción, sin cotejar a la vista).
 
 ## Para el estudio
 
 - Dictamen: ADR `docs/decisiones/0063-conflictos-c1-g1.md` §21.23 («De fondo»); reglas en §21.22 y §21.24 (P1490–P1496).
 - Biblia: `docs/historia/04-hierro-castreno/robo-de-ganado-pelea-investigacion-y-aportes.md`, `cooperacion-y-conflicto.md` §9.9 («perseguir el ganado robado»).
 - Diseño: `docs/diseno/conflictos.md` §17.3.3 y §17.13.
-- [SIN VERIFICAR]: Kelly (1988), las páginas sobre el embargo y si trata el ganado robado aparte; pendiente en `docs/tareas-pc.md` §4, punto 24. El punto (c) de §21.23 (las sociedades pastoriles que distinguen recuperar de atacar por el plazo) no tiene aún una fuente leída: aquí va como razonamiento, no como dato.
+- Revisado por Iria el 26-12-2026 con las lecturas del PC (`docs/informes/pc-fuentes-2026-12-26-a.md`, puntos 24 y 27): el embargo cubría el robo (Bemmer); se añade el rastro. [SIN VERIFICAR]: Kelly (1988) y Binchy (1973). El punto (c) de §21.23 ya tiene una analogía escrita del peso del plazo (*Lex Salica* XXXVII), pero sobre la prueba, no sobre recuperar frente a atacar: sigue como razonamiento.
 
 ### Estado de la revisión (dentro de «Para el estudio»)
 
