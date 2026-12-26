@@ -68,6 +68,7 @@ inline constexpr std::uint8_t kTheftAway = 17;
 inline constexpr std::uint8_t kSownLess = 18;
 inline constexpr std::uint8_t kLoan = 19;
 inline constexpr std::uint8_t kWoundCured = 20;  // P1622: «ya está bien de la herida», with the health lines
+inline constexpr std::uint8_t kHutOpened = 21;   // P1616: «va a levantar su cabaña»
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -320,13 +321,34 @@ public:
         std::size_t prefers = solar_code::kNoSite;  // its first marked, without the choices sent today
         std::size_t next = solar_code::kNoSite;     // its first marked once another house chose that one
         PersonId taken_by = kNobody;       // the house that was given its favourite today
-        PersonId same_as = kNobody;        // an earlier house of the card with the same favourite
+        std::size_t second = solar_code::kNoSite;   // P1613: its second marked one, with today's choices
+        bool rebuild = false;              // P1617: its old hut is twisted (it has to raise it again)
         std::size_t chosen = solar_code::kNoSite;   // given today (order 404 for tomorrow)
         std::uint8_t chosen_state = solar_code::kFair;
         std::uint8_t chosen_reason = solar_code::kNoReason;
         PersonId displaces = kNobody;      // P1612: the house whose begun hut stands on its favourite
     };
     std::vector<SiteCardLine> site_card() const;
+    // P1613: a solar that two or more houses of the card still without a choice want first
+    // (with today's choices), most wanted first and two at most: the lines over the houses.
+    struct SiteDispute {
+        std::size_t site = solar_code::kNoSite;
+        std::uint8_t reason = solar_code::kNoReason;  // its main reason for the first house that wants it
+        std::int32_t houses = 0;
+        bool all = false;  // every house of the card still without a choice
+    };
+    std::vector<SiteDispute> site_disputes(const std::vector<SiteCardLine>& card) const;
+    // P1615, P1616: «Su cabaña: sitio 3, malo · en cuesta; en el borde, de cara a la lluvia.» for a
+    // house whose hut already has its solar (out of its window); empty if none or colocar is off.
+    std::string hut_site_line(PersonId house) const;
+    // P1615: «La casa de Clutosus gasta más leña: está en el borde, de cara a la lluvia.» for a house
+    // that sleeps in a hut on a solar against the wind; empty if none.
+    std::string wood_site_line(PersonId house) const;
+    // P1616: the news line(s) of the day after a card: where each hut of `day - 1` went.
+    std::vector<std::string> sited_lines(std::int64_t day) const;
+    // P1615: «allanar el sitio (en cuesta)» / «acarrear la piedra (queda lejos)» for the task in
+    // `pos` of a hut on a solar that adds it; empty otherwise.
+    std::string site_task_words(const ConstructionSystem::Work& w, std::size_t pos) const;
     // P1612: the other house whose begun hut stands on `site` and would have to start again elsewhere
     // if `house` were given it (its hut not sent elsewhere today); kNobody if none.
     PersonId site_begun_by(PersonId house, std::size_t site) const;

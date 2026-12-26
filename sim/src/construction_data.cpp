@@ -128,6 +128,7 @@ constexpr ParamSlot kBuildParameters[] = {
     fp("sitio_piedra_cerca_min", "minutos", &BP::site_stone_near_min, 0, 60),
     fp("sitio_piedra_lejos_min", "minutos", &BP::site_stone_far_min, 0, 60),
     ip("sitio_muchas_bocas", "personas", &BP::site_many_mouths, 1, 100),
+    ip("sitio_pocas_bocas", "personas", &BP::site_few_mouths, 0, 100),
     ip("sitio_bueno_nota", "nota", &BP::site_good_value, -10, 10),
     ip("sitio_malo_nota", "nota", &BP::site_bad_value, -10, 10),
     fp("sitio_allanar_jornadas", "jornadas", &BP::site_level_days, 0, 20),

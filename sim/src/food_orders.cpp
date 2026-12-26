@@ -47,6 +47,17 @@ std::int64_t FoodSystem::just_kcal(const World& world, SettlementId sid, const H
     return std::max(need * to_harvest - floor.kcal - floor.milk - floor.meat, need * min_days);
 }
 
+bool FoodSystem::reaches_harvest(const World& world, SettlementId sid, const HouseFood& house) const {
+    if (house.need_day <= 0) return true;
+    const std::int64_t today = world.days_elapsed();
+    const std::int64_t days = next_harvest_day(world, today) - today;
+    const std::int32_t min_days = larder_ != nullptr ? larder_->params.min_food_days : 14;
+    const SownFloor floor = sown_floor(world, sid, house.members, house.area_m2, &house.heads, nullptr);
+    const std::int64_t to_harvest = house.need_day * days - floor.kcal - floor.milk - floor.meat;
+    const std::int64_t reach = days < min_days ? std::max<std::int64_t>(0, to_harvest) : std::max(to_harvest, house.need_day * min_days);
+    return house.food + house.acorns >= reach;
+}
+
 std::int64_t FoodSystem::lend_can(const World& world, SettlementId sid, const HouseFood& a, const HouseFood& b, std::size_t crop) const {
     if (&a == &b || a.house == b.house || house_bond(world, a.members, b.members) == 0) return 0;  // P1281: only between kin
     const std::int64_t above = a.food + a.acorns - just_kcal(world, sid, a, world.days_elapsed());

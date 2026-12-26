@@ -146,8 +146,10 @@ TEST_CASE("P1100, CG1: in Una vida the night of a theft heard whose party you le
 }
 
 TEST_CASE("P1100: at dawn after a theft nobody heard, the leader decides; anyone else is told who does") {
-    // Seed 42: the theft of 13 April, nobody heard; Reburrus [7] leads, Vecius [39] does not.
-    const text::GameOptions o = lead_options(42, true);
+    // Seed 42: the theft of 13 April, nobody heard; Reburrus [7] leads, Vecius [39] does not. A history of
+    // before colocar's QA 6 (P1614 moves the founding and the rain of the trail): the first free solar.
+    text::GameOptions o = lead_options(42, true);
+    o.founding.sites = false;
     std::string error;
     const std::unique_ptr<text::TextGame> leader = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(leader != nullptr, error);

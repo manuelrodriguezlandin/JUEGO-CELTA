@@ -58,6 +58,9 @@ bool TextGame::house_sheet(PersonId house, std::ostream& out) const {
     std::vector<AssemblyHouse> voting;
     if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
     out << people_house_line(house, settlement, voting) << "\n";
+    if (settlement == castro_) {
+        if (const std::string line = hut_site_line(house); !line.empty()) out << line << "\n";  // P1615
+    }
     for (const PersonId id : members) out << people_person_line(id) << "\n";
     if (settlement == castro_) (void)larder_sheet(house, out);
     return true;

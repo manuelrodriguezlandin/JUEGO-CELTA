@@ -1263,9 +1263,18 @@ void TextGame::report(std::ostream& final_out) {
                 if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
                 break;
             }
-            case event_kind::kWorkOpened:
-                if (e.object != 0) lines.push_back(when + "la casa de " + plain_name(e.object) + " empieza " + work_label(e.subject) + ".");
+            case event_kind::kWorkOpened: {
+                if (e.object == 0) break;
+                // P1616: a hut with colocar is not begun the day of its card: the house «va a levantar su cabaña».
+                const ConstructionSystem::Work* w = construction_ != nullptr ? construction_->find(e.subject) : nullptr;
+                if (w != nullptr && sites_on() && construction_->sites() && construction_->data().works[w->type].cls == build_code::kHouse) {
+                    lines.push_back(when + "la casa de " + plain_name(e.object) + " va a levantar su cabaña.");
+                    tag_from(lines.size() - 1, house_news(static_cast<PersonId>(e.object), 3, news_group::kHutOpened));
+                    break;
+                }
+                lines.push_back(when + "la casa de " + plain_name(e.object) + " empieza " + work_label(e.subject) + ".");
                 break;
+            }
             case event_kind::kHousing: {
                 const std::string house = "la casa de " + plain_name(e.subject);
                 switch (e.value) {
@@ -1301,6 +1310,9 @@ void TextGame::report(std::ostream& final_out) {
                 if (e.value == event_kind::work_close::kRuined) lines.push_back(when + work_label(e.subject) + " se viene abajo.");
                 if (e.value == event_kind::work_close::kLeft) lines.push_back(when + "se deja " + work_label(e.subject) + ".");
                 if (e.value == event_kind::work_close::kFinished) lines.push_back(when + "queda arreglada la cubierta: " + work_label(e.subject) + ".");
+                if (e.value == event_kind::work_close::kDismantled) {  // P1618 ([→ IRIA])
+                    lines.push_back(when + "desmontan " + work_label(e.subject) + ": la nueva se levanta en el mismo sitio.");
+                }
                 break;
             case event_kind::kCatarro: {
                 if (world_.people().all()[e.subject - 1].home != castro_) break;
@@ -1541,6 +1553,9 @@ void TextGame::report(std::ostream& final_out) {
                     break;
                 }
                 if (static_cast<std::uint32_t>(e.value) == order_kind::kWorkSite) {  // QA 6 C4: which house, which site
+                    // P1616: the day after the card says where every hut went (sited_lines); the order
+                    // itself, only with --pruebas.
+                    if (!options_.details) break;
                     if (const std::string line = site_order_line(static_cast<OrderId>(e.subject)); !line.empty()) {
                         lines.push_back(when + line);
                         break;
@@ -1630,6 +1645,34 @@ void TextGame::report(std::ostream& final_out) {
         tag_lines(day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
         tag_from(lines.size() - 1, NewsInfo{4});
+    }
+    // P1616: the day after a card, where each hut went; P1615: the first night of fire of the winter,
+    // the houses that burn more wood by their solar (once a winter).
+    if (sites_on()) {
+        const std::uint16_t high = zones_ != nullptr ? zones_->data().kinds[zone_code::kWood].high_use_mask : 0;
+        for (std::int64_t day = reported_until_ + 1; day <= today; ++day) {
+            const std::string when = format_date_es(date_from_days(world_.config().start_year, day)) + ": ";
+            for (const std::string& line : sited_lines(day)) {
+                tag_lines(day);
+                lines.push_back(when + line);
+                tag_from(lines.size() - 1, NewsInfo{3});
+            }
+            const auto month = [&](std::int64_t d) { return month_of(date_from_days(world_.config().start_year, d).day_of_year); };
+            if (high == 0 || ((high >> month(day)) & 1U) == 0 || ((high >> month(day - 1)) & 1U) != 0) continue;
+            std::vector<PersonId> houses;
+            for (const PersonId id : world_.people().living()) {
+                const PersonId h = agenda_ != nullptr ? agenda_->household_of(id) : kNobody;
+                if (h != kNobody && world_.people().all()[id - 1].home == castro_ && std::find(houses.begin(), houses.end(), h) == houses.end()) houses.push_back(h);
+            }
+            std::sort(houses.begin(), houses.end());
+            for (const PersonId h : houses) {
+                const std::string line = wood_site_line(h);
+                if (line.empty()) continue;
+                tag_lines(day);
+                lines.push_back(when + "l" + line.substr(1));  // «La casa de …» after the date
+                tag_from(lines.size() - 1, house_news(h, 4, news_group::kNone));
+            }
+        }
     }
     // P1278: the small loans between the same two houses, one line at the end of the month.
     for (const auto& [day, line] : debt_month_lines(reported_until_ + 1, today)) {
@@ -3132,7 +3175,10 @@ void TextGame::show_works(std::ostream& out) const {
         if (def.cls == build_code::kHouse) name += ", " + metres(w.diameter_dm);
         std::string what;
         for (std::size_t i = 0; i < w.tasks.size() && what.empty(); ++i) {
-            if (w.tasks[i].done < w.tasks[i].required) what = lower_first(data.tasks[def.tasks[i]].name);
+            if (w.tasks[i].done >= w.tasks[i].required) continue;
+            // P1615: the levelling and hauling a solar adds, by what they are and why.
+            what = site_task_words(w, i);
+            if (what.empty()) what = lower_first(data.tasks[def.tasks[i]].name);
         }
         if (w.paused) what = "parada";
         const bool standing = def.cls == build_code::kShelter && w.status != build_code::kBuilding;
@@ -3149,14 +3195,21 @@ void TextGame::show_works(std::ostream& out) const {
                                     data.building_skill < skills_->data().skills.size() ? skills_->data().skills[data.building_skill].id : std::string()) + ")";
             }
         }
+        // P1615: a hut not yet habitable shows one figure, the one of «para entrar» (as the table of the
+        // houses), and the whole work after it if it differs.
+        const bool to_enter = def.cls == build_code::kHouse && w.status == build_code::kBuilding;
+        const std::int32_t shown_progress = to_enter ? construction_->habitable_progress(w) : construction_->progress(w);
         out << " " << padded(std::to_string(w.id), 4) << " " << padded(name, 32) << " "
             << padded(w.owner != kNobody ? plain_name(w.owner) : "-", 15) << " " << padded(boss, 30) << " "
-            << padded(what.empty() ? "acabando" : what, 36) << " " << padded(bar(construction_->progress(w)), 16) << " "
+            << padded(what.empty() ? "acabando" : what, 36) << " " << padded(bar(shown_progress), 16) << " "
             << (def.cls == build_code::kHouse && w.owner != kNobody ? sleeps_text(w.owner) : "-")
             << (standing ? ""
                 : w.priority == build_code::kUrgent ? "  [urgente]"
                 : w.priority == build_code::kCalm   ? "  [con calma]"
                                                     : "")
+            << (to_enter && construction_->progress(w) / 10 != shown_progress / 10
+                    ? "  (para entrar; toda la obra, " + std::to_string(construction_->progress(w) / 10) + " %)"
+                    : std::string())
             << "\n";
     }
     if (shown == 0) out << "  Ninguna obra abierta.\n";

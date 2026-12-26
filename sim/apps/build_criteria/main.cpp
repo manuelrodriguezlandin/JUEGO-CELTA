@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,6 +33,7 @@
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/scenario.hpp"
+#include "text_game.hpp"
 
 namespace {
 
@@ -119,6 +122,7 @@ struct Absurd {
     std::int64_t ghost = 0;      // work-days that advanced without anybody
     std::int64_t build_slots = 0;
     std::int64_t lost_slots = 0;
+    std::vector<PersonId> house_before;  // each work's household at the last check (a merge is P367, not absurd)
 };
 
 void check_absurd(const World& world, const ConstructionSystem& c, const AgendaSystem& agenda,
@@ -144,6 +148,10 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
         if (!someone) ++out.ghost;
     }
     std::sort(open.begin(), open.end());
+    std::vector<PersonId>& before_house = out.house_before;
+    if (before_house.size() < works.size()) before_house.resize(works.size(), kNobody);
+    std::vector<PersonId> now_house(works.size(), kNobody);
+    for (const auto& [house, id] : open) now_house[id - 1] = house;
     for (std::size_t i = 1; i < open.size(); ++i) {
         if (open[i].first != open[i - 1].first || open[i].first == kNobody) continue;
         // A second hut opened by a house that had one is absurd; two huts in
@@ -152,13 +160,17 @@ void check_absurd(const World& world, const ConstructionSystem& c, const AgendaS
         const auto* first = c.find(open[i - 1].second);
         const auto* second = c.find(open[i].second);
         const std::int64_t newest = std::max(first->opened, second->opened);
-        if (first->opened != second->opened && newest >= world.days_elapsed() - 1) {
+        // The older hut came from another household since the last check: two houses became one.
+        const auto* older = first->opened <= second->opened ? first : second;
+        const bool merged = before_house[older->id - 1] != kNobody && before_house[older->id - 1] != open[i].first;
+        if (first->opened != second->opened && newest >= world.days_elapsed() - 1 && !merged) {
             ++out.opened_second;
-        } else if (newest < world.days_elapsed() - 1) {
+        } else if (newest < world.days_elapsed() - 1 || merged) {
             ++out.parked;
             if (advanced[first->id - 1] != 0 && advanced[second->id - 1] != 0) ++out.two_huts;
         }
     }
+    before_house = std::move(now_house);
 }
 
 struct YearOne {
@@ -306,6 +318,7 @@ struct Colocar {
     std::vector<double> days;     // CL3: workdays more on the house's worst free solar than on its first marked
     std::vector<double> wood;     // CL3: winter wood more, % of the house's
     bool same_first = false;      // CL5: two houses or more with the same first marked one
+    bool distinct_first = false;  // CL6 (P1614): two houses with a different first marked one
     std::int32_t good_in_turn = 0;  // CL5: houses with a good free solar when their turn of the card comes
 };
 
@@ -341,6 +354,7 @@ Colocar colocar_at_founding(std::uint64_t seed, const std::string& data_dir) {
         r.with_good += good ? 1 : 0;
         if (first != nullptr) {
             r.same_first = r.same_first || std::find(firsts.begin(), firsts.end(), first->site) != firsts.end();
+            r.distinct_first = r.distinct_first || std::any_of(firsts.begin(), firsts.end(), [&](std::size_t s) { return s != first->site; });
             firsts.push_back(first->site);
         }
         // CL5: its turn of the card, with what the houses before took (each to its first marked one).
@@ -367,6 +381,57 @@ Colocar colocar_at_founding(std::uint64_t seed, const std::string& data_dir) {
     }
     r.states = (states & (states - 1)) != 0;
     return r;
+}
+
+// CL7 (P1615): galsim_texto of one seed with every house of the card of the year 1 sent to its worst
+// free solar; until the 1st of November, each week, whether each house on a bad solar has a line
+// «por el sitio»: «Su cabaña: sitio N, malo · <reason>» (sitios <casa>, the same line as its sheet;
+// the lines of «obras» and the wood are not needed to pass: stricter). Houses on a bad solar and
+// those with a line.
+std::pair<std::int32_t, std::int32_t> colocar_lines(std::uint64_t seed, const std::string& data_dir) {
+    text::GameOptions o;
+    o.seed = seed;
+    o.data_dir = data_dir;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    if (game == nullptr) {
+        std::fprintf(stderr, "%s\n", error.c_str());
+        std::exit(2);
+    }
+    std::ostringstream out;
+    game->intro(out);
+    struct Bad {
+        PersonId house;
+        bool line = false;
+    };
+    std::vector<Bad> bad;
+    for (const text::TextGame::SiteCardLine& line : game->site_card()) {
+        const ConstructionSystem::SiteValue* worst = nullptr;
+        const std::vector<ConstructionSystem::SiteValue> values = game->site_view(line.house);
+        for (const ConstructionSystem::SiteValue& v : values) {
+            if (v.free == solar_code::kFree && (worst == nullptr || v.value < worst->value)) worst = &v;
+        }
+        if (worst == nullptr) continue;
+        out.str({});
+        (void)game->execute("sitio " + std::to_string(line.house) + " " + std::to_string(worst->site + 1), out);
+        if (worst->state == solar_code::kBad) bad.push_back(Bad{line.house});
+    }
+    const World& world = game->world();
+    const std::int64_t start = world.days_elapsed();
+    while (world.days_elapsed() < start + kDaysPerYear && month_of(world.date().day_of_year) < 10) {
+        out.str({});
+        if (!game->execute("semana", out)) break;
+        for (Bad& b : bad) {
+            if (b.line) continue;
+            out.str({});
+            (void)game->execute("sitios " + std::to_string(b.house), out);
+            const std::string sites = out.str();
+            b.line = sites.find("Su cabaña: sitio ") != std::string::npos && sites.find(", malo · ") != std::string::npos;
+        }
+    }
+    std::int32_t with = 0;
+    for (const Bad& b : bad) with += b.line ? 1 : 0;
+    return {static_cast<std::int32_t>(bad.size()), with};
 }
 
 struct LongRun {
@@ -665,6 +730,9 @@ int main(int argc, char** argv) {
         std::vector<double> wood;
         std::uint32_t reasons = 0;
         std::int32_t cl5_same = 0;
+        std::int32_t cl6_distinct = 0;
+        std::int32_t cl7_bad = 0;
+        std::int32_t cl7_with = 0;
         std::int32_t in_turn = 0;
         std::vector<double> turn_share;
         const int cl_seeds = std::min(seeds, 20);
@@ -679,6 +747,10 @@ int main(int argc, char** argv) {
             days.insert(days.end(), r.days.begin(), r.days.end());
             wood.insert(wood.end(), r.wood.begin(), r.wood.end());
             cl5_same += r.same_first ? 1 : 0;
+            cl6_distinct += r.distinct_first ? 1 : 0;
+            const auto [bad_houses, with_line] = colocar_lines(static_cast<std::uint64_t>(seed), data_dir);
+            cl7_bad += bad_houses;
+            cl7_with += with_line;
             in_turn += r.good_in_turn;
             if (r.houses > 0) turn_share.push_back(static_cast<double>(r.good_in_turn) / r.houses);
         }
@@ -707,6 +779,12 @@ int main(int argc, char** argv) {
                              fmt("; mediana %.0f %% (", 100 * turn_median) +
                              fmt("%.0f de %.0f casas)", in_turn, houses),
                          cl5_same * 20 >= 14 * cl_seeds && turn_median >= 0.4 && turn_median <= 0.8});
+        // CL6 (P1614): the share depends on the house.
+        lines.push_back({"CL6", "año 1: dos casas con distinto primer marcado en >= 10 de 20 semillas",
+                         fmt("%.0f de %.0f semillas", cl6_distinct, cl_seeds), cl6_distinct * 20 >= 10 * cl_seeds});
+        // CL7 (P1615): every house of the year 1 on a bad solar is told «por el sitio» before the 1st of November.
+        lines.push_back({"CL7", "año 1, cada casa en su peor sitio: toda casa en un sitio malo tiene una línea «por el sitio» antes del 1-XI",
+                         fmt("%.0f de %.0f casas en un sitio malo", cl7_with, cl7_bad), cl7_bad > 0 && cl7_with == cl7_bad});
         if (colocar) {
             // CL4: the year 1 with colocar off (the first free solar, nothing weighs) against on.
             std::vector<double> k1_off;

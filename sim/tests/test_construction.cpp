@@ -715,3 +715,61 @@ TEST_CASE("Colocar: the year 1 offers the first enclosure, the main reason stand
     world.step_days(kDaysPerYear);
     CHECK(c.site_open(world, setup.founded, later));
 }
+
+TEST_CASE("Colocar: a house raises its rotten hut where it stood, without levelling, and the old one comes down (P1618)") {
+    FoundingSetup setup = founding(23);
+    World& world = *setup.world;
+    const ConstructionSystem& c = *setup.construction;
+    const ConstructionData& data = c.data();
+    // Until the first old hut taken down (the posts last about ten years).
+    const std::size_t start = world.events().events().size();
+    std::size_t at = 0;
+    for (int month = 0; month < 13 * 12 && at == 0; ++month) {
+        world.step_days(30);
+        const std::span<const Event> all = world.events().events();
+        for (std::size_t i = start; i < all.size() && at == 0; ++i) {
+            if (all[i].kind == event_kind::kWorkClosed && all[i].value == event_kind::work_close::kDismantled) at = i;
+        }
+    }
+    REQUIRE(at != 0);
+    const Event e = world.events().events()[at];
+    const ConstructionSystem::Work& old = *c.find(static_cast<WorkId>(e.subject));
+    CHECK(old.status == build_code::kClosed);
+    CHECK(old.close_reason == event_kind::work_close::kDismantled);
+    CHECK(old.condition == build_code::kTwisted);  // only a twisted hut is raised again
+    // The new hut of its house stands on the same solar, without the levelling a steep solar adds.
+    const ConstructionSystem::Work* fresh = nullptr;
+    for (const ConstructionSystem::Work& w : c.works()) {
+        if (w.id != old.id && w.x_dm == old.x_dm && w.y_dm == old.y_dm && data.works[w.type].cls == build_code::kHouse &&
+            w.opened <= e.day && w.opened > old.opened) {
+            fresh = &w;
+        }
+    }
+    REQUIRE(fresh != nullptr);
+    const std::size_t site = c.site_of(*fresh);
+    REQUIRE(site != solar_code::kNoSite);
+    CHECK(e.day > fresh->opened + data.params.site_choose_days - 1);  // taken down once the window is over
+    const BuildWorkDef& def = data.works[fresh->type];
+    if (def.level_task < fresh->tasks.size()) {
+        // The task as open_work makes it, without the solar's levelling (the hauling goes on another task).
+        const BuildTaskDef& task = data.tasks[def.tasks[def.level_task]];
+        const Fixed ratio = def.diameter_default_dm > 0 ? Fixed::ratio(fresh->diameter_dm, def.diameter_default_dm) : Fixed::one();
+        const Fixed scale = task.scale == build_code::kPerimeter ? ratio : task.scale == build_code::kSurface ? ratio * ratio : Fixed::one();
+        const Fixed plain = task.days * scale * Fixed::from_int(data.params.hours_per_day);
+        if (def.level_task != def.haul_task) CHECK(fresh->tasks[def.level_task].required == plain);
+    }
+    // Determinism, and save, load and continue identically.
+    FoundingSetup twin = founding(23);
+    twin.world->step_days(static_cast<std::int32_t>(world.days_elapsed() - twin.world->days_elapsed()));
+    CHECK(twin.world->state_hash() == world.state_hash());
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 5;
+    World restored(config);
+    const CastroSetup systems = setup_castro(restored, 0, kDataDir);
+    REQUIRE(systems);
+    REQUIRE(restored.load(save));
+    world.step_days(120);
+    restored.step_days(120);
+    CHECK(restored.state_hash() == world.state_hash());
+}

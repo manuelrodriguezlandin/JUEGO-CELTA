@@ -1614,6 +1614,8 @@ TEST_CASE("Stage 4b text (P1081): in Una vida, «hacer» in the slots of the par
     text::GameOptions o = options(42);
     o.founding.mode = play_mode::kLife;
     o.founding.neighbours = true;
+    // A history of before colocar's QA 6 (P1614 moves the founding and the rain of the trail): the first free solar.
+    o.founding.sites = false;
     std::string error;
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);

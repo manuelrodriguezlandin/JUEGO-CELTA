@@ -820,6 +820,11 @@ public:
     // process `settlement` today). For the prestige's causes 15 and 16; read only.
     // Without `with_could`, `hungry` and `could` stay empty (the concord, P1350: no kinship per pair).
     CastroCover cover_today(const World& world, SettlementId settlement, bool with_could = true) const;
+    // Iria (QA 4 of the food, 2c-3): «no les llega hasta la siega» of a house by the core's own count,
+    // the larder's J0 (larder.cpp: lo justo without the floor of dias_minimos_comida in its last days)
+    // with just_kcal's floor; pure, for the talk condition casa_no_llega (a template drawn by the core
+    // never reads the larder, whose memory is not saved).
+    bool reaches_harvest(const World& world, SettlementId sid, const HouseFood& house) const;
     // The house food of an arbitrary group of living people (their shares
     // summed), with the need of `day`. For the assembly, whose houses are those
     // of its own day.
