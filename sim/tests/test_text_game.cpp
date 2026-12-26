@@ -454,9 +454,11 @@ TEST_CASE("After the first report, the day tells what changed since the last one
     std::ostringstream full;
     REQUIRE(game->execute("hoy", full));
     CHECK(full.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    // P1624 (G1): «parte» repeats the last report as it came out, its table «Hoy» too.
     std::ostringstream again;
     REQUIRE(game->execute("parte", again));
-    CHECK(again.str().find("Hoy en Castrolandín:\n") != std::string::npos);
+    CHECK(again.str() == game->last_report().text);
+    CHECK(again.str().find("Hoy en Castrolandín, respecto al último parte: ") != std::string::npos);
 }
 
 namespace {

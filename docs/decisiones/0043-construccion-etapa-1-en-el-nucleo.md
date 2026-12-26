@@ -119,6 +119,12 @@ Mis dos dictámenes chocaban (§5.8.2 del 24-12 decía «la muralla»; la revisi
 - **P1612, el aviso antes del clic**, con la frase de Iria: «Aquí tiene empezada su cabaña la casa de …: tendrá que volver a empezarla en otro sitio.». `TextGame::site_begun_by` es la única definición (la cabaña de otra casa en su ventana, empezada, en ese solar y no mandada hoy a otro). La ficha lo dice como primera línea tras la cabecera (ocupa el hueco de una razón, como «Ya está empezada aquí.»), y llega a Unreal por `galsim_game_site_sheet` sin cambiar la interfaz C. La tarjeta lo dice una vez por cabaña, bajo la primera casa sin elegir cuyo favorito es ese solar. Caso «se ve» `sitios_desplaza`.
 - **QA 6 de Uxía:** C4, la 404 aplicada sale en las Novedades como «La casa de X levanta su cabaña en el sitio N.», con el número de orden solo con `--pruebas`. C6, «Aquí ya hay una casa.» cuando lo que ocupa el solar ya es vivienda; mientras se levanta, sigue «Aquí ya se va a levantar otra.» [→ IRIA: la frase es de Uxía]. C8, una tarjeta nombra todas sus casas de la misma manera: la pareja solo si todas las líneas son parejas. C3 se queda como está («el parapeto», Iria). C1, C2, C5, C7 y C9 quedan para la vuelta de Roi (P1613).
 
+### Dictamen de la ficha de un sitio ocupado (Iria, 26-12-2026; QA 6 de Uxía, C6)
+
+- **Visto bueno a las dos**, sin cambios: «Aquí ya hay una casa.» (ya es vivienda) y «Aquí ya se va a levantar otra.» (en obra). Son castellano llano, sin palabras de otra época, y no afirman nada histórico. Distinguen bien lo hecho de lo que se levanta.
+- **Con P1618**, una condición: en la ficha que ve la casa de **su propio** sitio manda «Donde estaba la vieja: el suelo ya está hecho.» y no sale «Aquí ya hay una casa.». Si salen las dos, se contradicen: una dice que el sitio está ocupado y la otra que está disponible para rehacer. Las otras casas siguen viendo «Aquí ya hay una casa.».
+- Levantar en el mismo sitio de una casa anterior está documentado en Castrolandín y en Alto do Castro [CONSENSO]. Que lo hiciera la misma casa es [RECONSTRUCCIÓN] (`construccion.md` §5.8.3). La línea va en el códice, en `docs/codice/donde-ponia-cada-casa-su-sitio.md`.
+
 ## Consecuencias
 
 - La partida de la fundación cambia (las casas construyen de verdad y la norma 100 siembra menos), así que la huella de oro cambia; los mundos sin construcción no.

@@ -67,6 +67,7 @@ inline constexpr std::uint8_t kPlainFeast = 16;
 inline constexpr std::uint8_t kTheftAway = 17;
 inline constexpr std::uint8_t kSownLess = 18;
 inline constexpr std::uint8_t kLoan = 19;
+inline constexpr std::uint8_t kWoundCured = 20;  // P1622: «ya está bien de la herida», with the health lines
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -236,6 +237,11 @@ public:
         // QA 2 of the theft, point 10: inside a day, the order of the story (the theft,
         // the chase, the wounds, then what follows); 0 for all that is not of a theft.
         std::uint8_t step = 0;
+        // P1620: a line of a conflict born of the case's claim (the revenge «por los golpes», by `root`):
+        // it goes apart, with its own heading, when the entry passes kStoryLines.
+        bool child = false;
+        // P1622: the same voice told again (the rumour of the beast): one key per kind of step (0: none).
+        std::uint64_t same = 0;
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -530,7 +536,9 @@ private:
     std::string role_usage() const;
     NewsInfo house_news(PersonId member, std::uint8_t block, std::uint8_t group) const;
     void join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo>& info) const;
-    void join_stories(std::vector<NewsLine>& news) const;  // P1607: a theft, one entry
+    // P1607: a theft, one entry; P1621: from an older parte (its theft before `from_day`), with a heading.
+    void join_stories(std::vector<NewsLine>& news, std::int64_t from_day) const;
+    static constexpr std::size_t kStoryLines = 8;  // P1620: above, the claim «por los golpes» goes apart
     // The name of a house's head as the whole text says it (Iria, E2d-2): the
     // name, and only when another head of the castro is named alike, «Aucalus,
     // el de Clutamus» (the father, alive or dead), else the mother, else
@@ -872,6 +880,19 @@ private:
     // closing and its wounds of that day); there «acabó a golpes» goes before the wounds.
     static constexpr std::uint32_t kInsideStory = 0x80000000U;
     static std::uint8_t story_step(std::uint32_t kind, std::uint32_t story = 0) noexcept;
+    // P1620 (ADR 0063 §21.37): the place of a line in the story of a theft in the parte, cause
+    // before effect: theft, chase or raid, its wounds, the claim, the fight, its wounds, the claim
+    // «por los golpes», how it stays. `child`: of a conflict born of the case's claim.
+    std::uint8_t story_place(const Event& e, std::uint32_t story, bool& child) const;
+    static const Event* mortal_wound_of(const Event& death, const World& w);
+    static constexpr std::uint8_t kPlaceDeferred = 64;  // Q16: the second part of a fight's line
+    // P1621 (Iria §21.38): «Lo de la vaca de la casa de …, robada el 2 de abril:»; `blows`, the
+    // claim «por los golpes» apart: «Lo de los golpes con los de la costa, por la vaca de …:».
+    std::string story_heading(std::uint32_t story, bool blows) const;
+    // P1622 (Iria §21.38): «(y otros dos dijeron lo mismo; el último, el 3 de mayo)».
+    std::string same_voice_words(std::int32_t others, std::int64_t first_day, std::int64_t last_day) const;
+    // R4 (P1623): a day with a step of a theft, a raid or a fight with the neighbours.
+    bool war_step_on(const World& w, const ConflictSystem& cs, std::int64_t day) const;
     std::string asking_words(PersonId id) const;  // QA 2 of the theft, point 14
     std::string sworn_close_line(const Event& e, const Conflict& c, const ConflictSystem& source, const World& lived) const;
     std::string case_future_line(const TheftCase& k, const ConflictSystem& cs, const World& w, std::int64_t day) const;
@@ -944,6 +965,8 @@ private:
     // distrust against the data's thresholds, and a revenge open); `why`, with its latest
     // cause and when it passes.
     std::string relation_words(std::uint8_t neighbour, bool why) const;
+    // P1623: the latest cause of a neighbour's distrust, one definition (empty: none to tell).
+    std::string relation_cause(std::uint8_t neighbour) const;
     std::string case_end_words(const TheftCase& k, const CaseState& st) const;
     // P1595 (Iria §21.32): up to `most` names, then « y otros {m}» (`others`) or « y {m} más».
     std::string some_names(const std::vector<PersonId>& ids, std::size_t most, bool others) const;

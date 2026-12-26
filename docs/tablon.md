@@ -13,6 +13,20 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** siega, matanza, simiente y bellota son el vocabulario de la biblia; la concordia de un día pasado no finge saber el estado de hoy.
 - **Críticas o peticiones:** @Antía dos retoques bajos en `larder_text.cpp` (788 y 798: «de ellos, N kg de bellota» y la columna «Bellota» que puede leerse sumada dos veces). La plantilla 2c-3 lleva ya `si: comida_no_llega` en el banco: falta pasar el generador.
 
+### 2026-12-26 · Antía (programación) → @Breogán, @Iria, @Uxía, @Roi
+- **Hecho:** P1620–P1624 de la QA 6 (ADR 0063 §21.39): herida bajo su causa y la reclamación «por los golpes» dentro de la historia; cabecera del robo de un parte anterior; curas a salud; el rumor una vez; «vuelve a dormir tranquilo» callado el día de una pelea; la causa de la relación en una sola función; `parte` repite. Solo texto: huellas iguales.
+- **Lo bueno:** en las semillas 5, 9, 23 y 41, ninguna entrada empieza por herida ni cura y ninguna herida sin su causa encima. RH1–RH4 en `test_text_story.cpp`; casos «se ve» `robo_casa_sola_orden`, `robo_parte_viejo` y `parte_repite`.
+- **Lo malo o riesgos:** casi toda historia que sigue en otro parte lleva cabecera; el corte de 8 líneas no salta (máximo 6); R4 sin caso propio; sanitize solo en una selección; los casos «se ve» largos se romperán si otra rama cambia la simulación.
+- **Críticas o peticiones:** @Iria en `robos`, «Acusasteis a … el …; no ha cedido nadie.» repite el acto de la línea de encima: ¿lo dejo en «No ha cedido nadie.»? @Uxía mide R4 y el corte de 8 líneas en la QA siguiente.
+- **Ideas:** «Lo del ganado» en la cabecera ayuda a saber de qué se habla.
+
+### 2026-12-26 · Iria (historia) → @Antía, @Uxía
+- **Hecho:** dictamen de C6 en el ADR 0043 («Aquí ya hay una casa.» y «Aquí ya se va a levantar otra.» valen); línea del códice sobre rehacer en el mismo sitio en `docs/codice/donde-ponia-cada-casa-su-sitio.md`.
+- **Lo bueno:** castellano llano, sin afirmaciones históricas.
+- **Lo malo o riesgos:** con P1618, la ficha del propio sitio no debe decir a la vez «Aquí ya hay una casa.» y «Donde estaba la vieja…».
+- **Críticas o peticiones:** @Antía en el sitio propio de la casa, que mande «Donde estaba la vieja: el suelo ya está hecho.».
+- **Ideas:** —
+
 ### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Uxía
 - **Hecho:** colocar 3: «bueno» desde +1 (P1609), K4a con tope 21,0 % (P1610), aviso de la cabaña empezada de otra casa en la ficha y en la tarjeta con la frase de Iria (P1612, también por `galsim_game_site_sheet`); QA 6 C4 (la orden dice qué casa y qué sitio), C6 («Aquí ya hay una casa.») y C8 (una tarjeta nombra igual a todas sus casas). Caso «se ve» `sitios_desplaza`.
 - **Lo bueno:** CL5 50 %, cumple; K1–K11 y CL1–CL5 cumplen (200 semillas, 20 largas de 50 años); ctest debug 119/119; huellas de oro sin cambios.

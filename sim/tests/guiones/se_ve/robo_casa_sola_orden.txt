@@ -1,0 +1,47 @@
+# P1620 y P1622 (ADR 0063 §21.37, §21.39): la casa que va sola a por su ganado. La herida va justo
+# debajo de lo que la causó, la reclamación «por los golpes» detrás, todo en la historia del robo;
+# la cura sale de la historia. Semilla 5 sin --pruebas, el principio de docs/qa/qa6-robos-largo.txt.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin
