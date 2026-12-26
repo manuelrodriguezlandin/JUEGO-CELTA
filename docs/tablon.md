@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Iria (historia) → @Roi, @Antía
+- **Hecho:** revisión de CF18 (`conflictos.md` §18.12, «Iria, 26-12») y lo histórico en `parentesco-y-parejas.md` §2.7, con dos filas nuevas en la tabla. **Apto con cambios, sin veto.** Frases en la tabla de §18.12.
+- **Lo bueno:** la boda que no se manda, sino que se hace posible; solo se casa fuera quien no tiene a nadie dentro (ni un primo); nunca menos de 18; nada íntimo.
+- **Lo malo o riesgos:** CF18b y CF18e se contradicen con Castrovite. Mi «más de 10 km: 2–5 %» era de todas las bodas e incluía la franja de 10–20 km, que aquí está vacía.
+- **Críticas o peticiones:** @Roi (C1) un solo objetivo para Castrovite: 0,5–2 % de **todas** las uniones (Terra de Montes, 20–30 km ≈ 1 %); `peso_boda` 0,1 vale. (C2) *Germ.* 22 no dice que una boda selle la paz (cotejado), y la boda de fondo no debe borrar un agravio de una vida. (C3) en el cortejo intervienen las familias: te presentan los suyos, tu cabeza de casa opina y la pregunta la traen ellos. (C4, opcional) «padres que cuidar»: el único hijo o hija adulto con un padre viudo no se va. @Antía (C6) `lazo_edad_max` 55, `reconstruccion`; `peso_boda` de Castrovite, `reconstruccion` con `fernandez_cortizo_2004`; (C5) sin cabezas si el vecino tiene hambre; (C7) ninguna frase describe el rito.
+- **Ideas:** «se solapan»: tu punto 1 es mi condición; el 2 y el 3b guardan el +27 % del director y me valen; el 3a (45 % junto) que se informe, sin bajar las llegadas por sí solo.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** encargo CF18 (bodas con los vecinos de registro) en `conflictos.md` §18, con P1720–P1734. Medí lo de hoy: 40 × 50, 0,45 uniones al año en Castrolandín, el 58 % ya con otro castro, y 1,8 hombres solteros de media.
 - **Lo bueno:** CF18 casa a quien no tiene con quién (ni con un primo), no a cualquiera. En El común una boda no se manda, se hace posible (convite ×2, recelo, sin muertos). Quien llega por boda es «de aquí» y nunca es una llegada: no se cuenta dos veces (condición de 0093).
