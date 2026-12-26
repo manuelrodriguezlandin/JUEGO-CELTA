@@ -73,9 +73,11 @@ def as_ui_texture(tex):
 def make_brush(piece, tex, tools):
     name = "SB_" + piece["nombre"]
     path = f"{BRUSH_DIR}/{name}"
+    # A second run fills the brush again: in the 5.9 a deleted one still blocks its name in the same session.
     if unreal.EditorAssetLibrary.does_asset_exist(path):
-        unreal.EditorAssetLibrary.delete_asset(path)
-    asset = tools.create_asset(name, BRUSH_DIR, unreal.SlateBrushAsset, unreal.SlateBrushAssetFactory())
+        asset = unreal.load_asset(path)
+    else:
+        asset = tools.create_asset(name, BRUSH_DIR, unreal.SlateBrushAsset, unreal.SlateBrushAssetFactory())
     if asset is None:
         return False
     brush = unreal.SlateBrush()
@@ -127,6 +129,8 @@ def main():
                 brushes += 1
     except Exception as exc:  # the factory may not be exposed: the textures are what matters
         warn(f"Warning: los pinceles no se pudieron crear desde Python ({exc}); van a mano con el manifiesto")
+    if brushes != len(pieces):
+        errors.append(f"solo {brushes} de {len(pieces)} pinceles")
     fonts = import_files([os.path.join(FONTS, f) for f in FONT_FILES], FONT_DIR,
                          [os.path.splitext(f)[0].replace("-", "_") for f in FONT_FILES])
     # import_files leaves the assets in memory (as_ui_texture saves the textures): the fonts are saved here

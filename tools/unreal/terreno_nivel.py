@@ -325,7 +325,11 @@ def colour_material(name, rgb):
     """A plain instance-free material of one colour (stand-ins and banks): MAT_<name>."""
     path = STAND_IN_DIR + "/M_" + name
     if asset_exists(path):
-        return unreal.load_asset(path)
+        material = unreal.load_asset(path)     # one of an earlier run may lack the usage flag
+        allow_use(material, "MATUSAGE_INSTANCED_STATIC_MESHES")
+        unreal.MaterialEditingLibrary.recompile_material(material)
+        unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+        return material
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     material = tools.create_asset("M_" + name, STAND_IN_DIR, unreal.Material, unreal.MaterialFactoryNew())
     mel = unreal.MaterialEditingLibrary
