@@ -1,0 +1,13 @@
+# QA mesa-fuera, M2 y M3: Burnus da una oveja por una vaca, y lo dice al revés (semilla 5, Una vida, Vecius)
+# «Por una oveja, una vaca; menos no.» frente a «Por una vaca, una oveja; más no.» (tantear).
+# En El común, «trueque» da la vaca por unos 100-120 kg de escanda y la oveja por unos 20.
+elegir 1
+dias 1
+mesa Burnus
+ofrecer Burnus 1 vaca por 3 oveja
+ofrecer Burnus 1 vaca por 2 oveja
+tantear Burnus 1 vaca por oveja
+aceptar
+dias 1
+mesa Burnus
+fin

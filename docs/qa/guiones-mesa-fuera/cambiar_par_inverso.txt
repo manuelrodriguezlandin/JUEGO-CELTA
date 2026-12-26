@@ -1,0 +1,10 @@
+# QA mesa-fuera, C1: el mismo par al revés el mismo día se acepta al escribir y se rechaza al día siguiente (semilla 42, El común)
+dia
+semana 4
+cambiar Deocena Burnus ovejas por 25 cebada
+cambiar Burnus Deocena cebada por 1 oveja
+cambiar Deocena Burnus ovejas por 99999 cebada
+mesa
+dia
+trueque
+fin

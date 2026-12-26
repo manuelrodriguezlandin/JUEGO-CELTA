@@ -1,0 +1,40 @@
+# QA mesa-fuera, F4: «La casa de Toutonus les da para pasar hasta la siega.» suelta en Novedades, sin decir a quién (semilla 22, «seguir» n.º 36, 21-XII-294)
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin

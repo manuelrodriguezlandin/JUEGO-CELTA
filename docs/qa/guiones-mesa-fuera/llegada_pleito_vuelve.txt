@@ -1,0 +1,39 @@
+# QA mesa-fuera, F3: quien «ha roto con los suyos y no puede volver» se va con los suyos (semilla 5, «seguir» n.º 35, 23-IX-294)
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+fin
