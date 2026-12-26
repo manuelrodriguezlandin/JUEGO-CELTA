@@ -1,7 +1,7 @@
 # La gente de fuera (ADR 0091, §4.4 y §15.1): la asamblea no le da sitio y se va al día siguiente,
 # «no le han dado sitio», nunca «sin techo» (H6), y lo que le tocó de la casa que lo acogió se queda
-# en ella sin contarlo (P1574). Semilla 45: el 1 de diciembre llega Andergus, de más allá del monte
-# (Castrovite), con su mujer y sus hijos; la asamblea de invierno no le da sitio.
+# en ella sin contarlo (P1574). Semilla 45: el 1 de diciembre llega Toutona, sola, de más allá del monte
+# (Castrovite); la asamblea de invierno no le da sitio (con los grupos de P1651; antes, Andergus con su casa).
 seguir
 seguir
 seguir

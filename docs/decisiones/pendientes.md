@@ -24,6 +24,16 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 59 · ¿Cuánto hace crecer el castro la gente que llega de fuera? (Roi, 26-12; `diseno/gente-de-fuera.md` §17) · **no bloquea**: mientras no respondas, va la a
+
+Decidiste que la gente de fuera llegue «rara vez y con causa» (0087). Ya está programada y medida: sin ella, Castrolandín pasa de 28 a unas 38 personas en 50 años, porque por sí solo crece despacio. Así que, aunque lleguen pocas veces, quien llega pesa mucho en cuánta gente tiene el castro al final.
+
+- **a) ★ Poco a poco:** una petición cada 8 años de media, casi siempre una persona sola o una pareja. A los 50 años, unas 50 personas frente a 38 (**+30 %**). En una partida larga se ve unas 6 veces.
+- **b) Más a menudo:** una cada 5–6 años, con más parejas con críos y casas enteras. Unas 59 frente a 38 (**+54 %**): la gente de fuera pasa a ser lo que más hace crecer el castro.
+- **c) Casi nunca:** una cada 20 años. Como mucho un 10 % más; en una partida de 10–20 años puede no verse ninguna.
+
+**Recomendación: a.** Se nota y da una decisión de vez en cuando sin quitarle al jugador el reto de crecer él (0087, 50 a). La b choca con la poca movilidad que lee Pereira Menaut (1982: 258); con la c el sistema casi no se juega. **Posturas:** Roi, a. Iria, Antía, Xoán y Uxía, por pedir.
+
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)
 
 ### 57 · ¿Dónde hacemos Unreal, si el portátil no llega? · **respondida el 25-12 (d + a: desarrollar en el portátil en lo mínimo, jugar en el PC del hermano) en [0090](0090-unreal-en-el-portatil-en-minimo-y-jugar-en-el-pc-del-hermano.md)**; texto, como contexto

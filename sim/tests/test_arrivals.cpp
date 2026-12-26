@@ -76,8 +76,8 @@ TEST_CASE("llegadas.json loads and broken copies are refused (ADR 0091)") {
         const json::ParseResult doc = json::parse(bad);
         return !doc || !arrivals_from_json(*doc.value);
     };
-    CHECK(refused("\"sola\": 25", "\"sola\": 26"));
-    CHECK(refused("\"valor\": 0.12", "\"valor\": 2"));
+    CHECK(refused("\"sola\": 35", "\"sola\": 36"));
+    CHECK(refused("\"valor\": 0.08", "\"valor\": 2"));
     CHECK(refused("\"id\": \"vuelta_mes\"", "\"id\": \"vuelta_mesx\""));
     CHECK(refused("\"vecino\": \"meira\"", "\"vecino\": \"fuera_costa\""));
 }

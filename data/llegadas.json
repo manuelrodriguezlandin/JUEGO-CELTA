@@ -7,19 +7,19 @@
    "id": "llegada_salida_base",
    "tipo": "parametro",
    "unidad": "proporcion",
-   "valor": 0.12,
+   "valor": 0.08,
    "certeza": "equilibrio",
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Salidas al año por cada 50 personas de un castro vecino en un año normal (§3.4, P1557; rango para calibrar 0,06–0,25)."
+   "nota": "Salidas al año por cada 50 personas de un castro vecino en un año normal (§3.4, P1557; rango para calibrar 0,06–0,25). 0,08 desde P1650 (antes 0,12; GF10)."
   },
   {
    "id": "llegada_empuje_hambre",
    "tipo": "parametro",
    "unidad": "factor",
-   "valor": 4,
+   "valor": 6,
    "certeza": "equilibrio",
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Multiplicador del empuje con el hambre del vecino ≥ hambre_umbral de vecinos.json (§3.2, P1555)."
+   "nota": "Multiplicador del empuje con el hambre del vecino ≥ hambre_umbral de vecinos.json (§3.2, P1555). 6 desde P1652 (antes 4; GF3)."
   },
   {
    "id": "llegada_empuje_arruinada",
@@ -187,10 +187,10 @@
    "id": "llegada_arruinada_dias",
    "tipo": "parametro",
    "unidad": "dias",
-   "valor": 365,
+   "valor": 120,
    "certeza": "equilibrio",
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Días que cuenta un robo entre vecinos o un fuego que le llegó para «casa arruinada»."
+   "nota": "Días que cuenta un robo entre vecinos o un fuego que le llegó para «casa arruinada». 120 desde P1652 (antes 365; GF3)."
   },
   {
    "id": "llegada_tope_anio",
@@ -475,10 +475,10 @@
    "id": "acoger_puntos_despensa_justo",
    "tipo": "parametro",
    "unidad": "puntos",
-   "valor": -1,
+   "valor": -2,
    "certeza": "equilibrio",
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Su comida «justo» (§4.2)."
+   "nota": "Su comida «justo» (§4.2). −2 desde P1653 (antes −1; GF4)."
   },
   {
    "id": "acoger_puntos_despensa_bien",
@@ -502,10 +502,10 @@
    "id": "acoger_brazos_personas",
    "tipo": "parametro",
    "unidad": "personas",
-   "valor": 40,
+   "valor": 30,
    "certeza": "equilibrio",
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Menos de tantas personas en el castro: hacen falta brazos (§4.2; la obra parada por falta de gente aún no se lee)."
+   "nota": "Menos de tantas personas en el castro: hacen falta brazos (§4.2; la obra parada por falta de gente aún no se lee). 30 desde P1653 (antes 40; GF4)."
   },
   {
    "id": "acoger_recelo_umbral",
@@ -646,31 +646,31 @@
    "id": "grupo_hambre",
    "tipo": "grupo",
    "causa": "hambre",
-   "sola": 25,
+   "sola": 35,
    "pareja": 30,
-   "madre": 25,
+   "madre": 20,
+   "casa": 15,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558; tabla de P1651). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+  },
+  {
+   "id": "grupo_arruinada",
+   "tipo": "grupo",
+   "causa": "arruinada",
+   "sola": 30,
+   "pareja": 30,
+   "madre": 20,
    "casa": 20,
    "certeza": "reconstruccion",
    "fuentes": [
     "pereira_menaut_1982"
    ],
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
-  },
-  {
-   "id": "grupo_arruinada",
-   "tipo": "grupo",
-   "causa": "arruinada",
-   "sola": 20,
-   "pareja": 30,
-   "madre": 20,
-   "casa": 30,
-   "certeza": "reconstruccion",
-   "fuentes": [
-    "pereira_menaut_1982"
-   ],
-   "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558; tabla de P1651). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
   },
   {
    "id": "grupo_pleito",
@@ -691,31 +691,31 @@
    "id": "grupo_parentesco",
    "tipo": "grupo",
    "causa": "parentesco",
-   "sola": 50,
-   "pareja": 30,
-   "madre": 20,
+   "sola": 60,
+   "pareja": 25,
+   "madre": 15,
    "casa": 0,
    "certeza": "reconstruccion",
    "fuentes": [
     "pereira_menaut_1982"
    ],
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558; tabla de P1651). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
   },
   {
    "id": "grupo_sin_causa",
    "tipo": "grupo",
    "causa": "sin_causa",
-   "sola": 50,
-   "pareja": 30,
-   "madre": 20,
+   "sola": 60,
+   "pareja": 25,
+   "madre": 15,
    "casa": 0,
    "certeza": "reconstruccion",
    "fuentes": [
     "pereira_menaut_1982"
    ],
    "documento": "docs/diseno/gente-de-fuera.md",
-   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
+   "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558; tabla de P1651). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
   },
   {
    "id": "trae_hambre",
