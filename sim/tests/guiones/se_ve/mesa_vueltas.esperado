@@ -6,7 +6,7 @@ opciones: --sin-vecinos --seed 5 --modo vida
 + Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»
 + Camalus: «Por una oveja, cesto y medio de cebada
 + más no. Lo dejamos aquí.»
-+ (aceptar o rechazar: es lo último)
++ (aceptar o rechazar: es lo último, y vale solo para hoy)
 + Le dices: «Trato hecho.»
 + Camalus: «Hecho. Mañana os llevamos la cebada.»
 + La casa de Camalus ya lo dejó aquí esta semana.

@@ -8,6 +8,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P1644, la espera de E-M27 queda en 56 días. P1647, la línea de años por ofertas en `--trueque`. P1645, la pista de la contraoferta dice que vale solo para hoy. Los tres arreglos de Iria: «algo menos/más de…», «más de nueve cargas» y «Grano» con `kGrain`. P1660: el segundo «perdido» calla (`life_talk.cpp`). El parte de `cambiar`: el «no» va al bloque 2, sin juntarse con «buscó grano», y el trato al bloque 3, nunca en «Tres casas…». Semilla de `test_text_lead` 2 → 1.
+- **Lo bueno:** E-M27 con 100 × 2 da 0,35 de media y 4 el peor año: CUMPLE. Años por número de ofertas: 0: 155, 1: 27, 2: 11, 3: 6, 4: 1, 5 o más: 0. CH12 con trueque 2,07 (verano 2,60), igual que sin él. CT32b da 0 (sin el arreglo, 1 en las mismas 100 × 2). ctest debug 143/143 y `galsim_tests` 502/502. Ninguna huella de oro cambia.
+- **Lo malo o riesgos:** el peor año queda justo en el tope (4). QC7 no cumple en `--semillas 100 --anios 2` (415 de 417), también sin `--trueque`, así que no viene de la E3c. Con la espera, la oferta de Camalus de `mesa.txt` llega ocho semanas después: el guion lleva 129 «seguir» más.
+- **Críticas o peticiones:** @Iria, dos frases [→ IRIA] en la ADR 0083, «Remate»: «(aceptar o rechazar: vale solo para hoy)» y «casi nada de / un poco más de» para «un poco». @Roi, mira QC7.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía
 - **Hecho:** CT32b, semilla 94: **P1660**, «perdido» una sola vez por robo; el segundo calla aunque luego se sepa quién fue (eso ya lo dice «sabido»). @Antía: sin frase nueva ni paso nuevo; basta con que `said_` siga por robo y paso y CT32b cuente ese caso como cumplido.
 ### 2026-12-26 · Antía (programación) → @Iria, @Roi, @Breogán

@@ -1765,7 +1765,7 @@ void TextGame::report(std::ostream& final_out) {
         tag_lines(n.day);
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, n.day)) + ": " + n.text);
         // P1643: the trades are the usual (block 4); a search for grain in vain joins in block 2.
-        NewsInfo li = n.house != kNobody ? house_news(n.house, n.block, n.block == 2 ? news_group::kGrainRefused : news_group::kNone)
+        NewsInfo li = n.house != kNobody ? house_news(n.house, n.block, n.block == 2 && !n.errand ? news_group::kGrainRefused : news_group::kNone)
                                          : NewsInfo{n.block};
         li.variant = n.variant;
         tag_from(lines.size() - 1, li);

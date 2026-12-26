@@ -660,7 +660,21 @@ void LifeSystem::collect_facts(World& world) {
                         const bool back = out == conflict_code::kAgreement || out == conflict_code::kRecovered ||
                                           out == conflict_code::kCompensation ||
                                           std::any_of(c->returned.begin(), c->returned.end(), [](std::int32_t n) { return n > 0; });
-                        theft_step(k.number, back ? 4 : 5, d);
+                        // P1660: «perdido» is one piece of news a theft. If the case was already given up
+                        // (dropped or a year gone, the step 5 of before), the claim closed without anything
+                        // back says nothing more: «sabido» already told who it was.
+                        // (The same reading as the kCaseClosed step below: dropped always, a year gone
+                        // only while not known.)
+                        bool lost_before = false;
+                        bool known_then = false;
+                        for (const Event& x : back ? std::span<const Event>{} : world.events().between(k.day, d)) {
+                            if (theft_code::number_of(x.value) != k.number) continue;
+                            if (x.kind == event_kind::kTheftKnowledge && theft_code::state_of(x.value) == theft_code::kKnown) known_then = true;
+                            if (x.kind != event_kind::kCaseClosed) continue;
+                            const std::uint8_t act = theft_code::act_of(x.value);
+                            lost_before = lost_before || act == theft_code::kEndLetBe || (act == theft_code::kEndExpired && !known_then);
+                        }
+                        if (!lost_before) theft_step(k.number, back ? 4 : 5, d);
                     }
                 }
                 if (cause == conflict_code::kCauseTheft || cause == conflict_code::kCauseRevenge) break;
