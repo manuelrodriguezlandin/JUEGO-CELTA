@@ -15,6 +15,7 @@
 #include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/neighbours.hpp"
+#include "galsim/outside.hpp"
 #include "galsim/zones.hpp"
 
 namespace galsim {
@@ -1090,6 +1091,67 @@ void ConflictSystem::add_grudge(std::uint8_t a, std::uint8_t b, std::int32_t amo
     grudges_.push_back(g);
 }
 
+// P1701: what the gift takes off comes off the grudges of `neighbour`
+// towards us that exist today (the longest-lasting first), never below 0 and
+// never more than the distrust shown: a gift does not pay for future offences.
+void ConflictSystem::ease_grudges(std::uint8_t neighbour, std::int32_t amount, std::int64_t today) {
+    recompute_distrust(today);
+    std::int64_t left = std::min<std::int64_t>(amount, distrust_us(neighbour));
+    while (left > 0) {
+        Grudge* best = nullptr;
+        std::int64_t best_part = 0;
+        for (Grudge& g : grudges_) {
+            if (g.a != conflict_value::kNoNeighbour || g.b != neighbour || g.amount <= 0 || g.until <= today) continue;
+            const std::int64_t span = g.until - g.from;
+            const std::int64_t part = static_cast<std::int64_t>(g.amount) * std::min(g.until - today, span) / span;
+            if (part <= 0) continue;
+            if (best == nullptr || g.until > best->until) {
+                best = &g;
+                best_part = part;
+            }
+        }
+        if (best == nullptr) break;
+        const std::int64_t take = std::min(left, best_part);
+        // The amount whose part today is best_part - take, exactly (rounded up).
+        const std::int64_t span = best->until - best->from;
+        const std::int64_t rest = std::min(best->until - today, span);
+        const std::int64_t want = best_part - take;
+        best->amount = static_cast<std::int32_t>(want <= 0 ? 0 : (want * span + rest - 1) / rest);
+        left -= take;
+    }
+    recompute_distrust(today);
+}
+
+void ConflictSystem::read_outside(const World& world) {
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Event> day = world.events().between(today, today);
+    if (day.empty()) return;
+    std::vector<Event> found;  // a copy: nothing here writes in the log, but stay safe
+    for (const Event& e : day) {
+        if (e.subject != settlement_) continue;
+        if (e.kind == event_kind::kDelivery ||
+            (e.kind == event_kind::kNeighbourGives && outside_value::gives_what(e.value) == outside_code::kNoReturn)) {
+            found.push_back(e);
+        }
+    }
+    for (const Event& e : found) {
+        if (e.kind == event_kind::kDelivery) {
+            const outside_value::Delivery d = outside_value::delivery_of(e.value);
+            if (d.neighbour < neighbour_code::kCount && d.distrust > 0) ease_grudges(d.neighbour, d.distrust, today);
+            continue;
+        }
+        const std::uint8_t n = outside_value::gives_neighbour(e.value);
+        const std::int32_t amount = outside_value::gives_distrust(e.value);
+        if (n >= neighbour_code::kCount || amount <= 0 || neighbours_ == nullptr) continue;
+        const std::int32_t year = world.date().year;
+        for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+            if (c == n || neighbours_->neighbours().neighbours[c].kind != neighbour_code::kCastro || !neighbours_->exists(world, c, year)) continue;
+            add_grudge(c, n, amount, today, data_.params.forget_light_years_min, 0);
+        }
+        recompute_distrust(today);
+    }
+}
+
 void ConflictSystem::recompute_distrust(std::int64_t today) {
     std::erase_if(grudges_, [today](const Grudge& g) { return g.until <= today; });
     distrust_us_.fill(0);
@@ -1153,6 +1215,7 @@ void ConflictSystem::on_day(World& world) {
     if (neighbours_ != nullptr && neighbours_->enabled()) read_thefts(world);
     read_fires(world);
     read_debts(world);
+    read_outside(world);
     // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
     // 0085: at dawn the trail (before the party), the clues of the day after it.
     if (defence_on()) {

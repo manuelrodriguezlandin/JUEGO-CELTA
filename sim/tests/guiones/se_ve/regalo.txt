@@ -3,12 +3,13 @@
 # «Lo que pone cada casa», la propuesta, la asamblea y, al día siguiente, la salida (lo que pone
 # cada casa con el estado de esa mañana, quien lleva la cesta) y la llegada. Con los vecinos
 # encendidos (la E4 los necesita). Se repite desde sus órdenes y se corta con guardar tras la
-# asamblea (la 115 aprobada, a un día de salir). Sigue hasta pasado un año.
+# asamblea (la 115 aprobada, a un día de salir). Sigue hasta pasado un año. Desde la segunda
+# vuelta (P1705) la casa a la que se pide su tope vota en contra y la propuesta va con «insistir».
 dia 200
 dia 200
 dia 200
 sondear regalo meira 80 cebada
-proponer regalo meira 80 cebada
+proponer regalo meira 80 cebada insistir
 sondear convite meira
 dia
 # Mitad del año

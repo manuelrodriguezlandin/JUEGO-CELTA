@@ -101,3 +101,42 @@ Lo que falta («las bodas ×2», «puede y no da») no choca con nada; que el co
 1. **¿Un año de lazo?** Vale como equilibrio. No hay fuente que fije cuánto dura una obligación entre castros: del Noroeste no se sabe nada de esto ([CONSENSO sobre la laguna], almacén §4). Hay dos razones para que dure un año. La primera: es el ciclo del calendario agrícola, de una siega a otra, y del otoño de un regalo al del siguiente. La segunda: coincide con `regalo_vuelta_dias` (365), así que el lazo dura lo mismo que el plazo para corresponder. Dos plazos distintos para la misma obligación no tendrían explicación. Si Roi cambia uno, que cambie también el otro. Me parece bien que un segundo regalo lo alargue en vez de sumarse: el don renueva la relación, no la multiplica.
 2. **¿Que se corte cuando no devuelven?** Sí, y es lo más defendible de la regla. Por analogía con el don y el contradón (Mauss 1925; idea general, sin página), quien no corresponde rompe la relación que el regalo abría. También es coherente con lo que ya está programado: los demás castros le cogen recelo. Que no valga con un conflicto abierto está bien: el regalo no compra la paz (§19.4). Un matiz que no veto: cuando sí devuelven, la obligación queda saldada en rigor. Que el lazo siga hasta cumplir el año se puede leer como que «se llevan bien», y lo acepto. Lo que no debe decir el códice es que la vuelta «paga» el regalo.
 3. **¿Con qué certeza va en el códice?** Con **[RECONSTRUCCIÓN] por analogía**, nunca como dato. La idea viene de Tácito, *Germ.* 15 (los pueblos vecinos se mandan regalos «publice»), de Mauss y de mi «con quien hay lazo, hay menos robos» (almacén §4), que es una reconstrucción mía. Los factores 0,6 y 0,5 y los 365 días son equilibrio. Propuesta de texto: «Un regalo de todo el castro ata a quien lo recibe: mientras dura ese lazo, roba menos a quien se lo dio, y si no corresponde, el lazo se rompe y los demás castros lo saben. No hay ninguna fuente sobre regalos entre castros del Noroeste: es una reconstrucción a partir de otros pueblos antiguos (Tácito, *Germania* 15) y de la antropología del don (Mauss). Cuánto dura y cuánto pesa es una cifra del juego.»
+
+## Segunda vuelta (Antía, 26-12; P1700–P1705 de Roi, `economia.md` §19.17, y lo de Iria)
+
+Rama `claude/economia-e4a-2` (sobre `claude/iria-e4a` y `claude/roi-e4a`).
+
+**Lo programado:**
+
+1. **El lazo del regalo (P1700).** `NeighbourSystem::bond_factor(vecino, día)`: desde el día de la entrega (106), durante `regalo_vuelta_dias` (365, el mismo plazo que para corresponder, como pide Iria: no hay un dato aparte), los robos de ese vecino × `robo_regalo` y, tras un convite, × `robo_convite` (el más bajo de los dos en vigor; uno nuevo lo renueva desde su día). Lo corta un 107 «no lo han devuelto» y no vale mientras haya un conflicto abierto con ellos (`grievance`, en `theft_chance`). **Sin estado nuevo:** se lee del registro (106 y 107) cada día y se rehace en `after_load` desde los últimos 366 días; no entra en la huella ni en la partida. Datos nuevos en `vecinos.json` (`robo_regalo`, `robo_convite`; `equilibrio`), gemelos en el cargador y en `validar_datos.py`.
+2. **Un solo recelo, el que se ve (P1701).** El regalo y el convite bajan el recelo de `postura` (`ConflictSystem::distrust_us`): `ConflictSystem::read_outside` lee los 106 del día y rebaja los rencores que ya hay hacia nosotros (el que más dura primero), nunca por debajo de 0 ni más de lo que se ve: no paga ofensas que vengan después. La mitad por «recelo alto» (`regalo_recelo_alto`) lee ese mismo recelo. Sin los conflictos, todo va como antes con `NeighbourState::distrust`.
+   - **`NeighbourState::distrust` no sobra:** lo leen las llegadas (`arrivals.cpp`, `distrust_line`) y lo mueven sus sucesos (ADR 0091). Desde ahora el regalo ya no lo baja (con los conflictos encendidos). Juntar los dos recelos tocaría a la gente de fuera, que está en otra rama: queda para después (a Roi y a quien lleve las llegadas).
+3. **Quien no devuelve (P1704):** el 107 «no lo han devuelto» da a cada otro castro que existe ese año un rencor de `regalo_sin_vuelta_recelo` (5) hacia él en los conflictos (`distrust_pair`, el que pesa en quién media), con `olvido_leve_anios_min` años, una vez por regalo. El `pair_distrust_` de los vecinos, que no leía nadie, solo se escribe ya sin conflictos.
+4. **AP7 (P1703):** se juzga «casas que ponen y llevan mientras una justa tiene brazos sin llamar» = 0; el porcentaje se enseña sin juzgar.
+5. **El voto de la 115 (P1705):** `peso_aporte` (0,8, `asamblea.json`): la casa a la que se pide cosas suma −0,8 × (lo pedido / lo que puede dar) a su razón de «solidaridad»; la que solo lleva, −0,8 × 0,1. Se dice con la frase de la casa celosa, «Que cada casa mire por lo suyo.» [→ IRIA: ¿vale esa frase para «me piden mucho de lo mío», o quiere una propia?]. Nueva tanda «pequeño» (medio día de su comida, 20 × 10) en `--e4` para AS1.
+6. **La nota de `regalo_vuelta_max`:** «como mucho, la vuelta cubre la ida entera (lo mismo que se dio, nunca más)»; el valor sigue en 1,0.
+7. **El códice:** `docs/codice/el-regalo-a-otro-castro.md`, con el texto de Iria, como [RECONSTRUCCIÓN] por analogía (Tácito, *Germ.* 15; Mauss) y las cifras como del juego.
+8. **El guion `regalo.txt`** (y su «se ve») propone ahora con «insistir»: con P1705, Deocena, a la que se pide su tope, vota en contra y la asamblea lo aplazaba. Lo demás que dice el guion no cambia.
+
+**Medido** (release, `galsim_economy_criteria --e4`):
+
+| Criterio | 20 × 10 | 60 × 10 |
+|---|---|---|
+| E-M30, robos de los de abajo «regala» / «nunca» | 16 / 23 (−30 %; AVISO: 23 robos en «nunca») | **39 / 54 (−28 %): cumple**; los demás 439 / 437 (+0 %) |
+| E-M30 con `robo_regalo` 0,6 (el de Roi) | 18 / 23 (−22 %, AVISO) | 44 / 54 (**−19 %**, no cumple) → 0,5 por la regla de Roi en P1702 |
+| Recelo de los de abajo el 1-XII (`postura`, sin juzgar) | — | 1,8 «regala» y 4,5 «nunca» |
+| AS1, regalo grande (cuatro días) | 59 % | 67 %: cumple (55–80) |
+| AS1, regalo pequeño (medio día, 20 × 10) | **74 %: no cumple** (≥ 85) | — |
+| AP1–AP8, E-M31, E-M32, E-M36, E-M37 | cumplen | cumplen (E-M37 +3,9 ns) |
+
+**AS1 del regalo pequeño no cumple** y no lo arregla `peso_aporte` (20 × 10):
+
+| `peso_aporte` | Grande | Pequeño |
+|---|---|---|
+| 0 (lo de antes) | 86 % | 87 % |
+| 0,6 | 66 % | 78 % |
+| 0,8 | 59 % | 74 % |
+
+El porqué: en los primeros años lo que sobra en el castro es poco (en `regalo.txt`, una sola casa puede dar, unos 10 kg), así que «medio día de comida de los de abajo» ya pide a esa casa su tope y vota igual que con el grande. La razón lo pedido / lo que puede dar no distingue un regalo pequeño de uno grande cuando sobra poco. **A Roi** (diseño): (a) medir el pequeño por lo que puede dar el castro (por ejemplo, ≤ 25 % de lo que sobra), o (b) que el término lea lo pedido en días de comida de la propia casa. Hasta que decida, `peso_aporte` queda en 0,8 y AS1 sale «no cumple» en `--comprobar`.
+
+**Pruebas:** cuatro casos nuevos en `test_outside.cpp`: el lazo (vale 365 días, solo a quien lo recibió, igual tras cargar, cortado por un 107), el recelo de `postura` (rencor de 20 y un regalo de más de tres días ⇒ 5 al día siguiente; uno nuevo de 8 después suma entero), los +5 de los demás castros y el voto por lo que se pide. Gancho `ConflictSystem::add_grudge_for_test`; `read_outside` es público para la prueba. Sin la E4, ninguna huella cambia (E-M36, 200 pares).

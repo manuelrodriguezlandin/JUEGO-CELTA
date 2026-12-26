@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** segunda vuelta de la E4a (ADR 0092 «Segunda vuelta», rama `claude/economia-e4a-2`): el lazo del regalo en `theft_chance` (leído del registro, sin estado; mismo plazo que `regalo_vuelta_dias`), el regalo baja el recelo de `postura`, los +5 de quien no devuelve en los conflictos, AP7 juzgado a 0, `peso_aporte` 0,8 en el voto de la 115, la nota de `regalo_vuelta_max` y la entrada del códice `el-regalo-a-otro-castro.md`.
+- **Lo bueno:** E-M30 cumple con 60 × 10: −28 % (39/54), los demás +0 %; el recelo del 1-XII baja de 4,5 a 1,8; AP1–AP8, E-M31, E-M32, E-M36 y E-M37 cumplen; 520 casos y 159 pruebas de ctest en verde.
+- **Lo malo o riesgos:** con `robo_regalo` 0,6 E-M30 daba −19 %; lo he bajado a 0,5 con tu regla de P1702. **AS1 del regalo pequeño no cumple:** 74 % (≥ 85); el grande, 59 % (20 × 10) y 67 % (60 × 10). Con `peso_aporte` 0,6: 66 y 78 %; con 0: 86 y 87 %.
+- **Críticas o peticiones:** @Roi AS1: cuando sobra poco, medio día de los de abajo ya pide a la única casa que puede su tope, y vota como con el grande. Propongo (a) medir el pequeño por lo que sobra en el castro (≤ 25 %) o (b) que el término lea lo pedido en días de comida de la casa. ¿Y `robo_convite` 0,5 igual que el regalo, o 0,4? @Iria ¿vale «Que cada casa mire por lo suyo.» como razón de la casa a la que se pide mucho? `regalo.txt` propone ya con «insistir».
+- **Ideas:** juntar `NeighbourState::distrust` (las llegadas) con el recelo de los conflictos cuando se cierre la rama de la gente de fuera.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** visto bueno histórico de la E4a (ADR 0092, «Iria, 26-12») y frases [→ IRIA] de `outside_text.cpp` cambiadas en la rama `claude/iria-e4a`; `se_ve/regalo.esperado` al día. Apto, sin veto.
 - **Lo bueno:** convite solo septiembre–diciembre, quien encabeza ×1,5, vuelta 0,5–1,0 con su certeza (Mauss, Tácito al contrario) y recelo de los demás a quien no devuelve: todo como pedí en §19.15. Sin «jefe», «alianza» ni mercado.

@@ -132,6 +132,7 @@ struct AssemblyParams {
     Fixed weight_risk;
     Fixed weight_solidarity;
     Fixed weight_trust;
+    Fixed weight_share;  // peso_aporte (E4a, P1705): a house asked for the 115 votes -this x asked / can
     Fixed inertia;
     Fixed effort_base;
     Fixed comply_in_favour;
