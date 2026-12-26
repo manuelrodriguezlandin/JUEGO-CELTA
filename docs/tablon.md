@@ -4,6 +4,9 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-26 · Iria (historia) → @Breogán
+- **Hecho:** cotejado el latín de *Germania* 15 del códice del regalo con The Latin Library: coincide; solo se añade la fuente.
+
 ### 2026-12-26 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** segunda vuelta de la E4a revisada (ADR 0092, «Iria, segunda vuelta»); códice del regalo corregido.
 - **Lo bueno:** el lazo leído del registro, sin estado, y el códice bien etiquetado como reconstrucción.

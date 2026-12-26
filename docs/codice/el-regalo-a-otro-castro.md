@@ -22,7 +22,7 @@
 
 ## Fuentes
 
-- Tácito, *Germania* 15: «gaudent praecipue finitimarum gentium donis, quae non modo a singulis, sed et publice mittuntur» (se alegran sobre todo de los regalos de los pueblos vecinos, mandados no solo por particulares sino en nombre de todos). Lo que cita son caballos escogidos, armas y adornos, no comida: que el regalo sea grano o ganado es nuestro.
+- Tácito, *Germania* 15: «gaudent praecipue finitimarum gentium donis, quae non modo a singulis, sed et publice mittuntur» (texto cotejado el 2026-12-26 en The Latin Library, thelatinlibrary.com/tacitus/tac.ger.shtml, cap. 15; coincide palabra por palabra) (se alegran sobre todo de los regalos de los pueblos vecinos, mandados no solo por particulares sino en nombre de todos). Lo que cita son caballos escogidos, armas y adornos, no comida: que el regalo sea grano o ganado es nuestro.
 - Marcel Mauss, *Essai sur le don* (1925). Idea general, sin página; citado por Iria.
 - Para el Noroeste: la laguna (almacén §4 de la biblia económica, [CONSENSO sobre la laguna]).
 
