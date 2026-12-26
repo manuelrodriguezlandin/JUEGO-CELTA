@@ -175,6 +175,9 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
     }
     detail::TradeWeek tw;
     trade_houses(world, *castro, groups, ids, tw, true, hs);
+    // Lo justo of a vote or a probe (the houses of that time) must not reach the day's barter (as table_week).
+    trade_just_.clear();
+    trade_just_day_ = -1;
     const NeighbourState& their = neighbours_->state(plan.neighbour);
     const bool heads = cls == outside_code::kGift && trade_good::is_head(outside_value::basket_good(basket));
     const std::size_t species = heads ? trade_good::species_of(outside_value::basket_good(basket)) : 0;
@@ -203,7 +206,7 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
         gh.head = assembly_ != nullptr ? assembly_->head_of(world, hf.members, today) : kNobody;
         if (gh.head == kNobody) gh.head = hf.members.front();
         larder_rules::Lines food_lines;
-        food_lines.at = {hf.need_day * p.give_scarce_days, t.just(), t.margin(), t.food.breaks[2]};
+        food_lines.at = {std::min(hf.need_day * p.give_scarce_days, t.just()), t.just(), t.margin(), t.food.breaks[2]};
         const std::uint8_t food_state = larder_rules::state(t.free, food_lines, larder_code::kNoState, Fixed::zero());
         gh.food_scarce = food_state == larder_code::kScarce;
         plan.any_scarce = plan.any_scarce || gh.food_scarce;
@@ -309,7 +312,7 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
             gh.state_after = larder_rules::state(t.heads[species] - gh.puts * kOne, herd_lines, larder_code::kNoState, Fixed::zero());
         } else {
             larder_rules::Lines food_lines;
-            food_lines.at = {hs[g].need_day * p.give_scarce_days, t.just(), t.margin(), t.food.breaks[2]};
+            food_lines.at = {std::min(hs[g].need_day * p.give_scarce_days, t.just()), t.just(), t.margin(), t.food.breaks[2]};
             gh.state_after = larder_rules::state(t.free - gh.puts, food_lines, larder_code::kNoState, Fixed::zero());
         }
     }
@@ -556,23 +559,39 @@ void FoodSystem::give_back(World& world, CastroFood& castro) {
         }
         if (back <= 0) continue;
         const std::vector<std::int64_t> parts = apportion(back, put, std::vector<std::int64_t>(put.size(), back));
+        // A house that put and is no longer here: its part to the house of the first one that is.
+        std::vector<PersonId> holders(who.size(), kNobody);
+        std::size_t first_here = who.size();
+        for (std::size_t i = 0; i < who.size(); ++i) {
+            holders[i] = holder_of(who[i]);
+            if (holders[i] != kNobody && first_here == who.size()) first_here = i;
+        }
+        if (first_here == who.size()) continue;  // nobody of those who put is left: nothing comes back to anyone
+        std::vector<std::int64_t> to(parts);
+        for (std::size_t i = 0; i < who.size(); ++i) {
+            if (holders[i] == kNobody && i != first_here) {
+                to[first_here] += to[i];
+                to[i] = 0;
+            }
+        }
         std::int64_t given = 0;
         for (std::size_t i = 0; i < who.size(); ++i) {
-            const PersonId holder = holder_of(who[i]);
-            if (holder == kNobody || parts[i] <= 0) continue;
+            const PersonId holder = holders[i];
+            if (holder == kNobody || to[i] <= 0) continue;
+            const std::int64_t part = to[i];
             Share& s = share(holder);
             if (trade_good::is_head(back_good)) {
-                s.heads[trade_good::species_of(back_good)] += parts[i] * kOne;
+                s.heads[trade_good::species_of(back_good)] += part * kOne;
             } else {
-                s.food += parts[i];
+                s.food += part;
                 if (back_good <= kBean) {
-                    s.classes[back_good] += parts[i];
+                    s.classes[back_good] += part;
                 } else {
-                    food_classes::add_mix(s.classes, parts[i], founding_mix());
+                    food_classes::add_mix(s.classes, part, founding_mix());
                 }
-                castro.ledger.received += parts[i];
+                castro.ledger.received += part;
             }
-            given += parts[i];
+            given += part;
         }
         if (given <= 0) continue;
         world.record_event(event_kind::kNeighbourGives, sid, g.order, outside_value::gives(outside_code::kReturned, g.neighbour, back_good, given, 0));

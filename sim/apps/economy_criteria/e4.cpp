@@ -62,7 +62,7 @@ struct E4Totals {
     double ap3_spare = 0, ap3_bad = 0;
     std::int64_t ap3_spare_n = 0, ap3_bad_n = 0;
     std::int64_t ap4_can = 0, ap4_ok = 0;
-    std::int64_t ap7_arms = 0, ap7_no_things = 0;
+    std::int64_t ap7_arms = 0, ap7_no_things = 0, ap7_idle = 0;
     // E-M30: thefts by Meira and by the others.
     std::int64_t thefts_meira = 0, thefts_others = 0;
     // E-M31.
@@ -184,22 +184,38 @@ bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t) {
         for (const FoodSystem::GiveOutPlan& plan : s.food->gave(today)) {
             std::int64_t can_sum = 0;
             for (const FoodSystem::GiveOutHouse& h : plan.houses) can_sum += h.can;
+            // AP3 within the reparto: the share of what it may give, «sobra» against «para un año malo».
+            double spare_sum = 0, bad_sum = 0;
+            std::int64_t spare_n = 0, bad_n = 0;
+            bool idle_arms = false;  // a house putting no things with arms not called while one that puts carries
+            for (const FoodSystem::GiveOutHouse& h : plan.houses) {
+                if (h.puts == 0 && h.carries < h.arms) idle_arms = true;
+            }
+            for (const FoodSystem::GiveOutHouse& h : plan.houses) {
+                if (h.puts > 0 && h.carries > 0 && idle_arms) ++t.ap7_idle;
+                if (!h.leader && h.can > 0 && h.asked > 0) {
+                    const double share = static_cast<double>(h.puts) / static_cast<double>(h.can);
+                    if (h.state == larder_code::kSpare) {
+                        spare_sum += share;
+                        ++spare_n;
+                    } else if (h.state == larder_code::kBadYear) {
+                        bad_sum += share;
+                        ++bad_n;
+                    }
+                }
+            }
+            if (spare_n > 0 && bad_n > 0) {
+                t.ap3_spare += spare_sum / static_cast<double>(spare_n);
+                t.ap3_bad += bad_sum / static_cast<double>(bad_n);
+                ++t.ap3_spare_n;
+                t.ap3_bad_n += spare_n + bad_n;
+            }
             for (const FoodSystem::GiveOutHouse& h : plan.houses) {
                 if (h.puts > 0) {
                     ++t.putters;
                     if (h.state < larder_code::kBadYear) ++t.ap1_put_low;
                     if (h.state_after < h.state && h.state_after <= larder_code::kTight) ++t.ap2_to_low;
                     if (h.state_after < h.state && h.state_after == larder_code::kEnough) ++t.ap2_to_enough;
-                }
-                if (!h.leader && h.can > 0 && h.asked > 0) {
-                    const double share = static_cast<double>(h.puts) / static_cast<double>(h.can);
-                    if (h.state == larder_code::kSpare) {
-                        t.ap3_spare += share;
-                        ++t.ap3_spare_n;
-                    } else if (h.state == larder_code::kBadYear) {
-                        t.ap3_bad += share;
-                        ++t.ap3_bad_n;
-                    }
                 }
                 if (h.leader && h.can > 0 && can_sum > 0) {
                     ++t.ap4_can;
@@ -281,13 +297,15 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
             static_cast<long long>(gift.ap2_to_low), static_cast<long long>(gift.ap2_to_enough), static_cast<long long>(gift.putters),
             pct(gift.ap2_to_enough, gift.putters)));
     {
+        // Within each reparto with houses of both states (the share asked is the same for all: a mean
+        // over repartos would mix rich years, where the share is small, with poor ones).
         const double a = gift.ap3_spare_n > 0 ? gift.ap3_spare / static_cast<double>(gift.ap3_spare_n) : 0;
-        const double b = gift.ap3_bad_n > 0 ? gift.ap3_bad / static_cast<double>(gift.ap3_bad_n) : 0;
-        const bool enough = gift.ap3_spare_n >= 5 && gift.ap3_bad_n >= 5;
+        const double b = gift.ap3_spare_n > 0 ? gift.ap3_bad / static_cast<double>(gift.ap3_spare_n) : 0;
+        const bool enough = gift.ap3_spare_n >= 5;
         const double diff = b > 0 ? 100.0 * (a - b) / b : 0.0;
         judge(!enough || (diff >= -25.0 && diff <= 25.0), "AP3",
-              f("lo que pone por lo que puede dar: «sobra» %.3f (%lld casas), «para un año malo» %.3f (%lld) → %+.0f %% (± 25)%s", a,
-                static_cast<long long>(gift.ap3_spare_n), b, static_cast<long long>(gift.ap3_bad_n), diff,
+              f("lo que pone por lo que puede dar, dentro de cada reparto con casas de los dos estados: «sobra» %.3f, «para un año malo» %.3f → %+.0f %% (± 25; %lld repartos, %lld casas)%s",
+                a, b, diff, static_cast<long long>(gift.ap3_spare_n), static_cast<long long>(gift.ap3_bad_n),
                 enough ? "" : "; AVISO: muestra corta"));
     }
     judge(gift.ap4_can == 0 || pct(gift.ap4_ok, gift.ap4_can) >= 80.0, "AP4",
@@ -305,9 +323,10 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
                 fg, fn, fn > 0 ? 100.0 * (fg - fn) / fn : 0.0, dg, dn));
         judge(fg < fn && dg - dn <= 0.1 && dn - dg <= 0.1, "E-M32", "regalar cuesta: lo mismo que AP6 (la comida al 1-III más baja, el hambre igual)");
     }
-    judge(gift.ap7_arms == 0 || pct(gift.ap7_no_things, gift.ap7_arms) >= 70.0, "AP7",
-          f("de las casas que ponen brazos, no ponían cosas: %lld de %lld (%.0f %%, ≥ 70); la siega o la siembra propia, con la E4b (la agenda)",
-            static_cast<long long>(gift.ap7_no_things), static_cast<long long>(gift.ap7_arms), pct(gift.ap7_no_things, gift.ap7_arms)));
+    judge(gift.ap7_idle == 0, "AP7",
+          f("de las casas que ponen brazos, no ponían cosas: %lld de %lld (%.0f %%; el ≥ 70 de §19.10 solo se juzga con la E4b: los portadores de un regalo grande pasan de los brazos de las casas justas); casas que ponen y llevan mientras una justa tiene brazos sin llamar: %lld (0); la siega o la siembra propia, con la E4b (la agenda)",
+            static_cast<long long>(gift.ap7_no_things), static_cast<long long>(gift.ap7_arms), pct(gift.ap7_no_things, gift.ap7_arms),
+            static_cast<long long>(gift.ap7_idle)));
     judge(gift.ap1_put_low == 0, "AP8", f("casas que ponen estando ese día en suficiente o menos: %lld (0)", static_cast<long long>(gift.ap1_put_low)));
     {
         const double meira = never.thefts_meira > 0 ? 100.0 * static_cast<double>(gift.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;

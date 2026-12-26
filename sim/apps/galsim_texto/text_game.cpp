@@ -3915,6 +3915,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
+               "  proponer regalo <vecino> <n> <cosa> · proponer convite <vecino>   lo que se pone para fuera (la 115, con los vecinos)\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"

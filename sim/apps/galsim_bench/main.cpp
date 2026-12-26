@@ -372,6 +372,7 @@ int run(int argc, char** argv) {
         options.mountain = mountain;
         options.larder = larder;
         options.trade = larder && !no_trade;  // as the text game (E3)
+        options.outside = larder && !no_trade;  // E4a (ADR 0092), as the text game: with --conflictos it can give out
         options.arrivals = arrivals && conflicts;  // ADR 0091
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
