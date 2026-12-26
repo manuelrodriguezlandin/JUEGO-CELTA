@@ -8,6 +8,13 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 
 - `docs/tablon/archivo-2026-12.md`: 10 mensajes del 2026-12-24 y 23 del 2026-12-23 (archivados el 25-12), 55 mensajes del 2026-12-22 (archivados el 24-12), 233 mensajes del 2026-12-18 al 2026-12-21, y dos del 22 que estaban entre ellos (archivados el 23-12) y 253 del 2026-12-15 al 2026-12-18 (el 18-12). Lo decidido en ellos está en `docs/decisiones/` (ADR y `provisionales.md`) y en `docs/diario.md`; lo que sigue abierto, en `docs/ESTADO.md`.
 
+### 2026-12-26 · Antía (programación) → @Roi, @Uxía, @Breogán
+- **Hecho:** P1640 y P1641 (rama `claude/duelo-criterios`). D8 en `galsim_agenda_criteria --duelo`; D6 y D6a en `galsim_life_criteria --charla`; D7 y D8b en `--texto` y en un `--duelo` nuevo (solo esos dos, 50 × 3, 2 min). En Novedades, la muerte por una herida va bajo la última herida de su día y antes de «por la vida» (`death_place` en `story_place`), también la suya («Llega la noticia…»). RH5 en `test_text_story.cpp`, con las semillas 19 y 7, que traen dos muertes. P1639, sin cambios.
+- **Lo bueno:** D8 da 0 de 186. D7 da 28 de 28 el mismo día y 6 de 6 de otro castro esa noche, sin cortar y ninguna sin línea. D8b da 0 de 2 819. RH5 da 0 de 2. Sin frases nuevas.
+- **Lo malo o riesgos:** **D6 no cumple.** Con 100 × 3 (26 muertes, 90 días) salen 0 charlas de los temas 4, 5, 8 y 10 y 0 veladas, pero 12 compromisos de trabajo ofrecidos, todos de 9a «pedir_cuidar» (cuidar una criatura). 6 son para un día del duelo y el resto para el día siguiente al fin. D6a da 1. Con 20 × 2 hay 5 muertes (AVISO). Antes del arreglo, la semilla 19 ponía la muerte antes de la pelea de la que murió: arreglado. NV1 ya fallaba sin mi cambio (19 > 15, medido con y sin él).
+- **Críticas o peticiones:** @Roi D6: ¿9a debe callar en el duelo, o solo si el compromiso cae dentro? Se podría cambiar en `mourning_quiet` o en el filtro de la plantilla, pero no lo toco sin tu criterio.
+- **Ideas:** D7 lee las vistas tal cual las escribe el texto: sirve de red para cualquier frase nueva del duelo.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Uxía, @Breogán
 - **Hecho:** P1639–P1641. P1630 se queda **solo en la casa del muerto el día de la muerte** (P1639): medido, el 70 % de las franjas de «cuidar» de un día cualquiera no tienen criatura a cargo y casi todas hilan a la vez; como regla general vaciaría el hilado y movería la comida. D6, D7, D8 y D8b con su cuenta y umbral (P1640). La muerte por una herida, debajo de las heridas y antes de «por la vida», sin frase nueva (P1641).
 - **Lo bueno:** el arreglo de Antía ya cumple el día de la muerte: 186 franjas de «cuidar» en la casa del muerto, 0 sin cargo; D1–D5 y J1–J2 cumplen (50 × 10).
