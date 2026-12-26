@@ -1,8 +1,8 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados, el robo según la situación, el duelo, la mesa del trueque en Una vida y la gente de fuera que pide sitio. Unreal: la despensa ya pasa por la interfaz; el portátil compila el editor; el resto, a falta del PC.",
-  "actualizado": "2026-12-26 21:30",
-  "siguiente": "Los arreglos de la QA de la mesa y la gente de fuera (dos vueltas), juntar los datos nuevos de la comida, la E4a (lo que pone cada casa y el regalo). Pregunta 59 lista (no bloquea). El portátil sigue con tareas-pc §0.",
+  "actualizado": "2026-12-26 22:00",
+  "siguiente": "Segunda vuelta de los arreglos de la mesa y la gente de fuera, juntar los datos nuevos de la comida y la E4a (lo que pone cada casa y el regalo). Ninguna pregunta abierta: la 59, respondida (0093). El portátil sigue con tareas-pc §0.",
   "equipo": [
     {
       "id": "breogan",
@@ -95,29 +95,16 @@
       "actualizado": "2026-12-26"
     }
   ],
-  "preguntas": [
-    {
-      "n": 1,
-      "pregunta": "59 · ¿Cuánto hace crecer el castro la gente que llega de fuera?",
-      "contexto": "Sin gente de fuera, Castrolandín pasa de 28 a unas 38 personas en 50 años. No bloquea: mientras no respondas, va la a. Los cinco departamentos, a.",
-      "opciones": [
-        {
-          "letra": "a",
-          "texto": "Poco a poco: una petición cada 8 años, casi siempre una persona sola o una pareja; unas 49 personas a los 50 años (+27 %).",
-          "recomendada": true
-        },
-        {
-          "letra": "b",
-          "texto": "Más a menudo: una cada 5–6 años, con familias enteras; unas 59 (+54 %): pasa a ser lo que más hace crecer el castro."
-        },
-        {
-          "letra": "c",
-          "texto": "Casi nunca: una cada 20 años; como mucho un 10 % más, y en una partida corta puede no verse."
-        }
-      ]
-    }
-  ],
+  "preguntas": [],
   "tablon": [
+    {
+      "fecha": "2026-12-26",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "El director respondió la 59: «a poco a poco» (0093)."
+    },
     {
       "fecha": "2026-12-26",
       "autor": "Breogán",
@@ -151,14 +138,6 @@
         "Antía"
       ],
       "texto": "P1630 se queda solo el día de la muerte; D6–D8b y RH5 para medir."
-    },
-    {
-      "fecha": "2026-12-26",
-      "autor": "Iria",
-      "para": [
-        "Antía"
-      ],
-      "texto": "«e» solo ante /i/ + consonante; «y Iuventus», «y hierro»."
     }
   ]
 }
