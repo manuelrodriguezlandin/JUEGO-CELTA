@@ -59,6 +59,8 @@ class FoodSystem;
 class NeighbourSystem;
 class PrestigeSystem;
 class MountainSystem;
+class ArrivalsSystem;
+struct Arrival;
 
 namespace assembly_code {
 // Indicators of a house (fixed codes: "indicador" records).
@@ -383,6 +385,18 @@ public:
     // The mountain (M1b, may be null): whether a 114 can be voted (its site,
     // its patch, our turn) and the custom's vote at the winter assembly.
     void set_mountain(const MountainSystem* mountain) noexcept { mountain_ = mountain; }
+    // The people from outside (ADR 0091, may be null): head_of never takes
+    // whoever is «de fuera» in their first year (ArrivalsSystem::no_vote).
+    void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
+    // The 116, «darle sitio» (gente-de-fuera.md §4.2): how the houses of the
+    // player's castro would vote `arrival` on `day` (an assembly day), with
+    // its reasons (ArrivalsSystem::take_in_points), their weights and trust,
+    // and the player's word if they spoke (order 940: the voice for or
+    // against); passed (kPassed) or declined (kDeclined) by the count of P503.
+    // Read-only: the arrivals vote it at the dawn of that day and the text
+    // probes it on the eve. Empty if `day` is not an assembly day.
+    std::optional<AssemblyDecision> vote_take_in(const World& world, std::int64_t day, const ArrivalsSystem& arrivals,
+                                                 const Arrival& arrival) const;
     // A lost proposal (postponed or declined) of `settlement` that can still be
     // imposed today: voted this season, not imposed yet. Null if none.
     const AssemblyDecision* imposable(const World& world, OrderId order) const noexcept;
@@ -424,6 +438,7 @@ private:
     const PrestigeSystem* prestige_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
+    const ArrivalsSystem* arrivals_ = nullptr;
     std::int32_t effective_trust(std::int32_t base, PersonId head) const noexcept;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id

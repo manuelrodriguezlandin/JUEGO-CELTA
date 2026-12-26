@@ -12,6 +12,9 @@ endif()
 if(NOT DEFINED GALSIM_OPTS)
   set(GALSIM_OPTS "")
 endif()
+if(NOT DEFINED SEED)
+  set(SEED 42)  # the seed of galsim --ordenes: the script's own if TEXTO_OPTS gives another (--seed N)
+endif()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -56,7 +59,7 @@ endif()
 string(REGEX MATCH "Huella final: ([0-9a-f]+)" _ "${replayed}")
 set(hash_replayed "${CMAKE_MATCH_1}")
 
-execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed 42 --start-bce 300 --alto 70 --grupo 28 --agenda
+execute_process(COMMAND "${GALSIM}" ${GALSIM_OPTS} --seed ${SEED} --start-bce 300 --alto 70 --grupo 28 --agenda
                         --days "${days}" --ordenes "${orders}"
   OUTPUT_VARIABLE batch ERROR_VARIABLE batch_err RESULT_VARIABLE result ENCODING NONE)
 file(WRITE "${WORK}/galsim.txt" "${batch}")
