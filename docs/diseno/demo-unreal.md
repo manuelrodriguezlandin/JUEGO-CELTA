@@ -316,6 +316,21 @@ Las secciones de cada hito, abajo, siguen con sus criterios; donde había una pa
 5. **Nada que comprar para sonido** (pregunta 41): 0 € de los 300.
 6. **Iria revisa** en cada hito lo que suena con la biblia §6 y la lista de lo que nunca suena (`sonido.md` §1: sin gallinas, campanas ni cencerros; aves del robledal), igual que las capturas.
 
+### 4.8 El arte tras 0095: Megascans, MetaHuman y la lista de la demo (Xoán, 27-12-2026)
+
+Con la decisión [0095](../decisiones/0095-unreal-escena-entera-megascans-metahuman-y-mas-arte.md) (61 a y 62 a):
+- **[`../arte/demo-arte.md`](../arte/demo-arte.md)**, la lista de arte de la demo con prioridades (§1) y el plan de MetaHuman para los castreños (§2).
+  - Lo primero, en este orden: el suelo con materiales de Megascans, las plantas por especie y las cabañas con texturas.
+  - Los puntos 1–10 cuestan unos 9,5 días en la nube y 14 sesiones de PC.
+  - Hay 36 MetaHumans y ninguna prenda ni peinado de serie.
+- **[`../arte/fab-fichas.md`](../arte/fab-fichas.md)**, las 54 fichas de Fab con su porqué.
+  - Las Megaplants son solo Nanite y sin LOD, y el PVE no abrió lo de 5.7 en 5.8: en el portátil van el aliso y el avellano clásicos, con LOD.
+  - Los pasos del director y de la sesión del portátil, en `../tareas-pc.md` §10.
+- Lo que cambia de §4.2:
+  - la vegetación ya tiene especie por ficha;
+  - la ropa sigue siendo propia, y se adelanta una ropa provisional sobre el maniquí a U2a;
+  - el pelo largo, con 6–8 peinados propios.
+
 ---
 
 ## 5. Interfaz y trabajo técnico

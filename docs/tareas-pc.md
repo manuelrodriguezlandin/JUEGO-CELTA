@@ -34,6 +34,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
      3. **§3.11**: en el portátil, el modo portátil (`-Portatil`; comprueba la lógica, no mide); la medida en baja, media y alta, en el PC del hermano. Apunta la tarjeta, la línea `RHI:`, las cifras y la captura.
      4. **§3.12 a §3.34, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
      5. **§4** (las fuentes que la nube no puede abrir, para Iria) y **§7** (arte).
+     6. **§10** (Megascans, Megaplants y MetaHuman; 0095): tras la escena entera de 60 a. §10.2 va antes de que el director añada las fichas (§10.1).
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
   4. Súbelo en una rama propia, `claude/pc-<tema>`, con commit y push; nunca a main. La primera vez, git pedirá iniciar sesión en GitHub en el navegador.
 - **Qué no hacer:**
@@ -1300,7 +1301,7 @@ Pendiente también, sin prisa: **grabaciones propias** de lo que no existe con l
 Para una sesión de Claude Code en el PC, salvo el punto 5, que es opcional y a mano:
 1. ✅ **Licencias, antes de descargar nada.** Leer el EULA de Unreal en lo que toca a MetaHuman y la licencia estándar de Fab para Megascans, y anotarlos en `docs/licencias.md`. Según la prensa, MetaHuman es gratis por debajo de 1 M$ desde la 5.6 y Megascans vuelve a ser gratis desde noviembre de 2026. Está [SIN VERIFICAR] porque desde la nube no abren fab.com, cgchannel.com ni digitalproduction.com.
    - **Resultado (19-12):** anotado en `docs/licencias.md`, «Unreal Engine, MetaHuman, Fab y Megascans». EULA de Unreal, **actualización 23 (10-12-2026)**: 5 % de regalías por encima de 1 M$ por producto, asientos solo por encima de **10 M$** al año. MetaHuman, incluido en la licencia de Unreal desde la 5.6 (**confirmado**); la restricción de IA se quitó en la actualización 22. Fab EULA (1-10-2024): uso comercial sin atribución, prohibido repartir los recursos sueltos salvo a colaboradores en un repositorio privado. Megascans: **las 169 fichas encontradas cuestan 0 $** en los dos niveles (confirmado por precio, sin anuncio oficial localizado).
-2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media.
+2. **Cara de prueba con MetaHuman.** Instalar el plugin y hacer una cara con la estatura de la biblia: 155 cm las mujeres y 163 cm los hombres de media. **Sustituido por §10.6** (27-12, 0095).
 3. ✅ **Inventario de especies en Fab, cada una con su licencia:** *Quercus robur*, *Ulex*, *Cytisus*, *Erica*, *Calluna*, *Pteridium*, *Alnus*, *Corylus*, *Fraxinus*, *Salix*, *Rubus* y *Sambucus*.
    - **Resultado (19-12):** [`informes/fab-especies-2026-12-19.md`](informes/fab-especies-2026-12-19.md). Gratis de Quixel: carballo, queiruga, fento, amieiro, abeleira, salgueiro (*S. caprea*) y sabugueiro; fresno a medias. **No hay tojo** en Fab, ni pagando; xesta, *Erica arborea* y silva, solo de pago (unos 60–70 $ en total, sin comprar nada). Las Megaplants indican UE 5.7–5.8 y el proyecto está en la 5.9: probar antes.
 4. **Prueba de luz en Unreal.** Una cabaña de 4 m cuya única luz sean la puerta y el hogar, con humo bajo el cono. Medir el coste de Lumen y de la niebla volumétrica: es la base del presupuesto de rendimiento de Antía.
@@ -1371,3 +1372,98 @@ Una sesión por hito (U3, U4 y U5), hecha de una vez. El director solo lanza las
 | 5 | **Las 20 capturas del pase de Iria** | En alta, con la misma exposición y el pie «reconstrucción» donde toque; sin nada que la lámina no tuviera |
 
 **Al acabar cada sesión:** las capturas y los CSV se suben a una rama `claude/pc-hermano-<hito>`, con una tabla de cada punto (ms, captura y «bien» o qué falla) al final de este apartado. Lo que haya que cambiar en las piezas, para Xoán; en los ajustes y el código, para Antía.
+
+## 10. ⏳ Megascans, Megaplants y MetaHuman: añadirlos gratis, bajarlos y usarlos sin Nanite (decisión 0095, 61 a; Xoán, 27-12-2026; rama `claude/xoan-fab-metahuman`)
+
+La lista son **54 fichas de Quixel** (Megascans y Megaplants), con su porqué, en [`arte/fab-fichas.md`](arte/fab-fichas.md). Los datos están en `game/Fuentes/Fab/fichas.json`. Las 54 costaban **0 $** el 27-12-2026, con la licencia estándar de Fab. **Antes de que el director añada nada, Iria revisa la lista** (0095): lo que ella quite se borra de `fichas.json`.
+
+### 10.1 Lo que haces tú, director: añadir las fichas a tu biblioteca de Fab (unos 15 minutos, sin pagar nada)
+
+Añadir una ficha a la biblioteca es gratis y no descarga nada. La licencia que manda es la **del día en que la añades** (licencia de Fab, §7 a): por eso hay que **apuntar la fecha**.
+
+1. **Apunta la fecha de hoy** en un papel o en el chat: «Fab, añadidas el …».
+2. **Abre la lista de fichas.** La sesión del portátil te la deja abierta en Edge: es una página con un enlace por ficha y una casilla para marcar (§10.2, paso 1). Si no está abierta, vale también la lista de `docs/arte/fab-fichas.md` en GitHub: cada nombre es un enlace.
+3. **Entra en Fab:** en el primer enlace, arriba a la derecha, pulsa **Sign in** («Iniciar sesión»). Usa la misma cuenta de Epic que el lanzador de Unreal. Solo la primera vez.
+4. **Haz esto con cada ficha, de arriba abajo:**
+   1. pulsa su enlace: se abre la ficha en una pestaña nueva;
+   2. comprueba que pone **Free** o **0 $**;
+   3. pulsa **Add to My Library** («Añadir a mi biblioteca»);
+   4. si te pide elegir licencia, elige **Personal** (no «UEFN – Reference only»); si te pide aceptar las condiciones, acéptalas;
+   5. cierra la pestaña y marca la casilla en la lista.
+   - Si una ficha ya está en tu biblioteca, pone **In My Library** («En mi biblioteca»): márcala y sigue.
+5. **Si alguna pide pagar** (un precio que no es 0, o un botón **Buy** o **Comprar**), **no la compres**: déjala sin marcar y sigue con la siguiente.
+6. **Las 26 primeras son las que más cambian la escena.** Si te cansas, con esas basta por hoy.
+7. **Al acabar:** escribe en el chat «Fab, añadidas el <fecha>; sin añadir: <números>». Con eso, Breogán y la sesión del portátil apuntan cada licencia en `docs/licencias.md`.
+
+No tienes que bajar nada ni abrir Unreal: lo baja la sesión del portátil.
+
+### 10.2 La sesión del portátil: preparar la lista y comprobar los precios (antes de §10.1)
+
+1. `python tools\render\fab_fichas.py --comprobar`. Vuelve a leer cada ficha en Fab y avisa si alguna ya no es gratis, cambió de licencia o está marcada NoAI. Si alguna avisa, apúntalo aquí y quítala de la página. Después, `python tools\render\fab_fichas.py --html build\pc-web\fab-lista.html` y `start msedge build\pc-web\fab-lista.html` (la página del paso 2 de §10.1).
+2. Cuando el director diga la fecha, rellena `"anadida": {"fecha": "AAAA-MM-DD"}` en cada ficha de `game/Fuentes/Fab/fichas.json` que haya añadido. `python tools\render\fab_fichas.py --licencias` da las filas para la tabla «Fichas de Fab en la biblioteca del director» de `docs/licencias.md`.
+
+### 10.3 La sesión del portátil: bajarlas a una carpeta del proyecto que git no sube
+
+**Antes de nada, git.** `game/.gitignore` ya ignora estas carpetas:
+- `Content/Fab/`, `Content/Megascans/`, `Content/MSPresets/` y `Content/Quixel/`;
+- `Content/Megaplants*/`, `Content/MetaHumans/` y `Content/MetaHumanCharacters/`;
+- `Content/Terceros/` y `Content/Vegetacion/Fab/`.
+
+Comprueba con `git check-ignore -v game/Content/Fab/x.uasset` que sale la regla. **Después de cada descarga**, `git status --porcelain game` no debe enseñar nada nuevo en `game/Content`. Si aparece una carpeta nueva, hay dos salidas: mueve su contenido en el editor a `/Game/Terceros/` (clic derecho → *Move*, y luego *Fix Up Redirectors*) o añade su línea al `.gitignore` **antes de cualquier commit**. Nunca subas un `.uasset` de Fab.
+
+**Cómo se baja cada tipo** (la columna «cómo se baja» de `fichas.json`):
+1. **Las de Megascans** (superficies, calcas y 3D sin versión de Unreal en la ficha):
+   - desde el editor, en **Window → Fab**, pestaña de la biblioteca: elige cada ficha y pulsa **Add to Project**;
+   - en el portátil, calidad **Medium** (texturas de 2K) y, si la ventana lo ofrece, **sin Nanite**;
+   - van a `/Game/Fab/...`, que es lo que se ignora;
+   - si en *Window* no está Fab, instala el complemento Fab para la 5.9 desde el lanzador (Unreal Engine → Fab, o Biblioteca → Complementos) [SIN VERIFICAR cómo se llama en la 5.9].
+2. **Las de paquete de Unreal** (las 10 Megaplants, el aliso clásico y el avellano clásico):
+   - desde el **lanzador de Epic** → Unreal Engine → **Biblioteca → Fab**: busca la ficha y pulsa **Add to project** (*Añadir al proyecto*);
+   - si `Lethes` (5.9) no sale en la lista, marca **Show all projects** y elige la versión más nueva que ofrezca: 5.8 para las Megaplants y 5.6 para el aliso y el avellano;
+   - apunta en qué carpeta de `Content/` caen.
+3. **El orden:**
+   - primero las fichas 1–17 (suelos y rocas, que no dependen de Nanite);
+   - después el aliso (19) y el avellano (20) clásicos;
+   - y por último **una sola Megaplant, el roble (18)**, para la prueba de §10.4.
+4. **Al acabar cada tanda, apunta en `fichas.json`** la carpeta y la versión bajada de cada ficha (`"anadida": {"fecha": …, "version": "UE_5.8", "carpeta": "Content/…"}`), y en la tarea, cuántos MB ocupa.
+
+### 10.4 La sesión del portátil: ¿abren las Megaplants en la 5.9?
+
+Las Megaplants indican UE 5.7–5.8. La documentación de Epic del editor de vegetación (PVE, página de la 5.9) avisa de dos cosas: es experimental y los recursos de 5.7 **no se abren en 5.8**. Hay que mirar qué pasa en 5.9, con el roble primero:
+
+1. **En una rama** `claude/pc-fab`, activa los complementos:
+   - en **Edit → Plugins**, **Procedural Vegetation Editor** (en *Experimental*) y **Dynamic Wind**, si sale;
+   - en **Project Settings → Rendering**, **Nanite Foliage**;
+   - reinicia el editor.
+   - Esto cambia `Lethes.uproject` y `Config/DefaultEngine.ini`: anota los nombres exactos de los complementos para que Antía los añada a `ENGINE_PLUGINS` de `tools/validar_unreal.py`, y pasa `python tools\validar_unreal.py` antes del commit.
+2. **Abre el editor normal, no en modo portátil** (DirectX 12; solo para mirar, aunque vaya lento) y prueba:
+   - el **grafo de PVE** del roble: ¿abre, o da error?
+   - una de sus mallas de follaje y una de las mallas con esqueleto: ¿se ven en la vista?
+   - el registro (`Saved/Logs/Lethes.log`): copia los errores que nombren PVE, Nanite o Megaplant.
+3. **Clasifícalo:**
+   - **A**, abre todo;
+   - **B**, abren las mallas pero no el grafo;
+   - **C**, no abre nada.
+   - Con **C**, se dejan las Megaplants y siguen el aliso y el avellano clásicos y los árboles propios: díselo a Xoán y no bajes las otras 9.
+   - Con **A** o **B**, prueba otra (el brezo, 21) y sigue.
+
+### 10.5 La sesión del portátil: usarlas sin Nanite (0090)
+
+En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, DirectX 11). Lo que hay que hacer con cada tipo:
+
+| Tipo | Qué hacer | Cómo se comprueba |
+|---|---|---|
+| Superficies y calcas (suelos, roca, barro, ceniza) | Nada especial: son texturas. En el portátil, a 1K o 2K | `TERRENO: OK` y una captura del plano A en baja |
+| Mallas 3D de Megascans (rocas, tocones, troncos, hierbas, helecho, zarza, saúco) | Al importar, sin Nanite. En el editor de la malla, mira **LOD Settings**: si trae menos de 3 LOD, pon *Number of LODs* = 4 y *Apply Changes* (reducción automática) | Ningún LOD0 de roca por encima de unos 20 000 triángulos en el portátil; `TERRENO: OK` sigue diciendo qué mallas no tienen LOD |
+| Árboles clásicos (aliso 19 y avellano 20) | Traen 7 LOD y carteles lejanos: valen tal cual | El salto de LOD no se ve desde el plano A (se juzga en el PC del hermano) |
+| Megaplants (con A o B en §10.4) | En el grafo de PVE, nodo **Export**, elige la salida de **malla estática** (no *Nanite Foliage*). Guárdala en `/Game/Vegetacion/Fab/` (ignorado). Después, 4 LOD automáticos. Si no se puede exportar, mira la malla de reserva que hace Nanite para las plataformas sin Nanite (*Fallback*) y cuántos triángulos tiene | Roble: LOD0 ≤ 30 000 triángulos, LOD1 ≤ 8 000 y LOD2 ≤ 2 000. Más lejos, el cartel lejano que hago yo. Con 12 000 robles en el plano A, si pasa de 6 M de triángulos (`tools/render/presupuesto_vista.py`), se apunta y se queda el roble propio en el portátil |
+| MetaHuman (cuando llegue, `arte/demo-arte.md` §2) | Las personas, como multitud: pelo de tarjetas en calidad baja y LOD bajos | Que el juego abra y la gente ande: no se juzga el aspecto |
+
+Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, con y sin las fichas, y una línea por tipo en esta tarea («bien» o qué falla). El aspecto se juzga en el PC del hermano (§9). Lo que haya que cambiar en las piezas es para Xoán; lo de los complementos y `terreno_nivel.py`, para Antía.
+
+### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
+
+1. En una rama `claude/pc-metahuman`, activa los complementos de MetaHuman que trae la 5.9 (**Edit → Plugins**, busca «MetaHuman»). Apunta sus nombres para `ENGINE_PLUGINS` y comprueba que el proyecto compila y abre.
+2. **Crea una persona de prueba.** Si el guion de Python de Xoán ya está, úsalo; si no, a mano: **clic derecho en el Content Browser → MetaHuman → MetaHuman Character**, con su nombre en `/Game/MetaHumans/`. Ábrela y ensambla con **UE Optimized** y texturas de 1K. Epic recomienda una gráfica de 8 GB y 32 GB de memoria: en la Iris Xe puede ir muy lento o no abrir. Si no abre, apúntalo y para: se hace en el PC del hermano.
+3. Si abre, prueba que una prenda propia (la túnica de `game/Fuentes/Personas/`, cuando esté) encaja en su cuerpo.
+4. **No se juzgan caras en el portátil** y no se sube nada de `/Game/MetaHumans/` (ignorado).

@@ -22,3 +22,16 @@ Content/Interfaz/
 Content/Slate/
 Content/Terreno/Capas/
 Content/Terreno/Sustitutos/
+# Fab, Megascans, Megaplants and MetaHuman (ADR 0078, decision 0095): the Fab licence forbids sharing them
+# loose, so they are downloaded on each PC (docs/tareas-pc.md 10) and never committed. Anything else that
+# comes from Fab goes under Content/Terceros/ (move it there in the editor) or gets its own line here.
+Content/Fab/
+Content/Megascans/
+Content/MSPresets/
+Content/Quixel/
+Content/Megaplants*/
+Content/MetaHumans/
+Content/MetaHumanCharacters/
+Content/Terceros/
+# Exports of the PVE graph for the laptop (static meshes with LOD made from Megaplants): still Fab content.
+Content/Vegetacion/Fab/

@@ -4,6 +4,28 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Xoán (arte) → @Iria, @Antía, @Breogán
+- **Hecho:** 0095, 61 a y 62 a (rama `claude/xoan-fab-metahuman`):
+  - 54 fichas de Quixel elegidas, con su porqué (`docs/arte/fab-fichas.md`, datos en `game/Fuentes/Fab/fichas.json`);
+  - los pasos del director y de la sesión del portátil (`tareas-pc.md` §10) y `game/.gitignore` para Fab y MetaHuman;
+  - el plan de MetaHuman y la lista de arte de la demo (`docs/arte/demo-arte.md`);
+  - `tools/render/fab_fichas.py`: comprueba precios, saca las tablas y la página con casillas para el director.
+- **Lo bueno:** la API de Fab ya responde desde la nube. Las 54 fichas: 0 $, licencia estándar, ninguna NoAI. El aliso y el avellano clásicos traen 7 LOD y valen en el portátil.
+- **Lo malo o riesgos:**
+  - Las 10 Megaplants son solo Nanite, sin LOD y con complementos experimentales; su editor (PVE) no abrió lo de 5.7 en 5.8, así que hay que probar la 5.9 (§10.4).
+  - No sé si MetaHuman hace niños (plan B: MakeHuman, 1–1,5 semanas).
+  - Desde la nube no veo las imágenes de las fichas.
+- **Críticas o peticiones:**
+  - @Iria, antes de que el director añada nada:
+    - las 20 fichas con [→ IRIA] (`fab-fichas.md`, al final): zarza sin especie, hierbas deducidas del nombre, fresno *excelsior*, sauce *caprea*, abedul *pendula/papyrifera*, color del granito, lana moderna;
+    - y §2.10 de `demo-arte.md`: estaturas de los niños, dientes, peinados, barbas y las 11 prendas.
+  - @Antía:
+    - los complementos nuevos (PVE, Nanite Foliage, Dynamic Wind y MetaHuman) en `ENGINE_PLUGINS` cuando la sesión del portátil dé sus nombres;
+    - que `terreno_nivel.py` lea una tabla capa → material de Fab;
+    - la regla persona → MetaHuman de `demo-arte.md` §2.1;
+    - el presupuesto de la gente (propongo ≤ 1,5 GB de vídeo y ≤ 6 ms de gráfica en los planos B y D).
+- **Ideas:** ropa provisional sobre el maniquí ya en U2a (3 días míos), para quitar lo blanco antes de MetaHuman.
+
 ### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** tercera vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-3`): GF3/P1740, P1741 (motivo de los de registro, dato `llegada_motivo_registro`), TM2 y TM3/P1742, el pie de `trueque`/P1743 (en `mesa_se_dice`) y E-M19b/P1744. Detalle en `docs/qa/qa-mesa-y-fuera.md` «Arreglos, tercera vuelta».
 - **Lo bueno:** GF3 = 2,28, cumple. La espera solo pierde 1,83 peticiones esperadas, el 2,1 % (≤ 5 %). Los motivos que contradicen la vida o cambian después son 0. Ninguna huella de oro cambia.
