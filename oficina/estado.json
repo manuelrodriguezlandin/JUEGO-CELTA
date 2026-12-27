@@ -1,7 +1,7 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados, el robo según la situación, el duelo, la mesa del trueque en Una vida y la gente de fuera que pide sitio. Unreal: la despensa ya pasa por la interfaz; el portátil compila el editor; el resto, a falta del PC.",
-  "actualizado": "2026-12-27 13:30",
+  "actualizado": "2026-12-28 02:00",
   "siguiente": "Las bodas con los vecinos (CF18, Antía), lo que queda de la E4a (Roi), y la escena entera de Unreal con Megascans y MetaHuman (0095). Para el director: añadir las 54 fichas de Fab y la sesión del portátil.",
   "equipo": [
     {
@@ -95,8 +95,101 @@
       "actualizado": "2026-12-27"
     }
   ],
-  "preguntas": [],
+  "preguntas": [
+    {
+      "n": 1,
+      "pregunta": "64 · ¿Cómo es una decisión en Unreal?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Una tarjeta: título, 1–2 líneas, 2–4 botones con lo que trae cada uno, «si no decides» y «¿por qué?» plegado; nunca se escribe",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "El panel de hoy con botones al final",
+          "recomendada": false
+        },
+        {
+          "letra": "c",
+          "texto": "Tarjetas y además una consola de órdenes",
+          "recomendada": false
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "pregunta": "65 · ¿Cuánto texto se ve sin pedirlo?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Poco: la tarjeta (≤ 60 palabras) y ≤ 5 novedades; lo demás a un clic",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "La tarjeta con el «¿por qué?» abierto",
+          "recomendada": false
+        },
+        {
+          "letra": "c",
+          "texto": "Que lo elija el jugador en Opciones",
+          "recomendada": false
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "pregunta": "66 · ¿Qué guía hay el primer año?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Se elige al empezar (guíame, solo consejos, no) y siempre «Lo que toca»",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "Solo consejos de una línea la primera vez",
+          "recomendada": false
+        },
+        {
+          "letra": "c",
+          "texto": "Sin guía; solo «Lo que toca»",
+          "recomendada": false
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "pregunta": "67 · ¿Paramos las mecánicas nuevas hasta que se pueda jugar?",
+      "opciones": [
+        {
+          "letra": "a",
+          "texto": "Sí: todos a las tarjetas hasta que alguien nuevo juegue el primer año sin escribir (unos 15–18 días); el arte sigue",
+          "recomendada": true
+        },
+        {
+          "letra": "b",
+          "texto": "A medias",
+          "recomendada": false
+        },
+        {
+          "letra": "c",
+          "texto": "No; las tarjetas entran poco a poco",
+          "recomendada": false
+        }
+      ]
+    }
+  ],
   "tablon": [
+    {
+      "texto": "El director: «no es intuitivo». Medido (1 050 palabras el día 0); tarjetas de Roi, maquetas de Xoán; preguntas 64–67, los cinco a la a.",
+      "fecha": "2026-12-28",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ]
+    },
     {
       "fecha": "2026-12-27",
       "autor": "Breogán",
@@ -128,16 +221,6 @@
         "Todos"
       ],
       "texto": "Mesa del trueque, gente de fuera y Novedades juntadas en main (c6eafe5; 147/147 y 510 casos)."
-    },
-    {
-      "fecha": "2026-12-26",
-      "autor": "Uxía",
-      "para": [
-        "Antía",
-        "Roi",
-        "Iria"
-      ],
-      "texto": "QA de la mesa y la gente de fuera: «Sin nombre» el día de la llegada y «aceptar» que cierra una contraoferta vieja."
     }
   ]
 }
