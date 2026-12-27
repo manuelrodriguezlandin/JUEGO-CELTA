@@ -132,6 +132,7 @@ inline constexpr std::int64_t kViolence = 5;    // reserved: a wound or a fight 
 class ConflictSystem;
 class ArrivalsSystem;
 class NeedsSystem;
+class WeddingsSystem;
 
 class DemographySystem final : public System {
 public:
@@ -178,6 +179,26 @@ public:
     // union or death. The provisional households read its lodgers through here.
     void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
     const ArrivalsSystem* arrivals() const noexcept { return arrivals_; }
+    // The weddings with the neighbours of records (CF18, ADR 0094; may be
+    // null): who came by a wedding is paired with a union event when first
+    // tracked (WeddingsSystem::wedding_partner); who left by one is let be.
+    void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
+
+    // CF18 (conflictos.md §18.2, P1720): `id` has no ordinary partner in the
+    // simulated castros (read only, the filters of seek_partner). For her:
+    // no single man she could choose today (inside the age limit of 0018, not
+    // a relative by marriage, kin_pairing kAllowed: a first cousin does not
+    // count). For him: no single woman who seeks (or will within a year, and
+    // not sterile) would have him so. One pass over the living.
+    bool no_candidates(const World& world, PersonId id) const;
+    // A woman still seeking a partner for the demography: single, not
+    // sterile nor past the fertile limit, with a union day (a widow: past
+    // espera_segundas_nupcias and with the yes to marry again).
+    bool seeks_partner(const World& world, PersonId id) const;
+    // A woman who seeks a partner now or will within a year (the candidates of
+    // a man in no_candidates): single, with a union day no later than a year
+    // from today, not sterile nor past the fertile limit.
+    bool seeks_soon(const World& world, PersonId id) const;
 
     static constexpr std::int64_t kNever = INT64_MAX;
 
@@ -209,6 +230,11 @@ private:
     const ConflictSystem* conflicts_ = nullptr;
     const ArrivalsSystem* arrivals_ = nullptr;
     void pair_arrived(World& world, PersonId woman, PersonId man);
+    // CF18: a couple made by a wedding with a neighbour (a new union).
+    void pair_wedding(World& world, PersonId a, PersonId b);
+    // Out of the simulated world (ADR 0091, CF18): neither seek, nor die, nor give birth.
+    bool gone(PersonId id) const noexcept;
+    const WeddingsSystem* weddings_ = nullptr;
 
     struct Union {
         PersonId woman = kNobody;

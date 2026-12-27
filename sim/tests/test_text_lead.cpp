@@ -34,6 +34,8 @@ text::GameOptions lead_options(std::uint64_t seed, bool life) {
     // The night of the theft of seed 9 (Veroblius, 21 March) is a history of before colocar's second
     // round (P1603), like robo_vida.txt in ctest: without colocar, the first free solar.
     if (seed == 9) o.founding.sites = false;
+    // The histories of these seeds are of before the weddings with the neighbours (ADR 0094).
+    o.founding.neighbour_weddings = false;
     return o;
 }
 

@@ -52,6 +52,7 @@ namespace galsim {
 
 class ConflictSystem;
 class ArrivalsSystem;
+class WeddingsSystem;
 
 // Why the stance changed (event 65 value: old stance | reason << 8; stage 4a,
 // ADR 0063 §16.1). Never renumber.
@@ -203,6 +204,11 @@ public:
     // The people from outside (ADR 0091, may be null): the events of their
     // dawn move the size, the distrust and the kinship of their castro.
     void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
+    // The weddings with the neighbours of records (CF18, ADR 0094; may be
+    // null): the event 60 of the dawn moves the kinship (parentesco_boda, the
+    // fading counted from it), the size (±1) and, between two neighbours,
+    // their pair's kinship.
+    void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
 
     // P1438 (0063 §21.3.5): the forced theft of the test view and the demo.
     // Tonight (the next day processed) the nearest neighbour that exists
@@ -252,6 +258,7 @@ private:
     const FoodSystem* food_ = nullptr;
     const ConflictSystem* conflicts_ = nullptr;
     const ArrivalsSystem* arrivals_ = nullptr;
+    const WeddingsSystem* weddings_ = nullptr;
     bool enabled_ = false;
     SettlementId settlement_ = kNoSettlement;
     SettlementId mother_ = kNoSettlement;

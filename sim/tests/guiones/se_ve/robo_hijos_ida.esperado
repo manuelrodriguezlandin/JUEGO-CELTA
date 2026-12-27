@@ -1,5 +1,5 @@
 R6 y R7 (docs/qa/qa-duelo-y-robo.md): «por la vida» y «por los golpes» de una ida, bajo la cabecera de su robo (by_conflict sube por los padres del conflicto), y el año en la cabecera de un robo de otro año. Semilla 4 desde los datos de P1632–P1637 (antes la 7).
-opciones: --seed 4
+opciones: --seed 4 --sin-bodas
 + Boutius trae un corte
 +   - Lo de la vaca de la casa de Boutius, robada el 10 de enero:
 +     9 de febrero de 288 a. C.: Los de la casa de Boutius y sus parientes fueron a por ella y la trajeron.

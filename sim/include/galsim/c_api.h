@@ -422,9 +422,10 @@ int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather
 #define GALSIM_GAME_TRADE 0x40u      /* the barter inside the castro (E3 of the economy) */
 #define GALSIM_GAME_ARRIVALS 0x80u   /* the people from outside (ADR 0091; with the neighbours) */
 #define GALSIM_GAME_OUTSIDE 0x100u   /* what the castro gives out, the 115 (E4a, ADR 0092; with the neighbours) */
+#define GALSIM_GAME_WEDDINGS 0x200u  /* the weddings with the neighbours of records (CF18, ADR 0094; with the neighbours) */
 #define GALSIM_GAME_TEXT                                                                                   \
     (GALSIM_GAME_PRESTIGE | GALSIM_GAME_NEIGHBOURS | GALSIM_GAME_CONFLICTS | GALSIM_GAME_MOUNTAIN | \
-     GALSIM_GAME_LARDER | GALSIM_GAME_TRADE | GALSIM_GAME_ARRIVALS | GALSIM_GAME_OUTSIDE)
+     GALSIM_GAME_LARDER | GALSIM_GAME_TRADE | GALSIM_GAME_ARRIVALS | GALSIM_GAME_OUTSIDE | GALSIM_GAME_WEDDINGS)
 
 galsim_world* galsim_world_create_game(uint64_t seed, int32_t start_year, uint32_t mother_size, uint32_t group_size,
                                        uint32_t flags, const char* data_dir, char* error, size_t error_capacity);

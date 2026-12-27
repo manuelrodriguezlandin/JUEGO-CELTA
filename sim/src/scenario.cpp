@@ -278,6 +278,16 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.food->set_arrivals(setup.arrivals);
     setup.neighbours->set_arrivals(setup.arrivals);
     setup.prestige->set_arrivals(setup.arrivals);
+    // The weddings with the neighbours of records (ADR 0094), the very last: no state until enabled.
+    setup.weddings = static_cast<WeddingsSystem*>(world.add_system(
+        std::make_unique<WeddingsSystem>(setup.agenda, setup.demography, setup.assembly, setup.neighbours)));
+    setup.weddings->set_conflicts(setup.conflicts);
+    setup.weddings->set_needs(setup.needs);
+    setup.weddings->set_arrivals(setup.arrivals);
+    setup.weddings->set_life(setup.life);
+    setup.demography->set_weddings(setup.weddings);
+    setup.neighbours->set_weddings(setup.weddings);
+    setup.conflicts->set_weddings(setup.weddings);
     return setup;
 }
 
@@ -513,6 +523,8 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         if (options.larder && options.food) systems.larder->enable(founded);
         // The people from outside (ADR 0091): with the neighbours.
         if (options.arrivals && systems.neighbours->enabled()) systems.arrivals->enable(world, founded, mother);
+        // The weddings with the neighbours of records (ADR 0094): with the neighbours.
+        if (options.neighbour_weddings && systems.neighbours->enabled()) systems.weddings->enable(world, founded, mother);
         result.world.emplace(std::move(world));
         result.demography = systems.demography;
         result.naming = systems.naming;
@@ -531,6 +543,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
         result.mountain = systems.mountain;
         result.larder = systems.larder;
         result.arrivals = systems.arrivals;
+        result.weddings = systems.weddings;
         result.mother = mother;
         result.founded = founded;
         result.start_day = result.world->days_elapsed();

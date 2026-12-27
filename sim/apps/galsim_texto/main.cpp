@@ -60,6 +60,8 @@ void print_usage() {
                  "                   ADR 0092; para las pruebas que guardan las huellas de antes)\n"
                  "  --sin-llegadas   sin gente de fuera que pida sitio (ADR 0091; para las pruebas que guardan\n"
                  "                   las huellas de antes)\n"
+                 "  --sin-bodas      sin bodas con los vecinos de registro (ADR 0094; para las pruebas que guardan\n"
+                 "                   las historias de antes)\n"
                  "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente (P1487; para las\n"
                  "                   pruebas que guardan las historias de antes)\n"
                  "  --help           muestra esta ayuda\n"
@@ -125,6 +127,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-llegadas") == 0) {
             options.founding.arrivals = false;  // the people from outside (ADR 0091)
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-bodas") == 0) {
+            options.founding.neighbour_weddings = false;  // the weddings with the neighbours (ADR 0094)
             continue;
         }
         if (std::strcmp(arg, "--sin-colocar") == 0) {
