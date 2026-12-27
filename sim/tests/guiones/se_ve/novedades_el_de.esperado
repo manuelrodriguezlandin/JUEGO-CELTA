@@ -1,8 +1,8 @@
 N1 (QA mesa-fuera, segunda vuelta; Iria, 26-12): las listas de casas con «el de …» y la coma de cierre.
-opciones: --seed 8
-+ A las casas de Arquius y de Vecius, el de Reburrus, no les llega la simiente
-+ 2 casas en escasez (Arquius y Vecius, el de Reburrus)
-+ la casa de Viriatus, el de Medamus, presta
-+ a los de Vecius, el de Reburrus, no les llega
-- las casas de Vecius, el de Reburrus y
-- , el de Reburrus no les
+opciones: --seed 7
++ A las casas de Camalus, Clutosus, Pintamus y de Aucalus, el de Burnus, no les llega
++ casas en escasez (Clutosus, Pintamus y Aucalus, el de Burnus)
++ la casa de Aucalus, el de Burnus, presta
++ a los de Aucalus, el de Burnus, no les llega
+- las casas de Aucalus, el de Burnus y
+- , el de Burnus no les

@@ -50,7 +50,9 @@ TEST_CASE("Shipped wild foods load and match the history bible") {
     CHECK(acorn->in_season(kOctober));
     CHECK_FALSE(acorn->in_season(kJune));
     REQUIRE(acorn->kcal_per_100g.has_value());
-    CHECK(*acorn->kcal_per_100g == Fixed::from_int(387));
+    CHECK(*acorn->kcal_per_100g == Fixed::from_int(330));  // Carballo, dry and peeled (P1634).
+    REQUIRE(acorn->kcal_certainty.has_value());
+    CHECK(*acorn->kcal_certainty == Certainty::Reconstruction);  // Gathering is consensus; energy is not.
 
     // Species without remains are in the game as a reconstruction (ADR 0009).
     for (const char* id : {"endrina", "cereza_silvestre", "manzana_silvestre", "serbal", "fresa_silvestre",
@@ -81,6 +83,7 @@ TEST_CASE("The wild food loader rejects malformed documents") {
     const char* ok = R"("tipo":"fruto","meses":[9],"restos_en_castros":false,"epocas":["hierro_ii"])";
     CHECK(wild_foods_from_json(parsed(document(ok))));
     CHECK(wild_foods_from_json(parsed(document(std::string(ok) + R"(,"kcal_100g":52.5)"))));
+    CHECK(wild_foods_from_json(parsed(document(std::string(ok) + R"(,"kcal_100g":52.5,"certeza_kcal":"debatido")"))));
 
     const char* bad[] = {
         R"("tipo":"carne","meses":[9],"restos_en_castros":false,"epocas":["hierro_ii"])",
@@ -91,6 +94,8 @@ TEST_CASE("The wild food loader rejects malformed documents") {
         R"("tipo":"fruto","meses":[9],"epocas":["hierro_ii"])",
         R"("tipo":"fruto","meses":[9],"restos_en_castros":true,"kcal_100g":0,"epocas":["hierro_ii"])",
         R"("tipo":"fruto","meses":[9],"restos_en_castros":true,"epocas":[])",
+        R"("tipo":"fruto","meses":[9],"restos_en_castros":true,"kcal_100g":50,"certeza_kcal":"x","epocas":["hierro_ii"])",
+        R"("tipo":"fruto","meses":[9],"restos_en_castros":true,"certeza_kcal":"debatido","epocas":["hierro_ii"])",
     };
     for (const char* fields : bad) {
         INFO(fields);

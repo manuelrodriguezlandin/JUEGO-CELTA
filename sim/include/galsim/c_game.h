@@ -480,6 +480,8 @@ uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);
 #define GALSIM_APPROACH_FOOD 4u        /* a house asks for food: «responder comida <1-3>» */
 #define GALSIM_APPROACH_HELP 5u        /* «¿Me echas una mano?»: detail = the activity («hacer ...») */
 #define GALSIM_APPROACH_CHAT 6u        /* detail = the chat's code (10: with a topic, see `talk`) */
+#define GALSIM_APPROACH_LEND 7u        /* a kin house asks hers to lend grain (detail 0) or seed (crop + 1): «responder <1-3>» (905) */
+#define GALSIM_APPROACH_TRADE 8u       /* the trade of the week offered to her house: «responder <1-2>» (914) */
 typedef struct galsim_approach {
     uint32_t who;
     uint32_t motive;  /* GALSIM_APPROACH_... */

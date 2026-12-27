@@ -132,15 +132,33 @@ std::string told_speech(const NeighbourData& data, std::uint8_t n) {
 // {casa} of a house of ours (QA 1 of 3b, C2 and C6): «la casa de» + who heads
 // it today as the assembly says, with the number when the name repeats in the
 // castro; «tu casa» in Una vida (ADR 0063 §12.5).
-std::string TextGame::conflict_house(PersonId house) const {
+std::string TextGame::conflict_house(PersonId house, const World* lived) const {
+    // P1666: the houses of the day the line tells. In Una vida the night tells the copy's day,
+    // one day ahead of the real world: a house that split that day (a death) is one house in
+    // the real agenda and two in the copy's, so «tu casa» could stand on both sides.
+    const bool copy = vida() && lived != nullptr && lived == copy_.get() && copy_systems_.agenda != nullptr;
+    const AgendaSystem* agenda = copy ? copy_systems_.agenda : agenda_;
     // The person lived by the text first: the order 606 reaches the core the
     // day after the first day lived (QA 1 of the 4b, Q4).
     const PersonId me = led_ != kNobody ? led_ : life_ != nullptr ? life_->led() : kNobody;
-    if (vida() && agenda_ != nullptr && me != kNobody && house != kNobody) {
-        const PersonId mine = agenda_->household_of(me);
-        if (house == mine || (mine != kNobody && agenda_->household_of(house) == mine)) return "tu casa";
+    if (vida() && agenda != nullptr && me != kNobody && house != kNobody) {
+        const PersonId mine = agenda->household_of(me);
+        if (house == mine || (mine != kNobody && agenda->household_of(house) == mine)) return "tu casa";
     }
-    const PersonId head = house_head(house);
+    PersonId head = kNobody;
+    if (copy && house != kNobody) {
+        const PersonId key = agenda->household_of(house);
+        if (key != kNobody && copy_systems_.assembly != nullptr) {
+            std::vector<PersonId> members;
+            for (const PersonId id : lived->people().living()) {
+                if (agenda->household_of(id) == key) members.push_back(id);
+            }
+            head = copy_systems_.assembly->head_of(*lived, members, lived->days_elapsed());
+        }
+        if (head == kNobody) head = key;
+    } else {
+        head = house_head(house);
+    }
     return "la casa de " + unique_name(head != kNobody ? head : house);
 }
 
@@ -184,7 +202,7 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
     if (e.kind == event_kind::kSetAside) {
         // The start is the line of the outcome; this is the way back.
         if (e.value != 0 || e.subject < 1) return {};
-        return capital(conflict_house(static_cast<PersonId>(e.subject))) + " vuelve a contar para todos.";
+        return capital(conflict_house(static_cast<PersonId>(e.subject), lived)) + " vuelve a contar para todos.";
     }
     if (e.kind == event_kind::kLeaveWarning) return warning_line(e, *source, lived != nullptr ? *lived : world_);
     const Conflict* c = source->get(id);
@@ -205,7 +223,7 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
     const std::string fuera = people(speech(c->neighbour));
     // {casa}: «la casa de» + who heads it today (its own name if it is gone).
     std::string casa;
-    if (c->house != kNobody) casa = conflict_house(c->house);
+    if (c->house != kNobody) casa = conflict_house(c->house, lived);
     // What was stolen: this conflict's, or, for a revenge, the theft it comes from.
     Heads stolen = c->stolen();
     if (c->cause == conflict_code::kCauseRevenge && c->parent != 0) {
@@ -312,7 +330,7 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
 std::string TextGame::inside_conflict_line(const Event& e, const Conflict& c, const ConflictSystem& source,
                                            const World& lived) const {
     using namespace conflict_code;
-    const auto house_name = [&](PersonId house) { return conflict_house(house); };
+    const auto house_name = [&](PersonId house) { return conflict_house(house, &lived); };
     // Scale A: {casa} complains about {casa2}. Scale B inside: {fuera} about {casa2}.
     const bool a = c.inside();
     const std::string casa = a ? house_name(c.house) : std::string{};
@@ -486,10 +504,10 @@ std::string TextGame::leaving_line(std::int64_t day, PersonId gone, PersonId sta
     }
     const std::string gone_name = "la casa de " + unique_name(head);
     if (kind == ladder_kind::kBreak) {
-        return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: con " + conflict_house(stays) +
+        return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: con " + conflict_house(stays, &lived) +
                " ya no se hablaban, y no quieren seguir aquí.";
     }
-    return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: después de todo lo de " + conflict_house(stays) +
+    return "Los de " + gone_name + " se van " + to(where) + ", con los suyos: después de todo lo de " + conflict_house(stays, &lived) +
            ", ya no quieren seguir aquí.";
 }
 
@@ -513,7 +531,7 @@ std::string TextGame::warning_line(const Event& e, const ConflictSystem& source,
     const std::string where =
         source.old_castro() != kNoSettlement ? settlement_name(source.old_castro()) : std::string("Alto do Castro");
     // «En la casa de X», never «En casa de la casa de X» (Iria §18.10).
-    return "En " + conflict_house(house) + " hablan de irse " + to(where) + ": con " + conflict_house(other) +
+    return "En " + conflict_house(house, &lived) + " hablan de irse " + to(where) + ": con " + conflict_house(other, &lived) +
            " ya no hay quien viva.";
 }
 
@@ -723,11 +741,11 @@ std::string TextGame::life_conflict_line(const Event& e, const Conflict& c, cons
     if (c.inside()) {
         if (e.kind != event_kind::kConflictOpened) return inside_conflict_line(e, c, source, lived);
         const std::string dead = life_dead_name(c, lived);
-        return capital(conflict_house(c.house)) + " reclama a " + conflict_house(c.accused) + " por la vida de " +
+        return capital(conflict_house(c.house, &lived)) + " reclama a " + conflict_house(c.accused, &lived) + " por la vida de " +
                (dead.empty() ? std::string("uno de los suyos") : dead) + ".";
     }
     const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
-    const std::string casa = conflict_house(c.house);
+    const std::string casa = conflict_house(c.house, &lived);
     const std::string dead = c.ours_complain ? life_dead_name(c, lived) : std::string();
     const std::string whose = c.ours_complain ? (dead.empty() ? std::string("uno de los nuestros") : dead) : "uno de los suyos";
     if (e.kind == event_kind::kConflictOpened) {

@@ -110,6 +110,13 @@ WildFoodLoadResult wild_foods_from_json(const json::Value& document) {
             if (!value || *value <= Fixed::zero()) return fail(at + ": \"kcal_100g\" must be a positive number");
             food.kcal_per_100g = *value;
         }
+        if (const json::Value* certainty = record.find("certeza_kcal")) {
+            // The energy may be less certain than the gathering itself (P1634).
+            const std::optional<Certainty> value = certainty_from_text(text_of(certainty));
+            if (!value) return fail(at + ": bad \"certeza_kcal\"");
+            if (!food.kcal_per_100g) return fail(at + ": \"certeza_kcal\" without \"kcal_100g\"");
+            food.kcal_certainty = *value;
+        }
 
         const json::Value* epochs = record.find("epocas");
         if (epochs == nullptr || !epochs->is_array() || epochs->size() == 0) {

@@ -1513,8 +1513,9 @@ TEST_CASE("Stage 4b text: a theft stops the time once (W15), the party is told a
     CHECK(sent == 3);
     const std::string after = play(*game, {"dia", "plan"});
     // P1091-P1092: Reburrus [7] cures and stays; Vecius, of the house robbed, leads by default
-    // (with P1399 c, nobody born following you, Boutius goes alone with him).
-    CHECK(after.find("Vecius salió tras ellos con Boutius [59].") != std::string::npos);
+    // (with P1399 c, nobody born following you, Boutius went alone with him; since the data of
+    // P1632-P1637 the world of the founding differs and Camalus [72] goes too).
+    CHECK(after.find("Vecius salió tras ellos con Boutius [59] y Camalus [72].") != std::string::npos);
     CHECK(after.find("Quien cura: Reburrus [7]\n") != std::string::npos);  // given by the player: no «(por defecto)»
     CHECK(game->stats().theft_stops == 1);
 }

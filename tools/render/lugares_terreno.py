@@ -221,12 +221,15 @@ def record_span(text, rid):
 
 # ---------------------------------------------------------------- the four data of each solar (P1488)
 # construccion.md 5.8 and 5.8.1 (Roi, P1484-P1488); the wind and the sun of Castrolandin, Iria in
-# docs/historia/paleoambiente.md 1.3 (rain wind from the SW, the west edge without parapet, cold wind
-# from the NE, the shade of the south parapet up to 2.2 times its inner height).
+# docs/historia/paleoambiente.md 1.3 (rain wind from the SSW and SW (P1635; before, W and SW), the
+# edge facing it without parapet, cold wind from the NE, the shade of the south parapet up to 2.2
+# times its inner height).
 SHADE_FACTOR = 2.2       # paleoambiente 1.3: 1 / tan 24 deg at noon of the winter solstice
 PARAPET_IN_M = 2.0       # inner height of the parapet [RECONSTRUCCION, 1.5-3 m; Iria, ADR 0043]: the 7 m of Ayan 2002 are from outside
 NEAR_WALL_M = 6.0        # "pegada al parapeto": the solar's edge within this of the croa's edge
-WEST_EDGE_M = 9.0        # the open west edge: within this of the edge to the west
+WEST_EDGE_M = 9.0        # the open edge to the rain wind: within this of the edge to the SSW or SW
+RAIN_BEARINGS = (202.5, 225.0)  # P1635: the rain wind, SSW and SW (Iria, informe pc-fuentes-2026-12-26-b)
+RAIN_AXIS = (22.5, 202.5)       # P1635: the sheltered half of «lluvia» is the one nearer the NNE edge
 
 
 def ray_to_ring(ring, x, y, deg):
@@ -297,10 +300,11 @@ def solar_site_data(grid, ring, regions, solares):
         zs = [grid.z(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
         zs.append(grid.z(x, y))
         slope = (max(zs) - min(zs)) / (2 * r) * 100.0
-        # Shelter (paleoambiente 1.3, "Para el juego"): the rain wind (SW-W) and the open west edge, the
-        # cold wind (NE-N) and the north and east parapets, the winter sun and the south parapet's shade.
-        d = {b: ray_to_ring(ring, x, y, b) - r for b in (0, 45, 90, 180, 225, 270)}
-        west, east = d[270] + r, d[90] + r
+        # Shelter (paleoambiente 1.3, "Para el juego"): the rain wind (SSW-SW, P1635) and the open edge
+        # facing it, the cold wind (NE-N) and the north and east parapets, the winter sun and the south
+        # parapet's shade.
+        d = {b: ray_to_ring(ring, x, y, b) - r for b in (0, 45, 90, 180) + RAIN_BEARINGS + RAIN_AXIS}
+        windward, lee = d[RAIN_AXIS[1]] + r, d[RAIN_AXIS[0]] + r
         score, why = 0, []
         if d[0] <= NEAR_WALL_M:
             score += 2                      # the north parapet: out of the cold wind, and the sun on the door
@@ -308,11 +312,11 @@ def solar_site_data(grid, ring, regions, solares):
         elif min(d[45], d[90]) <= NEAR_WALL_M:
             score += 1                      # the east parapet: out of the cold wind
             why.append("muralla")
-        if east < west:
-            score += 1                      # the east half: the croa between it and the rain wind
+        if lee < windward:
+            score += 1                      # the NNE half: the croa between it and the rain wind
             why.append("lluvia")
-        if min(d[270], d[225]) <= WEST_EDGE_M:
-            score -= 1                      # the west edge without parapet, facing the rain
+        if min(d[b] for b in RAIN_BEARINGS) <= WEST_EDGE_M:
+            score -= 1                      # the edge without parapet facing the rain wind
             why.append("borde")
         if d[180] <= SHADE_FACTOR * PARAPET_IN_M:
             score -= 1                      # in the south parapet's shade in midwinter

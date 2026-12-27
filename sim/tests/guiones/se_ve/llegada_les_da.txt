@@ -1,5 +1,6 @@
-# P1658 (Iria, 26-12, ADR 0091; semilla 8, El común): lo que da la casa que acoge, con las frases
-# revisadas (21-VI-287: «… les da lo que puede, pero no les llega hasta la siega.»).
+# P1658 (Iria, 26-12, ADR 0091; semilla 133 desde los datos de P1632–P1638, antes la 8; El común): lo que da
+# la casa que acoge, con las frases revisadas (22-IX-296: «… les da lo que puede, pero no les llega hasta la siega.»;
+# 22-IX-294, para pasar hasta la siega y la simiente).
 meta 1
 zona sugerir
 seguir
