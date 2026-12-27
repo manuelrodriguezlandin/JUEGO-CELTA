@@ -1,0 +1,16 @@
+# R4-R6 (semilla 42, 20-VI-299): «sobra · mucho · algo de cebada», «nada: no se le pide» sin porqué, «faltarían una vaca».
+# galsim_texto --guion regalo_tabla_palabras.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+postura
+sondear regalo meira 2 ovejas
+sondear regalo meira 80 cebada
+sondear regalo xinzo 1 vaca
+sondear convite meira
+fin

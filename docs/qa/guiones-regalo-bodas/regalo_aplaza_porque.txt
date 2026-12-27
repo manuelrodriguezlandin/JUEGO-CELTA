@@ -1,0 +1,28 @@
+# R3b (semilla 42): el regalo de dos ovejas se aplaza con 2,0 en contra frente a 2,2 y «pesan más las casas que están en contra».
+# galsim_texto --guion regalo_aplaza_porque.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+proponer regalo xinzo 1 vaca
+dia
+dia
+postura
+seguir
+sondear regalo meira 2 ovejas
+proponer regalo meira 2 ovejas
+dia
+dia
+postura
+robos
+seguir
+seguir
+seguir
+seguir
+postura
+robos
+fin

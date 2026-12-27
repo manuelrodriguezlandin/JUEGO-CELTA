@@ -1,0 +1,18 @@
+# R2 (semilla 42): un regalo de una vaca que nadie puede poner sale adelante; al día siguiente «Habrá que avisarles» y nada más.
+# galsim_texto --guion regalo_nada_que_dar.txt (con --pruebas, «bodas» enseña el recelo de Xinzo, que no cambia)
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+bodas
+sondear regalo xinzo 1 vaca
+proponer regalo xinzo 1 vaca
+dia
+dia
+bodas
+postura
+fin

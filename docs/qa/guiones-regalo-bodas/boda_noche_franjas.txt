@@ -1,0 +1,19 @@
+# B3b (semilla 14): el mismo día, franja a franja: «Veroblius se ha ido hoy con los del otro lado del río: se ha casado allí.»; «seguir» de noche repite la noche.
+# galsim_texto --seed 14 --guion boda_noche_franjas.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+dia
+dia 69
+llevar Viriatus
+seguir
+seguir
+seguir
+seguir
+seguir
+casa
+soltar
+fin
