@@ -143,6 +143,20 @@ public:
     std::string departure_line() const;
     // P1552: «marcad dónde va la leña» while El común has no wood zone (open or for tomorrow); empty with one.
     std::string wood_hint() const;
+    // The zones on the ground (Unreal, galsim_game_zones; zones_text.cpp): the open ones and what tomorrow's orders
+    // mark (id 0), the kinds that can still be marked on a site (bit k = kind k) and what is said of a site.
+    struct ZoneMark {
+        std::uint32_t id = 0;
+        PersonId house = kNobody;  // a field: the household that has it (or that it is offered to)
+        std::uint8_t kind = 0;
+        std::uint8_t site = 0;
+        std::uint8_t people = 0;
+        bool stopped = false;      // over its line («parada: sobra»)
+    };
+    std::vector<ZoneMark> zone_marks() const;
+    std::uint32_t zone_kinds_open(std::uint8_t site) const;
+    std::string zone_site_sheet(std::uint8_t site) const;
+    std::string zone_house_words(PersonId house) const;  // «la casa de Vecius»: whom a field can be offered to
     // The mourning in words (Iria): «por Ambatus» or «por la criatura de Clutamo»; «hasta el 15 de
     // junio»; «tres días» or «un día, por la siega» of a kMourning event.
     std::string mourned_words(PersonId dead) const;
@@ -339,14 +353,23 @@ public:
     std::vector<PersonId> life_cards() const { return cards(); }
     std::string card_text(std::size_t index) const;            // the two lines of a card, as «¿QUIÉN ERES?»
     std::string approach_line(const LifeSystem::Approach& a) const;  // as the slot writes it
+    // P53: whom she looks at from her own eyes: «Camalus, tu tío»; without kin, the name alone.
+    std::string looked_at(PersonId id) const;
     std::string talk_said(const LifeSystem::TalkLine& line) const;   // the words, without who nor quotes
     std::string talk_answer(const LifeSystem::TalkLine& line, std::size_t answer) const;  // as listed; empty: not open
     std::string food_answer(std::size_t answer) const;  // P972, as listed; empty: none
     // E2d (§16.6): the answers to a kin house's request of today (as listed; empty: none) and that
     // request (approach kLend) up to this slot.
     std::string lend_answer(std::size_t answer) const;
+    // The trade of the week offered to her house (E3c, §17.7) and its two answers.
+    const LifeSystem::Approach* trade_offered() const;
+    std::string trade_offer_answer(std::size_t answer) const;
     const LifeSystem::Approach* lend_asked() const;
     bool lead_stop_now() const { return lead_stop_today(); }
+    // The thefts of her house not known yet, by number, that the person lived decides on in Una vida (P1449).
+    std::vector<std::uint32_t> thefts_to_decide() const;
+    // «robos» for a panel: reading it does not use up what the text says only the first time (P1608).
+    bool thefts_sheet(std::ostream& out) const;
     bool visit_leaving() const noexcept { return visit_leaving_; }
     // The sheets of the gestor: a person (her line of «gente», her agenda of
     // today and «oficios <n.º>») and a house (its line of «gente», its people
@@ -694,9 +717,7 @@ private:
     void errand_trade_command(std::span<const std::string_view> words, std::ostream& out);
     void table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     void show_table(std::span<const std::string_view> words, std::ostream& out) const;
-    const LifeSystem::Approach* trade_offered() const;
     std::string trade_offer_words(const LifeSystem::Approach& a) const;
-    std::string trade_offer_answer(std::size_t answer) const;
     bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
     std::vector<std::string> trade_heard_lines() const;
     // P1684, P1686: what is heard of a house (LarderSystem::heard, one definition), as «les sobran
@@ -848,6 +869,10 @@ private:
     void show_zones(std::ostream& out) const;
     std::int64_t house_day_kcal() const;  // P1315: the mean kcal a day of a house of the castro
     std::string zone_label(const Zone& zone) const;
+    std::string zone_site_line(std::size_t site) const;
+    std::string zone_head_line(const Zone& zone) const;
+    std::int32_t zones_coming(std::uint8_t kind, std::uint8_t site) const;  // marked for tomorrow
+    std::vector<std::string> zones_coming_words(std::optional<std::uint8_t> site) const;
     std::string zone_why_words(std::uint8_t why, std::uint8_t busy) const;
     std::optional<std::uint8_t> zone_site(std::uint8_t kind, std::string_view word) const;
     std::optional<std::uint8_t> zone_place(std::string_view word) const;
@@ -863,6 +888,8 @@ private:
     // the pasture line of «ganado» and the parte's line of events 82-83.
     void show_mountain(std::ostream& out) const;
     std::string mountain_zone_word(const Zone& zone) const;
+    std::string mountain_field_line(const MountainField& field) const;  // a field of «monte», without its margin
+    std::string mountain_pasture_words(std::size_t site) const;
     std::string pasture_line() const;
     std::string mountain_event_line(const Event& event) const;
     // P986: the paths of `sites` that changed to `state` the same day (open:

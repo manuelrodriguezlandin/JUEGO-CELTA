@@ -3559,6 +3559,25 @@ std::string TextGame::theft_case_line(const Event& e, const ConflictSystem& cs, 
     }
 }
 
+std::vector<std::uint32_t> TextGame::thefts_to_decide() const {
+    std::vector<std::uint32_t> numbers;
+    if (!theft_cases_on() || !vida() || led_ == kNobody) return numbers;
+    const std::span<const Person> all = world_.people().all();
+    for (const TheftCase& k : conflicts_->theft_cases()) {
+        if (k.phase != theft_code::kOpen || k.state == theft_code::kKnown || k.house < 1 || k.house > all.size()) continue;
+        if (all[k.house - 1].home == castro_ && house_head(k.house) == led_) numbers.push_back(k.number);
+    }
+    return numbers;
+}
+
+bool TextGame::thefts_sheet(std::ostream& out) const {
+    if (!theft_cases_on()) return false;
+    const bool said = relation_hint_said_;
+    show_thefts(out);
+    relation_hint_said_ = said;
+    return true;
+}
+
 // robos, acusar, ver-ganado, preguntar, dejarlo (0085, P1413-P1417).
 void TextGame::theft_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
     if (!theft_cases_on()) {

@@ -9,18 +9,32 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
+#include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
 
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
+#include "LethesGestures.h"
 #include "LethesGround.h"
 #include "LethesHudWidget.h"
 #include "LethesHut.h"
 #include "LethesLifeWidget.h"
+#include "LethesMapWidget.h"
 #include "LethesPerson.h"
+#include "LethesPlaces.h"
+#include "LethesScene.h"
+#include "LethesSites.h"
+#include "LethesSitesWidget.h"
+#include "LethesSky.h"
+#include "LethesTracks.h"
+#include "LethesUi.h"
+#include "LethesZones.h"
+#include "LethesZonesWidget.h"
 
 ALethesHud::ALethesHud()
 {
@@ -43,11 +57,44 @@ void ALethesHud::BeginPlay()
 		Gestor->SetHud(this);
 		Gestor->AddToViewport(10);
 	}
+	SitesPanel = CreateWidget<ULethesSitesWidget>(Player, ULethesSitesWidget::StaticClass());
+	if (SitesPanel != nullptr)
+	{
+		SitesPanel->SetHud(this);
+		SitesPanel->AddToViewport(11);
+		SitesPanel->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	SitesOnGround = GetWorld()->SpawnActor<ALethesSites>();
+	ZonesWords = CreateWidget<ULethesZonesWidget>(Player, ULethesZonesWidget::StaticClass());
+	if (ZonesWords != nullptr)
+	{
+		ZonesWords->Send = [this](const FString& Command) { Gestor->RunCommand(Command); };
+		ZonesWords->AddToViewport(9); // under the panels
+		ZonesWords->SetVisibility(ESlateVisibility::Collapsed);
+	}
+	ZonesOnGround = GetWorld()->SpawnActor<ALethesZones>();
 	if (Life != nullptr)
 	{
 		Life->SetHud(this);
 		Life->AddToViewport(10);
 		Life->SetVisibility(ESlateVisibility::Collapsed);
+		Life->OpenMap = [this]() { ToggleMap(); };
+	}
+	Map = CreateWidget<ULethesMapWidget>(Player, ULethesMapWidget::StaticClass());
+	if (Map != nullptr)
+	{
+		Map->AddToViewport(12);
+		Map->SetVisibility(ESlateVisibility::Collapsed);
+		Map->Close = [this]() { ToggleMap(); };
+		Map->Go = [this](FName Place, FName Site)
+		{
+			if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene)
+			{
+				Scene->SendLed(Place, Site);
+			}
+			GetSim()->SendCommand(TEXT("ir ") + Place.ToString());
+			ToggleMap();
+		};
 	}
 	UE_LOG(LogTemp, Log, TEXT("Lethes: interfaz en C++ (gestor %s, una vida %s; game/Datos/interfaz.json)"),
 		Gestor != nullptr ? TEXT("si") : TEXT("NO"), Life != nullptr ? TEXT("si") : TEXT("NO"));
@@ -87,6 +134,19 @@ void ALethesHud::Tick(float DeltaSeconds)
 	const bool bLife = Sim->IsLife();
 	if (bLife != bWasLife || Watching.Num() == 0)
 	{
+		if (bLife && !bWasLife)
+		{
+			CloseSites(false);
+			Gestor->HideMenu();
+			Gestor->CloseSheet();
+			Gestor->ClosePanels();
+			ZoneSite = -1;
+			TickZones(Sim->GetSnapshot()); // the zones off the ground
+		}
+		if (!bLife && bMapOpen)
+		{
+			ToggleMap();
+		}
 		bWasLife = bLife;
 		Gestor->SetVisibility(bLife ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
 		Life->SetVisibility(bLife ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
@@ -95,13 +155,57 @@ void ALethesHud::Tick(float DeltaSeconds)
 	if (bLife)
 	{
 		Life->Refresh(*Sim, Snapshot, Now);
+		// She is lived from her own eyes (U4a); without anybody (choosing, or her life ended), from above.
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (Pawn != nullptr && Snapshot.IsValid())
+		{
+			Pawn->Embody(Snapshot->Life.bChoosing ? 0 : Snapshot->Life.Person);
+			if (bMapOpen && (Pawn->GetEmbodiedId() == 0 || Snapshot->Life.ViewNumber != MapView))
+			{
+				ToggleMap();
+			}
+			FVector Where;
+			if (bMapOpen && WhereIs(EGalSimSheet::Person, Pawn->GetEmbodiedId(), Where))
+			{
+				Map->MoveHer(Where, Pawn->GetActorRotation().Yaw);
+			}
+			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen() || Life->IsYouOpen());
+			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
+			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
+			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
+		}
 	}
 	else
 	{
+		if (ALethesCameraPawn* Pawn = CameraPawn(); Pawn != nullptr && Pawn->GetEmbodiedId() != 0)
+		{
+			Pawn->Embody(0); // up again, over where she was
+			Life->Leave();
+		}
 		Gestor->Refresh(*Sim, Snapshot, Now);
+		TickSites(Snapshot);
+		TickZones(Snapshot);
 	}
 	// What the worker reads each day for the interface (the open sheet and panel, the assembly).
 	TArray<FGalSimSheetKey> Keys = bLife ? TArray<FGalSimSheetKey>() : Gestor->WatchedSheets();
+	if (bLife && Life->IsYouOpen())
+	{
+		FGalSimSheetKey You;
+		You.Kind = Life->YouSheet();
+		Keys.Add(You);
+	}
+	if (bLife && Life->IsTheftsOpen())
+	{
+		FGalSimSheetKey Thefts;
+		Thefts.Kind = EGalSimSheet::Thefts;
+		Keys.Add(Thefts);
+	}
+	if (SiteHouse != 0)
+	{
+		FGalSimSheetKey Card;
+		Card.Kind = EGalSimSheet::Sites;
+		Keys.Add(Card);
+	}
 	if (Keys.Num() == 0)
 	{
 		FGalSimSheetKey None;
@@ -116,6 +220,735 @@ void ALethesHud::Tick(float DeltaSeconds)
 	}
 	HandleMouse(Now);
 	HandleKeys();
+	Tour(Now);
+}
+
+void ALethesHud::ToggleMap()
+{
+	UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	const ALethesCameraPawn* Pawn = CameraPawn();
+	if (Map == nullptr || (!bMapOpen && (!Snapshot.IsValid() || !Sim->IsLife() || Pawn == nullptr || Pawn->GetEmbodiedId() == 0)))
+	{
+		return;
+	}
+	bMapOpen = !bMapOpen;
+	Map->SetVisibility(bMapOpen ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	Life->SetVisibility(bMapOpen ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	if (bMapOpen)
+	{
+		if (Life->IsWheelOpen())
+		{
+			Life->ToggleWheel();
+		}
+		MapView = Snapshot->Life.ViewNumber;
+		const FGalSimPerson* Her = Snapshot->People.FindByPredicate([&Snapshot](const FGalSimPerson& One) { return One.Id == Snapshot->Life.Person; });
+		Map->Open(Snapshot, FLethesPlaces::Get(Sim->GetDataDirectory()), Her != nullptr ? Her->Name : FString());
+	}
+}
+
+bool ALethesHud::HasSites() const
+{
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	return Snapshot.IsValid() && Snapshot->Sites.Houses.Num() > 0;
+}
+
+void ALethesHud::OpenSites(bool bLook)
+{
+	UGalSimSubsystem* Sim = GetSim();
+	if (!HasSites() || Sim->IsLife() || SitesPanel == nullptr || SitesOnGround == nullptr)
+	{
+		return;
+	}
+	if (SiteHouse == 0)
+	{
+		Gestor->HideMenu();
+		Gestor->CloseSheet();
+		Gestor->ClosePanels();
+		SiteHouse = Sim->GetSnapshot()->Sites.Houses[0];
+		SitesShown.Reset();
+		SitesPanel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+		if (Sim->GetSpeedMode() != EGalSimSpeed::Paused)
+		{
+			Sim->SetSpeedMode(EGalSimSpeed::Paused);
+			bSitesPaused = true;
+		}
+	}
+	if (ALethesCameraPawn* Pawn = bLook ? CameraPawn() : nullptr)
+	{
+		// From above and near enough to read the stakes: the first enclosure is some 50 m across. The card covers the
+		// left of the screen, so the camera looks a little to the left of the middle of the croa.
+		Pawn->FollowPerson(0);
+		const FVector Aside = Pawn->GetActorRotation().Vector().GetSafeNormal2D().RotateAngleAxis(-90.0, FVector::UpVector);
+		Pawn->LookFrom(Pawn->LookAtOnStart + Aside * 900.0, 3000.0, -45.0);
+	}
+}
+
+void ALethesHud::ChooseSiteFor(int32 House)
+{
+	SiteHouse = House;
+	SitesShown.Reset();
+	OpenSites(true);
+}
+
+void ALethesHud::CloseSites(bool bGoOn)
+{
+	if (SiteHouse == 0)
+	{
+		return;
+	}
+	SiteHouse = 0;
+	HoverSite = 0;
+	TourSite = 0;
+	SitesPanel->SetVisibility(ESlateVisibility::Collapsed);
+	if (const FGalSimSnapshotPtr Snapshot = GetSim()->GetSnapshot())
+	{
+		SitesOnGround->ShowHouse(*Snapshot, 0, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+	}
+	if (bGoOn && bSitesPaused && GetSim()->GetSpeedMode() == EGalSimSpeed::Paused)
+	{
+		GetSim()->TogglePause();
+	}
+	bSitesPaused = false;
+}
+
+int32 ALethesHud::SiteAt(const FVector2D& Mouse) const
+{
+	const APlayerController* Player = GetOwningPlayerController();
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	if (Player == nullptr || Player->PlayerCameraManager == nullptr || !Snapshot.IsValid() || SitesOnGround == nullptr)
+	{
+		return 0;
+	}
+	const FVector Right = FRotationMatrix(Player->PlayerCameraManager->GetCameraRotation()).GetScaledAxis(EAxis::Y);
+	int32 Found = 0;
+	double Best = 1.0;
+	for (const FGalSimSitePlot& Plot : Snapshot->Sites.Plots)
+	{
+		FVector Top;
+		FVector2D Centre;
+		FVector2D Edge;
+		if (Plot.House != SiteHouse || !SitesOnGround->TopOf(Plot.Site, Top) || !Player->ProjectWorldLocationToScreen(Top, Centre) ||
+			!Player->ProjectWorldLocationToScreen(Top + Right * SitesOnGround->GetRadiusCm(), Edge))
+		{
+			continue;
+		}
+		const double Share = (Mouse - Centre).Size() / FMath::Max((Edge - Centre).Size(), 14.0);
+		if (Share < Best)
+		{
+			Best = Share;
+			Found = Plot.Site;
+		}
+	}
+	return Found;
+}
+
+void ALethesHud::GiveSite(int32 Site)
+{
+	const FGalSimSnapshotPtr Snapshot = GetSim()->GetSnapshot();
+	if (Site == 0 || SiteHouse == 0 || !Snapshot.IsValid())
+	{
+		return;
+	}
+	// The text checks it and answers (also why not); then the next house of the card with no site yet.
+	GetSim()->SendCommand(FString::Printf(TEXT("sitio %d %d"), SiteHouse, Site));
+	const TArray<int32>& Houses = Snapshot->Sites.Houses;
+	TSet<int32> Given = {SiteHouse};
+	for (const FGalSimSitePlot& Plot : Snapshot->Sites.Plots)
+	{
+		if (Plot.ChosenBy != 0 && Plot.Site != Site)
+		{
+			Given.Add(Plot.ChosenBy);
+		}
+	}
+	const int32 From = Houses.IndexOfByKey(SiteHouse);
+	for (int32 Step = 1; Step < Houses.Num(); ++Step)
+	{
+		const int32 Next = Houses[(From + Step) % Houses.Num()];
+		if (!Given.Contains(Next))
+		{
+			SiteHouse = Next;
+			SitesShown.Reset();
+			return;
+		}
+	}
+}
+
+void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
+{
+	if (!Snapshot.IsValid() || SitesPanel == nullptr || SitesOnGround == nullptr)
+	{
+		return;
+	}
+	const bool bAny = Snapshot->Sites.Houses.Num() > 0;
+	if (bAny && SitesOpenedDay != Snapshot->Date.DaysElapsed)
+	{
+		// Once a day, by itself (P1480: it stops the time once); not in the measures (primera.ps1), which run alone.
+		SitesOpenedDay = Snapshot->Date.DaysElapsed;
+		if (!FParse::Param(FCommandLine::Get(), TEXT("LethesSinParar")))
+		{
+			OpenSites(false);
+		}
+	}
+	if (SiteHouse == 0)
+	{
+		return;
+	}
+	if (!Snapshot->Sites.Houses.Contains(SiteHouse))
+	{
+		CloseSites(false); // the day went by: each house has gone where it could
+		return;
+	}
+	if (Snapshot != SitesShown)
+	{
+		SitesShown = Snapshot;
+		SitesOnGround->ShowHouse(*Snapshot, SiteHouse, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+	}
+	float X = 0.0f;
+	float Y = 0.0f;
+	const APlayerController* Player = GetOwningPlayerController();
+	HoverSite = TourSite != 0 ? TourSite : Player != nullptr && Player->GetMousePosition(X, Y) ? SiteAt(FVector2D(X, Y)) : 0;
+	SitesOnGround->SetHover(HoverSite);
+	SitesPanel->Refresh(Snapshot, SiteHouse, HoverSite, *SitesOnGround);
+}
+
+int32 ALethesHud::ZoneAt(const FVector2D& Mouse) const
+{
+	const APlayerController* Player = GetOwningPlayerController();
+	FVector From;
+	FVector Way;
+	FVector Ground;
+	if (Player == nullptr || ZonesOnGround == nullptr || !Player->DeprojectScreenPositionToWorld(Mouse.X, Mouse.Y, From, Way) ||
+		!LethesGround::Trace(GetWorld(), From, From + Way * 400000.0, Ground, this))
+	{
+		return -1;
+	}
+	return ZonesOnGround->SiteAt(FVector2D(Ground.X, Ground.Y));
+}
+
+void ALethesHud::TickZones(const FGalSimSnapshotPtr& Snapshot)
+{
+	if (!Snapshot.IsValid() || ZonesOnGround == nullptr || ZonesWords == nullptr)
+	{
+		return;
+	}
+	const bool bShow = SiteHouse == 0 && Gestor->OpenPanel() == FName(TEXT("zonas"));
+	if (bShow != bZonesShown)
+	{
+		bZonesShown = bShow;
+		ZoneSite = -1;
+		ZonesWords->SetVisibility(bShow ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+		if (!bShow)
+		{
+			ZonesOnGround->Hide();
+		}
+	}
+	if (!bShow)
+	{
+		return;
+	}
+	ZonesOnGround->Show(*Snapshot, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+	float X = 0.0f;
+	float Y = 0.0f;
+	const APlayerController* Player = GetOwningPlayerController();
+	const bool bOnGround = !Gestor->IsOverPanel() && !ZonesWords->IsOver() && Player != nullptr && Player->GetMousePosition(X, Y);
+	const int32 Over = bOnGround ? ZoneAt(FVector2D(X, Y)) : -1;
+	ZonesOnGround->SetOver(Over >= 0 ? Over : ZoneSite);
+	// A sheet of a person or a hut has the same place on screen: it wins.
+	ZonesWords->Refresh(Snapshot, Gestor->HasSheet() ? -1 : ZoneSite >= 0 ? ZoneSite : Over, ZoneSite >= 0);
+}
+
+void ALethesHud::LookAtZones()
+{
+	if (ALethesCameraPawn* Pawn = CameraPawn())
+	{
+		// The fields lie to the west and the south of the croa, some 900 m across; the panel covers the left of the
+		// screen, so the camera looks to the left of the middle of them.
+		Pawn->FollowPerson(0);
+		const FVector Aside = Pawn->GetActorRotation().Vector().GetSafeNormal2D().RotateAngleAxis(-90.0, FVector::UpVector);
+		Pawn->LookFrom(Pawn->LookAtOnStart + FVector(-32000.0, 3000.0, 0.0) + Aside * 18000.0, 40000.0, -58.0);
+	}
+}
+
+void ALethesHud::Tour(double Now)
+{
+	constexpr double FirstSeconds = 15.0;
+	constexpr double StepSeconds = 4.0;
+	constexpr double ShotSeconds = 1.5; // before the next step
+	if (TourKey.IsValid() && Now >= TourKeyUntil)
+	{
+		GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Released, 0.0f));
+		TourKey = EKeys::Invalid;
+		if (const AActor* Her = CameraPawn())
+		{
+			UE_LOG(LogTemp, Display, TEXT("Lethes: tras la tecla, la vista en %s, %s"), *Her->GetActorLocation().ToCompactString(), *Her->GetActorRotation().ToCompactString());
+		}
+	}
+	if (TourNextAt < 0.0)
+	{
+		FString Line;
+		FParse::Value(FCommandLine::Get(), TEXT("LethesRecorrido="), Line);
+		Line.ParseIntoArray(TourSteps, TEXT("+"));
+		TourNextAt = Now + FirstSeconds;
+	}
+	if (TourSteps.Num() == 0)
+	{
+		return;
+	}
+	if (!bTourShot && Now >= TourNextAt - ShotSeconds)
+	{
+		bTourShot = true;
+		const FString Name = FString::Printf(TEXT("ui_%02d_%s.png"), TourStep + 1, *TourSteps[TourStep].Replace(TEXT(":"), TEXT("_")));
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Capturas"), Name), true, false);
+	}
+	if (Now < TourNextAt || TourStep + 1 >= TourSteps.Num())
+	{
+		return;
+	}
+	++TourStep;
+	TourNextAt = Now + StepSeconds;
+	bTourShot = false;
+	FString Step = TourSteps[TourStep];
+	FString Rest;
+	int32 Id = 0;
+	if (Step.Split(TEXT(":"), &Step, &Rest))
+	{
+		Id = FCString::Atoi(*Rest);
+	}
+	UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido %d, %s"), TourStep + 1, *TourSteps[TourStep]);
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim->GetSnapshot();
+	if (Step == TEXT("tiempo"))
+	{
+		// tiempo:0 dry, tiempo:1 orballo, tiempo:2 rain, until tiempo:-1.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestRain(Id);
+		}
+		return;
+	}
+	if (Step == TEXT("tecla") && !Sim->IsLife())
+	{
+		TourKey = FKey(*Rest); // over the castro: a press (tecla:Tab)
+		TourKeyUntil = Now + 0.05;
+		GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Pressed, 1.0f));
+		return;
+	}
+	if (Sim->IsLife())
+	{
+		// tecla:W:2, that key held two seconds; raton:300:-40, the mouse moved (degrees to the right and up), as real input.
+		FString First;
+		FString Second;
+		if (!Rest.Split(TEXT(":"), &First, &Second))
+		{
+			First = Rest;
+		}
+		if (Step == TEXT("tecla"))
+		{
+			TourKey = FKey(*First);
+			TourKeyUntil = Now + FMath::Max(FCString::Atod(*Second), 0.05);
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Pressed, 1.0f));
+		}
+		else if (Step == TEXT("raton") && CameraPawn() != nullptr)
+		{
+			const float PerDegree = 1.0f / (CameraPawn()->LookDegPerUnit * 0.07f); // BaseInput.ini: 0.07 a count
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX, IE_Axis, FCString::Atof(*First) * PerDegree, 1));
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseY, IE_Axis, FCString::Atof(*Second) * PerDegree, 1));
+		}
+		else if (Step == TEXT("rueda"))
+		{
+			Life->ToggleWheel();
+		}
+		else if (Step == TEXT("robo"))
+		{
+			Life->SayStop(Rest.Replace(TEXT("_"), TEXT(" "))); // robo:perseguir_ya, a button of the card of a theft
+		}
+		else if (Step == TEXT("mapa") && Map != nullptr)
+		{
+			// mapa opens or closes it; mapa:castro, that view; mapa:vado, that place chosen; mapa:vado:ir, "Ir alli".
+			if (First.IsEmpty())
+			{
+				ToggleMap();
+			}
+			else if (First == TEXT("castro") || First == TEXT("alrededores"))
+			{
+				Map->ShowView(FName(*First));
+			}
+			else if (Second == TEXT("ir"))
+			{
+				const FLethesArea* Area = FLethesPlaces::Get(Sim->GetDataDirectory()).Site(FName(*First));
+				Map->Go(Area != nullptr ? Area->Place : FName(*First), Area != nullptr ? Area->Id : FName());
+			}
+			else
+			{
+				Map->Pick(FName(*First));
+			}
+		}
+		else if (Step == TEXT("tu"))
+		{
+			// tu:sabes, tu:casa or tu:yo, that tab of "Tu" (open with tecla:I).
+			Life->ShowYou(First == TEXT("sabes") ? EGalSimSheet::Known : First == TEXT("casa") ? EGalSimSheet::Home : EGalSimSheet::Me);
+		}
+		else if (Step == TEXT("robos"))
+		{
+			TArray<FString> Picked; // robos, the card; robos:1:preguntar, whom to ask about the theft 1
+			Rest.ParseIntoArray(Picked, TEXT(":"));
+			if (!Life->IsTheftsOpen() || Picked.Num() < 2)
+			{
+				Life->ToggleThefts();
+			}
+			if (Picked.Num() >= 2)
+			{
+				Life->PickTheft({Picked[0], FName(*Picked[1]), FString()});
+			}
+		}
+		else if (Step == TEXT("respuesta"))
+		{
+			Life->Answer(Id);
+		}
+		else if (Step == TEXT("elegir"))
+		{
+			GetSim()->SendCommand(FString::Printf(TEXT("elegir %d"), Id));
+		}
+		else if (Step == TEXT("orden"))
+		{
+			GetSim()->SendCommand(Rest.Replace(TEXT("_"), TEXT(" ")));
+		}
+		return;
+	}
+	if (Step == TEXT("persona"))
+	{
+		Select(EGalSimSheet::Person, Id);
+	}
+	else if (Step == TEXT("menu"))
+	{
+		Gestor->ShowPersonMenu(Id);
+	}
+	else if (Step == TEXT("casa") && Snapshot.IsValid() && Snapshot->Houses.Num() > 0)
+	{
+		Select(EGalSimSheet::House, Id != 0 ? Id : Snapshot->Houses[0].House);
+	}
+	else if (Step == TEXT("obra") && Snapshot.IsValid() && Snapshot->Works.Num() > 0)
+	{
+		Select(EGalSimSheet::Work, Id != 0 ? Id : Snapshot->Works[0].Id);
+	}
+	else if (Step == TEXT("rebano") && Snapshot.IsValid() && Snapshot->Houses.Num() > 0)
+	{
+		Select(EGalSimSheet::Herd, Id != 0 ? Id : Snapshot->Houses[0].House);
+	}
+	else if (Step == TEXT("robo"))
+	{
+		TArray<FString> Picked; // robo:1:preguntar:4, in the tab of the thefts
+		Rest.ParseIntoArray(Picked, TEXT(":"));
+		Picked.SetNum(3);
+		Gestor->PickTheft(Picked[0], FName(*Picked[1]), Picked[2]);
+	}
+	else if (Step == TEXT("pestana"))
+	{
+		Gestor->ShowTab(FName(*Rest));
+	}
+	else if (Step == TEXT("orden"))
+	{
+		Gestor->RunCommand(Rest.Replace(TEXT("_"), TEXT(" ")));
+	}
+	else if (Step == TEXT("clic"))
+	{
+		// What a click on every person in view would pick: herself, or somebody or something in front of her.
+		int32 Seen = 0;
+		int32 Right = 0;
+		int32 Other = 0;
+		int32 Width = 0;
+		int32 Height = 0;
+		GetOwningPlayerController()->GetViewportSize(Width, Height);
+		for (const FGalSimPerson& Person : Snapshot.IsValid() ? Snapshot->People : TArray<FGalSimPerson>())
+		{
+			FVector At;
+			FVector2D Pixel;
+			if (!WhereIs(EGalSimSheet::Person, Person.Id, At) ||
+				!GetOwningPlayerController()->ProjectWorldLocationToScreen(At + FVector(0.0, 0.0, 90.0), Pixel) || Pixel.X < 0.0 || Pixel.Y < 0.0 ||
+				Pixel.X >= Width || Pixel.Y >= Height)
+			{
+				continue;
+			}
+			++Seen;
+			EGalSimSheet Kind = EGalSimSheet::Person;
+			int32 Picked = 0;
+			const bool bHit = PickAt(Pixel, Kind, Picked);
+			Right += bHit && Kind == EGalSimSheet::Person && Picked == Person.Id ? 1 : 0;
+			Other += bHit && (Kind != EGalSimSheet::Person || Picked != Person.Id) ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: clic en %d personas a la vista: %d ella misma, %d otra cosa, %d nada"), Seen, Right,
+			Other, Seen - Right - Other);
+	}
+	else if (Step == TEXT("datos"))
+	{
+		// What the interface does not draw yet (docs/tareas-pc.md 3.28 and 3.34): twice in the line, as the larder is
+		// read once it is watched.
+		const FGalSimSitesView Sites = Sim->GetSites();
+		int32 Marked = 0;
+		int32 WithWords = 0;
+		for (const FGalSimSitePlot& Plot : Sites.Plots)
+		{
+			Marked += Plot.Rank > 0 ? 1 : 0;
+			WithWords += Plot.StateWord.IsEmpty() ? 0 : 1;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: sitios de %d casas, %d solares, %d marcados, %d con palabra de estado"), Sites.Houses.Num(),
+			Sites.Plots.Num(), Marked, WithWords);
+		const FGalSimLarderView Larder = Sim->GetLarderView();
+		UE_LOG(LogTemp, Display, TEXT("Lethes: despensa %s, %d tarjetas, %d clases, %d dias y %d semanas de historia; siega: %s; foto en %.2f ms"),
+			Larder.bValid ? TEXT("leida") : TEXT("sin leer"), Larder.Cards.Num(), Larder.Categories.Num(), Larder.CastroDaily.Num(),
+			Larder.CastroWeekly.Num(), *Larder.Harvest, Sim->GetLastReadMilliseconds());
+		FGalSimLarderWatch Watch;
+		Watch.bOn = true;
+		GetSim()->WatchLarder(Watch);
+	}
+	else if (Step == TEXT("aviso"))
+	{
+		GetSim()->SetSpeedMode(EGalSimSpeed::UntilWarning); // once more, to get some weeks ahead
+	}
+	else if (Step == TEXT("campo"))
+	{
+		// campo:agra_de_abajo, that site from 60 m up; campo:agra_de_abajo:12, from 12 m.
+		FString Label = Rest;
+		FString High;
+		Rest.Split(TEXT(":"), &Label, &High);
+		const int32 Site = Snapshot.IsValid() ? Snapshot->SiteLabels.IndexOfByKey(FName(*Label)) : INDEX_NONE;
+		if (ALethesCameraPawn* Pawn = Site != INDEX_NONE ? CameraPawn() : nullptr)
+		{
+			Pawn->FollowPerson(0);
+			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[Site], (High.IsEmpty() ? 60.0 : FCString::Atof(*High)) * 100.0, -35.0);
+		}
+	}
+	else if (Step == TEXT("hora"))
+	{
+		// hora:21.5, the light of that hour of the sun until another one; hora:-1, the clock's again.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestHour(FCString::Atod(*Rest));
+		}
+	}
+	else if (Step == TEXT("croa"))
+	{
+		// croa:14, the middle of the croa from 14 m.
+		if (CameraPawn() != nullptr)
+		{
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->LookFrom(CameraPawn()->LookAtOnStart, FMath::Max(Id, 5) * 100.0, -32.0);
+		}
+	}
+	else if (Step == TEXT("quien"))
+	{
+		// quien:10, whom the camera goes to at 10 m: the first grown person at work in a field.
+		static const FName Fields(TEXT("campos"));
+		const FGalSimPerson* Someone = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([Sim](const FGalSimPerson& One)
+		{
+			return One.AgeYears >= 14 && One.Slots.IsValidIndex(Sim->GetCurrentSlot()) && One.Slots[Sim->GetCurrentSlot()].PlaceLabel == Fields;
+		}) : nullptr;
+		FVector Where;
+		if (Someone != nullptr && CameraPawn() != nullptr && WhereIs(EGalSimSheet::Person, Someone->Id, Where))
+		{
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->LookFrom(Where, FMath::Max(Id, 5) * 100.0, -28.0);
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: en el campo, persona %d"), Someone != nullptr ? Someone->Id : 0);
+	}
+	else if (Step == TEXT("dias"))
+	{
+		GetSim()->SkipDays(Id); // dias:60, as fast as the worker goes
+	}
+	else if (Step == TEXT("interior"))
+	{
+		// interior:4:noche, a finished hut of 4 or 5 m made for the test, seen from the door; interior:4:noche:puerta,
+		// from the back towards the door; interior:real, the first hut where somebody sleeps, as it is now.
+		TArray<FString> Parts;
+		Rest.ParseIntoArray(Parts, TEXT(":"));
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesHut* Hut = nullptr;
+		if (Scene && Parts.Num() > 0)
+		{
+			ELethesInside State = ELethesInside::Day;
+			if (Parts.Num() > 1)
+			{
+				FLethesInterior::StateOf(Parts[1], State);
+			}
+			Hut = Parts[0] == TEXT("real") ? Scene->AnyLivedIn() : Scene->ShowSample(FCString::Atof(*Parts[0]) * 100.0f, State);
+		}
+		ALethesCameraPawn* Pawn = Cast<ALethesCameraPawn>(GetOwningPawn());
+		if (Hut != nullptr && Pawn != nullptr)
+		{
+			const bool bToDoor = Parts.Last() == TEXT("puerta");
+			const double Radius = Hut->GetDiameterCm() * 0.5;
+			const FVector Eyes = Hut->GetActorTransform().TransformPosition(FVector(bToDoor ? -Radius * 0.55 : Radius * 0.8, 0.0, 155.0 + Hut->GetFloorCm()));
+			const bool bOutside = Parts.Last() == TEXT("fuera"); // eight metres in front of the door
+			Pawn->SetTestView(bOutside ? Hut->GetActorTransform().TransformPosition(FVector(Radius + 800.0, 300.0, 300.0)) : Eyes,
+				FRotator(bOutside ? -12.0 : -20.0, Hut->GetActorRotation().Yaw + (bToDoor ? 0.0 : bOutside ? 195.0 : 180.0), 0.0));
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: interior de prueba %s: %s"), *Rest, Hut != nullptr ? TEXT("a la vista") : TEXT("SIN CABANA"));
+	}
+	else if (Step == TEXT("sitios"))
+	{
+		OpenSites(true); // then sitio:5 puts the cursor on the site 5 and dar:5 gives it
+	}
+	else if (Step == TEXT("sitio"))
+	{
+		TourSite = Id;
+		FVector Top;
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (Rest.EndsWith(TEXT(":cerca")) && Pawn != nullptr && SitesOnGround != nullptr && SitesOnGround->TopOf(Id, Top))
+		{
+			TourSite = 0; // the stakes and the cord, with no hut over them
+			Pawn->SetTestView(Top + FVector(-520.0, -260.0, 190.0), FRotator(-22.0, 26.0, 0.0));
+		}
+	}
+	else if (Step == TEXT("arriba"))
+	{
+		LookAtZones();
+	}
+	else if (Step == TEXT("zona") && Snapshot.IsValid())
+	{
+		// zona:veiga_del_rio, the site chosen; zona:veiga_del_rio:campo, with the houses to offer it to; zona:x:cerca, down to it.
+		FString Label = Rest;
+		FString How;
+		Rest.Split(TEXT(":"), &Label, &How);
+		ZoneSite = Snapshot->SiteLabels.IndexOfByKey(FName(*Label));
+		Gestor->CloseSheet();
+		if (How == TEXT("campo"))
+		{
+			ZonesWords->Refresh(Snapshot, ZoneSite, true);
+			ZonesWords->Offer(0);
+		}
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (How == TEXT("cerca") && Pawn != nullptr && Snapshot->SiteWorkPointsCm.IsValidIndex(ZoneSite))
+		{
+			Pawn->LookFrom(Snapshot->SiteWorkPointsCm[ZoneSite], 600.0, -35.0);
+		}
+		// What a click on the work point of each site would choose.
+		int32 Right = 0;
+		for (int32 Site = 0; Site < Snapshot->SiteWorkPointsCm.Num(); ++Site)
+		{
+			const FVector& Point = Snapshot->SiteWorkPointsCm[Site];
+			Right += ZonesOnGround->SiteAt(FVector2D(Point.X, Point.Y)) == Site ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: zonas, sitio %d (%s); %d de %d sitios en su punto de trabajo; %d zonas"), ZoneSite, *Label, Right,
+			Snapshot->SiteWorkPointsCm.Num(), Snapshot->Zones.Zones.Num());
+	}
+	else if (Step == TEXT("dar"))
+	{
+		GiveSite(Id);
+	}
+	else if (Step == TEXT("huellas"))
+	{
+		// huellas:3, the newest trail from 3 m above it and looking along it; huellas:3:0, as if it were fresh (1 worn, 2 wiped).
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesTracks* Trail = Scene ? Scene->NewestTracks() : nullptr;
+		FString Step_;
+		if (Trail != nullptr && Rest.Split(TEXT(":"), nullptr, &Step_))
+		{
+			Trail->SetWear(FCString::Atoi(*Step_));
+		}
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (Trail != nullptr && Pawn != nullptr)
+		{
+			const double High = FMath::Max(Id, 1) * 100.0;
+			const FVector On = Trail->GetStart() - Trail->GetAhead() * High;
+			const double Ground = LethesGround::Z(GetWorld(), On.X, On.Y, On.Z, this);
+			Pawn->SetTestView(FVector(On.X, On.Y, Ground + High), FRotator(-40.0, Trail->GetAhead().Rotation().Yaw, 0.0));
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: huellas a la vista: %s"), Trail != nullptr ? TEXT("si") : TEXT("NO HAY"));
+	}
+	else if (Step == TEXT("mano"))
+	{
+		// mano, the first grown person who carries something; mano:SM_Herr_Hoz, someone with that in her hand.
+		ALethesPerson* Bearer = nullptr;
+		int32 Carrying = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It; ++It)
+		{
+			Carrying += It->GetTool().IsEmpty() ? 0 : 1;
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Bearer == nullptr && Person != nullptr && Person->AgeYears >= 18 && (!Rest.IsEmpty() || !It->GetTool().IsEmpty()))
+			{
+				Bearer = *It;
+			}
+		}
+		if (Bearer != nullptr && !Rest.IsEmpty())
+		{
+			Bearer->SetTool(Rest);
+		}
+		ALethesCameraPawn* Pawn = CameraPawn();
+		if (Bearer != nullptr && Pawn != nullptr)
+		{
+			const FTransform Body = Bearer->GetActorTransform();
+			const FVector Eyes = Body.TransformPosition(FVector(190.0, 150.0, 120.0));
+			Pawn->SetTestView(Eyes, (Body.TransformPosition(FVector(0.0, 0.0, 85.0)) - Eyes).Rotation());
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido, %d personas con algo en la mano o a la espalda; a la vista: %s"), Carrying,
+			Bearer != nullptr ? *Bearer->GetTool() : TEXT("nadie"));
+	}
+	else if (Step == TEXT("gestos"))
+	{
+		// gestos, the grown people in a row on the croa, each at one of the gestures; gestos:7, the next seven.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		static const TCHAR* const Names[] = {TEXT("trabajar"), TEXT("moler"), TEXT("cavar"), TEXT("segar"), TEXT("cortar_lena"), TEXT("amasar_barro"),
+			TEXT("poner_postes"), TEXT("sentarse_fuego"), TEXT("comer"), TEXT("sentarse_banco"), TEXT("cuidar_ganado"), TEXT("cuidar_nino"), TEXT("acarrear"), TEXT("dormir")};
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Place = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr && Place < 7 && Id + Place < UE_ARRAY_COUNT(Names); ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 16)
+			{
+				continue;
+			}
+			const FName Gesture(Names[Id + Place]);
+			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + (Place - 3) * 170.0, Pawn->LookAtOnStart.Z);
+			It->SetFacing(static_cast<float>(-150.0));
+			It->SetGesture(Scene->AnimationFor(Gesture));
+			It->SetTool(FLethesGestures::Get().ObjectOf(Gesture, NAME_None));
+			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			++Place;
+		}
+		if (Pawn != nullptr)
+		{
+			const FVector Row(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
+			const double Ground = LethesGround::Z(GetWorld(), Row.X, Row.Y, Row.Z, this);
+			Pawn->SetTestView(FVector(Row.X - 760.0, Row.Y, Ground + 230.0), FRotator(-10.0, 0.0, 0.0));
+		}
+	}
+	else if (Step == TEXT("gesto"))
+	{
+		// gesto:cavar, one grown person at that gesture, close.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesCameraPawn* Pawn = CameraPawn();
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr; ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 18)
+			{
+				continue;
+			}
+			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
+			It->SetFacing(-125.0f);
+			It->SetGesture(Scene->AnimationFor(FName(*Rest)));
+			It->SetTool(FLethesGestures::Get().ObjectOf(FName(*Rest), NAME_None));
+			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			const double Ground = LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this);
+			Pawn->SetTestView(FVector(At.X - 250.0, At.Y, Ground + 135.0), FRotator(-10.0, 0.0, 0.0));
+			break;
+		}
+	}
+	else if (Step == TEXT("cerrar"))
+	{
+		CloseSites(false);
+		Gestor->HideMenu();
+		Gestor->CloseSheet();
+		Gestor->TogglePanel(NAME_None);
+	}
+	else
+	{
+		Gestor->TogglePanel(FName(*Step));
+	}
 }
 
 void ALethesHud::Select(EGalSimSheet Kind, int32 Id)
@@ -139,6 +972,36 @@ void ALethesHud::Follow(int32 PersonId)
 	if (ALethesCameraPawn* Pawn = CameraPawn())
 	{
 		Pawn->FollowPerson(PersonId);
+	}
+}
+
+void ALethesHud::Lead(int32 PersonId)
+{
+	// The text says no to who is under twelve or not of the castro, and why; its answer shows below.
+	if (GetSim() != nullptr && !GetSim()->IsLife() && PersonId != 0)
+	{
+		GetSim()->SendCommand(FString::Printf(TEXT("llevar %d"), PersonId));
+	}
+}
+
+void ALethesHud::LeadChosen()
+{
+	const ALethesCameraPawn* Pawn = CameraPawn();
+	const int32 Followed = Pawn != nullptr ? Pawn->GetFollowedPersonId() : 0;
+	const int32 Id = Gestor->SheetPerson() != 0 ? Gestor->SheetPerson() : Followed != 0 ? Followed : LastLed;
+	if (Id == 0)
+	{
+		Gestor->Say(LethesUi::LabelString(TEXT("llevar_a_quien")));
+		return;
+	}
+	Lead(Id);
+}
+
+void ALethesHud::GoUp()
+{
+	if (GetSim() != nullptr && GetSim()->IsLedInCommon())
+	{
+		GetSim()->SendCommand(TEXT("soltar"));
 	}
 }
 
@@ -267,6 +1130,18 @@ void ALethesHud::OnWarning(int32 Cause, int32 Who)
 			FocusOn(EGalSimSheet::House, Who);
 			Select(EGalSimSheet::House, Who);
 			return;
+		case 103:
+			OpenSites(true);
+			return;
+		case 101: // more is known of a theft
+		case 104: // a party went to their castro
+			if (Gestor != nullptr)
+			{
+				Gestor->ClosePanels();
+				Gestor->TogglePanel(FName(TEXT("zonas")));
+				Gestor->ShowTab(FName(TEXT("robos")));
+			}
+			return;
 		default:
 		{
 			FVector Unused;
@@ -364,6 +1239,14 @@ void ALethesHud::HandleMouse(double Now)
 	}
 	const FVector2D Mouse(X, Y);
 	Gestor->HideMenu();
+	if (SiteHouse != 0)
+	{
+		if (bLeft)
+		{
+			GiveSite(SiteAt(Mouse));
+		}
+		return;
+	}
 	EGalSimSheet Kind = EGalSimSheet::Person;
 	int32 Id = 0;
 	const bool bHit = PickAt(Mouse, Kind, Id);
@@ -373,13 +1256,14 @@ void ALethesHud::HandleMouse(double Now)
 			(Mouse - LastClickAtPixel).Size() <= DoubleClickPixels;
 		if (bDouble)
 		{
-			Follow(Id); // menus.md 4.2 says "llevarla" (U4); until then the camera follows her (demo-unreal.md 5.3)
+			Lead(Id); // menus.md 4.2, demo-unreal.md 5.3
 			LastClickAt = -10.0;
 			return;
 		}
 		LastClickAt = Now;
 		LastClickAtPixel = Mouse;
 		LastClickPerson = bHit && Kind == EGalSimSheet::Person ? Id : 0;
+		ZoneSite = !bHit && bZonesShown ? ZoneAt(Mouse) : -1;
 		if (bHit)
 		{
 			Select(Kind, Id);
@@ -409,8 +1293,22 @@ void ALethesHud::HandleKeys()
 		return;
 	}
 	const auto Pressed = [Player](const FKey& Key) { return Player->WasInputKeyJustPressed(Key); };
+	if (Sim->IsLedInCommon() && Pressed(EKeys::Tab))
+	{
+		GoUp();
+		return;
+	}
 	if (Sim->IsLife())
 	{
+		if (Pressed(EKeys::M) || (bMapOpen && Pressed(EKeys::Escape)))
+		{
+			ToggleMap();
+			return;
+		}
+		if (bMapOpen)
+		{
+			return; // the keys of her day wait
+		}
 		if (Pressed(EKeys::Q))
 		{
 			Life->ToggleWheel();
@@ -419,8 +1317,31 @@ void ALethesHud::HandleKeys()
 		{
 			Life->Follow();
 		}
-		const FKey Answers[3] = {EKeys::One, EKeys::Two, EKeys::Three};
-		for (int32 Index = 0; Index < 3; ++Index)
+		if (Pressed(EKeys::I) || (Pressed(EKeys::Escape) && Life->IsYouOpen()))
+		{
+			Life->ToggleYou();
+		}
+		if (Pressed(EKeys::R) || (Pressed(EKeys::Escape) && Life->IsTheftsOpen()))
+		{
+			Life->ToggleThefts();
+		}
+		if (Pressed(EKeys::Escape) && Life->IsWheelOpen())
+		{
+			Life->ToggleWheel();
+		}
+		if (ALethesCameraPawn* Pawn = CameraPawn())
+		{
+			if (Pressed(EKeys::V))
+			{
+				Pawn->ToggleShoulder();
+			}
+			if (Pressed(EKeys::E) && !Life->IsWheelOpen() && Pawn->GetLookedAtId() != 0)
+			{
+				Life->TalkTo(Pawn->GetLookedAtId());
+			}
+		}
+		const FKey Answers[6] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
+		for (int32 Index = 0; Index < 6; ++Index)
 		{
 			if (Pressed(Answers[Index]))
 			{
@@ -433,6 +1354,11 @@ void ALethesHud::HandleKeys()
 	{
 		return; // the command line has the keys
 	}
+	if (Pressed(EKeys::Tab) && SiteHouse == 0)
+	{
+		LeadChosen();
+		return;
+	}
 	// menus.md 12: C castro, J assembly, N zones, R chronicle; Esc closes the menu, the sheet and the panels.
 	const struct
 	{
@@ -441,20 +1367,28 @@ void ALethesHud::HandleKeys()
 	} Panels[] = {{EKeys::C, TEXT("castro")}, {EKeys::J, TEXT("asamblea")}, {EKeys::N, TEXT("zonas")}, {EKeys::R, TEXT("cronica")}};
 	for (const auto& Entry : Panels)
 	{
-		if (Pressed(Entry.Key))
+		if (Pressed(Entry.Key) && SiteHouse == 0)
 		{
 			Gestor->TogglePanel(FName(Entry.Panel));
 		}
 	}
 	if (Pressed(EKeys::Escape))
 	{
-		if (Gestor->HasMenu())
+		if (SiteHouse != 0)
+		{
+			CloseSites(false);
+		}
+		else if (Gestor->HasMenu())
 		{
 			Gestor->HideMenu();
 		}
 		else if (Gestor->HasSheet())
 		{
 			Gestor->CloseSheet();
+		}
+		else if (ZoneSite >= 0)
+		{
+			ZoneSite = -1;
 		}
 		else
 		{

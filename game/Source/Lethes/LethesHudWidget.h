@@ -24,6 +24,7 @@ class UBorder;
 class UCanvasPanel;
 class UCanvasPanelSlot;
 class UEditableTextBox;
+class UWrapBox;
 class UHorizontalBox;
 class UImage;
 class UScrollBox;
@@ -49,10 +50,27 @@ public:
 	void ShowSheet(EGalSimSheet Kind, int32 Id);
 	void CloseSheet();
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
+	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
+	// The thefts not known yet, and what to do about them («acusar», «ver-ganado», «preguntar», «dejarlo», «ir-a-por»):
+	// a theft, what to do and to whom, with the numbers the text gives.
+	void AddThefts(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot);
+	FString PickedTheft;     // its number; empty: nothing being chosen
+	FName PickedVerb;
+	FString PickedNeighbour;
+	TArray<FString> TheftSaid; // what was answered today to a theft
+	int32 TheftSaidDay = -1;
+	void Say(const FString& Words); // a line of the interface where the answers go
 
 	// The panels on the left: "castro", "asamblea", "zonas", "cronica"; the same again or NAME_None closes.
 	void TogglePanel(FName Panel);
 	void ClosePanels();
+	FName OpenPanel() const { return Panel; }
+	bool IsOverPanel() const; // the cursor is on the left panel, not on the ground
+
+	// A tab of the open panel by its name (the click of its button), and a command as if typed in the zones panel.
+	void ShowTab(FName Name);
+	void PickTheft(const FString& Theft, FName Verb, const FString& Neighbour); // in the tab of the thefts
+	void RunCommand(const FString& Command) { Send(Command); }
 
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and
 	// "Que se sabe" (off until U4 and the codex). At the cursor.
@@ -102,7 +120,7 @@ private:
 	UWidget* MakePanel(UCanvasPanel& Root, bool bRight, float Width, float MaxHeight, UVerticalBox*& OutHeader,
 		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	void BuildPanelHeader();
-	void AddSheetButtons(UHorizontalBox& Row, const FGalSimSnapshot& Snapshot);
+	void AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Snapshot);
 	void UpdateTopBar(UGalSimSubsystem& Sim, const FGalSimSnapshot& Snapshot);
 	void UpdateSpeeds(UGalSimSubsystem& Sim);
 	void TakeWarnings(const FGalSimSnapshot& Snapshot);
@@ -113,6 +131,9 @@ private:
 	const FGalSimSheet* FindSheet(const FGalSimSnapshot& Snapshot, EGalSimSheet Kind, int32 Id) const;
 	void AddLines(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper = false);
 	void AddLarderTable(UVerticalBox& Box, const TArray<FString>& Lines);
+	// The assembly as the text writes it, with a button for each goal of the year; what the catalogue below repeats with
+	// its own buttons (the proposals) and the lines that say what to type are left out.
+	void AddAssembly(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot);
 	void AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Snapshot);
 	void AddAnswer(UVerticalBox& Box);
 	void AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs);

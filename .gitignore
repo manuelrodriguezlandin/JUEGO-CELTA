@@ -89,3 +89,5 @@ informes/generados/
 
 # Orders recorded by galsim_texto (ADR 0027)
 ordenes-partida.json
+# MetaHuman test characters (tareas-pc 7.2): made on the PC, never uploaded
+game/Content/PruebaMetaHuman/

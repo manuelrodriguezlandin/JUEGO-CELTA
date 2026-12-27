@@ -200,6 +200,32 @@ Está en `tareas-pc.md` §3.11.
 - **Unreal:** `UGalSimSubsystem::StartLife`, `IsLife` y `GetLife` (`FGalSimLife`, con `FGalSimLifeCard`, `FGalSimViewPart`, `FGalSimApproach` y `FGalSimTalk`). El hilo (`FGalSimWorker::PublishLife`) hace las mismas llamadas que `c_game_sequence`; en Una vida la foto entera (fecha, gente, obras, tiempo, bloques 1 y 2) se lee de la copia del día vivido, y la capa solo rechaza las órdenes de días enteros («dia», «dias», «semana»…), salir, cargar, guardar y «soltar».
 - **Lo comprueban:** `texto_interfaz` con los guiones de Una vida (`visita.txt` sin vecinos, `robo_vida.txt` y `pleito.txt` con la semilla 9, `balde_alba.txt` con la 1): la interfaz escribe lo mismo que `galsim_texto`, byte a byte, y tras cada orden cada línea de la vista, de quien se acerca y de cada respuesta listada está en ese texto, y el plan de la copia coincide con la franja. `c_game_sequence` juega además Una vida como el hilo: elige, sigue, contesta con la rueda leída de los datos (charlas y comida) y duerme 200 órdenes; guarda a media partida, carga y sigue con las mismas palabras y el mismo estado. `c_api_smoke` fija los tamaños. **Sin compilar en Unreal** (maqueta y validador): `tareas-pc.md` §3.19.
 
+### La pantalla de los robos y sus botones (sesión del portátil, 27-12-2026)
+
+`GALSIM_PANEL_THEFTS` (22) es «robos» como los demás paneles de `galsim_game_sheet`. Los botones de Unreal salen de lo que escribe el texto: los números de robo y de vecino de «robos» (`ULethesHudWidget::AddThefts`) y las líneas «perseguir ya | …» y «encuentro …» de la parada del robo (`LethesUi::TheftChoices`), y mandan las órdenes de siempre con `galsim_game_execute`. Si cambia la forma de esas líneas, hay que cambiarlos a la vez.
+
+### Llevar a una persona en El común (U4, criterio 1; sesión del portátil, 27-12-2026)
+
+- **Las mismas lecturas que Una vida.** `galsim_game_life`, `galsim_game_life_world`, la vista por partes y `GALSIM_LIFE_TEXT_LOOKED` valen también en El común mientras se lleva a alguien, desde «llevar 51» hasta «soltar»; la marca `GALSIM_LIFE_COMMON` lo distingue. Nadie se acerca ni charla: eso es de Una vida (0053). Con nadie llevado, `galsim_game_life` sigue dando 0. Ninguna estructura cambia.
+- **En Unreal** (`FGalSimWorker::NoteLed`): al bajar se olvidan los días que había pedido el reloj y el tiempo lo mueven las órdenes de la persona, franja a franja. Al subir, el hilo juega en el acto el día que ella vivía, con lo que decidió, y `UGalSimSubsystem::Tick` pone el reloj al principio de esa franja: el castro sigue desde el mismo momento. Si muere o se va del castro, el día ya lo ha cerrado el texto.
+- **`IsLife()`** es «se vive el día en una persona» (Una vida o llevada en El común); `IsLedInCommon()`, solo lo segundo.
+- **Lo comprueba** `texto_interfaz_llevar` (`sim/tests/guiones/llevar.txt`).
+
+### Averiguar un robo en Una vida y el mapa de la persona (sesión del portátil, 27-12-2026)
+
+- **Interfaz C, solo se añade.** `GALSIM_PANEL_THEFTS` se lee también en Una vida; `galsim_life::thefts` (el antiguo `reserved`; sigue en 56 bytes) es cuántos robos sin averiguar decide ella, porque encabeza la casa robada (P1449), y `galsim_game_life_theft` da sus números. `TextGame::thefts_to_decide` es la única definición. Leer ese panel ya no gasta el «(«postura» dice por qué)» que el texto dice una vez (`thefts_sheet`).
+- **`GALSIM_GAME_TEST`** (solo `galsim_game_create`) es `--pruebas` del texto. En Unreal, `primera.ps1 -Pruebas`: sirve para ver a voluntad algo raro (`robo-forzado`). `c_game_sequence --guion` acepta `--pruebas`; la prueba nueva es `texto_interfaz_robo_vida_averiguar`.
+- **Los botones de un robo** son de `LethesUi::AddThefts` (con `FTheftDesk`): los comparten la pestaña Robos de El común y la tarjeta de Una vida (R).
+- **El mapa** (`ULethesMapWidget`; M o «Ir a…» de la rueda). Los dibujos los hace `python3 tools/unreal/mapa_persona.py` (biblioteca estándar, menos de un minuto) en `game/Fuentes/Mapa` con el relieve, las capas del suelo y los caminos del propio juego, y se leen al abrirlo, sin importar nada en el editor. Si cambian esos datos, se vuelve a pasar (`--comprobar` lo dice). Los nombres son los del texto (`FGalSimZonesView::SiteNames`, que ahora llega también en Una vida).
+- **«Ir allí»** es la orden «ir <lugar>» del texto; `ALethesScene::SendLed` la pone en el sitio elegido de ese lugar cuando el núcleo ya la tiene allí, hasta que acaba la franja.
+
+### «Tú» y los retratos (sesión del portátil, 27-12-2026)
+
+- **Interfaz C, solo se añade:** `GALSIM_PANEL_ME`, `_HOME` y `_KNOWN` (23–25) son «yo», «casa» y «sabes» de la persona que se vive, en Una vida o llevada en El común; `c_game_sequence` compara cada uno con lo que escribe el texto.
+- **En Unreal,** `ULethesLifeWidget::ToggleYou` (I, o «Lo que llevas» de la rueda, que aún no tiene inventario). `LethesUi::AddLines` es ya la única que dibuja líneas y tablas del texto, en los dos modos.
+- **Los retratos** provisionales de Xoán (`LethesUi::Portrait`): elige `PortraitName` con la regla «eleccion» de `game/Fuentes/Retratos/manifiesto.json`. Salen en la ficha de la persona, en «Tú», en «¿Quién eres?» y junto a lo que te dicen.
+- **La tabla de oficios del texto** deja al menos dos espacios entre columnas («de los mejores del castro» se juntaba con «subiendo»).
+
 ## Capa de juego de U1–U2 (Antía, 22-12-2026; decisiones 0081 y 0082)
 
 **Qué se adelanta en la nube:** la capa que pinta el castro con las piezas de verdad, para que en el portátil solo quede compilar, importar, probar y ajustar. Todo va en el módulo de juego `Lethes`; el hilo del juego solo lee la foto del día (0041) y nunca llama al núcleo.

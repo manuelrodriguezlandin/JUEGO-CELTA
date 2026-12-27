@@ -327,7 +327,7 @@ bool fixed_in(const json::Value* value, Fixed lo, Fixed hi, Fixed& out) {
 }
 
 constexpr std::string_view kSpeciesIds[kSpecies] = {"vacuno", "ovino", "caprino", "porcino"};
-constexpr std::string_view kCropIds[kCrops] = {"espelta", "cebada", "mijo", "panizo", "haba"};
+constexpr const std::array<std::string_view, kCrops>& kCropIds = kCropNames;
 constexpr std::string_view kEventIds[kEvents] = {"otono_lluvioso",      "ola_de_frio",  "helada_tardia",
                                                  "primavera_lluviosa",  "siega_lluviosa", "verano_seco",
                                                  "fin_verano_lluvioso", "tormenta"};
@@ -616,7 +616,7 @@ std::string seed_doses_from_json(const json::Value& crops, FoodData& data) {
     if (text_of(crops.find("esquema")) != "cultivo") return "cultivos: expected \"esquema\": \"cultivo\"";
     const json::Value* records = crops.find("registros");
     if (records == nullptr || !records->is_array()) return "cultivos: missing \"registros\" array";
-    static constexpr std::array<std::string_view, kCrops> kIds = {"espelta", "cebada", "mijo", "panizo", "haba"};
+    static constexpr const std::array<std::string_view, kCrops>& kIds = kCropNames;
     std::array<Fixed, kCrops> dose{};
     dose.fill(data.seed_kg_per_ha());
     for (std::size_t i = 0; i < records->size(); ++i) {
@@ -2196,6 +2196,13 @@ std::array<Fixed, kCrops> FoodSystem::planned_areas(const World& world, Settleme
                         norm(order_kind::kHarvestStore, settlement, today), norm(order_kind::kWinterSowing, settlement, today));
 }
 
+FoodSystem::CropDays FoodSystem::crop_days(std::size_t crop) const noexcept {
+    const FoodParams& p = data_.params;
+    if (crop == kBean) return {p.day_sow_beans, p.day_harvest_beans};
+    if (crop == kMillet || crop == kFoxtail) return {p.day_sow_millets, p.day_harvest_millets};
+    return {p.day_sow_winter, p.day_harvest_winter};
+}
+
 std::int64_t FoodSystem::next_harvest_day(const World& world, std::int64_t day) const {
     const std::int32_t doy = date_from_days(world.config().start_year, day).day_of_year;
     const std::int64_t ahead = days_until(doy, data_.params.day_harvest_winter);
@@ -2391,9 +2398,7 @@ std::array<Fixed, 4> FoodSystem::noise_parts(const World& world, PersonId house,
 }
 
 std::size_t FoodSystem::looks_made(const World& world, std::size_t crop) const {
-    const FoodParams& p = data_.params;
-    const std::int32_t day = crop == kBean ? p.day_harvest_beans : crop == kMillet || crop == kFoxtail ? p.day_harvest_millets
-                                                                                                    : p.day_harvest_winter;
+    const std::int32_t day = crop_days(crop).harvest;
     const std::int64_t ahead = days_until(world.date().day_of_year, day);
     std::size_t looks = 0;
     for (const std::int32_t d : data_.climate.look_days) {
@@ -2423,8 +2428,7 @@ HarvestForecast FoodSystem::harvest_forecast(const World& world, SettlementId se
         const Fixed first = mountain_->harvest_factor(settlement, members);
         if (first < Fixed::one()) house = first;
     }
-    const std::int32_t day = crop == kBean ? p.day_harvest_beans : crop == kMillet || crop == kFoxtail ? p.day_harvest_millets
-                                                                                                    : p.day_harvest_winter;
+    const std::int32_t day = crop_days(crop).harvest;
     const std::int64_t ahead = days_until(world.date().day_of_year, day);
     out.harvest_day = world.days_elapsed() + (ahead == 0 ? kDaysPerYear : ahead);
     const Fixed base = Fixed::ratio(area_m2, kM2PerHa) * data_.economy.yield_per_hectare.value * house;

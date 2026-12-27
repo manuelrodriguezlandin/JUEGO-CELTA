@@ -244,6 +244,37 @@ std::string TextGame::pasture_line() const {
     return "Pasto: el pasto está cerrado: dan menos leche.";
 }
 
+std::string TextGame::mountain_field_line(const MountainField& f) const {
+    std::string line = capital(zones_->data().sites[f.site].name) + " (" + std::to_string(f.index + 1) + "): " +
+                       (f.owner != kNobody ? "de " + mountain_house(f.owner) : std::string("libre")) + " · ";
+    if (f.need <= Fixed::zero()) return line + field_word(mountain_->field_stage(world_, f));
+    const Fixed left = f.need - f.done;
+    const std::int64_t days = left.floor_int() + (left > Fixed::from_int(static_cast<std::int32_t>(left.floor_int())) ? 1 : 0);
+    return line + "hay que rozarlo antes de arar: " + (f.done > Fixed::zero() ? "van rozando; " : "") + "quedan unas " + std::to_string(days) +
+           (days == 1 ? " jornada" : " jornadas");
+}
+
+// The word of a site's pasture, that of its most closed patch; empty without patches.
+std::string TextGame::mountain_pasture_words(std::size_t s) const {
+    std::uint8_t worst = kWorked;
+    bool any = false;
+    bool all_black = true;
+    for (const MountainPatch& p : mountain_->patches()) {
+        if (p.site != s || p.kind != kPatch) continue;
+        any = true;
+        worst = std::max(worst, mountain_->patch_stage(world_, p));
+        // QM10: a patch burnt fewer than pasto_desde_dia days ago is black: that word rules.
+        all_black = all_black && p.burns[0] != MountainPatch::kNeverBurnt &&
+                    world_.days_elapsed() - p.burns[0] < mountain_->data().params.pasture_from_day;
+    }
+    if (!any) return {};
+    std::string words = all_black ? "recién quemado" : pasture_word(worst);
+    const MountainSite& site = mountain_->sites()[s];
+    if (site.brake == kBrakeStage1) words += " · el ganado lo tiene bajo (las cabras comen hasta el tojo)";
+    if (site.brake == kBrakeStage2) words += " · el ganado lo frena";
+    return words;
+}
+
 void TextGame::show_mountain(std::ostream& out) const {
     if (mountain_ == nullptr || !mountain_->enabled_for(castro_)) {
         out << "En esta partida no se lleva la cuenta del monte.\n";
@@ -261,21 +292,11 @@ void TextGame::show_mountain(std::ostream& out) const {
     };
     // Pastures and the mountain: each site with the word of its most closed patch.
     for (std::size_t s = 0; s < zd.sites.size(); ++s) {
-        std::uint8_t worst = kWorked;
         std::size_t count = 0;
-        bool all_black = true;
-        for (const MountainPatch& p : mountain_->patches()) {
-            if (p.site != s || p.kind != kPatch) continue;
-            worst = std::max(worst, mountain_->patch_stage(world_, p));
-            all_black = all_black && black(p);
-            ++count;
-        }
+        for (const MountainPatch& p : mountain_->patches()) count += p.site == s && p.kind == kPatch ? 1U : 0U;
         if (count == 0) continue;
         const MountainSite& site = mountain_->sites()[s];
-        out << "  " << capital(zd.sites[s].name) << ": " << (all_black ? "recién quemado" : pasture_word(worst));
-        if (site.brake == kBrakeStage1) out << " · el ganado lo tiene bajo (las cabras comen hasta el tojo)";
-        if (site.brake == kBrakeStage2) out << " · el ganado lo frena";
-        out << "\n";
+        out << "  " << capital(zd.sites[s].name) << ": " << mountain_pasture_words(s) << "\n";
         if (count == 1 && !tests) {
             for (const MountainPatch& p : mountain_->patches()) {
                 if (p.site != s || p.kind != kPatch || p.burns[0] == MountainPatch::kNeverBurnt) continue;
@@ -322,16 +343,7 @@ void TextGame::show_mountain(std::ostream& out) const {
     out << "Campos:\n";
     for (std::size_t i = 0; i < mountain_->fields().size(); ++i) {
         const MountainField& f = mountain_->fields()[i];
-        out << "  " << capital(zd.sites[f.site].name) << " (" << (f.index + 1) << "): ";
-        out << (f.owner != kNobody ? "de " + mountain_house(f.owner) : std::string("libre")) << " · ";
-        if (f.need > Fixed::zero()) {
-            const Fixed left = f.need - f.done;
-            const std::int64_t days = left.floor_int() + (left > Fixed::from_int(static_cast<std::int32_t>(left.floor_int())) ? 1 : 0);
-            out << "hay que rozarlo antes de arar: " << (f.done > Fixed::zero() ? "van rozando; " : "") << "quedan unas "
-                << days << (days == 1 ? " jornada" : " jornadas");
-        } else {
-            out << field_word(mountain_->field_stage(world_, f));
-        }
+        out << "  " << mountain_field_line(f);
         if (tests) {
             out << " [" << f.days << " días sin trabajo; etapa 3 a los " << mountain_->scrub_days(world_, kField, f.site, f.index) << "]";
         }

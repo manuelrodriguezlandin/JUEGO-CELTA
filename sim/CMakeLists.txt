@@ -299,8 +299,8 @@ if(GALSIM_BUILD_TESTS)
   if(GALSIM_BUILD_CLI)
     # Blocks 3 and 4 (ADR 0045, P1034): the C interface writes what galsim_texto
     # writes, also giving the orders of El común (assembly, zones and errands,
-    # command, the theft, the larder).
-    foreach(guion un_ano zonas mando robo despensa)
+    # command, the theft, the larder) and led in a person (llevar ... soltar).
+    foreach(guion un_ano zonas mando robo despensa llevar)
       if(guion STREQUAL "un_ano")
         set(_name texto_interfaz)
       else()
@@ -315,7 +315,7 @@ if(GALSIM_BUILD_TESTS)
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
     # Block 5 (Una vida): the same with the scripts of Una vida, with their options.
-    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30)
+    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 robo_vida_averiguar,--seed,9,--pruebas pleito,--seed,9 balde_alba,--seed,30 mesa,--sin-vecinos,--seed,5)
       string(REPLACE "," ";" _parts "${vida}")
       list(POP_FRONT _parts guion)
       add_test(NAME texto_interfaz_${guion}

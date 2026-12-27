@@ -5,6 +5,8 @@
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "HAL/RunnableThread.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -158,8 +160,9 @@ uint32 FGalSimWorker::Run()
 	// systems), so that its report and warnings are the text's; every read goes
 	// through the read-only view of its world.
 	// Block 5: Una vida is the same game with GALSIM_GAME_LIFE (galsim_texto --modo vida).
-	Game = bLife ? galsim_fe_start_life(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText))
-	             : galsim_fe_start_game(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	// -LethesPruebas (primera.ps1 -Pruebas): with the commands of galsim_texto --pruebas, to see a rare thing at will.
+	const uint32 Flags = GALSIM_GAME_TEXT | (bLife ? GALSIM_GAME_LIFE : 0u) | (FParse::Param(FCommandLine::Get(), TEXT("LethesPruebas")) ? GALSIM_GAME_TEST : 0u);
+	Game = galsim_fe_start_game_flags(Seed, Flags, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
 	World = Game != nullptr ? galsim_game_world(Game) : nullptr;
 	if (World == nullptr)
 	{
@@ -194,11 +197,11 @@ uint32 FGalSimWorker::Run()
 			RunCommands();
 			Publish(0.0);
 		}
-		else if (!bLife && UntilWarningLeft.load() > 0)
+		else if (!bLife && !bLed && UntilWarningLeft.load() > 0)
 		{
 			StepUntilWarning();
 		}
-		else if (!bLife && DaysCompleted.load() < DaysRequested.load())
+		else if (!bLife && !bLed && DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
 			if (galsim_fe_step_game(Game) == 0)
@@ -293,6 +296,20 @@ void FGalSimWorker::ReadLabels()
 	{
 		const size_t Length = galsim_world_site_label(World, Site, Buffer, sizeof(Buffer));
 		SiteNames.Add((Length > 0 && Length < sizeof(Buffer)) ? FName(UTF8_TO_TCHAR(Buffer)) : FName(*FString::Printf(TEXT("site%u"), Site)));
+	}
+	Crops.Reset();
+	for (uint32 Crop = 0; Crop < GALSIM_CROPS; ++Crop)
+	{
+		galsim_crop In;
+		const size_t Length = galsim_world_crop_label(World, Crop, Buffer, sizeof(Buffer));
+		if (galsim_world_crop(World, Crop, &In) == 0 || Length == 0 || Length >= sizeof(Buffer))
+		{
+			break;
+		}
+		FGalSimCrop& Out = Crops.AddDefaulted_GetRef();
+		Out.Label = FName(UTF8_TO_TCHAR(Buffer));
+		Out.SowDay = In.sow_day;
+		Out.HarvestDay = In.harvest_day;
 	}
 	SkillNames.Reset();
 	for (uint32 Skill = 0; Skill < 64; ++Skill)
@@ -419,6 +436,7 @@ static_assert(static_cast<uint32>(EGalSimNode::Wood) == GALSIM_NODE_WOOD, "EGalS
 void FGalSimWorker::PublishBlocks(FGalSimSnapshot& Snapshot)
 {
 	Snapshot.SiteLabels = SiteNames;
+	Snapshot.Crops = Crops;
 	Snapshot.SkillLabels = SkillNames;
 	Snapshot.SiteWorkPointsCm = SitePoints;
 	Snapshot.SiteHasWorkPoint = SiteHasPoint;
@@ -623,13 +641,15 @@ void FGalSimWorker::RunCommands()
 		Word = Word.ToLower();
 		// The words of galsim_texto that move the time or end or swap the game. In Una vida
 		// (block 5) the time moves slot by slot with the player's own words ("seguir",
-		// "dormir", "esperar"...), and "llevar" chooses who she is; days at a time do not.
+		// "dormir", "esperar"...), or by days («dias», which stops by itself when something happens to her),
+		// and "llevar" chooses who she is. In El comun "llevar" goes down to a person, whose words move the time
+		// like those, and "soltar" goes up again (NoteLed).
 		static const TCHAR* const TimeWords[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("seguir"), TEXT("estacion"),
-			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("llevar"), TEXT("guardar")};
-		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("estacion"),
-			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar"), TEXT("soltar")};
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar")};
+		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("semana"), TEXT("estacion"),
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar")};
 		bool bRefused = Word.IsEmpty();
-		if (bLife)
+		if (bLife || bLed)
 		{
 			for (const TCHAR* Time : LifeRefused)
 			{
@@ -654,7 +674,32 @@ void FGalSimWorker::RunCommands()
 		TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
 		galsim_game_text(Game, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 		Answer.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+		NoteLed(Word);
 	}
+}
+
+// After a command of El comun: whether somebody is led now. Going down, the days the clock had asked for are dropped
+// (hers move the time); going up with «soltar», the day she was living is played at once with what she decided, so that
+// the castro goes on from that same moment (UGalSimSubsystem::Tick sets the clock there). When she dies or leaves, the
+// text has closed the day itself.
+void FGalSimWorker::NoteLed(const FString& Word)
+{
+	galsim_life Life;
+	FMemory::Memzero(&Life, sizeof(Life));
+	const bool bNow = !bLife && galsim_game_life(Game, &Life) != 0;
+	if (bNow == bLed)
+	{
+		return;
+	}
+	bLed = bNow;
+	DaysRequested.store(DaysCompleted.load());
+	UntilWarningLeft.store(0);
+	if (!bLed && Word == TEXT("soltar") && galsim_fe_step_game(Game) == 0)
+	{
+		UE_LOG(LogGalSim, Warning, TEXT("galsim: the day did not advance"));
+	}
+	World = galsim_game_world(Game);
+	UE_LOG(LogGalSim, Log, TEXT("galsim: El comun, %s"), bLed ? *FString::Printf(TEXT("llevando a %u"), Life.person) : TEXT("nadie llevado"));
 }
 
 FString FGalSimWorker::ProposalText(uint32 Index, uint32 What)
@@ -776,7 +821,9 @@ void FGalSimWorker::ReadNames()
 }
 
 static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && static_cast<uint32>(EGalSimSheet::Larder) == GALSIM_SHEET_LARDER &&
-	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN,
+	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN &&
+	static_cast<uint32>(EGalSimSheet::Sites) == GALSIM_PANEL_SITES && static_cast<uint32>(EGalSimSheet::Thefts) == GALSIM_PANEL_THEFTS &&
+	static_cast<uint32>(EGalSimSheet::Me) == GALSIM_PANEL_ME && static_cast<uint32>(EGalSimSheet::Known) == GALSIM_PANEL_KNOWN,
 	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
 
 // Colocar (construccion.md 5.8, P1480-P1489): the houses of the card of today and every solar for each,
@@ -824,6 +871,81 @@ void FGalSimWorker::PublishSites(FGalSimSnapshot& Snapshot)
 				}
 			}
 		}
+	}
+}
+
+FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
+{
+	const size_t Length = galsim_game_zone_text(Game, What, Index, nullptr, 0);
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	if (Length == 0 || galsim_game_zone_text(Game, What, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num())) != Length)
+	{
+		return FString();
+	}
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
+void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
+{
+	FGalSimZonesView& Out = Snapshot.Zones;
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		Out.SiteNames.Add(ZoneText(GALSIM_ZONE_TEXT_NAME, Site)); // also for the map of the person
+	}
+	if (bLife || bLed)
+	{
+		return;
+	}
+	TArray<galsim_zone> Zones;
+	Zones.SetNumZeroed(static_cast<int32>(galsim_game_zones(Game, nullptr, 0)));
+	const uint32 Count = galsim_game_zones(Game, Zones.GetData(), static_cast<uint32>(Zones.Num()));
+	for (int32 Index = 0; Index < Zones.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_zone& In = Zones[Index];
+		FGalSimZone& Zone = Out.Zones.AddDefaulted_GetRef();
+		Zone.Id = static_cast<int32>(In.id);
+		Zone.House = static_cast<int32>(In.house);
+		Zone.Kind = In.kind;
+		Zone.Site = In.site;
+		Zone.People = In.people;
+		Zone.bStopped = In.stopped != 0;
+	}
+	for (uint32 Kind = 0; Kind <= GALSIM_ZONE_STONE; ++Kind)
+	{
+		Out.KindNames.Add(ZoneText(GALSIM_ZONE_TEXT_KIND, Kind));
+		Out.KindWords.Add(ZoneText(GALSIM_ZONE_TEXT_WORD, Kind));
+	}
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		Out.KindsOpen.Add(static_cast<int32>(galsim_game_zone_kinds(Game, Site)));
+		Out.Sheets.Add(ZoneText(GALSIM_ZONE_TEXT_SHEET, Site));
+	}
+	for (const FGalSimHouse& House : Snapshot.Houses)
+	{
+		Out.Houses.Add(House.House);
+		Out.HouseNames.Add(ZoneText(GALSIM_ZONE_TEXT_HOUSE, static_cast<uint32>(House.House)));
+	}
+}
+
+// The thefts as the castro knows them (galsim_world_theft_cases, the same call as c_frontend_sequence).
+void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
+{
+	TArray<galsim_theft_case> Cases;
+	Cases.SetNumZeroed(static_cast<int32>(galsim_world_theft_cases(World, nullptr, 0)));
+	const uint32 Count = galsim_world_theft_cases(World, Cases.GetData(), static_cast<uint32>(Cases.Num()));
+	for (int32 Index = 0; Index < Cases.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_theft_case& In = Cases[Index];
+		FGalSimTheft& Out = Snapshot.Thefts.AddDefaulted_GetRef();
+		Out.Day = static_cast<int32>(In.day);
+		Out.Number = static_cast<int32>(In.number);
+		Out.HouseMember = static_cast<int32>(In.house);
+		Out.Trail = In.dawn;
+		Out.bRained = In.night_rain != 0 || In.morning_rain != 0;
+		Out.Thieves = In.thieves;
+		Out.bOpen = In.phase == GALSIM_CASE_OPEN;
+		Out.Heads = {In.heads[0], In.heads[1], In.heads[2], In.heads[3]};
 	}
 }
 
@@ -1086,7 +1208,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	// Block 5: in Una vida every read of the day is of the day lived (the copy, after her
 	// decisions); the real world stays at the day before until she sleeps the night.
 	const galsim_world* const RealWorld = World;
-	if (bLife)
+	if (bLife || bLed)
 	{
 		if (const galsim_world* Lived = galsim_game_life_world(Game))
 		{
@@ -1235,6 +1357,8 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
+	PublishZones(*Snapshot);
+	PublishThefts(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 
@@ -1307,6 +1431,10 @@ void FGalSimWorker::PublishLife(FGalSimSnapshot& Snapshot)
 	Out.bLeaving = (Life.flags & GALSIM_LIFE_LEAVING) != 0u;
 	Out.bLeadStop = (Life.flags & GALSIM_LIFE_LEAD_STOP) != 0u;
 	Out.bDead = (Life.flags & GALSIM_LIFE_DEAD) != 0u;
+	for (uint32 Index = 0; Index < Life.thefts; ++Index)
+	{
+		Out.Thefts.Add(static_cast<int32>(galsim_game_life_theft(Game, Index)));
+	}
 
 	galsim_view View;
 	FMemory::Memzero(&View, sizeof(View));
@@ -1329,6 +1457,14 @@ void FGalSimWorker::PublishLife(FGalSimSnapshot& Snapshot)
 		}
 	}
 
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		const FString Words = LifeText(GALSIM_LIFE_TEXT_LOOKED, static_cast<uint32>(Person.Id));
+		if (!Words.IsEmpty())
+		{
+			Out.LookedAt.Add(Person.Id, Words);
+		}
+	}
 	for (uint32 Index = 0; Index < Life.approaches; ++Index)
 	{
 		galsim_approach In;

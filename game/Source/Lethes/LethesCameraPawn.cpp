@@ -52,6 +52,28 @@ void ALethesCameraPawn::BeginPlay()
 	PitchDeg = StartPitchDeg;
 	SetFromLocation(Start);
 	ApplyState(0.0f);
+	// Close views for the tests (tools/unreal/primera.ps1 -Altura, -Angulo, -Rumbo and -Mirar): metres above the ground,
+	// degrees below the horizon and the point looked at, metres east and north of the croa.
+	float StartHeightM = 0.0f;
+	float DownDeg = 0.0f;
+	float East = 0.0f;
+	float North = 0.0f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAngulo="), DownDeg))
+	{
+		PitchDeg = -static_cast<double>(DownDeg);
+	}
+	float Bearing = 0.0f; // compass degrees: 0 north, 90 east
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesRumbo="), Bearing))
+	{
+		YawDeg = static_cast<double>(Bearing) - 90.0;
+	}
+	if (FParse::Value(FCommandLine::Get(), TEXT("LethesAltura="), StartHeightM))
+	{
+		FParse::Value(FCommandLine::Get(), TEXT("LethesEste="), East);
+		FParse::Value(FCommandLine::Get(), TEXT("LethesNorte="), North);
+		HeightCm = static_cast<double>(StartHeightM) * 100.0;
+		LookAt(FVector(LookAtOnStart.X + East * 100.0, LookAtOnStart.Y - North * 100.0, LookAtOnStart.Z));
+	}
 	ConfigurePlayer();
 	FParse::Value(FCommandLine::Get(), TEXT("LethesSeguir="), FollowOnStart);
 }
@@ -260,7 +282,7 @@ void ALethesCameraPawn::OnMove(const FInputActionValue& Value)
 void ALethesCameraPawn::OnZoom(const FInputActionValue& Value)
 {
 	const float Notches = Value.Get<float>();
-	if (Notches == 0.0f)
+	if (Notches == 0.0f || EmbodiedId != 0)
 	{
 		return;
 	}
@@ -277,6 +299,10 @@ void ALethesCameraPawn::OnTurn(const FInputActionValue& Value)
 
 void ALethesCameraPawn::OnOrbitStarted(const FInputActionValue& Value)
 {
+	if (EmbodiedId != 0)
+	{
+		return;
+	}
 	bOrbiting = true;
 	bHasLastMouse = false;
 	OrbitPivot = Pivot();
@@ -336,9 +362,20 @@ void ALethesCameraPawn::PollKeys()
 	}
 }
 
+void ALethesCameraPawn::LookFrom(const FVector& GroundPoint, double InHeightCm, double InPitchDeg)
+{
+	HeightCm = InHeightCm;
+	PitchDeg = FMath::Clamp(InPitchDeg, static_cast<double>(MinPitchDeg), static_cast<double>(MaxPitchDeg));
+	LookAt(GroundPoint);
+}
+
 void ALethesCameraPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (bTestView)
+	{
+		return;
+	}
 	if (!bEnhancedInput)
 	{
 		PollKeys();
@@ -346,6 +383,11 @@ void ALethesCameraPawn::Tick(float DeltaSeconds)
 	else if (!bMappingAdded)
 	{
 		AddMappingContext();
+	}
+	if (EmbodiedId != 0)
+	{
+		TickBody(DeltaSeconds);
+		return;
 	}
 
 	// Move on the plan, faster the higher it is.
@@ -409,6 +451,55 @@ void ALethesCameraPawn::Tick(float DeltaSeconds)
 		}
 	}
 	ApplyState(DeltaSeconds);
+}
+
+void ALethesCameraPawn::SetInsideExposure(bool bInside, float MinEv, float MaxEv)
+{
+	FPostProcessSettings& Eye = Camera->PostProcessSettings;
+	Eye.bOverride_AutoExposureMinBrightness = bInside;
+	Eye.bOverride_AutoExposureMaxBrightness = bInside;
+	Eye.AutoExposureMinBrightness = MinEv;
+	Eye.AutoExposureMaxBrightness = MaxEv;
+}
+
+void ALethesCameraPawn::SetOutsideDarkness(float Darkness)
+{
+	constexpr float DayBias = 1.0f;   // the engine's own (r.DefaultFeature.AutoExposure.Bias)
+	constexpr float NightStops = 3.0f;
+	FPostProcessSettings& Eye = Camera->PostProcessSettings;
+	Eye.bOverride_AutoExposureBias = Darkness > 0.0f;
+	Eye.AutoExposureBias = DayBias - NightStops * Darkness;
+	// By moonlight the eye hardly sees colours, and what it sees looks blue.
+	Eye.bOverride_ColorSaturation = Darkness > 0.0f;
+	Eye.ColorSaturation = FVector4(1.0, 1.0, 1.0, FMath::Lerp(1.0, 0.4, static_cast<double>(Darkness)));
+	Eye.bOverride_ColorGain = Darkness > 0.0f;
+	Eye.ColorGain = FMath::Lerp(FVector4(1.0, 1.0, 1.0, 1.0), FVector4(0.78, 0.92, 1.3, 1.0), static_cast<double>(Darkness));
+}
+
+void ALethesCameraPawn::TurnToSee(const FVector& Point)
+{
+	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	const FCollisionQueryParams Params(SCENE_QUERY_STAT(LethesTurnToSee), true, this);
+	const FVector Offset = GetActorLocation() - Point;
+	for (const double Turn : {0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0})
+	{
+		if (!GetWorld()->LineTraceTestByObjectType(Point, Point + Offset.RotateAngleAxis(Turn, FVector::UpVector), Solid, Params))
+		{
+			if (Turn != 0.0)
+			{
+				YawDeg = FRotator::NormalizeAxis(YawDeg + Turn);
+				LookAt(FVector(Point.X, Point.Y, Point.Z));
+			}
+			return;
+		}
+	}
+}
+
+void ALethesCameraPawn::SetTestView(const FVector& Location, const FRotator& Rotation)
+{
+	bTestView = true;
+	SetActorLocationAndRotation(Location, Rotation);
 }
 
 FVector ALethesCameraPawn::Forward() const

@@ -2,14 +2,23 @@
 #include "LethesUi.h"
 
 #include "Blueprint/WidgetTree.h"
+#include "Components/BackgroundBlur.h"
+#include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
+#include "Components/ScrollBox.h"
+#include "Components/SizeBox.h"
+#include "Components/Spacer.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Components/WrapBox.h"
+#include "Components/WrapBoxSlot.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Font.h"
 #include "Engine/FontFace.h"
@@ -624,6 +633,270 @@ namespace LethesUi
 		return Out;
 	}
 
+	bool IsTyped(const FString& Line)
+	{
+		const FString Trimmed = Line.TrimStart();
+		const FString Quote = Ch(0x00AB);
+		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> "));
+	}
+
+	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote)
+	{
+		OutChoices.Reset();
+		OutNote.Reset();
+		FString Rest = Line.TrimStartAndEnd();
+		const bool bChase = Rest.StartsWith(TEXT("perseguir "));
+		if ((!bChase && !Rest.StartsWith(TEXT("encuentro "))) || !Rest.Contains(TEXT(" | ")))
+		{
+			return false;
+		}
+		const FString Verb = bChase ? TEXT("perseguir ") : TEXT("encuentro ");
+		// The note in brackets: of «juntar» in the first line, at the end in the others.
+		int32 Open = INDEX_NONE;
+		int32 Close = INDEX_NONE;
+		if (Rest.FindChar(TEXT('('), Open) && Rest.FindLastChar(TEXT(')'), Close) && Close > Open)
+		{
+			OutNote = Rest.Mid(Open + 1, Close - Open - 1);
+			Rest = Rest.Left(Open) + Rest.Mid(Close + 1);
+		}
+		TArray<FString> Listed;
+		Rest.ParseIntoArray(Listed, TEXT("|"));
+		FString Number; // of the theft, when there are two
+		for (int32 Index = 0; Index < Listed.Num(); ++Index)
+		{
+			FString Word = Listed[Index].TrimStartAndEnd();
+			Word.RemoveFromStart(Verb);
+			TArray<FString> Words;
+			Word.ParseIntoArrayWS(Words);
+			if (Words.Num() > 1 && Words[0].IsNumeric())
+			{
+				Number = Words[0] + TEXT(" ");
+				Words.RemoveAt(0);
+			}
+			if (Words.Num() == 0)
+			{
+				continue;
+			}
+			if (Index == 0)
+			{
+				OutQuestion = LabelString(bChase ? TEXT("robo_salir") : Words[0] == TEXT("dejarlos-ir") ? TEXT("robo_si_sueltan") : TEXT("robo_si_alcanzais"));
+			}
+			if (Words[0] != TEXT("juntar"))
+			{
+				OutChoices.Add({LabelString(*(FString(bChase ? TEXT("perseguir_") : TEXT("encuentro_")) + Words[0])), Verb + Number + Words[0]});
+				continue;
+			}
+			// «de tres a ocho», in words as the text says it; without them, gathering does not bring anybody more.
+			static const TCHAR* const Counts[] = {TEXT("dos"), TEXT("tres"), TEXT("cuatro"), TEXT("cinco"), TEXT("seis"), TEXT("siete"), TEXT("ocho"), TEXT("nueve"), TEXT("diez")};
+			TArray<FString> Said;
+			OutNote.Replace(TEXT(";"), TEXT(" ")).Replace(TEXT(","), TEXT(" ")).ParseIntoArrayWS(Said);
+			int32 From = 0;
+			int32 To = 0;
+			for (int32 Word_ = 0; Word_ + 3 < Said.Num() && To == 0; ++Word_)
+			{
+				for (int32 Low = 0; Low < UE_ARRAY_COUNT(Counts); ++Low)
+				{
+					for (int32 High = Low; High < UE_ARRAY_COUNT(Counts); ++High)
+					{
+						if (Said[Word_] == TEXT("de") && Said[Word_ + 1] == Counts[Low] && Said[Word_ + 2] == TEXT("a") && Said[Word_ + 3] == Counts[High])
+						{
+							From = Low + 2;
+							To = High + 2;
+						}
+					}
+				}
+			}
+			for (int32 People = From; People > 0 && People <= To; ++People)
+			{
+				OutChoices.Add({People == From ? LabelString(TEXT("perseguir_juntar")) + FString::Printf(TEXT(" %d"), People) : FString::FromInt(People),
+					Verb + Number + FString::Printf(TEXT("juntar %d"), People)});
+			}
+		}
+		return OutChoices.Num() > 0;
+	}
+
+	void SayTheft(TArray<FString>& Said, const FString& Command)
+	{
+		// One answer to each question: whether to go; what to do if they are caught; what if they drop the cattle.
+		const auto Question = [](const FString& One)
+		{
+			return One.StartsWith(TEXT("perseguir ")) ? 0 : One.EndsWith(TEXT("dejarlos-ir")) || One.EndsWith(TEXT("ir-tras-ellos")) ? 2 : 1;
+		};
+		Said.RemoveAll([&Question, &Command](const FString& One) { return Question(One) == Question(Command); });
+		Said.Add(Command);
+	}
+
+	void AddTheftChoices(UWidgetTree& Tree, UVerticalBox& Box, const FString& Line, const TArray<FString>& Said, TFunction<void(const FString&)> Send)
+	{
+		FString Question;
+		FString Note;
+		TArray<FTheftChoice> Choices;
+		if (!TheftChoices(Line, Question, Choices, Note))
+		{
+			return;
+		}
+		AddV(Box, Text(Tree, Question, EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+		UWrapBox* Row = Tree.ConstructWidget<UWrapBox>(UWrapBox::StaticClass());
+		for (const FTheftChoice& Choice : Choices)
+		{
+			const FString Command = Choice.Command;
+			ULethesButton* Button = ULethesButton::Make(Tree, Said.Contains(Command) ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), [Send, Command]() { Send(Command); });
+			Button->SetLabel(Tree, Choice.Label, nullptr, 14.0f);
+			if (UWrapBoxSlot* PieceSlot = Row->AddChildToWrapBox(Button))
+			{
+				PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 5.0f, 4.0f));
+			}
+		}
+		AddV(Box, Row, 1.0f);
+		if (!Note.IsEmpty())
+		{
+			AddV(Box, Text(Tree, Note, EFont::Italic, 12.0f, TEXT("texto_suave")), 6.0f);
+		}
+	}
+
+	void AddThefts(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, const FTheftDesk& Desk)
+	{
+		const FString Dot = FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ");
+		const auto Row = [&Tree, &Box]()
+		{
+			UWrapBox* Made = Tree.ConstructWidget<UWrapBox>(UWrapBox::StaticClass());
+			AddV(Box, Made, 5.0f)->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 5.0f));
+			return Made;
+		};
+		const auto Button = [&Tree](UWrapBox& In, const FString& Words, bool bChosen, TFunction<void()> Do)
+		{
+			ULethesButton* Made = ULethesButton::Make(Tree, bChosen ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), MoveTemp(Do));
+			Made->SetLabel(Tree, Words, nullptr, 13.0f);
+			if (UWrapBoxSlot* PieceSlot = In.AddChildToWrapBox(Made))
+			{
+				PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 5.0f, 4.0f));
+			}
+		};
+		// «  vecinos: 1 los de Alto do Castro (os habláis) · 2 los de abajo (...)»: whom the orders name, by number.
+		TArray<TPair<FString, FString>> Neighbours;
+		for (const FString& Line : Lines)
+		{
+			FString List = Line.TrimStart();
+			if (!List.RemoveFromStart(TEXT("vecinos: ")))
+			{
+				continue;
+			}
+			int32 Hint = List.Find(FString(TEXT(" (")) + FString::Chr(static_cast<TCHAR>(0x00AB)));
+			TArray<FString> Each;
+			(Hint > 0 ? List.Left(Hint) : List).ParseIntoArray(Each, *Dot);
+			for (const FString& One : Each)
+			{
+				FString Number;
+				FString Name;
+				if (One.Split(TEXT(" "), &Number, &Name) && Number.IsNumeric())
+				{
+					Neighbours.Emplace(Number, Name);
+				}
+			}
+		}
+		// The buttons of a theft: what to do; then with whom; and for asking around, who goes.
+		const auto Actions = [&](const FString& Theft)
+		{
+			UWrapBox* Verbs = Row();
+			for (const TCHAR* Key : {TEXT("robo_acusar"), TEXT("robo_ver-ganado"), TEXT("robo_preguntar")})
+			{
+				const FName Name(Key + 5); // the order: without "robo_"
+				const bool bOn = Desk.Pick.Theft == Theft && Desk.Pick.Verb == Name;
+				const bool bGoes = Desk.bSheGoes && Name == FName(TEXT("preguntar"));
+				Button(*Verbs, LabelString(bGoes ? TEXT("robo_preguntar_tu") : Key), bOn, [Choose = Desk.Choose, Theft, Name, bOn]()
+				{
+					Choose(bOn ? FTheftPick() : FTheftPick{Theft, Name, FString()});
+				});
+			}
+			Button(*Verbs, LabelString(TEXT("robo_dejarlo")), false, [Send = Desk.Send, Theft]() { Send(TEXT("dejarlo ") + Theft); });
+			if (Desk.Pick.Theft != Theft || Desk.Pick.Verb.IsNone())
+			{
+				return;
+			}
+			const bool bAsk = Desk.Pick.Verb == FName(TEXT("preguntar")) && !Desk.bSheGoes; // then, who goes
+			const FString Verb = Desk.Pick.Verb.ToString();
+			AddV(Box, Text(Tree, LabelString(TEXT("robo_a_quien")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+			UWrapBox* Whom = Row();
+			for (const TPair<FString, FString>& One : Neighbours)
+			{
+				const FString Number = One.Key;
+				Button(*Whom, One.Value, Desk.Pick.Neighbour == Number, [Choose = Desk.Choose, Send = Desk.Send, Theft, Verb, Number, bAsk]()
+				{
+					if (bAsk)
+					{
+						Choose({Theft, FName(*Verb), Number});
+						return;
+					}
+					const FString Command = Verb + TEXT(" ") + Theft + TEXT(" ") + Number;
+					Choose(FTheftPick());
+					Send(Command);
+				});
+			}
+			if (!bAsk || Desk.Pick.Neighbour.IsEmpty())
+			{
+				return;
+			}
+			AddV(Box, Text(Tree, LabelString(TEXT("robo_quien_va")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+			UWrapBox* Who = Row();
+			for (const TPair<int32, FString>& Person : Desk.Goers)
+			{
+				const int32 Id = Person.Key;
+				Button(*Who, Person.Value, false, [Choose = Desk.Choose, Send = Desk.Send, Theft, Id, Neighbour = Desk.Pick.Neighbour]()
+				{
+					const FString Command = FString::Printf(TEXT("preguntar %d "), Id) + Theft + TEXT(" ") + Neighbour;
+					Choose(FTheftPick());
+					Send(Command);
+				});
+			}
+		};
+		bool bUnknown = false;  // under "ROBOS SIN AVERIGUAR"
+		FString Case;           // the theft whose lines are being written, to put its buttons after them
+		TArray<FString> Plain;
+		const auto Flush = [&]()
+		{
+			Desk.AddLines(Plain);
+			Plain.Reset();
+			if (!Case.IsEmpty() && bUnknown && (!Desk.bSheGoes || Desk.Hers.Contains(FCString::Atoi(*Case))))
+			{
+				Actions(Case);
+			}
+			Case.Reset();
+		};
+		for (const FString& Line : Lines)
+		{
+			const FString Trimmed = Line.TrimStart();
+			const int32 Indent = Line.Len() - Trimmed.Len();
+			FString Number;
+			FString Rest;
+			const bool bCase = Indent == 2 && Trimmed.Split(Dot, &Number, &Rest) && Number.IsNumeric();
+			if (Indent <= 2 && (bCase || !Case.IsEmpty()))
+			{
+				Flush();
+			}
+			if (Indent == 0)
+			{
+				bUnknown = Trimmed.StartsWith(TEXT("ROBOS SIN AVERIGUAR"), ESearchCase::CaseSensitive);
+			}
+			if (Trimmed.Contains(TEXT("<robo>")) || Trimmed.StartsWith(TEXT("vecinos: ")))
+			{
+				continue; // what to type: the buttons above
+			}
+			if (bCase)
+			{
+				Case = Number;
+			}
+			Plain.Add(Line);
+			const FString GoFor = TEXT("ir-a-por ") + Case;
+			if (!Case.IsEmpty() && !bUnknown && !Desk.bSheGoes && Trimmed.Contains(GoFor))
+			{
+				Desk.AddLines(Plain);
+				Plain.Reset();
+				Button(*Row(), LabelString(TEXT("robo_ir_a_por")), false, [Send = Desk.Send, GoFor]() { Send(GoFor); });
+			}
+		}
+		Flush();
+	}
+
 	bool IsTabular(const FString& Line)
 	{
 		return Runs(Line.TrimStart(), 3).Num() >= 3;
@@ -724,6 +997,238 @@ namespace LethesUi
 		Slot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, Bottom));
 		Slot->SetHorizontalAlignment(HAlign_Fill);
 		return Slot;
+	}
+
+	static bool AddColumns(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From, int32 End, const TCHAR* Ink)
+	{
+		// A table of the text (lines whose columns are aligned with spaces) in columns of the width of the panel, each
+		// cell going on below when it does not fit: monospaced, the wide ones were cut on the right. A column starts
+		// after two or more places that are blank in every line. False if the lines do not share three columns.
+		int32 Length = 0;
+		for (int32 Index = From; Index < End; ++Index)
+		{
+			Length = FMath::Max(Length, Lines[Index].Len());
+		}
+		TArray<int32> Starts;
+		int32 Blank = 2; // the indent, whatever it is, is no column
+		for (int32 At = 0; At < Length; ++At)
+		{
+			bool bBlank = true;
+			for (int32 Index = From; Index < End && bBlank; ++Index)
+			{
+				bBlank = At >= Lines[Index].Len() || Lines[Index][At] == TEXT(' ');
+			}
+			if (bBlank)
+			{
+				++Blank;
+				continue;
+			}
+			if (Blank >= 2)
+			{
+				Starts.Add(At);
+			}
+			Blank = 0;
+		}
+		if (End - From < 2 || Starts.Num() < 3)
+		{
+			return false;
+		}
+		const auto CellOf = [&Lines, &Starts](int32 Index, int32 Column)
+		{
+			const int32 Stop = Column + 1 < Starts.Num() ? Starts[Column + 1] : Lines[Index].Len();
+			return Lines[Index].Mid(Starts[Column], FMath::Max(0, Stop - Starts[Column])).TrimStartAndEnd();
+		};
+		TArray<float> Weights;
+		for (int32 Column = 0; Column < Starts.Num(); ++Column)
+		{
+			int32 Widest = 3;
+			int32 Word = 3; // the longest word: a cell can break between words, never inside one
+			for (int32 Index = From; Index < End; ++Index)
+			{
+				const FString Cell = CellOf(Index, Column);
+				Widest = FMath::Max(Widest, Cell.Len());
+				TArray<FString> Words;
+				Cell.ParseIntoArray(Words, TEXT(" "), true);
+				for (const FString& One : Words)
+				{
+					Word = FMath::Max(Word, One.Len());
+				}
+			}
+			Weights.Add(static_cast<float>(FMath::Max(Word, FMath::Min(Widest, 16)) + 2));
+		}
+		for (int32 Index = From; Index < End; ++Index)
+		{
+			UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+			for (int32 Column = 0; Column < Starts.Num(); ++Column)
+			{
+				UHorizontalBoxSlot* CellSlot = AddH(*Row, Text(Tree, CellOf(Index, Column), EFont::Body, 14.0f, Ink), 8.0f, true);
+				FSlateChildSize Share(ESlateSizeRule::Fill);
+				Share.Value = Weights[Column];
+				CellSlot->SetSize(Share);
+				CellSlot->SetVerticalAlignment(VAlign_Top);
+			}
+			AddV(Box, Row, 3.0f);
+		}
+		return true;
+	}
+
+	void AddLines(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper, TFunction<bool(const FString&)> Own)
+	{
+		// The text as it is: its indent kept, its tables (columns aligned with spaces) in a monospaced face, its
+		// headings (a line that ends in ':' or is in capitals) in the titles' face.
+		const TCHAR* Ink = bOnPaper ? TEXT("tinta") : TEXT("texto");
+		for (int32 Index = From; Index < Lines.Num(); ++Index)
+		{
+			const FString& Line = Lines[Index];
+			const FString Trimmed = Line.TrimStart();
+			if (Trimmed.IsEmpty())
+			{
+				AddV(Box, Tree.ConstructWidget<USpacer>(USpacer::StaticClass()), 6.0f);
+				continue;
+			}
+			if (IsTabular(Line))
+			{
+				int32 End = Index + 1;
+				while (End < Lines.Num() && Runs(Lines[End].TrimStart(), 2).Num() >= 3) // a long first cell leaves two spaces
+				{
+					++End;
+				}
+				if (AddColumns(Tree, Box, Lines, Index, End, Ink))
+				{
+					Index = End - 1;
+					continue;
+				}
+			}
+			if (Own && Own(Line))
+			{
+				continue;
+			}
+			const int32 Indent = Line.Len() - Trimmed.Len();
+			UTextBlock* Written = nullptr;
+			if (IsTabular(Line))
+			{
+				Written = Text(Tree, Line, EFont::Mono, 12.0f, Ink, false);
+			}
+			else if (Indent == 0 && (Trimmed.EndsWith(TEXT(":")) || (Trimmed.Len() > 3 &&
+				Trimmed.Left(4).Equals(Trimmed.Left(4).ToUpper(), ESearchCase::CaseSensitive) &&
+				!Trimmed.Left(4).Equals(Trimmed.Left(4).ToLower(), ESearchCase::CaseSensitive))))
+			{
+				Written = Text(Tree, Trimmed, EFont::Title, 14.0f, bOnPaper ? TEXT("tinta_titulo") : TEXT("ocre"), true, 80);
+			}
+			else
+			{
+				Written = Text(Tree, Trimmed, EFont::Body, 14.0f, Ink);
+			}
+			UVerticalBoxSlot* LineSlot = AddV(Box, Written, 3.0f);
+			LineSlot->SetPadding(FMargin(IsTabular(Line) ? 0.0f : 6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
+		}
+	}
+
+	// The provisional portraits (Xoan; game/Fuentes/Retratos/manifiesto.json "eleccion"): by sex and band of age, always
+	// the same one for a person until she grows out of the band.
+	FString PortraitName(int32 Person, bool bMale, int32 AgeYears)
+	{
+		struct FBand
+		{
+			FString Name;
+			int32 From = 0;
+			int32 To = 0;
+		};
+		static TArray<FBand> Bands;
+		static TMap<FString, TArray<FString>> Faces; // "F/adulto"
+		static bool bRead = false;
+		if (!bRead)
+		{
+			bRead = true;
+			FString Json;
+			TSharedPtr<FJsonObject> Root;
+			const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Fuentes"), TEXT("Retratos"), TEXT("manifiesto.json"));
+			if (FFileHelper::LoadFileToString(Json, *Path) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) && Root.IsValid())
+			{
+				for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("bandas")))
+				{
+					const TSharedPtr<FJsonObject> One = Value->AsObject();
+					Bands.Add({One->GetStringField(TEXT("banda")), One->GetIntegerField(TEXT("edad_min")), One->GetIntegerField(TEXT("edad_max"))});
+				}
+				for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("retratos")))
+				{
+					const TSharedPtr<FJsonObject> One = Value->AsObject();
+					Faces.FindOrAdd(One->GetStringField(TEXT("sexo")) + TEXT("/") + One->GetStringField(TEXT("banda"))).Add(One->GetStringField(TEXT("nombre")));
+				}
+			}
+		}
+		for (const FBand& Band : Bands)
+		{
+			const TArray<FString>* Among = AgeYears >= Band.From && AgeYears <= Band.To ? Faces.Find(FString(bMale ? TEXT("M/") : TEXT("F/")) + Band.Name) : nullptr;
+			if (Among != nullptr && Among->Num() > 0)
+			{
+				return (*Among)[static_cast<int32>((static_cast<uint32>(Person) * 2654435761u) % static_cast<uint32>(Among->Num()))];
+			}
+		}
+		return FString();
+	}
+
+	UWidget* Portrait(UWidgetTree& Tree, int32 Person, bool bMale, int32 AgeYears, float Size)
+	{
+		const FString Name = PortraitName(Person, bMale, AgeYears);
+		UTexture2D* Face = Name.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Game/Interfaz/Retratos/T_%s.T_%s"), *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UOverlay* Ring = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		Ring->SetVisibility(ESlateVisibility::HitTestInvisible);
+		UWidget* Inside = nullptr;
+		if (Face != nullptr)
+		{
+			UImage* Image = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+			FSlateBrush Round;
+			Round.SetResourceObject(Face);
+			Round.ImageSize = FVector2D(Size * 0.82, Size * 0.82);
+			Round.DrawAs = ESlateBrushDrawType::RoundedBox;
+			Round.OutlineSettings.RoundingType = ESlateBrushRoundingType::HalfHeightRadius;
+			Image->SetBrush(Round);
+			Inside = Image;
+		}
+		else
+		{
+			Inside = Icon(Tree, TEXT("ic_gente"), Size * 0.46f, TEXT("texto_suave"));
+		}
+		UOverlaySlot* InsideSlot = Ring->AddChildToOverlay(Inside);
+		InsideSlot->SetHorizontalAlignment(HAlign_Center);
+		InsideSlot->SetVerticalAlignment(VAlign_Center);
+		UImage* Rim = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+		Rim->SetBrush(BrushSized(TEXT("ficha_retrato_aro"), Size, Size));
+		Ring->AddChildToOverlay(Rim);
+		return Ring;
+	}
+
+	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
+		UVerticalBox*& OutBody, UVerticalBox*& OutFooter)
+	{
+		USizeBox* Size = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass());
+		Size->SetWidthOverride(Width);
+		Size->SetMaxDesiredHeight(MaxHeight);
+		UOverlay* Layers = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		Size->SetContent(Layers);
+		UBackgroundBlur* Blur = Tree.ConstructWidget<UBackgroundBlur>(UBackgroundBlur::StaticClass());
+		Blur->SetBlurStrength(10.0f);
+		UOverlaySlot* BlurSlot = Layers->AddChildToOverlay(Blur);
+		BlurSlot->SetPadding(FMargin(8.0f));
+		BlurSlot->SetHorizontalAlignment(HAlign_Fill);
+		BlurSlot->SetVerticalAlignment(VAlign_Fill);
+		UBorder* Border = Tree.ConstructWidget<UBorder>(UBorder::StaticClass());
+		Border->SetBrush(Brush(TEXT("panel_cristal")));
+		Border->SetPadding(FMargin(36.0f, 28.0f)); // clear of the rosettes of its corners
+		UOverlaySlot* BorderSlot = Layers->AddChildToOverlay(Border);
+		BorderSlot->SetHorizontalAlignment(HAlign_Fill);
+		BorderSlot->SetVerticalAlignment(VAlign_Fill);
+		UScrollBox* Scroll = Tree.ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+		UVerticalBox* Column = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		Border->SetContent(Column);
+		AddV(*Column, Scroll)->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		OutFooter = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		AddV(*Column, OutFooter);
+		OutBody = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		Scroll->AddChild(OutBody);
+		Place(Canvas, Size, FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? 1.0 : 0.0, 0.0), FVector2D(bRight ? -16.0 : 16.0, Top));
+		return Size;
 	}
 
 	UWidget* Band(UWidgetTree& Tree)

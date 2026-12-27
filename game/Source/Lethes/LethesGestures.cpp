@@ -79,6 +79,9 @@ bool FLethesGestures::Load(const FString& Path)
 			FString Animation; // null in the file: stays empty
 			Record->TryGetStringField(TEXT("animacion"), Animation);
 			Animations.Add(FName(*Id), Animation);
+			FString Object;
+			Record->TryGetStringField(TEXT("objeto"), Object);
+			Objects.Add(FName(*Id), Object);
 			int32 MinYears = 0;
 			FString Younger;
 			if (Record->TryGetNumberField(TEXT("edad_minima"), MinYears) && Record->TryGetStringField(TEXT("menor"), Younger))
@@ -105,6 +108,7 @@ bool FLethesGestures::Load(const FString& Path)
 			}
 			FRow Row;
 			Row.Gesture = FName(*Gesture);
+			Record->TryGetStringField(TEXT("objeto"), Row.Object);
 			LethesGestureRules::ReadMap(Record, TEXT("por_franja"), Row.BySlot);
 			LethesGestureRules::ReadMap(Record, TEXT("por_tarea"), Row.ByTask);
 			LethesGestureRules::ReadMap(Record, TEXT("por_sitio"), Row.BySite);
@@ -210,6 +214,18 @@ FName FLethesGestures::GestureOf(const FQuery& Query) const
 		}
 	}
 	return Gesture;
+}
+
+FString FLethesGestures::ObjectOf(FName Gesture, FName Activity) const
+{
+	const FRow* Row = ByActivity.Find(Activity);
+	// The activity's own only while its gesture is hers (not asleep, nor eating).
+	if (Row != nullptr && !Row->Object.IsEmpty() && Row->Gesture == Gesture)
+	{
+		return Row->Object;
+	}
+	const FString* Object = Objects.Find(Gesture);
+	return Object != nullptr ? *Object : FString();
 }
 
 FString FLethesGestures::AnimationOf(FName Gesture) const

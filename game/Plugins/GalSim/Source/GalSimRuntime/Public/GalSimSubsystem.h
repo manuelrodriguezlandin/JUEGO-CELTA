@@ -49,7 +49,11 @@ public:
 	bool StartLife(int32 Seed = 42);
 
 	UFUNCTION(BlueprintPure, Category = "GalSim")
-	bool IsLife() const { return bLifeMode; }
+	bool IsLife() const { return bLifeMode || bLed; } // the day is lived slot by slot in a person
+
+	// The same in El comun: a person taken with «llevar», until «soltar» (U4 criterion 1).
+	UFUNCTION(BlueprintPure, Category = "GalSim")
+	bool IsLedInCommon() const { return bLed; }
 
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	void StopSimulation();
@@ -91,6 +95,9 @@ public:
 	// move the time).
 	UFUNCTION(BlueprintCallable, Category = "GalSim|Clock")
 	void SetSpeedMode(EGalSimSpeed Mode);
+
+	// Tests only (primera.ps1 -Recorrido dias:60): that many days as fast as the worker goes, whatever they bring.
+	void SkipDays(int32 Days);
 
 	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
 	EGalSimSpeed GetSpeedMode() const { return SpeedMode; }
@@ -261,6 +268,7 @@ private:
 	FString DataDirectory;
 	bool bInitialized = false;
 	bool bLifeMode = false;
+	bool bLed = false;
 	EGalSimSpeed SpeedMode = EGalSimSpeed::Normal;
 	EGalSimSpeed SpeedBeforePause = EGalSimSpeed::Normal;
 	int32 StopsSeen = 0;

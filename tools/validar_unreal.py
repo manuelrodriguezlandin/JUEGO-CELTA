@@ -23,6 +23,7 @@ What the cloud can check before the first build on the PC:
 - the animal kinds of LethesAnimal.cpp (U2) are the meshes of game/Fuentes/Animales/manifiesto.json with
   its skeleton, sizes, number of coats, walking speed and animations (only a note while the manifest is
   not in this branch);
+- game/Datos/campos.json: every crop of the food with its season, its pieces of each stage and its colours;
 - game/Datos/gestos.json (U2-U3): every activity of data/actividades.json has its gesture, every gesture
   named is defined, "estar", "trabajar" and the twelve of U3a are there, the tasks and slots of the
   overrides exist (P1322: "por_sitio" by site of data/zonas.json or place), the minimum ages carry the
@@ -36,6 +37,8 @@ What the cloud can check before the first build on the PC:
   game/Fuentes/Interiores/manifiesto.json has its three FBX and a state (ambos, dia, noche), the two
   states are described, and every row of the layout points at a piece of Interiores, Objetos or Herramientas, inside
   the hut, with the Unreal location (Y flipped);
+- the sites of the huts (LethesSites.cpp) and the footprints of a theft (LethesTracks.cpp) against the manifests
+  of game/Fuentes/Solares and Huellas (docs/tareas-pc.md 3.29 and 3.30);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
@@ -67,6 +70,7 @@ ENGINE_PLUGINS = {
     "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
     "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
+    "AndroidFileServer": "off: on by default, it writes a security token in DefaultEngine.ini, and the repository is public",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
 TOOLS_UNREAL = ROOT / "tools" / "unreal"
@@ -389,6 +393,40 @@ def check_interiors() -> None:
                 problem(f"{where}: distribución {size}: {name}: «estado» debe ser ambos o dia, velada y noche con +")
 
 
+CAMPOS = GAME / "Fuentes" / "Campos" / "manifiesto.json"
+CAMPOS_ANO = GAME / "Datos" / "campos.json"
+
+
+def check_fields() -> None:
+    """The year of the fields (docs/tareas-pc.md 3.24): every crop of the food has its season and, in the manifest of
+    Campos, its piece of each stage and its colours."""
+    if not CAMPOS.is_file():
+        return
+    where = CAMPOS_ANO.relative_to(ROOT)
+    if not CAMPOS_ANO.is_file():
+        problem(f"{where}: no existe (el aspecto de los campos a lo largo del año)")
+        return
+    year, manifest = load_json(CAMPOS_ANO), load_json(CAMPOS)
+    names = re.search(r"kCropNames = \{([^}]*)\}", (ROOT / "sim" / "include" / "galsim" / "food.hpp").read_text(encoding="utf-8"))
+    crops = re.findall(r'"(\w+)"', names.group(1)) if names else []
+    if sorted(crops) != sorted(year.get("cultivos", {})):
+        problem(f"{where}: «cultivos» no son los de la comida del núcleo ({crops})")
+    if any(season not in ("invierno", "primavera") for season in year.get("cultivos", {}).values()):
+        problem(f"{where}: un cultivo es de «invierno» o de «primavera»")
+    food = {r.get("id"): r.get("valor") for r in load_json(ROOT / "data" / "comida.json").get("registros", [])}
+    person = food.get("superficie_invierno_persona", 0) + food.get("superficie_primavera_persona", 0)
+    if abs(year.get("ha_persona", 0) - person) > 0.005:
+        problem(f"{where}: ha_persona {year.get('ha_persona')} no es lo que siembra una persona en comida.json ({person:.2f})")
+    stages = {(p.get("especie"), p.get("estado")) for p in manifest.get("piezas", []) if p.get("obra") in ("cultivo", "campo_suelo")}
+    want = {(None, "cavada"), (None, "sembrada")} | {(c, s) for c in crops for s in ("brote", "crecido", "maduro", "segado", "rastrojo")}
+    for species, stage in sorted(want - stages, key=str):
+        problem(f"{CAMPOS.relative_to(ROOT)}: falta la pieza de {species or 'la tierra'} en {stage}")
+    colours = manifest.get("maestro_cultivo", {}).get("colores_cultivo", {})
+    for crop in crops:
+        if f"cultivo_{crop}" not in colours:
+            problem(f"{CAMPOS.relative_to(ROOT)}: sin los colores de {crop}")
+
+
 def check_gestures() -> None:
     """The activity -> gesture table of the game layer (U2-U3)."""
     if not GESTOS.is_file():
@@ -453,6 +491,9 @@ def check_gestures() -> None:
         for key in row.get("por_sitio", {}):
             if key not in sites and key not in places:
                 problem(f"{where}: {row.get('actividad')}: {key} no es un sitio de data/zonas.json ni un lugar de data/actividades.json")
+        thing = row.get("objeto")
+        if thing and pieces is not None and thing not in pieces:
+            problem(f"{where}: {row.get('actividad')} lleva {thing}, que no es una pieza de los objetos")
         for name in names:
             if name not in defined:
                 problem(f"{where}: {row.get('actividad')} usa el gesto {name}, que no está en «gestos»")
@@ -491,6 +532,28 @@ def check_gestures() -> None:
             problem(f"{where}: el caso {name}: parte_inicial {share!r} no está entre 0 y 1")
 
 
+SOLARES = GAME / "Fuentes" / "Solares" / "manifiesto.json"
+HUELLAS = GAME / "Fuentes" / "Huellas" / "manifiesto.json"
+SITE_ROW = re.compile(r'\{TEXT\("(SM_Solar_Remate_\w+)"\), 0x([0-9a-f]{6})\},')
+PRINT_ROW = re.compile(r'\{TEXT\("(\w+)"\), ([\d.]+), [\d.]+, [\d.]+\},')
+
+
+def check_sites_and_tracks() -> None:
+    """The looks of LethesSites.cpp are «estados_solar» of Solares (docs/tareas-pc.md 3.30) and the prints of
+    LethesTracks.cpp, the pieces of Huellas with their «calca_cm» (3.29)."""
+    code = GAME / "Source" / "Lethes" / "LethesSites.cpp"
+    if SOLARES.is_file() and code.is_file():
+        states = load_json(SOLARES).get("estados_solar", {})
+        want = [(states[s]["remate"], states[s]["color_cordel"].lstrip("#")) for s in ("bueno", "sirve", "malo")]
+        if SITE_ROW.findall(code.read_text(encoding="utf-8")) != want:
+            problem(f"LethesSites.cpp: la tabla Looks no es «estados_solar» del manifiesto de los solares ({want})")
+    code = GAME / "Source" / "Lethes" / "LethesTracks.cpp"
+    if HUELLAS.is_file() and code.is_file():
+        want = [(p["nombre"], p["calca_cm"][0]) for p in load_json(HUELLAS).get("piezas", [])]
+        if [(n, float(c)) for n, c in PRINT_ROW.findall(code.read_text(encoding="utf-8"))] != want:
+            problem(f"LethesTracks.cpp: la tabla Kinds no son las piezas del manifiesto de las huellas ({want})")
+
+
 FADE = re.compile(r'const FName ALethesPerson::FadeParameter\(TEXT\("(\w+)"\)\);')
 
 
@@ -511,6 +574,9 @@ def check_maps() -> None:
     ini = GAME / "Config" / "DefaultEngine.ini"
     if not ini.is_file():
         return
+    if "SecurityToken" in ini.read_text(encoding="utf-8"):
+        problem("DefaultEngine.ini: lleva lo que añade el editor (AndroidFileServer, con una clave): apártalo con "
+                "git stash o git checkout antes de subir; el repositorio es público")
     scripts = " ".join(p.read_text(encoding="utf-8") for p in sorted(TOOLS_UNREAL.glob("*.py")))
     for key, value in re.findall(r"^\s*(EditorStartupMap|GameDefaultMap)\s*=\s*(\S+)", ini.read_text(encoding="utf-8"),
                                  re.MULTILINE):
@@ -568,6 +634,13 @@ def check_terrain() -> None:
         for shape, metres in cull.items():
             if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
                 problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
+    colours = bake_dir / "colores_juego.json"
+    shades = load_json(colours).get("capas", {}) if colours.is_file() else {}
+    if set(shades) != {layer.get("capa") for layer in doc.get("capas", [])}:
+        problem("colores_juego.json: debe tener dos tonos para cada capa de terreno.json")
+    for layer, pair in shades.items():
+        if len(pair) != 2 or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in pair):
+            problem(f"colores_juego.json: {layer} son dos tonos sRGB de 0 a 255")
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
@@ -699,7 +772,8 @@ UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-
 UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
                      "casilla_")
-UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp")
+UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
+              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
 
@@ -812,6 +886,25 @@ def check_ui_code() -> None:
             problem(f"LethesHut.cpp: VariedPieces no son las piezas con «variante_de» del manifiesto de las cabañas ({bases})")
 
 
+def check_map() -> None:
+    """The map of the person of Una vida (menus.md 20.3; tools/unreal/mapa_persona.py, LethesMapWidget.cpp)."""
+    folder = GAME / "Fuentes" / "Mapa"
+    manifest = folder / "manifiesto.json"
+    if not manifest.is_file():
+        problem("Fuentes/Mapa/manifiesto.json: no existe (tools/unreal/mapa_persona.py)")
+        return
+    data = load_json(manifest)
+    views = data.get("vistas", {})
+    if set(views) != {"castro", "alrededores"}:
+        problem("Fuentes/Mapa/manifiesto.json: las vistas son «castro» y «alrededores» (LethesMapWidget.cpp)")
+    for name, view in views.items():
+        if not all(isinstance(view.get(key), (int, float)) for key in ("oeste_m", "norte_m", "lado_m")) or view["lado_m"] <= 0:
+            problem(f"Fuentes/Mapa/manifiesto.json: la vista {name} no dice qué metros cubre")
+    for file in [data.get("piel", ""), *(view.get("archivo", "") for view in views.values())]:
+        if not file or not (folder / file).is_file():
+            problem(f"Fuentes/Mapa: falta {file or 'un archivo'}")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -842,6 +935,8 @@ def main() -> int:
             enabled.add(name)
         if name not in plugin_names and name not in ENGINE_PLUGINS:
             problem(f"Lethes.uproject: el plugin {name} no está en game/Plugins ni en ENGINE_PLUGINS")
+    if "AndroidFileServer" in enabled or not any(e.get("Name") == "AndroidFileServer" for e in project.get("Plugins", [])):
+        problem("Lethes.uproject: AndroidFileServer debe ir desactivado (escribe una clave en DefaultEngine.ini)")
     for name in REQUIRED_PLUGINS:
         if name not in enabled:
             problem(f"Lethes.uproject: falta activar {name} (lo necesitan los scripts de tools/unreal)")
@@ -900,9 +995,12 @@ def main() -> int:
     check_gestures()
     check_hand_tools()
     check_interiors()
+    check_fields()
+    check_sites_and_tracks()
     check_fade()
     check_ui_kit()
     check_ui_code()
+    check_map()
 
     if problems:
         for text in problems:

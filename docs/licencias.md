@@ -256,6 +256,12 @@ Mapa de alturas de 16 bits sacado del **MDT05 del IGN** (CC BY 4.0, ya en la tab
 ### Relieve lejano de Unreal, la comarca hasta el horizonte (`tools/unreal/heightmap_lejano.py`, `relieve_lejano.py`, `game/Content/Terreno/comarca_{a,b,c}.png`, 2026-12-19)
 Tres mapas de alturas de 16 bits sacados del **MDT25** (±21 km, cobertura `Elevacion4258_25`) y del **MDT200** (±65 km, `Elevacion4258_200`) del IGN, CC BY 4.0, ya en las tablas de arriba; remuestreados a 25, 100 y 400 m con un filtro propio (numpy). Donde la malla del IGN vale 0 sin ser mar abierto (Portugal, en la esquina sureste de la rejilla de 400 m, fuera de la vista del castro) se rellena con la media de la tierra de alrededor: [RECONSTRUCCIÓN], anotada en `comarca.json`. Atribución en los créditos del juego: «MDT25 y MDT200 © Instituto Geográfico Nacional, CC BY 4.0; modificados (remuestreados, curvatura terrestre)». La malla, sus anillos, la costura con el relieve fino y la vista previa (`tools/render/comarca_previa.py`, `docs/capturas/render/comarca-*.jpg`) son **material propio**.
 
+### Árboles y suelo provisionales de Unreal (`tools/unreal/arboles_crear.py`, `terreno_nivel.py`, 2026-12-27)
+Mallas, textura de hojas y ruido del suelo hechos por guion: material propio, sin terceros.
+
+### Mapa de la persona en Unreal (`tools/unreal/mapa_persona.py`, `game/Fuentes/Mapa/`, 2026-12-27)
+Dibujo propio hecho por guion sobre el mapa de alturas del **MDT05 del IGN** y las capas del suelo de arriba (CC BY 4.0, la misma atribución). La piel, los árboles y los trazos son material propio.
+
 ### Relieve del año 1 de Castrolandín (`tools/unreal/relieve_ano1.py`, `game/Content/Terreno/castrolandin_1009_ano1.png` y `castrolandin_1009_huellas.png`, 2026-12-19)
 Diferencia de 16 bits sobre el mapa de alturas del **MDT05 del IGN** de arriba (CC BY 4.0). Las líneas de carreteras y pistas salen de la **red de transporte del IGN** (WMS INSPIRE `servicios.idee.es/wms-inspire/transportes`, capa `TN.RoadTransportNetwork.RoadLink`) y los ríos, de las líneas azules del **mapa IGN Base** (WMS `www.ign.es/wms-inspire/ign-base`, capa `IGNBaseTodo-nofondo`), los dos productos del IGN con CC BY 4.0, rasterizados a la malla de 2 m (`castrolandin_1009_huellas.png`). El relleno del año 1 (y la zanja de `--zanja`, para el capítulo 4) son **material propio** (numpy). Atribución en los créditos del juego: «MDT05 y red de transporte © Instituto Geográfico Nacional, CC BY 4.0; modificados (relieve del 300 a. C. reconstruido)».
 

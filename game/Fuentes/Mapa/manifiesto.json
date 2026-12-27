@@ -1,0 +1,19 @@
+{
+ "que": "El mapa de la persona de Una vida (menus.md §20.3), dibujado por tools/unreal/mapa_persona.py; no editar a mano.",
+ "vistas": {
+  "alrededores": {
+   "archivo": "alrededores.png",
+   "oeste_m": -921.0,
+   "norte_m": 601.0,
+   "lado_m": 2016.0
+  },
+  "castro": {
+   "archivo": "castro.png",
+   "oeste_m": -190.0,
+   "norte_m": 180.0,
+   "lado_m": 360.0
+  }
+ },
+ "piel": "piel.png",
+ "huella": "05fdf2a97e7c3686"
+}

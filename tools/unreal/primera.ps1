@@ -18,6 +18,19 @@
 # 17.4); calma|viento|orballo|lluvia|temporal (and orballo_viento, lluvia_viento) fix one bed for a
 # listening test (the level is built with it and the game gets -LethesTiempo=<it>).
 # -Seguir <id> makes the camera follow that person from the start (P1320; docs/tareas-pc.md 3.22, DU3).
+# -Altura <m>, -Angulo <deg below the horizon> and -Mirar <east>,<north> (m from the croa) start the camera close
+# (with -Command, not -File, so that PowerShell reads the pair); -Rumbo 168 turns the camera
+# to that compass bearing; -Recorrido castro+zonas+persona:18+clic+rueda opens the
+# interface step by step from second 15 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
+# (primera_juego_02.png, _03...). -SinVentana draws off screen: nobody's mouse or keys can change the pictures of a tour.
+# -SinParar: the clock does not wait on the day of the huts (always so with -Recorrido, -Seguir, -Velocidad or -SinVentana).
+# In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), arriba (over the fields),
+# zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
+# In Una vida: elegir:2, tecla:W:2 (that key held two seconds), raton:30:-10 (the mouse, degrees right and up), orden:dias_60; and
+# anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
+# -Semilla <n>: another game (default 42).
+# -Pruebas: the commands of galsim_texto --pruebas in -Recorrido (orden:robo-forzado_Veroblius).
+# -SinCifras: no frame figures on the pictures (and no measure).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
@@ -54,8 +67,19 @@ param(
     [ValidateSet("1", "2", "3", "aviso")]
     [string]$Velocidad = "1",
     [int]$Seguir = 0,
+    [double]$Altura = 0,
+    [double]$Angulo = 0,
+    [double]$Rumbo = -1,
+    [double[]]$Mirar = @(0, 0),
+    [int]$CapturaCada = 0,
+    [string]$Recorrido = "",
+    [switch]$SinVentana,
+    [switch]$SinParar,
     [switch]$Vida,
+    [int]$Semilla = 0,
+    [switch]$Pruebas,
     [switch]$Info,
+    [switch]$SinCifras,
     [switch]$Portatil,
     [int]$ResX = 0,
     [int]$ResY = 0,
@@ -226,7 +250,8 @@ function Invoke-Juego {
     $Start = Get-Date
     $Exec = @(Get-QualityCommands $Calidad)
     if ($Portatil) { $Exec += $LaptopCommands }
-    $Exec += @("stat fps", "stat unit", "CsvProfile Frames=1800") + $Echoed
+    if (-not $SinCifras) { $Exec += @("stat fps", "stat unit") }
+    $Exec += $(if ($SinCifras) { $Echoed } else { @("CsvProfile Frames=1800") + $Echoed })
     $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", ("-ResX=" + $ResX), ("-ResY=" + $ResY), "-nosplash",
         ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $RunName),
         "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))
@@ -234,7 +259,21 @@ function Invoke-Juego {
     if ($Tiempo -ne "nucleo") { $Arguments += ("-LethesTiempo=" + $Tiempo) }
     if ($Velocidad -ne "1") { $Arguments += ("-LethesVelocidad=" + $Velocidad) }
     if ($Seguir -gt 0) { $Arguments += ("-LethesSeguir=" + $Seguir) }
+    $Dot = [Globalization.CultureInfo]::InvariantCulture
+    if ($Angulo -gt 0) { $Arguments += ("-LethesAngulo=" + $Angulo.ToString($Dot)) }
+    if ($Rumbo -ge 0) { $Arguments += ("-LethesRumbo=" + $Rumbo.ToString($Dot)) }
+    if ($Altura -gt 0) {
+        $Arguments += @(("-LethesAltura=" + $Altura.ToString($Dot)), ("-LethesEste=" + $Mirar[0].ToString($Dot)),
+            ("-LethesNorte=" + $Mirar[1].ToString($Dot)))
+    }
+    if ($CapturaCada -gt 0) { $Arguments += ("-LethesCapturaCada=" + $CapturaCada) }
+    if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
+    if ($SinVentana) { $Arguments += "-RenderOffscreen" }
     if ($Vida) { $Arguments += "-LethesVida" }
+    if ($Pruebas) { $Arguments += "-LethesPruebas" }
+    if ($Semilla -gt 0) { $Arguments += "-LethesSemilla=" + $Semilla }
+    # The day of the huts the clock waits for the player to choose their sites: not in a measure nor a tour.
+    if ($Recorrido -ne "" -or $Seguir -gt 0 -or $Velocidad -ne "1" -or $SinVentana -or $SinParar) { $Arguments += "-LethesSinParar" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {
         Write-Host ("   Modo portatil (0090): calidad baja, DirectX 11, " + $ResX + "x" + $ResY + ", sin Nanite, texturas a la mitad, " +

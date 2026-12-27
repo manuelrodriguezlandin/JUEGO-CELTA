@@ -708,6 +708,18 @@ uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, gal
     return static_cast<uint32_t>(houses.size());
 }
 
+int galsim_world_crop(const galsim_world* world, uint32_t crop, galsim_crop* out) {
+    if (world == nullptr || world->food == nullptr || crop >= GALSIM_CROPS || out == nullptr) return 0;
+    const galsim::FoodSystem::CropDays days = world->food->crop_days(crop);
+    *out = {days.sow, days.harvest};
+    return 1;
+}
+
+size_t galsim_world_crop_label(const galsim_world* world, uint32_t crop, char* out, size_t capacity) {
+    if (world == nullptr || world->food == nullptr || crop >= GALSIM_CROPS) return 0;
+    return copy_text(std::string(galsim::food_code::kCropNames[crop]), out, capacity);
+}
+
 uint32_t galsim_world_mountain(const galsim_world* world, galsim_mountain_node* out, uint32_t capacity) {
     if (world == nullptr || world->mountain == nullptr) return 0;
     const galsim::MountainSystem& m = *world->mountain;

@@ -437,7 +437,10 @@ TEST_CASE("0085 P1411: the enclosure at night: a theft heard is cut there; what 
         for (int d = 0; d < 6 * 365; ++d) {
             s.world->step_days(1);
             const std::int64_t today = s.world->days_elapsed();
-            for (const Event& e : s.world->events().between(today, today)) {
+            // A copy: the days stepped below may move the log.
+            const auto log = s.world->events().between(today, today);
+            const std::vector<Event> night(log.begin(), log.end());
+            for (const Event& e : night) {
                 if (e.kind != event_kind::kPenTheft) continue;
                 ++pens;
                 // The theft heard of that night, of that house and neighbour.

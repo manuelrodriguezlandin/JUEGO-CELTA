@@ -434,6 +434,22 @@ struct GALSIMRUNTIME_API FGalSimHouse
 	bool bMourningFirstDay = false;
 };
 
+// A crop of the food (galsim_world_crop): its code is its index in FGalSimHouse::SownM2.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCrop
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FName Label; // data/cultivos.json
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 SowDay = 0; // days of the year, as FGalSimDate::DayOfYear
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 HarvestDay = 0;
+};
+
 // Block 1: a node of the mountain (galsim_world_mountain).
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimMountainNode
@@ -1178,6 +1194,11 @@ enum class EGalSimSheet : uint8
 	Assembly = 18,
 	Orders = 19,
 	Plan = 20,
+	Sites = 21,
+	Thefts = 22,
+	Me = 23,
+	Home = 24,
+	Known = 25,
 };
 
 USTRUCT(BlueprintType)
@@ -1376,6 +1397,10 @@ struct GALSIMRUNTIME_API FGalSimLife
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bDead = false;
 
+	// The thefts of her house, not known yet, that she decides on (their numbers in «robos», EGalSimSheet::Thefts).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Thefts;
+
 	// The last view (slot or night), part by part: 0 header, 1 scene, 2 expected, 3 dawn, 4 state, 5 people, 6 prompt.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 ViewNumber = 0;
@@ -1395,6 +1420,10 @@ struct GALSIMRUNTIME_API FGalSimLife
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimApproach> Approaches;
+
+	// Whom she sees from her own eyes, by person id (P53): «Camalus, tu tío».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TMap<int32, FString> LookedAt;
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimTalk> Talks;
@@ -1458,6 +1487,94 @@ struct GALSIMRUNTIME_API FGalSimSitesView
 	TArray<FGalSimSitePlot> Plots; // every solar of the castro for every house of the card
 };
 
+// The zones on the ground (galsim_game_zones): one open, or marked for tomorrow (Id 0).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimZone
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Id = 0; // "zona quitar <id>"; 0 marked for tomorrow
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 House = 0; // a field: the house that took it (tomorrow's: that it is offered to); 0 none
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Kind = 0; // GALSIM_ZONE_FIELD, PASTURE, WOOD, HUNT, FISH, GATHER, STONE
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 People = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bStopped = false;
+};
+
+// The zones of El comun with the text's words, to paint and mark them on the ground (in Una vida, only SiteNames).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimZonesView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimZone> Zones;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> KindNames; // by kind
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> KindWords; // by kind, for the command: "zona <kind word> <site name> [house id]"
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> SiteNames; // by site
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> KindsOpen; // by site: bit k, kind k can still be marked there
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Sheets; // by site: what the text says of it
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses; // whom a field can be offered to, and how the text names each
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> HouseNames;
+};
+
+// A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
+// robbed: the text says it when the castro knows it.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimTheft
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Day = 0; // the night of the theft (days elapsed)
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Number = 0; // the number of "robos"
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 HouseMember = 0; // someone of the house robbed
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Trail = 255; // GALSIM_TRAIL_...: 0 to one neighbour, 4 wiped by the rain, 5 lost in the river, 6 not followed, 7 to several
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bRained = false; // that night or the morning after: the prints are not fresh
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Thieves = 0; // 0: unknown
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bOpen = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Heads; // that left the enclosure: cattle, sheep, goats, pigs
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -1470,6 +1587,7 @@ struct FGalSimSnapshot
 	FGalSimCastro Castro;                  // block 1: the player's castro
 	TArray<FGalSimHouse> Houses;           // block 1: in house-id order
 	TArray<FGalSimMountainNode> Mountain;  // block 1: patches and woods, fields, paths
+	TArray<FGalSimCrop> Crops;             // by crop code, the same every day
 	TArray<FName> SiteLabels;              // by site code (data/zonas.json), shared by every day
 	TArray<FName> SkillLabels;             // by skill code (data/habilidades.json)
 	// Work point of each site code (data/lugares_terreno.json "punto_trabajo"), in Unreal cm from the
@@ -1482,6 +1600,8 @@ struct FGalSimSnapshot
 	TArray<FGalSimLarderHouse> Larder;      // block 4: the lights of each house
 	FGalSimLarderView LarderView;           // D5: the larder v2, while watched (UGalSimSubsystem::WatchLarder)
 	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
+	FGalSimZonesView Zones;                 // the zones open or marked for tomorrow and the words of each site
+	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
 	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)

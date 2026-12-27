@@ -6,6 +6,10 @@
 #
 #   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1
 #
+# -Solo Campos (or "Campos,Animales") imports only those folders of game/Fuentes, in a few minutes; -Solo Materiales
+# only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute);
+# -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
+# -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1.
 # Runs tools/unreal/cabanas_importar.py inside the full editor with no window
 # (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
 # the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
@@ -16,7 +20,8 @@
 # Log: game\Saved\Logs\Cabanas.log. Windows PowerShell 5.1; this file must stay ASCII.
 param(
     [string]$Motor = $(if (Test-Path "$HOME\Epic Games\UE_5.9") { "$HOME\Epic Games\UE_5.9" } else { "C:\Program Files\Epic Games\UE_5.9" }),
-    [int]$Minutos = 20
+    [int]$Minutos = 40,
+    [string]$Solo = ""
 )
 $ErrorActionPreference = "Stop"
 $Raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -38,6 +43,7 @@ $Arguments = @(('"' + $Proyecto + '"'), "-RenderOffscreen", "-nosound",
                ('-ExecutePythonScript="' + $Script + '"'), "-unattended", "-nop4", "-nosplash", ('-abslog="' + $Log + '"'))
 Write-Host ("Importando las cabanas con " + $Cmd)
 $env:LETHES_SALIR = "1"     # cabanas_importar.py closes the editor when it ends
+$env:LETHES_SOLO = $Solo     # empty: every folder
 $Proc = Start-Process -FilePath $Cmd -ArgumentList $Arguments -PassThru -NoNewWindow
 if (-not $Proc.WaitForExit($Minutos * 60 * 1000)) {
     $Proc.Kill()

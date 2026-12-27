@@ -123,6 +123,9 @@ private:
 	void CaptureAndQuit();
 	float CaptureAfterSeconds = -1.0f;
 	float QuitAfterSeconds = -1.0f;
+	// -LethesCapturaCada=S: after the first, one more every S seconds (primera_juego_02.png, _03...).
+	float CaptureEverySeconds = 0.0f;
+	int32 CaptureCount = 0;
 	double FirstSnapshotSeconds = -1.0;
 	bool bCaptureRequested = false;
 	bool bQuitRequested = false;

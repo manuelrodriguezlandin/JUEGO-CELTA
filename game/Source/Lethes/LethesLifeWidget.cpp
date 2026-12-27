@@ -6,14 +6,16 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "InputCoreTypes.h"
 
 #include "GalSimSubsystem.h"
-#include "LethesUi.h"
 
 namespace LethesLifeLayout
 {
@@ -24,6 +26,14 @@ namespace LethesLifeLayout
 	constexpr float IconRadius = 168.0f;
 	constexpr float TextRadius = 205.0f;
 	constexpr double AnswerSeconds = 12.0;
+	constexpr int32 MaxAnswerLines = 6;
+	constexpr int32 ApproachFood = 4; // GALSIM_APPROACH_FOOD
+	constexpr float TheftsHeight = 430.0f; // the card of the thefts scrolls from here on
+
+	const FGalSimSheet* TheftSheet(const FGalSimSnapshot& Snapshot)
+	{
+		return Snapshot.Sheets.FindByPredicate([](const FGalSimSheet& Sheet) { return Sheet.Key.Kind == EGalSimSheet::Thefts && Sheet.bValid; });
+	}
 
 	UWidget* Panel(UWidgetTree& Tree, const TCHAR* Piece, const FMargin& Padding, UWidget* Content)
 	{
@@ -73,13 +83,28 @@ void ULethesLifeWidget::NativeOnInitialized()
 	BandPanel = BandSize;
 
 	// The answer of the last command (the text's words: «Le dices: ...», what they answer).
-	AnswerText = LethesUi::Text(*WidgetTree, FString(), EFont::Phrase, 17.0f, TEXT("texto"));
+	AnswerText = LethesUi::Text(*WidgetTree, FString(), EFont::Phrase, 17.0f, TEXT("texto"), false);
+	AnswerText->SetWrapTextAt(860.0f); // by itself it would wrap to the width of the last answer
 	USizeBox* AnswerSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	AnswerSize->SetMaxDesiredWidth(900.0f);
 	AnswerSize->SetContent(Panel(*WidgetTree, TEXT("cristal_simple"), FMargin(16.0f, 8.0f), AnswerText));
 	AnswerSize->SetVisibility(ESlateVisibility::Collapsed);
 	LethesUi::Place(*RootCanvas, AnswerSize, FVector2D(0.5, 1.0), FVector2D(0.5, 1.0), FVector2D(0.0, -250.0));
 	AnswerPanel = AnswerSize;
+
+	// The point and the name of whom she looks at, on the picture itself (P52: nothing else on screen).
+	PointText = LethesUi::Text(*WidgetTree, FString::Chr(static_cast<TCHAR>(0x00B7)), EFont::Body, 26.0f, TEXT("texto"), false);
+	LookedText = LethesUi::Text(*WidgetTree, FString(), EFont::Phrase, 19.0f, TEXT("texto"), false);
+	LookedKeyText = LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("e_hablar")), EFont::Body, 14.0f, TEXT("texto_suave"), false);
+	LethesUi::Place(*RootCanvas, PointText, FVector2D(0.5, 0.5), FVector2D(0.5, 0.5), FVector2D(0.0, 0.0));
+	LethesUi::Place(*RootCanvas, LookedText, FVector2D(0.5, 0.5), FVector2D(0.5, 0.0), FVector2D(0.0, 22.0));
+	LethesUi::Place(*RootCanvas, LookedKeyText, FVector2D(0.5, 0.5), FVector2D(0.5, 0.0), FVector2D(0.0, 48.0));
+	for (UTextBlock* Words : {PointText.Get(), LookedText.Get(), LookedKeyText.Get()})
+	{
+		Words->SetShadowOffset(FVector2D(1.0, 1.0));
+		Words->SetShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.8f));
+		Words->SetVisibility(ESlateVisibility::Collapsed);
+	}
 
 	BuildWheel();
 
@@ -88,6 +113,78 @@ void ULethesLifeWidget::NativeOnInitialized()
 	Picker->SetVisibility(ESlateVisibility::Collapsed);
 	LethesUi::Place(*RootCanvas, Picker, FVector2D(0.5, 0.5), FVector2D(0.0, 0.5), FVector2D(WheelSize * 0.5 + 24.0, 0.0));
 	PickerPanel = Picker;
+
+	UVerticalBox* Body = nullptr;
+	UVerticalBox* Footer = nullptr;
+	YouPanel = LethesUi::GlassPanel(*WidgetTree, *RootCanvas, true, 520.0f, 640.0f, 100.0f, Body, Footer);
+	YouBody = Body;
+	YouFooter = Footer;
+	YouPanel->SetVisibility(ESlateVisibility::Collapsed);
+}
+
+UWidget* ULethesLifeWidget::FaceOf(int32 PersonId, float Size) const
+{
+	const FGalSimPerson* Person = Shown.IsValid() ? Shown->People.FindByPredicate([PersonId](const FGalSimPerson& One) { return One.Id == PersonId; }) : nullptr;
+	return Person != nullptr ? LethesUi::Portrait(*WidgetTree, Person->Id, Person->bMale, Person->AgeYears, Size) : nullptr;
+}
+
+void ULethesLifeWidget::ToggleYou()
+{
+	if (!bYouOpen && (!Shown.IsValid() || Shown->Life.bChoosing || Shown->Life.Person == 0))
+	{
+		return;
+	}
+	bYouOpen = !bYouOpen;
+	if (bWheelOpen)
+	{
+		ToggleWheel();
+	}
+	YouPanel->SetVisibility(bYouOpen ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (bYouOpen)
+	{
+		RebuildYou(*Shown);
+	}
+}
+
+void ULethesLifeWidget::ShowYou(EGalSimSheet Tab)
+{
+	YouTab = Tab;
+	if (Shown.IsValid())
+	{
+		RebuildYou(*Shown);
+	}
+}
+
+void ULethesLifeWidget::RebuildYou(const FGalSimSnapshot& Snapshot)
+{
+	const FGalSimSheet* Sheet = Snapshot.Sheets.FindByPredicate([this](const FGalSimSheet& One) { return One.Key.Kind == YouTab && One.bValid; });
+	YouLines = Sheet != nullptr ? Sheet->Lines : TArray<FString>(); // the worker reads it once it is watched
+	YouBody->ClearChildren();
+	YouFooter->ClearChildren();
+	UHorizontalBox* Head = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	if (UWidget* Face = FaceOf(Snapshot.Life.Person, 96.0f))
+	{
+		LethesUi::AddH(*Head, Face, 14.0f);
+	}
+	LethesUi::AddH(*Head, LethesUi::Text(*WidgetTree, PersonName(Snapshot.Life.Person), EFont::Title, 26.0f, TEXT("texto"), true, 40), 0.0f, true)->SetVerticalAlignment(VAlign_Center);
+	LethesUi::AddV(*YouBody, Head, 8.0f);
+	UHorizontalBox* Tabs = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	const TPair<EGalSimSheet, const TCHAR*> Each[] = {{EGalSimSheet::Me, TEXT("tu_yo")}, {EGalSimSheet::Known, TEXT("tu_sabes")}, {EGalSimSheet::Home, TEXT("tu_casa")}};
+	for (const TPair<EGalSimSheet, const TCHAR*>& One : Each)
+	{
+		const EGalSimSheet Tab = One.Key;
+		ULethesButton* Button = ULethesButton::Make(*WidgetTree, Tab == YouTab ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), [this, Tab]() { ShowYou(Tab); });
+		Button->SetLabel(*WidgetTree, LethesUi::LabelString(One.Value), nullptr, 15.0f);
+		LethesUi::AddH(*Tabs, Button, 6.0f);
+	}
+	LethesUi::AddV(*YouBody, Tabs, 6.0f);
+	LethesUi::AddV(*YouBody, LethesUi::Band(*WidgetTree), 6.0f);
+	LethesUi::AddLines(*WidgetTree, *YouBody, YouLines);
+	ULethesButton* Close = ULethesButton::Make(*WidgetTree, TEXT("boton_secundario"), [this]() { ToggleYou(); });
+	Close->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("cerrar_i")), nullptr, 14.0f);
+	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	LethesUi::AddH(*Row, Close);
+	LethesUi::AddV(*YouFooter, Row);
 }
 
 void ULethesLifeWidget::BuildWheel()
@@ -127,7 +224,9 @@ void ULethesLifeWidget::BuildWheel()
 		Text->SetJustification(ETextJustify::Center);
 		UCanvasPanelSlot* TextSlot = Wheel->AddChildToCanvas(Text);
 		TextSlot->SetAlignment(FVector2D(0.5, 0.5));
-		TextSlot->SetPosition(Centre + Out * (TextRadius - 6.0));
+		// At the sides the words would run over the icon: under it instead.
+		const bool bSide = FMath::Abs(Out.Y) < 0.35;
+		TextSlot->SetPosition(bSide ? Centre + Out * (IconRadius - 18.0) + FVector2D(0.0, 34.0) : Centre + Out * (TextRadius - 6.0));
 		TextSlot->SetAutoSize(true);
 	}
 	HubText = LethesUi::Text(*WidgetTree, FString(), EFont::Body, 14.0f, TEXT("ocre"), true);
@@ -162,9 +261,44 @@ void ULethesLifeWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 		if (Answer.Number > ShownAnswer)
 		{
 			ShownAnswer = Answer.Number;
-			if (!Answer.Text.TrimStartAndEnd().IsEmpty())
+			// What the text answers before the new view: the view itself is already on screen part by part, and so is why
+			// the time was cut; the menu of words to type has its buttons.
+			TArray<FString> Lines;
+			Answer.Text.ParseIntoArrayLines(Lines);
+			FString Said;
+			for (const FString& Line : Lines)
 			{
-				AnswerText->SetText(FText::FromString(Answer.Text.TrimEnd()));
+				if (Line.StartsWith(FString::Chr(static_cast<TCHAR>(0x2014))))
+				{
+					break;
+				}
+				// Nor what the band says with its answers (the chat of the evening, at night).
+				const bool bInBand = Snapshot->Life.Talks.ContainsByPredicate([&Line](const FGalSimTalk& Talk)
+				{
+					return Talk.Answered == 0 && Talk.AnswerNumbers.Num() > 0 && !Talk.Said.IsEmpty() && Line.Contains(Talk.Said);
+				});
+				if (!bInBand && !LethesUi::IsTyped(Line) && !Line.Contains(TEXT("(responder ")) && !Line.StartsWith(TEXT("(Se corta el tiempo")))
+				{
+					const FString Help = FString(TEXT(" (escribe ")) + FString::Chr(static_cast<TCHAR>(0x00AB)) + TEXT("ayuda") + FString::Chr(static_cast<TCHAR>(0x00BB)) + TEXT(")");
+					Said += (Said.IsEmpty() ? FString() : FString(TEXT("\n"))) + Line.Replace(*Help, TEXT(""));
+				}
+			}
+			// Only the end of a long one (the days of «dias»).
+			TArray<FString> Kept;
+			Said.ParseIntoArrayLines(Kept);
+			if (Kept.Num() > MaxAnswerLines)
+			{
+				Kept.RemoveAt(0, Kept.Num() - MaxAnswerLines);
+				Said = FString::Join(Kept, TEXT("\n"));
+			}
+			if (Said.TrimStartAndEnd().IsEmpty())
+			{
+				AnswerUntil = 0.0;
+				AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+			}
+			else
+			{
+				AnswerText->SetText(FText::FromString(Said.TrimEnd()));
 				AnswerPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
 				AnswerUntil = Now + AnswerSeconds;
 			}
@@ -172,9 +306,26 @@ void ULethesLifeWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 	}
 	const FGalSimLife& Life = Snapshot->Life;
 	const int32 View = Life.bChoosing ? -2 - static_cast<int32>(Life.Cards.Num()) : Life.ViewNumber;
-	if (View != ShownView || Life.bChoosing)
+	int32 Answered = 0;
+	for (const FGalSimTalk& Talk : Life.Talks)
+	{
+		Answered += Talk.Answered != 0 ? 1 : 0;
+	}
+	const FGalSimSheet* Sheet = bTheftsOpen ? TheftSheet(*Snapshot) : nullptr;
+	const FGalSimSheet* You = bYouOpen ? Snapshot->Sheets.FindByPredicate([this](const FGalSimSheet& One) { return One.Key.Kind == YouTab && One.bValid; }) : nullptr;
+	if (bYouOpen && (Life.bChoosing || Life.Person == 0))
+	{
+		ToggleYou();
+	}
+	else if (You != nullptr && You->Lines != YouLines)
+	{
+		RebuildYou(*Snapshot);
+	}
+	const bool bTheftsRead = Sheet != nullptr && Sheet->Lines != TheftLines;
+	if (View != ShownView || Answered != ShownAnswered || Life.bChoosing || bTheftsRead)
 	{
 		ShownView = View;
+		ShownAnswered = Answered;
 		Rebuild(*Snapshot);
 	}
 }
@@ -201,6 +352,7 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	SceneBox->ClearChildren();
 	BandBox->ClearChildren();
 	AnswerCommands.Reset();
+	bStopOpen = false;
 	const auto Part = [&Life](int32 Index) -> TArray<FString>
 	{
 		return Life.ViewParts.IsValidIndex(Index) ? Life.ViewParts[Index].Lines : TArray<FString>();
@@ -215,7 +367,13 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 			const FString Command = FString::Printf(TEXT("elegir %d"), Index + 1);
 			ULethesButton* Card = ULethesButton::Make(*WidgetTree, TEXT("boton_secundario"), [this, Command]() { Send(Command); });
 			Card->SetLabel(*WidgetTree, Life.Cards[Index].Text, nullptr, 15.0f);
-			LethesUi::AddV(*BandBox, Card, 8.0f);
+			UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+			if (UWidget* Face = FaceOf(Life.Cards[Index].Person, 64.0f))
+			{
+				LethesUi::AddH(*Row, Face, 12.0f);
+			}
+			LethesUi::AddH(*Row, Card, 0.0f, true)->SetVerticalAlignment(VAlign_Center);
+			LethesUi::AddV(*BandBox, Row, 8.0f);
 		}
 		SceneBox->GetParent()->SetVisibility(ESlateVisibility::Collapsed);
 		return;
@@ -246,10 +404,23 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	{
 		LethesUi::AddV(*TopBox, LethesUi::Text(*WidgetTree, Life.CutWords, EFont::Italic, 14.0f, TEXT("ambar")));
 	}
-	for (const int32 Index : {1, 3, 4})
+	// The stop of a theft whose party she leads: from its title to the end of its part, on the band with its buttons.
+	TArray<FString> Stop;
+	for (const int32 Index : {1, 3, 4, 5})
 	{
+		bool bInStop = false;
 		for (const FString& Line : Part(Index))
 		{
+			bInStop = bInStop || (Life.bLeadStop && Line.StartsWith(TEXT("ROBO DE "), ESearchCase::CaseSensitive));
+			if (bInStop)
+			{
+				Stop.Add(Line);
+				continue;
+			}
+			if (Index == 5)
+			{
+				continue; // who comes up: on the band
+			}
 			LethesUi::AddV(*SceneBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), EFont::Body, 14.0f, TEXT("texto")), 3.0f);
 		}
 	}
@@ -260,13 +431,81 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		Button->SetLabel(*WidgetTree, Number > 0 ? FString::Printf(TEXT("%d "), Number) + Words : Words, nullptr, 15.0f);
 		LethesUi::AddH(Row, Button, 10.0f);
 	};
+	// Who speaks: her face, her name and what she says (menus.md 20.6).
+	const auto AddSaid = [this](int32 Speaker, const FString& Said)
+	{
+		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		if (UWidget* Face = FaceOf(Speaker, 84.0f))
+		{
+			LethesUi::AddH(*Row, Face, 16.0f);
+		}
+		UVerticalBox* Words = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		LethesUi::AddV(*Words, LethesUi::Text(*WidgetTree, PersonName(Speaker), EFont::Title, 15.0f, TEXT("ocre"), false, 120), 2.0f);
+		LethesUi::AddV(*Words, LethesUi::Text(*WidgetTree, Said, EFont::Phrase, 22.0f, TEXT("texto")));
+		LethesUi::AddH(*Row, Words, 0.0f, true)->SetVerticalAlignment(VAlign_Center);
+		LethesUi::AddV(*BandBox, Row, 10.0f);
+	};
+	// The choices of the night and of a visit, with their number: from her eyes there is no cursor to press them.
+	const auto AddKeyed = [this, &AddChoice](UHorizontalBox& Row, const TCHAR* Label, const TCHAR* Command, bool bMain)
+	{
+		AnswerCommands.Add(Command);
+		AddChoice(Row, AnswerCommands.Num(), LethesUi::LabelString(Label), Command, bMain);
+	};
 	UHorizontalBox* Choices = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	bStopOpen = Stop.Num() > 0 && StopView != Life.ViewNumber;
+	// The answers of the text above the band, or above the card.
+	CastChecked<UCanvasPanelSlot>(AnswerPanel->Slot)->SetPosition(FVector2D(0.0, bStopOpen ? -480.0 : -250.0));
+	if (bStopOpen)
+	{
+		if (StopSaidView != Life.ViewNumber)
+		{
+			StopSaidView = Life.ViewNumber;
+			StopSaid.Reset();
+		}
+		for (const FString& Line : Stop)
+		{
+			FString Question;
+			FString Note;
+			TArray<LethesUi::FTheftChoice> Answers;
+			if (LethesUi::TheftChoices(Line, Question, Answers, Note))
+			{
+				LethesUi::AddTheftChoices(*WidgetTree, *BandBox, Line, StopSaid, [this](const FString& Command) { SayStop(Command); });
+				continue;
+			}
+			const bool bTitle = &Line == &Stop[0];
+			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), bTitle ? EFont::Title : EFont::Body, 14.0f, bTitle ? TEXT("ocre") : TEXT("texto")), 3.0f);
+		}
+		// Put away, she can look and walk again; what was said stays.
+		ULethesButton* Done = ULethesButton::Make(*WidgetTree, TEXT("boton_principal"), [this]()
+		{
+			StopView = Shown.IsValid() ? Shown->Life.ViewNumber : -1;
+			if (Shown.IsValid())
+			{
+				Rebuild(*Shown);
+			}
+		});
+		Done->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("robo_listo")), nullptr, 15.0f);
+		LethesUi::AddH(*Choices, Done);
+		LethesUi::AddV(*BandBox, Choices);
+		CastChecked<USizeBox>(BandPanel)->SetWidthOverride(1080.0f);
+		return;
+	}
+	bTheftsOpen = bTheftsOpen && Life.Thefts.Num() > 0;
+	if (bTheftsOpen)
+	{
+		AddThefts(Snapshot);
+		return;
+	}
 
 	// Who came up in this slot with something to answer (the subtitle, menus.md 20.6): the newest; or a chat of
 	// this slot still unanswered. Its answers are the text's wheel (responder <chat> <n>, responder comida <n>).
 	const FGalSimApproach* Asking = nullptr;
 	for (const FGalSimApproach& Approach : Life.Approaches)
 	{
+		if (Life.Talks.ContainsByPredicate([&Approach](const FGalSimTalk& Talk) { return Talk.Number + 1 == Approach.Talk && Talk.Answered != 0; }))
+		{
+			continue; // said and answered
+		}
 		if (Approach.AnswerNumbers.Num() > 0 || (Approach.bCuts && !Approach.Line.IsEmpty()))
 		{
 			Asking = &Approach;
@@ -275,18 +514,24 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	if (Asking != nullptr)
 	{
 		const FString Name = PersonName(Asking->Who);
-		FString Said = Asking->Line.TrimStartAndEnd();
+		// Without the line of the answers to type («1 ... 2 ... (responder 1 <1-3>)»): they are the buttons below.
+		TArray<FString> Lines;
+		Asking->Line.ParseIntoArrayLines(Lines);
+		if (Asking->AnswerNumbers.Num() > 0)
+		{
+			Lines.RemoveAll([](const FString& Line) { return Line.Contains(TEXT("(responder ")); });
+		}
+		FString Said = FString::Join(Lines, TEXT("\n")).TrimStartAndEnd();
 		if (!Name.IsEmpty() && Said.StartsWith(Name + TEXT(":")))
 		{
 			Said = Said.Mid(Name.Len() + 1).TrimStart(); // the name goes above, in small capitals
 		}
-		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Name, EFont::Title, 15.0f, TEXT("ocre"), false, 120), 2.0f);
-		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Said, EFont::Phrase, 22.0f, TEXT("texto")), 10.0f);
+		AddSaid(Asking->Who, Said);
 		for (int32 Index = 0; Index < Asking->AnswerNumbers.Num() && Index < Asking->AnswerTexts.Num(); ++Index)
 		{
 			const int32 Number = Asking->AnswerNumbers[Index];
 			const FString Command = Asking->Talk > 0 ? FString::Printf(TEXT("responder %d %d"), Asking->Talk, Number)
-			                                         : FString::Printf(TEXT("responder comida %d"), Number);
+				: FString(Asking->Motive == ApproachFood ? TEXT("responder comida ") : TEXT("responder ")) + FString::FromInt(Number); // a loan, a trade
 			while (AnswerCommands.Num() < Number)
 			{
 				AnswerCommands.Add(FString());
@@ -299,15 +544,15 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	{
 		for (const FGalSimTalk& Talk : Life.Talks)
 		{
-			if (Talk.Slot != Life.Slot || Talk.Answered != 0 || Talk.AnswerNumbers.Num() == 0)
+			// What was said in the evening can still be answered at night («antes de dormir»).
+			if ((Talk.Slot != Life.Slot && !(Life.Slot == 3 && Talk.Slot == 2)) || Talk.Answered != 0 || Talk.AnswerNumbers.Num() == 0)
 			{
 				continue;
 			}
 			BandBox->ClearChildren();
 			Choices->ClearChildren();
 			AnswerCommands.Reset();
-			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, PersonName(Talk.Who), EFont::Title, 15.0f, TEXT("ocre"), false, 120), 2.0f);
-			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Talk.Said, EFont::Phrase, 22.0f, TEXT("texto")), 10.0f);
+			AddSaid(Talk.Who, Talk.Said);
 			for (int32 Index = 0; Index < Talk.AnswerNumbers.Num() && Index < Talk.AnswerTexts.Num(); ++Index)
 			{
 				const int32 Number = Talk.AnswerNumbers[Index];
@@ -325,14 +570,14 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	// The night closes the day (dormir, dormir-aqui, velar); the stop before a visit (go or stay, P1166).
 	if (Life.Slot == 3 && !Life.bDead)
 	{
-		AddChoice(*Choices, 0, LethesUi::LabelString(TEXT("dormir")), TEXT("dormir"), true);
-		AddChoice(*Choices, 0, LethesUi::LabelString(TEXT("dormir_aqui")), TEXT("dormir-aqui"), false);
-		AddChoice(*Choices, 0, LethesUi::LabelString(TEXT("velar")), TEXT("velar"), false);
+		AddKeyed(*Choices, TEXT("dormir"), TEXT("dormir"), true);
+		AddKeyed(*Choices, TEXT("dormir_aqui"), TEXT("dormir-aqui"), false);
+		AddKeyed(*Choices, TEXT("velar"), TEXT("velar"), false);
 	}
 	else if (Life.bLeaving)
 	{
-		AddChoice(*Choices, 0, LethesUi::LabelString(TEXT("ir_a_la_visita")), TEXT("seguir"), true);
-		AddChoice(*Choices, 0, LethesUi::LabelString(TEXT("quedarse")), TEXT("hacer cuidar"), false);
+		AddKeyed(*Choices, TEXT("ir_a_la_visita"), TEXT("seguir"), true);
+		AddKeyed(*Choices, TEXT("quedarse"), TEXT("hacer cuidar"), false);
 	}
 	else if (AnswerCommands.Num() == 0)
 	{
@@ -341,15 +586,90 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		WheelButton->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("rueda")), TEXT("ic_tarea_24"), 15.0f);
 		LethesUi::AddH(*Choices, WheelButton, 10.0f);
 	}
-	LethesUi::AddV(*BandBox, Choices);
-	if (Life.bLeadStop)
+	if (Life.Thefts.Num() > 0)
 	{
-		// The theft whose party she leads (P1100): the text's lines say what can be done; the commands go by the line
-		// of the gestor's text (perseguir ..., encuentro ...) until it has its own buttons.
-		for (const FString& Line : Part(6))
+		ULethesButton* Theft = ULethesButton::Make(*WidgetTree, TEXT("boton_secundario"), [this]() { ToggleThefts(); });
+		Theft->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("robo_tuyo")), nullptr, 15.0f);
+		LethesUi::AddH(*Choices, Theft, 10.0f);
+	}
+	LethesUi::AddV(*BandBox, Choices);
+	// Wide only with something said: from her eyes the ground is under it.
+	USizeBox* Band = CastChecked<USizeBox>(BandPanel);
+	if (BandBox->GetChildrenCount() > 1)
+	{
+		Band->SetWidthOverride(1080.0f);
+	}
+	else
+	{
+		Band->ClearWidthOverride();
+	}
+	// The keys, the first day of the life only.
+	FirstDay = FirstDay < 0 ? Life.Day : FirstDay;
+	if (Life.Day == FirstDay)
+	{
+		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("teclas_vida")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
+	}
+	if (Life.Day == FirstDay && CanGoUp())
+	{
+		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("tecla_subir")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
+	}
+}
+
+void ULethesLifeWidget::AddThefts(const FGalSimSnapshot& Snapshot)
+{
+	const FGalSimSheet* Sheet = TheftSheet(Snapshot);
+	TheftLines = Sheet != nullptr ? Sheet->Lines : TArray<FString>(); // the worker reads it once it is watched
+	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+	LethesUi::FTheftDesk Desk;
+	Desk.Pick = TheftPick;
+	Desk.bSheGoes = true;
+	Desk.Hers = Snapshot.Life.Thefts;
+	Desk.Choose = [this](const LethesUi::FTheftPick& Pick) { PickTheft(Pick); };
+	Desk.Send = [this](const FString& Command)
+	{
+		Send(Command); // what the text answers (what it costs, when) shows over the band
+		if (bTheftsOpen)
 		{
-			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), EFont::Body, 13.0f, TEXT("texto_suave")));
+			ToggleThefts();
 		}
+	};
+	Desk.AddLines = [this, List](const TArray<FString>& Lines) { LethesUi::AddLines(*WidgetTree, *List, Lines); };
+	LethesUi::AddThefts(*WidgetTree, *List, TheftLines, Desk);
+	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+	Scroll->AddChild(List);
+	USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+	Size->SetMaxDesiredHeight(TheftsHeight);
+	Size->SetContent(Scroll);
+	LethesUi::AddV(*BandBox, Size, 8.0f);
+	ULethesButton* Close = ULethesButton::Make(*WidgetTree, TEXT("boton_principal"), [this]() { ToggleThefts(); });
+	Close->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("cerrar_r")), nullptr, 15.0f);
+	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	LethesUi::AddH(*Row, Close);
+	LethesUi::AddV(*BandBox, Row);
+	CastChecked<USizeBox>(BandPanel)->SetWidthOverride(1080.0f);
+}
+
+void ULethesLifeWidget::ToggleThefts()
+{
+	if (!Shown.IsValid() || (!bTheftsOpen && (Shown->Life.Thefts.Num() == 0 || bStopOpen)))
+	{
+		return;
+	}
+	bTheftsOpen = !bTheftsOpen;
+	TheftPick = LethesUi::FTheftPick();
+	if (bWheelOpen)
+	{
+		ToggleWheel();
+	}
+	Rebuild(*Shown);
+}
+
+void ULethesLifeWidget::PickTheft(const LethesUi::FTheftPick& Pick)
+{
+	TheftPick = Pick;
+	if (Shown.IsValid())
+	{
+		Rebuild(*Shown);
 	}
 }
 
@@ -380,6 +700,10 @@ void ULethesLifeWidget::Answer(int32 Number)
 
 void ULethesLifeWidget::ToggleWheel()
 {
+	if (!bWheelOpen && ShownView < 0)
+	{
+		return; // nobody to act with yet ("Quien eres")
+	}
 	bWheelOpen = !bWheelOpen;
 	WheelPanel->SetVisibility(bWheelOpen ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	PickerPanel->SetVisibility(ESlateVisibility::Collapsed);
@@ -412,7 +736,7 @@ void ULethesLifeWidget::ShowWheelHover(int32 Sector)
 	const TArray<LethesUi::FWheelSector>& Sectors = LethesUi::Wheel();
 	for (int32 Index = 0; Index < SectorImages.Num(); ++Index)
 	{
-		const bool bOff = Sectors.IsValidIndex(Index) && (Sectors[Index].Action == FName(TEXT("subir")) || Sectors[Index].Action == FName(TEXT("llevas")));
+		const bool bOff = Sectors.IsValidIndex(Index) && ((Sectors[Index].Action == FName(TEXT("subir")) && !CanGoUp()));
 		SectorImages[Index]->SetBrush(LethesUi::Brush(bOff ? TEXT("rueda_sector_apagado") : Index == Sector ? TEXT("rueda_sector_encima")
 			: TEXT("rueda_sector_normal")));
 	}
@@ -422,13 +746,13 @@ void ULethesLifeWidget::ShowWheelHover(int32 Sector)
 	{
 		const FName Action = Sectors[Sector].Action;
 		Hub = Sectors[Sector].Text;
-		if (Action == FName(TEXT("subir")))
+		if (Action == FName(TEXT("subir")) && !CanGoUp())
 		{
 			Hub = LethesUi::LabelString(TEXT("sin_organizador"));
 		}
 		else if (Action == FName(TEXT("llevas")))
 		{
-			Hub = LethesUi::LabelString(TEXT("sin_inventario"));
+			Hub = LethesUi::LabelString(TEXT("tu_que"));
 		}
 	}
 	if (Shown.IsValid() && Shown->ActivityNames.IsValidIndex(Shown->Life.Activity) && (Sector < 0 || Sectors[Sector].Action == FName(TEXT("seguir"))))
@@ -477,11 +801,56 @@ void ULethesLifeWidget::DoSector(int32 Sector)
 		// At night or in the evening, close the day; by day, rest this slot (the text's «descansar»).
 		Send(Life.Slot >= 2 ? TEXT("dormir") : TEXT("descansar"));
 	}
-	else if (Action == FName(TEXT("hablar")) || Action == FName(TEXT("otra")) || Action == FName(TEXT("ir")))
+	else if (Action == FName(TEXT("hablar")) || Action == FName(TEXT("otra")))
 	{
 		ShowPicker(Action);
 	}
-	// "subir" (no gestor in Una vida) and "llevas" (no inventory yet) are off.
+	else if (Action == FName(TEXT("ir")))
+	{
+		OpenMap();
+	}
+	else if (Action == FName(TEXT("subir")) && CanGoUp())
+	{
+		Send(TEXT("soltar"));
+	}
+	else if (Action == FName(TEXT("llevas")))
+	{
+		ToggleYou(); // what she carries comes with the inventory (objetos-e-inventario.md)
+	}
+	// "subir" in Una vida (no gestor there) is off.
+}
+
+bool ULethesLifeWidget::CanGoUp() const
+{
+	return Sim != nullptr && Sim->IsLedInCommon();
+}
+
+void ULethesLifeWidget::SayStop(const FString& Command)
+{
+	LethesUi::SayTheft(StopSaid, Command);
+	Send(Command);
+	if (Shown.IsValid())
+	{
+		Rebuild(*Shown);
+	}
+}
+
+void ULethesLifeWidget::Leave()
+{
+	if (bWheelOpen)
+	{
+		ToggleWheel();
+	}
+	AnswerUntil = 0.0;
+	AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+	bStopOpen = false;
+	bTheftsOpen = false;
+	if (bYouOpen)
+	{
+		ToggleYou();
+	}
+	FirstDay = -1; // the next one led shows the keys again
+	Shown.Reset();
 }
 
 void ULethesLifeWidget::ShowPicker(FName What)
@@ -512,16 +881,7 @@ void ULethesLifeWidget::ShowPicker(FName What)
 			{
 				continue;
 			}
-			LethesUi::AddV(*PickerBox, LethesUi::Text(*WidgetTree, Person.Name, EFont::Title, 14.0f, TEXT("ocre"), false, 80), 2.0f);
-			UHorizontalBox* Topics = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-			for (const TCHAR* Topic : {TEXT("como-esta"), TEXT("ayuda"), TEXT("cuidame")})
-			{
-				const FString Command = FString::Printf(TEXT("hablar %d %s"), Person.Id, Topic);
-				ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
-				Button->SetLabel(*WidgetTree, LethesUi::LabelString(Topic), nullptr, 13.0f);
-				LethesUi::AddH(*Topics, Button, 4.0f);
-			}
-			LethesUi::AddV(*PickerBox, Topics, 8.0f);
+			AddTalkTopics(Person.Id, Person.Name);
 		}
 	}
 	else if (What == FName(TEXT("otra")))
@@ -532,13 +892,49 @@ void ULethesLifeWidget::ShowPicker(FName What)
 			Item(Snapshot.ActivityNames[Code], TEXT("hacer ") + Snapshot.ActivityIds[Code].ToString());
 		}
 	}
-	else
-	{
-		// «ir <lugar>»: the places of the agenda (the map of the person, menus.md 20.3, comes with U4).
-		for (int32 Code = 0; Code < Snapshot.PlaceNames.Num() && Code < Snapshot.PlaceIds.Num(); ++Code)
-		{
-			Item(Snapshot.PlaceNames[Code], TEXT("ir ") + Snapshot.PlaceIds[Code].ToString());
-		}
-	}
 	PickerPanel->SetVisibility(ESlateVisibility::Visible);
+}
+
+void ULethesLifeWidget::AddTalkTopics(int32 PersonId, const FString& Name)
+{
+	LethesUi::AddV(*PickerBox, LethesUi::Text(*WidgetTree, Name, EFont::Title, 14.0f, TEXT("ocre"), false, 80), 2.0f);
+	UHorizontalBox* Topics = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	for (const TCHAR* Topic : {TEXT("como-esta"), TEXT("ayuda"), TEXT("cuidame")})
+	{
+		const FString Command = FString::Printf(TEXT("hablar %d %s"), PersonId, Topic);
+		ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
+		Button->SetLabel(*WidgetTree, LethesUi::LabelString(Topic), nullptr, 13.0f);
+		LethesUi::AddH(*Topics, Button, 4.0f);
+	}
+	LethesUi::AddV(*PickerBox, Topics, 8.0f);
+}
+
+void ULethesLifeWidget::TalkTo(int32 PersonId)
+{
+	if (bWheelOpen)
+	{
+		return;
+	}
+	ToggleWheel();
+	if (bWheelOpen)
+	{
+		PickerBox->ClearChildren();
+		AddTalkTopics(PersonId, PersonName(PersonId));
+		PickerPanel->SetVisibility(ESlateVisibility::Visible);
+	}
+}
+
+void ULethesLifeWidget::ShowLookedAt(bool bPoint, const FString& Words)
+{
+	if (bPoint == bPointShown && Words == LookedShown)
+	{
+		return;
+	}
+	bPointShown = bPoint;
+	LookedShown = Words;
+	const ESlateVisibility Named = bPoint && !Words.IsEmpty() ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed;
+	PointText->SetVisibility(bPoint ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	LookedText->SetText(FText::FromString(Words));
+	LookedText->SetVisibility(Named);
+	LookedKeyText->SetVisibility(Named);
 }

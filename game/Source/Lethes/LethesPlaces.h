@@ -27,6 +27,7 @@ struct FLethesArea
 	FName Place; // the place of the agenda it belongs to ("rio_fuente")
 	FVector WorkPointCm = FVector::ZeroVector;
 	TArray<FVector2D> PolygonCm; // outline (empty: only the point)
+	TArray<TArray<FVector2D>> HolesCm; // what of the outline is not the site ("huecos")
 	bool bOutsideCrop = false;   // beyond the 2 x 2 km (brana_alta, collado): reached off camera
 };
 
@@ -62,8 +63,11 @@ public:
 	// not scatter over a whole forest); otherwise the work point with a small spread.
 	FVector PointIn(const FLethesArea& Area, uint32 Seed, double MaxRadiusCm) const;
 
+	static bool Inside(const TArray<FVector2D>& Polygon, const FVector2D& Point);
+
 	// The path from the croa to a site or to alto_do_castro (null if none).
 	const FLethesPath* PathTo(FName Id) const { return PathsTo.Find(Id); }
+	const TMap<FName, FLethesPath>& Paths() const { return PathsTo; }
 
 	// The path between two sites or places along the paths of the data, through the croa ("croa" is the hub;
 	// the shared stretch near the croa is walked once). Empty when either end has no path: walk straight.
@@ -82,7 +86,6 @@ public:
 
 private:
 	bool Load(const FString& Path);
-	static bool Inside(const TArray<FVector2D>& Polygon, const FVector2D& Point);
 
 	bool bLoaded = false;
 	FBox2D Crop = FBox2D(FVector2D(-92100.0, -60100.0), FVector2D(109500.0, 141500.0));

@@ -22,19 +22,34 @@ namespace LethesPlacesJson
 		return true;
 	}
 
-	void ReadPolygon(const TSharedPtr<FJsonObject>& Record, TArray<FVector2D>& Out)
+	void ReadRing(const TArray<TSharedPtr<FJsonValue>>& Ring, TArray<FVector2D>& Out)
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Area = nullptr;
-		if (!Record->TryGetArrayField(TEXT("area"), Area) || Area == nullptr)
-		{
-			return;
-		}
-		for (const TSharedPtr<FJsonValue>& Corner : *Area)
+		for (const TSharedPtr<FJsonValue>& Corner : Ring)
 		{
 			const TArray<TSharedPtr<FJsonValue>>* XY = nullptr;
 			if (Corner.IsValid() && Corner->TryGetArray(XY) && XY != nullptr && XY->Num() >= 2)
 			{
 				Out.Add(FVector2D((*XY)[0]->AsNumber() * 100.0, -(*XY)[1]->AsNumber() * 100.0));
+			}
+		}
+	}
+
+	void ReadPolygon(const TSharedPtr<FJsonObject>& Record, FLethesArea& Out)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Rings = nullptr;
+		if (Record->TryGetArrayField(TEXT("area"), Rings) && Rings != nullptr)
+		{
+			ReadRing(*Rings, Out.PolygonCm);
+		}
+		if (Record->TryGetArrayField(TEXT("huecos"), Rings) && Rings != nullptr)
+		{
+			for (const TSharedPtr<FJsonValue>& Hole : *Rings)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* Ring = nullptr;
+				if (Hole.IsValid() && Hole->TryGetArray(Ring) && Ring != nullptr)
+				{
+					ReadRing(*Ring, Out.HolesCm.AddDefaulted_GetRef());
+				}
 			}
 		}
 	}
@@ -118,7 +133,7 @@ bool FLethesPlaces::Load(const FString& Path)
 			{
 				continue; // a place without a point of its own (casa, or one only through its sites)
 			}
-			LethesPlacesJson::ReadPolygon(Record, Area.PolygonCm);
+			LethesPlacesJson::ReadPolygon(Record, Area);
 			bool bOutside = false;
 			Record->TryGetBoolField(TEXT("fuera_del_recorte"), bOutside);
 			Area.bOutsideCrop = bOutside;

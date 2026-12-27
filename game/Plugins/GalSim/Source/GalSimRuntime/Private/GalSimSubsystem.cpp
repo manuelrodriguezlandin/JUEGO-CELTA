@@ -102,6 +102,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 	}
 	Worker = new FGalSimWorker(static_cast<uint64>(Seed), DataDirectory, bLife);
 	bLifeMode = bLife;
+	bLed = false;
 	if (!Worker->Launch())
 	{
 		delete Worker;
@@ -123,7 +124,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 
 void UGalSimSubsystem::SetSpeedMode(EGalSimSpeed Mode)
 {
-	if (bLifeMode)
+	if (IsLife())
 	{
 		return; // Una vida: her commands move the time (block 5)
 	}
@@ -185,6 +186,14 @@ int64 UGalSimSubsystem::DaysPending() const
 	return Worker != nullptr ? Worker->GetDaysRequested() - Worker->GetDaysCompleted() : 0;
 }
 
+void UGalSimSubsystem::SkipDays(int32 Days)
+{
+	if (Worker != nullptr && !IsLife() && Days > 0)
+	{
+		Worker->RequestDays(Days);
+	}
+}
+
 void UGalSimSubsystem::Tick(float DeltaTime)
 {
 	if (Worker == nullptr)
@@ -203,6 +212,25 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 	if (Latest.IsValid() && Latest != Snapshot)
 	{
 		const bool bNewDay = !Snapshot.IsValid() || Latest->Date.DaysElapsed != Snapshot->Date.DaysElapsed;
+		const bool bLedNow = !bLifeMode && Latest->Life.bActive;
+		if (bLedNow && !bLed && SpeedMode == EGalSimSpeed::UntilWarning)
+		{
+			SetSpeedMode(EGalSimSpeed::Normal); // it stops for her; going up, the days pass at x1
+		}
+		if (bLedNow != bLed)
+		{
+			// Down to a person the clock waits; up again it goes on from the slot she was living.
+			Accumulator = 0.0;
+			if (!bLedNow && Snapshot.IsValid())
+			{
+				const int Minutes[3] = {Latest->SlotMinutes[0], Latest->SlotMinutes[1], Latest->SlotMinutes[2]};
+				double Start = 0.0;
+				double End = 0.0;
+				GalSimClock::PhaseWindow(Minutes, GetNightShare(), Snapshot->Life.Slot, Start, End);
+				Accumulator = Start * static_cast<double>(SecondsPerDay);
+			}
+			bLed = bLedNow;
+		}
 		Snapshot = Latest;
 		if (bNewDay)
 		{
@@ -228,7 +256,7 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	// Block 5: in Una vida the player's commands move the time, not the clock.
-	if (!Snapshot.IsValid() || bLifeMode || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
+	if (!Snapshot.IsValid() || IsLife() || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
 	{
 		return;
 	}
@@ -273,6 +301,11 @@ int32 UGalSimSubsystem::GetCurrentSlot() const
 	{
 		return 0;
 	}
+	if (IsLife())
+	{
+		// Una vida: the time is where her day is, not on the clock (the night, 3, keeps the evening).
+		return Snapshot->Life.bActive && !Snapshot->Life.bChoosing ? FMath::Clamp(Snapshot->Life.Slot, 0, 2) : 0;
+	}
 	// The light part of the day by the same rule as the C test (galsim_fe_slot_at); the night keeps the evening.
 	const int Permille = GalSimClock::LightPermille(GetDayFraction(), GetNightShare());
 	if (Permille < 0)
@@ -300,6 +333,10 @@ float UGalSimSubsystem::GetNightShare() const
 
 bool UGalSimSubsystem::IsNight() const
 {
+	if (IsLife())
+	{
+		return Snapshot.IsValid() && Snapshot->Life.bActive && !Snapshot->Life.bChoosing && Snapshot->Life.Slot > 2;
+	}
 	return Snapshot.IsValid() && SpeedMode != EGalSimSpeed::UntilWarning &&
 		GalSimClock::LightPermille(GetDayFraction(), GetNightShare()) < 0;
 }
@@ -309,7 +346,7 @@ bool UGalSimSubsystem::GetPhaseWindow(int32& OutPhase, double& OutSecondsIn, dou
 	OutPhase = 0;
 	OutSecondsIn = 0.0;
 	OutSecondsLeft = 0.0;
-	if (!Snapshot.IsValid() || bLifeMode || bPaused || SpeedMode == EGalSimSpeed::UntilWarning || Speed <= 0.0f ||
+	if (!Snapshot.IsValid() || IsLife() || bPaused || SpeedMode == EGalSimSpeed::UntilWarning || Speed <= 0.0f ||
 		SecondsPerDay <= 0.0f)
 	{
 		return false;

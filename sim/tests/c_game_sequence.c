@@ -79,6 +79,7 @@ typedef struct tally {
     uint32_t wheels; /* approaches with answers listed in the view (the wheel) */
     uint32_t cuts;
     uint32_t lead_stops;
+    uint32_t thefts; /* looked into by who heads the house robbed, in Una vida */
     uint32_t answered;
     /* P1297, P1298: the news with who they are about, of a house, joined, grave. */
     uint32_t news_who;
@@ -263,11 +264,27 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
         EXPECT(strstr(written, "Encabezas tú.") != NULL);
         ++t->lead_stops;
     }
+    EXPECT((life.flags & GALSIM_LIFE_COMMON) == 0u || life.thefts == 0u);
+    EXPECT(galsim_game_life_theft(game, life.thefts) == 0u);
+    if (life.thefts > 0u) {
+        /* Each one, with its number, under the thefts not known yet. */
+        EXPECT(galsim_game_sheet(game, GALSIM_PANEL_THEFTS, 0, line, TEXT_MAX) > 0);
+        EXPECT(strncmp(line, "ROBOS SIN AVERIGUAR", strlen("ROBOS SIN AVERIGUAR")) == 0);
+        for (i = 0; i < life.thefts; ++i) {
+            char head[32];
+            snprintf(head, sizeof head, "\n  %u · ", (unsigned)galsim_game_life_theft(game, i));
+            EXPECT(strstr(line, head) != NULL);
+            ++t->thefts;
+        }
+    }
     for (i = 0; i < life.approaches; ++i) {
         galsim_approach a;
         memset(&a, 0, sizeof a);
         EXPECT(galsim_game_life_approach(game, i, &a) == 1);
         EXPECT(a.who != 0u && a.motive >= GALSIM_APPROACH_CARE_FOR_ME && a.motive <= GALSIM_APPROACH_TRADE);
+        /* P53: whoever comes up has a name when she looks at them; she herself, none. */
+        EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_LOOKED, a.who, NULL, 0) > 0);
+        EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_LOOKED, life.person, NULL, 0) == 0);
         EXPECT(galsim_game_life_text(game, GALSIM_LIFE_TEXT_APPROACH, i, line, TEXT_MAX) > 0);
         EXPECT(strstr(written, line) != NULL);
         if (strstr(written, line) == NULL) fprintf(stderr, "  approach not in the text: %s\n---\n%s\n---\n", line, written);
@@ -341,6 +358,57 @@ static char word2[4096];
 /* Colocar (P1480-P1489): the card of the year 1 in the stops of the first report, the
  * solars of each house of it (one rank 1, words from the text, the sheet of each free one)
  * and, on a game of its own, «sitio» marks the solar as given. */
+/* The zones on the ground, as the worker reads them: marked with the words of the
+ * interface, they are there for tomorrow at once and open the day after. */
+static void check_zones(void) {
+    char error[256];
+    char command[256];
+    char kind[64];
+    char name[64];
+    galsim_zone zones[64];
+    galsim_game* game = galsim_fe_start_game(42u, GALSIM_DATA_DIR, error, sizeof error);
+    const uint32_t sites = game != NULL ? galsim_world_site_count(galsim_game_world(game)) : 0u;
+    uint32_t site;
+    uint32_t marked = 0;
+    uint32_t n;
+    uint32_t i;
+    EXPECT(game != NULL && sites > 0u);
+    if (game == NULL) return;
+    EXPECT(galsim_game_zones(game, zones, 64u) == 0u && galsim_game_zones(NULL, zones, 64u) == 0u);
+    EXPECT(galsim_game_zone_kinds(game, sites) == 0u && galsim_game_zone_kinds(NULL, 0u) == 0u);
+    EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, sites, NULL, 0) == 0 && galsim_game_zone_text(game, 9u, 0u, NULL, 0) == 0);
+    {
+        galsim_house houses[64];
+        const uint32_t count = galsim_world_houses(galsim_game_world(game), GALSIM_FE_PLAYER_SETTLEMENT, houses, 64u);
+        EXPECT(count > 0u && galsim_game_zone_text(game, GALSIM_ZONE_TEXT_HOUSE, houses[0].house, line, TEXT_MAX) > 0 &&
+               strncmp(line, "la casa de ", 11) == 0);
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_HOUSE, 0u, NULL, 0) == 0);
+    }
+    for (site = 0; site < sites; ++site) {
+        uint32_t k;
+        const uint32_t kinds = galsim_game_zone_kinds(game, site);
+        EXPECT(kinds != 0u && galsim_game_zone_text(game, GALSIM_ZONE_TEXT_NAME, site, name, sizeof name) > 0);
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, site, line, TEXT_MAX) > 0 && strstr(line, " min, ") != NULL);
+        for (k = 0; k <= GALSIM_ZONE_STONE; ++k) {
+                        if (((kinds >> k) & 1u) == 0u) continue;
+            EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_KIND, k, kind, sizeof kind) > 0);
+            EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_WORD, k, kind, sizeof kind) > 0 && strchr(kind, ' ') == NULL);
+            snprintf(command, sizeof command, "zona %s %s", kind, name);
+            EXPECT(galsim_game_execute(game, command) == 1 && galsim_game_orders_sent(game) == 1u);
+            ++marked;
+            EXPECT(galsim_game_zones(game, zones, 64u) == marked);
+            EXPECT(zones[marked - 1u].id == 0u && zones[marked - 1u].kind == k && zones[marked - 1u].site == site);
+            EXPECT(k == GALSIM_ZONE_FIELD || ((galsim_game_zone_kinds(game, site) >> k) & 1u) == 0u);
+        }
+        EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, site, line, TEXT_MAX) > 0 && strstr(line, "se marcan: ") != NULL);
+    }
+    EXPECT(galsim_fe_step_game(game) == 1);
+    n = galsim_game_zones(game, zones, 64u);
+    EXPECT(n > 0u && n <= marked);
+    for (i = 0; i < n && i < 64u; ++i) EXPECT(zones[i].id != 0u && zones[i].kind <= GALSIM_ZONE_STONE && zones[i].site < sites);
+    galsim_game_destroy(game);
+}
+
 static void check_sites(galsim_game* game) {
     uint32_t houses[32];
     galsim_site sites[64];
@@ -390,6 +458,14 @@ static void check_sites(galsim_game* game) {
             if (sites[i].site == second) given = sites[i].chosen_by;
         }
         EXPECT(given == houses[0]);
+        /* The card after the order (the one of the report is of the morning): that house has its site. */
+        EXPECT(galsim_game_sheet(game, GALSIM_PANEL_SITES, 0, line, TEXT_MAX) > 0 && strstr(line, "→ sin elegir") != NULL);
+        given = 0;
+        for (count = 0; line[count] != '\0'; ++count) given += strncmp(line + count, "→ sin elegir", strlen("→ sin elegir")) == 0;
+        EXPECT(given == n);
+        EXPECT(galsim_game_sheet(other_game, GALSIM_PANEL_SITES, 0, line, TEXT_MAX) > 0);
+        for (count = 0; line[count] != '\0'; ++count) given -= strncmp(line + count, "→ sin elegir", strlen("→ sin elegir")) == 0;
+        EXPECT(given == 1u);
         galsim_game_destroy(other_game);
     }
 }
@@ -912,8 +988,32 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
             last_report = r.number;
             check_report(game, text, &t);
         }
-        if ((flags & GALSIM_GAME_LIFE) != 0u) check_life(game, text, &last_view, &t);
-        else check_larder(game, first, text);
+        {
+            /* Una vida, or a person led in El comun («llevar»), which its flag tells apart. */
+            galsim_life led;
+            memset(&led, 0, sizeof led);
+            if (galsim_game_life(game, &led) == 1) {
+                EXPECT(((led.flags & GALSIM_LIFE_COMMON) != 0u) == ((flags & GALSIM_GAME_LIFE) == 0u));
+                check_life(game, text, &last_view, &t);
+                if (led.person != 0u) {
+                    /* «Tú»: the three panels are what the text writes for «yo», «casa» and «sabes». */
+                    static const char* const words[3] = {"yo", "casa", "sabes"};
+                    uint32_t panel;
+                    for (panel = 0; panel < 3u; ++panel) {
+                        const size_t size = galsim_game_sheet(game, GALSIM_PANEL_ME + panel, 0, line, TEXT_MAX);
+                        EXPECT(size > 0 && size < TEXT_MAX);
+                        if (strcmp(first, words[panel]) == 0) EXPECT(strncmp(text, line, size) == 0);
+                    }
+                }
+            } else {
+                EXPECT((flags & GALSIM_GAME_LIFE) == 0u && galsim_game_life_world(game) == NULL);
+                check_larder(game, first, text);
+                if (strcmp(first, "robos") == 0) {
+                    EXPECT(galsim_game_sheet(game, GALSIM_PANEL_THEFTS, 0, line, TEXT_MAX) > 0);
+                    EXPECT(strncmp(line, "ROBOS SIN AVERIGUAR", strlen("ROBOS SIN AVERIGUAR")) == 0);
+                }
+            }
+        }
         if (goes_on != 1) break;
     }
     galsim_game_finish(game);
@@ -927,8 +1027,8 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
         EXPECT(t.reports > 1u);
     }
     printf("c_game_sequence --guion: %u reports, %u news lines; %u views, %u approaches (%u with answers), %u cuts, "
-           "%u stops of a theft she leads; %d failures\n",
-           t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, failures);
+           "%u stops of a theft she leads, %u thefts to look into; %d failures\n",
+           t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, t.thefts, failures);
     if (larder_seen.cards + larder_seen.points + larder_seen.counts > 0u) {
         printf("c_game_sequence --guion, the larder (D5): %u cards, %u items, %u bars, %u chart points, %u days ahead, %u counts, "
                "%u pulls read and found in the text\n",
@@ -1080,7 +1180,7 @@ int main(int argc, char** argv) {
     memset(&t, 0, sizeof t);
 
     if (argc >= 5 && strcmp(argv[1], "--guion") == 0 && strcmp(argv[3], "--salida") == 0) {
-        /* galsim_texto's options: --seed N, --modo vida, --sin-vecinos. */
+        /* galsim_texto's options: --seed N, --modo vida, --sin-vecinos, --pruebas. */
         uint64_t seed = 42u;
         uint32_t flags = GALSIM_GAME_TEXT;
         int a;
@@ -1091,6 +1191,8 @@ int main(int argc, char** argv) {
                 flags = strcmp(argv[++a], "vida") == 0 ? flags | GALSIM_GAME_LIFE : flags & ~GALSIM_GAME_LIFE;
             } else if (strcmp(argv[a], "--sin-vecinos") == 0) {
                 flags &= ~GALSIM_GAME_NEIGHBOURS;
+            } else if (strcmp(argv[a], "--pruebas") == 0) {
+                flags |= GALSIM_GAME_TEST;
             } else {
                 fprintf(stderr, "unknown option %s\n", argv[a]);
                 return 2;
@@ -1111,6 +1213,7 @@ int main(int argc, char** argv) {
     }
     check_report(game, (read_text(game, text), text), &t);
     check_sites(game);
+    check_zones();
     {
         /* demo-unreal.md §17.3, 4: the sentence of the departure, the bytes of the intro without the seed. */
         char departure[512];

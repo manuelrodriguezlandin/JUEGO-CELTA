@@ -18,6 +18,7 @@
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
+#include "galsim/mountain.hpp"
 #include "galsim/larder.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/weather.hpp"
@@ -40,6 +41,11 @@ std::string capital(std::string text) {
 std::string lower_first(std::string text) {
     if (!text.empty() && text[0] >= 'A' && text[0] <= 'Z') text[0] = static_cast<char>(text[0] - 'A' + 'a');
     return text;
+}
+std::string list_words(const std::vector<std::string>& items) {
+    std::string line;
+    for (std::size_t i = 0; i < items.size(); ++i) line += (i == 0 ? "" : i + 1 == items.size() ? " y " : ", ") + items[i];
+    return line;
 }
 std::string of(const std::string& name) { return name.rfind("el ", 0) == 0 ? "del " + name.substr(3) : "de " + name; }
 
@@ -396,22 +402,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
                "«zona gente <n.º> <N>», «zona ofrecer <n.º> <casa>», «zona quitar <n.º>» y «zonas» (cómo van).\n";
         if (const std::string hint = wood_hint(); !hint.empty()) out << hint << "\n";  // P1552
         out << "Sitios del valle (minutos a pie, tamaño, para qué valen):\n";
-        for (const ZoneSite& s : d.sites) {
-            out << "  " << capital(s.name) << ": " << s.minutes << " min, ";
-            if (((s.kinds >> kFish) & 1U) != 0) {
-                // A stretch of river: its water in m2, not "0 ha" (P516).
-                const std::int64_t m2 = (s.hectares * Fixed::from_int(10000)).floor_int();
-                out << "un tramo de unos " << (m2 >= 1000 ? ((m2 + 500) / 1000) * 1000 : ((m2 + 50) / 100) * 100) << " m² de agua;";
-            } else {
-                out << s.hectares.floor_int() << " ha;";
-            }
-            std::vector<std::string> uses;
-            for (std::size_t k = 0; k < d.kinds.size(); ++k) {
-                if (((s.kinds >> k) & 1U) != 0) uses.push_back(lower_first(d.kinds[k].name));
-            }
-            for (std::size_t j = 0; j < uses.size(); ++j) out << (j == 0 ? " " : j + 1 == uses.size() ? " y " : ", ") << uses[j];
-            out << ".\n";
-        }
+        for (std::size_t s = 0; s < d.sites.size(); ++s) out << "  " << zone_site_line(s) << "\n";
         return;
     }
     const std::string sub = folded(words[0]);
@@ -578,13 +569,7 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         r.params[2] = who[0];
     }
     // The same zone again, or a field where no more fit (Uxía, QA 1 and 5).
-    std::int32_t pending_here = 0;
-    for (const Order& o : world_.orders().all()) {
-        if (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.target == castro_ &&
-            o.params[0] == *kind && o.params[1] == *site) {
-            ++pending_here;
-        }
-    }
+    const std::int32_t pending_here = zones_coming(*kind, *site);
     if (*kind != kField) {
         const Zone* same = nullptr;
         for (const Zone& z : zones_->zones()) {
@@ -620,6 +605,134 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
         }
         if (adults > 0 && building * 2 > adults) out << "Ahora casi todos están en la obra: aquí irá poca gente hasta que acabe.\n";
     }
+}
+
+std::int32_t TextGame::zones_coming(std::uint8_t kind, std::uint8_t site) const {
+    std::int32_t n = 0;
+    for (const Order& o : world_.orders().all()) {
+        if (o.status == OrderStatus::kPending && o.kind == order_kind::kZoneMark && o.target == castro_ && o.params[0] == kind &&
+            o.params[1] == site) {
+            ++n;
+        }
+    }
+    return n;
+}
+
+// A site of the valley as «zona» lists it: the walk, its size and what it is good for.
+std::string TextGame::zone_site_line(std::size_t site) const {
+    const ZonesData& d = zones_->data();
+    const ZoneSite& s = d.sites[site];
+    std::string line = capital(s.name) + ": " + std::to_string(s.minutes) + " min, ";
+    if (((s.kinds >> kFish) & 1U) != 0) {
+        // A stretch of river: its water in m2, not "0 ha" (P516).
+        const std::int64_t m2 = (s.hectares * Fixed::from_int(10000)).floor_int();
+        line += "un tramo de unos " + std::to_string(m2 >= 1000 ? ((m2 + 500) / 1000) * 1000 : ((m2 + 50) / 100) * 100) + " m² de agua;";
+    } else {
+        line += std::to_string(s.hectares.floor_int()) + " ha;";
+    }
+    std::vector<std::string> uses;
+    for (std::size_t k = 0; k < d.kinds.size(); ++k) {
+        if (((s.kinds >> k) & 1U) != 0) uses.push_back(lower_first(d.kinds[k].name));
+    }
+    for (std::size_t j = 0; j < uses.size(); ++j) line += (j == 0 ? " " : j + 1 == uses.size() ? " y " : ", ") + uses[j];
+    return line + ".";
+}
+
+// The first line of a zone in «zonas», without its margin.
+std::string TextGame::zone_head_line(const Zone& z) const {
+    const ZonesData& d = zones_->data();
+    const ZoneKind& k = d.kinds[z.kind];
+    const std::int32_t walk = zones_->walk_minutes(z);
+    std::string line = std::to_string(z.id) + ". " + k.name + " en " + d.sites[z.site].name + " · " + std::to_string(walk) + " min a pie" +
+                       (walk > d.params.far_minutes ? " (lejos)" : "");
+    if (k.command == kHouse) {
+        // QA 0082 (9): a field zone nobody took is not a field without a house: every house has
+        // its field (the mountain's, «monte»); nobody works this zone.
+        // P1540: the house by its head; Iria's words for the field of each house (§17.15 5).
+        line += " · " + (z.owner != kNobody ? "de la casa de " + head_name(house_head(z.owner))
+                                            : std::string("ninguna casa la ha cogido (cada casa trabaja su campo; dónde está, en «monte»)"));
+    } else if (z.people == 0 || z.kind == kPasture) {
+        line += " · va quien quiera";
+    } else {
+        // What is asked, not a cap (QA 13): who goes on their own comes too.
+        const bool morning = (k.slot_mask & 1U) != 0;
+        const bool afternoon = (k.slot_mask & 2U) != 0;
+        line += " · pides al menos " + std::to_string(z.people) +
+                (morning && afternoon ? " por la mañana y otros tantos por la tarde" : morning ? " por la mañana" : " por la tarde");
+    }
+    // P1306, P1352: the zone stays marked; the agenda sends nobody while it is over its line.
+    if (zones_->limit(z) == kWhyPlenty) line += " (parada: sobra)";
+    return line;
+}
+
+// What tomorrow's orders mark, as «zonas» says it («campo en la vega del río (para la casa de ...)»).
+std::vector<std::string> TextGame::zones_coming_words(std::optional<std::uint8_t> site) const {
+    const ZonesData& d = zones_->data();
+    std::vector<std::string> coming;
+    for (const Order& o : world_.orders().all()) {
+        if (o.status != OrderStatus::kPending || o.kind != order_kind::kZoneMark || o.target != castro_) continue;
+        if (o.params[0] < 0 || static_cast<std::size_t>(o.params[0]) >= d.kinds.size() || o.params[1] < 0 ||
+            static_cast<std::size_t>(o.params[1]) >= d.sites.size() || (site && o.params[1] != *site)) {
+            continue;
+        }
+        std::string item = lower_first(d.kinds[static_cast<std::size_t>(o.params[0])].name) + " en " + d.sites[static_cast<std::size_t>(o.params[1])].name;
+        if (o.params[2] != 0) item += " (para la casa de " + head_name(house_head(static_cast<PersonId>(o.params[2]))) + ")";
+        coming.push_back(item);
+    }
+    return coming;
+}
+
+std::vector<TextGame::ZoneMark> TextGame::zone_marks() const {
+    std::vector<ZoneMark> marks;
+    if (zones_ == nullptr || agenda_ == nullptr || vida() || castro_ == kNoSettlement) return marks;
+    for (const Zone& z : zones_->zones()) {
+        if (!z.open || z.settlement != castro_) continue;
+        marks.push_back({z.id, z.owner != kNobody ? agenda_->household_of(z.owner) : kNobody, z.kind, z.site, z.people, zones_->limit(z) == kWhyPlenty});
+    }
+    for (const Order& o : world_.orders().all()) {
+        if (o.status != OrderStatus::kPending || o.kind != order_kind::kZoneMark || o.target != castro_) continue;
+        const PersonId house = static_cast<PersonId>(o.params[2]);
+        marks.push_back({kNoZone, house != kNobody ? agenda_->household_of(house) : kNobody, static_cast<std::uint8_t>(o.params[0]),
+                         static_cast<std::uint8_t>(o.params[1]), static_cast<std::uint8_t>(o.params[3]), false});
+    }
+    return marks;
+}
+
+std::uint32_t TextGame::zone_kinds_open(std::uint8_t site) const {
+    if (zones_ == nullptr || vida() || castro_ == kNoSettlement || site >= zones_->data().sites.size()) return 0;
+    std::uint32_t kinds = zones_->data().sites[site].kinds;
+    if (((kinds >> kField) & 1U) != 0 && zones_->fields_on(castro_, site) + zones_coming(kField, site) >= zones_->fields_fit(site)) {
+        kinds &= ~(1U << kField);
+    }
+    for (const ZoneMark& m : zone_marks()) {
+        if (m.site == site && m.kind != kField) kinds &= ~(1U << m.kind);
+    }
+    return kinds;
+}
+
+std::string TextGame::zone_house_words(PersonId house) const {
+    if (house == kNobody || agenda_ == nullptr || house > world_.people().all().size() || agenda_->household_of(house) != house) return {};
+    return "la casa de " + head_name(house_head(house));
+}
+
+// What the game says of a site on the ground (Unreal, galsim_game_zone_text): its line of «zona», what
+// tomorrow marks there, its fields as «monte» has them and its zones as «zonas» does.
+std::string TextGame::zone_site_sheet(std::uint8_t site) const {
+    if (zones_ == nullptr || vida() || castro_ == kNoSettlement || site >= zones_->data().sites.size()) return {};
+    std::string sheet = zone_site_line(site);
+    const std::vector<std::string> coming = zones_coming_words(site);
+    if (!coming.empty()) sheet += "\nMañana se marcan: " + list_words(coming) + ".";
+    if (mountain_ != nullptr && mountain_->enabled_for(castro_)) {
+        if (const std::string words = mountain_pasture_words(site); !words.empty()) sheet += "\n" + capital(words) + ".";
+        for (const MountainField& f : mountain_->fields()) {
+            if (f.site == site) sheet += "\n" + mountain_field_line(f);
+        }
+    }
+    for (const Zone& z : zones_->zones()) {
+        if (!z.open || z.settlement != castro_ || z.site != site) continue;
+        sheet += "\n" + zone_head_line(z);
+    }
+    return sheet;
 }
 
 std::int64_t TextGame::house_day_kcal() const {
@@ -666,52 +779,20 @@ void TextGame::show_zones(std::ostream& out) const {
     const auto named = [&](PersonId id) { return name_of(id); };
     if (const std::string hint = wood_hint(); !hint.empty()) out << hint << "\n";  // P1552
     // P1540 (Iria, calidad-0082 §17.15 5): what tomorrow's orders mark (the text already counts them, P686).
-    std::vector<std::string> coming;
-    for (const Order& o : world_.orders().all()) {
-        if (o.status != OrderStatus::kPending || o.kind != order_kind::kZoneMark || o.target != castro_) continue;
-        if (o.params[0] < 0 || static_cast<std::size_t>(o.params[0]) >= d.kinds.size() || o.params[1] < 0 ||
-            static_cast<std::size_t>(o.params[1]) >= d.sites.size()) {
-            continue;
-        }
-        std::string item = lower_first(d.kinds[static_cast<std::size_t>(o.params[0])].name) + " en " + d.sites[static_cast<std::size_t>(o.params[1])].name;
-        if (o.params[2] != 0) item += " (para la casa de " + head_name(house_head(static_cast<PersonId>(o.params[2]))) + ")";
-        coming.push_back(item);
-    }
-    std::string coming_line;
-    for (std::size_t i = 0; i < coming.size(); ++i) coming_line += (i == 0 ? "" : i + 1 == coming.size() ? " y " : ", ") + coming[i];
+    const std::string coming_line = list_words(zones_coming_words(std::nullopt));
     if (c == nullptr) {
-        out << (!coming.empty() ? "Todavía no hay zonas. Mañana se marcan: " + coming_line + ".\n"
+        out << (!coming_line.empty() ? "Todavía no hay zonas. Mañana se marcan: " + coming_line + ".\n"
                                 : "Todavía no hay zonas: márcalas con «zona» (o «zona sugerir»).\n");
         return;
     }
     const std::int32_t month = month_of(world_.date().day_of_year);
     out << "Zonas de Castrolandín (" << season_name_es(season_of(world_.date().day_of_year))
         << "; lo de «esta estación» empieza a contar con ella):\n";
-    if (!coming.empty()) out << "  Mañana se marcan: " << coming_line << ".\n";
+    if (!coming_line.empty()) out << "  Mañana se marcan: " << coming_line << ".\n";
     for (const Zone& z : zones_->zones()) {
         if (!z.open || z.settlement != castro_) continue;
         const ZoneKind& k = d.kinds[z.kind];
-        const std::int32_t walk = zones_->walk_minutes(z);
-        out << "  " << z.id << ". " << k.name << " en " << d.sites[z.site].name << " · " << walk << " min a pie"
-            << (walk > d.params.far_minutes ? " (lejos)" : "");
-        if (k.command == kHouse) {
-            // QA 0082 (9): a field zone nobody took is not a field without a house: every house has
-            // its field (the mountain's, «monte»); nobody works this zone.
-            // P1540: the house by its head; Iria's words for the field of each house (§17.15 5).
-            out << " · " << (z.owner != kNobody ? "de la casa de " + head_name(house_head(z.owner))
-                                                : std::string("ninguna casa la ha cogido (cada casa trabaja su campo; dónde está, en «monte»)"));
-        } else if (z.people == 0 || z.kind == kPasture) {
-            out << " · va quien quiera";
-        } else {
-            // What is asked, not a cap (QA 13): who goes on their own comes too.
-            const bool morning = (k.slot_mask & 1U) != 0;
-            const bool afternoon = (k.slot_mask & 2U) != 0;
-            out << " · pides al menos " << std::to_string(z.people)
-                << (morning && afternoon ? " por la mañana y otros tantos por la tarde" : morning ? " por la mañana" : " por la tarde");
-        }
-        // P1306, P1352: the zone stays marked; the agenda sends nobody while it is over its line.
-        if (zones_->limit(z) == kWhyPlenty) out << " (parada: sobra)";
-        out << "\n";
+        out << "  " << zone_head_line(z) << "\n";
         if (k.command == kHouse && z.owner == kNobody) {
             // A field nobody took (QA 14): offer it again or let it go.
             // Skip the house that said no last (scanning back the log is cheap: one call per field shown).

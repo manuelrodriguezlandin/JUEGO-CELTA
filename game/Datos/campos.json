@@ -1,0 +1,26 @@
+{
+ "esquema": "campos",
+ "version": 1,
+ "que": "Cómo se ve un campo a lo largo del año en Unreal (docs/tareas-pc.md §3.24): qué pieza de game/Fuentes/Campos lleva cada cultivo según lo que le falta para la siega, y cómo se reparte lo que siembra una casa por las parcelas de su campo. Las fechas de siembra y siega y lo sembrado los da el núcleo (galsim_world_crop, galsim_world_houses); aquí solo está el aspecto. Lo lee LethesFields.cpp y lo comprueba tools/validar_unreal.py.",
+ "certeza": "reconstruccion",
+ "fuentes": [
+  "data/calendario.json y data/comida.json (fechas del núcleo)",
+  "game/Fuentes/Campos/manifiesto.json (estados y madurez; Xoán, 22-12-2026)",
+  "docs/historia/04-hierro-castreno/economia-dieta-y-calendario.md"
+ ],
+ "nota": "Provisional (sesión del portátil, 27-12-2026), para Iria y Roi: los días y las partes son del estudio. El cereal de invierno pasa el invierno en brote y encaña en primavera (por eso su brote dura más de la mitad del ciclo); el de primavera crece deprisa. «ha_persona» es lo que siembra una persona al año en el núcleo (superficie_invierno_persona + superficie_primavera_persona): con ella se encoge lo sembrado para que quepa en su campo.",
+ "ha_persona": 0.44,
+ "dias_cavada": 25,
+ "dias_sembrada": 12,
+ "dias_maduro": 28,
+ "dias_segado": 20,
+ "brote_hasta": {"invierno": 0.55, "primavera": 0.3},
+ "cultivos": {
+  "espelta": "invierno",
+  "cebada": "invierno",
+  "haba": "primavera",
+  "mijo": "primavera",
+  "panizo": "primavera"
+ },
+ "gavillas_m2": 175
+}

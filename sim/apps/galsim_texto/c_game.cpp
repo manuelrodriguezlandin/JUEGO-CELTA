@@ -62,6 +62,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.outside = (flags & GALSIM_GAME_OUTSIDE) != 0U;
     options.founding.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
     options.founding.neighbour_weddings = (flags & GALSIM_GAME_WEDDINGS) != 0U;
+    options.details = (flags & GALSIM_GAME_TEST) != 0U;
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;
 }
@@ -293,6 +294,17 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
         case GALSIM_SHEET_PERSON: any = t.person_sheet(id, text); break;
         case GALSIM_SHEET_HOUSE: any = t.house_sheet(id, text); break;
         case GALSIM_SHEET_LARDER: any = !t.life_mode() && t.larder_sheet(id, text); break;
+        case GALSIM_PANEL_THEFTS:
+            // Also in Una vida (P1449): who heads the house robbed looks into them.
+            any = t.life_mode() == (t.led() != galsim::kNobody) && t.thefts_sheet(text);
+            break;
+        case GALSIM_PANEL_ME:
+        case GALSIM_PANEL_HOME:
+        case GALSIM_PANEL_KNOWN:
+            // The person lived, in Una vida or led from El común: her own commands (read only).
+            if (t.led() == galsim::kNobody) return 0;
+            any = t.execute(kind == GALSIM_PANEL_ME ? "yo" : kind == GALSIM_PANEL_HOME ? "casa" : "sabes", text);
+            break;
         case GALSIM_SHEET_HERD: any = !t.life_mode() && t.herd_sheet(id, text); break;
         default: {
             // The panels are the text's own commands (read only), in El común without a led person.
@@ -310,6 +322,7 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
                 case GALSIM_PANEL_ASSEMBLY: command = "asamblea"; break;
                 case GALSIM_PANEL_ORDERS: command = "mis-ordenes"; break;
                 case GALSIM_PANEL_PLAN: command = "plan"; break;
+                case GALSIM_PANEL_SITES: command = "sitios"; break;
                 default: return 0;
             }
             if (t.led() != galsim::kNobody || t.life_mode()) return 0;
@@ -396,6 +409,31 @@ size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity) {
     }
     if (what > GALSIM_SITE_STONE && what != GALSIM_SITE_NO_REASON) return 0;
     return copy_text(TextGame::site_reason_word(static_cast<std::uint8_t>(what)), out, capacity);
+}
+
+uint32_t galsim_game_zones(const galsim_game* game, galsim_zone* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<TextGame::ZoneMark> marks = game->game->zone_marks();
+    for (std::size_t i = 0; out != nullptr && i < marks.size() && i < capacity; ++i) {
+        out[i] = {marks[i].id, marks[i].house, marks[i].kind, marks[i].site, marks[i].people, static_cast<uint8_t>(marks[i].stopped ? 1 : 0)};
+    }
+    return static_cast<uint32_t>(marks.size());
+}
+
+uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site) {
+    return game != nullptr && site < 256U ? game->game->zone_kinds_open(static_cast<std::uint8_t>(site)) : 0;
+}
+
+size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity) {
+    const galsim::ZonesSystem* zones = game != nullptr ? game->game->bridge_systems().zones : nullptr;
+    if (zones == nullptr) return 0;
+    const galsim::ZonesData& d = zones->data();
+    if (what == GALSIM_ZONE_TEXT_KIND) return index < d.kinds.size() ? copy_text(d.kinds[index].name, out, capacity) : 0;
+    if (what == GALSIM_ZONE_TEXT_WORD) return index < d.kinds.size() ? copy_text(d.kinds[index].id, out, capacity) : 0;
+    if (what == GALSIM_ZONE_TEXT_HOUSE) return copy_text(game->game->zone_house_words(index), out, capacity);
+    if (index >= d.sites.size()) return 0;
+    if (what == GALSIM_ZONE_TEXT_NAME) return copy_text(d.sites[index].name, out, capacity);
+    return what == GALSIM_ZONE_TEXT_SHEET ? copy_text(game->game->zone_site_sheet(static_cast<std::uint8_t>(index)), out, capacity) : 0;
 }
 
 size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
@@ -736,16 +774,19 @@ namespace {
 
 using galsim::LifeSystem;
 
-// The day being lived in Una vida: the copy and its life system (null in El común or while choosing).
+// The day being lived in Una vida, or in a person led in El común («llevar»): the copy and its life system (null with nobody led).
 struct LifeNow {
     const galsim::World* copy = nullptr;
     const LifeSystem* life = nullptr;
     bool today = false;  // the approaches and chats of the life system are of the copy's day
 };
 
+// Una vida, or somebody led in El común: there is a day lived to read.
+bool lived(const TextGame& t) { return t.life_mode() || t.led() != galsim::kNobody; }
+
 LifeNow life_now(const TextGame& t) {
     LifeNow n;
-    if (!t.life_mode() || t.led() == galsim::kNobody || t.life_copy() == nullptr) return n;
+    if (t.led() == galsim::kNobody || t.life_copy() == nullptr) return n;
     n.copy = t.life_copy();
     n.life = t.life_systems().life;
     n.today = n.life != nullptr && n.life->today_day() == n.copy->days_elapsed();
@@ -804,7 +845,7 @@ bool food_asked(const TextGame& t, const LifeNow& n) {
 extern "C" {
 
 int galsim_game_life(const galsim_game* game, galsim_life* out) {
-    if (game == nullptr || out == nullptr || !game->game->life_mode()) return 0;
+    if (game == nullptr || out == nullptr || !lived(*game->game)) return 0;
     const TextGame& t = *game->game;
     galsim_life r{};
     r.site = GALSIM_NO_SITE;
@@ -834,11 +875,13 @@ int galsim_game_life(const galsim_game* game, galsim_life* out) {
         if (v.day == n.copy->days_elapsed() && v.went && v.host != galsim::kNobody) r.visiting = v.host;
     }
     const TextGame::ViewText& view = t.last_view();
+    r.flags |= t.life_mode() ? 0U : GALSIM_LIFE_COMMON;
     r.flags |= t.visit_leaving() ? GALSIM_LIFE_LEAVING : 0U;
     r.flags |= t.views() > 0 && view.lead_stop && view.day == r.day && view.slot == slot ? GALSIM_LIFE_LEAD_STOP : 0U;
     r.flags |= n.copy->people().all()[t.led() - 1].is_dead() ? GALSIM_LIFE_DEAD : 0U;
     r.approaches = static_cast<uint32_t>(slot_approaches(t, n).size());
     r.talks = static_cast<uint32_t>(heard_talks(t, n).size());
+    r.thefts = static_cast<uint32_t>(t.thefts_to_decide().size());
     *out = r;
     return 1;
 }
@@ -860,6 +903,12 @@ uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index) {
     return index < cards.size() ? static_cast<uint32_t>(cards[index]) : 0U;
 }
 
+uint32_t galsim_game_life_theft(const galsim_game* game, uint32_t index) {
+    if (game == nullptr) return 0;
+    const std::vector<std::uint32_t> numbers = game->game->thefts_to_decide();
+    return index < numbers.size() ? numbers[index] : 0U;
+}
+
 int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_approach* out) {
     if (game == nullptr || out == nullptr) return 0;
     const TextGame& t = *game->game;
@@ -879,6 +928,8 @@ int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_ap
         for (std::size_t k = 0; k < 3; ++k) r.answers |= t.food_answer(k).empty() ? 0U : 1U << k;
     } else if (a.motive == galsim::approach_code::kLend) {
         for (std::size_t k = 0; k < 3; ++k) r.answers |= t.lend_answer(k).empty() ? 0U : 1U << k;
+    } else if (a.motive == galsim::approach_code::kTrade) {
+        for (std::size_t k = 0; k < 3; ++k) r.answers |= t.trade_offer_answer(k).empty() ? 0U : 1U << k;
     }
     *out = r;
     return 1;
@@ -906,10 +957,11 @@ int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk*
 }
 
 size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity) {
-    if (game == nullptr || !game->game->life_mode()) return 0;
+    if (game == nullptr || !lived(*game->game)) return 0;
     const TextGame& t = *game->game;
     if (what == GALSIM_LIFE_TEXT_CARD) return copy_text(t.card_text(index), out, capacity);
     if (what == GALSIM_LIFE_TEXT_CUT) return t.views() > 0 && t.last_view().cut ? copy_text(t.last_view().cut_words, out, capacity) : 0;
+    if (what == GALSIM_LIFE_TEXT_LOOKED) return copy_text(t.looked_at(index), out, capacity);
     const LifeNow n = life_now(t);
     if (what == GALSIM_LIFE_TEXT_APPROACH) {
         const std::vector<LifeSystem::Approach> list = slot_approaches(t, n);
@@ -919,6 +971,10 @@ size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t in
         // E2d: a kin house's request in this slot has these answers too (the text answers it first).
         if (const LifeSystem::Approach* lend = t.lend_asked(); lend != nullptr && lend->slot == t.living_slot()) {
             return copy_text(t.lend_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity);
+        }
+        // E3c: and the trade of the week offered to her house (motive 8).
+        if (const LifeSystem::Approach* offered = t.trade_offered(); offered != nullptr && offered->slot == t.living_slot()) {
+            return copy_text(t.trade_offer_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity);
         }
         return food_asked(t, n) ? copy_text(t.food_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity) : 0;
     }

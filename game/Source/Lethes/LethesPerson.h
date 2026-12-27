@@ -23,6 +23,7 @@
 class UAnimSequence;
 class USkeletalMesh;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 class FLethesPlaces;
 
 // What the scene tells every person each frame (ALethesScene::Tick): the clock and the camera.
@@ -62,6 +63,7 @@ struct FLethesBody
 	USkeletalMesh* Mesh = nullptr;
 	UAnimSequence* Idle = nullptr;
 	UAnimSequence* Walk = nullptr;
+	UAnimSequence* Run = nullptr; // only the one led runs
 	float MeshHeightCm = 180.0f;  // of the mesh at scale 1
 	float WalkAnimCmPerSecond = 150.0f; // the pace of the walk animation at scale 1
 };
@@ -93,6 +95,35 @@ public:
 	// The animation of her task once she is there (U2-U3, the gesture table); null: stand.
 	void SetGesture(UAnimSequence* Gesture);
 
+	// What she carries (a piece of game/Fuentes, docs/tareas-pc.md 3.31): a hand tool by its grip socket in the right
+	// hand, the carrying basket on her back; the other objects stay on the ground (not shown here) and empty, nothing.
+	void SetTool(const FString& Piece);
+	const FString& GetTool() const { return ToolName; }
+
+	// Where she looks once on her spot (a seat by the hearth); unset, as she came.
+	void SetFacing(const TOptional<float>& Yaw) { Facing = Yaw; }
+
+	// Asleep under a roof: once there she is not drawn (the beds of the hut have their sleepers, 3.33).
+	void SetAsleep(bool bInAsleep) { bAsleep = bInAsleep; }
+
+	// The one the player leads in Una vida (U4a, LethesPersonLed.cpp): ALethesCameraPawn moves her with StepLed, walls
+	// stop her, and a new spot of hers puts her there with a blink (LedJumps counts them).
+	void SetLed(bool bInLed);
+	bool IsLed() const { return bLed; }
+	int32 GetLedJumps() const { return LedJumps; }
+	// A place on the ground a step or two from her with nothing between, the nearest to that bearing.
+	FVector PlaceBeside(double Yaw, double DistanceCm) const;
+	// How high her eyes can be there (a step off, on the plan): EyesCm, or less under a lintel or a beam, where she stoops.
+	double EyesUnder(const FVector2D& Off) const;
+	// At her task (its animation playing), and where her head is then: she may be kneeling or bent.
+	bool HasTask() const { return GestureAnim != nullptr; }
+	bool IsAtTask() const;
+	FVector HeadAt() const;
+	double EyesCm() const; // over her feet
+	void SetHeadHidden(bool bHide); // seen from her own eyes
+	// A step on the plan (cm of this frame) with the body turning to BodyYaw; Rate -1 plays the walk backwards.
+	void StepLed(const FVector2D& Step, float BodyYaw, float Rate, bool bRun, float DeltaSeconds);
+
 	// The pause of the clock: it stops where it is, and so do its animations.
 	void SetPaused(bool bInPaused);
 
@@ -102,12 +133,19 @@ public:
 	static FLethesRhythm Rhythm;
 	static FLethesTripStats Stats;
 
+	// The floors of the dwellings where somebody sleeps (X, Y, Z of the floor, inner radius), written by the scene.
+	static TArray<FVector4> Floors;
+
 	// In the camera's view and how far from it (the frustum of Rhythm, with a margin for the body).
 	static bool InView(const FVector& Where, double& OutDistanceCm);
 
 	// The scalar parameter of the people's material that fades them, 1 seen and 0 gone (P1036; Xoan makes the
 	// dithered material, docs/tareas-pc.md 3.23). Fixed name: the material must use it.
 	static const FName FadeParameter;
+
+	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
+	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
+	void Dress(int32 AgeYears);
 
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
@@ -156,12 +194,26 @@ private:
 	bool SeenNow(double& OutDistanceCm) const;
 	void SetFade(float Opacity);
 	void StopFades();
+	void JumpLed();
+	bool Blocked(const FVector& From, const FVector& To, FVector& OutNormal) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USceneComponent> SceneRoot;
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Mesh;
+
+	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
+	// it into the palm ("agarres_convenio" of the manifest of the tools).
+	FTransform PalmGrip() const;
+	void PlaceTool();
+	void AimTool();
+	bool bToolAimed = false;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Tool;
+
+	FString ToolName;
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> IdleAnim;
@@ -170,15 +222,20 @@ private:
 	TObjectPtr<UAnimSequence> WalkAnim;
 
 	UPROPERTY()
+	TObjectPtr<UAnimSequence> RunAnim;
+
+	UPROPERTY()
 	TObjectPtr<UAnimSequence> GestureAnim;
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> Playing;
 
+	int32 DressedAge = -1;
 	int32 PersonId = 0;
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;
 	float WalkAnimCmPerSecond = 150.0f;
+	float RunAnimCmPerSecond = 375.0f; // the jog of the pack at scale 1 (by eye)
 	float HeightJitter = 1.0f;
 	float Scale = 1.0f;
 
@@ -202,4 +259,9 @@ private:
 	bool bCountedLate = false;
 	float FacingYaw = 0.0f;
 	bool bPaused = false;
+	bool bAsleep = false;
+	bool bLed = false;
+	int32 LedJumps = 0;
+	double LedStill = 0.0; // seconds without moving
+	TOptional<float> Facing;
 };

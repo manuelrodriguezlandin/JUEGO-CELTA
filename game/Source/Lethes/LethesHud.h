@@ -9,11 +9,13 @@
 // round its middle, projected with the camera; a hut, a disc of its diameter. People win over animals and
 // animals over huts (they stand inside the huts' discs).
 // The keys of the gestor's panels (menus.md 12): C castro, J assembly, N zones, R chronicle, Esc closes; in
-// Una vida, Q the wheel, F follow the task (seguir) and 1-3 the answer of who came up.
+// Una vida, Q the wheel, F follow the task (seguir), 1-6 the answers and choices of the band, E talk to whom she looks
+// at and V from her eyes to over her shoulder (ALethesCameraPawn::Embody).
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "InputCoreTypes.h"
 
 #include "GalSimTypes.h"
 
@@ -21,6 +23,11 @@
 
 class ULethesHudWidget;
 class ULethesLifeWidget;
+class ULethesMapWidget;
+class ULethesSitesWidget;
+class ULethesZonesWidget;
+class ALethesSites;
+class ALethesZones;
 class UGalSimSubsystem;
 class ALethesCameraPawn;
 
@@ -44,8 +51,25 @@ public:
 	// Follows a person with the camera (0 lets her go).
 	void Follow(int32 PersonId);
 
+	// El comun (U4 criterion 1, Tab): down to a person, to live the day in her, and up again. LeadChosen takes the one of
+	// the sheet, or the one followed, or the last one led.
+	void Lead(int32 PersonId);
+	void LeadChosen();
+	void GoUp();
+
 	// A warning clicked (menus.md 4.1): the camera goes to its place and, for the assembly's eve, its panel opens.
 	void OnWarning(int32 Cause, int32 Who);
+
+	// Choosing the sites of the huts (colocar, U3b): the days a house opens its hut it opens by itself and the clock
+	// waits; bLook takes the camera over the croa. A house of the card chosen; closing it goes on with the clock.
+	void OpenSites(bool bLook);
+	void ChooseSiteFor(int32 House);
+	void CloseSites(bool bGoOn);
+	bool HasSites() const;
+
+	// The zones on the ground while the panel of zones is open: the camera up to see them all, and the site chosen.
+	void LookAtZones();
+	void ChooseZone(int32 Site) { ZoneSite = Site; }
 
 	UGalSimSubsystem* GetSim() const;
 
@@ -64,6 +88,15 @@ private:
 	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
 	void HandleMouse(double Now);
 	void HandleKeys();
+	void ToggleMap(); // M in Una vida, or "Ir a..." of the wheel
+	void TickSites(const FGalSimSnapshotPtr& Snapshot);
+	int32 SiteAt(const FVector2D& Mouse) const;
+	void TickZones(const FGalSimSnapshotPtr& Snapshot);
+	int32 ZoneAt(const FVector2D& Mouse) const;
+	void GiveSite(int32 Site);
+	// The tour of the interface for the tests of the PC (-LethesRecorrido=castro+zonas+persona:18+clic:18+rueda;
+	// tools/unreal/primera.ps1 -Recorrido): a step every few seconds, each with its screenshot ui_<n>_<step>.png.
+	void Tour(double Now);
 	ALethesCameraPawn* CameraPawn() const;
 	bool WhereIs(EGalSimSheet Kind, int32 Id, FVector& OutLocation) const;
 
@@ -73,10 +106,44 @@ private:
 	UPROPERTY()
 	TObjectPtr<ULethesLifeWidget> Life;
 
+	UPROPERTY()
+	TObjectPtr<ULethesMapWidget> Map;
+
+	UPROPERTY()
+	TObjectPtr<ULethesSitesWidget> SitesPanel;
+
+	UPROPERTY()
+	TObjectPtr<ALethesSites> SitesOnGround;
+
+	UPROPERTY()
+	TObjectPtr<ULethesZonesWidget> ZonesWords;
+
+	UPROPERTY()
+	TObjectPtr<ALethesZones> ZonesOnGround;
+
+	bool bZonesShown = false;
+	int32 ZoneSite = -1;         // the site chosen on the ground, by code
+
+	int32 SiteHouse = 0;         // the house whose site is being chosen; 0 the screen is closed
+	int32 HoverSite = 0;
+	int32 TourSite = 0;          // the site under the cursor in a tour
+	int32 SitesOpenedDay = -1;   // the day it opened by itself: once a day
+	bool bSitesPaused = false;   // the clock waits for the choice
+	FGalSimSnapshotPtr SitesShown;
+
 	double LastClickAt = -10.0;
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
+	bool bMapOpen = false;
+	int32 MapView = -1; // the view it was opened in: another one closes it
+	int32 LastLed = 0;
+	FKey TourKey = EKeys::Invalid; // held by the tour ("tecla:W:2")
+	double TourKeyUntil = 0.0;
 	bool bInfoDecided = false;
+	TArray<FString> TourSteps;
+	int32 TourStep = -1; // the step shown; -1 before the first
+	double TourNextAt = -1.0;
+	bool bTourShot = true;
 	TArray<FGalSimSheetKey> Watching;
 };

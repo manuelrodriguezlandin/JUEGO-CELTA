@@ -41,6 +41,9 @@ public:
 	// The animation asset of a gesture, else that of "trabajar"; empty when neither has one yet.
 	FString AnimationOf(FName Gesture) const;
 
+	// What she carries for it ("objeto" of the activity, or of its gesture): a piece of game/Fuentes, or empty.
+	FString ObjectOf(FName Gesture, FName Activity) const;
+
 	int32 ActivityCount() const { return ByActivity.Num(); }
 	int32 GestureCount() const { return Animations.Num(); }
 	int32 AnimatedCount() const;
@@ -51,6 +54,7 @@ private:
 	struct FRow
 	{
 		FName Gesture;
+		FString Object;
 		TMap<FName, FName> BySlot; // "velada" -> "sentarse_fuego"
 		TMap<FName, FName> ByTask; // "mantear" -> "amasar_barro"
 		TMap<FName, FName> BySite; // "robledal_valle" -> "cortar_lena", or a place: "croa" -> "trabajar"
@@ -65,6 +69,7 @@ private:
 	bool bLoaded = false;
 	TMap<FName, FRow> ByActivity;
 	TMap<FName, FString> Animations; // by gesture id ("" while it has none)
+	TMap<FName, FString> Objects;    // by gesture id: what she carries
 	TMap<FName, FAge> Ages; // by gesture id, only those with "edad_minima"
 	FName InBed;
 	FName AtNight;

@@ -4,10 +4,14 @@
 #include "Animation/AnimSequence.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshSocket.h"
 #include "Engine/World.h"
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
@@ -68,6 +72,7 @@ ALethesPerson::ALethesPerson()
 	Mesh->SetRelativeRotation(FRotator(0.0, -90.0, 0.0));
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->bReceivesDecals = false; // the prints and the zones lie on the ground
 	Mesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SetActorEnableCollision(false);
 }
@@ -78,6 +83,7 @@ void ALethesPerson::Setup(int32 InPersonId, bool bInMale, int32 AgeYears, const 
 	bMale = bInMale;
 	IdleAnim = Body.Idle;
 	WalkAnim = Body.Walk;
+	RunAnim = Body.Run;
 	MeshHeightCm = FMath::Max(Body.MeshHeightCm, 50.0f);
 	WalkAnimCmPerSecond = FMath::Max(Body.WalkAnimCmPerSecond, 50.0f);
 	// +-4 % around the mean of her sex and age, the same every time for the same person.
@@ -91,13 +97,78 @@ void ALethesPerson::Setup(int32 InPersonId, bool bInMale, int32 AgeYears, const 
 	Play(IdleAnim, 1.0f);
 }
 
+namespace LethesClothes
+{
+	// Natural wool from black brown to raw, the dyed wool of the women as it is worn at work, and the hair (sRGB; the
+	// palette of tools/render/paleta.py). Blue and green are not here: rare and of prestige.
+	constexpr uint32 Wool[] = {0x2b2420, 0x4a3628, 0x6b4f37, 0x736e66, 0xb3a68c};
+	constexpr uint32 Dyed[] = {0x7e4230, 0x977064, 0x6c3d28, 0x86784f};
+	constexpr uint32 HairDark[] = {0x1c1511, 0x2e2018, 0x3a281c};
+	constexpr uint32 HairLight = 0x6b4a2e;
+	constexpr uint32 HairRed = 0x6e3520;
+	constexpr uint32 HairGrey = 0x8a857c;
+	constexpr uint32 Skin[] = {0xb98a68, 0xa87856, 0xc49a78};
+
+	FLinearColor Of(uint32 Rgb)
+	{
+		return FLinearColor(FColor(static_cast<uint8>(Rgb >> 16), static_cast<uint8>((Rgb >> 8) & 0xFF), static_cast<uint8>(Rgb & 0xFF)));
+	}
+}
+
+void ALethesPerson::Dress(int32 AgeYears)
+{
+	using namespace LethesClothes;
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Castro/Gente/M_Lethes_Gente.M_Lethes_Gente"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Base == nullptr)
+	{
+		return;
+	}
+	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
+	const bool bChild = AgeYears < 14;
+	// Men: three in four in the three darkest; children, undyed and light; women, six in ten a worn dyed dress.
+	const double Tone = Draw(1);
+	FLinearColor Body = Of(bChild ? Wool[Tone < 0.5 ? 4 : 3] : Tone < 0.75 ? Wool[FMath::Min(static_cast<int32>(Tone / 0.25), 2)] : Wool[Tone < 0.9 ? 3 : 4]);
+	if (!bChild && !bMale && Draw(2) < 0.6)
+	{
+		// The ochre, the least sure, half as often as the others. Worn: lighter and greyer.
+		const double Dye = Draw(3) * 3.5;
+		Body = FMath::Lerp(Of(Dyed[FMath::Min(static_cast<int32>(Dye), 3)]), Of(0xa39a8c), 0.3f);
+	}
+	const FLinearColor Over = bMale ? Of(Wool[Draw(4) < 0.6 ? 0 : 1]) : Of(Wool[1 + FMath::Min(static_cast<int32>(Draw(4) * 3.0), 2)]);
+	const double Shade = Draw(5);
+	FLinearColor Hair = Of(Shade < 0.85 ? HairDark[FMath::Min(static_cast<int32>(Shade / 0.2834), 2)] : Shade < 0.97 ? HairLight : HairRed);
+	Hair = FMath::Lerp(Hair, Of(HairGrey), static_cast<float>(FMath::Clamp((AgeYears - 38.0) / 25.0, 0.0, 0.9)));
+	for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
+	{
+		UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(Slot));
+		if (Paint == nullptr)
+		{
+			Paint = UMaterialInstanceDynamic::Create(Base, this);
+			Mesh->SetMaterial(Slot, Paint);
+		}
+		Paint->SetVectorParameterValue(TEXT("Piel"), Of(Skin[FMath::Min(static_cast<int32>(Draw(6) * 3.0), 2)]));
+		Paint->SetVectorParameterValue(TEXT("Pelo"), Hair);
+		Paint->SetVectorParameterValue(TEXT("Lana"), Body);
+		Paint->SetVectorParameterValue(TEXT("LanaEncima"), Over);
+		Paint->SetScalarParameterValue(TEXT("Bajo"), bMale || bChild ? 74.0f : 50.0f); // painted on the legs, a tunic any longer looks like breeches
+		Paint->SetScalarParameterValue(TEXT("Manto"), bChild ? 0.0f : 1.0f);
+		Paint->SetScalarParameterValue(TEXT("Talla"), MeshHeightCm / 180.0f);
+	}
+}
+
 void ALethesPerson::SetAge(int32 AgeYears)
 {
+	if (AgeYears != DressedAge)
+	{
+		DressedAge = AgeYears;
+		Dress(AgeYears);
+	}
 	// The bible: 163 cm men and 155 cm women of mean (the cap of the first scene); children grow to it.
 	const double Adult = bMale ? 163.0 : 155.0;
 	const double Height = FMath::Clamp(75.0 + 6.0 * AgeYears, 60.0, Adult) * HeightJitter;
 	Scale = static_cast<float>(Height / MeshHeightCm);
 	Mesh->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+	PlaceTool();
 }
 
 void ALethesPerson::Play(UAnimSequence* Animation, float Rate)
@@ -119,9 +190,140 @@ void ALethesPerson::SetGesture(UAnimSequence* Gesture)
 	GestureAnim = Gesture;
 }
 
+namespace LethesToolRules
+{
+	const FName Hand(TEXT("hand_r"));
+	const FName Index(TEXT("index_01_r"));
+	const FName Middle(TEXT("middle_01_r"));
+	const FName Little(TEXT("pinky_01_r"));
+	const FName LeftHand(TEXT("hand_l"));
+	const FName LeftMiddle(TEXT("middle_01_l"));
+	const TCHAR* const Hoe = TEXT("SM_Herr_Azada");
+	const TCHAR* const Axe = TEXT("SM_Herr_Hacha");
+	const FName GripSocket(TEXT("Agarre_D"));
+	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
+	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
+	const TCHAR* const Basket = TEXT("SM_Cesto_Espalda"); // its straps are on its -X side
+	const FVector OnBack(-36.0, 0.0, 78.0); // the foot of the basket, behind someone of 163 cm
+}
+
+FTransform ALethesPerson::PalmGrip() const
+{
+	using namespace LethesToolRules;
+	// The bones of the palm do not move among themselves, so any pose gives the same frame.
+	const FTransform HandAt = Mesh->GetSocketTransform(Hand, RTS_Component);
+	const auto At = [this, &HandAt](FName Bone)
+	{
+		return HandAt.InverseTransformPosition(Mesh->GetSocketTransform(Bone, RTS_Component).GetLocation());
+	};
+	const FVector Fingers = At(Middle).GetSafeNormal();
+	const FVector ToIndex = (At(Index) - At(Little)).GetSafeNormal();
+	const FVector OutOfPalm = FVector::CrossProduct(Fingers, ToIndex).GetSafeNormal();
+	if (ToIndex.IsNearlyZero() || OutOfPalm.IsNearlyZero())
+	{
+		return FTransform::Identity;
+	}
+	return FTransform(FRotationMatrix::MakeFromXZ(ToIndex, -OutOfPalm).ToQuat(), At(Middle) * 0.85 + OutOfPalm * (PalmCm + HandleCm));
+}
+
+void ALethesPerson::PlaceTool()
+{
+	using namespace LethesToolRules;
+	if (Tool == nullptr || Tool->GetStaticMesh() == nullptr)
+	{
+		return;
+	}
+	if (ToolName == Basket)
+	{
+		const double Share = Scale * MeshHeightCm / 163.0; // a young one carries a smaller one
+		Tool->AttachToComponent(SceneRoot, FAttachmentTransformRules::KeepRelativeTransform);
+		Tool->SetRelativeTransform(FTransform(FRotator(0.0, 180.0, 0.0), OnBack * Share, FVector(Share)));
+		return;
+	}
+	// The grip of the tool on the grip of the palm; the tool keeps its own size whatever the size of the body.
+	const UStaticMeshSocket* Socket = Tool->GetStaticMesh()->FindSocket(GripSocket);
+	const FTransform Grip = Socket != nullptr ? FTransform(Socket->RelativeRotation, Socket->RelativeLocation / Scale) : FTransform::Identity;
+	Tool->AttachToComponent(Mesh, FAttachmentTransformRules::KeepRelativeTransform, Hand);
+	FTransform Held = Grip.Inverse() * PalmGrip();
+	Held.SetScale3D(FVector(1.0 / Scale));
+	Tool->SetRelativeTransform(Held);
+}
+
+void ALethesPerson::AimTool()
+{
+	// The hoe and the axe go through both palms while they work: the left hand behind, near the end of the handle
+	// (+Z of the piece along it, +X its edge). At rest they hang from the right one.
+	using namespace LethesToolRules;
+	const bool bBoth = Tool != nullptr && Tool->GetStaticMesh() != nullptr && (ToolName == Hoe || ToolName == Axe) && IsAtTask();
+	if (!bBoth)
+	{
+		if (bToolAimed)
+		{
+			bToolAimed = false;
+			PlaceTool();
+		}
+		return;
+	}
+	const auto Palm = [this](FName HandBone, FName Finger)
+	{
+		return FMath::Lerp(Mesh->GetSocketLocation(HandBone), Mesh->GetSocketLocation(Finger), 0.85);
+	};
+	const FVector Rear = Palm(LeftHand, LeftMiddle);
+	const FVector Along = (Palm(Hand, Middle) - Rear).GetSafeNormal();
+	const FVector Ahead = GetActorForwardVector();
+	const FVector Edge = Ahead * Along.Z - FVector::UpVector * (Along | Ahead); // upright, ahead; lying ahead, down
+	if (Along.IsNearlyZero() || Edge.IsNearlyZero())
+	{
+		return;
+	}
+	bToolAimed = true;
+	Tool->SetWorldLocationAndRotation(Rear, FRotationMatrix::MakeFromZX(Along, Edge).ToQuat());
+}
+
+void ALethesPerson::SetTool(const FString& Piece)
+{
+	const bool bBasket = Piece == LethesToolRules::Basket;
+	const FString Wanted = bBasket || Piece.StartsWith(TEXT("SM_Herr_")) ? Piece : FString();
+	if (Wanted == ToolName)
+	{
+		return;
+	}
+	ToolName = Wanted;
+	UStaticMesh* Shape = Wanted.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr,
+		*FString::Printf(TEXT("/Game/Castro/%s/%s.%s"), bBasket ? TEXT("Objetos") : TEXT("Herramientas"), *Wanted, *Wanted), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Shape == nullptr && !Wanted.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Lethes: no %s (tools/unreal/cabanas.ps1, docs/tareas-pc.md 3.31)"), *Wanted);
+	}
+	if (Tool == nullptr && Shape != nullptr)
+	{
+		Tool = NewObject<UStaticMeshComponent>(this, TEXT("Tool"));
+		Tool->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Tool->SetCanEverAffectNavigation(false);
+		Tool->SetupAttachment(Mesh);
+		Tool->RegisterComponent();
+	}
+	if (Tool != nullptr)
+	{
+		Tool->SetStaticMesh(Shape);
+		Tool->SetVisibility(Shape != nullptr);
+		PlaceTool();
+	}
+}
+
+TArray<FVector4> ALethesPerson::Floors;
+
 void ALethesPerson::PlaceOnGround(const FVector& Where)
 {
-	const double Z = LethesGround::Z(GetWorld(), Where.X, Where.Y, Where.Z, this);
+	double Z = LethesGround::Z(GetWorld(), Where.X, Where.Y, Where.Z, this);
+	for (const FVector4& Floor : Floors)
+	{
+		if (FVector2D::Distance(FVector2D(Where.X, Where.Y), FVector2D(Floor.X, Floor.Y)) < Floor.W)
+		{
+			Z = FMath::Max(Z, Floor.Z);
+			break;
+		}
+	}
 	SetActorLocation(FVector(Where.X, Where.Y, Z));
 }
 
@@ -130,6 +332,17 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, bool bJump, b
 	if (bHasDestination && FVector::Dist2D(InDestination, Destination) < 50.0)
 	{
 		CurrentArea = Area;
+		if (bLed && bJump && FVector::Dist2D(GetActorLocation(), Destination) > 300.0)
+		{
+			JumpLed(); // the player had walked away from it
+		}
+		return;
+	}
+	if (bLed && bHasDestination)
+	{
+		Destination = InDestination;
+		CurrentArea = Area;
+		JumpLed();
 		return;
 	}
 	const FName FromArea = CurrentArea;
@@ -140,6 +353,11 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, bool bJump, b
 	bCountedLate = false;
 	if (!bHasDestination || bJump)
 	{
+		if (Facing.IsSet())
+		{
+			FacingYaw = Facing.GetValue();
+			SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
+		}
 		Jumps += bHasDestination ? 1 : 0; // the first placement is not a jump
 		bHasDestination = true;
 		Route.Reset();
@@ -390,7 +608,16 @@ void ALethesPerson::SetPaused(bool bInPaused)
 void ALethesPerson::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (bPaused || DeltaSeconds <= 0.0f)
+	const bool bGone = bAsleep && !bLed && IsInPlace();
+	if (bGone != IsHidden())
+	{
+		SetActorHiddenInGame(bGone);
+	}
+	if (!bGone)
+	{
+		AimTool();
+	}
+	if (bPaused || bLed || DeltaSeconds <= 0.0f)
 	{
 		return;
 	}
@@ -438,6 +665,11 @@ void ALethesPerson::Tick(float DeltaSeconds)
 
 	if (RouteIndex >= Route.Num())
 	{
+		if (Facing.IsSet())
+		{
+			FacingYaw = FMath::FixedTurn(FacingYaw, Facing.GetValue(), 180.0f * DeltaSeconds);
+			SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
+		}
 		Play(GestureAnim != nullptr ? GestureAnim.Get() : IdleAnim.Get(), 1.0f);
 		return;
 	}

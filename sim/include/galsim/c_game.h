@@ -147,6 +147,11 @@ size_t galsim_game_warning_text(const galsim_game* game, uint32_t index, char* o
 #define GALSIM_PANEL_ASSEMBLY 18u /* «asamblea» */
 #define GALSIM_PANEL_ORDERS 19u  /* «mis-ordenes» */
 #define GALSIM_PANEL_PLAN 20u    /* «plan» (with the neighbours) */
+#define GALSIM_PANEL_SITES 21u   /* «sitios»: the card of the huts to place as the orders of today leave it */
+#define GALSIM_PANEL_THEFTS 22u  /* «robos»: what is known of each theft and who can be asked (with the neighbours); also in Una vida */
+#define GALSIM_PANEL_ME 23u      /* «yo»: the person lived (Una vida, or led from El comun), how she is and her skills */
+#define GALSIM_PANEL_HOME 24u    /* «casa»: hers, where it sleeps, her small children now, its food */
+#define GALSIM_PANEL_KNOWN 25u   /* «sabes»: what she has been told and what she has promised */
 size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* out, size_t capacity);
 
 /*
@@ -442,12 +447,19 @@ size_t galsim_game_larder_text(const galsim_game* game, uint32_t what, uint32_t 
  * and which) and shows every phrase as the text wrote it: the view of the slot
  * or the night part by part (galsim_game_view_line), the line of each
  * approach, what each chat says and its answers (galsim_game_life_text).
+ *
+ * In El comun the same reads serve while a person is led (demo-unreal.md U4,
+ * criterion 1): from «llevar 51» to «soltar» (GALSIM_LIFE_COMMON), with the
+ * commands of the person mode. Nobody comes up nor chats there. After
+ * «soltar» the day she was living has not been played yet: the next
+ * galsim_fe_step_game plays it with what she decided.
  */
 #define GALSIM_LIFE_NIGHT 3u          /* the slot after the evening */
 #define GALSIM_LIFE_CHOOSING 0x1u     /* nobody led yet, or her life ended (the relay): the cards */
 #define GALSIM_LIFE_LEAVING 0x2u      /* the stop before leaving for a visit (P1166): «seguir» goes */
 #define GALSIM_LIFE_LEAD_STOP 0x4u    /* a theft whose party she leads: «perseguir», «encuentro» */
 #define GALSIM_LIFE_DEAD 0x8u         /* she died today (the night closes her life) */
+#define GALSIM_LIFE_COMMON 0x10u      /* led from El comun: «soltar» goes back to organizing */
 typedef struct galsim_life {
     int64_t day;         /* the day being lived (days elapsed of the copy) */
     uint32_t person;     /* who she is; 0 while choosing */
@@ -461,17 +473,21 @@ typedef struct galsim_life {
     uint32_t approaches; /* who came up in this slot: galsim_game_life_approach 0..approaches-1 */
     uint32_t talks;      /* chats of today so far: galsim_game_life_talk 0..talks-1 (their number) */
     uint32_t cards;      /* while choosing: the cards of «¿Quién eres?» */
-    uint32_t reserved;
+    uint32_t thefts;     /* Una vida: thefts of her house, not known yet, that she decides on: galsim_game_life_theft */
 } galsim_life; /* 56 bytes */
-/* 1 and the state in `out` in Una vida; 0 in El comun or without a game. */
+/* 1 and the state in `out` in Una vida and in El comun with somebody led; else 0. */
 int galsim_game_life(const galsim_game* game, galsim_life* out);
 /* The day being lived, read only (blocks 1 and 2 of everyone in each slot of
  * today, after her decisions): the copy has lived the whole day, so read the
- * slot being lived, not the states of its end. NULL while choosing or in El
- * comun. Valid until the next galsim_game_execute. */
+ * slot being lived, not the states of its end. NULL while choosing or with
+ * nobody led. Valid until the next galsim_game_execute. */
 const galsim_world* galsim_game_life_world(galsim_game* game);
 /* The person of card `index` («elegir index+1»); 0 if none. */
 uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);
+
+/* The number of the theft `index` (0..thefts-1) she can look into, as GALSIM_PANEL_THEFTS lists them:
+ * «acusar <theft> <neighbour>», «ver-ganado ...», «preguntar ...» (she goes), «dejarlo <theft>»; 0 if none. */
+uint32_t galsim_game_life_theft(const galsim_game* game, uint32_t index);
 
 /* Who came up to her in the slot being lived (the core's approach_code). */
 #define GALSIM_APPROACH_CARE_FOR_ME 1u /* «Quédate hoy conmigo»: «hacer cuidar» to stay */
@@ -510,8 +526,9 @@ int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk*
 #define GALSIM_LIFE_TEXT_APPROACH 1u /* index: an approach of this slot, its line as the slot says it */
 #define GALSIM_LIFE_TEXT_SAID 2u     /* index: a chat's number, what is said (without who nor quotes) */
 #define GALSIM_LIFE_TEXT_CUT 3u      /* the words of the last «(Se corta el tiempo: ...)»; 0 if none */
+#define GALSIM_LIFE_TEXT_LOOKED 4u   /* index: a person's id, whom she looks at: «Camalus, tu tío» (P53); 0 for herself */
 #define GALSIM_LIFE_TEXT_ANSWER 0x10u /* + a (0-2), index: a chat's number; its answer as listed */
-#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) */
+#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) or its trade (8) */
 size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /* The last view of a slot or of the night, split in parts in the order it
@@ -592,6 +609,39 @@ size_t galsim_game_site_sheet(const galsim_game* game, uint32_t house, uint32_t 
 #define GALSIM_SITE_LABEL_REASON 0x000u
 #define GALSIM_SITE_LABEL_STATE 0x100u
 size_t galsim_game_site_label(uint32_t what, char* out, size_t capacity);
+
+/*
+ * The zones on the ground (demo-unreal.md 5.1, U3; tareas-pc 3.30): the ones open
+ * and the ones that tomorrow's orders mark, to paint their sites, and the words of a
+ * site on hover. Marking is the text's command «zona <word> <name> [house]», with the
+ * words of galsim_game_zone_text (never galsim_world_submit_order). Who has each
+ * field is the mountain's (galsim_world_mountain). El comun only; read only.
+ */
+#define GALSIM_ZONE_FIELD 0u
+#define GALSIM_ZONE_PASTURE 1u
+#define GALSIM_ZONE_WOOD 2u
+#define GALSIM_ZONE_HUNT 3u
+#define GALSIM_ZONE_FISH 4u
+#define GALSIM_ZONE_GATHER 5u
+#define GALSIM_ZONE_STONE 6u
+typedef struct galsim_zone {
+    uint32_t id;     /* its number («zona quitar <id>»); 0 marked for tomorrow */
+    uint32_t house;  /* a field: the household that took it (tomorrow's: that it is offered to); 0 none */
+    uint8_t kind;    /* GALSIM_ZONE_... */
+    uint8_t site;    /* as galsim_world_site_label */
+    uint8_t people;  /* asked a slot; 0 who wants to */
+    uint8_t stopped; /* 1 over its line: nobody is sent («parada: sobra») */
+} galsim_zone; /* 12 bytes */
+/* Returns how many, writes up to `capacity`. */
+uint32_t galsim_game_zones(const galsim_game* game, galsim_zone* out, uint32_t capacity);
+/* The kinds that can still be marked on a site, bit k = kind k (0 for an unknown site). */
+uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site);
+#define GALSIM_ZONE_TEXT_KIND 0u  /* index = kind: «Pasto» */
+#define GALSIM_ZONE_TEXT_NAME 1u  /* index = site: «la vega del rio», as the command takes it */
+#define GALSIM_ZONE_TEXT_SHEET 2u /* index = site: its line of «zona», tomorrow's marks, its fields and zones */
+#define GALSIM_ZONE_TEXT_HOUSE 3u /* index = household id: «la casa de Vecius», to offer her a field */
+#define GALSIM_ZONE_TEXT_WORD 4u  /* index = kind: its word in the command, «piedra_barro» */
+size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 #ifdef __cplusplus
 }

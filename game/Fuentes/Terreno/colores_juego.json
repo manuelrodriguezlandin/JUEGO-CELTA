@@ -1,0 +1,13 @@
+{
+ "descripcion": "Colores del suelo en el juego mientras no estén los materiales de Fab (0095): dos tonos sRGB por capa de terreno.json, que se mezclan con un ruido, para que el suelo no sea un color plano. Los «color_previa» de terreno.json son de mapa, para distinguir las capas, no para verlas. A mano (sesión del portátil, 27-12-2026); los lee tools/unreal/terreno_nivel.py y los comprueba tools/validar_unreal.py.",
+ "certeza": "[RECONSTRUCCIÓN] del estudio, con los tonos apagados de biblia-visual.md §3; revisión de Xoán e Iria pendiente",
+ "capas": {
+  "barro": [[66, 53, 40], [90, 73, 54]],
+  "roca": [[72, 69, 61], [104, 100, 90]],
+  "tierra_pisada": [[92, 74, 54], [118, 97, 72]],
+  "tierra_de_labor": [[80, 61, 43], [106, 83, 59]],
+  "hojarasca": [[70, 59, 38], [76, 78, 44]],
+  "brezal": [[90, 77, 55], [56, 59, 35]],
+  "hierba": [[68, 77, 39], [98, 97, 55]]
+ }
+}

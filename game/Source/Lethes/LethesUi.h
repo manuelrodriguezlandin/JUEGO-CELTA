@@ -122,6 +122,42 @@ namespace LethesUi
 	FString Unframe(const FString& Line);
 	// The pieces of a line split by runs of MinSpaces spaces or more (the columns of the text's tables).
 	TArray<FString> Runs(const FString& Line, int32 MinSpaces = 3);
+	// A line that only says what to type («Escribe «meta <n.º>»...», the menu «> seguir · hacer...»): on screen there
+	// are buttons for it.
+	bool IsTyped(const FString& Line);
+
+	// A line of the stop of a theft that lists what can be answered («perseguir ya | perseguir juntar <n> (...) |
+	// perseguir dejar», «encuentro pelear | hablar | asustar | dejar (...)»; with two thefts the number goes first,
+	// «perseguir 3 ya»): the order of each choice with its label, the label of the question and the text's own note.
+	struct FTheftChoice
+	{
+		FString Label;
+		FString Command;
+	};
+	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote);
+	// Those as a question, a row of buttons (the ones said, marked) and the note. SayTheft keeps the last said of a line.
+	void AddTheftChoices(UWidgetTree& Tree, UVerticalBox& Box, const FString& Line, const TArray<FString>& Said, TFunction<void(const FString&)> Send);
+	void SayTheft(TArray<FString>& Said, const FString& Command);
+	// The panel «robos» with buttons: under each theft not known yet, what to do («acusar», «ver-ganado», «preguntar»,
+	// «dejarlo»), then with which neighbour and, for asking around, who goes; «ir-a-por» on the known ones. The words
+	// and the numbers are the text's. bSheGoes: Una vida, where she goes herself and decides only on the thefts in Hers.
+	struct FTheftPick
+	{
+		FString Theft;     // its number; empty: nothing being chosen
+		FName Verb;
+		FString Neighbour; // its number in the text's list
+	};
+	struct FTheftDesk
+	{
+		FTheftPick Pick;
+		TArray<TPair<int32, FString>> Goers;
+		bool bSheGoes = false;
+		TArray<int32> Hers;
+		TFunction<void(const FTheftPick&)> Choose; // rebuilds the panel with it
+		TFunction<void(const FString&)> Send;
+		TFunction<void(const TArray<FString>&)> AddLines; // writes the text's lines in the box
+	};
+	void AddThefts(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, const FTheftDesk& Desk);
 	// A line whose columns are aligned with spaces (three or more together after its indent).
 	bool IsTabular(const FString& Line);
 
@@ -143,6 +179,16 @@ namespace LethesUi
 		const FVector2D& Position);
 	UHorizontalBoxSlot* AddH(UHorizontalBox& Box, UWidget* Widget, float Right = 0.0f, bool bFill = false);
 	UVerticalBoxSlot* AddV(UVerticalBox& Box, UWidget* Widget, float Bottom = 0.0f);
+	// The text as it is in a box: its indent kept, its tables in columns, its headings in the titles' face. Own takes a line
+	// to draw it its own way (true).
+	void AddLines(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From = 0, bool bOnPaper = false,
+		TFunction<bool(const FString&)> Own = nullptr);
+	// The face of a person in the ring of the cards (the provisional portraits; the icon of people without them).
+	FString PortraitName(int32 Person, bool bMale, int32 AgeYears);
+	UWidget* Portrait(UWidgetTree& Tree, int32 Person, bool bMale, int32 AgeYears, float Size);
+	// A panel of cristal at a side of the screen, under the bar: its body scrolls and its footer is always in sight.
+	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
+		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	// The sogueado band between the parts of a panel (manifest "motivos").
 	UWidget* Band(UWidgetTree& Tree);
 }

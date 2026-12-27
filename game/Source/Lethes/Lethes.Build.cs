@@ -7,6 +7,9 @@ public class Lethes : ModuleRules
 	public Lethes(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// Each file on its own: together, the layout constants of one panel hide those of another, and which files go
+		// together changes with every commit (the files not yet committed are always compiled apart).
+		bUseUnity = false;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "GalSimRuntime" });
 		// The layer of U1-U2: the camera of the gestor (Enhanced Input), the places of the relief and the
 		// gesture table (Json), the people's walk (NavigationSystem) and the mannequin found by name (AssetRegistry).

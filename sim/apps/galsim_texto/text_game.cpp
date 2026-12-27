@@ -944,6 +944,19 @@ std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
     return kin_word(world_.people(), dead, heir);
 }
 
+std::string TextGame::looked_at(PersonId id) const {
+    const People& people = (copy_ != nullptr ? *copy_ : world_).people();
+    if (led_ == kNobody || id == led_ || id < 1 || id > people.size() || led_ > people.size()) return {};
+    std::string line = plain_name(id);
+    const DemographySystem* families = copy_ != nullptr && copy_systems_.demography != nullptr ? copy_systems_.demography : demography_;
+    if (families != nullptr && families->partner_of(led_) == id) {
+        line += people.all()[id - 1].sex == Sex::Female ? ", tu mujer" : ", tu marido";
+    } else if (kinship(people, led_, id, Ancestry::kMaxDepth)) {
+        line += ", tu " + kin_word(people, led_, id);
+    }
+    return line;
+}
+
 std::string TextGame::plain_name(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
     // F1: the arrivals of the day lived are named in the copy only.
@@ -2948,7 +2961,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
     }
     if (const std::string card = arrival_card_line(id); !card.empty()) out << "\n  " << card;  // ADR 0091 (§15.1)
     if (const std::string card = wedding_card_line(id); !card.empty()) out << "\n  " << card;  // CF18-b (Iria §18.12)
-    out << "\n  OFICIO             NIVEL               CÓMO VA\n";
+    // Two spaces at least between columns, also after «de los mejores del castro».
+    out << "\n  " << padded("OFICIO", 21) << padded("NIVEL", 28) << "CÓMO VA\n";
     std::vector<std::size_t> order(data.skills.size());
     for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
     std::stable_sort(order.begin(), order.end(),
@@ -2981,9 +2995,9 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
             how = "afianzado";
         }
         // P1314: the number only with --pruebas.
-        out << "  " << padded(data.skills[k].name, 19);
+        out << "  " << padded(data.skills[k].name, 21);
         if (options_.details) out << (level < 10 ? " " : "") << level << " · ";
-        out << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
+        out << padded(level_words(level, p.sex, data.skills[k].id), 28) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";
@@ -3164,7 +3178,10 @@ void TextGame::show_people(std::ostream& out) const {
     // One definition of a house for the agenda, this list and the assembly (P93).
     std::vector<AssemblyHouse> voting;
     if (assembly_ != nullptr) voting = assembly_->houses(world_, world_.days_elapsed());
-    for (const Settlement& s : world_.settlements().all()) {
+    // The played castro first: the others can be long and would leave it out of view.
+    std::vector<Settlement> order(world_.settlements().all().begin(), world_.settlements().all().end());
+    std::stable_partition(order.begin(), order.end(), [&](const Settlement& s) { return s.id == castro_; });
+    for (const Settlement& s : order) {
         out << s.name << " (castro " << s.id << "):\n";
         if (s.id == castro_) {
             if (const std::string herd = herd_people_line(); !herd.empty()) out << "  " << herd << "\n";
