@@ -75,14 +75,14 @@ TEST_CASE("vecinos.json carries the CF18 parameters (ADR 0094)") {
     const NeighbourLoadResult data = load_neighbours(kDataDir + "/vecinos.json", *sites.table);
     REQUIRE_MESSAGE(data, data.error);
     const NeighbourParams& p = data.data->params;
-    CHECK(p.wedding_year == Fixed::ratio(15, 100));
-    CHECK(p.wedding_wait_years == 2);
+    CHECK(p.wedding_year == Fixed::ratio(3, 10));
+    CHECK(p.wedding_wait_years == 0);
     CHECK(p.wedding_age_max_woman == 40);
     CHECK(p.wedding_age_max_man == 50);
     CHECK(p.tie_age_max == 55);
     CHECK(p.wedding_feast == Fixed::from_int(2));
     CHECK(p.wedding_feast_days == 365);
-    CHECK(data.data->neighbours[neighbour_code::kCastrovite].marriage_weight == Fixed::ratio(1, 10));
+    CHECK(data.data->neighbours[neighbour_code::kCastrovite].marriage_weight == Fixed::ratio(15, 100));
     CHECK(data.data->neighbours[neighbour_code::kAltoDoCastro].marriage_weight == Fixed::zero());
 }
 
@@ -122,7 +122,7 @@ TEST_CASE("Who may marry out: of the age, single, without an ordinary partner in
             const Person& p = world.people().all()[id - 1];
             const std::int64_t age = People::age_years(p, world.days_elapsed());
             CHECK(age >= 18);
-            CHECK(age >= (p.sex == Sex::Female ? 21 : 24));
+            CHECK(age >= (p.sex == Sex::Female ? 19 : 22));
             CHECK(age <= (p.sex == Sex::Female ? 40 : 50));
             CHECK(s.demography->partner_of(id) == kNobody);
             CHECK(s.demography->no_candidates(world, id));

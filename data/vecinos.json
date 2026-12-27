@@ -234,7 +234,7 @@
       "lindes": false,
       "fuego": "no",
       "peso_mediar": 0,
-      "peso_boda": 0.1,
+      "peso_boda": 0.15,
       "certeza": "consenso",
       "fuentes": [
         "fernandez_cortizo_2004",
@@ -244,7 +244,7 @@
         "ign_ngbe"
       ],
       "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
-      "nota": "Vecino lejano (Orazo, A Estrada; aún no está en yacimientos.json): rumbo 55–58° (se toma 56), distancia ±1 km. Tamaño 40–80 sin ningún dato ([RECONSTRUCCIÓN]). Bodas raras: peso_boda 0,1 ([RECONSTRUCCIÓN], C6 de Iria, conflictos.md §18.12) busca un 0,5–2 % de todas las uniones de Castrolandín (Terra de Montes, a 20–30 km ≈ 1 % de las bodas; Fernández Cortizo 2004: 91, tabla 5, analogía)."
+      "nota": "Vecino lejano (Orazo, A Estrada; aún no está en yacimientos.json): rumbo 55–58° (se toma 56), distancia ±1 km. Tamaño 40–80 sin ningún dato ([RECONSTRUCCIÓN]). Bodas raras: peso_boda 0,15 ([RECONSTRUCCIÓN], C6 de Iria, conflictos.md §18.12; con 0,1 quedaba en el 0,4–0,5 % y §18.2 dice subir hacia 0,15) busca un 0,5–2 % de todas las uniones de Castrolandín (Terra de Montes, a 20–30 km ≈ 1 % de las bodas; Fernández Cortizo 2004: 91, tabla 5, analogía)."
     },
     {
       "id": "fuera_costa",
@@ -603,19 +603,19 @@
       "id": "boda_fuera_anio",
       "tipo": "parametro",
       "unidad": "bodas_anio",
-      "valor": 0.15,
+      "valor": 0.3,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "CF18 (conflictos.md §18.2, P1721): probabilidad al año, por cada persona de Castrolandín que cumple §18.2 (soltera o viuda, en su edad y sin ningún candidato ordinario en los dos castros simulados), de casarse con alguien de un vecino de registro; el sorteo es el primer día de cada mes (/12) y hay como mucho una boda al mes. Rango 0,05–0,4. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
+      "nota": "CF18 (conflictos.md §18.2, P1721): probabilidad al año, por cada persona de Castrolandín que cumple §18.2 (soltera o viuda, en su edad y sin ningún candidato ordinario en los dos castros simulados), de casarse con alguien de un vecino de registro; el sorteo es el primer día de cada mes (/12) y hay como mucho una boda al mes. Rango 0,05–0,4. Medido (ADR 0094): con 0,15 y la espera de 2 años, 0,05 bodas al año (solo 0,47 personas cumplen §18.2 cada mes, no las 1,5–2 de la cuenta de servilleta); con 0,3 y sin espera, 0,14. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
     },
     {
       "id": "boda_fuera_espera_anios",
       "tipo": "parametro",
       "unidad": "anios",
-      "valor": 2,
+      "valor": 0,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "CF18 (§18.2): años por encima de edad_union_mujer o edad_union_hombre (demografia.json) desde los que quien no tiene con quién casarse dentro mira fuera. Nunca por debajo de 18 (regla de contenido: el núcleo usa el mayor). Rango 0–5."
+      "nota": "CF18 (§18.2): años por encima de edad_union_mujer o edad_union_hombre (demografia.json) desde los que quien no tiene con quién casarse dentro mira fuera. Nunca por debajo de 18 (regla de contenido: el núcleo usa el mayor). Rango 0–5. 0 desde ADR 0094 (era 2: casi nadie cumplía §18.2, la primera palanca de §18.7); quien no tiene con quién ya esperó el año de la demografía."
     },
     {
       "id": "boda_fuera_edad_max_mujer",

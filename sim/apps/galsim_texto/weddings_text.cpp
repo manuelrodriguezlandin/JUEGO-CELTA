@@ -86,18 +86,19 @@ std::string TextGame::wedding_place(std::uint8_t n, const Wedding* w, bool map) 
 }
 
 // «Viene ella, porque él cuida de su madre.» (Iria §18.12, cuarta tanda): the practical reason that changed the rule.
-std::string TextGame::wedding_reason_words(const Wedding& w) const {
-    if (w.reason == kReasonNone || w.partner == kNobody) return {};
+std::string TextGame::wedding_reason_words(const Wedding& w, bool past) const {
+    if (!w.overrode || w.reason == kReasonNone || w.partner == kNobody) return {};  // only if it changed the rule
     const std::span<const Person> all = world_.people().all();
     const bool she_comes = all[w.partner - 1].sex == Sex::Female;
-    const std::string comes = she_comes ? "Viene ella, porque " : "Viene él, porque ";
+    // The card is in the past: «Vino ella, porque él cuidaba de su madre.» [→ IRIA]
+    const std::string comes = std::string(past ? "Vino " : "Viene ") + (she_comes ? "ella" : "él") + ", porque ";
     const std::string ours = she_comes ? "él" : "ella";
     switch (w.reason) {
-        case kReasonHead: return comes + ours + " lleva la casa.";
-        case kReasonChildren: return comes + ours + " tiene a sus hijos aquí.";
+        case kReasonHead: return comes + ours + (past ? " llevaba la casa." : " lleva la casa.");
+        case kReasonChildren: return comes + ours + (past ? " tenía a sus hijos aquí." : " tiene a sus hijos aquí.");
         case kReasonParents: {
             const char* whom = w.cares == kCaresBoth ? "de sus padres" : w.cares == kCaresFather ? "de su padre" : "de su madre";
-            return comes + ours + " cuida " + whom + ".";
+            return comes + ours + (past ? " cuidaba " : " cuida ") + whom + ".";
         }
         default: return {};
     }
@@ -152,7 +153,7 @@ std::string TextGame::wedding_line(const Event& e) const {
                            ", de " + place + ". " + (she ? "Ella" : "Él") + " viene a vivir aquí.";
         if (!heads.empty()) line += " Trae " + heads + " para la casa.";
         if (options_.details) {
-            if (const std::string why = wedding_reason_words(*w); !why.empty()) line += " " + why;
+            if (const std::string why = wedding_reason_words(*w, false); !why.empty()) line += " " + why;
         }
         return line;
     }
@@ -173,7 +174,7 @@ std::string TextGame::wedding_card_line(PersonId id) const {
     const std::string place = wedding_place(w->neighbour, w, true);
     if (w->comes && w->partner == id) {
         std::string line = "Vino de " + place + " al casarse con " + name_of(w->person) + ", " + when + ".";
-        if (const std::string why = wedding_reason_words(*w); !why.empty()) line += " " + why;
+        if (const std::string why = wedding_reason_words(*w, true); !why.empty()) line += " " + why;
         return line;
     }
     if (w->comes) return {};  // ours, who stayed: the card of who came tells it
@@ -284,7 +285,7 @@ void TextGame::show_weddings_test(std::ostream& out) const {
         const std::string date = larder_day_label(w.day) + " del año " + std::to_string((w.day - start_day_) / kDaysPerYear + 1);
         out << "  " << date << " · " << name_of(w.person) << (w.comes ? " y " + name_of(w.partner) + " (viene)" : " (se va)")
             << " · " << neighbours_->neighbours().neighbours[w.neighbour].map_name;
-        if (w.reason != kReasonNone) out << " · " << wedding_reason_words(w);
+        if (w.overrode) out << " · " << wedding_reason_words(w, false);
         if (w.hungry) out << " · su castro con hambre";
         if (w.feast) out << " · tras un convite";
         out << "\n";

@@ -1,5 +1,5 @@
 P1658 (Iria, 26-12) y F4 (QA mesa-fuera, segunda vuelta): lo que da la casa que acoge, a quién, y la simiente con la comida.
-opciones: --seed 8
+opciones: --seed 8 --sin-bodas
 + La casa de Deocena [62] les da a Acca y los suyos lo que puede, pero no les llega hasta la siega.
 + La casa de Caturo [88] les da a Arquius [214] y Camala [213] para pasar hasta la siega y la simiente para su primer campo.
 - no les llega para la siega

@@ -744,7 +744,7 @@ private:
     const Wedding* wedding_of_person(PersonId id) const;
     bool wedding_told(const Event& e) const;  // a move, union or heads of a wedding's day the 60 tells
     std::string wedding_place(std::uint8_t n, const Wedding* w, bool map) const;
-    std::string wedding_reason_words(const Wedding& w) const;
+    std::string wedding_reason_words(const Wedding& w, bool past) const;
     std::string wedding_heads(const Wedding& w) const;
     PersonId wedding_house_head(const Wedding& w) const;
     std::string wedding_line(const Event& e) const;  // the news of the event 60 (empty: none)

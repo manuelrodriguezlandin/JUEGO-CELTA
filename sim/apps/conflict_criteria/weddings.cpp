@@ -292,7 +292,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
         if (x.reason == wedding_code::kReasonNone) {
             ++r.plain[woman ? 0 : 1];
             r.plain_goes[woman ? 0 : 1] += x.comes ? 0 : 1;
-        } else {
+        } else if (x.overrode) {
             ++r.reasons[x.reason];
         }
         if (feasts > 0 && x.neighbour == feast_to) ++r.with_feast_neighbour;
@@ -537,7 +537,7 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
         const auto inside = [](const WShare& s, std::int64_t n, double p) { return n == 0 || (s.lo <= p && s.hi >= p); };
         const bool ok = inside(women, total.plain[0], 60) && inside(men, total.plain[1], 40);
         std::printf("CF18d se van, sin razón práctica: mujeres %lld de %lld = %.0f %% (60; Wilson %.0f-%.0f %%), hombres %lld de %lld = %.0f %% "
-                    "(40; Wilson %.0f-%.0f %%) · %s; con razón (viene la otra persona): lleva la casa %lld, críos %lld, padres %lld\n",
+                    "(40; Wilson %.0f-%.0f %%) · %s; la razón cambió la regla (viene la otra persona): lleva la casa %lld, críos %lld, padres %lld\n",
                     static_cast<long long>(total.plain_goes[0]), static_cast<long long>(total.plain[0]), women.pct, women.lo, women.hi,
                     static_cast<long long>(total.plain_goes[1]), static_cast<long long>(total.plain[1]), men.pct, men.lo, men.hi,
                     verdict(ok), static_cast<long long>(total.reasons[wedding_code::kReasonHead]),

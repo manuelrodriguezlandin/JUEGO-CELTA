@@ -204,15 +204,11 @@ bool WeddingsSystem::marry(World& world, PersonId id, std::uint8_t code, std::sp
     const bool in_hers = rng.chance(dp.residence_with_woman);
     bool goes = me.sex == Sex::Male ? in_hers : !in_hers;
     std::uint8_t cares = kCaresNone;
-    const std::uint8_t why = reason_to_stay(world, id, houses, cares);
-    std::uint8_t reason = kReasonNone;
-    if (goes && why != kReasonNone) {
-        goes = false;  // the practical reason goes before the rule: the other comes
-        reason = why;
-    }
+    const std::uint8_t reason = reason_to_stay(world, id, houses, cares);
+    const bool overrode = goes && reason != kReasonNone;
+    if (overrode) goes = false;  // the practical reason goes before the rule: the other comes
     if (force_comes == 1) goes = false;
     if (force_comes == 2) goes = true;
-    if (reason == kReasonNone) cares = kCaresNone;
     const NeighbourState& s = neighbours_->state(code);
     const bool hungry = s.hunger >= np.hunger_threshold;
     const bool feast = feasts[code] >= 0 && today - feasts[code] <= np.wedding_feast_days;
@@ -248,11 +244,12 @@ bool WeddingsSystem::marry(World& world, PersonId id, std::uint8_t code, std::sp
     w.comes = !goes;
     w.reason = reason;
     w.cares = cares;
+    w.overrode = overrode && w.comes;
     w.feast = feast;
     w.hungry = hungry;
     const std::int32_t kin_after = std::min(100, s.kinship + np.kinship_marriage);
     world.record_event(event_kind::kNeighbourMarriage, id, partner,
-                       wedding_value::ours(code, w.comes, reason, cares, kin_after, feast, hungry));
+                       wedding_value::ours(code, w.comes, reason, cares, kin_after, feast, hungry, w.overrode));
     recorded_day_ = today;
     weddings_.push_back(w);
     rebuild_derived();
@@ -378,6 +375,7 @@ std::uint64_t WeddingsSystem::state_hash() const noexcept {
         h = hash_mix(h, w.cares);
         h = hash_mix(h, w.feast ? 1U : 0U);
         h = hash_mix(h, w.hungry ? 1U : 0U);
+        h = hash_mix(h, w.overrode ? 1U : 0U);
     }
     return h;
 }
@@ -400,6 +398,7 @@ void WeddingsSystem::save(Writer& out) const {
         out.u8(w.cares);
         out.boolean(w.feast);
         out.boolean(w.hungry);
+        out.boolean(w.overrode);
     }
 }
 
@@ -419,7 +418,7 @@ bool WeddingsSystem::load(Reader& in) {
     const SettlementId mother = in.u32();
     const std::int64_t enabled_day = in.i64();
     const std::uint32_t count = in.u32();
-    constexpr std::size_t kBytes = 8 + 3 * 4 + 6;
+    constexpr std::size_t kBytes = 8 + 3 * 4 + 7;
     if (!in.ok() || settlement == kNoSettlement || enabled_day < 0 || enabled_day > World::kMaxDaysElapsed ||
         count > in.remaining() / kBytes) {
         return false;
@@ -438,8 +437,9 @@ bool WeddingsSystem::load(Reader& in) {
         w.cares = in.u8();
         w.feast = in.boolean();
         w.hungry = in.boolean();
+        w.overrode = in.boolean();
         if (!in.ok() || w.day < enabled_day || w.day > World::kMaxDaysElapsed || w.person == kNobody ||
-            w.neighbour >= neighbour_code::kCount || w.reason > kReasonParents || w.cares > kCaresBoth ||
+            w.neighbour >= neighbour_code::kCount || w.reason > kReasonParents || w.cares > kCaresBoth || (w.overrode && (!w.comes || w.reason == kReasonNone)) ||
             (w.comes != (w.partner != kNobody)) || w.partner == w.person || (!weddings.empty() && w.day < weddings.back().day)) {
             return false;
         }

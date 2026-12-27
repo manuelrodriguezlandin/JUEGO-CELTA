@@ -97,11 +97,12 @@ namespace wedding_value {
 // with that neighbour after, 17 a feast in the last banquete_boda_dias, 18
 // their castro hungry (no heads come), 19 = 0.
 constexpr std::int64_t ours(std::uint8_t neighbour, bool comes, std::uint8_t reason, std::uint8_t cares,
-                            std::int32_t kinship_after, bool feast, bool hungry) noexcept {
+                            std::int32_t kinship_after, bool feast, bool hungry, bool overrode) noexcept {
     const auto k = static_cast<std::uint64_t>(kinship_after < 0 ? 0 : kinship_after > 255 ? 255 : kinship_after);
     return static_cast<std::int64_t>(std::uint64_t{neighbour & 0xFU} | std::uint64_t{comes ? 1U : 0U} << 4 |
                                      std::uint64_t{reason & 0x3U} << 5 | std::uint64_t{cares & 0x3U} << 7 | k << 9 |
-                                     std::uint64_t{feast ? 1U : 0U} << 17 | std::uint64_t{hungry ? 1U : 0U} << 18);
+                                     std::uint64_t{feast ? 1U : 0U} << 17 | std::uint64_t{hungry ? 1U : 0U} << 18 |
+                                     std::uint64_t{overrode ? 1U : 0U} << 20);
 }
 // Between two neighbours (subject 0, object 0): bits 0-3 the castro of the
 // bride, 4-7 the castro of the groom, 9-16 the pair's kinship after, 19 = 1.
@@ -117,6 +118,7 @@ constexpr std::uint8_t cares_of(std::int64_t v) noexcept { return static_cast<st
 constexpr std::int32_t kinship_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 9) & 0xFF); }
 constexpr bool feast_of(std::int64_t v) noexcept { return ((v >> 17) & 1) != 0; }
 constexpr bool hungry_of(std::int64_t v) noexcept { return ((v >> 18) & 1) != 0; }
+constexpr bool overrode_of(std::int64_t v) noexcept { return ((v >> 20) & 1) != 0; }
 constexpr std::uint8_t groom_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0xF); }
 }  // namespace wedding_value
 
@@ -128,8 +130,9 @@ struct Wedding {
     PersonId house = kNobody;    // the provisional house of ours that day (its lowest member)
     std::uint8_t neighbour = 0;
     bool comes = false;
-    std::uint8_t reason = wedding_code::kReasonNone;  // the practical reason that changed the rule
+    std::uint8_t reason = wedding_code::kReasonNone;  // the practical reason of ours to stay (P1722, P1735)
     std::uint8_t cares = wedding_code::kCaresNone;
+    bool overrode = false;  // the reason changed the rule of 0012: ours would have gone
     bool feast = false;
     bool hungry = false;
     friend bool operator==(const Wedding&, const Wedding&) = default;
