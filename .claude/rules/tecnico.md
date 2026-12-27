@@ -81,6 +81,7 @@ python3 tools/unreal/relieve_castrolandin.py --obj /tmp/relieve.obj --comprobar 
 python3 tools/demografia.py                                                    # coherencia demográfica de la biblia
 python3 tools/oficina.py                                                       # validar oficina/estado.json y copiarlo en oficina/index.html (--comprobar: solo verificar)
 ```
+`galsim_tests` va en ctest en 48 trozos `galsim_tests_0`…`_47` más `galsim_tests_shards`, que comprueba que cubren cada caso una vez (ADR 0096); todos con la etiqueta `unidad`: `-L unidad` solo ellos, `-LE unidad` sin ellos (en lugar del antiguo `-E '^galsim_tests$'`). Los presets de prueba corren 4 a la vez (`execution.jobs`); `./build/debug/sim/galsim_tests` a mano sigue corriendo todo.
 Varios departamentos a la vez: cada uno compila en su carpeta (`cmake --preset debug -B build/<nombre>`, `cmake --build build/<nombre>`, `ctest --test-dir build/<nombre>`).
 En Windows (PC del director): `cmake --preset windows`, `cmake --build --preset windows`, `ctest --preset windows`.
 
