@@ -259,6 +259,10 @@ Tres mapas de alturas de 16 bits sacados del **MDT25** (±21 km, cobertura `Elev
 ### Árboles y suelo provisionales de Unreal (`tools/unreal/arboles_crear.py`, `terreno_nivel.py`, 2026-12-27)
 Mallas, textura de hojas y ruido del suelo hechos por guion: material propio, sin terceros.
 
+### Ropa, pelo y matas del suelo provisionales de Unreal (`tools/unreal/ropa_crear.py`, `suelo_crear.py`, 2026-12-27)
+
+Material propio, hecho por guion y sin texturas de nadie. La ropa se corta a la medida del maniquí de Epic (`SKM_Manny_Simple` y `SKM_Quinn_Simple`, licencia de Unreal, solo dentro del motor) y usa sus huesos; ni el maniquí ni las mallas resultantes se suben al repositorio.
+
 ### Mapa de la persona en Unreal (`tools/unreal/mapa_persona.py`, `game/Fuentes/Mapa/`, 2026-12-27)
 Dibujo propio hecho por guion sobre el mapa de alturas del **MDT05 del IGN** y las capas del suelo de arriba (CC BY 4.0, la misma atribución). La piel, los árboles y los trazos son material propio.
 

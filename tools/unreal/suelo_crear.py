@@ -107,7 +107,7 @@ def grass(lod):
 def leaves(lod):
     """Dead leaves of oak lying one over another, and a few blades of grass and moss between them."""
     draw, mesh = random.Random("hojas%d" % lod), arboles_crear.Mesh()
-    count, large = ((22, 1.0), (7, 1.9))[lod]
+    count, large = ((40, 0.72), (11, 1.5))[lod]
     up = (0.0, 0.0, 1.0)
     for k in range(count):
         turn, out = k * 2.399963 + draw.uniform(-0.3, 0.3), 36.0 * math.sqrt((k + 0.5) / count)
@@ -125,13 +125,13 @@ def leaves(lod):
 def heather(lod):
     """Low sprigs, bushy at the top; the flower is in the tone of the upper half."""
     draw, mesh = random.Random("brezo%d" % lod), arboles_crear.Mesh()
-    count = (24, 10)[lod]
+    count = (30, 9)[lod]
     for k in range(count):
         turn, out = k * 2.399963, 38.0 * math.sqrt((k + 0.5) / count)
         root, tall, tone = (math.cos(turn) * out, math.sin(turn) * out, -2.0), draw.uniform(12, 26), draw.random()
         for leaf in range((4, 2)[lod]):
             way = 2 * math.pi * leaf / (4, 2)[lod] + draw.uniform(-0.4, 0.4)
-            blade(mesh, root, way, tall * draw.uniform(0.7, 1.05), (2.4, 5.5)[lod], draw.uniform(0.2, 0.7), (tone + 0.07 * leaf) % 1.0, HEIGHTS["Brezo"], 1)
+            blade(mesh, root, way, tall * draw.uniform(0.7, 1.05), (1.15, 3.6)[lod], draw.uniform(0.2, 0.8), (tone + 0.07 * leaf) % 1.0, HEIGHTS["Brezo"], 1)
     return mesh
 
 
