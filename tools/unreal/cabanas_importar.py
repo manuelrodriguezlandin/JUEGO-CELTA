@@ -126,7 +126,7 @@ SLOT_LOOK = {
     "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
     # tools/render/herramientas_juego.py (bronze hilt and sheath fittings of the dagger)
     "bronce": ((0.30, 0.20, 0.08), 0.45),
-    "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
+    "cuero": ((0.105, 0.048, 0.022), 0.7), "madera_mango": ((0.20, 0.11, 0.05), 0.6), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
     # tools/render/interiores_juego.py INT_SLOTS ("brasas" also needs its emissive: docs/tareas-pc.md 3.32)
     "suelo": ((0.115, 0.085, 0.06), 0.9), "ceniza": ((0.30, 0.29, 0.27), 1.0), "brasas": ((0.02, 0.015, 0.012), 0.8),
     "helecho": ((0.16, 0.095, 0.045), 0.95), "lana_manta": ((0.075, 0.062, 0.05), 0.95),
@@ -217,8 +217,9 @@ def allow_use(material, usage):
 # The grain of each surface, from UV0 (metres; on a post or a branch V goes along it): how many ridges in a metre across
 # and along, how much they change the colour and how deep they look.
 GRAIN = {
+    "madera_mango": (70.0, 4.0, 0.45, 0.25),
     "madera": (55.0, 3.0, 0.55, 0.5), "corteza": (46.0, 5.0, 0.45, 0.9), "varas": (70.0, 5.0, 0.6, 0.4), "barro": (11.0, 13.0, 0.4, 0.5),
-    "cubierta": (85.0, 5.0, 1.0, 0.9), "paja_vieja": (85.0, 5.0, 0.9, 0.9), "piedra": (13.0, 11.0, 0.6, 0.9), "tierra": (17.0, 15.0, 0.6, 0.7),
+    "cubierta": (85.0, 5.0, 1.0, 0.9), "paja_vieja": (85.0, 5.0, 0.9, 0.9), "piedra": (42.0, 38.0, 0.35, 0.6), "tierra": (17.0, 15.0, 0.6, 0.7),
     "ramaje": (60.0, 8.0, 0.5, 0.7), "cesped": (45.0, 30.0, 0.9, 0.9), "cesteria": (60.0, 45.0, 0.6, 0.8), "cuerda": (90.0, 40.0, 0.5, 0.5),
     "lana_tejida": (170.0, 150.0, 0.35, 0.3), "piel": (90.0, 30.0, 0.5, 0.4), "cuero": (30.0, 26.0, 0.3, 0.2),
     "pelo": (26.0, 75.0, 0.45, 0.25), "lana": (34.0, 38.0, 0.75, 1.0),

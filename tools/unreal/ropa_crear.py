@@ -216,7 +216,7 @@ def garments(body, kind, lod):
             wave = math.sin(6.0 * a + 0.8 * math.sin(3.0 * a)) * smooth(0.1, 0.8, share)
             r += 1.7 * wave
             # Room at the sides for the arms that hang under it: the round of the shoulder, then the elbow and the hand.
-            r += way[0] * way[0] * (1.8 * smooth(0.05, 0.15, share) + 6.5 * smooth(0.35, 0.8, share))
+            r += way[0] * way[0] * (3.4 * smooth(0.02, 0.11, share) + 6.5 * smooth(0.35, 0.8, share))
             u += r * 2.0 * open_way / span if k else 0.0
             shade = (max(0.0, -wave), smooth(0.9, 1.0, share))
             row.append(((middle[0] + way[0] * r, middle[1] + way[1] * r, z), (u / 100.0, z / 100.0), shade, cloak_follow(z, shoulder[2], waist, hip)))
@@ -231,23 +231,26 @@ def garments(body, kind, lod):
     centre = (middle[0] + out_way[0] * r, middle[1] + out_way[1] * r, z)
     held, sides, links = cloak_follow(z, shoulder[2], waist, hip), (8, 5)[lod], (10, 4)[lod]
 
-    def rod(way, points, other):
-        """A tube along those points (along way, outwards), of those radii; other: the third axis."""
+    def rod(way, points, other, shift=0.0):
+        """A tube along those points (along way, outwards), of those radii; other: the third axis; shift: along it."""
         rows = []
         for along, off, radius in points:
-            spot = tuple(c + w * along + o * off for c, w, o in zip(centre, way, out_way))
+            spot = tuple(c + w * along + o * off + q * shift for c, w, o, q in zip(centre, way, out_way, other))
             rows.append([(tuple(s + radius * (math.cos(t) * q + math.sin(t) * o) for s, q, o in zip(spot, other, out_way)), (t * 0.01, along / 100.0), (0.0, 0.0), held)
                          for t in (2 * math.pi * k / sides for k in range(sides + 1))])
-        pin.grid(rows, lambda p, w=way: away(away(p, centre), tuple(c * dot(away(p, centre), w) for c in w)))
-    up = (0.0, 0.0, 1.0)
-    rod(across, [(lerp(-2.7, 2.7, k / float(links)), 1.5 * math.sin(math.pi * k / float(links)), lerp(0.42, 0.24, k / float(links))) for k in range(links + 1)], up)
-    rod(up, [(h, 0.15, w) for h, w in ((-1.3, 0.0), (-1.3, 0.5), (1.3, 0.5), (1.3, 0.0))], across)
+        pin.grid(rows, lambda p, w=way, q=other: away(away(p, centre), tuple(c * dot(away(p, centre), w) + d * shift for c, d in zip(w, q))))
+    # Aslant, with a short spring: level over the upright seam it read as a crucifix.
+    slant = math.radians(58.0)
+    bow = tuple(math.cos(slant) * c + math.sin(slant) * u for c, u in zip(across, (0.0, 0.0, 1.0)))
+    up = tuple(math.cos(slant) * u - math.sin(slant) * c for c, u in zip(across, (0.0, 0.0, 1.0)))
+    rod(bow, [(lerp(-2.7, 2.7, k / float(links)), 1.5 * math.sin(math.pi * k / float(links)), lerp(0.42, 0.24, k / float(links))) for k in range(links + 1)], up)
+    rod(up, [(h, 0.15, w) for h, w in ((-0.8, 0.0), (-0.8, 0.55), (0.8, 0.55), (0.8, 0.0))], bow, -2.7)
     # --- the hair: a cap over the skull and, down the back, a braid or a loose tail
     hair = pieces["Pelo"]
     low, high = min(p[2] for p in body.head), max(p[2] for p in body.head)
     skull = (0.0, sum(p[1] for p in body.head) / len(body.head), lerp(low, high, 0.58))
     beams = [(unit(away(p, skull)), math.sqrt(dot(away(p, skull), away(p, skull)))) for p in body.head]
-    turns, steps = (28, 14)[lod], (8, 4)[lod]
+    turns, steps = (60, 14)[lod], (9, 4)[lod]
     rows = []
     for step in range(steps + 1):
         row = []
@@ -255,10 +258,12 @@ def garments(body, kind, lod):
             a = 2 * math.pi * k / turns  # from the face (+Y)
             front = math.degrees(abs(math.atan2(math.sin(a), math.cos(a))))
             edge = lerp(44.0, 8.0, smooth(25.0, 75.0, front)) if front < 75.0 else lerp(8.0, -48.0, smooth(75.0, 125.0, front))
+            # Locks, not a cap: the edge uneven, and furrows that run back from the brow.
+            edge += (2.6 * math.sin(7 * a + 0.6) + 1.8 * math.sin(17 * a)) * (1.0 - lod)
             rise = math.radians(lerp(90.0, edge, step / float(steps)))
             way = (math.sin(a) * math.cos(rise), math.cos(a) * math.cos(rise), math.sin(rise))
             r = max([6.0] + [d for b, d in beams if dot(b, way) > 0.985])
-            thick = lerp(1.5, 0.25, smooth(0.86, 1.0, step / float(steps))) + 0.25 * math.sin(9 * a + step)
+            thick = lerp(1.5, 0.25, smooth(0.86, 1.0, step / float(steps))) + (0.25 * math.sin(9 * a + step) if lod else 0.34 * smooth(0.0, 0.35, step / float(steps)) * (math.sin(15 * a + 1.1 * math.sin(3 * a)) + 0.5 * math.sin(26 * a + 0.5 * step)))
             row.append((tuple(c + w * (r + thick) for c, w in zip(skull, way)), (a * 0.09, r * (math.pi / 2 - rise) / 100.0), (0.0, 0.0), {"head": 1.0}))
         rows.append(row)
     hair.grid(rows, lambda p: away(p, skull))
@@ -438,6 +443,9 @@ def make(kit):
     bodies = {name: read_body(kit, name) for name in sorted(set(BODIES.values()))}
     for kind, who in BODIES.items():
         source, skin, body, index = bodies[who]
+        # Where a sheath hangs, on the right and forward: LethesBelt of LethesPerson.cpp.
+        strap = garments(body, kind, 0)["Cinto"].points
+        kit["log"]("ropa: %s, cinto a 140 grados en %s" % (kind, "%.1f, %.1f, %.1f" % max((p for p in strap if abs(math.degrees(math.atan2(p[1], p[0])) - 140.0) < 5.0), key=lambda p: math.hypot(p[0], p[1]))))
         lods = []
         for lod in (0, 1):
             mesh = unreal.DynamicMesh()

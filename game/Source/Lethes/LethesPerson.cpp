@@ -245,7 +245,63 @@ void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinea
 	bCloak = !bChild;
 	bTail = Draw(9) < 0.4;
 	bBand = !bChild && Draw(10) < 0.35;
+	// Few things of metal, and cared for: the knife of the common man, less often on a woman (Iria, decoracion 2.7; the
+	// shares are the studio's). Never the dagger, one in the castro and for the feast.
+	bKnife = !bChild && Draw(27) < (bMale ? 0.7 : 0.35);
 	ShowPieces();
+}
+
+namespace LethesBelt
+{
+	// The skin of the belt at 140 degrees (her right, forward), in the mannequin at rest: "ropa: ..., cinto a 140 grados"
+	// in the log of tools/unreal/ropa_crear.py.
+	const FVector OnMan(-15.0, 10.9, 106.3);
+	const FVector OnWoman(-16.0, 11.9, 107.9);
+	const FName Bone(TEXT("spine_01"));
+	// The loop of the sheath (its socket Cinto) and where the knife goes in (its socket Cuchillo).
+	const FVector Loop(0.2, 1.29, -1.4);
+	const FVector Mouth(0.0, 0.0, 4.0);
+}
+
+void ALethesPerson::WearKnife()
+{
+	const USkeletalMesh* Body = Mesh->GetSkeletalMeshAsset();
+	if (bKnife && Sheath == nullptr && Body != nullptr && Body->GetRefSkeleton().FindBoneIndex(LethesBelt::Bone) != INDEX_NONE)
+	{
+		const auto Make = [this](const TCHAR* Name, USceneComponent* Parent) -> UStaticMeshComponent*
+		{
+			UStaticMesh* Shape = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Castro/Herramientas/%s.%s"), Name, Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (Shape == nullptr)
+			{
+				return nullptr;
+			}
+			UStaticMeshComponent* Piece = NewObject<UStaticMeshComponent>(this, FName(Name));
+			Piece->SetStaticMesh(Shape);
+			Piece->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Piece->SetCanEverAffectNavigation(false);
+			Piece->bReceivesDecals = false;
+			Piece->SetupAttachment(Parent, Parent == Mesh ? LethesBelt::Bone : NAME_None);
+			Piece->RegisterComponent();
+			return Piece;
+		};
+		Sheath = Make(TEXT("SM_Herr_Cuchillo_Vaina"), Mesh);
+		Knife = Sheath != nullptr ? Make(TEXT("SM_Herr_Cuchillo"), Sheath) : nullptr;
+		if (Knife != nullptr)
+		{
+			Knife->SetRelativeTransform(FTransform(FRotator(0.0, 0.0, 180.0), LethesBelt::Mouth));
+		}
+	}
+	if (Sheath != nullptr && Body != nullptr)
+	{
+		// Its back (+Y) to the body, hanging down; its own size whatever the size of who wears it.
+		const FVector At = bMale ? LethesBelt::OnMan : LethesBelt::OnWoman;
+		const FVector Out = FVector(At.X, At.Y, 0.0).GetSafeNormal();
+		const FQuat Turn = FRotationMatrix::MakeFromZY(FVector::UpVector, -Out).ToQuat();
+		const FTransform Hung(Turn, At - Turn.RotateVector(LethesBelt::Loop) / Scale, FVector(1.0 / Scale));
+		const FTransform Rest(Body->GetComposedRefPoseMatrix(LethesBelt::Bone));
+		Sheath->SetRelativeTransform(Hung.GetRelativeTransform(Rest));
+		Sheath->SetVisibility(bKnife, true);
+	}
 }
 
 void ALethesPerson::ShowPieces()
@@ -279,6 +335,7 @@ void ALethesPerson::SetAge(int32 AgeYears)
 	const double Height = FMath::Clamp(75.0 + 6.0 * AgeYears, 60.0, Adult) * HeightJitter;
 	Scale = static_cast<float>(Height / MeshHeightCm);
 	Mesh->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+	WearKnife();
 	PlaceTool();
 }
 

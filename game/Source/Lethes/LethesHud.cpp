@@ -949,7 +949,9 @@ void ALethesHud::Tour(double Now)
 	}
 	else if (Step == TEXT("cara"))
 	{
-		// cara:3, the fourth grown person, standing, from the front and close.
+		// cara:3, the fourth grown person, standing, from the front and close; cara:3:270, turned that much (270, from her right).
+		FString Who, Turned;
+		const float Turn = Rest.Split(TEXT(":"), &Who, &Turned) ? FCString::Atof(*Turned) : 0.0f;
 		TActorIterator<ALethesScene> Scene(GetWorld());
 		ALethesCameraPawn* Pawn = CameraPawn();
 		int32 Left = FCString::Atoi(*Rest);
@@ -961,7 +963,7 @@ void ALethesHud::Tour(double Now)
 				continue;
 			}
 			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + 300.0 * FCString::Atoi(*Rest), Pawn->LookAtOnStart.Z);
-			It->SetFacing(-150.0f);
+			It->SetFacing(FRotator::NormalizeAxis(Turn - 150.0f));
 			It->SetGesture(nullptr);
 			It->SetTool(FString());
 			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));

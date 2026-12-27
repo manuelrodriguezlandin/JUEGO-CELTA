@@ -209,10 +209,16 @@ private:
 	TObjectPtr<USkeletalMeshComponent> Clothes;
 
 	void PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinearColor& Over, const FLinearColor& Hair, const FLinearColor& Border, bool bBorder);
+	void WearKnife(); // in its sheath, on the belt
 	void ShowPieces(); // the cloak, the tail or the braid, the band and the beard
 	bool bCloak = false;
 	bool bTail = false;
 	bool bBand = false;
+	bool bKnife = false;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Sheath;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Knife;
 	bool bBeard = false;
 
 	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
