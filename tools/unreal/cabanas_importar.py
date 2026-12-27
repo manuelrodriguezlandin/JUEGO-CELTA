@@ -986,6 +986,15 @@ def make_clothes():
     return ropa_crear.make(globals())
 
 
+def make_fab():
+    """What of Fab is downloaded, on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json): returns its FAB line."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import fab_montar
+    return fab_montar.make(globals())
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1706,7 +1715,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Ropa"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Ropa", "Fab"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1718,6 +1727,10 @@ def main():
         return
     if only == ["Ropa"]:
         unreal.log("CABANAS: OK " + make_clothes())
+        return
+    if only == ["Fab"]:
+        # After the full import (the MI_<slot> of the huts must be there); cabanas.ps1 runs terreno.ps1 next.
+        unreal.log("CABANAS: OK fab montado; " + make_fab())
         return
     if only == ["Arboles"]:
         unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())
@@ -1811,6 +1824,10 @@ def main():
         make_sky()
         make_gestures()
         make_trees()
+        try:     # a full import remakes MI_<slot> from the plain master: Fab goes on again, never stopping the import
+            extras.append(make_fab())
+        except Exception:  # noqa: BLE001
+            warn("Fab not mounted:\n%s" % traceback.format_exc())
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

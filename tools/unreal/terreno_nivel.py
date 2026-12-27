@@ -29,7 +29,14 @@ data/lugares_terreno.json), so the editor only imports and places:
 6b. a NavMeshBoundsVolume of 300 x 300 m round the croa ("Navegacion_Croa"): there the people of the game
    go round the huts (ALethesPerson; elsewhere they follow the paths). The mesh is built while the game
    runs (Config/DefaultEngine.ini, RuntimeGeneration=Dynamic), so nothing is built here;
+6c. the granite rocks of the bake ("rocas": boulders, slabs and broken rock), one instanced actor per group and
+   mesh, with the Fab meshes of game/Fuentes/Fab/montaje.json or a flattened engine sphere ("_SUSTITUTO");
 7. saves the level and the assets and writes one line: "TERRENO: OK ..." or "TERRENO: ERROR ...".
+
+Fab (decision 0095, tools/unreal/fab_montar.py): every ground layer with its Megascans surface downloaded samples
+it (colour, normal, roughness, at the scale of montaje.json and with its UVs turned and warped so that it does not
+repeat), the others keep their two shades; every species and rock group takes the meshes found (up to four
+variants, the instances shared out among them) before Xoan's own. Nothing of Fab is needed to run.
 
 Only stable names of the Python API (5.x); every call that changed between versions has a fallback,
 and what is missing is written to the log rather than guessed. ASCII only in what it writes.
@@ -37,11 +44,15 @@ and what is missing is written to the log rather than guessed. ASCII only in wha
 import json
 import math
 import os
+import sys
 import traceback
 
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import fab_montar  # noqa: E402 - what of Fab is downloaded (tools/unreal/fab_montar.py, game/Fuentes/Fab/montaje.json)
 GAME_DIR = os.path.normpath(os.path.join(HERE, "..", ".."))
 GAME_DIR = os.path.join(GAME_DIR, "game")
 BAKE_DIR = os.path.join(GAME_DIR, "Fuentes", "Terreno")
@@ -71,6 +82,9 @@ NAV_CENTRE_CM = (0.0, 0.0, 24260.0)
 NAV_SIZE_CM = (30000.0, 30000.0, 8000.0)
 # The real meshes placed this run (plants of Fab or Xoan, hut pieces), for the Nanite and LOD part of the verdict.
 PLACED_MESHES = []
+# The ground layers that sample a Fab surface this run (layer_material), for the verdict.
+LAYER_FAB = []
+ROCK_STAND_IN = ("/Engine/BasicShapes/Sphere", (150, 148, 140))   # grey flattened sphere: no rock of Fab downloaded
 NAV_BRUSH_CM = 200.0
 # Engine shapes for a plant without its mesh: (asset, width / height, pivot at the centre).
 STAND_INS = {
@@ -284,7 +298,18 @@ def ground_noise():
     return texture
 
 
-def layer_material(bake, textures):
+def fab_layer_code(layer, index):
+    """The UV of one ground layer with a Fab surface: turned by its own angle and warped by the near noise (26 m)
+    some half a tile, so that the copies of the 2 x 2 m scan drift against each other and its grid does not show from
+    the gestor's camera; the wide noise (97 m) changes its brightness in the colour code."""
+    angle = 0.7 * index + 0.3
+    return ("float2 at = P.xy / 100.0 + (Near.xy - 0.5) * %.3f;\n"
+            "return float2(%.5f * at.x - %.5f * at.y, %.5f * at.x + %.5f * at.y) / %.4f;" % (
+                0.9 * layer["repeticion_m"], math.cos(angle), math.sin(angle), math.sin(angle), math.cos(angle),
+                layer["repeticion_m"]))
+
+
+def layer_material(bake, textures, fab=None):
     """Base colour = the sum over the layers of weight x colour, the weights read from the bake through the
     world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W), and the colour of each layer between its two
     shades of colores_juego.json by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
@@ -338,21 +363,73 @@ def layer_material(bake, textures):
                    % (grid["x0_m"], width_m, grid["y_norte_m"], width_m), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1150, 0)
     samples = dict((name, read(texture, where, -900, -300 + 400 * i)) for i, (name, texture) in enumerate(sorted(textures.items())))
     linear = lambda rgb: "float3(%s)" % ", ".join("%.5f" % ((c / 255.0) ** 2.2) for c in rgb)  # noqa: E731
-    code = ["float t = saturate(0.15 + 0.7 * (0.45 * Near.r + 0.55 * Wide.g) + 0.5 * (Near.b - 0.5));", "float clumps = saturate((Near.b * 0.7 + Wide.b * 0.3 - 0.36) * 4.0);", "float3 sum = 0;", "float all = 0.0001;", "float w;"]
+    fab = dict((k, v) for k, v in (fab or {}).items() if v)
+    with_normals = os.environ.get("LETHES_FAB_NORMALES", "1") != "0"   # 0: lighter for the laptop if it crawls
+    fab_inputs = {}
+    for i, layer in enumerate(bake["capas"]):
+        look = fab.get(layer["capa"])
+        if not look:
+            continue
+        tag = "F%d" % i
+        uvs = custom(fab_layer_code(look, i), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1700, 1300 + 500 * i)
+        for role, pin in (("base", "C"), ("normal", "N"), ("packed", "R")):
+            if role not in look["texturas"] or (role == "normal" and not with_normals):
+                continue
+            path, channel_index = look["texturas"][role]
+            texture = unreal.load_asset(path)
+            if texture is None:
+                warn("Fab texture %s not found" % path)
+                continue
+            sample = mel.create_material_expression(material, unreal.MaterialExpressionTextureSample, -1400, 1300 + 500 * i + 150 * (len(fab_inputs) % 3))
+            sample.set_editor_property("texture", texture)
+            kind = fab_montar.sampler_for(texture.get_editor_property("compression_settings"), texture.get_editor_property("srgb"))
+            sample.set_editor_property("sampler_type", getattr(unreal.MaterialSamplerType, kind))
+            try:   # shared samplers: seven layers of three textures go past the 16 samplers of DirectX 11
+                sample.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_WRAP_WORLD_GROUP_SETTINGS)
+            except Exception as error:  # noqa: BLE001
+                warn("shared sampler for %s (%s)" % (path, error))
+            links.append(mel.connect_material_expressions(uvs, "", sample, "UVs"))
+            fab_inputs[tag + pin] = (sample, "RGB" if pin != "R" else "RGBA"[channel_index if channel_index is not None else 0])
+    for sample in samples.values():
+        try:
+            sample.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_CLAMP_WORLD_GROUP_SETTINGS)
+        except Exception:  # noqa: BLE001
+            pass
+    head = ["float t = saturate(0.15 + 0.7 * (0.45 * Near.r + 0.55 * Wide.g) + 0.5 * (Near.b - 0.5));", "float clumps = saturate((Near.b * 0.7 + Wide.b * 0.3 - 0.36) * 4.0);", "float3 sum = 0;", "float3 got = 0;", "float2 bend = 0;", "float rough = 0;", "float all = 0.0001;", "float w;"]
+    code = list(head)
     channel = {"R": "r", "G": "g", "B": "b", "A": "a"}
-    for layer in bake["capas"]:
+    for i, layer in enumerate(bake["capas"]):
         # The square of the weight: the layer that wins shows itself, without a wide blur between two.
-        code.append("w = %s.%s; w *= w; all += w; sum += w * lerp(%s, %s, %s);" % (
-            layer["textura"], channel[layer["canal"]], linear(shades[layer["capa"]][0]), linear(shades[layer["capa"]][1]),
-            "clumps" if layer["capa"] in ("brezal", "hojarasca") else "t"))  # low scrub and moss grow in patches
-    code.append("return sum / all * (0.80 + 0.40 * Wide.r) * (0.86 + 0.28 * Near.g) * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b));")
+        weight = "w = %s.%s; w *= w; all += w; " % (layer["textura"], channel[layer["canal"]])
+        tag = "F%d" % i
+        if tag + "C" in fab_inputs:
+            tint = "float3(%.4f, %.4f, %.4f)" % tuple(fab[layer["capa"]]["tinte"])
+            line = weight + "got += w * %sC * %s * (0.85 + 0.3 * t);" % (tag, tint)
+            line += (" bend += w * %sN.xy;" % tag) if tag + "N" in fab_inputs else ""
+            line += (" rough += w * %sR;" % tag) if tag + "R" in fab_inputs else " rough += w * 0.95;"
+        else:
+            line = weight + "sum += w * lerp(%s, %s, %s); rough += w * 0.95;" % (
+                linear(shades[layer["capa"]][0]), linear(shades[layer["capa"]][1]),
+                "clumps" if layer["capa"] in ("brezal", "hojarasca") else "t")  # low scrub and moss grow in patches
+        code.append(line)
+    colour_code = code + ["return (sum * (0.86 + 0.28 * Near.g) * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b)) + got) / all * (0.80 + 0.40 * Wide.r);"]
     inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB")}
     inputs.update((name, (sample, "RGBA")) for name, sample in samples.items())
-    total = custom("\n".join(code), inputs, three, -500, 0)
+    inputs.update(fab_inputs)
+    total = custom("\n".join(colour_code), inputs, three, -500, 0)
     links.append(mel.connect_material_property(total, "", unreal.MaterialProperty.MP_BASE_COLOR))
-    rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 400)
-    rough.set_editor_property("r", 0.95)
+    one = unreal.CustomMaterialOutputType.CMOT_FLOAT1
+    rough = custom("\n".join(code + ["return rough / all;"]), inputs, one, -500, 400)
     links.append(mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS))
+    if any(k.endswith("N") for k in fab_inputs):
+        # The scans' normals bend the relief's own (world space; the UVs are the world X and Y, so the tangent X is
+        # east and Y south: an approximation that is good on the gentle slopes of the croa and the fields).
+        normal_inputs = dict(inputs)
+        normal_inputs["VN"] = (mel.create_material_expression(material, unreal.MaterialExpressionVertexNormalWS, -800, 800), "")
+        bent = custom("\n".join(code + ["return normalize(VN + float3(bend / all, 0.0));"]), normal_inputs, three, -500, 800)
+        material.set_editor_property("tangent_space_normal", False)
+        links.append(mel.connect_material_property(bent, "", unreal.MaterialProperty.MP_NORMAL))
+    LAYER_FAB[:] = sorted(layer["capa"] for i, layer in enumerate(bake["capas"]) if "F%dC" % i in fab_inputs)
     if not all(links):
         raise Failure("una conexion del material de capas fallo (%d de %d)" % (sum(1 for k in links if k), len(links)))
     mel.recompile_material(material)
@@ -483,44 +560,98 @@ def draw_paths_line(meshes):
         len(with_nanite), len(single), ", ".join(single) or "ninguna")
 
 
-def place_plants(actors, bake, cull):
+def instanced_group(actors, label, mesh, material, transforms, metres):
+    """One actor with a HISM of these instances, cut (dissolved) at this distance if not 0."""
+    actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), label)
+    component = add_instanced(actor, mesh, material)
+    if metres > 0:
+        # Fade starts at 80 % so the cut is a dissolve, not a pop (needs the material's dither on real meshes).
+        try:
+            component.set_cull_distances(int(metres * 80), int(metres * 100))
+        except Exception as error:  # noqa: BLE001
+            warn("cull distance of %s (%s)" % (label, error))
+    add_transforms(component, transforms)
+
+
+def share_out(rows, variants):
+    """The instances shared out among the variants of a mesh, by their place in the bake (always the same)."""
+    return [[row for k, row in enumerate(rows) if k % variants == v] for v in range(variants)]
+
+
+def place_plants(actors, bake, cull, fab=None):
     placed, stand_ins, groups = 0, [], 0
+    fab = fab or {}
     for key, group in sorted(bake["plantas"]["especies"].items()):
-        found = [path for path in group.get("mallas", []) + [OWN_OTHER.get(key, OWN % key)] if asset_exists(path)]
+        found_fab = (fab.get(key) or {}).get("mallas", [])
+        found = found_fab + [path for path in group.get("mallas", []) + [OWN_OTHER.get(key, OWN % key)] if asset_exists(path)]
         real = bool(found)
-        if real:
-            mesh_path = found[0]
-            mesh, material = unreal.load_asset(mesh_path), None
-            PLACED_MESHES.append((key, mesh))
-            bounds = mesh.get_bounding_box()
-            mesh_height = max(bounds.max.z - bounds.min.z, 1.0)
-        else:
+        rows = list(instances(group["instancias"]))
+        variants = found_fab if found_fab else found[:1]
+        if not real:
             shape, _ = STAND_INS.get(group["forma"], STAND_INS["mata"])
             mesh, material = unreal.load_asset(shape), colour_material("Planta_" + key, group["color_previa"])
             stand_ins.append(key)
-        transforms = []
-        for x, y, z, height, yaw in instances(group["instancias"]):
-            if real:
-                s = height / mesh_height
-                transforms.append(unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(s, s, s)))
-            else:
+            transforms = []
+            for x, y, z, height, yaw in rows:
                 scale, lift = stand_in_scale(group["forma"], height)
-                transforms.append(unreal.Transform(unreal.Vector(x, y, z + lift), unreal.Rotator(0.0, 0.0, yaw),
-                                                   unreal.Vector(*scale)))
-        label = "Veg_" + key + ("" if real else "_SUSTITUTO")
-        actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), label)
-        component = add_instanced(actor, mesh, material)
-        metres = cull.get(group["forma"], 0)
-        if metres > 0:
-            # Fade starts at 80 % so the cut is a dissolve, not a pop (needs the material's dither on real meshes).
-            try:
-                component.set_cull_distances(int(metres * 80), int(metres * 100))
-            except Exception as error:  # noqa: BLE001
-                warn("cull distance of %s (%s)" % (label, error))
-        add_transforms(component, transforms)
-        placed += len(transforms)
-        groups += 1
+                transforms.append(unreal.Transform(unreal.Vector(x, y, z + lift), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(*scale)))
+            instanced_group(actors, "Veg_" + key + "_SUSTITUTO", mesh, material, transforms, cull.get(group["forma"], 0))
+            placed += len(transforms)
+            groups += 1
+            continue
+        for v, (mesh_path, part) in enumerate(zip(variants, share_out(rows, len(variants)))):
+            mesh = unreal.load_asset(mesh_path)
+            PLACED_MESHES.append((key if len(variants) == 1 else "%s_%d" % (key, v + 1), mesh))
+            bounds = mesh.get_bounding_box()
+            mesh_height = max(bounds.max.z - bounds.min.z, 1.0)
+            transforms = []
+            for x, y, z, height, yaw in part:
+                k = height / mesh_height
+                transforms.append(unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(k, k, k)))
+            label = "Veg_" + key + ("_Fab" if found_fab else "") + ("" if len(variants) == 1 else "_%d" % (v + 1))
+            instanced_group(actors, label, mesh, None, transforms, cull.get(group["forma"], 0))
+            placed += len(transforms)
+            groups += 1
     return placed, groups, stand_ins
+
+
+def rock_transform(row, mesh_size):
+    """A rock of the bake ([X, Y, Z, size_cm, yaw]) on a mesh of this size (cm): sunk a fifth into the ground, so
+    that it comes out of the slope and does not sit on it."""
+    x, y, z, size, yaw = row
+    k = size / max(mesh_size, 1.0)
+    return (float(x), float(y), float(z) - size * 0.2), float(yaw), k
+
+
+def place_rocks(actors, bake, cull, fab=None):
+    """The granite of the bake (boulders, slabs, broken rock) with the Fab meshes found, or a flattened grey sphere."""
+    placed, stand_ins = 0, []
+    fab = fab or {}
+    metres = cull.get("roca", 0)
+    for name, group in sorted(bake.get("rocas", {}).get("grupos", {}).items()):
+        rows = list(instances(group["instancias"]))
+        meshes = (fab.get(name) or {}).get("mallas", [])
+        if not meshes:
+            shape, rgb = ROCK_STAND_IN
+            mesh, material = unreal.load_asset(shape), colour_material("Roca", rgb)
+            flat = 0.35 if name == "losa" else 0.6
+            transforms = [unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw),
+                                           unreal.Vector(k, k * 0.8, k * flat))
+                          for (x, y, z), yaw, k in (rock_transform(row, 100.0) for row in rows)]
+            instanced_group(actors, "Rocas_%s_SUSTITUTO" % name, mesh, material, transforms, metres)
+            stand_ins.append(name)
+            placed += len(transforms)
+            continue
+        for v, (mesh_path, part) in enumerate(zip(meshes, share_out(rows, len(meshes)))):
+            mesh = unreal.load_asset(mesh_path)
+            PLACED_MESHES.append(("roca %s %d" % (name, v + 1), mesh))
+            bounds = mesh.get_bounding_box()
+            size = max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y, 1.0)
+            transforms = [unreal.Transform(unreal.Vector(*at), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(k, k, k))
+                          for at, yaw, k in (rock_transform(row, size) for row in part)]
+            instanced_group(actors, "Rocas_%s_Fab_%d" % (name, v + 1), mesh, None, transforms, metres)
+            placed += len(transforms)
+    return placed, stand_ins
 
 
 def place_points(actors, bake):
@@ -622,14 +753,20 @@ def main():
     clear_previous(actors)
     textures = {name: import_texture("T_" + name.capitalize(), os.path.join(BAKE_DIR, name + ".png"))
                 for name in ("capas_a", "capas_b")}
-    material = layer_material(bake, textures)
+    try:
+        fab = fab_montar.resolve()
+    except Exception:  # noqa: BLE001 - without Fab the level is dressed as before
+        warn("Fab: could not look for what is downloaded:\n%s" % traceback.format_exc())
+        fab = {}
+    material = layer_material(bake, textures, fab.get("capas"))
     relief = relief_actor(actors)
     relief.static_mesh_component.set_material(0, material)
     if not os.path.isfile(CULL):
         raise Failure("no existe %s" % CULL)
     with open(CULL, encoding="utf-8") as f:
         cull = json.load(f)["corte_m"]
-    plants, groups, stand_ins = place_plants(actors, bake, cull)
+    plants, groups, stand_ins = place_plants(actors, bake, cull, fab.get("especies"))
+    rocks, rock_stand_ins = place_rocks(actors, bake, cull, fab.get("rocas"))
     cull_line = ", ".join("%s %s" % (k, ("%d m" % v) if v else "sin corte") for k, v in sorted(cull.items()))
     points, bends = place_points(actors, bake)
     huts, huts_ok = place_huts(actors, bake)
@@ -645,10 +782,16 @@ def main():
     problems = [] if huts_ok else ["cabanas sin importar (cabanas.ps1)"]
     if alto < alto_rows:
         problems.append("Alto do Castro sin importar (cabanas.ps1)")
-    summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); sitios y lugares %d, recodos de camino %d; "
-               "corte de plantas: %s; cabanas de vista previa %d; lindes %d tramos; Alto do Castro %d de %d piezas; navegacion %s; %s; guardado %s" % (
-                   len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", points, bends,
-                   cull_line, huts, banks, alto, alto_rows, navigation, draw_paths_line(PLACED_MESHES), bool(saved)))
+    fab_line = ("Fab: capas %s; especies %s; rocas %s" % (
+        ", ".join(LAYER_FAB) or "ninguna",
+        ", ".join(k for k, v in sorted(fab.get("especies", {}).items()) if v) or "ninguna",
+        ", ".join(k for k, v in sorted(fab.get("rocas", {}).items()) if v) or "ninguna")) if fab else "Fab: sin mirar"
+    summary = ("capas %d en %s; plantas %d en %d grupos (sustitutos: %s); rocas %d (sustitutos: %s); sitios y lugares %d, "
+               "recodos de camino %d; corte de plantas: %s; cabanas de vista previa %d; lindes %d tramos; Alto do Castro %d de %d "
+               "piezas; navegacion %s; %s; %s; guardado %s" % (
+                   len(bake["capas"]), MATERIAL, plants, groups, ", ".join(stand_ins) or "ninguno", rocks,
+                   ", ".join(rock_stand_ins) or "ninguno", points, bends, cull_line, huts, banks, alto, alto_rows,
+                   navigation, fab_line, draw_paths_line(PLACED_MESHES), bool(saved)))
     if problems:
         raise Failure(summary + "; " + "; ".join(problems))
     unreal.log("TERRENO: OK " + summary)

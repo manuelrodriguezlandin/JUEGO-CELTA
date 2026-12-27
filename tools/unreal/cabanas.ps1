@@ -10,7 +10,10 @@
 # only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute);
 # -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
 # -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
-# -Solo Ropa, only the provisional clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37).
+# -Solo Ropa, only the provisional clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37);
+# -Solo Fab, what the director downloaded from Fab on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json,
+# docs/tareas-pc.md 10.7): Megascans meshes without Nanite and with LOD, the textured hut materials, then terreno.ps1
+# (the ground layers, plants and rocks); it prints the line "FAB: OK ... (faltan: ...)".
 # Runs tools/unreal/cabanas_importar.py inside the full editor with no window
 # (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
 # the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
@@ -56,8 +59,15 @@ if (Test-Path $Log) { $Lines = Get-Content $Log }
 $Verdict = $Lines | Where-Object { $_ -match "CABANAS: (OK|ERROR)" } | Select-Object -Last 1
 $Warnings = $Lines | Where-Object { $_ -match "Cabanas: " -and $_ -match "Warning" }
 foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
+$Fab = $Lines | Where-Object { $_ -match "FAB: (OK|ERROR)" } | Select-Object -Last 1
+if ($Fab) { Write-Host $Fab -ForegroundColor Cyan }
 if ($Verdict -and $Verdict -match "CABANAS: OK") {
     Write-Host $Verdict -ForegroundColor Green
+    if ($Solo -eq "Fab") {
+        # One order: the level is dressed again with what was found (terreno_nivel.py asks fab_montar.py).
+        & (Join-Path $PSScriptRoot "terreno.ps1") -Motor $Motor
+        exit $LASTEXITCODE
+    }
     exit 0
 }
 if (-not $Verdict) { $Verdict = "CABANAS: ERROR sin linea de veredicto (log: " + $Log + ")" }

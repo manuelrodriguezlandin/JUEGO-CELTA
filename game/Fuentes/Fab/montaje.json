@@ -1,0 +1,77 @@
+{
+ "descripcion": "Qué ficha de Fab (game/Fuentes/Fab/fichas.json) va en cada sitio de la escena: capas del suelo, monte quemado, especies del horneado, huecos MI_<slot> de las cabañas y peñas de granito. Lo monta tools/unreal/fab_montar.py (cabanas.ps1 -Solo Fab, y después terreno.ps1); lo comprueba tools/validar_unreal.py. En cada lista manda la primera ficha que esté bajada y valga sin Nanite (0090); lo que no esté bajado sigue con el sustituto y sale en «faltan» de la línea FAB. Nada de Fab entra en git: solo esta tabla. Xoán, 27-12-2026.",
+ "raices": ["/Game/Fab", "/Game/Megascans", "/Game/Quixel", "/Game/Megaplants", "/Game/Terceros", "/Game/Vegetacion/Fab"],
+ "carpeta_megaplants": "/Game/Vegetacion/Fab",
+ "nombres": {
+  "descripcion": "Otros nombres de carpeta con que puede llegar una ficha, además de su título (palabras separadas por _, como las carpetas de Megascans).",
+  "18": ["English_Oak", "Quercus_Robur"],
+  "19": ["European_Black_Alder", "Black_Alder"],
+  "20": ["Common_Hazel", "Hazel"],
+  "21": ["Common_Heather", "Calluna"],
+  "22": ["Bracken_Fern"],
+  "27": ["Black_Alder"],
+  "28": ["Common_Hazel"],
+  "29": ["Elder"],
+  "30": ["Elderberry", "Elder_Berry"],
+  "31": ["European_Ash"],
+  "32": ["Goat_Willow"],
+  "51": ["Silver_Birch"],
+  "52": ["Rowan_Tree", "Rowan"]
+ },
+ "lod": {
+  "descripcion": "Mallas de Megascans sin Nanite (0090): si traen menos de 3 LOD se les ponen 4 con reducción automática; el LOD0 de una roca o mata, como mucho «tope_lod0» triángulos (tareas-pc §10.5). Las Megaplants solo Nanite no se usan en el portátil (con LETHES_FAB_NANITE=1, sí: PC del hermano).",
+  "minimo": 3,
+  "pantalla": [1.0, 0.3, 0.12, 0.04],
+  "parte": [1.0, 0.5, 0.25, 0.1],
+  "tope_lod0": {"roca": 20000, "mata": 20000, "arbol": 30000}
+ },
+ "capas": {
+  "hierba": {"fichas": [2, 1], "repeticion_m": 3.0, "tinte": [0.92, 1.0, 0.86], "nota": "Pasto comido primero (2) y hierba sin segar (1). Iria 27-12 §3.6: verde claro de noviembre a junio; el tinte lo aprieta hacia el verde."},
+  "tierra_pisada": {"fichas": [3, 4], "repeticion_m": 3.0, "tinte": [1.0, 1.0, 1.0], "nota": "Senda pisada; la gravilla, de jabre (Iria, ficha 3)."},
+  "barro": {"fichas": [5, 6], "repeticion_m": 2.5, "tinte": [1.0, 1.0, 1.0], "nota": "Barro con huellas y palos; el espeso de invierno (6) de reserva."},
+  "roca": {"fichas": [7, 36], "repeticion_m": 4.0, "tinte": [1.0, 1.0, 1.0], "nota": "Regla G del granito (Iria): si el tono no es gris claro con mica, se corrige con el tinte, no con otra ficha."},
+  "tierra_de_labor": {"fichas": [8], "repeticion_m": 3.0, "tinte": [1.0, 1.0, 1.0], "nota": "Solo terrón irregular, sin surcos de vertedera (Iria, ficha 8): se mira en la captura."},
+  "hojarasca": {"fichas": [9], "repeticion_m": 3.0, "tinte": [1.0, 1.0, 1.0], "nota": "Solo si la hoja es de Quercus robur (Iria, ficha 9): si no, se quita y queda el color propio."},
+  "brezal": {"fichas": [10], "repeticion_m": 4.0, "tinte": [0.95, 0.9, 0.9], "nota": "Suelo pobre bajo las matas propias de tojo, retama y brezo: casi no se ve."}
+ },
+ "monte_quemado": {"fichas": [11], "repeticion_m": 3.0, "material": "MI_Fab_MonteQuemado", "nota": "Queda listo en /Game/Castro/Fab para cuando el juego pinte las quemas del monte (ADR 0075); hoy el juego no las dibuja (para Antía)."},
+ "especies": {
+  "roble": {"fichas": [18], "nota": "Megaplant: en el portátil, solo la malla estática con LOD exportada del PVE a /Game/Vegetacion/Fab/roble (tareas-pc §10.5); si no, el roble propio."},
+  "roble_tocon": {"fichas": [42], "nota": "Tocón roto (42). El quemado (41) solo si Iria lo da por bueno al ver el corte."},
+  "avellano": {"fichas": [20, 28], "nota": "Clásico con 7 LOD (20); la Megaplant (28), en el PC del hermano."},
+  "aliso": {"fichas": [19, 27], "nota": "Clásico con 7 LOD (19); la Megaplant (27), en el PC del hermano."},
+  "fresno": {"fichas": [31], "nota": "Licencia visual menor (Iria): F. excelsior por F. angustifolia."},
+  "sauce": {"fichas": [32], "nota": "Licencia visual menor (Iria): S. caprea por S. atrocinerea, solo en arbusto bajo."},
+  "tojo": {"fichas": [], "propia": "SM_Tojo_Alta (matas_juego.py): Fab no tiene tojo gratis"},
+  "xesta": {"fichas": [], "propia": "SM_Xesta_Alta (matas_juego.py): Fab no tiene retama gratis; al jugador se le dice «retama» (Iria §3.4)"},
+  "brezo": {"fichas": [], "propia": "SM_Brezo_Alta (matas_juego.py): Fab no tiene Erica gratis"},
+  "queiroga": {"fichas": [21], "nota": "Megaplant (brecina, Calluna vulgaris): en el portátil, la mata propia pastada."},
+  "helecho": {"fichas": [23, 22], "nota": "El escaneado con LOD (23) primero; la Megaplant (22), en el PC del hermano."},
+  "zarza": {"fichas": [24], "nota": "Licencia visual menor (Iria): Rubus sin especie; moras solo de agosto a octubre."},
+  "sauco": {"fichas": [30, 29], "nota": "El escaneado (30) primero; la Megaplant (29), en el PC del hermano."},
+  "abedul": {"fichas": [51], "nota": "Solo si la corteza no es la de B. papyrifera (Iria, ficha 51); si no, el abedul propio."},
+  "espino": {"fichas": [], "propia": "SM_Arbol_espino (arboles_crear.py): no hay espino gratis en Fab"},
+  "serbal": {"fichas": [52], "nota": "Pocos, en setos y en lo alto (Iria)."},
+  "manzano": {"fichas": [], "propia": "SM_Arbol_manzano (arboles_crear.py): no hay frutal silvestre gratis en Fab"},
+  "peral": {"fichas": [], "propia": "SM_Arbol_peral (arboles_crear.py): no hay frutal silvestre gratis en Fab"}
+ },
+ "hierba_suelta": {"fichas": [25, 26, 33, 34, 53], "nota": "Matas de hierba de prado: el horneado no tiene instancias de hierba (la hierba es la capa del suelo). Se usan cuando entren las matas cerca de la cámara (punto 8 de demo-arte); fab_montar solo dice si están bajadas."},
+ "cabanas": {
+  "barro": {"fichas": [38], "repeticion_m": 2.0, "tinte": [1.0, 0.95, 0.88], "nota": "Barro seco de las paredes; que no sea adobe en ladrillos (Iria, ficha 38)."},
+  "corteza": {"fichas": [45], "repeticion_m": 1.0, "tinte": [1.0, 1.0, 1.0], "nota": "Postes y horcones con corteza de roble."},
+  "cubierta": {"fichas": [], "propia": "T_Cubierta_Brezo (tools/render/cubierta_brezo.py, game/Fuentes/Texturas): Fab no tiene cubierta de brezo", "repeticion_m": 1.0, "tinte": [1.0, 1.0, 1.0]},
+  "piedra": {"fichas": [36, 7], "repeticion_m": 1.5, "tinte": [1.0, 1.0, 1.0], "nota": "Bolos y lajas del zócalo; regla G del granito."},
+  "tierra": {"fichas": [3], "repeticion_m": 2.0, "tinte": [1.0, 1.0, 1.0], "nota": "Tierra y jabre sueltos de la obra."},
+  "madera": {"fichas": [], "propia": "sustituto de color: roble descortezado y labrado, sin ficha en la lista"},
+  "varas": {"fichas": [], "propia": "sustituto de color: varas de avellano, sin ficha en la lista"},
+  "ramaje": {"fichas": [], "propia": "sustituto de color: ramaje seco del cercado, sin ficha en la lista"}
+ },
+ "interior": {
+  "suelo": {"fichas": [37], "repeticion_m": 0.8, "material": "MI_Fab_SueloPaja", "nota": "Iria (ficha 37): paja en el suelo solo desde la primera siega del año 1. Queda como MI_Fab_SueloPaja sin tocar MI_suelo: el juego lo cambiará tras la siega (para Antía)."}
+ },
+ "rocas": {
+  "bolo": {"fichas": [12, 13, 15, 17], "nota": "Bolos redondeados con líquenes: lo que domina de lejos (regla G)."},
+  "losa": {"fichas": [16], "nota": "Lajas a ras de suelo donde el relieve tiene roca."},
+  "pena_rota": {"fichas": [14], "nota": "Roturas angulosas, solo donde se saca piedra (regla G): junto a la peña suelta."}
+ }
+}

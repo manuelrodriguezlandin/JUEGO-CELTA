@@ -10,8 +10,9 @@ year-1 relief, and writes what the editor script tools/unreal/terreno_nivel.py o
   game/Fuentes/Terreno/terreno.json              the grid (how a world position maps to the textures),
                                                  the layers with their preview colour, the plants as
                                                  instances by species, the sites with their work point,
-                                                 the paths, the building plots (solares) with a small
-                                                 turn and offset each, and the banks (lindes) of the
+                                                 the granite rocks by group, the paths, the building
+                                                 plots (solares) with a small turn and offset each,
+                                                 and the banks (lindes) of the
                                                  plots of Alto do Castro, everything in Unreal
                                                  centimetres (X = x * 100, Y = -y * 100, Z = height).
 
@@ -56,6 +57,17 @@ FORBIDDEN_FROM, FORBIDDEN_TO = 225.0, 315.0  # never between south-west and nort
 DOWNHILL_MIN_SLOPE = 0.03  # below this the plot counts as flat
 PLOT_SHIFT_CM = 40        # and moves up to this much from the plot centre (Iria: not a grid)
 SKIP_SPECIES = ("hierba",)  # the grass is the ground layer (and Unreal's grass later), not instances
+# The granite of the hill (Xoan 27-12, demo-arte point 6; Iria's rule G of the granite, fab-fichas.md): rounded
+# boulders (bolo) and flat slabs (losa) where the ground layer is rock, a few boulders in the heath, and broken angular
+# rock (pena_rota) only where stone is taken (the site pena_suelta). Per 4 m cell; sizes in m. Presentation choices
+# (reconstruction), drawn with their own seed so that no plant moves.
+ROCK_SEED = SEED + 7
+ROCKS = {
+    # group: (ground layers, rocks per cell, size range m, max slope, radius from the croa m)
+    "bolo": ({"roca": 0.45, "brezal": 0.006}, (0.6, 2.4), None, TREES_RADIUS_M),
+    "losa": ({"roca": 0.18}, (1.5, 3.0), 0.35, TREES_RADIUS_M),
+}
+BROKEN_ROCK = {"sitio": "pena_suelta", "radio_m": 22.0, "por_celda": 0.35, "tamano_m": (0.8, 2.0)}
 
 
 def png_rgba(path, rgba):
@@ -178,6 +190,45 @@ def plant_instances(grid, inp, species, rng, near):
     return out
 
 
+def rock_instances(grid, soil, inp, near, places):
+    """The granite boulders, slabs and broken rock: [x, y, z (cm), size (cm), yaw (deg)] flattened, by group."""
+    rng = np.random.default_rng(ROCK_SEED)
+    out = {}
+
+    def scatter(dens, size):
+        whole = np.floor(dens).astype(int)
+        count = whole + (rng.random(dens.shape) < dens - whole)
+        rows, cols = np.nonzero(count)
+        reps = count[rows, cols]
+        rows, cols = np.repeat(rows, reps), np.repeat(cols, reps)
+        n = rows.size
+        x = grid.x[rows, cols] + (rng.random(n) - 0.5) * STEP_M
+        y = grid.y[rows, cols] + (rng.random(n) - 0.5) * STEP_M
+        z = heights(grid, x, y)
+        lo, hi = size
+        big = lo + (hi - lo) * rng.random(n) ** 2      # many small, few big
+        yaw = rng.random(n) * 360.0
+        return np.stack([np.round(x * 100), np.round(-y * 100), np.round(z * 100), np.round(big * 100),
+                         np.round(yaw)], axis=1).astype(np.int64).ravel().tolist()
+
+    for group, (layers, size, max_slope, radius) in ROCKS.items():
+        dens = np.zeros(grid.h.shape)
+        for layer, per_cell in layers.items():
+            dens = np.where(soil == layer, per_cell, dens)
+        if max_slope is not None:
+            dens = np.where(inp["pendiente"] <= max_slope, dens, 0.0)
+        dens = np.where(near <= radius, dens, 0.0)
+        out[group] = {"forma": "roca", "tamano_m": list(size), "instancias": scatter(dens, size)}
+    site = next((r for r in places if r.get("tipo") == "sitio" and r.get("sitio") == BROKEN_ROCK["sitio"]), None)
+    dens = np.zeros(grid.h.shape)
+    if site is not None:
+        sx, sy = site["punto_trabajo"][0], site["punto_trabajo"][1]
+        dens = np.where(np.hypot(grid.x - sx, grid.y - sy) <= BROKEN_ROCK["radio_m"], BROKEN_ROCK["por_celda"], 0.0)
+    out["pena_rota"] = {"forma": "roca", "tamano_m": list(BROKEN_ROCK["tamano_m"]),
+                        "instancias": scatter(dens, BROKEN_ROCK["tamano_m"])}
+    return out
+
+
 def banks(grid, places):
     """The outer edges of the plots of Alto do Castro, each shared edge once: a bank per segment."""
     seen = set()
@@ -223,6 +274,7 @@ def bake():
     rng = np.random.default_rng(SEED)
     near = np.hypot(grid.x, grid.y)
     plants = plant_instances(grid, inp, species, rng, near)
+    rocks = rock_instances(grid, soil, inp, near, places)
 
     sites = []
     for r in places:
@@ -261,6 +313,8 @@ def bake():
         "plantas": {"formato": "[X, Y, Z, altura_cm, giro_deg] por instancia, seguidos",
                     "radio_matas_m": MATS_RADIUS_M, "radio_arboles_m": TREES_RADIUS_M, "mata_m2": MAT_CLUMP_M2,
                     "sin_instancias": list(SKIP_SPECIES), "especies": plants},
+        "rocas": {"formato": "[X, Y, Z, tamano_cm, giro_deg] por instancia, seguidos (granito: regla G de Iria)",
+                  "grupos": rocks},
         "sitios": sites,
         "caminos": paths,
         "solares": plots,
@@ -304,6 +358,7 @@ def main(argv=None):
     print("plantas: %d instancias en %d grupos" % (total, len(plants)))
     for key, p in sorted(plants.items(), key=lambda kv: -len(kv[1]["instancias"])):
         print("  %-16s %7d" % (key, len(p["instancias"]) // 5))
+    print("rocas: " + ", ".join("%s %d" % (k, len(g["instancias"]) // 5) for k, g in doc["rocas"]["grupos"].items()))
     print("sitios %d, caminos %d, solares %d, lindes %d tramos" % (
         len(doc["sitios"]), len(doc["caminos"]), len(doc["solares"]), len(doc["lindes_alto"]["tramos"])))
     for name in ("capas_a.png", "capas_b.png", "terreno.json"):
