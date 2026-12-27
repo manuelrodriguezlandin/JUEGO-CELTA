@@ -49,6 +49,10 @@ public:
 
 	// F and 1-3 (ALethesHud): follow the task; the answer n of who came up.
 	void Follow();
+
+	// In El comun she can be left (Tab, or "Subir" of the wheel): «soltar». Leave puts this screen away.
+	bool CanGoUp() const;
+	void Leave();
 	void Answer(int32 Number);
 
 protected:

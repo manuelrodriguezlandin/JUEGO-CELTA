@@ -974,8 +974,18 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
             last_report = r.number;
             check_report(game, text, &t);
         }
-        if ((flags & GALSIM_GAME_LIFE) != 0u) check_life(game, text, &last_view, &t);
-        else check_larder(game, first, text);
+        {
+            /* Una vida, or a person led in El comun («llevar»), which its flag tells apart. */
+            galsim_life led;
+            memset(&led, 0, sizeof led);
+            if (galsim_game_life(game, &led) == 1) {
+                EXPECT(((led.flags & GALSIM_LIFE_COMMON) != 0u) == ((flags & GALSIM_GAME_LIFE) == 0u));
+                check_life(game, text, &last_view, &t);
+            } else {
+                EXPECT((flags & GALSIM_GAME_LIFE) == 0u && galsim_game_life_world(game) == NULL);
+                check_larder(game, first, text);
+            }
+        }
         if (goes_on != 1) break;
     }
     galsim_game_finish(game);

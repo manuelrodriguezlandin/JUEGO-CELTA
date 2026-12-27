@@ -443,12 +443,19 @@ size_t galsim_game_larder_text(const galsim_game* game, uint32_t what, uint32_t 
  * and which) and shows every phrase as the text wrote it: the view of the slot
  * or the night part by part (galsim_game_view_line), the line of each
  * approach, what each chat says and its answers (galsim_game_life_text).
+ *
+ * In El comun the same reads serve while a person is led (demo-unreal.md U4,
+ * criterion 1): from «llevar 51» to «soltar» (GALSIM_LIFE_COMMON), with the
+ * commands of the person mode. Nobody comes up nor chats there. After
+ * «soltar» the day she was living has not been played yet: the next
+ * galsim_fe_step_game plays it with what she decided.
  */
 #define GALSIM_LIFE_NIGHT 3u          /* the slot after the evening */
 #define GALSIM_LIFE_CHOOSING 0x1u     /* nobody led yet, or her life ended (the relay): the cards */
 #define GALSIM_LIFE_LEAVING 0x2u      /* the stop before leaving for a visit (P1166): «seguir» goes */
 #define GALSIM_LIFE_LEAD_STOP 0x4u    /* a theft whose party she leads: «perseguir», «encuentro» */
 #define GALSIM_LIFE_DEAD 0x8u         /* she died today (the night closes her life) */
+#define GALSIM_LIFE_COMMON 0x10u      /* led from El comun: «soltar» goes back to organizing */
 typedef struct galsim_life {
     int64_t day;         /* the day being lived (days elapsed of the copy) */
     uint32_t person;     /* who she is; 0 while choosing */
@@ -464,12 +471,12 @@ typedef struct galsim_life {
     uint32_t cards;      /* while choosing: the cards of «¿Quién eres?» */
     uint32_t reserved;
 } galsim_life; /* 56 bytes */
-/* 1 and the state in `out` in Una vida; 0 in El comun or without a game. */
+/* 1 and the state in `out` in Una vida and in El comun with somebody led; else 0. */
 int galsim_game_life(const galsim_game* game, galsim_life* out);
 /* The day being lived, read only (blocks 1 and 2 of everyone in each slot of
  * today, after her decisions): the copy has lived the whole day, so read the
- * slot being lived, not the states of its end. NULL while choosing or in El
- * comun. Valid until the next galsim_game_execute. */
+ * slot being lived, not the states of its end. NULL while choosing or with
+ * nobody led. Valid until the next galsim_game_execute. */
 const galsim_world* galsim_game_life_world(galsim_game* game);
 /* The person of card `index` («elegir index+1»); 0 if none. */
 uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);

@@ -50,6 +50,12 @@ public:
 	// Follows a person with the camera (0 lets her go).
 	void Follow(int32 PersonId);
 
+	// El comun (U4 criterion 1, Tab): down to a person, to live the day in her, and up again. LeadChosen takes the one of
+	// the sheet, or the one followed, or the last one led.
+	void Lead(int32 PersonId);
+	void LeadChosen();
+	void GoUp();
+
 	// A warning clicked (menus.md 4.1): the camera goes to its place and, for the assembly's eve, its panel opens.
 	void OnWarning(int32 Cause, int32 Who);
 
@@ -124,6 +130,7 @@ private:
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
+	int32 LastLed = 0;
 	FKey TourKey = EKeys::Invalid; // held by the tour ("tecla:W:2")
 	double TourKeyUntil = 0.0;
 	bool bInfoDecided = false;

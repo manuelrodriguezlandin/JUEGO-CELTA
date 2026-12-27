@@ -362,7 +362,18 @@ void ULethesHudWidget::BuildBottom(UCanvasPanel& Root)
 			AddH(*Row, Gap, 0.0f, true);
 		}
 		const FName Id = Entry.Id;
-		ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_abajo"), [this, Id]() { TogglePanel(Id); });
+		ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_abajo"), [this, Id]()
+		{
+			if (Id == FName(TEXT("llevar")))
+			{
+				if (Hud != nullptr)
+				{
+					Hud->LeadChosen();
+				}
+				return;
+			}
+			TogglePanel(Id);
+		});
 		Button->SetLabel(*WidgetTree, Entry.Text, *Entry.Icon, 17.0f);
 		Button->SetToolTipText(FText::FromString(Entry.Key));
 		Button->SetOn(Entry.bOn, Entry.Why);
@@ -685,6 +696,13 @@ void ULethesHudWidget::UpdateWarnings(int32 Today)
 		Button->SetContent(Row);
 		AddV(*WarningsBox, Button, 6.0f);
 	}
+}
+
+void ULethesHudWidget::Say(const FString& Words)
+{
+	AnswerText->SetText(FText::FromString(Words));
+	AnswerPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
+	AnswerUntil = FPlatformTime::Seconds() + AnswerSeconds;
 }
 
 void ULethesHudWidget::TakeAnswers(const FGalSimSnapshot& Snapshot, double Now)
@@ -1270,7 +1288,7 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 			Button(TEXT("boton_principal"), TEXT("seguir_camara"), [this, Id]() { if (Hud != nullptr) { Hud->Follow(Id); } });
 			Button(TEXT("boton_secundario"), TEXT("su_casa"), [this, House]() { if (Hud != nullptr) { Hud->Select(EGalSimSheet::House, House); } }, House != 0);
 			Button(TEXT("boton_secundario"), TEXT("encargar"), [this, Id]() { BeginCommand(FString::Printf(TEXT("encargo %d "), Id)); });
-			Button(TEXT("boton_secundario"), TEXT("llevar"), []() {}, false, TEXT("llega_u4"));
+			Button(TEXT("boton_secundario"), TEXT("llevar"), [this, Id]() { if (Hud != nullptr) { Hud->Lead(Id); } });
 			break;
 		}
 		case ESheetShown::House:
@@ -1702,7 +1720,7 @@ void ULethesHudWidget::ShowPersonMenu(int32 PersonId)
 		AddV(*MenuBody, Made, 4.0f);
 	};
 	AddV(*MenuBody, LethesUi::Text(*WidgetTree, PersonName(PersonId), EFont::Title, 15.0f, TEXT("ocre"), false, 60), 6.0f);
-	Item(TEXT("llevar"), []() {}, false, TEXT("llega_u4"));
+	Item(TEXT("llevar"), [this, PersonId]() { if (Hud != nullptr) { Hud->Lead(PersonId); } });
 	Item(TEXT("ficha"), [this, PersonId]() { if (Hud != nullptr) { Hud->Select(EGalSimSheet::Person, PersonId); } });
 	Item(TEXT("seguir_camara"), [this, PersonId]() { if (Hud != nullptr) { Hud->Follow(PersonId); } });
 	Item(TEXT("que_se_sabe"), []() {}, false, TEXT("sin_codice"));

@@ -944,7 +944,7 @@ std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
 
 std::string TextGame::looked_at(PersonId id) const {
     const People& people = (copy_ != nullptr ? *copy_ : world_).people();
-    if (!vida() || led_ == kNobody || id == led_ || id < 1 || id > people.size() || led_ > people.size()) return {};
+    if (led_ == kNobody || id == led_ || id < 1 || id > people.size() || led_ > people.size()) return {};
     std::string line = plain_name(id);
     const DemographySystem* families = copy_ != nullptr && copy_systems_.demography != nullptr ? copy_systems_.demography : demography_;
     if (families != nullptr && families->partner_of(led_) == id) {

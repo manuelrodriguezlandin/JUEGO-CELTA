@@ -50,6 +50,8 @@ public:
 	void ShowSheet(EGalSimSheet Kind, int32 Id);
 	void CloseSheet();
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
+	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
+	void Say(const FString& Words); // a line of the interface where the answers go
 
 	// The panels on the left: "castro", "asamblea", "zonas", "cronica"; the same again or NAME_None closes.
 	void TogglePanel(FName Panel);

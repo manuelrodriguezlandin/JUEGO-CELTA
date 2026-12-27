@@ -90,6 +90,7 @@ private:
 	void ReadLarderCounts(uint32 Category, uint32 Resolution, TArray<FGalSimLarderCount>& Out);
 	void ReadNames();
 	void PublishLife(FGalSimSnapshot& Snapshot);
+	void NoteLed(const FString& Word);
 	FString LifeText(uint32 What, uint32 Index);
 	void ReadAnswers(uint32 Open, uint32 What, uint32 Index, TArray<int32>& Numbers, TArray<FString>& Texts);
 	FString ProposalText(uint32 Index, uint32 What);
@@ -98,6 +99,7 @@ private:
 	const uint64 Seed;
 	const FString DataDirectory;
 	const bool bLife;
+	bool bLed = false; // worker thread only: somebody led in El comun («llevar»): her commands move the time
 	// Block 3 (ADR 0045, P1034): the game of galsim_texto, owned by the worker
 	// thread, and the read-only view of its world that every read uses.
 	galsim_game* Game = nullptr;

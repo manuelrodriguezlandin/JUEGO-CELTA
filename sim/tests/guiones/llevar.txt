@@ -1,0 +1,21 @@
+# U4, criterio 1: bajar a una persona en El común y volver a subir (texto_interfaz_llevar).
+dia 2
+llevar 18
+yo
+seguir
+hacer moler
+seguir
+soltar
+# El día que vivía, con lo que decidió.
+dia
+gente
+llevar 18
+seguir
+seguir
+seguir
+dormir
+casa
+seguir
+soltar
+dia 3
+despensa

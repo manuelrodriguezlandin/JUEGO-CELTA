@@ -31,6 +31,7 @@
 #include "LethesSitesWidget.h"
 #include "LethesSky.h"
 #include "LethesTracks.h"
+#include "LethesUi.h"
 #include "LethesZones.h"
 #include "LethesZonesWidget.h"
 
@@ -115,6 +116,15 @@ void ALethesHud::Tick(float DeltaSeconds)
 	const bool bLife = Sim->IsLife();
 	if (bLife != bWasLife || Watching.Num() == 0)
 	{
+		if (bLife && !bWasLife)
+		{
+			CloseSites(false);
+			Gestor->HideMenu();
+			Gestor->CloseSheet();
+			Gestor->ClosePanels();
+			ZoneSite = -1;
+			TickZones(Sim->GetSnapshot()); // the zones off the ground
+		}
 		bWasLife = bLife;
 		Gestor->SetVisibility(bLife ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
 		Life->SetVisibility(bLife ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
@@ -131,10 +141,16 @@ void ALethesHud::Tick(float DeltaSeconds)
 			Pawn->SetCursorFree(Life->IsWheelOpen());
 			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
 			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
+			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
 		}
 	}
 	else
 	{
+		if (ALethesCameraPawn* Pawn = CameraPawn(); Pawn != nullptr && Pawn->GetEmbodiedId() != 0)
+		{
+			Pawn->Embody(0); // up again, over where she was
+			Life->Leave();
+		}
 		Gestor->Refresh(*Sim, Snapshot, Now);
 		TickSites(Snapshot);
 		TickZones(Snapshot);
@@ -444,6 +460,13 @@ void ALethesHud::Tour(double Now)
 		{
 			Scene->GetSky()->SetTestRain(Id);
 		}
+		return;
+	}
+	if (Step == TEXT("tecla") && !Sim->IsLife())
+	{
+		TourKey = FKey(*Rest); // over the castro: a press (tecla:Tab)
+		TourKeyUntil = Now + 0.05;
+		GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Pressed, 1.0f));
 		return;
 	}
 	if (Sim->IsLife())
@@ -835,6 +858,36 @@ void ALethesHud::Follow(int32 PersonId)
 	}
 }
 
+void ALethesHud::Lead(int32 PersonId)
+{
+	// The text says no to who is under twelve or not of the castro, and why; its answer shows below.
+	if (GetSim() != nullptr && !GetSim()->IsLife() && PersonId != 0)
+	{
+		GetSim()->SendCommand(FString::Printf(TEXT("llevar %d"), PersonId));
+	}
+}
+
+void ALethesHud::LeadChosen()
+{
+	const ALethesCameraPawn* Pawn = CameraPawn();
+	const int32 Followed = Pawn != nullptr ? Pawn->GetFollowedPersonId() : 0;
+	const int32 Id = Gestor->SheetPerson() != 0 ? Gestor->SheetPerson() : Followed != 0 ? Followed : LastLed;
+	if (Id == 0)
+	{
+		Gestor->Say(LethesUi::LabelString(TEXT("llevar_a_quien")));
+		return;
+	}
+	Lead(Id);
+}
+
+void ALethesHud::GoUp()
+{
+	if (GetSim() != nullptr && GetSim()->IsLedInCommon())
+	{
+		GetSim()->SendCommand(TEXT("soltar"));
+	}
+}
+
 bool ALethesHud::WhereIs(EGalSimSheet Kind, int32 Id, FVector& OutLocation) const
 {
 	UWorld* World = GetWorld();
@@ -1077,7 +1130,7 @@ void ALethesHud::HandleMouse(double Now)
 			(Mouse - LastClickAtPixel).Size() <= DoubleClickPixels;
 		if (bDouble)
 		{
-			Follow(Id); // menus.md 4.2 says "llevarla" (U4); until then the camera follows her (demo-unreal.md 5.3)
+			Lead(Id); // menus.md 4.2, demo-unreal.md 5.3
 			LastClickAt = -10.0;
 			return;
 		}
@@ -1114,6 +1167,11 @@ void ALethesHud::HandleKeys()
 		return;
 	}
 	const auto Pressed = [Player](const FKey& Key) { return Player->WasInputKeyJustPressed(Key); };
+	if (Sim->IsLedInCommon() && Pressed(EKeys::Tab))
+	{
+		GoUp();
+		return;
+	}
 	if (Sim->IsLife())
 	{
 		if (Pressed(EKeys::Q))
@@ -1152,6 +1210,11 @@ void ALethesHud::HandleKeys()
 	if (Gestor->IsTyping())
 	{
 		return; // the command line has the keys
+	}
+	if (Pressed(EKeys::Tab) && SiteHouse == 0)
+	{
+		LeadChosen();
+		return;
 	}
 	// menus.md 12: C castro, J assembly, N zones, R chronicle; Esc closes the menu, the sheet and the panels.
 	const struct

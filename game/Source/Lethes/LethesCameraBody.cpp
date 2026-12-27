@@ -103,9 +103,7 @@ void ALethesCameraPawn::Embody(int32 PersonId)
 	{
 		// Up again, over where she was.
 		Camera->SetFieldOfView(LethesBodyView::GestorFov);
-		HeightCm = 1500.0;
-		PitchDeg = -30.0;
-		ApplyState(0.0f);
+		LookFrom(FVector(PlanCm.X, PlanCm.Y, GroundUnder(PlanCm.X, PlanCm.Y)), 3000.0, -40.0);
 	}
 	ApplyCursor();
 	UE_LOG(LogTemp, Log, TEXT("Lethes: primera persona %s"), EmbodiedId != 0 ? *FString::Printf(TEXT("en %d"), EmbodiedId) : TEXT("suelta"));

@@ -194,11 +194,11 @@ uint32 FGalSimWorker::Run()
 			RunCommands();
 			Publish(0.0);
 		}
-		else if (!bLife && UntilWarningLeft.load() > 0)
+		else if (!bLife && !bLed && UntilWarningLeft.load() > 0)
 		{
 			StepUntilWarning();
 		}
-		else if (!bLife && DaysCompleted.load() < DaysRequested.load())
+		else if (!bLife && !bLed && DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
 			if (galsim_fe_step_game(Game) == 0)
@@ -639,13 +639,14 @@ void FGalSimWorker::RunCommands()
 		// The words of galsim_texto that move the time or end or swap the game. In Una vida
 		// (block 5) the time moves slot by slot with the player's own words ("seguir",
 		// "dormir", "esperar"...), or by days («dias», which stops by itself when something happens to her),
-		// and "llevar" chooses who she is.
+		// and "llevar" chooses who she is. In El comun "llevar" goes down to a person, whose words move the time
+		// like those, and "soltar" goes up again (NoteLed).
 		static const TCHAR* const TimeWords[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("seguir"), TEXT("estacion"),
-			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("llevar"), TEXT("guardar")};
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar")};
 		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("semana"), TEXT("estacion"),
-			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar"), TEXT("soltar")};
+			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar")};
 		bool bRefused = Word.IsEmpty();
-		if (bLife)
+		if (bLife || bLed)
 		{
 			for (const TCHAR* Time : LifeRefused)
 			{
@@ -670,7 +671,32 @@ void FGalSimWorker::RunCommands()
 		TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
 		galsim_game_text(Game, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 		Answer.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+		NoteLed(Word);
 	}
+}
+
+// After a command of El comun: whether somebody is led now. Going down, the days the clock had asked for are dropped
+// (hers move the time); going up with «soltar», the day she was living is played at once with what she decided, so that
+// the castro goes on from that same moment (UGalSimSubsystem::Tick sets the clock there). When she dies or leaves, the
+// text has closed the day itself.
+void FGalSimWorker::NoteLed(const FString& Word)
+{
+	galsim_life Life;
+	FMemory::Memzero(&Life, sizeof(Life));
+	const bool bNow = !bLife && galsim_game_life(Game, &Life) != 0;
+	if (bNow == bLed)
+	{
+		return;
+	}
+	bLed = bNow;
+	DaysRequested.store(DaysCompleted.load());
+	UntilWarningLeft.store(0);
+	if (!bLed && Word == TEXT("soltar") && galsim_fe_step_game(Game) == 0)
+	{
+		UE_LOG(LogGalSim, Warning, TEXT("galsim: the day did not advance"));
+	}
+	World = galsim_game_world(Game);
+	UE_LOG(LogGalSim, Log, TEXT("galsim: El comun, %s"), bLed ? *FString::Printf(TEXT("llevando a %u"), Life.person) : TEXT("nadie llevado"));
 }
 
 FString FGalSimWorker::ProposalText(uint32 Index, uint32 What)
@@ -858,7 +884,7 @@ FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
 // The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
 void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 {
-	if (bLife)
+	if (bLife || bLed)
 	{
 		return;
 	}
@@ -1175,7 +1201,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	// Block 5: in Una vida every read of the day is of the day lived (the copy, after her
 	// decisions); the real world stays at the day before until she sleeps the night.
 	const galsim_world* const RealWorld = World;
-	if (bLife)
+	if (bLife || bLed)
 	{
 		if (const galsim_world* Lived = galsim_game_life_world(Game))
 		{

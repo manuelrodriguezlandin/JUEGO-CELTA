@@ -281,8 +281,8 @@ if(GALSIM_BUILD_TESTS)
   if(GALSIM_BUILD_CLI)
     # Blocks 3 and 4 (ADR 0045, P1034): the C interface writes what galsim_texto
     # writes, also giving the orders of El común (assembly, zones and errands,
-    # command, the theft, the larder).
-    foreach(guion un_ano zonas mando robo despensa)
+    # command, the theft, the larder) and led in a person (llevar ... soltar).
+    foreach(guion un_ano zonas mando robo despensa llevar)
       if(guion STREQUAL "un_ano")
         set(_name texto_interfaz)
       else()

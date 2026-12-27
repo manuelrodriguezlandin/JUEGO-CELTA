@@ -8,7 +8,7 @@
   "docs/diseno/demo-unreal.md §5.3 y §5.4",
   "game/Fuentes/Interfaz/manifiesto.json (Xoán, 22-12-2026)"
  ],
- "nota": "Provisional de detalle (Antía, 22-12-2026): los botones apagados lo están porque su pantalla no entra aún en la demo (demo-unreal.md §5.4) o llega con U4; «porque» lo dice al pasar el ratón. Llevar, Mapa, Códice, Capas y Menú se encienden cuando tengan pantalla.",
+ "nota": "Provisional de detalle (Antía, 22-12-2026): los botones apagados lo están porque su pantalla no entra aún en la demo (demo-unreal.md §5.4) ; «porque» lo dice al pasar el ratón. Mapa, Códice, Capas y Menú se encienden cuando tengan pantalla.",
  "rotulos": {
   "despensa": "Despensa",
   "asamblea": "Asamblea",
@@ -56,7 +56,7 @@
   "llevar": "Llevar",
   "ficha": "Ficha",
   "que_se_sabe": "¿Qué se sabe?",
-  "llega_u4": "Bajar a una persona llega con U4",
+  "llevar_a_quien": "Elige antes a quién llevar: un clic en la persona.",
   "sin_codice": "El códice no entra aún en la demo",
   "quien_eres": "¿Quién eres?",
   "dormir": "Dormir",
@@ -65,6 +65,7 @@
   "seguir": "Seguir (F)",
   "e_hablar": "E · Hablar",
   "teclas_vida": "WASD andar · Mayús correr · ratón mirar · E hablar · V verte desde atrás · Q rueda",
+  "tecla_subir": "Tab subir y volver a organizar",
   "rueda": "Rueda (Q)",
   "ir_a_la_visita": "Ir a la visita",
   "quedarse": "Quedarse",
@@ -89,7 +90,7 @@
   {"id": "zonas", "rotulo": "Zonas", "tecla": "N", "icono": "ic_zona", "demo": true, "porque": ""},
   {"id": "cronica", "rotulo": "Crónica", "tecla": "R", "icono": "ic_cronica", "demo": true, "porque": ""},
   {"id": "mapa", "rotulo": "Mapa", "tecla": "M", "icono": "ic_mapa", "demo": false, "porque": "El mapa de la comarca es deseable en la demo (demo-unreal.md §5.4)"},
-  {"id": "llevar", "rotulo": "Llevar", "tecla": "Tab", "icono": "ic_llevar", "demo": false, "porque": "Bajar a una persona llega con U4"},
+  {"id": "llevar", "rotulo": "Llevar", "tecla": "Tab", "icono": "ic_llevar", "demo": true, "porque": ""},
   {"id": "codice", "rotulo": "Códice", "tecla": "L", "icono": "ic_codice", "demo": false, "porque": "El códice no entra aún en la demo"},
   {"id": "capas", "rotulo": "Capas", "tecla": "Z", "icono": "ic_capas", "demo": false, "porque": "La vista por capas es deseable en la demo (demo-unreal.md §5.4)"},
   {"id": "menu", "rotulo": "Menú", "tecla": "Esc", "icono": "ic_pausa", "demo": false, "porque": "La pausa (S10) llega con U3"}

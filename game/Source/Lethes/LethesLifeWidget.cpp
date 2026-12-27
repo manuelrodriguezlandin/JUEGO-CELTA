@@ -435,6 +435,10 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	{
 		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("teclas_vida")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
 	}
+	if (Life.Day == FirstDay && CanGoUp())
+	{
+		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("tecla_subir")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
+	}
 	if (Life.bLeadStop)
 	{
 		// The theft whose party she leads (P1100): the text's lines say what can be done; the commands go by the line
@@ -509,7 +513,7 @@ void ULethesLifeWidget::ShowWheelHover(int32 Sector)
 	const TArray<LethesUi::FWheelSector>& Sectors = LethesUi::Wheel();
 	for (int32 Index = 0; Index < SectorImages.Num(); ++Index)
 	{
-		const bool bOff = Sectors.IsValidIndex(Index) && (Sectors[Index].Action == FName(TEXT("subir")) || Sectors[Index].Action == FName(TEXT("llevas")));
+		const bool bOff = Sectors.IsValidIndex(Index) && ((Sectors[Index].Action == FName(TEXT("subir")) && !CanGoUp()) || Sectors[Index].Action == FName(TEXT("llevas")));
 		SectorImages[Index]->SetBrush(LethesUi::Brush(bOff ? TEXT("rueda_sector_apagado") : Index == Sector ? TEXT("rueda_sector_encima")
 			: TEXT("rueda_sector_normal")));
 	}
@@ -519,7 +523,7 @@ void ULethesLifeWidget::ShowWheelHover(int32 Sector)
 	{
 		const FName Action = Sectors[Sector].Action;
 		Hub = Sectors[Sector].Text;
-		if (Action == FName(TEXT("subir")))
+		if (Action == FName(TEXT("subir")) && !CanGoUp())
 		{
 			Hub = LethesUi::LabelString(TEXT("sin_organizador"));
 		}
@@ -578,7 +582,28 @@ void ULethesLifeWidget::DoSector(int32 Sector)
 	{
 		ShowPicker(Action);
 	}
-	// "subir" (no gestor in Una vida) and "llevas" (no inventory yet) are off.
+	else if (Action == FName(TEXT("subir")) && CanGoUp())
+	{
+		Send(TEXT("soltar"));
+	}
+	// "subir" in Una vida (no gestor there) and "llevas" (no inventory yet) are off.
+}
+
+bool ULethesLifeWidget::CanGoUp() const
+{
+	return Sim != nullptr && Sim->IsLedInCommon();
+}
+
+void ULethesLifeWidget::Leave()
+{
+	if (bWheelOpen)
+	{
+		ToggleWheel();
+	}
+	AnswerUntil = 0.0;
+	AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+	FirstDay = -1; // the next one led shows the keys again
+	Shown.Reset();
 }
 
 void ULethesLifeWidget::ShowPicker(FName What)
