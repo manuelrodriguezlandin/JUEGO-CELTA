@@ -1359,7 +1359,7 @@
       "unidad": "proporcion",
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E4a (§19.4): como mucho (la vuelta nunca cubre la ida entera)."
+      "nota": "E4a (§19.4): como mucho, la vuelta cubre la ida entera (lo mismo que se dio, nunca más)."
     },
     {
       "id": "regalo_vuelta_hambre",
@@ -1377,7 +1377,7 @@
       "unidad": "dias",
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E4a (§19.4): días que tiene un vecino para devolver un regalo; después, «no lo han devuelto»."
+      "nota": "E4a (§19.4): días que tiene un vecino para devolver un regalo; después, «no lo han devuelto». Es también lo que dura el lazo del regalo y del convite (robo_regalo, robo_convite de vecinos.json; P1700, Iria 26-12: el mismo plazo para la misma obligación)."
     },
     {
       "id": "regalo_sin_vuelta_recelo",

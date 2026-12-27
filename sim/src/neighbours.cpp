@@ -255,8 +255,48 @@ Fixed NeighbourSystem::theft_chance(const World& world, std::uint8_t code) const
     if (autumn_winter(month_of(world.date().day_of_year))) rate = rate * p.theft_season;
     if (s.fame >= p.fame_high) rate = rate * p.theft_fame_high;
     if (s.fame <= p.fame_low) rate = rate * p.theft_fame_low;
+    // P1700: the bond of a gift, not while a conflict with them is open.
+    if (!grievance(code)) rate = rate * bond_factor(code, world.days_elapsed());
     rate = rate * war_.stances[stance_].theft;
     return per_day(rate);
+}
+
+Fixed NeighbourSystem::bond_factor(std::uint8_t code, std::int64_t day) const noexcept {
+    if (code >= neighbour_code::kCount || food_ == nullptr || !food_->outside()) return Fixed::one();
+    const std::int64_t span = food_->data().params.gift_back_days;
+    // Stored as the day + 1 (0: none), so that a zeroed table has no bond.
+    const auto bound = [&](std::int64_t from1) { return from1 > 0 && day >= from1 - 1 && day - (from1 - 1) < span; };
+    Fixed f = Fixed::one();
+    if (bound(bond_gift_[code])) f = std::min(f, data_.params.theft_gift);
+    if (bound(bond_feast_[code])) f = std::min(f, data_.params.theft_feast);
+    return f;
+}
+
+// The events 106 and 107 of our castro between `from` and `to` (inclusive),
+// in the order of the log: the same in a day lived and after loading.
+void NeighbourSystem::read_bonds(const World& world, std::int64_t from, std::int64_t to) {
+    if (to < from) return;
+    for (const Event& e : world.events().between(std::max<std::int64_t>(0, from), to)) {
+        if (e.subject != settlement_) continue;
+        if (e.kind == event_kind::kDelivery) {
+            const outside_value::Delivery d = outside_value::delivery_of(e.value);
+            if (d.neighbour >= neighbour_code::kCount) continue;
+            (d.cls == outside_code::kFeast ? bond_feast_ : bond_gift_)[d.neighbour] = e.day + 1;
+        } else if (e.kind == event_kind::kNeighbourGives && outside_value::gives_what(e.value) == outside_code::kNoReturn) {
+            const std::uint8_t n = outside_value::gives_neighbour(e.value);
+            if (n >= neighbour_code::kCount) continue;
+            bond_gift_[n] = 0;
+            bond_feast_[n] = 0;
+        }
+    }
+}
+
+void NeighbourSystem::after_load(const World& world) {
+    bond_gift_.fill(0);
+    bond_feast_.fill(0);
+    if (!enabled_ || food_ == nullptr || !food_->outside()) return;
+    const std::int64_t today = world.days_elapsed();
+    read_bonds(world, today - food_->data().params.gift_back_days - 1, today);
 }
 
 void NeighbourSystem::try_theft(World& world, std::uint8_t code) {
@@ -542,7 +582,11 @@ void NeighbourSystem::on_day(World& world) {
                 const outside_value::Delivery d = outside_value::delivery_of(e.value);
                 if (d.neighbour >= neighbour_code::kCount) continue;
                 NeighbourState& s = state_[d.neighbour];
-                s.distrust = clamp100(static_cast<std::int64_t>(s.distrust) - d.distrust);
+                // P1701: the gift lowers the distrust the player sees (the
+                // conflicts' grudges); without conflicts, this one.
+                if (conflicts_ == nullptr || !conflicts_->enabled()) {
+                    s.distrust = clamp100(static_cast<std::int64_t>(s.distrust) - d.distrust);
+                }
                 s.fame = clamp100(static_cast<std::int64_t>(s.fame) + d.fame);
                 if (d.kinship > 0) {
                     s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + d.kinship);
@@ -550,7 +594,8 @@ void NeighbourSystem::on_day(World& world) {
                 }
             } else if (e.kind == event_kind::kNeighbourGives && outside_value::gives_what(e.value) == outside_code::kNoReturn) {
                 const std::uint8_t n = outside_value::gives_neighbour(e.value);
-                if (n >= neighbour_code::kCount) continue;
+                // P1704: with the conflicts, their pair grudges (read by who mediates).
+                if (n >= neighbour_code::kCount || (conflicts_ != nullptr && conflicts_->enabled())) continue;
                 for (std::size_t c = 0; c < neighbour_code::kCount; ++c) {
                     if (c == n || data_.neighbours[c].kind != neighbour_code::kCastro) continue;
                     pair_distrust_[c][n] = static_cast<std::uint8_t>(
@@ -558,6 +603,7 @@ void NeighbourSystem::on_day(World& world) {
                 }
             }
         }
+        read_bonds(world, today, today);  // P1700
     }
     // P767: an open revenge against us or an open account of a break is a motive.
     if (conflicts_ != nullptr && conflicts_->enabled() && conflicts_->motive_open()) last_motive_ = today;

@@ -822,7 +822,8 @@ ASSEMBLY_PARAMETERS = {
     "peso_razon_necesidad": ("factor", 0, 10, False), "peso_razon_esfuerzo": ("factor", 0, 10, False),
     "peso_razon_riesgo": ("factor", 0, 10, False), "peso_razon_solidaridad": ("factor", 0, 10, False),
     "peso_razon_confianza": ("factor", 0, 10, False), "inercia": ("postura", 0, 1, False),
-    "esfuerzo_base": ("factor", 0, 10, False),
+    "esfuerzo_base": ("factor", 0, 10, False), "peso_aporte": ("factor", 0, 10, False),
+    "aporte_dias_tope": ("dias", 0, 30, False),
     "cumplir_a_favor": ("probabilidad", 0, 1, False), "cumplir_pendiente_postura": ("factor", 0, 10, False),
     "cumplir_confianza": ("factor", 0, 10, False), "cumplir_minimo": ("probabilidad", 0, 1, False),
     "cumplir_maximo": ("probabilidad", 0, 1, False),
@@ -837,7 +838,10 @@ ASSEMBLY_PARAMETERS = {
 }
 ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
 ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
-ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"}, "solidaridad": {"generosa", "celosa"}}
+ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"},
+                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva"}}
+# P1750: the phrases of the house asked for the 115 only go against.
+ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva"}
 ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
 ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
 
@@ -911,6 +915,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'cual' no vale para la razón '{reason}'")
             if sign not in (1, -1) or isinstance(sign, bool):
                 errors.append(f"{where}: 'signo' debe ser 1 o -1")
+            elif text_id(which) in ASSEMBLY_AGAINST_ONLY and sign != -1:
+                errors.append(f"{where}: la frase '{which}' solo va en contra (signo -1)")
             check_text(where, rec, "texto", errors)
             starts_with_name(where, rec.get("texto"), errors)
             key = (reason, which if isinstance(which, str) else None, sign)
@@ -930,7 +936,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
     needed = [("inercia", None, -1)]
     for sign in (1, -1):
         needed += [("necesidad", k, sign) for k in ASSEMBLY_INDICATORS]
-        needed += [(r, pole, sign) for r, poles in ASSEMBLY_POLES.items() for pole in sorted(poles)]
+        needed += [(r, pole, sign) for r, poles in ASSEMBLY_POLES.items() for pole in sorted(poles)
+                   if sign == -1 or pole not in ASSEMBLY_AGAINST_ONLY]
         needed += [("esfuerzo", None, sign), ("confianza", None, sign)]
     for key in needed:
         if key not in phrases:
@@ -3157,6 +3164,8 @@ NEIGHBOUR_PARAMETERS = {
     "fama_alta": ("fama", 0, 100, "int"),
     "robo_fama_baja": ("multiplicador", 0, 5, "num"),
     "fama_baja": ("fama", 0, 100, "int"),
+    "robo_regalo": ("multiplicador", 0, 5, "num"),
+    "robo_convite": ("multiplicador", 0, 5, "num"),
     "robo_dias_entre": ("dias", 0, 3650, "int"),
     "fama_inicial": ("fama", 0, 100, "int"),
     "fama_subir": ("fama", 0, 100, "int"),

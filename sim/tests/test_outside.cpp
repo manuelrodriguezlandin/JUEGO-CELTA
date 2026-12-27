@@ -3,6 +3,9 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <span>
 #include <string>
 #include <vector>
@@ -10,6 +13,7 @@
 #include "doctest.h"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
@@ -18,6 +22,7 @@
 #include "galsim/outside.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
+#include "temp_dir.hpp"
 
 using namespace galsim;
 
@@ -84,15 +89,24 @@ struct Gift {
     std::int64_t basket = 0;
     OrderId order = kNoOrder;
 };
-Gift autumn_gift() {
+// `days` > 0: a basket of that many days of their food (P1701), else 60 kg.
+Gift autumn_gift(std::int64_t days = 0) {
     for (std::uint64_t seed = 1; seed <= 40; ++seed) {
         FoundingSetup s = founding(seed, true);
         to_eve(s, Season::Autumn);
-        const std::int64_t basket = outside_value::basket(trade_good::kBarley, 60);
+        const std::int64_t kg = days > 0 ? days * std::max(1, s.neighbours->state(kMeira).size) * s.food->data().params.gift_kcal_person /
+                                               s.food->good_kcal_per_kg(trade_good::kBarley) + 1
+                                         : 60;
+        const std::int64_t basket = outside_value::basket(trade_good::kBarley, kg);
         const OrderRequest r = give_out(s, outside_code::kGift, kMeira, basket, true);
         const AssemblyProbe probe = s.assembly->probe(*s.world, r);
         const FoodSystem::GiveOutPlan plan = s.food->give_out_plan(*s.world, s.founded, outside_code::kGift, kMeira, basket);
         if (probe.reason != order_reason::kNone || probe.decision.outcome != assembly_outcome::kPassed || plan.put_total <= 0) continue;
+        // With `days`, what they put must be worth more than regalo_dias_grande days of their food.
+        if (days > 0 && plan.put_total * 10 <= 10LL * s.food->data().params.gift_days_big * std::max(1, s.neighbours->state(kMeira).size) *
+                                                   s.food->data().params.gift_kcal_person) {
+            continue;
+        }
         Gift g;
         g.order = s.world->submit_order(r);
         g.s = std::move(s);
@@ -264,4 +278,170 @@ TEST_CASE("E4a: the feast only after the harvest; it moves the kinship (§19.5)"
     CHECK(plan.good == trade_good::kGrain);
     CHECK(plan.guests >= 1);
     CHECK(plan.target > 0);
+}
+
+TEST_CASE("E4a, second round: the bond of the gift lowers their thefts a year and is rebuilt after loading (P1700)") {
+    Gift g = autumn_gift();
+    World& world = *g.s.world;
+    const NeighbourSystem& n = *g.s.neighbours;
+    const NeighbourParams& np = n.neighbours().params;
+    const std::int64_t eve = world.days_elapsed();
+    CHECK(n.bond_factor(kMeira, eve) == Fixed::one());
+    world.step_days(1 + g.s.food->data().params.give_departure_days);
+    const std::int64_t out_day = world.days_elapsed();
+    REQUIRE(events_of(world, event_kind::kDelivery, out_day, out_day).size() == 1);
+    CHECK(n.bond_factor(kMeira, out_day) == np.theft_gift);
+    CHECK(n.bond_factor(2, out_day) == Fixed::one());  // only the one that received it
+    const std::int64_t span = g.s.food->data().params.gift_back_days;  // the same term (Iria, 26-12)
+    CHECK(n.bond_factor(kMeira, out_day + span - 1) == np.theft_gift);
+    CHECK(n.bond_factor(kMeira, out_day + span) == Fixed::one());
+    // Saved and loaded, the bond is the same (it is read from the log).
+    const std::vector<std::byte> bytes = world.save();
+    FoundingSetup other = founding(999, true);
+    REQUIRE(other.world->load(std::span<const std::byte>(bytes)));
+    CHECK(other.neighbours->bond_factor(kMeira, out_day + 10) == np.theft_gift);
+    for (int i = 0; i < 3; ++i) {
+        world.step_days(40);
+        other.world->step_days(40);
+        REQUIRE(world.state_hash() == other.world->state_hash());
+    }
+    // A 107 «no lo han devuelto» cuts it (read from the log, as after loading).
+    world.record_event(event_kind::kNeighbourGives, g.s.founded, g.order,
+                       outside_value::gives(outside_code::kNoReturn, kMeira, trade_good::kNone, 0, 5));
+    g.s.neighbours->after_load(world);
+    CHECK(n.bond_factor(kMeira, world.days_elapsed()) == Fixed::one());
+}
+
+TEST_CASE("E4a, second round: the gift lowers the distrust `postura` shows (P1701)") {
+    Gift g = autumn_gift(4);  // more than three days of their food: regalo_recelo_grande
+    World& world = *g.s.world;
+    ConflictSystem& conflicts = *g.s.conflicts;
+    world.step_days(1);  // the assembly; tomorrow it goes out
+    REQUIRE(conflicts.distrust_us(kMeira) == 0);
+    // A grudge that reads 20 tomorrow (21 over a year, 21 x 364 / 365 = 20).
+    conflicts.add_grudge_for_test(kMeira, 21, world.days_elapsed(), 1);
+    world.step_days(g.s.food->data().params.give_departure_days);
+    const std::int64_t out_day = world.days_elapsed();
+    const std::vector<Event> deliveries = events_of(world, event_kind::kDelivery, out_day, out_day);
+    REQUIRE(deliveries.size() == 1);
+    const outside_value::Delivery d = outside_value::delivery_of(deliveries[0].value);
+    INFO("days x10 ", d.days_x10, ", halves ", d.halves);
+    REQUIRE(d.distrust == g.s.food->data().params.gift_distrust_big);
+    CHECK(conflicts.distrust_us(kMeira) == 20 - d.distrust);  // 5
+    // A gift never takes off more than there is, and does not pay for what comes later.
+    conflicts.add_grudge_for_test(kMeira, 8, out_day, 1);
+    CHECK(conflicts.distrust_us(kMeira) == 20 - d.distrust + 8);
+}
+
+TEST_CASE("E4a, second round: the other castros distrust one that does not return a gift (P1704)") {
+    FoundingSetup s = founding(5, true);
+    s.world->step_days(30);
+    ConflictSystem& conflicts = *s.conflicts;
+    const NeighbourSystem& n = *s.neighbours;
+    const std::int32_t year = s.world->date().year;
+    std::array<std::int32_t, neighbour_code::kCount> before{};
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) before[c] = conflicts.distrust_pair(c, kMeira);
+    s.world->record_event(event_kind::kNeighbourGives, s.founded, 1,
+                          outside_value::gives(outside_code::kNoReturn, kMeira, trade_good::kNone, 0, s.food->data().params.gift_unreturned_distrust));
+    conflicts.read_outside(*s.world);
+    std::int32_t raised = 0;
+    for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
+        const bool castro = c != kMeira && n.neighbours().neighbours[c].kind == neighbour_code::kCastro && n.exists(*s.world, c, year);
+        const std::int32_t want = castro ? std::min(100, before[c] + s.food->data().params.gift_unreturned_distrust) : before[c];
+        CHECK(conflicts.distrust_pair(c, kMeira) == want);
+        raised += castro ? 1 : 0;
+    }
+    CHECK(raised >= 1);
+}
+
+TEST_CASE("E4a, second round: a house votes by what the 115 asks of it (P1705)") {
+    std::int32_t lower = 0;
+    for (std::uint64_t seed = 1; seed <= 10 && lower == 0; ++seed) {
+        FoundingSetup s = founding(seed, true);
+        to_eve(s, Season::Autumn);
+        const auto probe = [&](std::int64_t kg) {
+            const OrderRequest r = give_out(s, outside_code::kGift, kMeira, outside_value::basket(trade_good::kBarley, kg), true);
+            return std::make_pair(s.assembly->probe(*s.world, r),
+                                  s.food->give_out_plan(*s.world, s.founded, outside_code::kGift, kMeira, r.params[2]));
+        };
+        const AssemblyProbe small = probe(5).first;
+        const auto [big, big_plan] = probe(400);
+        if (small.reason != order_reason::kNone || big.reason != order_reason::kNone) continue;
+        for (const FoodSystem::GiveOutHouse& h : big_plan.houses) {
+            if (h.asked <= 0) continue;
+            const auto vote_of = [&](const AssemblyProbe& p) {
+                for (const HouseVote& v : p.decision.votes) {
+                    if (v.house == h.house) return v.posture;
+                }
+                return Fixed::zero();
+            };
+            CHECK(vote_of(big) <= vote_of(small));
+            lower += vote_of(big) < vote_of(small) ? 1 : 0;
+        }
+    }
+    CHECK(lower >= 1);
+}
+
+TEST_CASE("E4a, third round: what is asked in days of its own food, and the phrase of the house asked (P1750)") {
+    // A copy of data/ with aporte_dias_tope 4 against the data as they are (0: the rule of P1705).
+    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_outside_days");
+    std::filesystem::create_directories(dir);
+    for (const auto& entry : std::filesystem::directory_iterator(kDataDir)) {
+        if (entry.path().extension() == ".json") std::filesystem::copy_file(entry.path(), dir / entry.path().filename());
+    }
+    {
+        std::ifstream in(dir / "asamblea.json", std::ios::binary);
+        std::stringstream text;
+        text << in.rdbuf();
+        std::string assembly = text.str();
+        const std::string from = "\"id\": \"aporte_dias_tope\", \"tipo\": \"parametro\", \"valor\": 0,";
+        const std::size_t at = assembly.find(from);
+        REQUIRE(at != std::string::npos);
+        assembly.replace(at, from.size(), "\"id\": \"aporte_dias_tope\", \"tipo\": \"parametro\", \"valor\": 4,");
+        in.close();
+        std::ofstream(dir / "asamblea.json", std::ios::binary) << assembly;
+    }
+    std::int32_t checked = 0;
+    std::int32_t phrases = 0;
+    for (std::uint64_t seed = 1; seed <= 10 && (checked == 0 || phrases == 0); ++seed) {
+        FoundingSetup a = founding(seed, true);
+        FoundingSetup b = create_founding(seed, from_bce(300), dir.string(), e4_options(true));
+        REQUIRE_MESSAGE(b, b.error);
+        to_eve(a, Season::Autumn);
+        to_eve(b, Season::Autumn);
+        REQUIRE(a.world->state_hash() == b.world->state_hash());
+        const OrderRequest r = give_out(a, outside_code::kGift, kMeira, outside_value::basket(trade_good::kBarley, 20), true);
+        const AssemblyProbe pa = a.assembly->probe(*a.world, r);
+        const AssemblyProbe pb = b.assembly->probe(*b.world, r);
+        if (pa.reason != order_reason::kNone || pb.reason != order_reason::kNone) continue;
+        const FoodSystem::GiveOutPlan plan = a.food->give_out_plan(*a.world, a.founded, outside_code::kGift, kMeira, r.params[2]);
+        const Fixed weight = a.assembly->data().params.weight_share;
+        std::int8_t next_variant = assembly_code::kAsked;
+        for (std::size_t h = 0; h < pa.decision.votes.size(); ++h) {
+            const HouseVote& va = pa.decision.votes[h];
+            const HouseVote& vb = pb.decision.votes[h];
+            REQUIRE(va.house == vb.house);
+            for (const ShownReason& s : vb.reasons) {
+                if (s.reason != assembly_code::kSolidarity || s.sign >= 0) continue;
+                if (s.which == assembly_code::kGenerous || s.which == assembly_code::kJealous) continue;
+                ++phrases;
+                CHECK(b.assembly->data().phrase(s.reason, s.which, s.sign) != nullptr);
+                if (s.which != assembly_code::kCarries) {
+                    CHECK(s.which == next_variant);  // the houses asked take the variants in turn
+                    next_variant = static_cast<std::int8_t>(assembly_code::kAsked + (next_variant - assembly_code::kAsked + 1) % assembly_code::kAskedVariants);
+                }
+            }
+            for (const FoodSystem::GiveOutHouse& gh : plan.houses) {
+                if (gh.house != va.house || gh.asked <= 0 || gh.can <= 0 || gh.need_day <= 0) continue;
+                if (abs(va.posture) == Fixed::one() || abs(vb.posture) == Fixed::one()) continue;  // clamped
+                const Fixed part0 = Fixed::ratio(std::min(gh.asked, gh.can), gh.can);
+                const Fixed part4 = std::min(Fixed::one(), Fixed::ratio(gh.asked_kcal, gh.need_day) / Fixed::lit(4.0));
+                CHECK(vb.posture - va.posture == weight * part0 - weight * part4);
+                ++checked;
+            }
+        }
+    }
+    CHECK(checked >= 1);
+    CHECK(phrases >= 1);
+    std::filesystem::remove_all(dir);
 }

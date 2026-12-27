@@ -1176,6 +1176,8 @@ public:
         std::int64_t can = 0;         // what it may give: above its margin (kcal; whole heads)
         std::int64_t cap = 0;         // aporte_tope of it
         std::int64_t asked = 0;       // what the reparto asks of it
+        std::int64_t asked_kcal = 0;  // ... in kcal (heads by their meat; P1750)
+        std::int64_t need_day = 0;    // kcal a day of the house at full ration (P1750)
         std::int64_t puts = 0;        // what it puts (its character, the house that heads covers)
         std::int32_t arms = 0;        // working adults
         std::int32_t carries = 0;     // of them, who carry or help (brazos)

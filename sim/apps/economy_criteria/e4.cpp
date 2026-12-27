@@ -1,6 +1,7 @@
 // Criteria of the economy, E4a «lo que pone cada casa y el regalo» (economia.md
 // §18.9 and §19.10, P1425 and P1509; ADR 0092): AP1-AP8, E-M30, E-M31, E-M32,
-// E-M36 and E-M37.
+// E-M36 and E-M37; AS1 and the distrust of 1-XII of the second round (P1701,
+// P1705); E-M30-c of the third (P1752).
 //
 //   galsim_economy_criteria --e4 [--semillas N] [--anios Y] [--pares N] [--comprobar]
 //
@@ -10,6 +11,9 @@
 //    nearest castro of the district: always the same one, so that E-M30 reads
 //    its thefts), of the grain with most to spare, four days of their food;
 //  - «nunca»: the same seeds without any 115;
+//  - «pequeño» (AS1, P1705): the same seeds with half a day of their food;
+//  - «convida» (E-M30-c, P1752): the same seeds, a feast for Meira instead of
+//    the gift on the same eve;
 //  - pares (E-M36): N seeds x 1 year with the E4 on and no 115 against the E4
 //    off (--sin-e4): the same hash every day and the same ledger.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
@@ -25,6 +29,7 @@
 
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
@@ -65,6 +70,10 @@ struct E4Totals {
     std::int64_t ap7_arms = 0, ap7_no_things = 0, ap7_idle = 0;
     // E-M30: thefts by Meira and by the others.
     std::int64_t thefts_meira = 0, thefts_others = 0;
+    // P1701: Meira's distrust of us (the one `postura` shows) on 1 December.
+    std::int64_t distrust_dec = 0, distrust_dec_n = 0;
+    // AS1 (P1705): houses asked for things at the vote and of them, against.
+    std::int64_t asked_houses = 0, asked_against = 0;
     // E-M31.
     std::int64_t gifts = 0, gifts_fed = 0, returned = 0, returned_fed = 0, unreturned = 0;
     std::vector<double> back_share;
@@ -87,8 +96,9 @@ FoundingOptions e4_options(bool on) {
     return o;
 }
 
-// The gift of the automatic player: the grain with most to spare, four days of their food.
-std::int64_t big_gift(const FoundingSetup& s) {
+// The gift of the automatic player: the grain with most to spare, four days
+// of their food (`halves` = 8: half a day, the small one of AS1).
+std::int64_t big_gift(const FoundingSetup& s, std::int64_t halves = 8) {
     const FoodSystem& food = *s.food;
     const NeighbourState& them = s.neighbours->state(kMeira);
     std::uint8_t best = trade_good::kBarley;
@@ -100,11 +110,13 @@ std::int64_t big_gift(const FoundingSetup& s) {
             best = g;
         }
     }
-    const std::int64_t kcal = 4LL * std::max(1, them.size) * food.data().params.gift_kcal_person;
+    const std::int64_t kcal = halves * std::max(1, them.size) * food.data().params.gift_kcal_person / 2;
     return outside_value::basket(best, std::max<std::int64_t>(1, kcal / food.good_kcal_per_kg(best)));
 }
 
-bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t) {
+enum class E4Play : std::uint8_t { kBig, kSmall, kFeast };
+
+bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t, E4Play play = E4Play::kBig) {
     FoundingSetup s = create_founding(seed, from_bce(300), kE4DataDir, e4_options(true));
     if (!s) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), s.error.c_str());
@@ -122,6 +134,7 @@ bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t) {
     std::map<OrderId, std::int64_t> gift_day;
     std::map<OrderId, bool> fed;              // their hunger < regalo_vuelta_hambre on a first day of a season in the year after
     const FoodParams& fp = s.food->data().params;
+    std::map<OrderId, std::vector<PersonId>> asked_at;  // AS1: the houses asked for things on the eve
     while (world.days_elapsed() < end) {
         const std::int64_t tomorrow = world.days_elapsed() + 1;
         if (gifts && s.assembly->is_assembly_day(world, s.founded, tomorrow) &&
@@ -130,12 +143,37 @@ bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t) {
             r.day = tomorrow;
             r.kind = order_kind::kGiveOut;
             r.target = s.founded;
-            r.params = {outside_code::kGift, kMeira, big_gift(s), 0};
-            if (world.submit_order(r) != kNoOrder) ++t.proposed;
+            const bool feast = play == E4Play::kFeast;
+            const std::uint8_t cls = feast ? outside_code::kFeast : outside_code::kGift;
+            r.params = {cls, kMeira, feast ? 0 : big_gift(s, play == E4Play::kSmall ? 1 : 8), 0};
+            const FoodSystem::GiveOutPlan plan = s.food->give_out_plan(world, s.founded, cls, kMeira, r.params[2]);
+            if (const OrderId id = world.submit_order(r); id != kNoOrder) {
+                ++t.proposed;
+                for (const FoodSystem::GiveOutHouse& h : plan.houses) {
+                    if (h.asked > 0) asked_at[id].push_back(h.house);
+                }
+            }
         }
         world.step_days(1);
         const std::int64_t today = world.days_elapsed();
         const Date date = world.date();
+        if (s.conflicts != nullptr && month_of(date.day_of_year) == 11 && day_of_month(date.day_of_year) == 1) {
+            t.distrust_dec += s.conflicts->distrust_us(kMeira);
+            ++t.distrust_dec_n;
+        }
+        if (!asked_at.empty()) {
+            for (const AssemblyDecision& d : s.assembly->decisions()) {
+                if (d.day != today) continue;
+                const auto it = asked_at.find(d.order);
+                if (it == asked_at.end()) continue;
+                for (const HouseVote& v : d.votes) {
+                    if (std::find(it->second.begin(), it->second.end(), v.house) == it->second.end()) continue;
+                    ++t.asked_houses;
+                    t.asked_against += v.posture < Fixed::zero() ? 1 : 0;
+                }
+                asked_at.erase(it);
+            }
+        }
         t.person_days += static_cast<std::int64_t>(world.people().living().size());
         if (date.day_of_year == 59) {  // 1 March
             const FoodLedger* l = s.food->ledger(s.founded);
@@ -259,10 +297,16 @@ bool e4_pair(std::uint64_t seed, std::int64_t days, std::int64_t& fails) {
 
 int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool check) {
     const auto t0 = std::chrono::steady_clock::now();
-    E4Totals gift, never;
+    E4Totals gift, never, small, feast;
     for (std::int64_t k = 0; k < seeds; ++k) {
         if (!play_e4(static_cast<std::uint64_t>(k + 1), years, true, gift)) return 1;
         if (!play_e4(static_cast<std::uint64_t>(k + 1), years, false, never)) return 1;
+        if (!play_e4(static_cast<std::uint64_t>(k + 1), years, true, feast, E4Play::kFeast)) return 1;
+    }
+    // AS1: the small gift, 20 x 10 at most (P1705).
+    const std::int64_t small_seeds = std::min<std::int64_t>(seeds, 20);
+    for (std::int64_t k = 0; k < small_seeds; ++k) {
+        if (!play_e4(static_cast<std::uint64_t>(k + 1), years, true, small, E4Play::kSmall)) return 1;
     }
     std::int64_t fails = 0;
     for (std::int64_t k = 0; k < pairs; ++k) {
@@ -324,17 +368,43 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
         judge(fg < fn && dg - dn <= 0.1 && dn - dg <= 0.1, "E-M32", "regalar cuesta: lo mismo que AP6 (la comida al 1-III más baja, el hambre igual)");
     }
     judge(gift.ap7_idle == 0, "AP7",
-          f("de las casas que ponen brazos, no ponían cosas: %lld de %lld (%.0f %%; el ≥ 70 de §19.10 solo se juzga con la E4b: los portadores de un regalo grande pasan de los brazos de las casas justas); casas que ponen y llevan mientras una justa tiene brazos sin llamar: %lld (0); la siega o la siembra propia, con la E4b (la agenda)",
-            static_cast<long long>(gift.ap7_no_things), static_cast<long long>(gift.ap7_arms), pct(gift.ap7_no_things, gift.ap7_arms),
-            static_cast<long long>(gift.ap7_idle)));
+          f("casas que ponen y llevan mientras una justa tiene brazos sin llamar: %lld (0; P1703); de las casas que ponen brazos, no ponían cosas: %lld de %lld (%.0f %%, sin juzgar: un regalo grande pide más portadores que brazos tienen las casas justas); la siega o la siembra propia, con la E4b (la agenda)",
+            static_cast<long long>(gift.ap7_idle), static_cast<long long>(gift.ap7_no_things), static_cast<long long>(gift.ap7_arms),
+            pct(gift.ap7_no_things, gift.ap7_arms)));
     judge(gift.ap1_put_low == 0, "AP8", f("casas que ponen estando ese día en suficiente o menos: %lld (0)", static_cast<long long>(gift.ap1_put_low)));
     {
         const double meira = never.thefts_meira > 0 ? 100.0 * static_cast<double>(gift.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;
         const double others = never.thefts_others > 0 ? 100.0 * static_cast<double>(gift.thefts_others - never.thefts_others) / static_cast<double>(never.thefts_others) : 0.0;
-        judge(meira >= -50.0 && meira <= -20.0 && others >= -10.0 && others <= 10.0, "E-M30",
-              f("robos de los de abajo: %lld «regala» y %lld «nunca» (%+.0f %%, de -20 a -50); de los demás: %lld y %lld (%+.0f %%, ± 10)",
-                static_cast<long long>(gift.thefts_meira), static_cast<long long>(never.thefts_meira), meira,
-                static_cast<long long>(gift.thefts_others), static_cast<long long>(never.thefts_others), others));
+        // P1702: judged with 60 x 10; under 40 thefts in «nunca», a warning of a short sample.
+        const bool enough = never.thefts_meira >= 40;
+        const bool pass = meira >= -50.0 && meira <= -20.0 && others >= -10.0 && others <= 10.0;
+        const std::string text =
+            f("robos de los de abajo: %lld «regala» y %lld «nunca» (%+.0f %%, de -20 a -50); de los demás: %lld y %lld (%+.0f %%, ± 10)%s",
+              static_cast<long long>(gift.thefts_meira), static_cast<long long>(never.thefts_meira), meira,
+              static_cast<long long>(gift.thefts_others), static_cast<long long>(never.thefts_others), others,
+              enough ? "" : "; AVISO: muestra corta (< 40 robos en «nunca»; se juzga con --semillas 60)");
+        if (enough) {
+            judge(pass, "E-M30", text);
+        } else {
+            std::printf("%-7s %s  %s\n", "E-M30", "AVISO    ", text.c_str());
+        }
+        // E-M30-c (P1752): «convida» against «nunca», the same tanda.
+        const double fm = never.thefts_meira > 0 ? 100.0 * static_cast<double>(feast.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;
+        const double fo = never.thefts_others > 0 ? 100.0 * static_cast<double>(feast.thefts_others - never.thefts_others) / static_cast<double>(never.thefts_others) : 0.0;
+        const std::string ftext =
+            f("con «convida» (un convite a los de abajo cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -28 a -45); de los demás: %lld y %lld (%+.0f %%, ± 10)%s",
+              static_cast<long long>(feast.proposed), static_cast<long long>(feast.passed), static_cast<long long>(feast.went),
+              static_cast<long long>(feast.thefts_meira), static_cast<long long>(never.thefts_meira), fm,
+              static_cast<long long>(feast.thefts_others), static_cast<long long>(never.thefts_others), fo,
+              enough ? "" : "; AVISO: muestra corta (se juzga con --semillas 60)");
+        if (enough) {
+            judge(fm >= -45.0 && fm <= -28.0 && fo > -10.0 && fo < 10.0, "E-M30-c", ftext);
+        } else {
+            std::printf("%-7s %s  %s\n", "E-M30-c", "AVISO    ", ftext.c_str());
+        }
+        const auto avg = [](std::int64_t a, std::int64_t n) { return n > 0 ? static_cast<double>(a) / static_cast<double>(n) : 0.0; };
+        std::printf("%-7s %s  recelo medio de los de abajo hacia nosotros el 1-XII (el de «postura»): %.1f «regala» y %.1f «nunca» (P1701)\n",
+                    "recelo", "sin juzgar", avg(gift.distrust_dec, gift.distrust_dec_n), avg(never.distrust_dec, never.distrust_dec_n));
     }
     {
         double lo = 1, hi = 0;
@@ -347,6 +417,16 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
               f("con su hambre < 50 en algún primer día de estación del año, regalos con vuelta: %lld de %lld (%.0f %%, ≥ 60); vuelta entre %.2f y %.2f de lo dado (0,5–1,0); sin vuelta en el año %lld de %lld regalos",
                 static_cast<long long>(gift.returned_fed), static_cast<long long>(gift.gifts_fed), pct(gift.returned_fed, gift.gifts_fed),
                 gift.back_share.empty() ? 0.0 : lo, hi, static_cast<long long>(gift.unreturned), static_cast<long long>(gift.gifts)));
+    }
+    {
+        const double big = pct(gift.passed, gift.proposed);
+        const double little = pct(small.passed, small.proposed);
+        judge(big >= 55.0 && big <= 80.0 && little >= 85.0, "AS1",
+              f("salen en la asamblea: regalo grande (cuatro días) %lld de %lld (%.0f %%, 55–80); pequeño (medio día, %lld × %lld) %lld de %lld (%.0f %%, ≥ 85); casas a las que se pide que votan en contra: %lld de %lld grande, %lld de %lld pequeño (sin juzgar)",
+                static_cast<long long>(gift.passed), static_cast<long long>(gift.proposed), big, static_cast<long long>(small_seeds),
+                static_cast<long long>(years), static_cast<long long>(small.passed), static_cast<long long>(small.proposed), little,
+                static_cast<long long>(gift.asked_against), static_cast<long long>(gift.asked_houses),
+                static_cast<long long>(small.asked_against), static_cast<long long>(small.asked_houses)));
     }
     judge(fails == 0, "E-M36", f("sin E4 (o sin ninguna 115), la misma huella cada día y la misma cuenta de la comida: %lld de %lld pares distintos (0)",
                                  static_cast<long long>(fails), static_cast<long long>(pairs)));

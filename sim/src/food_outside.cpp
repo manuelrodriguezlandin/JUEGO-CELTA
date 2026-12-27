@@ -48,6 +48,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
+#include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
@@ -273,6 +274,12 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
         L.asked += std::max<std::int64_t>(0, more);
         plan.asked_total += std::max<std::int64_t>(0, more);
     }
+    // P1750: what is asked, in days of the house's own food (the vote of the 115).
+    for (std::size_t g = 0; g < hs.size(); ++g) {
+        GiveOutHouse& gh = plan.houses[g];
+        gh.need_day = hs[g].need_day;
+        gh.asked_kcal = heads ? std::min<std::int64_t>(gh.asked, std::int64_t{1} << 20) * head_kcal(species) : gh.asked;
+    }
     // What each house says it puts («por su cuenta y uno a uno»): its character, within its cap.
     for (GiveOutHouse& gh : plan.houses) {
         if (gh.asked <= 0) continue;
@@ -382,7 +389,11 @@ outside_value::Delivery FoodSystem::delivery_effect(const World& world, Settleme
         }
     }
     if (second) ++d.halves;
-    if (neighbours_ != nullptr && neighbours_->state(neighbour).distrust >= p.gift_distrust_high) ++d.halves;
+    // P1701: the distrust the player sees (the conflicts' grudges); without conflicts, the neighbours'.
+    const std::int32_t seen = conflicts_ != nullptr && conflicts_->enabled() ? conflicts_->distrust_us(neighbour)
+                              : neighbours_ != nullptr                    ? neighbours_->state(neighbour).distrust
+                                                                          : 0;
+    if (seen >= p.gift_distrust_high) ++d.halves;
     if (unreturned) ++d.halves;
     d.distrust = distrust >> d.halves;
     d.fame = d.distrust / 2;
