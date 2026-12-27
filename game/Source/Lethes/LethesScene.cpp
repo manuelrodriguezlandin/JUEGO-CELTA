@@ -1035,11 +1035,13 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 				Body.MeshHeightCm = static_cast<float>(Body.Mesh->GetBounds().BoxExtent.Z * 2.0);
 			}
 			Actor->Setup(Person.Id, Person.bMale, Person.AgeYears, Body);
+			Actor->SetHousehold(Person.Household);
 			People.Add(Person.Id, Actor);
 		}
 		else if (bNewDay)
 		{
 			Actor->SetAge(Person.AgeYears);
+			Actor->SetHousehold(Person.Household);
 		}
 		// At night everyone goes in, but the watch and the chase (P1318).
 		const FGalSimSlot* Evening = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;

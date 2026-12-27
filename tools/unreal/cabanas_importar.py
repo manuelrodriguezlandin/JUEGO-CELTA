@@ -977,6 +977,15 @@ def make_trees():
     return arboles_crear.make(globals())
 
 
+def make_clothes():
+    """The provisional clothes of the people on the mannequin's skeleton (ropa_crear.py, docs/tareas-pc.md 3.37)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import ropa_crear
+    return ropa_crear.make(globals())
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1697,7 +1706,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Ropa"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1706,6 +1715,9 @@ def main():
     with_prints = not only or os.path.basename(PRINTS[0]) in only
     if only == ["Gestos"]:
         unreal.log("CABANAS: OK %d gestos en /Game/Castro/Gestos" % make_gestures())
+        return
+    if only == ["Ropa"]:
+        unreal.log("CABANAS: OK " + make_clothes())
         return
     if only == ["Arboles"]:
         unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())

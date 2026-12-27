@@ -9,7 +9,8 @@
 # -Solo Campos (or "Campos,Animales") imports only those folders of game/Fuentes, in a few minutes; -Solo Materiales
 # only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute);
 # -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
-# -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1.
+# -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
+# -Solo Ropa, only the provisional clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37).
 # Runs tools/unreal/cabanas_importar.py inside the full editor with no window
 # (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
 # the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).
