@@ -61,6 +61,8 @@
 
 namespace galsim {
 
+static_assert(larder_code::kScarce == 1 && larder_code::kTight == 2 && larder_code::kSpare == 5, "outside_rules::nothing_why reads them as numbers");
+
 using namespace food_code;
 
 namespace {

@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <map>
@@ -85,7 +86,38 @@ struct E4Totals {
     // R3 (P1793): the votes of a 115 and those whose reason of the text (the one tally) contradicts the weights
     // of the table (summed here from each house's posture and weight).
     std::int64_t votes = 0, reason_bad = 0;
+    // Remate of the gift: rows of the table of the gift, probed on every autumn eve for each good, and those whose
+    // state contradicts the «nada: …» (outside_rules::nothing_why): «de sobra» with «no le sobra …».
+    std::int64_t rows = 0, rows_nothing = 0, rows_bad = 0, rows_bad_heads = 0, rows_bad_can = 0, rows_other = 0;
 };
+
+// Remate of the gift: a probe of the table for every good (grain of each crop and each species) and a few sizes,
+// read-only (give_out_plan does not touch the world).
+void probe_tables(const FoundingSetup& s, E4Totals& t) {
+    const World& world = *s.world;
+    for (std::uint8_t good = 0; good <= trade_good::kPig; ++good) {
+        const bool heads = trade_good::is_head(good);
+        if (!heads && good > trade_good::kBean) continue;
+        for (const std::int64_t qty : {std::int64_t{1}, std::int64_t{3}, std::int64_t{60}, std::int64_t{400}}) {
+            if (heads && qty > 3) continue;
+            const FoodSystem::GiveOutPlan plan =
+                s.food->give_out_plan(world, s.founded, outside_code::kGift, kMeira, outside_value::basket(good, qty));
+            if (plan.reason != order_reason::kNone) continue;
+            for (const FoodSystem::GiveOutHouse& h : plan.houses) {
+                ++t.rows;
+                if (h.word != outside_code::kNothing) continue;
+                ++t.rows_nothing;
+                const std::uint8_t why = outside_rules::nothing_why(h.state, h.can, h.asked, h.arms, h.carries);
+                t.rows_other += why == outside_rules::kWhySpareOther ? 1 : 0;
+                if (h.state == larder_code::kSpare && why == outside_rules::kWhyNotSpare) {
+                    ++t.rows_bad;
+                    t.rows_bad_heads += heads ? 1 : 0;
+                    t.rows_bad_can += h.can <= 0 ? 1 : 0;
+                }
+            }
+        }
+    }
+}
 
 // R3: the weights of the table of the vote, summed apart from AssemblySystem::tally,
 // against the reason the text gives (text_game.cpp, «P1309»): 0 if it agrees.
@@ -182,6 +214,10 @@ bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t, E4
                     if (h.asked > 0) asked_at[id].push_back(h.house);
                 }
             }
+        }
+        if (!gifts && s.assembly->is_assembly_day(world, s.founded, tomorrow) &&
+            season_of(date_from_days(start_year, tomorrow).day_of_year) == Season::Autumn) {
+            probe_tables(s, t);
         }
         world.step_days(1);
         const std::int64_t today = world.days_elapsed();
@@ -326,6 +362,36 @@ bool e4_pair(std::uint64_t seed, std::int64_t days, std::int64_t& fails) {
     return true;
 }
 
+// P1800: a change in thefts («convida» or «pequeño» against «nunca») judged with Wilson, as
+// judge_share of the conflicts. The a + b thefts of both tandas are a binomial: the share of
+// the first, p = a / (a + b), has Wilson's 95 % interval, and the change a / b - 1 is
+// p / (1 - p) - 1, monotone in p, so the interval of p gives the interval of the change.
+struct Change {
+    double pct = 0, lo = 0, hi = 0;
+};
+Change thefts_change(std::int64_t a, std::int64_t b) {
+    Change c;
+    const std::int64_t n = a + b;
+    if (n <= 0 || b <= 0) return c;
+    const double z = 1.959964;
+    const double nn = static_cast<double>(n);
+    const double p = static_cast<double>(a) / nn;
+    const double d = 1 + z * z / nn;
+    const double m = (p + z * z / (2 * nn)) / d;
+    const double h = z * std::sqrt(p * (1 - p) / nn + z * z / (4 * nn * nn)) / d;
+    const auto to_change = [](double q) { return q >= 1.0 ? 1e9 : 100.0 * (q / (1.0 - q) - 1.0); };
+    c.pct = 100.0 * (static_cast<double>(a) / static_cast<double>(b) - 1.0);
+    c.lo = to_change(std::max(0.0, m - h));
+    c.hi = to_change(std::min(1.0, m + h));
+    return c;
+}
+// 0 meets inside [lo, hi]; 1 AVISO if only the interval touches it; 2 NO CUMPLE if the whole interval is outside.
+int judge_change(const Change& c, double lo, double hi) {
+    if (c.pct >= lo && c.pct <= hi) return 0;
+    if (c.hi >= lo && c.lo <= hi) return 1;
+    return 2;
+}
+
 }  // namespace
 
 int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool check) {
@@ -351,8 +417,13 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
         std::printf("%-7s %s  %s\n", id, pass ? "cumple   " : "NO CUMPLE", text.c_str());
         ok = ok && pass;
     };
+    // P1800: three words, as judge_share (only NO CUMPLE fails).
+    const auto judge3 = [&](int verdict, const char* id, const std::string& text) {
+        std::printf("%-7s %s  %s\n", id, verdict == 0 ? "cumple   " : verdict == 1 ? "AVISO    " : "NO CUMPLE", text.c_str());
+        ok = ok && verdict < 2;
+    };
     const auto f = [](const char* fmt, auto... v) {
-        char buf[700];
+        char buf[1000];
         std::snprintf(buf, sizeof buf, fmt, v...);
         return std::string(buf);
     };
@@ -421,29 +492,35 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
         } else {
             std::printf("%-7s %s  %s\n", "E-M30", "AVISO    ", text.c_str());
         }
-        // E-M30-c (P1752): «convida» against «nunca», the same tanda.
-        const double fm = never.thefts_meira > 0 ? 100.0 * static_cast<double>(feast.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;
-        const double fo = never.thefts_others > 0 ? 100.0 * static_cast<double>(feast.thefts_others - never.thefts_others) / static_cast<double>(never.thefts_others) : 0.0;
+        // E-M30-c (P1752): «convida» against «nunca», the same tanda; with Wilson (P1800).
+        const Change fm = thefts_change(feast.thefts_meira, never.thefts_meira);
+        const Change fo = thefts_change(feast.thefts_others, never.thefts_others);
+        const int fv = std::max(judge_change(fm, -45.0, -28.0), judge_change(fo, -10.0, 10.0));
         const std::string ftext =
-            f("con «convida» (un convite a los de abajo cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -28 a -45); de los demás: %lld y %lld (%+.0f %%, ± 10)%s",
+            f("con «convida» (un convite a los de abajo cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -28 a -45; Wilson 95 %% %+.0f a %+.0f %%); de los demás: %lld y %lld (%+.0f %%, ± 10; Wilson %+.0f a %+.0f %%)%s",
               static_cast<long long>(feast.proposed), static_cast<long long>(feast.passed), static_cast<long long>(feast.went),
-              static_cast<long long>(feast.thefts_meira), static_cast<long long>(never.thefts_meira), fm,
-              static_cast<long long>(feast.thefts_others), static_cast<long long>(never.thefts_others), fo,
+              static_cast<long long>(feast.thefts_meira), static_cast<long long>(never.thefts_meira), fm.pct, fm.lo, fm.hi,
+              static_cast<long long>(feast.thefts_others), static_cast<long long>(never.thefts_others), fo.pct, fo.lo, fo.hi,
               enough ? "" : "; AVISO: muestra corta (se juzga con --semillas 60)");
         if (enough) {
-            judge(fm >= -45.0 && fm <= -28.0 && fo > -10.0 && fo < 10.0, "E-M30-c", ftext);
+            judge3(fv, "E-M30-c", ftext);
         } else {
             std::printf("%-7s %s  %s\n", "E-M30-c", "AVISO    ", ftext.c_str());
         }
-        // E-M30-p (P1791): «regala pequeño» (half a day: «un regalo pequeño», robo_regalo_pequeno) against «nunca».
-        const double sm = never.thefts_meira > 0 ? 100.0 * static_cast<double>(small.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;
+        // E-M30-p (P1791): «regala pequeño» (half a day: «un regalo pequeño», robo_regalo_pequeno) against «nunca»;
+        // with Wilson (P1800). «Less than E-M30» is a third verdict: cumple if the small one is above the big one,
+        // AVISO if not but both intervals overlap, NO CUMPLE if the small interval is entirely under the big one.
+        const Change sm = thefts_change(small.thefts_meira, never.thefts_meira);
+        const Change bm = thefts_change(gift.thefts_meira, never.thefts_meira);
+        const int less = sm.pct > bm.pct ? 0 : (sm.hi >= bm.lo ? 1 : 2);
+        const int sv = std::max(judge_change(sm, -30.0, -5.0), less);
         const std::string stext =
-            f("con «regala pequeño» (medio día de su comida cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -5 a -30, y menos que E-M30: %+.0f %%)%s",
+            f("con «regala pequeño» (medio día de su comida cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -5 a -30; Wilson 95 %% %+.0f a %+.0f %%), y menos que E-M30: %+.0f %% (Wilson %+.0f a %+.0f %%)%s",
               static_cast<long long>(small.proposed), static_cast<long long>(small.passed), static_cast<long long>(small.went),
-              static_cast<long long>(small.thefts_meira), static_cast<long long>(never.thefts_meira), sm, meira,
+              static_cast<long long>(small.thefts_meira), static_cast<long long>(never.thefts_meira), sm.pct, sm.lo, sm.hi, bm.pct, bm.lo, bm.hi,
               enough ? "" : "; AVISO: muestra corta (se juzga con --semillas 60)");
         if (enough) {
-            judge(sm >= -30.0 && sm <= -5.0 && sm > meira, "E-M30-p", stext);
+            judge3(sv, "E-M30-p", stext);
         } else {
             std::printf("%-7s %s  %s\n", "E-M30-p", "AVISO    ", stext.c_str());
         }
@@ -480,6 +557,10 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
               f("razones de la asamblea que contradicen los pesos de su tabla, en las votaciones de una 115 (regalo, pequeño y convite): %lld de %lld (0; ≥ 200 votaciones)",
                 static_cast<long long>(bad), static_cast<long long>(votes)));
     }
+    judge(never.rows_bad == 0 && never.rows >= 200, "RT1",
+          f("la tabla del regalo sondeada cada víspera de otoño en «nunca» con cada grano y cada especie (remate del regalo): %lld filas, %lld «nada»; «de sobra» con «nada: no le sobra …»: %lld (0; de ganado %lld, sin cabeza entera que dar %lld); con «nada: le sobra menos de …» o «le sobra comida, pero no …»: %lld",
+            static_cast<long long>(never.rows), static_cast<long long>(never.rows_nothing), static_cast<long long>(never.rows_bad),
+            static_cast<long long>(never.rows_bad_heads), static_cast<long long>(never.rows_bad_can), static_cast<long long>(never.rows_other)));
     judge(fails == 0, "E-M36", f("sin E4 (o sin ninguna 115), la misma huella cada día y la misma cuenta de la comida: %lld de %lld pares distintos (0)",
                                  static_cast<long long>(fails), static_cast<long long>(pairs)));
     {

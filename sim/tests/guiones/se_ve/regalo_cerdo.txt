@@ -1,0 +1,6 @@
+# Remate del regalo (semilla 7, víspera de la asamblea de otoño del año 1): un cerdo a los de abajo; la casa con «ganado de sobra» que no tiene un cerdo entero sobre su margen dice «le sobra menos de un cerdo», nunca «no le sobran cerdos».
+dia 200
+dia 200
+dia 200
+sondear regalo meira 1 cerdo
+fin

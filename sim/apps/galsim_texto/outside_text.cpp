@@ -93,6 +93,14 @@ std::string number_word(std::size_t n, bool) {
     return n < std::size(kWords) ? kWords[n] : std::to_string(n);
 }
 
+// Remate of the gift [→ IRIA]: «de sobra» and nothing of the thing asked (outside_rules::kWhySpareOther).
+std::string spare_other_thing(std::uint8_t good, bool feast) {
+    if (!feast && trade_good::is_head(good)) return std::string("le sobra menos de ") + kHeadOne[trade_good::species_of(good)];
+    if (feast || good == trade_good::kGrain) return "le sobra comida, pero no grano";
+    if (good == trade_good::kBean) return "le sobra comida, pero no habas";
+    return good < trade_good::kBean ? std::string("le sobra comida, pero no ") + kCropWord[good] : std::string("le sobra comida, pero no de eso");
+}
+
 constexpr const char* kSeasonOf[4] = {"en invierno", "en primavera", "en verano", "en otoño"};  // Season order
 constexpr const char* kSeasonNext[4] = {"el invierno", "la primavera", "el verano", "el otoño"};
 
@@ -252,11 +260,14 @@ void TextGame::show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostr
             }
             default:
                 // P1792 (Iria): «nada» always with its why, one of four; never «no se le pide».
-                row += h.state == larder_code::kScarce ? "nada: van escasos"
-                       : h.state == larder_code::kTight ? "nada: van justos"
-                       : h.can <= 0 || h.asked > 0       ? "nada: " + spare_thing(plan.good, feast)
-                       : h.arms <= h.carries             ? std::string("nada: no tiene brazos libres")
-                                                         : std::string("nada: con lo de las demás basta");
+                switch (outside_rules::nothing_why(h.state, h.can, h.asked, h.arms, h.carries)) {
+                    case outside_rules::kWhyScarce: row += "nada: van escasos"; break;
+                    case outside_rules::kWhyTight: row += "nada: van justos"; break;
+                    case outside_rules::kWhyNotSpare: row += "nada: " + spare_thing(plan.good, feast); break;
+                    case outside_rules::kWhySpareOther: row += "nada: " + spare_other_thing(plan.good, feast); break;
+                    case outside_rules::kWhyNoArms: row += "nada: no tiene brazos libres"; break;
+                    default: row += "nada: con lo de las demás basta"; break;
+                }
                 break;
         }
         if (h.leader && h.puts > 0) row += " (la casa que encabeza)";  // Iria, 26-12: apt

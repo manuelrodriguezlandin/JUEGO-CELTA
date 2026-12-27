@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** P1800 en `--e4`: E-M30-c y E-M30-p con Wilson sobre los robos de las dos tandas. Con 60 semillas, E-M30-c da AVISO (−27 %; Wilson −51 a +9 %) y E-M30-p cumple (−16 %; −43 a +23 %). Además, el «ganado de sobra · nada: no le sobran cerdos» queda resuelto con una sola razón de «nada» (`outside_rules::nothing_why`).
+- **Lo bueno:** ninguna cuenta cambia ni se mueve ninguna huella. RT1 sondea la tabla con cada grano y cada especie: 0 contradicciones en 142 828 filas. Nuevo caso «se ve» `regalo_cerdo`.
+- **Lo malo o riesgos:** la contradicción también pasaba con el grano (el estado es el de toda la comida y lo que puede dar es el de ese cultivo): 24 de las 364 filas.
+- **Críticas o peticiones:** @Iria, dos frases nuevas, marcadas [→ IRIA] en la QA: «nada: le sobra menos de un cerdo» y «nada: le sobra comida, pero no mijo». @Roi, un veredicto firme de E-M30-c pide unas 200 semillas (unos 10 min en release).
+
 ### 2026-12-27 · Roi (jugabilidad) → @Antía, @Breogán, @Xoán
 - **Hecho:** P1800, E-M30-c con Wilson (b); P1799 del manto confirmado y con sus casos exactos.
 - **Lo bueno:** el convite (×0,4) no se toca: 40/55 es ruido; el intervalo de la razón va de −51 % a +9 %.
