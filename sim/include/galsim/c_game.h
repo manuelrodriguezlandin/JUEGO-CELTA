@@ -149,6 +149,9 @@ size_t galsim_game_warning_text(const galsim_game* game, uint32_t index, char* o
 #define GALSIM_PANEL_PLAN 20u    /* «plan» (with the neighbours) */
 #define GALSIM_PANEL_SITES 21u   /* «sitios»: the card of the huts to place as the orders of today leave it */
 #define GALSIM_PANEL_THEFTS 22u  /* «robos»: what is known of each theft and who can be asked (with the neighbours); also in Una vida */
+#define GALSIM_PANEL_ME 23u      /* «yo»: the person lived (Una vida, or led from El comun), how she is and her skills */
+#define GALSIM_PANEL_HOME 24u    /* «casa»: hers, where it sleeps, her small children now, its food */
+#define GALSIM_PANEL_KNOWN 25u   /* «sabes»: what she has been told and what she has promised */
 size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* out, size_t capacity);
 
 /*

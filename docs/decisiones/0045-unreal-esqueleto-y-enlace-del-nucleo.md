@@ -219,6 +219,13 @@ Está en `tareas-pc.md` §3.11.
 - **El mapa** (`ULethesMapWidget`; M o «Ir a…» de la rueda). Los dibujos los hace `python3 tools/unreal/mapa_persona.py` (biblioteca estándar, menos de un minuto) en `game/Fuentes/Mapa` con el relieve, las capas del suelo y los caminos del propio juego, y se leen al abrirlo, sin importar nada en el editor. Si cambian esos datos, se vuelve a pasar (`--comprobar` lo dice). Los nombres son los del texto (`FGalSimZonesView::SiteNames`, que ahora llega también en Una vida).
 - **«Ir allí»** es la orden «ir <lugar>» del texto; `ALethesScene::SendLed` la pone en el sitio elegido de ese lugar cuando el núcleo ya la tiene allí, hasta que acaba la franja.
 
+### «Tú» y los retratos (sesión del portátil, 27-12-2026)
+
+- **Interfaz C, solo se añade:** `GALSIM_PANEL_ME`, `_HOME` y `_KNOWN` (23–25) son «yo», «casa» y «sabes» de la persona que se vive, en Una vida o llevada en El común; `c_game_sequence` compara cada uno con lo que escribe el texto.
+- **En Unreal,** `ULethesLifeWidget::ToggleYou` (I, o «Lo que llevas» de la rueda, que aún no tiene inventario). `LethesUi::AddLines` es ya la única que dibuja líneas y tablas del texto, en los dos modos.
+- **Los retratos** provisionales de Xoán (`LethesUi::Portrait`): elige `PortraitName` con la regla «eleccion» de `game/Fuentes/Retratos/manifiesto.json`. Salen en la ficha de la persona, en «Tú», en «¿Quién eres?» y junto a lo que te dicen.
+- **La tabla de oficios del texto** deja al menos dos espacios entre columnas («de los mejores del castro» se juntaba con «subiendo»).
+
 ## Capa de juego de U1–U2 (Antía, 22-12-2026; decisiones 0081 y 0082)
 
 **Qué se adelanta en la nube:** la capa que pinta el castro con las piezas de verdad, para que en el portátil solo quede compilar, importar, probar y ajustar. Todo va en el módulo de juego `Lethes`; el hilo del juego solo lee la foto del día (0041) y nunca llama al núcleo.

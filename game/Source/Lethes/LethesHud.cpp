@@ -169,7 +169,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 			{
 				Map->MoveHer(Where, Pawn->GetActorRotation().Yaw);
 			}
-			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen());
+			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen() || Life->IsYouOpen());
 			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
 			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
 			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
@@ -188,6 +188,12 @@ void ALethesHud::Tick(float DeltaSeconds)
 	}
 	// What the worker reads each day for the interface (the open sheet and panel, the assembly).
 	TArray<FGalSimSheetKey> Keys = bLife ? TArray<FGalSimSheetKey>() : Gestor->WatchedSheets();
+	if (bLife && Life->IsYouOpen())
+	{
+		FGalSimSheetKey You;
+		You.Kind = Life->YouSheet();
+		Keys.Add(You);
+	}
 	if (bLife && Life->IsTheftsOpen())
 	{
 		FGalSimSheetKey Thefts;
@@ -579,6 +585,11 @@ void ALethesHud::Tour(double Now)
 			{
 				Map->Pick(FName(*First));
 			}
+		}
+		else if (Step == TEXT("tu"))
+		{
+			// tu:sabes, tu:casa or tu:yo, that tab of "Tu" (open with tecla:I).
+			Life->ShowYou(First == TEXT("sabes") ? EGalSimSheet::Known : First == TEXT("casa") ? EGalSimSheet::Home : EGalSimSheet::Me);
 		}
 		else if (Step == TEXT("robos"))
 		{
@@ -1305,6 +1316,10 @@ void ALethesHud::HandleKeys()
 		if (Pressed(EKeys::F))
 		{
 			Life->Follow();
+		}
+		if (Pressed(EKeys::I) || (Pressed(EKeys::Escape) && Life->IsYouOpen()))
+		{
+			Life->ToggleYou();
 		}
 		if (Pressed(EKeys::R) || (Pressed(EKeys::Escape) && Life->IsTheftsOpen()))
 		{

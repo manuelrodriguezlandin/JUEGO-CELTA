@@ -851,135 +851,22 @@ void ULethesHudWidget::CloseSheet()
 
 void ULethesHudWidget::AddLines(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper)
 {
-	// The text as it is: its indent kept, its tables (columns aligned with spaces) in a monospaced face, its
-	// headings (a line that ends in ':' or is in capitals) in the titles' face.
-	const TCHAR* Ink = bOnPaper ? TEXT("tinta") : TEXT("texto");
-	for (int32 Index = From; Index < Lines.Num(); ++Index)
+	LethesUi::AddLines(*WidgetTree, Box, Lines, From, bOnPaper, [this, &Box](const FString& Line)
 	{
-		const FString& Line = Lines[Index];
-		const FString Trimmed = Line.TrimStart();
-		if (Trimmed.IsEmpty())
-		{
-			AddV(Box, WidgetTree->ConstructWidget<USpacer>(USpacer::StaticClass()), 6.0f);
-			continue;
-		}
-		if (LethesUi::IsTabular(Line))
-		{
-			int32 End = Index + 1;
-			while (End < Lines.Num() && LethesUi::IsTabular(Lines[End]))
-			{
-				++End;
-			}
-			if (AddColumns(Box, Lines, Index, End, Ink))
-			{
-				Index = End - 1;
-				continue;
-			}
-		}
 		FString Question;
 		FString Note;
 		TArray<LethesUi::FTheftChoice> Choices;
-		if (LethesUi::TheftChoices(Line, Question, Choices, Note))
+		if (!LethesUi::TheftChoices(Line, Question, Choices, Note))
 		{
-			LethesUi::AddTheftChoices(*WidgetTree, Box, Line, TheftSaid, [this](const FString& Command)
-			{
-				LethesUi::SayTheft(TheftSaid, Command);
-				Send(Command);
-			});
-			continue;
+			return false;
 		}
-		const int32 Indent = Line.Len() - Trimmed.Len();
-		UTextBlock* Text = nullptr;
-		if (LethesUi::IsTabular(Line))
+		LethesUi::AddTheftChoices(*WidgetTree, Box, Line, TheftSaid, [this](const FString& Command)
 		{
-			Text = LethesUi::Text(*WidgetTree, Line, EFont::Mono, 12.0f, Ink, false);
-		}
-		else if (Indent == 0 && (Trimmed.EndsWith(TEXT(":")) || (Trimmed.Len() > 3 &&
-			Trimmed.Left(4).Equals(Trimmed.Left(4).ToUpper(), ESearchCase::CaseSensitive) &&
-			!Trimmed.Left(4).Equals(Trimmed.Left(4).ToLower(), ESearchCase::CaseSensitive))))
-		{
-			Text = LethesUi::Text(*WidgetTree, Trimmed, EFont::Title, 14.0f, bOnPaper ? TEXT("tinta_titulo") : TEXT("ocre"), true, 80);
-		}
-		else
-		{
-			Text = LethesUi::Text(*WidgetTree, Trimmed, EFont::Body, 14.0f, Ink);
-		}
-		UVerticalBoxSlot* LineSlot = AddV(Box, Text, 3.0f);
-		LineSlot->SetPadding(FMargin(LethesUi::IsTabular(Line) ? 0.0f : 6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
-	}
-}
-
-bool ULethesHudWidget::AddColumns(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, int32 End, const TCHAR* Ink)
-{
-	// A table of the text (lines whose columns are aligned with spaces) in columns of the width of the panel, each
-	// cell going on below when it does not fit: monospaced, the wide ones were cut on the right. A column starts
-	// after two or more places that are blank in every line. False if the lines do not share three columns.
-	int32 Length = 0;
-	for (int32 Index = From; Index < End; ++Index)
-	{
-		Length = FMath::Max(Length, Lines[Index].Len());
-	}
-	TArray<int32> Starts;
-	int32 Blank = 2; // the indent, whatever it is, is no column
-	for (int32 At = 0; At < Length; ++At)
-	{
-		bool bBlank = true;
-		for (int32 Index = From; Index < End && bBlank; ++Index)
-		{
-			bBlank = At >= Lines[Index].Len() || Lines[Index][At] == TEXT(' ');
-		}
-		if (bBlank)
-		{
-			++Blank;
-			continue;
-		}
-		if (Blank >= 2)
-		{
-			Starts.Add(At);
-		}
-		Blank = 0;
-	}
-	if (End - From < 2 || Starts.Num() < 3)
-	{
-		return false;
-	}
-	const auto CellOf = [&Lines, &Starts](int32 Index, int32 Column)
-	{
-		const int32 Stop = Column + 1 < Starts.Num() ? Starts[Column + 1] : Lines[Index].Len();
-		return Lines[Index].Mid(Starts[Column], FMath::Max(0, Stop - Starts[Column])).TrimStartAndEnd();
-	};
-	TArray<float> Weights;
-	for (int32 Column = 0; Column < Starts.Num(); ++Column)
-	{
-		int32 Widest = 3;
-		int32 Word = 3; // the longest word: a cell can break between words, never inside one
-		for (int32 Index = From; Index < End; ++Index)
-		{
-			const FString Cell = CellOf(Index, Column);
-			Widest = FMath::Max(Widest, Cell.Len());
-			TArray<FString> Words;
-			Cell.ParseIntoArray(Words, TEXT(" "), true);
-			for (const FString& One : Words)
-			{
-				Word = FMath::Max(Word, One.Len());
-			}
-		}
-		Weights.Add(static_cast<float>(FMath::Max(Word, FMath::Min(Widest, 16)) + 2));
-	}
-	for (int32 Index = From; Index < End; ++Index)
-	{
-		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-		for (int32 Column = 0; Column < Starts.Num(); ++Column)
-		{
-			UHorizontalBoxSlot* CellSlot = AddH(*Row, LethesUi::Text(*WidgetTree, CellOf(Index, Column), EFont::Body, 14.0f, Ink), 8.0f, true);
-			FSlateChildSize Share(ESlateSizeRule::Fill);
-			Share.Value = Weights[Column];
-			CellSlot->SetSize(Share);
-			CellSlot->SetVerticalAlignment(VAlign_Top);
-		}
-		AddV(Box, Row, 3.0f);
-	}
-	return true;
+			LethesUi::SayTheft(TheftSaid, Command);
+			Send(Command);
+		});
+		return true;
+	});
 }
 void ULethesHudWidget::AddLarderTable(UVerticalBox& Box, const TArray<FString>& Lines)
 {
@@ -1207,7 +1094,8 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 	UOverlaySlot* WhatSlot = Ring->AddChildToOverlay(Icon(*WidgetTree, What, 44.0f, TEXT("texto_suave")));
 	WhatSlot->SetHorizontalAlignment(HAlign_Center);
 	WhatSlot->SetVerticalAlignment(VAlign_Center);
-	AddH(*Head, Ring, 14.0f);
+	const FGalSimPerson* Sitter = SheetKind == ESheetShown::Person ? Snapshot.People.FindByPredicate([this](const FGalSimPerson& One) { return One.Id == SheetId; }) : nullptr;
+	AddH(*Head, Sitter != nullptr ? LethesUi::Portrait(*WidgetTree, Sitter->Id, Sitter->bMale, Sitter->AgeYears, 96.0f) : static_cast<UWidget*>(Ring), 14.0f);
 	UVerticalBox* Names = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	if (!Eyebrow.IsEmpty())
 	{
@@ -1223,15 +1111,23 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 
 	// The body: the rest of the text; in a work, the bar of its progress from the data (the "Avance" and "para
 	// entrar a vivir" of its line) and then the people of its house.
+	TArray<FString> Together; // written at once: a table is of several lines
+	const auto Flush = [this, &Together]()
+	{
+		AddLines(*SheetBody, Together, 0);
+		Together.Reset();
+	};
 	for (int32 Index = BodyFrom; Index < Lines.Num(); ++Index)
 	{
 		if (Index == HouseLinesFrom)
 		{
+			Flush();
 			AddV(*SheetBody, Band(*WidgetTree), 6.0f);
 		}
-		AddLines(*SheetBody, {Lines[Index]}, 0);
+		Together.Add(Lines[Index]);
 		if (SheetKind == ESheetShown::Work && Lines[Index].TrimStart().StartsWith(TEXT("Estado:")) && Snapshot.Works.IsValidIndex(SheetId - 1))
 		{
+			Flush();
 			const FGalSimWork& Work = Snapshot.Works[SheetId - 1];
 			const float Width = SheetWidth - 60.0f;
 			UCanvasPanel* Meter = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass());
@@ -1257,6 +1153,7 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 			AddV(*SheetBody, MeterSize, 8.0f);
 		}
 	}
+	Flush();
 
 	UWrapBox* Buttons = WidgetTree->ConstructWidget<UWrapBox>(UWrapBox::StaticClass()); // what does not fit goes below
 	AddSheetButtons(*Buttons, Snapshot);

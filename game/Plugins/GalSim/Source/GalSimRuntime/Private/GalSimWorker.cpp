@@ -822,7 +822,8 @@ void FGalSimWorker::ReadNames()
 
 static_assert(static_cast<uint32>(EGalSimSheet::Herd) == GALSIM_SHEET_HERD && static_cast<uint32>(EGalSimSheet::Larder) == GALSIM_SHEET_LARDER &&
 	static_cast<uint32>(EGalSimSheet::PeoplePanel) == GALSIM_PANEL_PEOPLE && static_cast<uint32>(EGalSimSheet::Plan) == GALSIM_PANEL_PLAN &&
-	static_cast<uint32>(EGalSimSheet::Sites) == GALSIM_PANEL_SITES && static_cast<uint32>(EGalSimSheet::Thefts) == GALSIM_PANEL_THEFTS,
+	static_cast<uint32>(EGalSimSheet::Sites) == GALSIM_PANEL_SITES && static_cast<uint32>(EGalSimSheet::Thefts) == GALSIM_PANEL_THEFTS &&
+	static_cast<uint32>(EGalSimSheet::Me) == GALSIM_PANEL_ME && static_cast<uint32>(EGalSimSheet::Known) == GALSIM_PANEL_KNOWN,
 	"EGalSimSheet is GALSIM_SHEET_... and GALSIM_PANEL_...");
 
 // Colocar (construccion.md 5.8, P1480-P1489): the houses of the card of today and every solar for each,

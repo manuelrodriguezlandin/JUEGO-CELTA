@@ -2947,7 +2947,8 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         return;
     }
     if (const std::string card = arrival_card_line(id); !card.empty()) out << "\n  " << card;  // ADR 0091 (§15.1)
-    out << "\n  OFICIO             NIVEL               CÓMO VA\n";
+    // Two spaces at least between columns, also after «de los mejores del castro».
+    out << "\n  " << padded("OFICIO", 21) << padded("NIVEL", 28) << "CÓMO VA\n";
     std::vector<std::size_t> order(data.skills.size());
     for (std::size_t k = 0; k < order.size(); ++k) order[k] = k;
     std::stable_sort(order.begin(), order.end(),
@@ -2980,9 +2981,9 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
             how = "afianzado";
         }
         // P1314: the number only with --pruebas.
-        out << "  " << padded(data.skills[k].name, 19);
+        out << "  " << padded(data.skills[k].name, 21);
         if (options_.details) out << (level < 10 ? " " : "") << level << " · ";
-        out << padded(level_words(level, p.sex, data.skills[k].id), 26) << how;
+        out << padded(level_words(level, p.sex, data.skills[k].id), 28) << how;
         if (options_.details) {
             out << "  [" << skills_->hours(id, k).to_string(0) << " de " << skills_->hours_to_next(id, k).to_string(0)
                 << " h]";

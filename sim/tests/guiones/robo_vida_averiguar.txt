@@ -11,6 +11,9 @@ robo-forzado Veroblius
 dormir
 seguir
 robos
+yo
+casa
+sabes
 preguntar 2 1
 seguir
 seguir

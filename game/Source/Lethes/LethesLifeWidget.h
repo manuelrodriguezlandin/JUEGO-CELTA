@@ -67,6 +67,12 @@ public:
 	bool IsTheftsOpen() const { return bTheftsOpen; }
 	void PickTheft(const LethesUi::FTheftPick& Pick);
 
+	// I: "Tu" (menus.md 20.5): how she is, what she knows, her house (EGalSimSheet::Me, Known, Home).
+	void ToggleYou();
+	bool IsYouOpen() const { return bYouOpen; }
+	EGalSimSheet YouSheet() const { return YouTab; }
+	void ShowYou(EGalSimSheet Tab);
+
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
@@ -76,6 +82,8 @@ private:
 	void Send(const FString& Command);
 	void Rebuild(const FGalSimSnapshot& Snapshot);
 	void AddThefts(const FGalSimSnapshot& Snapshot);
+	void RebuildYou(const FGalSimSnapshot& Snapshot);
+	UWidget* FaceOf(int32 PersonId, float Size) const; // null if she is not in sight
 	void BuildWheel();
 	void ShowWheelHover(int32 Sector);
 	int32 SectorAt(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) const;
@@ -97,6 +105,9 @@ private:
 	bool bPointShown = false;
 	bool bStopOpen = false;
 	bool bTheftsOpen = false;
+	bool bYouOpen = false;
+	EGalSimSheet YouTab = EGalSimSheet::Me;
+	TArray<FString> YouLines;
 	LethesUi::FTheftPick TheftPick;
 	TArray<FString> TheftLines; // as shown: another reading of «robos» rebuilds the card
 	TArray<FString> StopSaid;
@@ -139,6 +150,15 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UTextBlock> HubText;
+
+	UPROPERTY()
+	TObjectPtr<UWidget> YouPanel;
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> YouBody;
+
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> YouFooter;
 
 	UPROPERTY()
 	TObjectPtr<UWidget> PickerPanel;

@@ -995,6 +995,16 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
             if (galsim_game_life(game, &led) == 1) {
                 EXPECT(((led.flags & GALSIM_LIFE_COMMON) != 0u) == ((flags & GALSIM_GAME_LIFE) == 0u));
                 check_life(game, text, &last_view, &t);
+                if (led.person != 0u) {
+                    /* «Tú»: the three panels are what the text writes for «yo», «casa» and «sabes». */
+                    static const char* const words[3] = {"yo", "casa", "sabes"};
+                    uint32_t panel;
+                    for (panel = 0; panel < 3u; ++panel) {
+                        const size_t size = galsim_game_sheet(game, GALSIM_PANEL_ME + panel, 0, line, TEXT_MAX);
+                        EXPECT(size > 0 && size < TEXT_MAX);
+                        if (strcmp(first, words[panel]) == 0) EXPECT(strncmp(text, line, size) == 0);
+                    }
+                }
             } else {
                 EXPECT((flags & GALSIM_GAME_LIFE) == 0u && galsim_game_life_world(game) == NULL);
                 check_larder(game, first, text);

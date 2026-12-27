@@ -297,6 +297,13 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
             // Also in Una vida (P1449): who heads the house robbed looks into them.
             any = t.life_mode() == (t.led() != galsim::kNobody) && t.thefts_sheet(text);
             break;
+        case GALSIM_PANEL_ME:
+        case GALSIM_PANEL_HOME:
+        case GALSIM_PANEL_KNOWN:
+            // The person lived, in Una vida or led from El común: her own commands (read only).
+            if (t.led() == galsim::kNobody) return 0;
+            any = t.execute(kind == GALSIM_PANEL_ME ? "yo" : kind == GALSIM_PANEL_HOME ? "casa" : "sabes", text);
+            break;
         case GALSIM_SHEET_HERD: any = !t.life_mode() && t.herd_sheet(id, text); break;
         default: {
             // The panels are the text's own commands (read only), in El común without a led person.

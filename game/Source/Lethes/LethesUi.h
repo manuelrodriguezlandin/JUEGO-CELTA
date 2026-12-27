@@ -179,6 +179,13 @@ namespace LethesUi
 		const FVector2D& Position);
 	UHorizontalBoxSlot* AddH(UHorizontalBox& Box, UWidget* Widget, float Right = 0.0f, bool bFill = false);
 	UVerticalBoxSlot* AddV(UVerticalBox& Box, UWidget* Widget, float Bottom = 0.0f);
+	// The text as it is in a box: its indent kept, its tables in columns, its headings in the titles' face. Own takes a line
+	// to draw it its own way (true).
+	void AddLines(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From = 0, bool bOnPaper = false,
+		TFunction<bool(const FString&)> Own = nullptr);
+	// The face of a person in the ring of the cards (the provisional portraits; the icon of people without them).
+	FString PortraitName(int32 Person, bool bMale, int32 AgeYears);
+	UWidget* Portrait(UWidgetTree& Tree, int32 Person, bool bMale, int32 AgeYears, float Size);
 	// A panel of cristal at a side of the screen, under the bar: its body scrolls and its footer is always in sight.
 	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
 		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);

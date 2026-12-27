@@ -13,6 +13,7 @@
 #include "Components/OverlaySlot.h"
 #include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
+#include "Components/Spacer.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -996,6 +997,206 @@ namespace LethesUi
 		Slot->SetPadding(FMargin(0.0f, 0.0f, 0.0f, Bottom));
 		Slot->SetHorizontalAlignment(HAlign_Fill);
 		return Slot;
+	}
+
+	static bool AddColumns(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From, int32 End, const TCHAR* Ink)
+	{
+		// A table of the text (lines whose columns are aligned with spaces) in columns of the width of the panel, each
+		// cell going on below when it does not fit: monospaced, the wide ones were cut on the right. A column starts
+		// after two or more places that are blank in every line. False if the lines do not share three columns.
+		int32 Length = 0;
+		for (int32 Index = From; Index < End; ++Index)
+		{
+			Length = FMath::Max(Length, Lines[Index].Len());
+		}
+		TArray<int32> Starts;
+		int32 Blank = 2; // the indent, whatever it is, is no column
+		for (int32 At = 0; At < Length; ++At)
+		{
+			bool bBlank = true;
+			for (int32 Index = From; Index < End && bBlank; ++Index)
+			{
+				bBlank = At >= Lines[Index].Len() || Lines[Index][At] == TEXT(' ');
+			}
+			if (bBlank)
+			{
+				++Blank;
+				continue;
+			}
+			if (Blank >= 2)
+			{
+				Starts.Add(At);
+			}
+			Blank = 0;
+		}
+		if (End - From < 2 || Starts.Num() < 3)
+		{
+			return false;
+		}
+		const auto CellOf = [&Lines, &Starts](int32 Index, int32 Column)
+		{
+			const int32 Stop = Column + 1 < Starts.Num() ? Starts[Column + 1] : Lines[Index].Len();
+			return Lines[Index].Mid(Starts[Column], FMath::Max(0, Stop - Starts[Column])).TrimStartAndEnd();
+		};
+		TArray<float> Weights;
+		for (int32 Column = 0; Column < Starts.Num(); ++Column)
+		{
+			int32 Widest = 3;
+			int32 Word = 3; // the longest word: a cell can break between words, never inside one
+			for (int32 Index = From; Index < End; ++Index)
+			{
+				const FString Cell = CellOf(Index, Column);
+				Widest = FMath::Max(Widest, Cell.Len());
+				TArray<FString> Words;
+				Cell.ParseIntoArray(Words, TEXT(" "), true);
+				for (const FString& One : Words)
+				{
+					Word = FMath::Max(Word, One.Len());
+				}
+			}
+			Weights.Add(static_cast<float>(FMath::Max(Word, FMath::Min(Widest, 16)) + 2));
+		}
+		for (int32 Index = From; Index < End; ++Index)
+		{
+			UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+			for (int32 Column = 0; Column < Starts.Num(); ++Column)
+			{
+				UHorizontalBoxSlot* CellSlot = AddH(*Row, Text(Tree, CellOf(Index, Column), EFont::Body, 14.0f, Ink), 8.0f, true);
+				FSlateChildSize Share(ESlateSizeRule::Fill);
+				Share.Value = Weights[Column];
+				CellSlot->SetSize(Share);
+				CellSlot->SetVerticalAlignment(VAlign_Top);
+			}
+			AddV(Box, Row, 3.0f);
+		}
+		return true;
+	}
+
+	void AddLines(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper, TFunction<bool(const FString&)> Own)
+	{
+		// The text as it is: its indent kept, its tables (columns aligned with spaces) in a monospaced face, its
+		// headings (a line that ends in ':' or is in capitals) in the titles' face.
+		const TCHAR* Ink = bOnPaper ? TEXT("tinta") : TEXT("texto");
+		for (int32 Index = From; Index < Lines.Num(); ++Index)
+		{
+			const FString& Line = Lines[Index];
+			const FString Trimmed = Line.TrimStart();
+			if (Trimmed.IsEmpty())
+			{
+				AddV(Box, Tree.ConstructWidget<USpacer>(USpacer::StaticClass()), 6.0f);
+				continue;
+			}
+			if (IsTabular(Line))
+			{
+				int32 End = Index + 1;
+				while (End < Lines.Num() && Runs(Lines[End].TrimStart(), 2).Num() >= 3) // a long first cell leaves two spaces
+				{
+					++End;
+				}
+				if (AddColumns(Tree, Box, Lines, Index, End, Ink))
+				{
+					Index = End - 1;
+					continue;
+				}
+			}
+			if (Own && Own(Line))
+			{
+				continue;
+			}
+			const int32 Indent = Line.Len() - Trimmed.Len();
+			UTextBlock* Written = nullptr;
+			if (IsTabular(Line))
+			{
+				Written = Text(Tree, Line, EFont::Mono, 12.0f, Ink, false);
+			}
+			else if (Indent == 0 && (Trimmed.EndsWith(TEXT(":")) || (Trimmed.Len() > 3 &&
+				Trimmed.Left(4).Equals(Trimmed.Left(4).ToUpper(), ESearchCase::CaseSensitive) &&
+				!Trimmed.Left(4).Equals(Trimmed.Left(4).ToLower(), ESearchCase::CaseSensitive))))
+			{
+				Written = Text(Tree, Trimmed, EFont::Title, 14.0f, bOnPaper ? TEXT("tinta_titulo") : TEXT("ocre"), true, 80);
+			}
+			else
+			{
+				Written = Text(Tree, Trimmed, EFont::Body, 14.0f, Ink);
+			}
+			UVerticalBoxSlot* LineSlot = AddV(Box, Written, 3.0f);
+			LineSlot->SetPadding(FMargin(IsTabular(Line) ? 0.0f : 6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
+		}
+	}
+
+	// The provisional portraits (Xoan; game/Fuentes/Retratos/manifiesto.json "eleccion"): by sex and band of age, always
+	// the same one for a person until she grows out of the band.
+	FString PortraitName(int32 Person, bool bMale, int32 AgeYears)
+	{
+		struct FBand
+		{
+			FString Name;
+			int32 From = 0;
+			int32 To = 0;
+		};
+		static TArray<FBand> Bands;
+		static TMap<FString, TArray<FString>> Faces; // "F/adulto"
+		static bool bRead = false;
+		if (!bRead)
+		{
+			bRead = true;
+			FString Json;
+			TSharedPtr<FJsonObject> Root;
+			const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Fuentes"), TEXT("Retratos"), TEXT("manifiesto.json"));
+			if (FFileHelper::LoadFileToString(Json, *Path) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) && Root.IsValid())
+			{
+				for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("bandas")))
+				{
+					const TSharedPtr<FJsonObject> One = Value->AsObject();
+					Bands.Add({One->GetStringField(TEXT("banda")), One->GetIntegerField(TEXT("edad_min")), One->GetIntegerField(TEXT("edad_max"))});
+				}
+				for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("retratos")))
+				{
+					const TSharedPtr<FJsonObject> One = Value->AsObject();
+					Faces.FindOrAdd(One->GetStringField(TEXT("sexo")) + TEXT("/") + One->GetStringField(TEXT("banda"))).Add(One->GetStringField(TEXT("nombre")));
+				}
+			}
+		}
+		for (const FBand& Band : Bands)
+		{
+			const TArray<FString>* Among = AgeYears >= Band.From && AgeYears <= Band.To ? Faces.Find(FString(bMale ? TEXT("M/") : TEXT("F/")) + Band.Name) : nullptr;
+			if (Among != nullptr && Among->Num() > 0)
+			{
+				return (*Among)[static_cast<int32>((static_cast<uint32>(Person) * 2654435761u) % static_cast<uint32>(Among->Num()))];
+			}
+		}
+		return FString();
+	}
+
+	UWidget* Portrait(UWidgetTree& Tree, int32 Person, bool bMale, int32 AgeYears, float Size)
+	{
+		const FString Name = PortraitName(Person, bMale, AgeYears);
+		UTexture2D* Face = Name.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Game/Interfaz/Retratos/T_%s.T_%s"), *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UOverlay* Ring = Tree.ConstructWidget<UOverlay>(UOverlay::StaticClass());
+		Ring->SetVisibility(ESlateVisibility::HitTestInvisible);
+		UWidget* Inside = nullptr;
+		if (Face != nullptr)
+		{
+			UImage* Image = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+			FSlateBrush Round;
+			Round.SetResourceObject(Face);
+			Round.ImageSize = FVector2D(Size * 0.82, Size * 0.82);
+			Round.DrawAs = ESlateBrushDrawType::RoundedBox;
+			Round.OutlineSettings.RoundingType = ESlateBrushRoundingType::HalfHeightRadius;
+			Image->SetBrush(Round);
+			Inside = Image;
+		}
+		else
+		{
+			Inside = Icon(Tree, TEXT("ic_gente"), Size * 0.46f, TEXT("texto_suave"));
+		}
+		UOverlaySlot* InsideSlot = Ring->AddChildToOverlay(Inside);
+		InsideSlot->SetHorizontalAlignment(HAlign_Center);
+		InsideSlot->SetVerticalAlignment(VAlign_Center);
+		UImage* Rim = Tree.ConstructWidget<UImage>(UImage::StaticClass());
+		Rim->SetBrush(BrushSized(TEXT("ficha_retrato_aro"), Size, Size));
+		Ring->AddChildToOverlay(Rim);
+		return Ring;
 	}
 
 	UWidget* GlassPanel(UWidgetTree& Tree, UCanvasPanel& Canvas, bool bRight, float Width, float MaxHeight, float Top,
