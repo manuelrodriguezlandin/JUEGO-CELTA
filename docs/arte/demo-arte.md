@@ -201,3 +201,61 @@ Nada más: las 30 caras restantes y los armarios los revisa Iria por capturas. M
 5. Cuántos hombres con barba y cómo (§2.4).
 6. Las 11 prendas y sus colores por sexo, edad y oficio, también la del forastero (§2.5).
 7. Que nada de la biblioteca de MetaHuman (ropa, peinados, maquillaje) entra sin pasar por ella.
+
+### 2.11 Iria, 27-12: dictamen del plan de MetaHuman y de la ropa provisional
+
+**Veredicto: el plan vale con cambios.** No hay nada anacrónico ni sin base en §2.1–§2.5. Cada punto sale de la biblia (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2 y §3), con su certeza. Lo que cambio o concreto va punto por punto, con la numeración de §2.10.
+
+1. **Estatura de niñas y niños. Vale con cambios.**
+   - **El dato:** no hay ni un esqueleto castreño infantil ni adulto, así que todo es [RECONSTRUCCIÓN].
+   - **La propuesta:** la mediana de las tablas de la OMS (2007) multiplicada por 0,93–0,95. Es la misma rebaja que la de los adultos de la biblia frente a los de hoy (155 y 163 cm). Además, el estirón de la pubertad, uno o dos años más tarde: un chico de 13 parece de 11–12 de hoy. Es lo que se espera en una población con poca comida y mucho trabajo (auxología general [SIN VERIFICAR], no cotejada en una obra concreta).
+   - **Las cifras:** sale algo como 108–110 cm a los 6 años, unos 120 a los 8, unos 130 a los 10 y 140–145 a los 13. Eso coincide con el rango de 110–145 cm de §2.2. Las cifras de la OMS están de memoria y hay que cotejarlas antes de fijarlas en `reparto.json`.
+   - **El cuerpo:** delgados, nunca rollizos. La cabeza grande para el cuerpo hasta los 8–9 años. Si MetaHuman solo escala un adulto, no vale: plan B.
+2. **Pigmentación y aire de familia. Vale.**
+   - El aire de familia por casa es una buena [RECONSTRUCCIÓN] de arte.
+   - El color sigue [SIN VERIFICAR] (biblia §2.7): mayoría de pelo castaño medio a oscuro y de ojos pardos, alguno castaño claro y ojos claros. Rubios y pelirrojos, como mucho uno o dos entre los 36, nunca agrupados en una casa «celta».
+   - Piel del abanico del oeste de Europa, curtida a parches. Ni muy pálida ni oscura.
+3. **Dientes. Vale con cambios.**
+   - La tabla de §2.3 es la de §2.12 de la biblia.
+   - Añado que, de serie, MetaHuman pone los dientes demasiado blancos y alineados: hay que dejar algo de apiñamiento y torsión en los de abajo.
+   - Entre los 6 y los 12 años, dentición mixta: huecos y piezas de distinto tamaño.
+   - Ningún diente blanco puro en nadie, tampoco en los niños: sin cepillo, los de leche también tienen sarro y manchas [RECONSTRUCCIÓN].
+4. **Peinados. Vale.**
+   - Trenza, coleta, cinta y moño bajo son [RECONSTRUCCIÓN] sobre Estrabón III 3, 7 (pelo largo; atado a la frente para combatir). La cinta a la frente en el trabajo también es reconstrucción.
+   - **Quién lleva cada uno:**
+     - ellas: trenza o moño bajo para moler y cocinar;
+     - las mayores: el pelo recogido bajo el manto (§3.6);
+     - ellos: coleta o atado atrás, y alguno suelto;
+     - los jóvenes armados en la fiesta: la cinta a la frente (§3.10);
+     - niñas y niños: sueltos y revueltos, y alguna niña con trenza (§3.1); flequillo, como mucho en uno.
+   - **Nada de:** rastas, trenzas pegadas al cuero cabelludo, raya en medio perfecta, puntas cortadas rectas ni rapados en los laterales.
+5. **Barba. Vale.** De 3 a 8 de cada 10 hombres adultos dentro del 30–80 % de la biblia, que sigue [SIN VERIFICAR]. Barba corta y desigual, algún afeitado malo y los jóvenes con barba rala. Sin bigote galo ni barba trenzada (Diodoro V 28, 3 habla de la Galia).
+6. **Las 11 prendas y sus colores. Vale con cambios.**
+   - **El manto de ellas es [RECONSTRUCCIÓN]:** el griego de Estrabón no lo nombra (§2.3). Se pone, pero el códice tiene que decirlo.
+   - **El color de las mujeres:** el texto no pide ropa apagada (*anthinaí*, «de colores o con dibujo»). Al menos un tercio de las mujeres lleva algo de dibujo sencillo: bandas, cuadros de dos o tres colores o una cenefa en el bajo. Teja, ocre, pardo y rojo apagado como color de fondo, siempre desigual y desteñido.
+   - **Azul:** ninguno en el grupo fundador, porque el glasto en Galicia está [SIN VERIFICAR].
+   - **Cuentas y adornos:** fíbula de bronce sencilla, de arco y resorte, sin copiar un tipo con nombre, una por adulto. Los niños, sin fíbula. Oro, cero. Cuentas de vidrio, 0–2 collares en todo el grupo (tabla de la biblia).
+   - **Lino, ninguno:** ni camisa blanca ni vendas blancas. Vendas de lana parda (§2.13).
+   - **Calzado:** zapato bajo de una o dos piezas de cuero atado con correa, sin tacón ni clavos (§2.6).
+   - **El forastero (§3.11):** otro dibujo u otro color de paño y una fíbula de forma algo distinta. Si viene de la costa, la cuenta de vidrio azul con «ojos». Nunca un tipo de fíbula con nombre.
+   - **Quien forja:** delantal de cuero (§3.7).
+   - **Ropa provisional sobre el maniquí (U2a, punto 5): vale.** Túnica y sayo, vestido y manto, y túnica de niño son las formas de la biblia. Tres condiciones:
+     - el maniquí con color de piel, no blanco;
+     - el sayo, un paño sin capucha cosida, sin cuello y sin forro, prendido con la fíbula;
+     - la túnica de niño de lana sin teñir (crudo o pardo grisáceo), hasta la rodilla en ellos y a media pierna en ellas.
+7. **La biblioteca de MetaHuman. Confirmado, y es veto.** Nada de serie sin pasar por mí:
+   - ni ropa ni calzado;
+   - ni peinados ni cejas perfiladas;
+   - ni pestañas de maquillaje ni uñas pintadas;
+   - ni pendientes, piercings ni tatuajes.
+   La lista de §2.11 de la biblia se pasa en cada captura.
+
+**Los niños con MakeHuman (plan B): lo que pido.** Todo es [RECONSTRUCCIÓN] (biblia §2.4, §3.1 y §3.2, y §2.12):
+- **Proporciones de niño,** no un adulto escalado.
+- **Ropa:** túnica de lana sin teñir ceñida con un cordón; descalzos casi todo el año; en la fiesta, la misma túnica limpia y un cordón de color.
+- **Los de 2–5 años:** túnica corta o un paño atado. Las criaturas de pecho, envueltas en paño o piel (§2.1 de arriba).
+- **Pelo:** largo, sin cortar y revuelto; alguna niña con trenza.
+- **Piel:** arañazos y costras en piernas y brazos, mugre en manos y pies, mejillas rojas en invierno; mocos en invierno, solo de cerca.
+- **Lo que no:** amuletos, collares ni fíbulas, de los que no hay ninguna fuente en niños. Tampoco ropa de adulto en pequeño.
+
+**Para el códice:** cuando salga la ficha «Tú», hace falta una entrada «Cómo eran» que diga que la ropa, el pelo, la barba, los dientes y la estatura son reconstrucción, cada cosa con su apoyo. La escribo yo.

@@ -108,3 +108,97 @@ Las 20 fichas con [→ IRIA] de las tablas, agrupadas:
 3. **Materiales:** el color del granito (7, 12, 36), la tierra de labor sin surcos de arado moderno (8), paja y heno en el año 1 (37, 46), la lana de oveja moderna (47) y la piel de oveja (50).
 
 Si Iria rechaza una, se quita de `fichas.json` antes de pasar la lista al director; lo que no tenga sustituto lo hago yo (como el tojo).
+
+## Iria, 27-12: dictamen histórico de las 54 fichas (0095)
+
+_Revisión con derecho de veto (rama `claude/iria-fab`). Juzgo por título, etiquetas, especie declarada y la API pública de Fab, que leí otra vez el 27-12 para las 22 dudosas: no dice más que las etiquetas. Las imágenes no se abren desde la nube, así que las fichas con «sí» en la última columna se miran en el PC antes de usarlas. Los veredictos están también en `fichas.json` (`revision_iria`)._
+
+**Resumen:**
+- **32 valen** tal cual.
+- **22 valen con cambios.** Nueve son de granito y llevan la misma regla, la G.
+- **Ninguna queda fuera desde la nube.** Cuatro pueden quedar fuera al ver la imagen en el PC:
+  - 9, si la hoja no es de *Q. robur*;
+  - 41, si el tocón tiene corte de sierra;
+  - 51, si el abedul no se separa de *B. papyrifera*;
+  - 14, 36 y 54, si muestran barrenos.
+- **Ningún anacronismo de especie:** no hay eucalipto, acacia, pino, castaño ni planta americana. Las tres sustituciones de especie (fresno 31, sauce 32 y abedul 51) son licencias visuales menores. El juego no nombra la especie, así que van anotadas aquí y no hace falta una entrada en el códice.
+
+**Regla G del granito** (7, 12–17, 36 y 54). La roca del cerro es el granitoide migmatítico del Grupo de Lage (hoja MAGNA 152, `../historia/castros/castrolandin.md` §1.3) [CONSENSO]:
+- **Color:** gris claro, de grano fino a medio, con brillos de mica (biotita negra y moscovita plateada), un bandeado ligero y vetas oscuras.
+- **Lo que no:** feldespato rosa o rojo, granito oscuro casi negro y el grano gordo de cristales grandes.
+- **Si el tono no coincide:** se corrige el color base en el material, no se cambia la malla.
+- **Líquenes:** costras grises y amarillo verdosas sobre la roca a la luz, y musgo solo en la sombra del robledal.
+- **Forma:** de lejos dominan los bolos y las lajas redondeadas por la meteorización. Las roturas angulosas, solo donde se saca piedra.
+- **Ninguna marca de herramienta moderna:** ni barreno, ni cuña en hilera, ni corte de disco.
+
+| N.º | Ficha | Veredicto | Cambios (o nota) | ¿Ver la imagen en el PC? |
+|---|---|---|---|---|
+| 1 | Uncut Grass | **vale** | — | sí: Que no salgan flores de jardín ni césped segado |
+| 2 | Wild Grass | **vale** | — | no |
+| 3 | Trampled Forest Path | **vale con cambios** | La gravilla tiene que ser jabre (xabre: arena y grava angulosa clara del granito deshecho). Nada de canto rodado de río en la croa, nada de grava de cantera calibrada ni de caliza blanca | sí: Tipo de gravilla |
+| 4 | Dry Grassy Ground | **vale** | — | no |
+| 5 | Muddy Ground | **vale** | — | no |
+| 6 | Moist Chunky Mud | **vale** | — | no |
+| 7 | Rock Granite With Lichen | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 8 | Ploughed Soil | **vale con cambios** | Solo terrón irregular, sin surcos paralelos ni tierra volteada en lomos de arado de vertedera. El arado del año 1 es de madera y solo araña: surco somero y cruzado, o tierra cavada con azada y laya. En los campos de roza del año 1, mezclar con ceniza (11) y tocones (42) | sí: Que no tenga surcos rectos |
+| 9 | Oak Forest Floor | **vale con cambios** | Solo si la hoja es de Quercus robur (lóbulos redondeados, orejuelas en la base, rabillo casi nulo). No vale si es roble americano (Q. rubra, lóbulos en punta) o si hay hojas de arce o de plátano de sombra (etiquetas Park y Garden) | sí: Forma de la hoja: decide si entra |
+| 10 | Forest Path | **vale** | — | no |
+| 11 | Burnt Forest Floor | **vale** | — | no |
+| 12 | Granite Rock | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 13 | Granite Rock | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 14 | Granite Rock | **vale con cambios** | Regla G del granito (§Iria 27-12). Además, sin marcas de barreno ni de cuña (etiquetas Jagged y Sharp: mirar que la rotura sea natural) | sí: Color, grano y barrenos |
+| 15 | Rock Granite | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 16 | Granite Rocky Ground | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 17 | Small Granite Rock | **vale con cambios** | Regla G del granito (§Iria 27-12) | sí: Color y grano |
+| 18 | Megaplants: English Oak | **vale** | — | no |
+| 19 | European Black Alder | **vale** | — | no |
+| 20 | Common Hazel | **vale** | — | no |
+| 21 | Megaplants: Common Heather | **vale** | — | no |
+| 22 | Megaplants: Bracken Fern | **vale** | — | no |
+| 23 | Bracken Fern | **vale** | — | no |
+| 24 | Blackberry | **vale con cambios** | Licencia visual menor: zarza sin especie por Rubus ulmifolius (en Crastoeiro, solo Rubus sp.). Moras solo de agosto a octubre y flor de junio a julio; el resto del año, la zarza sin fruto | sí: Que la hoja no sea enorme y lisa (zarza de jardín) |
+| 25 | Velvet Grass | **vale** | — | sí: Que sea Holcus lanatus: panícula blanda, gris verdosa o rosada |
+| 26 | Cock's-foot Grass | **vale** | — | no |
+| 27 | Megaplants: Black Alder | **vale** | — | no |
+| 28 | Megaplants: Common Hazel | **vale** | — | no |
+| 29 | Megaplants: Elder | **vale** | — | no |
+| 30 | Elderberry | **vale** | — | no |
+| 31 | Megaplants: European Ash | **vale con cambios** | Licencia visual menor: F. excelsior por F. angustifolia. El carbón no separa las dos especies. Si el PVE lo deja, folíolos más estrechos. Anotada en la ficha, sin entrada del códice: el juego dice «fresno», sin especie | no |
+| 32 | Megaplants: Goat Willow | **vale con cambios** | Licencia visual menor: S. caprea por S. atrocinerea. Solo en forma de arbusto o arbolillo bajo al borde del agua, nunca como árbol grande suelto. Anotada en la ficha; el juego dice «sauce» | no |
+| 33 | Rough Meadow Grass | **vale** | — | sí: Etiqueta Ornamental: que no sea una variedad de vivero |
+| 34 | Ribwort Plantain | **vale** | — | no |
+| 35 | Lady Fern | **vale** | — | sí: Etiquetas Ornamental y Home: que no sea una variedad de vivero (frondes rizadas o crestadas) |
+| 36 | Granite Rock Face | **vale con cambios** | Regla G del granito (§Iria 27-12). Etiqueta Quarry: sin barrenos, cuñas ni cortes de disco | sí: Color y barrenos |
+| 37 | Straw and Mud Surface | **vale con cambios** | La paja, solo después de la primera siega del año 1. Antes, el lecho y el suelo llevan helecho y brezo con pieles (ADR 0047). En el barro del entramado, la paja como desgrasante, sí | no |
+| 38 | Mud Ground | **vale** | — | sí: Etiqueta Village: que no sea adobe en ladrillos |
+| 39 | Powdered Ash | **vale** | — | no |
+| 40 | Charcoal Pile | **vale** | — | no |
+| 41 | Burnt Tree Stump | **vale con cambios** | Solo si el tocón está roto o quemado sin corte plano. Con corte de motosierra o de sierra no vale (en el 300 a. C. se tala con hacha) | sí: El corte: decide si entra |
+| 42 | Broken Stump | **vale** | — | no |
+| 43 | Fallen Log | **vale** | — | no |
+| 44 | Dead Oak Branch | **vale** | — | no |
+| 45 | Oak Bark | **vale** | — | no |
+| 46 | Hay | **vale con cambios** | El heno está [SIN VERIFICAR]: no hay pruebas de prados de siega en el Noroeste prerromano. El corte de hierba del calendario es una decisión de diseño. Solo hierba seca suelta y en poca cantidad en el cercado. Nada de pacas, de almiares grandes ni de pajar (etiquetas Barn y Stable). No sirve para los lechos del año 1 (helecho y brezo) | sí: Que no sea heno prensado |
+| 47 | Tileable Sheep Fur | **vale con cambios** | Solo el relieve y la normal, como el pelo de vaca (48). El color base y el rizo, los nuestros: oveja primitiva con fibra desigual y pelo, sobre todo parda y negra con alguna clara, a manchas; mechones sueltos de la muda (la lana se arranca, no se esquila) | sí: Con la captura de Xoán |
+| 48 | Cow Fur Tileable | **vale** | — | no |
+| 49 | Goat Fur Tileable | **vale** | — | no |
+| 50 | Sheep Skin | **vale con cambios** | Color propio desigual (pardo, negro, crudo) en vez del blanco uniforme de una oveja de hoy. Borde irregular de piel desollada y curtida en casa. Para la capa del pastor, dos o tres pieles cosidas con el pelo hacia fuera | sí: Color y borde |
+| 51 | Megaplants: Silver Birch | **vale con cambios** | Solo con el ajuste de B. pendula, ramas poco colgantes y corteza blanca agrietada en la base, sin la corteza de papel de B. papyrifera (americana). Si el grafo no lo separa, no vale y se hace un abedul propio (B. pubescens) | sí: Corteza y porte: decide si entra |
+| 52 | Megaplants: Rowan Tree | **vale** | Pocos, en setos y en lo alto; la especie sigue [SIN VERIFICAR] (carbón de Maloideae) | no |
+| 53 | Clovers | **vale con cambios** | Solo salpicado en el pasto pisado y junto a las sendas, nunca en alfombra de césped | sí: Que sea Trifolium y no Oxalis |
+| 54 | Granite Cliff | **vale con cambios** | Regla G del granito (§Iria 27-12). Solo enterrado y recortado como peña de pocos metros. No consta un escarpe de 16 m en Castrolandín (las pendientes fuertes son de ladera). Sin barrenos | sí: Color y barrenos |
+**Respuestas a las preguntas de Xoán:**
+- **Las hierbas (25, 26, 33, 34 y 53):**
+  - *Holcus lanatus*, *Dactylis glomerata*, *Poa trivialis*, *Plantago lanceolata* y los *Trifolium* son plantas nativas de los prados atlánticos (conocimiento botánico general [SIN VERIFICAR]: no lo he cotejado en una flora gallega).
+  - El polen no separa los géneros de gramíneas. Lo que sí está en el polen de Alto do Castro, bajo el parapeto de antes del 400 a. C., son las gramíneas y *Plantago* (Cobas y Parcero 2006: 81; `../historia/castros/alto-do-castro.md` §1) [CONSENSO]. El llantén (34) es justo la planta que delata el pasto, así que vale.
+  - Lo único que vigilar es que no se vean como un prado sembrado de hoy: hierba desigual, comida y pisada, no un césped verde parejo.
+- **La hojarasca (9).** Además del *Q. robur*, la biblia no documenta el rebollo (*Q. pyrenaica*) en Cuntis (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §4.5). Una hoja muy honda y peluda tampoco vale.
+- **La tierra de labor (8).** El arado del año 1 es todo de madera (biblia §3.4). Solo araña la tierra y no la voltea, así que el surco recto en lomos de un arado de vertedera es un anacronismo. El terrón irregular, sí.
+- **La paja y el heno (37 y 46).**
+  - Paja, sí, pero desde la primera siega, en julio. Antes, lechos de helecho y brezo (ADR 0047, mi corrección).
+  - El heno queda [SIN VERIFICAR] (`../historia/04-hierro-castreno/ganado-rebanos-y-manejo.md` §4). Entra como poca hierba seca suelta, porque el corte de hierba es una decisión de diseño del calendario. Nunca en pacas ni en pajar.
+- **La lana y la piel (47 y 50).**
+  - De la textura escaneada se aprovecha el relieve, no el color. Las ovejas del Hierro tienen fibra desigual con pelo y muchas son oscuras (biblia §2.1 y §2.5).
+  - La piel con el pelo hacia fuera sí vale, por analogía con Huldremose (§2.1, [RECONSTRUCCIÓN]).
+- **El serbal (52).** Vale, pero escaso y en lo alto o en los setos. La especie sigue [SIN VERIFICAR], porque el carbón de Castrolandín solo dice Maloideae.
+- **Me queda pendiente:** `salud-medicina-y-curacion.md` llama *F. excelsior* al fresno del carbón de Castrolandín, y `data/suelo_vegetacion.json` lo llama *F. angustifolia*. El carbón no separa las dos especies; lo dejo como «*Fraxinus* sp.» en la próxima revisión de la biblia.
