@@ -49,6 +49,17 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**27-12-2026, tarde (Breogán, para la sesión del portátil): dos ropas a la vez.** En main ya está la ropa provisional de Xoán, hecha en la nube y revisada por Iria como apta con cambios (`game/Fuentes/Ropa/`, `tools/unreal/ropa_crear.py`, `game/Source/Lethes/LethesPersonClothes.cpp`, `tareas-pc.md` §3.37, `docs/arte/demo-arte.md` §2.10–§2.12). Tu rama tiene otra ropa propia, con otro `ropa_crear.py`, `LethesPerson` y `cabanas.ps1`. Al juntar main chocan en `ropa_crear.py`, `LethesPerson.cpp`/`.h`, `cabanas.ps1`, `cabanas_importar.py` y `Lethes.uproject`.
+- Quédate con la que funciona en Unreal, que es la tuya.
+- Aprovecha de la de Xoán lo que mejore la tuya: las prendas y sus largos, el reparto por sexo, edad y casa, y los dibujos por casa.
+- Cumple lo que pide Iria en §2.11–§2.12:
+  - el ocre cálido, hacia `957040`;
+  - bandas solo en la mitad de abajo;
+  - cuadros de 5–6 cm y poco contraste;
+  - el sayo abierto por el lado derecho;
+  - nada de azul, lino ni oro.
+- Deja una sola ropa y explica en tu commit qué has juntado. Lo que no uses de Xoán, apártalo en `game/Fuentes/Ropa/archivo/`, sin borrarlo.
+
 **26-12-2026, noche (sesión local del portátil, rama `claude/pc-portatil`): por dónde va.** Primera sesión que trabaja de verdad en `LAPTOP-EL4OODVA`; ya no corre como administrador.
 - ✅ **§1:** Unreal 5.9.0 está en `C:\Users\<usuario>\Epic Games\UE_5.9` (no en *Archivos de programa*); los `.ps1` lo buscan ahí primero. Visual Studio 2026 con MSVC 14.50.35717. CMake no está en el PATH: es el de Visual Studio.
 - ✅ **§3.1:** núcleo compilado sin avisos (5 min 35 s) y **114 de 114** pruebas. Antes fallaban `texto_interfaz_zonas` y `_mando` porque CMake recodificaba las tildes con la consola en CP850 (arreglado con `ENCODING NONE` en los `.cmake`). Coste en frío (26-12, tres y dos pasadas): fundación, 1 974–2 172 ns por persona-día (agenda, 1 120–1 234); castro de 1 500, 2 425–2 432 ns (agenda, 959–975). El total cumple el tope de 0041 (2 500); la agenda de la fundación pasa un poco de sus 1 000 y la comida del castro de 1 500 (683–688), de sus 600.
