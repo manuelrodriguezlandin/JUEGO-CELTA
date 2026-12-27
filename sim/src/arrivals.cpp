@@ -263,7 +263,7 @@ ArrivalLoadResult arrivals_from_json(const json::Value& document) {
             if (motive_seen) return fail(where + ": repeated motives");
             motive_seen = true;
             ArrivalData::RecordMotive& m = data.record_motive;
-            constexpr std::array<std::string_view, kMotives> kMotiveIds = {"busca", "viuda", "hermanos", "nadie"};
+            constexpr std::array<std::string_view, kMotives> kMotiveIds = {"busca", "viuda", "hermanos", "nadie", "pareja"};
             std::int64_t total = 0;
             for (std::size_t k = 0; k < kMotives; ++k) {
                 const json::Value* v = r.find(kMotiveIds[k]);
@@ -931,6 +931,14 @@ std::uint8_t ArrivalsSystem::record_motives_fit(const World& world, const Arriva
     if (age >= m.widowed_age_min && (a.group == kAlone || a.group == kMother)) fit |= 1U << kMotiveWidowed;
     if (a.group == kAlone && age >= m.siblings_age_min && age <= m.siblings_age_max) fit |= 1U << kMotiveSiblings;
     if (a.group == kAlone && age >= m.nobody_age_min) fit |= 1U << kMotiveNobody;
+    // P1762: two adults of the arrival who are a couple, with their children or without.
+    const auto member = [&](PersonId q) { return std::find(a.members.begin(), a.members.end(), q) != a.members.end(); };
+    const auto adult = [&](PersonId q) {
+        return q != kNobody && q <= all.size() && People::age_years(all[q - 1], a.day) >= data_.params.alone_age_min;
+    };
+    if (a.woman != kNobody && a.man != kNobody && member(a.woman) && member(a.man) && adult(a.woman) && adult(a.man)) {
+        fit |= 1U << kMotivePair;
+    }
     return fit;
 }
 

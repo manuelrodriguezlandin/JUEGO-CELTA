@@ -91,11 +91,15 @@ PersonId FoodSystem::lend_suggestion(const World& world, SettlementId sid, std::
 }
 
 bool FoodSystem::in_seed_ask_window(const World& world, std::size_t crop) const {
+    return seed_ask_until(crop, world.date().day_of_year) >= 0;  // as lend_week's step 3
+}
+
+std::int32_t FoodSystem::seed_ask_until(std::size_t crop, std::int32_t day_of_year) const noexcept {
     const FoodParams& p = data_.params;
-    if (p.seed_ask_days <= 0 || crop >= kCrops) return false;
+    if (p.seed_ask_days <= 0 || crop >= kCrops) return -1;
     const std::int32_t sow = crop == kBean ? p.day_sow_beans : crop == kMillet || crop == kFoxtail ? p.day_sow_millets : p.day_sow_winter;
-    const std::int32_t until = (sow - world.date().day_of_year + kDaysPerYear) % kDaysPerYear;
-    return until > 0 && until <= p.seed_ask_days;  // as lend_week's step 3
+    const std::int32_t until = (sow - day_of_year + kDaysPerYear) % kDaysPerYear;
+    return until > 0 && until <= p.seed_ask_days ? until : -1;
 }
 
 bool FoodSystem::reserve_possible(const World& world, SettlementId sid, std::span<const HouseFood> hs, PersonId b) const {

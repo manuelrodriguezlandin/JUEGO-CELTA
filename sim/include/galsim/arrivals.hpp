@@ -127,7 +127,8 @@ inline constexpr std::uint8_t kMotiveNone = 0;      // «Busca dónde quedarse.�
 inline constexpr std::uint8_t kMotiveWidowed = 1;   // «Se quedó viuda y allí no tiene casa.»
 inline constexpr std::uint8_t kMotiveSiblings = 2;  // «Son muchos hermanos y allí no hay tierra para todos.»
 inline constexpr std::uint8_t kMotiveNobody = 3;    // «Ya no le queda nadie allí.»
-inline constexpr std::uint8_t kMotives = 4;
+inline constexpr std::uint8_t kMotivePair = 4;      // «Allí no hay tierra para una casa más.» (P1762, of records only)
+inline constexpr std::uint8_t kMotives = 5;
 }  // namespace arrival_code
 
 // Packs of the event values (event_kinds.hpp 160-164).

@@ -120,6 +120,8 @@ std::string TextGame::arrival_motive(const Arrival& a, bool past) const {
             if (past) return woman ? "Eran muchas hermanas y allí no había sitio para todas." : "Eran muchos hermanos y allí no había tierra para todos.";
             return woman ? "Son muchas hermanas y allí no hay sitio para todas." : "Son muchos hermanos y allí no hay tierra para todos.";
         case kMotiveNobody: return past ? "Allí ya no le quedaba nadie." : "Ya no le queda nadie allí.";
+        // P1762 [→ IRIA]: the phrase and its past for the sheet, provisional.
+        case kMotivePair: return past ? "Allí no había tierra para una casa más." : "Allí no hay tierra para una casa más.";
         default: return {};
     }
 }

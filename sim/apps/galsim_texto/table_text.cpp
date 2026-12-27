@@ -546,7 +546,7 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
                                                                                                       " vueltas esta semana\n");  // [→ IRIA]
     // P1684 (Iria, segunda tanda): what is heard of that house, as of the last day of barter.
     {
-        const LarderSystem::Heard h = larder_->heard(castro_, theirs->house);
+        const LarderSystem::Heard h = larder_->heard(world_, castro_, theirs->house);
         const std::string sobra = heard_side(h.spare, true);
         const std::string falta = heard_side(h.lack, false);
         if (h.day < 0) out << "De esa casa aún no se dice nada.\n";
