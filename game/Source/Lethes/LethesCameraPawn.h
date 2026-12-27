@@ -250,6 +250,8 @@ private:
 
 	int32 EmbodiedId = 0;
 	bool bShoulder = false;
+	bool bOverShoulder = false; // and there is room for it
+	bool bLeftShoulder = false;
 	bool bCursorFree = false;
 	bool bInHerEyes = false;
 	int32 SeenLedJumps = 0;

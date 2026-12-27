@@ -23,11 +23,33 @@ namespace LethesBodyView
 	constexpr double EyesNearPlaneCm = 4.0;  // her own hands and chest are nearer than the 10 cm of the engine
 	constexpr double ShoulderSideCm = 38.0;
 	constexpr double ShoulderProbeCm = 14.0;
+	constexpr double ShoulderNearCm = 65.0;  // nearer than this the view would be inside her own back
+	constexpr double ShoulderAgainCm = 85.0;
 	constexpr double LookReachCm = 900.0;    // how far a face is known at a glance
 	constexpr double LookRadiusCm = 38.0;
 	constexpr double LookSeconds = 0.25;     // "al mirar un momento" (P53)
 	constexpr double StrideCm = 70.0;
 	constexpr double SmoothZPerSecond = 12.0;
+
+	// How far a view of the size of the probe gets behind her before something seen stops it.
+	double Room(const UWorld* World, const FVector& From, const FVector& To, const AActor* Ignore)
+	{
+		FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+		Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(LethesShoulder), true, Ignore);
+		TArray<FHitResult> Hits;
+		World->SweepMultiByObjectType(Hits, From, To, FQuat::Identity, Solid, FCollisionShape::MakeSphere(ShoulderProbeCm), Params);
+		double Far = FVector::Dist(From, To);
+		for (const FHitResult& Hit : Hits)
+		{
+			const UPrimitiveComponent* Piece = Hit.GetComponent();
+			if ((Hit.GetActor() == nullptr || !Hit.GetActor()->IsHidden()) && (Piece == nullptr || Piece->IsVisible()))
+			{
+				Far = FMath::Min(Far, static_cast<double>(Hit.Distance));
+			}
+		}
+		return Far;
+	}
 
 	double Clearance(const UWorld* World, const FVector& From, const FVector& Way, double Far, const AActor* Ignore)
 	{
@@ -257,10 +279,10 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 	const bool bRun = bFast && bMoves && !bBack;
 	const double Turn = bMoves ? FMath::RadiansToDegrees(FMath::Atan2(Input.X, Input.Y)) : 0.0; // 0 ahead, 90 to the right
 	const FVector Way = FRotator(0.0, YawDeg + Turn, 0.0).Vector();
-	const double Speed = !bMoves ? 0.0 : (bRun ? RunCmPerSecond : bBack && !bShoulder ? BackCmPerSecond : WalkCmPerSecond) * FMath::Min(Input.Size(), 1.0);
+	const double Speed = !bMoves ? 0.0 : (bRun ? RunCmPerSecond : bBack && !bOverShoulder ? BackCmPerSecond : WalkCmPerSecond) * FMath::Min(Input.Size(), 1.0);
 	float BodyYaw = Her->GetActorRotation().Yaw;
 	float Rate = 1.0f;
-	if (bShoulder)
+	if (bOverShoulder)
 	{
 		BodyYaw = bMoves ? static_cast<float>(YawDeg + Turn) : BodyYaw; // seen from behind she turns to where she goes
 	}
@@ -292,26 +314,44 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 	const double Sway = FMath::Sin(LedCm / StrideCm * 2.0 * UE_DOUBLE_PI) * SwayCm * SwayShare;
 	const FVector Neck(Feet.X, Feet.Y, EyesZ + EyesOver);
 	const FRotator Look(PitchDeg, YawDeg, 0.0);
+	const FVector Flat = FRotator(0.0, YawDeg, 0.0).Vector();
 	// At her task her eyes go with her head: down to the quern, over the hoe.
-	const bool bTask = Her->IsAtTask() && !bShoulder;
+	FVector Behind = Neck;
+	bool bOver = false;
+	if (bShoulder)
+	{
+		// Over the shoulder with more room; with a wall at her back, through her eyes until there is some.
+		const FVector Side = FVector(-Flat.Y, Flat.X, 0.0) * ShoulderSideCm;
+		double Most = -1.0;
+		for (const double Hand : {bLeftShoulder ? -1.0 : 1.0, bLeftShoulder ? 1.0 : -1.0})
+		{
+			const FVector Back = Neck + Side * Hand - Look.Vector() * ShoulderBackCm;
+			const double Far = Room(GetWorld(), Neck, Back, Her);
+			if (Far > Most + 30.0) // the shoulder it is on, unless the other one is clearly better
+			{
+				Most = Far;
+				Behind = Neck + (Back - Neck).GetSafeNormal() * Far;
+				bLeftShoulder = Hand < 0.0;
+			}
+		}
+		bOver = Most >= (bOverShoulder ? ShoulderNearCm : ShoulderAgainCm);
+		if (bOver != bOverShoulder && BlendLeft <= 0.0)
+		{
+			StartBlend(0.3);
+		}
+	}
+	bOverShoulder = bOver;
+	const bool bTask = Her->IsAtTask() && !bOver;
 	TaskShare = FMath::FInterpTo(TaskShare, bTask ? 1.0 : 0.0, DeltaSeconds, 4.0);
 	const FVector HeadNow = Her->HeadAt() + FVector(0.0, 0.0, EyesOverHeadBoneCm);
 	TaskEyes = TaskShare < 0.02 ? HeadNow : FMath::VInterpTo(TaskEyes, HeadNow, DeltaSeconds, 5.0f);
-	const FVector Flat = FRotator(0.0, YawDeg, 0.0).Vector();
 	FVector Where = FMath::Lerp(Neck, TaskEyes, TaskShare) + Flat * EyesAheadCm + FVector(0.0, 0.0, Sway);
-	if (bShoulder)
+	if (bOver)
 	{
-		const FVector Side = FVector(-Flat.Y, Flat.X, 0.0) * ShoulderSideCm;
-		const FVector Back = Neck + Side - Look.Vector() * ShoulderBackCm;
-		FCollisionObjectQueryParams Solid(ECC_WorldStatic);
-		Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
-		const FCollisionQueryParams Params(SCENE_QUERY_STAT(LethesShoulder), true, this);
-		FHitResult Hit;
-		const bool bHit = GetWorld()->SweepSingleByObjectType(Hit, Neck, Back, FQuat::Identity, Solid, FCollisionShape::MakeSphere(ShoulderProbeCm), Params);
-		Where = bHit && !Hit.bStartPenetrating ? Hit.Location : Back;
+		Where = Behind;
 	}
 	FQuat Turned = Look.Quaternion();
-	float Fov = bShoulder ? GestorFov : EyesFov;
+	float Fov = bOver ? GestorFov : EyesFov;
 	if (BlendLeft > 0.0)
 	{
 		BlendLeft = FMath::Max(BlendLeft - DeltaSeconds, 0.0);
@@ -320,12 +360,12 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 		Turned = FQuat::Slerp(BlendFrom.GetRotation(), Turned, Share);
 		Fov = FMath::Lerp(BlendFromFov, Fov, static_cast<float>(Share));
 	}
-	bInHerEyes = !bShoulder && BlendLeft < 0.12;
+	bInHerEyes = !bOver && BlendLeft < 0.12;
 	Her->SetHeadHidden(bInHerEyes);
 	Camera->SetFieldOfView(Fov);
 	SetActorLocationAndRotation(Where, Turned);
 	PlanCm = FVector2D(Feet.X, Feet.Y);
-	LookFor(*Her, bShoulder ? Neck : Where, Look.Vector(), DeltaSeconds);
+	LookFor(*Her, bOver ? Neck : Where, Look.Vector(), DeltaSeconds);
 }
 
 void ALethesCameraPawn::LookFor(const ALethesPerson& Her, const FVector& Eyes, const FVector& Way, float DeltaSeconds)
