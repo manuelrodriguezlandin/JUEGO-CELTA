@@ -152,6 +152,8 @@ Con otras semillas y con los años cambia: Castrolandín tiene 30–40 personas 
 
 ### 2.7 Quién hace qué
 
+**Hecho en la nube el 27-12** (rama `claude/xoan-fab-montar`): `reparto.json` con las 36 fichas, escrito por `tools/render/reparto_personas.py` con las reglas de Iria de §2.11 y §3.1–§3.3 (que comprueba `tools/unreal/metahuman_gente.py --comprobar` y `validar_unreal.py`); el guion del editor `tools/unreal/metahuman_gente.py` con su lanzador `metahuman.ps1 -Solo N`, sobre la API de Python de MetaHuman Creator 5.8–5.9 (página de Epic leída el 27-12: coeficientes de la cara, `head_model_settings.teeth`, `skin_settings`, `makeup_settings`, `build_meta_human`); y la lámina `docs/capturas/render/reparto-36.jpg` (figuras planas a escala, no caras). Sin probar hasta el PC: los nombres de los campos de piel, dientes y maquillaje que la página no da, y si el cuerpo acepta alturas de niño.
+
 **Nube (Xoán):**
 - `game/Fuentes/Personas/reparto.json`, con las 36 fichas de §2.1–§2.4: edad, sexo, estatura, complexión, pelo, barba, dientes, piel y prendas, con la certeza de cada cosa;
 - la ropa y los peinados en Blender, en FBX y Alembic;

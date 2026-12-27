@@ -46,6 +46,7 @@ What the cloud can check before the first build on the PC:
   cloak keep the budget per person; the garments and material parameters of LethesPersonClothes.cpp exist;
 - the Fab mounting (decision 0095): game/Fuentes/Fab/montaje.json against fichas.json, the bake and the hut slots
   (tools/unreal/fab_montar.py check and self_test), and cabanas.ps1 -Solo Fab chained to terreno.ps1;
+- the cast of the 36 MetaHumans (game/Fuentes/Personas/reparto.json) against Iria's rules (metahuman_gente.check);
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -728,6 +729,18 @@ def check_fab() -> None:
         problem("cabanas.ps1 -Solo Fab: cabanas_importar.py debe conocer «Fab» y cabanas.ps1 lanzar terreno.ps1 después")
 
 
+def check_people() -> None:
+    """game/Fuentes/Personas/reparto.json (the 36 MetaHumans, demo-arte 2.7) against Iria's rules (metahuman_gente.check)."""
+    reparto = GAME / "Fuentes" / "Personas" / "reparto.json"
+    if not reparto.is_file():
+        notes.append("game/Fuentes/Personas/reparto.json no está en esta rama: el reparto de MetaHuman no se comprueba")
+        return
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import metahuman_gente  # noqa: PLC0415 - plain Python, shared with the editor
+    for text in metahuman_gente.check(load_json(reparto)):
+        problem("game/Fuentes/Personas/reparto.json: " + text)
+
+
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
 
 
@@ -1029,6 +1042,7 @@ def main() -> int:
     check_tools()
     check_terrain()
     check_fab()
+    check_people()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):

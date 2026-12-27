@@ -1,0 +1,2562 @@
+{
+ "descripcion": "Las 36 personas MetaHuman de Castrolandín (demo-arte.md §2.1–§2.4, con los cambios de Iria de §2.11 y §3.1). Lo escribe tools/render/reparto_personas.py (no editar a mano); lo lee tools/unreal/metahuman_gente.py, que crea cada persona en el PC. Cada persona del núcleo toma la ficha más cercana por sexo y edad, con su casa de desempate (regla para Antía). Las criaturas de pecho no son MetaHuman (paño en brazos). Nada de la biblioteca de MetaHuman (ropa, peinados, cejas perfiladas, maquillaje) sin pasar por Iria: veto (§2.11, 7).",
+ "certeza": {
+  "estatura": "[RECONSTRUCCIÓN] adultos 155 y 163 cm ± 6 (biblia, tabla de parámetros); niños, mediana OMS × 0,94 con el estirón un año más tarde (Iria §2.11, 1): las medianas de la OMS van de memoria, [SIN VERIFICAR] hasta cotejarlas",
+  "complexion": "[RECONSTRUCCIÓN] (indumentaria §2.1 y §2.12)",
+  "piel": "pigmentación [SIN VERIFICAR] (biblia §2.7); el curtido a parches, [RECONSTRUCCIÓN]",
+  "ojos": "[SIN VERIFICAR]: mayoría pardos, algunos avellana, grises o azules (Iria §3.1)",
+  "pelo": "largo en los dos sexos [CONSENSO sobre el texto] (Estrabón III 3, 7); color [SIN VERIFICAR]; peinados [RECONSTRUCCIÓN] (Iria §2.11, 4)",
+  "barba": "[SIN VERIFICAR] en el Noroeste; variedad sin norma, corta y desigual, jóvenes ralos, nunca bigote sobre mejillas rasuradas (indumentaria §2.12)",
+  "cejas": "[RECONSTRUCCIÓN] sin tocar",
+  "dientes": "[RECONSTRUCCIÓN] por edad (indumentaria §2.12, con el suelo y el techo leídos); muda de 6 a 12 [CONSENSO] biológico",
+  "prendas": "túnica, sayo, vestido y faja [RECONSTRUCCIÓN] sobre Estrabón; el manto de ellas, [RECONSTRUCCIÓN] (no está en el griego); colores de biblia-visual §2.2 con el ocre 957040 y el gris 756c60 (Iria)",
+  "cinta": "de lana [RECONSTRUCCIÓN] (Huldremose; Estrabón III 3, 7: atada a la frente para combatir)",
+  "fibula": "una por adulto, de arco y resorte sin tipo con nombre [RECONSTRUCCIÓN] (Iria §3.2)",
+  "cuchillo": "en su vaina de cuero, la mitad de los hombres y una de cada cuatro mujeres, antes quien encabeza y las mayores [RECONSTRUCCIÓN] (Iria §3.3, 2)",
+  "casas": "las siete casas y el aire de familia son una propuesta de arte [RECONSTRUCCIÓN] (Iria §2.11, 2)"
+ },
+ "cuotas": {
+  "barba": "de los hombres de 25 o más, 6 de 8 con barba corta y desigual; 1 rasurado mal; 1 sin barba con sombra desigual. De 17 a 24, rala a parches. Nunca bigote solo",
+  "cintas": "8 de los 24 de 14 años o más (uno de cada tres), más entre los hombres jóvenes",
+  "cuchillos": "6 de 12 hombres y 3 de 12 mujeres de 14 o más",
+  "dibujo": "5 de las 12 mujeres de 14 o más (más de un tercio)",
+  "pelo": "30 oscuros, 5 castaño medio, 1 rojizo",
+  "ojos": "24 pardos, 5 avellana, 7 grises o azules",
+  "collares": "1 en todo el grupo (0-2, tabla de la biblia)",
+  "nada_de": "azul, verde, lino, blanco, oro, botones, pantalones, capuchas cosidas, tatuajes, pendientes, maquillaje"
+ },
+ "preajustes": {
+  "descripcion": "Preajustes de MetaHuman Creator de los que parte cada cara (/MetaHumanCharacter/Optional/Presets/); metahuman_gente.py dice en el registro los que hay. Solo Jelena y Jorge están probados (metahuman_prueba.py).",
+  "F": [
+   "Jelena"
+  ],
+  "M": [
+   "Jorge"
+  ]
+ },
+ "personas": [
+  {
+   "id": "MH_01",
+   "casa": "A",
+   "sexo": "M",
+   "edad": 49,
+   "tramo": "mayores",
+   "padres": [],
+   "estatura_cm": 164,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "espalda cargada (en la pose, no en la malla)",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.56,
+    "canas": 0.51,
+    "manchas": 0.54,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "atado_atras",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": true
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "gastada hasta la dentina",
+    "desgaste": 0.74,
+    "encias": 0.44,
+    "perdidas": 3,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.21,
+    "variacion": 0.8
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#756c60",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#6b4f37",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "encabeza la casa A; entradas"
+  },
+  {
+   "id": "MH_02",
+   "casa": "A",
+   "sexo": "F",
+   "edad": 43,
+   "tramo": "mayores",
+   "padres": [],
+   "estatura_cm": 152,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.45,
+    "canas": 0.38,
+    "manchas": 0.37,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "recogido_bajo_manto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "gastada hasta la dentina",
+    "desgaste": 0.76,
+    "encias": 0.46,
+    "perdidas": 4,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.4,
+    "variacion": 0.71
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#6b4f37",
+     "largo": "pantorrilla o tobillo",
+     "gastado": false,
+     "dibujo": "dos o tres bandas solo en la mitad de abajo, quizá una en las mangas",
+     "color_dibujo": "#7e4230"
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#6b4f37",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2); sobre la cabeza"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "mayor"
+  },
+  {
+   "id": "MH_03",
+   "casa": "A",
+   "sexo": "M",
+   "edad": 23,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_01",
+    "MH_02"
+   ],
+   "estatura_cm": 164,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "avellana",
+    "muestra": "#6b5530"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "rala",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.29,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.34,
+    "variacion": 0.41
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#2b2420",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#7e4230",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "joven casado; cinta (Estrabón III 3, 7)"
+  },
+  {
+   "id": "MH_04",
+   "casa": "A",
+   "sexo": "F",
+   "edad": 22,
+   "tramo": "jovenes",
+   "padres": [],
+   "estatura_cm": 160,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "mono_bajo",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.16,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.32,
+    "variacion": 0.03
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#977064",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "nuera, de otra casa"
+  },
+  {
+   "id": "MH_05",
+   "casa": "A",
+   "sexo": "F",
+   "edad": 19,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_01",
+    "MH_02"
+   ],
+   "estatura_cm": 152,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "grises",
+    "muestra": "#7d8580"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "rojizo",
+    "muestra": "#6e3b22",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.15,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.3,
+    "variacion": 0.43
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#7e4230",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true,
+     "dibujo": "dos o tres bandas solo en la mitad de abajo, quizá una en las mangas",
+     "color_dibujo": "#4a3628"
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#b3a68c",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "la única pelirroja del reparto (Iria: uno o dos como mucho)"
+  },
+  {
+   "id": "MH_06",
+   "casa": "A",
+   "sexo": "M",
+   "edad": 13,
+   "tramo": "ninos",
+   "padres": [
+    "MH_01",
+    "MH_02"
+   ],
+   "estatura_cm": 139,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_medio",
+    "muestra": "#5e4430",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.16,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.31,
+    "variacion": 0.99
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nino",
+     "color": "#b3a68c",
+     "largo": "rodilla"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_07",
+   "casa": "A",
+   "sexo": "F",
+   "edad": 8,
+   "tramo": "ninos",
+   "padres": [
+    "MH_01",
+    "MH_02"
+   ],
+   "estatura_cm": 121,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo, sin cortar",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.35,
+    "variacion": 0.81
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nina",
+     "color": "#b3a68c",
+     "largo": "media pierna"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "niña con trenza (§3.1)"
+  },
+  {
+   "id": "MH_08",
+   "casa": "B",
+   "sexo": "M",
+   "edad": 62,
+   "tramo": "viejos",
+   "padres": [],
+   "estatura_cm": 164,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "espalda cargada (en la pose, no en la malla)",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.9,
+    "canas": 0.96,
+    "manchas": 0.91,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "atado_atras",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "muchas piezas perdidas; la boca algo hundida",
+    "desgaste": 0.88,
+    "encias": 0.6,
+    "perdidas": 8,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.37,
+    "variacion": 0.77
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#2b2420",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "viejo; encabeza la casa B; calvo de coronilla"
+  },
+  {
+   "id": "MH_09",
+   "casa": "B",
+   "sexo": "M",
+   "edad": 45,
+   "tramo": "mayores",
+   "padres": [
+    "MH_08"
+   ],
+   "estatura_cm": 159,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "espalda cargada (en la pose, no en la malla)",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.43,
+    "canas": 0.33,
+    "manchas": 0.43,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": true
+   },
+   "barba": "rasurado_malo",
+   "dientes": {
+    "denticion": "gastada hasta la dentina",
+    "desgaste": 0.67,
+    "encias": 0.37,
+    "perdidas": 2,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.48,
+    "variacion": 0.14
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#756c60",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#6b4f37",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "rasurado con filo de hierro, con cortes y sombra desigual"
+  },
+  {
+   "id": "MH_10",
+   "casa": "B",
+   "sexo": "F",
+   "edad": 38,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 159,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.3,
+    "canas": 0.17,
+    "manchas": 0.23,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "mono_bajo",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.49,
+    "encias": 0.15,
+    "perdidas": 1,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.39,
+    "variacion": 0.66
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#977064",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": true,
+   "nota": "lleva el único collar de cuentas de vidrio del grupo"
+  },
+  {
+   "id": "MH_11",
+   "casa": "B",
+   "sexo": "M",
+   "edad": 20,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_09",
+    "MH_10"
+   ],
+   "estatura_cm": 164,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "grises",
+    "muestra": "#7d8580"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "rala",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.22,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.35,
+    "variacion": 0.11
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#756c60",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#756c60",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#6b4f37",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "cinta"
+  },
+  {
+   "id": "MH_12",
+   "casa": "B",
+   "sexo": "F",
+   "edad": 15,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_09",
+    "MH_10"
+   ],
+   "estatura_cm": 156,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.28,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.4,
+    "variacion": 0.09
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#957040",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#4a3628"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#6b4f37",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_13",
+   "casa": "B",
+   "sexo": "M",
+   "edad": 9,
+   "tramo": "ninos",
+   "padres": [
+    "MH_09",
+    "MH_10"
+   ],
+   "estatura_cm": 124,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "azules",
+    "muestra": "#5f7487"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.5,
+    "variacion": 0.66
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nino",
+     "color": "#756c60",
+     "largo": "rodilla"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_14",
+   "casa": "B",
+   "sexo": "F",
+   "edad": 2,
+   "tramo": "criaturas",
+   "padres": [
+    "MH_09",
+    "MH_10"
+   ],
+   "estatura_cm": 80,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "mejillas rojas de frío",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_sin_cortar",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "de leche",
+    "desgaste": 0.0,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.25,
+    "variacion": 0.34
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "tunica_corta_o_pano",
+     "color": "#b3a68c"
+    }
+   ],
+   "calzado": "descalzo",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "criatura de 2 años"
+  },
+  {
+   "id": "MH_15",
+   "casa": "C",
+   "sexo": "F",
+   "edad": 58,
+   "tramo": "viejos",
+   "padres": [],
+   "estatura_cm": 153,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "espalda cargada (en la pose, no en la malla)",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.8,
+    "canas": 0.83,
+    "manchas": 0.8,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "grises",
+    "muestra": "#7d8580"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "recogido_bajo_manto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "muchas piezas perdidas; la boca algo hundida",
+    "desgaste": 0.94,
+    "encias": 0.6,
+    "perdidas": 12,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.41,
+    "variacion": 0.89
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#977064",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2); sobre la cabeza"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "vieja viuda; la que cura (cuchillo pequeño, indumentaria §3)"
+  },
+  {
+   "id": "MH_16",
+   "casa": "C",
+   "sexo": "M",
+   "edad": 37,
+   "tramo": "adultos",
+   "padres": [
+    "MH_15"
+   ],
+   "estatura_cm": 160,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.29,
+    "canas": 0.15,
+    "manchas": 0.2,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "atado_atras",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.4,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.36,
+    "variacion": 0.6
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#756c60",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "encabeza la casa C"
+  },
+  {
+   "id": "MH_17",
+   "casa": "C",
+   "sexo": "F",
+   "edad": 35,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 153,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.25,
+    "canas": 0.11,
+    "manchas": 0.14,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "avellana",
+    "muestra": "#6b5530"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.4,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.42,
+    "variacion": 0.37
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#977064",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true,
+     "dibujo": "cuadros de 5-6 cm, poco contraste, hilo algo desigual",
+     "color_dibujo": "#4a3628"
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#6b4f37",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_18",
+   "casa": "C",
+   "sexo": "M",
+   "edad": 17,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_16",
+    "MH_17"
+   ],
+   "estatura_cm": 166,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "suelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "rala",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.23,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.29,
+    "variacion": 0.41
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#756c60",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#4a3628",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    },
+    {
+     "prenda": "capa_piel_oveja",
+     "color": "#8a785c",
+     "como": "pelo hacia fuera, en invierno"
+    },
+    {
+     "prenda": "gorro_piel",
+     "color": "#86684a"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#977064",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "pastor: capa de piel de oveja y gorro de piel en invierno"
+  },
+  {
+   "id": "MH_19",
+   "casa": "C",
+   "sexo": "F",
+   "edad": 12,
+   "tramo": "ninos",
+   "padres": [
+    "MH_16",
+    "MH_17"
+   ],
+   "estatura_cm": 134,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_medio",
+    "muestra": "#5e4430",
+    "largo": "largo, sin cortar",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.32,
+    "variacion": 0.16
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nina",
+     "color": "#b3a68c",
+     "largo": "media pierna"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_20",
+   "casa": "C",
+   "sexo": "M",
+   "edad": 8,
+   "tramo": "ninos",
+   "padres": [
+    "MH_16",
+    "MH_17"
+   ],
+   "estatura_cm": 119,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.24,
+    "variacion": 0.73
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nino",
+     "color": "#756c60",
+     "largo": "rodilla"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_21",
+   "casa": "C",
+   "sexo": "M",
+   "edad": 3,
+   "tramo": "criaturas",
+   "padres": [
+    "MH_16",
+    "MH_17"
+   ],
+   "estatura_cm": 92,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "mejillas rojas de frío",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "avellana",
+    "muestra": "#6b5530"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_sin_cortar",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "de leche",
+    "desgaste": 0.0,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.38,
+    "variacion": 0.07
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "tunica_corta_o_pano",
+     "color": "#756c60"
+    }
+   ],
+   "calzado": "descalzo",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "criatura de 3 años"
+  },
+  {
+   "id": "MH_22",
+   "casa": "D",
+   "sexo": "M",
+   "edad": 34,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 159,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.23,
+    "canas": 0.09,
+    "manchas": 0.11,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.45,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.48,
+    "variacion": 0.79
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#6b4f37",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "encabeza la casa D"
+  },
+  {
+   "id": "MH_23",
+   "casa": "D",
+   "sexo": "F",
+   "edad": 32,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 158,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.14,
+    "canas": 0.0,
+    "manchas": 0.06,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "mono_bajo",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.44,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.32,
+    "variacion": 0.46
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#6b4f37",
+     "largo": "pantorrilla o tobillo",
+     "gastado": false,
+     "dibujo": "cenefa en el bajo",
+     "color_dibujo": "#7e4230"
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#6b4f37",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_24",
+   "casa": "D",
+   "sexo": "F",
+   "edad": 10,
+   "tramo": "ninos",
+   "padres": [
+    "MH_22",
+    "MH_23"
+   ],
+   "estatura_cm": 125,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "grises",
+    "muestra": "#7d8580"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.33,
+    "variacion": 0.54
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nina",
+     "color": "#b3a68c",
+     "largo": "media pierna"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_25",
+   "casa": "D",
+   "sexo": "M",
+   "edad": 7,
+   "tramo": "ninos",
+   "padres": [
+    "MH_22",
+    "MH_23"
+   ],
+   "estatura_cm": 112,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "castano_medio",
+    "muestra": "#5e4430",
+    "largo": "largo, sin cortar",
+    "peinado": "flequillo",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.25,
+    "variacion": 0.24
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nino",
+     "color": "#b3a68c",
+     "largo": "rodilla"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "el único flequillo del reparto (Iria, §2.11, 4)"
+  },
+  {
+   "id": "MH_26",
+   "casa": "D",
+   "sexo": "F",
+   "edad": 4,
+   "tramo": "criaturas",
+   "padres": [
+    "MH_22",
+    "MH_23"
+   ],
+   "estatura_cm": 99,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "mejillas rojas de frío",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_sin_cortar",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "de leche",
+    "desgaste": 0.0,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.24,
+    "variacion": 0.44
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "tunica_corta_o_pano",
+     "color": "#b3a68c"
+    }
+   ],
+   "calzado": "descalzo",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "criatura de 4 años"
+  },
+  {
+   "id": "MH_27",
+   "casa": "E",
+   "sexo": "M",
+   "edad": 31,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 161,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.09,
+    "canas": 0.0,
+    "manchas": 0.03,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "casi unidas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "suelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.54,
+    "encias": 0.15,
+    "perdidas": 2,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.24,
+    "variacion": 0.14
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#4a3628",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#6c3d28",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "encabeza la casa E; cinta"
+  },
+  {
+   "id": "MH_28",
+   "casa": "E",
+   "sexo": "F",
+   "edad": 29,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 152,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.03,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.53,
+    "encias": 0.15,
+    "perdidas": 2,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.53,
+    "variacion": 1.0
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#957040",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#4a3628"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_29",
+   "casa": "E",
+   "sexo": "M",
+   "edad": 11,
+   "tramo": "ninos",
+   "padres": [
+    "MH_27",
+    "MH_28"
+   ],
+   "estatura_cm": 130,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "avellana",
+    "muestra": "#6b5530"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.35,
+    "variacion": 0.55
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nino",
+     "color": "#b3a68c",
+     "largo": "rodilla"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_30",
+   "casa": "E",
+   "sexo": "F",
+   "edad": 6,
+   "tramo": "ninos",
+   "padres": [
+    "MH_27",
+    "MH_28"
+   ],
+   "estatura_cm": 108,
+   "cuerpo": "prueba_ninos",
+   "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": "arañazos y costras en piernas y brazos"
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo, sin cortar",
+    "peinado": "suelto_revuelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "mixta: huecos y piezas de distinto tamaño",
+    "desgaste": 0.05,
+    "encias": 0.0,
+    "perdidas": 0,
+    "sarro": "poco",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.4,
+    "variacion": 0.03
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_Nina",
+     "color": "#b3a68c",
+     "largo": "media pierna"
+    },
+    {
+     "prenda": "cordon",
+     "color": "#6b4f37"
+    }
+   ],
+   "calzado": "descalzo casi todo el año",
+   "cinta": null,
+   "fibula": false,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  },
+  {
+   "id": "MH_31",
+   "casa": "F",
+   "sexo": "F",
+   "edad": 51,
+   "tramo": "mayores",
+   "padres": [],
+   "estatura_cm": 151,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "espalda cargada (en la pose, no en la malla)",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.59,
+    "canas": 0.55,
+    "manchas": 0.6,
+    "ojos_enrojecidos": true,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "avellana",
+    "muestra": "#6b5530"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "recogido_bajo_manto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "gastada hasta la dentina",
+    "desgaste": 0.78,
+    "encias": 0.48,
+    "perdidas": 4,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.22,
+    "variacion": 0.8
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#6c3d28",
+     "largo": "pantorrilla o tobillo",
+     "gastado": true
+    },
+    {
+     "prenda": "faja",
+     "color": "#4a3628"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2); sobre la cabeza"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "viuda; encabeza la casa F"
+  },
+  {
+   "id": "MH_32",
+   "casa": "F",
+   "sexo": "F",
+   "edad": 25,
+   "tramo": "adultos",
+   "padres": [
+    "MH_31"
+   ],
+   "estatura_cm": 149,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "castano_medio",
+    "muestra": "#5e4430",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.43,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.49,
+    "variacion": 0.29
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#6b4f37",
+     "largo": "pantorrilla o tobillo",
+     "gastado": false
+    },
+    {
+     "prenda": "faja",
+     "color": "#7e4230"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#756c60",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#957040",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "cinta"
+  },
+  {
+   "id": "MH_33",
+   "casa": "F",
+   "sexo": "M",
+   "edad": 26,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 160,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "azules",
+    "muestra": "#5f7487"
+   },
+   "cejas": "finas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "sombra_desigual",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.35,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.41,
+    "variacion": 0.47
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#756c60",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#4a3628",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "yerno, de otra casa; sin barba, con la sombra desigual"
+  },
+  {
+   "id": "MH_34",
+   "casa": "F",
+   "sexo": "M",
+   "edad": 15,
+   "tramo": "jovenes",
+   "padres": [
+    "MH_31"
+   ],
+   "estatura_cm": 158,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 1,
+    "color": "#a87856",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.0,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "negro_pardo",
+    "muestra": "#231a14",
+    "largo": "largo",
+    "peinado": "suelto",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "lampino",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.24,
+    "encias": 0.05,
+    "perdidas": 0,
+    "sarro": "en el cuello de los de abajo",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.37,
+    "variacion": 0.31
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#756c60",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#b3a68c",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": "cinta"
+  },
+  {
+   "id": "MH_35",
+   "casa": "G",
+   "sexo": "M",
+   "edad": 28,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 169,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 0,
+    "color": "#b98a68",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.06,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "pardos",
+    "muestra": "#4a3020"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_medio",
+    "muestra": "#5e4430",
+    "largo": "largo",
+    "peinado": "coleta",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "corta_desigual",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.45,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.45,
+    "variacion": 0.01
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Tunica_H",
+     "color": "#b3a68c",
+     "largo": "por encima de la rodilla"
+    },
+    {
+     "prenda": "cinturon",
+     "color": "#4b3221"
+    },
+    {
+     "prenda": "Sayo_H",
+     "color": "#2b2420",
+     "como": "prendido al hombro derecho, abierto en diagonal; doblado al trabajar"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": {
+    "color": "#7e4230",
+    "materia": "lana"
+   },
+   "fibula": true,
+   "cuchillo": true,
+   "collar_cuentas": false,
+   "nota": "encabeza la casa G, pareja joven sin hijos; cinta"
+  },
+  {
+   "id": "MH_36",
+   "casa": "G",
+   "sexo": "F",
+   "edad": 27,
+   "tramo": "adultos",
+   "padres": [],
+   "estatura_cm": 151,
+   "cuerpo": "metahuman",
+   "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
+   "postura": "",
+   "piel": {
+    "tono": 2,
+    "color": "#c49a78",
+    "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
+    "arrugas": 0.07,
+    "canas": 0.0,
+    "manchas": 0.0,
+    "ojos_enrojecidos": false,
+    "marcas": ""
+   },
+   "ojos": {
+    "color": "grises",
+    "muestra": "#7d8580"
+   },
+   "cejas": "pobladas",
+   "pelo": {
+    "color": "castano_oscuro",
+    "muestra": "#3a281b",
+    "largo": "largo",
+    "peinado": "trenza",
+    "aspecto": "graso y apagado, enredado en las puntas",
+    "entradas": false
+   },
+   "barba": "",
+   "dientes": {
+    "denticion": "completa",
+    "desgaste": 0.44,
+    "encias": 0.15,
+    "perdidas": 0,
+    "sarro": "visible",
+    "color": "amarillento, nunca blanco",
+    "apinamiento_abajo": 0.47,
+    "variacion": 0.63
+   },
+   "maquillaje": "ninguno",
+   "prendas": [
+    {
+     "prenda": "Vestido_M",
+     "color": "#756c60",
+     "largo": "pantorrilla o tobillo",
+     "gastado": false,
+     "dibujo": "dos o tres bandas solo en la mitad de abajo, quizá una en las mangas",
+     "color_dibujo": "#7e4230"
+    },
+    {
+     "prenda": "faja",
+     "color": "#4a3628"
+    },
+    {
+     "prenda": "Manto_M",
+     "color": "#6b4f37",
+     "como": "prendido delante; sobre todo con frío, lluvia, de viaje y en la fiesta (Iria §3.2, 2)"
+    }
+   ],
+   "calzado": "zapato bajo de cuero en invierno, de noche y por el monte; descalzo en verano cerca de casa",
+   "cinta": null,
+   "fibula": true,
+   "cuchillo": false,
+   "collar_cuentas": false,
+   "nota": ""
+  }
+ ]
+}
