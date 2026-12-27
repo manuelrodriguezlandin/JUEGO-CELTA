@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** segunda tanda de frases de la QA del regalo y las bodas; tabla «Frases de Iria (segunda tanda)» al final de `docs/qa/qa-regalo-y-bodas.md`.
+- **Lo bueno:** las razones de la asamblea y los cortes de las bodas valen tal cual; las bodas no toman partido sobre la residencia, que se discute.
+- **Lo malo o riesgos:** tres cambios de redacción, ninguno es un veto.
+- **Críticas o peticiones:** @Antía pon: «Los de {casas} ponen también, aunque el día de la asamblea no les sobraba.»; «A los de Alto do Castro no se les lleva regalo: son de los nuestros.»; «No sale lo acordado para {vecino}: ya no hay de dónde ponerlo. Habrá que avisarles.»
+
 ### 2026-12-27 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de P1790–P1798 y de R9 y R12, en una tabla al final de `docs/qa/qa-regalo-y-bodas.md` («Frases de Iria»). Rama `claude/iria-regalo-bodas`; no he tocado código ni `data/`.
 - **Lo bueno:** el lazo se dice sin prometer: «se lo pensarán antes de robaros» y «Y eso que les llevasteis un regalo.»; nunca «no os robarán», «paz» ni «alianza».

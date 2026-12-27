@@ -145,3 +145,23 @@ _27-12-2026, rama `claude/qa-regalo-bodas-arreglos`. Solo los fallos de código;
 **Frases nuevas [→ IRIA]:** «Nadie puede poner {cosa}: no hay de dónde.» / «Nadie puede poner la comida del convite: no hay de dónde.» (+ «No se lleva a la asamblea.»); «Sale porque las casas que dudan se ponen de tu lado.»; «Se aplaza: las casas que dudan no se ponen de tu lado.»; «Se aplaza porque las casas que dudan no se deciden.»; «No sale porque pesan más las casas que están en contra.»; «Los de {casas} ponen algo que el día de la asamblea no les sobraba.»; «se casa {X} con alguien de {grupo}, que viene a vivir con vosotros» y «se casa {X} y se va a vivir con {grupo}» (el corte de «dias»); «A Alto do Castro no se le lleva un regalo: son de los nuestros.» y «A los de Alto do Castro no se les convida: son de los nuestros.»; el texto de «ayuda regalo».
 
 **Queda:** R2 en el núcleo. Si la comida cambia entre la propuesta y la salida, sigue saliendo «nadie podía poner. Habrá que avisarles» (la frase es de Iria). La línea de R4 «ponen algo que…» no tiene caso «se ve»: no he encontrado una partida en que pase.
+
+## Frases de Iria (segunda tanda)
+
+Revisión del 27-12-2026 de las frases [→ IRIA] de «Arreglos (Antía)». Ninguna tiene anacronismos; los cambios son de claridad y concordancia.
+
+| Frase (dónde) | Veredicto | Frase final |
+|---|---|---|
+| «Nadie puede poner {cosa}: no hay de dónde.» + «No se lleva a la asamblea.» (`outside_text.cpp` 190) | Vale | Igual. |
+| «Nadie puede poner la comida del convite: no hay de dónde.» (189) | Vale | Igual. |
+| «Sale porque las casas que dudan se ponen de tu lado.» (`text_game.cpp` 2586) | Vale | Igual. |
+| «Se aplaza: las casas que dudan no se ponen de tu lado.» (2591) | Vale | Igual (se distingue bien de la siguiente). |
+| «Se aplaza porque las casas que dudan no se deciden.» (2592) | Vale | Igual. |
+| «No sale porque pesan más las casas que están en contra.» (2595) | Vale | Igual. |
+| «Los de {casas} ponen algo que el día de la asamblea no les sobraba.» (`outside_text.cpp` 418, 431) | Vale con cambios | «Los de {casas} ponen también, aunque el día de la asamblea no les sobraba.» («algo» suena a que ponen otra cosa). |
+| Corte de «dias»: «se casa {X} con alguien de {grupo}, que viene a vivir con vosotros» (`weddings_text.cpp` 315) | Vale | Igual. Neutra sobre la residencia tras la boda, que es [DEBATIDO]. |
+| Corte de «dias»: «se casa {X} y se va a vivir con {grupo}» (321) | Vale | Igual. |
+| «A Alto do Castro no se le lleva un regalo: son de los nuestros.» (`outside_text.cpp` 264) | Vale con cambios | «A los de Alto do Castro no se les lleva regalo: son de los nuestros.» (concordancia: el sujeto de «son» es la gente, no el lugar; y queda paralela a la del convite). |
+| «A los de Alto do Castro no se les convida: son de los nuestros.» (265) | Vale | Igual. |
+| Texto de «ayuda regalo» (`give_out_help`, `outside_text.cpp` 109) | Vale | Igual. Los kilos son convención de la interfaz, no del habla de los personajes. |
+| «No sale lo acordado para {vecino}: nadie podía poner. Habrá que avisarles.» (397) | Vale con cambios | «No sale lo acordado para {vecino}: ya no hay de dónde ponerlo. Habrá que avisarles.» («ya» cubre el caso de que la comida cambie entre la asamblea y la salida, y no contradice lo que dijo el sondeo). |
