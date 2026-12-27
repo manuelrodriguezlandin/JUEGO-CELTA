@@ -59,6 +59,17 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - el sayo abierto por el lado derecho;
   - nada de azul, lino ni oro.
 - Deja una sola ropa y explica en tu commit qué has juntado. Lo que no uses de Xoán, apártalo en `game/Fuentes/Ropa/archivo/`, sin borrarlo.
+- **Antes de seguir con el arte, aplica el dictamen de Iria sobre tu trabajo de hoy** (`docs/arte/demo-arte.md` §3, «Iria, el arte del portátil»), sin veto:
+  - la cinta de lana;
+  - barba rala de 17 a 24 años;
+  - el sayo al hombro derecho;
+  - el manto gris más cálido y solo cuando toca (P1799);
+  - el cuchillo corto en vaina parda, en la mitad de los hombres y una de cada cuatro mujeres;
+  - «retama», nunca «xesta», en pantalla;
+  - `queiroga` → `brecina`;
+  - el pasto verde de noviembre a junio y algunos robles con la hoja seca en invierno;
+  - el copo de lana al hilar;
+  - un cesto de varas.
 
 **26-12-2026, noche (sesión local del portátil, rama `claude/pc-portatil`): por dónde va.** Primera sesión que trabaja de verdad en `LAPTOP-EL4OODVA`; ya no corre como administrador.
 - ✅ **§1:** Unreal 5.9.0 está en `C:\Users\<usuario>\Epic Games\UE_5.9` (no en *Archivos de programa*); los `.ps1` lo buscan ahí primero. Visual Studio 2026 con MSVC 14.50.35717. CMake no está en el PATH: es el de Visual Studio.
