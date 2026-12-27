@@ -43,6 +43,10 @@ public:
 	// How dark it is outside: 0 by day, 1 in the night (the eye of the camera).
 	float GetDarkness() const { return Darkness; }
 
+	// The colour of what hangs in the air (the smoke) in this light, and whether there is wind today.
+	const FLinearColor& GetAirColour() const { return AirColour; }
+	bool IsWindy() const { return bWindy; }
+
 	// Towards the sun or the moon at an hour of the sun: X east, Y south, Z up. Ahead: degrees along the ecliptic ahead
 	// of the sun (the age of the moon).
 	static FVector Towards(int32 DayOfYear, double Hour, double AheadDeg);
@@ -85,6 +89,7 @@ private:
 	double Drift = 0.0;
 	double Fall = 0.0;
 	bool bWindy = false;
+	FLinearColor AirColour = FLinearColor(0.5f, 0.5f, 0.5f);
 	int32 TestRain = -1;
 	bool bWeatherSet = false;
 	float Bounce = -1.0f; // the light of the ground given to the sky light

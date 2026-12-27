@@ -849,6 +849,67 @@ return float4(Color, Streak * step(Drop, Densidad) * Opacidad * Ends * min(Grues
 """
 
 
+SMOKE_CODE = """
+float2 P = UV * 2.0 - 1.0;
+float R = length(P);
+float2 Q = P * 1.7 + Semilla * float2(37.0, 91.0);
+float Sum = 0.0;
+float Share = 0.5;
+for (int Octave = 0; Octave < 4; ++Octave)
+{
+    float2 I = floor(Q);
+    float2 F = frac(Q);
+    F = F * F * (3.0 - 2.0 * F);
+    float A = frac(sin(dot(I, float2(12.9898, 78.233))) * 4375.8545);
+    float B = frac(sin(dot(I + float2(1.0, 0.0), float2(12.9898, 78.233))) * 4375.8545);
+    float C = frac(sin(dot(I + float2(0.0, 1.0), float2(12.9898, 78.233))) * 4375.8545);
+    float D = frac(sin(dot(I + float2(1.0, 1.0), float2(12.9898, 78.233))) * 4375.8545);
+    Sum += Share * lerp(lerp(A, B, F.x), lerp(C, D, F.x), F.y);
+    Q = Q * 2.03 + 11.7;
+    Share *= 0.5;
+}
+float Body = saturate(1.0 - R - 0.25 * (1.0 - Sum));
+return float4(Color * (0.8 + 0.4 * Sum), saturate(smoothstep(0.0, 0.75, Body) * (0.35 + 1.1 * Sum) * Opaco));
+"""
+
+
+def make_smoke(folder):
+    """M_Lethes_Humo (ALethesSmoke): a soft card, with its opacity and its seed in the data of each instance."""
+    material = new_material("M_Lethes_Humo", folder)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    material.set_editor_property("two_sided", True)
+    mel.set_material_usage(material, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES)
+    inputs = [("UV", expression(material, unreal.MaterialExpressionTextureCoordinate, -1000, 0)),
+              ("Color", parameter(material, unreal.MaterialExpressionVectorParameter, "Color", unreal.LinearColor(0.5, 0.53, 0.58, 1.0), -1000, 150))]
+    for index, name in enumerate(("Opaco", "Semilla")):
+        data = expression(material, unreal.MaterialExpressionPerInstanceCustomData, -1300, 350 + 200 * index)
+        data.set_editor_property("data_index", index)
+        across = expression(material, unreal.MaterialExpressionVertexInterpolator, -1000, 350 + 200 * index)
+        connect(data, "", across, "")
+        inputs.append((name, across))
+    custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
+    rows = []
+    for key, _source in inputs:
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", key)
+        rows.append(row)
+    custom.set_editor_property("inputs", rows)
+    custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    custom.set_editor_property("code", SMOKE_CODE.strip())
+    for key, source in inputs:
+        connect(source, "", custom, key)
+    for prop, channels in ((unreal.MaterialProperty.MP_EMISSIVE_COLOR, "rgb"), (unreal.MaterialProperty.MP_OPACITY, "a")):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, -200, 0 if channels == "rgb" else 200)
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(custom, "", mask, "")
+        mel.connect_material_property(mask, "", prop)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+
+
 def make_unlit(name, folder, code, params):
     """A translucent material with its colour and opacity from HLSL, with no fog of its own (the dome is beyond it)."""
     material = new_material(name, folder)
@@ -892,6 +953,7 @@ def make_sky():
     make_unlit("M_Lethes_Nubes", folder, CLOUDS_CODE, (
         ("Cubierto", 0.4), ("Deriva", (0.0, 0.0, 0.0, 0.0)), ("HaciaSol", (0.0, 0.0, 1.0, 0.0)), ("Color", (1.0, 1.0, 1.0, 1.0)),
         ("ColorBajo", (0.4, 0.42, 0.46, 1.0)), ("ColorSol", (0.5, 0.45, 0.35, 1.0))))
+    make_smoke(folder)
     make_unlit("M_Lethes_Lluvia", folder, RAIN_CODE, (
         ("Columnas", 200.0), ("Largo", 90.0), ("Grueso", 0.03), ("Inclina", 0.0), ("Caida", 0.0), ("Densidad", 0.5), ("Opacidad", 0.3),
         ("Color", (0.5, 0.52, 0.55, 1.0))))
@@ -1638,7 +1700,7 @@ def main():
         return
     if only == ["Cielo"]:
         make_sky()
-        unreal.log("CABANAS: OK las nubes y la lluvia en /Game/Cielo")
+        unreal.log("CABANAS: OK las nubes, la lluvia y el humo en /Game/Cielo")
         return
     if only == ["Gente"]:
         make_people()

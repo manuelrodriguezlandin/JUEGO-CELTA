@@ -34,6 +34,7 @@
 #include "LethesPerson.h"
 #include "LethesPlaces.h"
 #include "LethesSky.h"
+#include "LethesSmoke.h"
 #include "LethesTracks.h"
 
 namespace LethesSceneRules
@@ -162,6 +163,8 @@ void ALethesScene::BeginPlay()
 		if (Shape != nullptr && Shape->GetName().StartsWith(LethesGround::OldHousePrefix))
 		{
 			OldHouses.Add(It->GetActorTransform());
+			const FBox Bounds = It->GetComponentsBoundingBox(true);
+			OldTops.Add(FVector(It->GetActorLocation().X, It->GetActorLocation().Y, Bounds.Max.Z));
 		}
 	}
 	OldHouses.Sort([](const FTransform& A, const FTransform& B)
@@ -430,6 +433,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if (bNewSnapshot && bShowHuts)
 	{
 		SyncHuts(*Snapshot, Places);
+		SyncSmoke();
 	}
 	if (bNewDay && bShowFields)
 	{
@@ -519,6 +523,15 @@ void ALethesScene::Tick(float DeltaSeconds)
 			bIndoors = bIndoors || (FVector::Dist2D(Old.GetLocation(), Eyes) < 260.0 && FMath::Abs(Eyes.Z - Old.GetLocation().Z) < 350.0);
 		}
 		DayLight->Attend(Eyes, bIndoors, DeltaSeconds);
+		if (Smoke == nullptr)
+		{
+			Smoke = GetWorld()->SpawnActor<ALethesSmoke>();
+			SyncSmoke();
+		}
+		// The embers covered at night, the broth in the morning, little in the middle of the day and the big fire of the
+		// evening, with everybody at home. In the pause it stays in the air.
+		const double Fire = bNight ? 0.4 : Phase == 0 ? 0.8 : Phase == 1 ? 0.5 : 1.0;
+		Smoke->Drift(Eyes, Fire, DayLight->IsWindy(), DayLight->GetAirColour(), Sim->bPaused ? 0.0f : DeltaSeconds);
 	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).
 	const bool bPausedNow = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
@@ -634,6 +647,35 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 		}
 		Huts.Remove(Id);
 	}
+}
+
+void ALethesScene::SyncSmoke()
+{
+	if (Smoke == nullptr)
+	{
+		return;
+	}
+	TArray<ALethesSmoke::FHearth> Hearths;
+	for (int32 Index = 0; Index < OldTops.Num(); ++Index)
+	{
+		ALethesSmoke::FHearth& One = Hearths.AddDefaulted_GetRef();
+		One.Top = OldTops[Index];
+		One.Flow = 0.6 + 0.4 * ((Index * 5) % 9) / 8.0; // not all alike ("caudal" of the manifest, 0.5 to 1)
+	}
+	TArray<int32> Ids = LivedIn.Array();
+	Ids.Sort();
+	for (const int32 Id : Ids)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Id);
+		if (Hut == nullptr || Hut->Get() == nullptr || Hut->Get()->WorkType != FName(TEXT("cabana_perecedera")))
+		{
+			continue; // a shelter has its fire outside
+		}
+		ALethesSmoke::FHearth& One = Hearths.AddDefaulted_GetRef();
+		const FVector At = Hut->Get()->GetActorLocation();
+		One.Top = FVector(At.X, At.Y, Hut->Get()->GetComponentsBoundingBox(true).Max.Z);
+	}
+	Smoke->SetHearths(Hearths);
 }
 
 ALethesHut* ALethesScene::AnyLivedIn() const

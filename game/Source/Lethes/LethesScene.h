@@ -15,6 +15,7 @@
 class ALethesAnimal;
 class ALethesFields;
 class ALethesHeaps;
+class ALethesSmoke;
 class ALethesHut;
 class ALethesPerson;
 class ALethesSky;
@@ -166,6 +167,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ALethesSky> DayLight;
+
+	UPROPERTY()
+	TObjectPtr<ALethesSmoke> Smoke; // of the hearths
+	void SyncSmoke();
+	TArray<FVector> OldTops; // the tips of the roofs of Alto do Castro
 
 	FGalSimSnapshotPtr Shown;
 	TArray<FTransform> OldHouses; // of Alto do Castro, in the level

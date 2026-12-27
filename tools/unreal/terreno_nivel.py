@@ -518,7 +518,7 @@ def place_banks(actors, bake):
 
 def place_alto(actors):
     """The mother castro (parapet and huts) where the "colocacion" of its manifest puts each piece; the smokes
-    ("humos") wait for Niagara."""
+    are drawn by the game (ALethesSmoke)."""
     with open(ALTO, encoding="utf-8") as f:
         rows = json.load(f)["colocacion"]
     placed = 0

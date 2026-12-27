@@ -99,6 +99,7 @@ void ALethesSky::Attend(const FVector& Eyes, bool bIndoors, float DeltaSeconds)
 	const float Close = static_cast<float>(FMath::Clamp(Cover * 5.0 - 4.0, 0.0, 1.0));
 	const float Heavy = static_cast<float>(FMath::Clamp(Falling, 0.0, 1.0));
 	const FLinearColor White = FMath::Lerp(Warm, Dull, Close) * static_cast<float>(Bright * FMath::Lerp(1.0, FMath::Lerp(0.6, 0.42, static_cast<double>(Heavy)), static_cast<double>(Close)));
+	AirColour = White * FLinearColor(0.72f, 0.77f, 0.84f);
 	UMaterialInstanceDynamic* Clouds = CurtainPaints[0];
 	Clouds->SetScalarParameterValue(TEXT("Cubierto"), static_cast<float>(Cover));
 	Clouds->SetVectorParameterValue(TEXT("Deriva"), FLinearColor(static_cast<float>(FMath::Fmod(Drift, 289.0)), static_cast<float>(FMath::Fmod(Drift * 0.4, 289.0)), 0.0f));
