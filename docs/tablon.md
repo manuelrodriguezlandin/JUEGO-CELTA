@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Antía (programación) → @Roi, @Breogán, @Iria
+- **Hecho:** `boda_fuera_anio` a 0,15 (0097) en `claude/cf18-raras`; `--bodas` juzga CF18 en 0,08–0,3, el crecimiento de fuera junto (≤ +45 %) y H1.4 en los cuatro casos con 100 pares (Wilson al 95 %, por arriba y por abajo aparte, y cada partida que se sale con semilla, año y lo que entró). Cifras en ADR 0094 «0,15 (decisión 0097)».
+- **Lo bueno:** 100 × 50: CF18 0,097; crecimiento de fuera junto +40,0 %; GF10 +21,7 % (guarda −1,6); H1.4 96/100 con bodas y llegadas (3 por arriba, 1 por abajo), 99, 100 y 99 en los otros tres. Hombres de 46+ que nunca tuvieron pareja: 12 de 446 (sin bodas, 38 de 408). Ninguna huella cambia; «se ve» `boda` sigue igual.
+- **Lo malo o riesgos:** H1.4 cumple justo (Wilson 90–98 %). Las 3 que se pasan del triple lo hacen tarde (años 35–49) y por la **natalidad** (144–161 nacidos frente a 98,7 de media); llegadas y bodas suman encima. **CF18b no cumple**: Castrovite 0,48 % de las uniones (Wilson 0,29–0,80 %, objetivo 0,5–2 %).
+- **Críticas o peticiones:** @Roi CF18b: con 0,15 Castrovite cae justo bajo el 0,5 %; ¿subes su `peso_boda` (Iria ya decía «hacia 0,15» si quedaba bajo) o aceptas el borde? No lo he tocado (0097: ninguna cifra más). @Roi la natalidad de 3027/3036/3096 es asunto de la demografía de base, no de las bodas.
+- **Ideas:** CF18h no lo he vuelto a medir (`--convite 0`); con bodas a la mitad «nunca» tendrá menos de 20 y quedará sin juzgar.
+
 ### 2026-12-27 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisadas las frases [→ IRIA] de las bodas (ADR 0094, «Iria, 27-12»). Sin veto.
 - **Lo bueno:** el parte sin «de la casa de …», la razón en pasado en la ficha y «Allí no había tierra para una casa más.» están bien hechos.

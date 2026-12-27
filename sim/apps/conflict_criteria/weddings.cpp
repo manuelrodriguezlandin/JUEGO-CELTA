@@ -4,13 +4,13 @@
 //   galsim_conflict_criteria --bodas [--semillas N] [--anios Y] [--pares N] [--convite N] [--anios-convite Y] [--comprobar]
 //
 // Tandas: larga N × Y (100 × 50) with the neighbours, the conflicts, the command,
-// the arrivals and the weddings; pares, the first P seeds (40) again without the
+// the arrivals and the weddings; pares, the first P seeds (100) again without the
 // weddings, and with and without the arrivals in both (GF10 and the condition of
 // Iria in 0093); convite, C × Z (80 × 20) with «a feast every two years with the
 // neighbour of least distrust» against «never» (CF18h; the feast is the event 106 of
 // E4a, put in the log by the tool: the 115 that brings it is of E4a).
 //
-//   CF18  weddings with the neighbours of records a castro-year: 0.1-0.3
+//   CF18  weddings with the neighbours of records a castro-year: 0.08-0.3 (decision 0097)
 //   CF18b Castrovite 0.5-2 % of all the unions of Castrolandín (Wilson); the four near >= 90 % of the weddings
 //   CF18c the rules: 0 (under 18, distrust >= 50, a life open, a life closed by a wedding, heads from a
 //         hungry castro, a widowed parent left alone, an ordinary partner inside, «de fuera», children taken)
@@ -24,8 +24,11 @@
 //   GF10  living at the end with the arrivals / without, the weddings on in both arms: +15-35 %; and the guard
 //         of 0093 (GF10 with the weddings no more than 5 points over GF10 without them)
 //   0093  people both an arrival and a wedding: 0; the growth from outside together (arrivals and weddings
-//         against neither): shown
-//   H1.4  of the castro, with and without the weddings (shown; absurd cases judged = 0)
+//         against neither): <= +45 % (decision 0097, P1785)
+//   H1.4  of the castro in the four arms (with and without the weddings, with and without the arrivals):
+//         games neither extinct nor under half nor over three times the start >= 95 % (Wilson, judge_share),
+//         those out by above and by below apart, and each game out with its seed, the year it goes out and
+//         what came in (births, arrivals, weddings) (P1784); absurd cases judged = 0
 //
 // The cost (CF18j) with galsim_bench --fundacion --conflictos --llegadas --bodas --perfil. CF3, QC2, CF12
 // and CF23 with and without: galsim_conflict_criteria [--con-bodas] (the usual tandas).
@@ -111,6 +114,10 @@ struct Run {
     // H1.4 (as galsim_arrival_criteria)
     std::int64_t living_start = 0, living_min = 0, living_max = 0, infant_deaths = 0, deaths = 0, death_age_days = 0,
                  absurd = 0;
+    // H1.4 of a game out (P1784): its seed, the first year over three times or under half, and what came in.
+    std::uint64_t seed = 0;
+    std::int32_t year_out = -1;
+    std::int64_t arrival_in = 0, arrival_out = 0;  // people moved in by an arrival (asking to stay) and back out
 };
 
 FoundingOptions options_of(bool arrivals, bool weddings) {
@@ -174,6 +181,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
     };
     r.living_start = living_here();
     r.living_min = r.living_max = r.living_start;
+    r.seed = seed;
     std::uint8_t feast_to = neighbour_code::kCount;
     std::int64_t next_feast = start + 30;
     for (std::int64_t day = start; day < end; ++day) {
@@ -181,6 +189,9 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
             const std::int64_t n = living_here();
             r.living_min = std::min(r.living_min, n);
             r.living_max = std::max(r.living_max, n);
+            if (r.year_out < 0 && (n > 3 * r.living_start || 2 * n < r.living_start)) {
+                r.year_out = static_cast<std::int32_t>((day - start) / kDaysPerYear);
+            }
         }
         // CF18h: a feast every two years with the neighbour of least distrust (the
         // first chosen stays: the weddings with it are what is compared).
@@ -316,6 +327,11 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
             if (static_cast<SettlementId>(e.object) == s.founded) ++r.people_unions_in;
             if (event_kind::move_origin(e.value) == s.founded) ++r.people_unions_out;
         }
+        if (e.kind == event_kind::kMove) {
+            const std::uint32_t why = event_kind::move_reason_of(e.value);
+            if (why == event_kind::move_reason::kArrival && static_cast<SettlementId>(e.object) == s.founded) ++r.arrival_in;
+            if (why == event_kind::move_reason::kReturn && event_kind::move_origin(e.value) == s.founded) ++r.arrival_out;
+        }
     }
     for (const Event& e : world.events().between(start, now)) {
         if (e.kind != event_kind::kUnion) continue;
@@ -421,11 +437,21 @@ void add(Run& t, const Run& r) {
     for (std::size_t i = 0; i < t.stats.why.size(); ++i) t.stats.why[i] += r.stats.why[i];
 }
 
-void print_h14(const char* name, const std::vector<Run>& runs, std::int32_t years) {
-    std::int64_t ok = 0, births = 0, infant = 0, deaths = 0, age = 0, absurd = 0;
+// H1.4 of an arm (P1784): judged at >= 95 % with judge_share; out by above and by below apart, and each game out.
+void print_h14(const char* name, const std::vector<Run>& runs, std::int32_t years, bool& failed) {
+    std::int64_t ok = 0, above = 0, below = 0, births = 0, infant = 0, deaths = 0, age = 0, absurd = 0;
     double growth = 0;
+    std::vector<const Run*> out;
     for (const Run& r : runs) {
-        if (r.living_end > 0 && 2 * r.living_min >= r.living_start && r.living_max <= 3 * r.living_start) ++ok;
+        const bool low = r.living_end == 0 || 2 * r.living_min < r.living_start;
+        const bool high = r.living_max > 3 * r.living_start;
+        if (!low && !high) {
+            ++ok;
+        } else {
+            above += high ? 1 : 0;
+            below += low ? 1 : 0;
+            out.push_back(&r);
+        }
         births += r.births;
         infant += r.infant_deaths;
         deaths += r.deaths;
@@ -436,11 +462,35 @@ void print_h14(const char* name, const std::vector<Run>& runs, std::int32_t year
         }
     }
     const double n = static_cast<double>(std::max<std::size_t>(1, runs.size()));
-    std::printf("     %-22s sin extinción ni bajar de la mitad ni pasar del triple %lld de %zu; crecimiento anual %+.2f %%; "
-                "mortalidad infantil %.0f ‰; edad media al morir %.1f; casos absurdos %lld\n",
-                name, static_cast<long long>(ok), runs.size(), 100 * growth / n,
-                1000 * ratio(static_cast<double>(infant), static_cast<double>(births)),
+    const auto cnt = static_cast<std::int64_t>(runs.size());
+    const WShare ws = wilson_of(ok, cnt);
+    const char* j = judged(ok, cnt, 95, 100, failed);
+    std::printf("     %-24s dentro %lld de %zu = %.0f %% (>= 95 %%; Wilson %.0f-%.0f %%) · %s; por arriba (> triple) %lld, por abajo "
+                "(extinción o < mitad) %lld; crecimiento anual %+.2f %%; mortalidad infantil %.0f ‰; edad media al morir %.1f; "
+                "casos absurdos %lld\n",
+                name, static_cast<long long>(ok), runs.size(), ws.pct, ws.lo, ws.hi, j, static_cast<long long>(above),
+                static_cast<long long>(below), 100 * growth / n, 1000 * ratio(static_cast<double>(infant), static_cast<double>(births)),
                 ratio(static_cast<double>(age), static_cast<double>(deaths)) / kDaysPerYear, static_cast<long long>(absurd));
+    if (out.empty()) return;
+    // The arm's mean per game of what came in, to set each game out against.
+    double mb = 0, ma = 0, mw = 0;
+    for (const Run& r : runs) {
+        mb += static_cast<double>(r.births);
+        ma += static_cast<double>(r.arrival_in - r.arrival_out);
+        mw += static_cast<double>(r.people_unions_in - r.people_unions_out);
+    }
+    std::printf("       media de la tanda por partida: nacidos %.1f, llegadas netas %.1f, parejas con otro castro netas %+.1f\n",
+                mb / n, ma / n, mw / n);
+    for (const Run* r : out) {
+        std::printf("       semilla %llu: %s; empieza %lld, mínimo %lld, máximo %lld, acaba %lld; se sale el año %d; nacidos %lld, muertos %lld, "
+                    "llegadas %lld (vuelven %lld), parejas con otro castro entran %lld y salen %lld, bodas con vecinos %lld\n",
+                    static_cast<unsigned long long>(r->seed), r->living_max > 3 * r->living_start ? "por arriba" : "por abajo",
+                    static_cast<long long>(r->living_start), static_cast<long long>(r->living_min), static_cast<long long>(r->living_max),
+                    static_cast<long long>(r->living_end), r->year_out, static_cast<long long>(r->births), static_cast<long long>(r->deaths),
+                    static_cast<long long>(r->arrival_in), static_cast<long long>(r->arrival_out),
+                    static_cast<long long>(r->people_unions_in), static_cast<long long>(r->people_unions_out),
+                    static_cast<long long>(r->weddings));
+    }
 }
 
 double mean_living(const std::vector<Run>& runs) {
@@ -454,7 +504,7 @@ double mean_living(const std::vector<Run>& runs) {
 int run_weddings(int argc, char** argv, bool /*check_given*/) {
     std::int64_t seeds = 100;
     std::int32_t years = 50;
-    std::int64_t pairs = 40;
+    std::int64_t pairs = 100;
     std::int64_t feasts = 80;
     std::int32_t feast_years = 20;
     bool check = false;
@@ -496,8 +546,8 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
     }
     const double castro_years = static_cast<double>(played) * years;
     const double cf18 = ratio(static_cast<double>(total.weddings), castro_years);
-    std::printf("CF18  bodas con vecinos de registro por castro y año: %lld en %.0f = %.3f (0,1-0,3) · %s\n",
-                static_cast<long long>(total.weddings), castro_years, cf18, verdict(cf18 >= 0.1 && cf18 <= 0.3));
+    std::printf("CF18  bodas con vecinos de registro por castro y año: %lld en %.0f = %.3f (0,08-0,3; decisión 0097) · %s\n",
+                static_cast<long long>(total.weddings), castro_years, cf18, verdict(cf18 >= 0.08 && cf18 <= 0.3));
     {
         const double months = static_cast<double>(std::max<std::int64_t>(1, total.stats.months));
         static constexpr const char* kWhy[wedding_code::kWhyCount] = {"puede", "edad", "pareja", "no busca", "candidato dentro", "de fuera",
@@ -611,11 +661,14 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
                     mean_living(wa), mean_living(wn), gf10, verdict(gf10 >= 15 && gf10 <= 35));
         std::printf("      sin bodas en los dos: %.1f / %.1f (%+.1f %%); la guarda de 0093 (con bodas no más de 5 puntos por encima): %+.1f · %s\n",
                     mean_living(na), mean_living(nn), gf10_plain, gf10 - gf10_plain, verdict(gf10 - gf10_plain <= 5));
-        std::printf("      el crecimiento de fuera junto (llegadas y bodas frente a ninguna): %.1f / %.1f = %+.1f %% (se informa; 45 %%)\n",
-                    mean_living(wa), mean_living(nn), 100 * ratio(mean_living(wa) - mean_living(nn), mean_living(nn)));
-        std::printf("H1.4  del castro (aproximado; los rangos son los de la biblia):\n");
-        print_h14("con bodas y llegadas", wa, years);
-        print_h14("sin bodas, con llegadas", na, years);
+        const double together = 100 * ratio(mean_living(wa) - mean_living(nn), mean_living(nn));
+        std::printf("      el crecimiento de fuera junto (llegadas y bodas frente a ninguna): %.1f / %.1f = %+.1f %% (<= +45 %%; 0097) · %s\n",
+                    mean_living(wa), mean_living(nn), together, verdict(together <= 45));
+        std::printf("H1.4  del castro, los cuatro casos (P1784; aproximado, los rangos son los de la biblia):\n");
+        print_h14("con bodas y llegadas", wa, years, failed);
+        print_h14("con bodas, sin llegadas", wn, years, failed);
+        print_h14("sin bodas, con llegadas", na, years, failed);
+        print_h14("sin bodas ni llegadas", nn, years, failed);
         std::int64_t absurd = 0;
         for (const Run& r : wa) absurd += r.absurd;
         std::printf("      casos absurdos con bodas: %lld (0) · %s\n", static_cast<long long>(absurd), verdict(absurd == 0));
