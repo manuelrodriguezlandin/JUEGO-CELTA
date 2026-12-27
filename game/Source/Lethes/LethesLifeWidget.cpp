@@ -7,13 +7,14 @@
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
 #include "Components/Image.h"
+#include "Components/ScrollBox.h"
 #include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "InputCoreTypes.h"
 
 #include "GalSimSubsystem.h"
-#include "LethesUi.h"
 
 namespace LethesLifeLayout
 {
@@ -26,6 +27,12 @@ namespace LethesLifeLayout
 	constexpr double AnswerSeconds = 12.0;
 	constexpr int32 MaxAnswerLines = 6;
 	constexpr int32 ApproachFood = 4; // GALSIM_APPROACH_FOOD
+	constexpr float TheftsHeight = 430.0f; // the card of the thefts scrolls from here on
+
+	const FGalSimSheet* TheftSheet(const FGalSimSnapshot& Snapshot)
+	{
+		return Snapshot.Sheets.FindByPredicate([](const FGalSimSheet& Sheet) { return Sheet.Key.Kind == EGalSimSheet::Thefts && Sheet.bValid; });
+	}
 
 	UWidget* Panel(UWidgetTree& Tree, const TCHAR* Piece, const FMargin& Padding, UWidget* Content)
 	{
@@ -231,7 +238,9 @@ void ULethesLifeWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 	{
 		Answered += Talk.Answered != 0 ? 1 : 0;
 	}
-	if (View != ShownView || Answered != ShownAnswered || Life.bChoosing)
+	const FGalSimSheet* Sheet = bTheftsOpen ? TheftSheet(*Snapshot) : nullptr;
+	const bool bTheftsRead = Sheet != nullptr && Sheet->Lines != TheftLines;
+	if (View != ShownView || Answered != ShownAnswered || Life.bChoosing || bTheftsRead)
 	{
 		ShownView = View;
 		ShownAnswered = Answered;
@@ -379,6 +388,12 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		CastChecked<USizeBox>(BandPanel)->SetWidthOverride(1080.0f);
 		return;
 	}
+	bTheftsOpen = bTheftsOpen && Life.Thefts.Num() > 0;
+	if (bTheftsOpen)
+	{
+		AddThefts(Snapshot);
+		return;
+	}
 
 	// Who came up in this slot with something to answer (the subtitle, menus.md 20.6): the newest; or a chat of
 	// this slot still unanswered. Its answers are the text's wheel (responder <chat> <n>, responder comida <n>).
@@ -471,6 +486,12 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		WheelButton->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("rueda")), TEXT("ic_tarea_24"), 15.0f);
 		LethesUi::AddH(*Choices, WheelButton, 10.0f);
 	}
+	if (Life.Thefts.Num() > 0)
+	{
+		ULethesButton* Theft = ULethesButton::Make(*WidgetTree, TEXT("boton_secundario"), [this]() { ToggleThefts(); });
+		Theft->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("robo_tuyo")), nullptr, 15.0f);
+		LethesUi::AddH(*Choices, Theft, 10.0f);
+	}
 	LethesUi::AddV(*BandBox, Choices);
 	// Wide only with something said: from her eyes the ground is under it.
 	USizeBox* Band = CastChecked<USizeBox>(BandPanel);
@@ -491,6 +512,73 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	if (Life.Day == FirstDay && CanGoUp())
 	{
 		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("tecla_subir")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
+	}
+}
+
+void ULethesLifeWidget::AddThefts(const FGalSimSnapshot& Snapshot)
+{
+	const FGalSimSheet* Sheet = TheftSheet(Snapshot);
+	TheftLines = Sheet != nullptr ? Sheet->Lines : TArray<FString>(); // the worker reads it once it is watched
+	UVerticalBox* List = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+	LethesUi::FTheftDesk Desk;
+	Desk.Pick = TheftPick;
+	Desk.bSheGoes = true;
+	Desk.Hers = Snapshot.Life.Thefts;
+	Desk.Choose = [this](const LethesUi::FTheftPick& Pick) { PickTheft(Pick); };
+	Desk.Send = [this](const FString& Command)
+	{
+		Send(Command); // what the text answers (what it costs, when) shows over the band
+		if (bTheftsOpen)
+		{
+			ToggleThefts();
+		}
+	};
+	Desk.AddLines = [this, List](const TArray<FString>& Lines)
+	{
+		for (const FString& Line : Lines)
+		{
+			const FString Trimmed = Line.TrimStart();
+			const int32 Indent = Line.Len() - Trimmed.Len();
+			UTextBlock* Text = LethesUi::Text(*WidgetTree, Trimmed, Indent == 0 ? EFont::Title : EFont::Body, 14.0f, Indent == 0 ? TEXT("ocre") : TEXT("texto"));
+			LethesUi::AddV(*List, Text)->SetPadding(FMargin(6.0f * static_cast<float>(Indent), 0.0f, 0.0f, 3.0f));
+		}
+	};
+	LethesUi::AddThefts(*WidgetTree, *List, TheftLines, Desk);
+	UScrollBox* Scroll = WidgetTree->ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
+	Scroll->AddChild(List);
+	USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+	Size->SetMaxDesiredHeight(TheftsHeight);
+	Size->SetContent(Scroll);
+	LethesUi::AddV(*BandBox, Size, 8.0f);
+	ULethesButton* Close = ULethesButton::Make(*WidgetTree, TEXT("boton_principal"), [this]() { ToggleThefts(); });
+	Close->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("cerrar_r")), nullptr, 15.0f);
+	UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	LethesUi::AddH(*Row, Close);
+	LethesUi::AddV(*BandBox, Row);
+	CastChecked<USizeBox>(BandPanel)->SetWidthOverride(1080.0f);
+}
+
+void ULethesLifeWidget::ToggleThefts()
+{
+	if (!Shown.IsValid() || (!bTheftsOpen && (Shown->Life.Thefts.Num() == 0 || bStopOpen)))
+	{
+		return;
+	}
+	bTheftsOpen = !bTheftsOpen;
+	TheftPick = LethesUi::FTheftPick();
+	if (bWheelOpen)
+	{
+		ToggleWheel();
+	}
+	Rebuild(*Shown);
+}
+
+void ULethesLifeWidget::PickTheft(const LethesUi::FTheftPick& Pick)
+{
+	TheftPick = Pick;
+	if (Shown.IsValid())
+	{
+		Rebuild(*Shown);
 	}
 }
 
@@ -622,9 +710,13 @@ void ULethesLifeWidget::DoSector(int32 Sector)
 		// At night or in the evening, close the day; by day, rest this slot (the text's «descansar»).
 		Send(Life.Slot >= 2 ? TEXT("dormir") : TEXT("descansar"));
 	}
-	else if (Action == FName(TEXT("hablar")) || Action == FName(TEXT("otra")) || Action == FName(TEXT("ir")))
+	else if (Action == FName(TEXT("hablar")) || Action == FName(TEXT("otra")))
 	{
 		ShowPicker(Action);
+	}
+	else if (Action == FName(TEXT("ir")))
+	{
+		OpenMap();
 	}
 	else if (Action == FName(TEXT("subir")) && CanGoUp())
 	{
@@ -657,6 +749,7 @@ void ULethesLifeWidget::Leave()
 	AnswerUntil = 0.0;
 	AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
 	bStopOpen = false;
+	bTheftsOpen = false;
 	FirstDay = -1; // the next one led shows the keys again
 	Shown.Reset();
 }
@@ -698,14 +791,6 @@ void ULethesLifeWidget::ShowPicker(FName What)
 		for (int32 Code = 0; Code < Snapshot.ActivityNames.Num() && Code < Snapshot.ActivityIds.Num(); ++Code)
 		{
 			Item(Snapshot.ActivityNames[Code], TEXT("hacer ") + Snapshot.ActivityIds[Code].ToString());
-		}
-	}
-	else
-	{
-		// «ir <lugar>»: the places of the agenda (the map of the person, menus.md 20.3, comes with U4).
-		for (int32 Code = 0; Code < Snapshot.PlaceNames.Num() && Code < Snapshot.PlaceIds.Num(); ++Code)
-		{
-			Item(Snapshot.PlaceNames[Code], TEXT("ir ") + Snapshot.PlaceIds[Code].ToString());
 		}
 	}
 	PickerPanel->SetVisibility(ESlateVisibility::Visible);

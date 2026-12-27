@@ -878,6 +878,25 @@ def check_ui_code() -> None:
             problem(f"LethesHut.cpp: VariedPieces no son las piezas con «variante_de» del manifiesto de las cabañas ({bases})")
 
 
+def check_map() -> None:
+    """The map of the person of Una vida (menus.md 20.3; tools/unreal/mapa_persona.py, LethesMapWidget.cpp)."""
+    folder = GAME / "Fuentes" / "Mapa"
+    manifest = folder / "manifiesto.json"
+    if not manifest.is_file():
+        problem("Fuentes/Mapa/manifiesto.json: no existe (tools/unreal/mapa_persona.py)")
+        return
+    data = load_json(manifest)
+    views = data.get("vistas", {})
+    if set(views) != {"castro", "alrededores"}:
+        problem("Fuentes/Mapa/manifiesto.json: las vistas son «castro» y «alrededores» (LethesMapWidget.cpp)")
+    for name, view in views.items():
+        if not all(isinstance(view.get(key), (int, float)) for key in ("oeste_m", "norte_m", "lado_m")) or view["lado_m"] <= 0:
+            problem(f"Fuentes/Mapa/manifiesto.json: la vista {name} no dice qué metros cubre")
+    for file in [data.get("piel", ""), *(view.get("archivo", "") for view in views.values())]:
+        if not file or not (folder / file).is_file():
+            problem(f"Fuentes/Mapa: falta {file or 'un archivo'}")
+
+
 def main() -> int:
     uproject = GAME / "Lethes.uproject"
     if not uproject.is_file():
@@ -971,6 +990,7 @@ def main() -> int:
     check_fade()
     check_ui_kit()
     check_ui_code()
+    check_map()
 
     if problems:
         for text in problems:

@@ -5,6 +5,8 @@
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "HAL/RunnableThread.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -158,8 +160,9 @@ uint32 FGalSimWorker::Run()
 	// systems), so that its report and warnings are the text's; every read goes
 	// through the read-only view of its world.
 	// Block 5: Una vida is the same game with GALSIM_GAME_LIFE (galsim_texto --modo vida).
-	Game = bLife ? galsim_fe_start_life(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText))
-	             : galsim_fe_start_game(Seed, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	// -LethesPruebas (primera.ps1 -Pruebas): with the commands of galsim_texto --pruebas, to see a rare thing at will.
+	const uint32 Flags = GALSIM_GAME_TEXT | (bLife ? GALSIM_GAME_LIFE : 0u) | (FParse::Param(FCommandLine::Get(), TEXT("LethesPruebas")) ? GALSIM_GAME_TEST : 0u);
+	Game = galsim_fe_start_game_flags(Seed, Flags, TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
 	World = Game != nullptr ? galsim_game_world(Game) : nullptr;
 	if (World == nullptr)
 	{
@@ -884,11 +887,15 @@ FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
 // The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
 void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 {
+	FGalSimZonesView& Out = Snapshot.Zones;
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		Out.SiteNames.Add(ZoneText(GALSIM_ZONE_TEXT_NAME, Site)); // also for the map of the person
+	}
 	if (bLife || bLed)
 	{
 		return;
 	}
-	FGalSimZonesView& Out = Snapshot.Zones;
 	TArray<galsim_zone> Zones;
 	Zones.SetNumZeroed(static_cast<int32>(galsim_game_zones(Game, nullptr, 0)));
 	const uint32 Count = galsim_game_zones(Game, Zones.GetData(), static_cast<uint32>(Zones.Num()));
@@ -910,7 +917,6 @@ void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 	}
 	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
 	{
-		Out.SiteNames.Add(ZoneText(GALSIM_ZONE_TEXT_NAME, Site));
 		Out.KindsOpen.Add(static_cast<int32>(galsim_game_zone_kinds(Game, Site)));
 		Out.Sheets.Add(ZoneText(GALSIM_ZONE_TEXT_SHEET, Site));
 	}
@@ -1424,6 +1430,10 @@ void FGalSimWorker::PublishLife(FGalSimSnapshot& Snapshot)
 	Out.bLeaving = (Life.flags & GALSIM_LIFE_LEAVING) != 0u;
 	Out.bLeadStop = (Life.flags & GALSIM_LIFE_LEAD_STOP) != 0u;
 	Out.bDead = (Life.flags & GALSIM_LIFE_DEAD) != 0u;
+	for (uint32 Index = 0; Index < Life.thefts; ++Index)
+	{
+		Out.Thefts.Add(static_cast<int32>(galsim_game_life_theft(Game, Index)));
+	}
 
 	galsim_view View;
 	FMemory::Memzero(&View, sizeof(View));

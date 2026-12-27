@@ -753,6 +753,149 @@ namespace LethesUi
 		}
 	}
 
+	void AddThefts(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, const FTheftDesk& Desk)
+	{
+		const FString Dot = FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ");
+		const auto Row = [&Tree, &Box]()
+		{
+			UWrapBox* Made = Tree.ConstructWidget<UWrapBox>(UWrapBox::StaticClass());
+			AddV(Box, Made, 5.0f)->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 5.0f));
+			return Made;
+		};
+		const auto Button = [&Tree](UWrapBox& In, const FString& Words, bool bChosen, TFunction<void()> Do)
+		{
+			ULethesButton* Made = ULethesButton::Make(Tree, bChosen ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), MoveTemp(Do));
+			Made->SetLabel(Tree, Words, nullptr, 13.0f);
+			if (UWrapBoxSlot* PieceSlot = In.AddChildToWrapBox(Made))
+			{
+				PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 5.0f, 4.0f));
+			}
+		};
+		// «  vecinos: 1 los de Alto do Castro (os habláis) · 2 los de abajo (...)»: whom the orders name, by number.
+		TArray<TPair<FString, FString>> Neighbours;
+		for (const FString& Line : Lines)
+		{
+			FString List = Line.TrimStart();
+			if (!List.RemoveFromStart(TEXT("vecinos: ")))
+			{
+				continue;
+			}
+			int32 Hint = List.Find(FString(TEXT(" (")) + FString::Chr(static_cast<TCHAR>(0x00AB)));
+			TArray<FString> Each;
+			(Hint > 0 ? List.Left(Hint) : List).ParseIntoArray(Each, *Dot);
+			for (const FString& One : Each)
+			{
+				FString Number;
+				FString Name;
+				if (One.Split(TEXT(" "), &Number, &Name) && Number.IsNumeric())
+				{
+					Neighbours.Emplace(Number, Name);
+				}
+			}
+		}
+		// The buttons of a theft: what to do; then with whom; and for asking around, who goes.
+		const auto Actions = [&](const FString& Theft)
+		{
+			UWrapBox* Verbs = Row();
+			for (const TCHAR* Key : {TEXT("robo_acusar"), TEXT("robo_ver-ganado"), TEXT("robo_preguntar")})
+			{
+				const FName Name(Key + 5); // the order: without "robo_"
+				const bool bOn = Desk.Pick.Theft == Theft && Desk.Pick.Verb == Name;
+				const bool bGoes = Desk.bSheGoes && Name == FName(TEXT("preguntar"));
+				Button(*Verbs, LabelString(bGoes ? TEXT("robo_preguntar_tu") : Key), bOn, [Choose = Desk.Choose, Theft, Name, bOn]()
+				{
+					Choose(bOn ? FTheftPick() : FTheftPick{Theft, Name, FString()});
+				});
+			}
+			Button(*Verbs, LabelString(TEXT("robo_dejarlo")), false, [Send = Desk.Send, Theft]() { Send(TEXT("dejarlo ") + Theft); });
+			if (Desk.Pick.Theft != Theft || Desk.Pick.Verb.IsNone())
+			{
+				return;
+			}
+			const bool bAsk = Desk.Pick.Verb == FName(TEXT("preguntar")) && !Desk.bSheGoes; // then, who goes
+			const FString Verb = Desk.Pick.Verb.ToString();
+			AddV(Box, Text(Tree, LabelString(TEXT("robo_a_quien")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+			UWrapBox* Whom = Row();
+			for (const TPair<FString, FString>& One : Neighbours)
+			{
+				const FString Number = One.Key;
+				Button(*Whom, One.Value, Desk.Pick.Neighbour == Number, [Choose = Desk.Choose, Send = Desk.Send, Theft, Verb, Number, bAsk]()
+				{
+					if (bAsk)
+					{
+						Choose({Theft, FName(*Verb), Number});
+						return;
+					}
+					const FString Command = Verb + TEXT(" ") + Theft + TEXT(" ") + Number;
+					Choose(FTheftPick());
+					Send(Command);
+				});
+			}
+			if (!bAsk || Desk.Pick.Neighbour.IsEmpty())
+			{
+				return;
+			}
+			AddV(Box, Text(Tree, LabelString(TEXT("robo_quien_va")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+			UWrapBox* Who = Row();
+			for (const TPair<int32, FString>& Person : Desk.Goers)
+			{
+				const int32 Id = Person.Key;
+				Button(*Who, Person.Value, false, [Choose = Desk.Choose, Send = Desk.Send, Theft, Id, Neighbour = Desk.Pick.Neighbour]()
+				{
+					const FString Command = FString::Printf(TEXT("preguntar %d "), Id) + Theft + TEXT(" ") + Neighbour;
+					Choose(FTheftPick());
+					Send(Command);
+				});
+			}
+		};
+		bool bUnknown = false;  // under "ROBOS SIN AVERIGUAR"
+		FString Case;           // the theft whose lines are being written, to put its buttons after them
+		TArray<FString> Plain;
+		const auto Flush = [&]()
+		{
+			Desk.AddLines(Plain);
+			Plain.Reset();
+			if (!Case.IsEmpty() && bUnknown && (!Desk.bSheGoes || Desk.Hers.Contains(FCString::Atoi(*Case))))
+			{
+				Actions(Case);
+			}
+			Case.Reset();
+		};
+		for (const FString& Line : Lines)
+		{
+			const FString Trimmed = Line.TrimStart();
+			const int32 Indent = Line.Len() - Trimmed.Len();
+			FString Number;
+			FString Rest;
+			const bool bCase = Indent == 2 && Trimmed.Split(Dot, &Number, &Rest) && Number.IsNumeric();
+			if (Indent <= 2 && (bCase || !Case.IsEmpty()))
+			{
+				Flush();
+			}
+			if (Indent == 0)
+			{
+				bUnknown = Trimmed.StartsWith(TEXT("ROBOS SIN AVERIGUAR"), ESearchCase::CaseSensitive);
+			}
+			if (Trimmed.Contains(TEXT("<robo>")) || Trimmed.StartsWith(TEXT("vecinos: ")))
+			{
+				continue; // what to type: the buttons above
+			}
+			if (bCase)
+			{
+				Case = Number;
+			}
+			Plain.Add(Line);
+			const FString GoFor = TEXT("ir-a-por ") + Case;
+			if (!Case.IsEmpty() && !bUnknown && !Desk.bSheGoes && Trimmed.Contains(GoFor))
+			{
+				Desk.AddLines(Plain);
+				Plain.Reset();
+				Button(*Row(), LabelString(TEXT("robo_ir_a_por")), false, [Send = Desk.Send, GoFor]() { Send(GoFor); });
+			}
+		}
+		Flush();
+	}
+
 	bool IsTabular(const FString& Line)
 	{
 		return Runs(Line.TrimStart(), 3).Num() >= 3;

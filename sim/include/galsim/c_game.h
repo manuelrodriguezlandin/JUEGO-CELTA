@@ -148,7 +148,7 @@ size_t galsim_game_warning_text(const galsim_game* game, uint32_t index, char* o
 #define GALSIM_PANEL_ORDERS 19u  /* «mis-ordenes» */
 #define GALSIM_PANEL_PLAN 20u    /* «plan» (with the neighbours) */
 #define GALSIM_PANEL_SITES 21u   /* «sitios»: the card of the huts to place as the orders of today leave it */
-#define GALSIM_PANEL_THEFTS 22u  /* «robos»: what is known of each theft and who can be asked (with the neighbours) */
+#define GALSIM_PANEL_THEFTS 22u  /* «robos»: what is known of each theft and who can be asked (with the neighbours); also in Una vida */
 size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* out, size_t capacity);
 
 /*
@@ -470,7 +470,7 @@ typedef struct galsim_life {
     uint32_t approaches; /* who came up in this slot: galsim_game_life_approach 0..approaches-1 */
     uint32_t talks;      /* chats of today so far: galsim_game_life_talk 0..talks-1 (their number) */
     uint32_t cards;      /* while choosing: the cards of «¿Quién eres?» */
-    uint32_t reserved;
+    uint32_t thefts;     /* Una vida: thefts of her house, not known yet, that she decides on: galsim_game_life_theft */
 } galsim_life; /* 56 bytes */
 /* 1 and the state in `out` in Una vida and in El comun with somebody led; else 0. */
 int galsim_game_life(const galsim_game* game, galsim_life* out);
@@ -481,6 +481,10 @@ int galsim_game_life(const galsim_game* game, galsim_life* out);
 const galsim_world* galsim_game_life_world(galsim_game* game);
 /* The person of card `index` («elegir index+1»); 0 if none. */
 uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);
+
+/* The number of the theft `index` (0..thefts-1) she can look into, as GALSIM_PANEL_THEFTS lists them:
+ * «acusar <theft> <neighbour>», «ver-ganado ...», «preguntar ...» (she goes), «dejarlo <theft>»; 0 if none. */
+uint32_t galsim_game_life_theft(const galsim_game* game, uint32_t index);
 
 /* Who came up to her in the slot being lived (the core's approach_code). */
 #define GALSIM_APPROACH_CARE_FOR_ME 1u /* «Quédate hoy conmigo»: «hacer cuidar» to stay */

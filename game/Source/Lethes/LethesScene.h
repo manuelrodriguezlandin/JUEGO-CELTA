@@ -92,6 +92,10 @@ public:
 
 	ALethesSky* GetSky() const { return DayLight; }
 
+	// "Ir alli" of the map of the person (menus.md 20.3), with the text's «ir <place>»: once her slot is at that place of
+	// the agenda, she is put at that site of it ("" where she would go by herself), with a blink, until the slot ends.
+	void SendLed(FName Place, FName Site);
+
 	// A hut where somebody sleeps today, or none yet.
 	ALethesHut* AnyLivedIn() const;
 
@@ -137,6 +141,9 @@ private:
 
 	int32 Talker = 0;     // in Una vida, who came to talk to her in this slot: in front of her
 	FVector TalkerAt = FVector::ZeroVector;
+	FName LedPlace;       // where the map sent the one led in this slot
+	FName LedSite;
+	bool bLedGoes = false; // not there yet
 	TSet<int32> AsleepIn; // works where somebody sleeps now (SyncPeople)
 	TSet<int32> LivedIn; // works where somebody sleeps (SyncHuts)
 	TMap<int32, int32> LivedSince; // by work: the first day somebody slept there (the smoke of its hearth)

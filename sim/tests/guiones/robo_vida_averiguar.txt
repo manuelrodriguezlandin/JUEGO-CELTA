@@ -1,0 +1,21 @@
+# Averiguar un robo en «Una vida» por la interfaz C (P1449): semilla 9, eres Veroblius, que
+# encabeza su casa. La segunda noche (robo-forzado, solo --pruebas) se llevan dos cabras y no
+# se sabe quién fue: desde el alba lo decide él, y lo pregunta. La prueba
+# texto_interfaz_robo_vida_averiguar mira que la interfaz dé el número de ese robo.
+llevar Veroblius
+seguir
+seguir
+perseguir dejar
+dormir
+robo-forzado Veroblius
+dormir
+seguir
+robos
+preguntar 2 1
+seguir
+seguir
+dormir
+seguir
+robos
+dejarlo 2
+fin

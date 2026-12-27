@@ -1394,6 +1394,10 @@ struct GALSIMRUNTIME_API FGalSimLife
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bDead = false;
 
+	// The thefts of her house, not known yet, that she decides on (their numbers in «robos», EGalSimSheet::Thefts).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Thefts;
+
 	// The last view (slot or night), part by part: 0 header, 1 scene, 2 expected, 3 dawn, 4 state, 5 people, 6 prompt.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 ViewNumber = 0;
@@ -1505,7 +1509,7 @@ struct GALSIMRUNTIME_API FGalSimZone
 	bool bStopped = false;
 };
 
-// The zones of El comun with the text's words, to paint and mark them on the ground (empty in Una vida).
+// The zones of El comun with the text's words, to paint and mark them on the ground (in Una vida, only SiteNames).
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimZonesView
 {

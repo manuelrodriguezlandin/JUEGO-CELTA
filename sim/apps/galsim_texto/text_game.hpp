@@ -365,6 +365,10 @@ public:
     std::string trade_offer_answer(std::size_t answer) const;
     const LifeSystem::Approach* lend_asked() const;
     bool lead_stop_now() const { return lead_stop_today(); }
+    // The thefts of her house not known yet, by number, that the person lived decides on in Una vida (P1449).
+    std::vector<std::uint32_t> thefts_to_decide() const;
+    // «robos» for a panel: reading it does not use up what the text says only the first time (P1608).
+    bool thefts_sheet(std::ostream& out) const;
     bool visit_leaving() const noexcept { return visit_leaving_; }
     // The sheets of the gestor: a person (her line of «gente», her agenda of
     // today and «oficios <n.º>») and a house (its line of «gente», its people

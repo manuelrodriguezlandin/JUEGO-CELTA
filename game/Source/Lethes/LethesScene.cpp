@@ -954,6 +954,13 @@ int32 ALethesScene::SpeakerOf(const FGalSimLife& Life)
 	return Who;
 }
 
+void ALethesScene::SendLed(FName Place, FName Site)
+{
+	LedPlace = Place;
+	LedSite = Site;
+	bLedGoes = true;
+}
+
 void ALethesScene::BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, const FLethesPlaces& Places)
 {
 	const int32 Who = SpeakerOf(Snapshot.Life);
@@ -1068,12 +1075,30 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			}
 		}
 		Yaw = Turned;
+		bool bSent = false;
+		if (bLife && Actor->IsLed() && !LedPlace.IsNone())
+		{
+			if (bNewPhase || bNewDay)
+			{
+				LedPlace = NAME_None;
+				bLedGoes = false;
+			}
+			else if (Evening != nullptr && Evening->PlaceLabel == LedPlace)
+			{
+				if (const FLethesArea* Sent = Places.Site(LedSite))
+				{
+					Target = Places.PointIn(*Sent, static_cast<uint32>(Person.Id), 800.0);
+				}
+				bSent = bLedGoes;
+				bLedGoes = false;
+			}
+		}
 		Taken.Add(FVector2D(Target.X, Target.Y));
 		Actor->SetFacing(Yaw);
 		Actor->SetGesture(AnimationFor(Gesture, bBench));
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
-		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay : bFar)), bFast && bFar, Places);
+		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);
 		Actor->SetTool(Object);
 	}
 	if (bLife)

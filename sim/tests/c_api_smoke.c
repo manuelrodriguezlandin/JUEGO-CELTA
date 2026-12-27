@@ -114,7 +114,7 @@ _Static_assert(offsetof(galsim_larder_projection, hi) == 248 && offsetof(galsim_
                "galsim_larder_projection layout changed");
 /* Block 5 (Una vida). */
 _Static_assert(sizeof(galsim_life) == 56, "galsim_life layout changed");
-_Static_assert(offsetof(galsim_life, person) == 8 && offsetof(galsim_life, reserved) == 52, "galsim_life layout changed");
+_Static_assert(offsetof(galsim_life, person) == 8 && offsetof(galsim_life, thefts) == 52, "galsim_life layout changed");
 _Static_assert(sizeof(galsim_approach) == 24 && offsetof(galsim_approach, answers) == 20, "galsim_approach layout changed");
 _Static_assert(sizeof(galsim_talk) == 24 && offsetof(galsim_talk, flags) == 20, "galsim_talk layout changed");
 _Static_assert(sizeof(galsim_view) == 72, "galsim_view layout changed");

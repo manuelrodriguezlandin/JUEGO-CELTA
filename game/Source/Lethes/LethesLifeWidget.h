@@ -14,6 +14,7 @@
 #include "Blueprint/UserWidget.h"
 
 #include "GalSimTypes.h"
+#include "LethesUi.h"
 
 #include "LethesLifeWidget.generated.h"
 
@@ -39,6 +40,8 @@ public:
 	// Q: the wheel opens or closes (menus.md 20.7).
 	void ToggleWheel();
 
+	TFunction<void()> OpenMap; // "Ir a..." of the wheel (ALethesHud)
+
 	bool IsWheelOpen() const { return bWheelOpen; }
 
 	// E (P52): the wheel open on that person, with what can be said to her.
@@ -59,6 +62,11 @@ public:
 	bool IsStopOpen() const { return bStopOpen; }
 	void SayStop(const FString& Command); // a button of the card
 
+	// R: the thefts of her house, when she heads it (P1449): what is known of each and what to do about it.
+	void ToggleThefts();
+	bool IsTheftsOpen() const { return bTheftsOpen; }
+	void PickTheft(const LethesUi::FTheftPick& Pick);
+
 protected:
 	virtual void NativeOnInitialized() override;
 	virtual FReply NativeOnMouseMove(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
@@ -67,6 +75,7 @@ protected:
 private:
 	void Send(const FString& Command);
 	void Rebuild(const FGalSimSnapshot& Snapshot);
+	void AddThefts(const FGalSimSnapshot& Snapshot);
 	void BuildWheel();
 	void ShowWheelHover(int32 Sector);
 	int32 SectorAt(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) const;
@@ -87,6 +96,9 @@ private:
 	FString LookedShown;
 	bool bPointShown = false;
 	bool bStopOpen = false;
+	bool bTheftsOpen = false;
+	LethesUi::FTheftPick TheftPick;
+	TArray<FString> TheftLines; // as shown: another reading of «robos» rebuilds the card
 	TArray<FString> StopSaid;
 	int32 StopSaidView = -1;
 	int32 StopView = -1; // the view whose card was put away

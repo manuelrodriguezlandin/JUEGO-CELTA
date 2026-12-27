@@ -23,6 +23,7 @@
 
 class ULethesHudWidget;
 class ULethesLifeWidget;
+class ULethesMapWidget;
 class ULethesSitesWidget;
 class ULethesZonesWidget;
 class ALethesSites;
@@ -87,6 +88,7 @@ private:
 	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
 	void HandleMouse(double Now);
 	void HandleKeys();
+	void ToggleMap(); // M in Una vida, or "Ir a..." of the wheel
 	void TickSites(const FGalSimSnapshotPtr& Snapshot);
 	int32 SiteAt(const FVector2D& Mouse) const;
 	void TickZones(const FGalSimSnapshotPtr& Snapshot);
@@ -103,6 +105,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ULethesLifeWidget> Life;
+
+	UPROPERTY()
+	TObjectPtr<ULethesMapWidget> Map;
 
 	UPROPERTY()
 	TObjectPtr<ULethesSitesWidget> SitesPanel;
@@ -130,6 +135,8 @@ private:
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
+	bool bMapOpen = false;
+	int32 MapView = -1; // the view it was opened in: another one closes it
 	int32 LastLed = 0;
 	FKey TourKey = EKeys::Invalid; // held by the tour ("tecla:W:2")
 	double TourKeyUntil = 0.0;

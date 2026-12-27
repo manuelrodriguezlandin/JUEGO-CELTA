@@ -61,6 +61,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.trade = (flags & GALSIM_GAME_TRADE) != 0U;
     options.founding.outside = (flags & GALSIM_GAME_OUTSIDE) != 0U;
     options.founding.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
+    options.details = (flags & GALSIM_GAME_TEST) != 0U;
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;
 }
@@ -292,6 +293,10 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
         case GALSIM_SHEET_PERSON: any = t.person_sheet(id, text); break;
         case GALSIM_SHEET_HOUSE: any = t.house_sheet(id, text); break;
         case GALSIM_SHEET_LARDER: any = !t.life_mode() && t.larder_sheet(id, text); break;
+        case GALSIM_PANEL_THEFTS:
+            // Also in Una vida (P1449): who heads the house robbed looks into them.
+            any = t.life_mode() == (t.led() != galsim::kNobody) && t.thefts_sheet(text);
+            break;
         case GALSIM_SHEET_HERD: any = !t.life_mode() && t.herd_sheet(id, text); break;
         default: {
             // The panels are the text's own commands (read only), in El común without a led person.
@@ -310,7 +315,6 @@ size_t galsim_game_sheet(galsim_game* game, uint32_t kind, uint32_t id, char* ou
                 case GALSIM_PANEL_ORDERS: command = "mis-ordenes"; break;
                 case GALSIM_PANEL_PLAN: command = "plan"; break;
                 case GALSIM_PANEL_SITES: command = "sitios"; break;
-                case GALSIM_PANEL_THEFTS: command = "robos"; break;
                 default: return 0;
             }
             if (t.led() != galsim::kNobody || t.life_mode()) return 0;
@@ -869,6 +873,7 @@ int galsim_game_life(const galsim_game* game, galsim_life* out) {
     r.flags |= n.copy->people().all()[t.led() - 1].is_dead() ? GALSIM_LIFE_DEAD : 0U;
     r.approaches = static_cast<uint32_t>(slot_approaches(t, n).size());
     r.talks = static_cast<uint32_t>(heard_talks(t, n).size());
+    r.thefts = static_cast<uint32_t>(t.thefts_to_decide().size());
     *out = r;
     return 1;
 }
@@ -888,6 +893,12 @@ uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index) {
     if (game == nullptr || !game->game->life_mode()) return 0;
     const std::vector<galsim::PersonId> cards = game->game->life_cards();
     return index < cards.size() ? static_cast<uint32_t>(cards[index]) : 0U;
+}
+
+uint32_t galsim_game_life_theft(const galsim_game* game, uint32_t index) {
+    if (game == nullptr) return 0;
+    const std::vector<std::uint32_t> numbers = game->game->thefts_to_decide();
+    return index < numbers.size() ? numbers[index] : 0U;
 }
 
 int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_approach* out) {

@@ -79,6 +79,7 @@ typedef struct tally {
     uint32_t wheels; /* approaches with answers listed in the view (the wheel) */
     uint32_t cuts;
     uint32_t lead_stops;
+    uint32_t thefts; /* looked into by who heads the house robbed, in Una vida */
     uint32_t answered;
     /* P1297, P1298: the news with who they are about, of a house, joined, grave. */
     uint32_t news_who;
@@ -262,6 +263,19 @@ static void check_life(galsim_game* game, const char* written, uint64_t* last_vi
     if ((life.flags & GALSIM_LIFE_LEAD_STOP) != 0u) {
         EXPECT(strstr(written, "Encabezas tú.") != NULL);
         ++t->lead_stops;
+    }
+    EXPECT((life.flags & GALSIM_LIFE_COMMON) == 0u || life.thefts == 0u);
+    EXPECT(galsim_game_life_theft(game, life.thefts) == 0u);
+    if (life.thefts > 0u) {
+        /* Each one, with its number, under the thefts not known yet. */
+        EXPECT(galsim_game_sheet(game, GALSIM_PANEL_THEFTS, 0, line, TEXT_MAX) > 0);
+        EXPECT(strncmp(line, "ROBOS SIN AVERIGUAR", strlen("ROBOS SIN AVERIGUAR")) == 0);
+        for (i = 0; i < life.thefts; ++i) {
+            char head[32];
+            snprintf(head, sizeof head, "\n  %u · ", (unsigned)galsim_game_life_theft(game, i));
+            EXPECT(strstr(line, head) != NULL);
+            ++t->thefts;
+        }
     }
     for (i = 0; i < life.approaches; ++i) {
         galsim_approach a;
@@ -1003,8 +1017,8 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
         EXPECT(t.reports > 1u);
     }
     printf("c_game_sequence --guion: %u reports, %u news lines; %u views, %u approaches (%u with answers), %u cuts, "
-           "%u stops of a theft she leads; %d failures\n",
-           t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, failures);
+           "%u stops of a theft she leads, %u thefts to look into; %d failures\n",
+           t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, t.thefts, failures);
     if (larder_seen.cards + larder_seen.points + larder_seen.counts > 0u) {
         printf("c_game_sequence --guion, the larder (D5): %u cards, %u items, %u bars, %u chart points, %u days ahead, %u counts, "
                "%u pulls read and found in the text\n",
@@ -1156,7 +1170,7 @@ int main(int argc, char** argv) {
     memset(&t, 0, sizeof t);
 
     if (argc >= 5 && strcmp(argv[1], "--guion") == 0 && strcmp(argv[3], "--salida") == 0) {
-        /* galsim_texto's options: --seed N, --modo vida, --sin-vecinos. */
+        /* galsim_texto's options: --seed N, --modo vida, --sin-vecinos, --pruebas. */
         uint64_t seed = 42u;
         uint32_t flags = GALSIM_GAME_TEXT;
         int a;
@@ -1167,6 +1181,8 @@ int main(int argc, char** argv) {
                 flags = strcmp(argv[++a], "vida") == 0 ? flags | GALSIM_GAME_LIFE : flags & ~GALSIM_GAME_LIFE;
             } else if (strcmp(argv[a], "--sin-vecinos") == 0) {
                 flags &= ~GALSIM_GAME_NEIGHBOURS;
+            } else if (strcmp(argv[a], "--pruebas") == 0) {
+                flags |= GALSIM_GAME_TEST;
             } else {
                 fprintf(stderr, "unknown option %s\n", argv[a]);
                 return 2;

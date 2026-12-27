@@ -211,6 +211,14 @@ Está en `tareas-pc.md` §3.11.
 - **`IsLife()`** es «se vive el día en una persona» (Una vida o llevada en El común); `IsLedInCommon()`, solo lo segundo.
 - **Lo comprueba** `texto_interfaz_llevar` (`sim/tests/guiones/llevar.txt`).
 
+### Averiguar un robo en Una vida y el mapa de la persona (sesión del portátil, 27-12-2026)
+
+- **Interfaz C, solo se añade.** `GALSIM_PANEL_THEFTS` se lee también en Una vida; `galsim_life::thefts` (el antiguo `reserved`; sigue en 56 bytes) es cuántos robos sin averiguar decide ella, porque encabeza la casa robada (P1449), y `galsim_game_life_theft` da sus números. `TextGame::thefts_to_decide` es la única definición. Leer ese panel ya no gasta el «(«postura» dice por qué)» que el texto dice una vez (`thefts_sheet`).
+- **`GALSIM_GAME_TEST`** (solo `galsim_game_create`) es `--pruebas` del texto. En Unreal, `primera.ps1 -Pruebas`: sirve para ver a voluntad algo raro (`robo-forzado`). `c_game_sequence --guion` acepta `--pruebas`; la prueba nueva es `texto_interfaz_robo_vida_averiguar`.
+- **Los botones de un robo** son de `LethesUi::AddThefts` (con `FTheftDesk`): los comparten la pestaña Robos de El común y la tarjeta de Una vida (R).
+- **El mapa** (`ULethesMapWidget`; M o «Ir a…» de la rueda). Los dibujos los hace `python3 tools/unreal/mapa_persona.py` (biblioteca estándar, menos de un minuto) en `game/Fuentes/Mapa` con el relieve, las capas del suelo y los caminos del propio juego, y se leen al abrirlo, sin importar nada en el editor. Si cambian esos datos, se vuelve a pasar (`--comprobar` lo dice). Los nombres son los del texto (`FGalSimZonesView::SiteNames`, que ahora llega también en Una vida).
+- **«Ir allí»** es la orden «ir <lugar>» del texto; `ALethesScene::SendLed` la pone en el sitio elegido de ese lugar cuando el núcleo ya la tiene allí, hasta que acaba la franja.
+
 ## Capa de juego de U1–U2 (Antía, 22-12-2026; decisiones 0081 y 0082)
 
 **Qué se adelanta en la nube:** la capa que pinta el castro con las piezas de verdad, para que en el portátil solo quede compilar, importar, probar y ajustar. Todo va en el módulo de juego `Lethes`; el hilo del juego solo lee la foto del día (0041) y nunca llama al núcleo.

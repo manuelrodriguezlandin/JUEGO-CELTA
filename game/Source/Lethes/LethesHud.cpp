@@ -24,6 +24,7 @@
 #include "LethesHudWidget.h"
 #include "LethesHut.h"
 #include "LethesLifeWidget.h"
+#include "LethesMapWidget.h"
 #include "LethesPerson.h"
 #include "LethesPlaces.h"
 #include "LethesScene.h"
@@ -77,6 +78,23 @@ void ALethesHud::BeginPlay()
 		Life->SetHud(this);
 		Life->AddToViewport(10);
 		Life->SetVisibility(ESlateVisibility::Collapsed);
+		Life->OpenMap = [this]() { ToggleMap(); };
+	}
+	Map = CreateWidget<ULethesMapWidget>(Player, ULethesMapWidget::StaticClass());
+	if (Map != nullptr)
+	{
+		Map->AddToViewport(12);
+		Map->SetVisibility(ESlateVisibility::Collapsed);
+		Map->Close = [this]() { ToggleMap(); };
+		Map->Go = [this](FName Place, FName Site)
+		{
+			if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene)
+			{
+				Scene->SendLed(Place, Site);
+			}
+			GetSim()->SendCommand(TEXT("ir ") + Place.ToString());
+			ToggleMap();
+		};
 	}
 	UE_LOG(LogTemp, Log, TEXT("Lethes: interfaz en C++ (gestor %s, una vida %s; game/Datos/interfaz.json)"),
 		Gestor != nullptr ? TEXT("si") : TEXT("NO"), Life != nullptr ? TEXT("si") : TEXT("NO"));
@@ -125,6 +143,10 @@ void ALethesHud::Tick(float DeltaSeconds)
 			ZoneSite = -1;
 			TickZones(Sim->GetSnapshot()); // the zones off the ground
 		}
+		if (!bLife && bMapOpen)
+		{
+			ToggleMap();
+		}
 		bWasLife = bLife;
 		Gestor->SetVisibility(bLife ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
 		Life->SetVisibility(bLife ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
@@ -138,7 +160,16 @@ void ALethesHud::Tick(float DeltaSeconds)
 		if (Pawn != nullptr && Snapshot.IsValid())
 		{
 			Pawn->Embody(Snapshot->Life.bChoosing ? 0 : Snapshot->Life.Person);
-			Pawn->SetCursorFree(Life->IsWheelOpen() || Life->IsStopOpen());
+			if (bMapOpen && (Pawn->GetEmbodiedId() == 0 || Snapshot->Life.ViewNumber != MapView))
+			{
+				ToggleMap();
+			}
+			FVector Where;
+			if (bMapOpen && WhereIs(EGalSimSheet::Person, Pawn->GetEmbodiedId(), Where))
+			{
+				Map->MoveHer(Where, Pawn->GetActorRotation().Yaw);
+			}
+			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen());
 			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
 			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
 			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
@@ -157,6 +188,12 @@ void ALethesHud::Tick(float DeltaSeconds)
 	}
 	// What the worker reads each day for the interface (the open sheet and panel, the assembly).
 	TArray<FGalSimSheetKey> Keys = bLife ? TArray<FGalSimSheetKey>() : Gestor->WatchedSheets();
+	if (bLife && Life->IsTheftsOpen())
+	{
+		FGalSimSheetKey Thefts;
+		Thefts.Kind = EGalSimSheet::Thefts;
+		Keys.Add(Thefts);
+	}
 	if (SiteHouse != 0)
 	{
 		FGalSimSheetKey Card;
@@ -178,6 +215,30 @@ void ALethesHud::Tick(float DeltaSeconds)
 	HandleMouse(Now);
 	HandleKeys();
 	Tour(Now);
+}
+
+void ALethesHud::ToggleMap()
+{
+	UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	const ALethesCameraPawn* Pawn = CameraPawn();
+	if (Map == nullptr || (!bMapOpen && (!Snapshot.IsValid() || !Sim->IsLife() || Pawn == nullptr || Pawn->GetEmbodiedId() == 0)))
+	{
+		return;
+	}
+	bMapOpen = !bMapOpen;
+	Map->SetVisibility(bMapOpen ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	Life->SetVisibility(bMapOpen ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	if (bMapOpen)
+	{
+		if (Life->IsWheelOpen())
+		{
+			Life->ToggleWheel();
+		}
+		MapView = Snapshot->Life.ViewNumber;
+		const FGalSimPerson* Her = Snapshot->People.FindByPredicate([&Snapshot](const FGalSimPerson& One) { return One.Id == Snapshot->Life.Person; });
+		Map->Open(Snapshot, FLethesPlaces::Get(Sim->GetDataDirectory()), Her != nullptr ? Her->Name : FString());
+	}
 }
 
 bool ALethesHud::HasSites() const
@@ -497,6 +558,40 @@ void ALethesHud::Tour(double Now)
 		else if (Step == TEXT("robo"))
 		{
 			Life->SayStop(Rest.Replace(TEXT("_"), TEXT(" "))); // robo:perseguir_ya, a button of the card of a theft
+		}
+		else if (Step == TEXT("mapa") && Map != nullptr)
+		{
+			// mapa opens or closes it; mapa:castro, that view; mapa:vado, that place chosen; mapa:vado:ir, "Ir alli".
+			if (First.IsEmpty())
+			{
+				ToggleMap();
+			}
+			else if (First == TEXT("castro") || First == TEXT("alrededores"))
+			{
+				Map->ShowView(FName(*First));
+			}
+			else if (Second == TEXT("ir"))
+			{
+				const FLethesArea* Area = FLethesPlaces::Get(Sim->GetDataDirectory()).Site(FName(*First));
+				Map->Go(Area != nullptr ? Area->Place : FName(*First), Area != nullptr ? Area->Id : FName());
+			}
+			else
+			{
+				Map->Pick(FName(*First));
+			}
+		}
+		else if (Step == TEXT("robos"))
+		{
+			TArray<FString> Picked; // robos, the card; robos:1:preguntar, whom to ask about the theft 1
+			Rest.ParseIntoArray(Picked, TEXT(":"));
+			if (!Life->IsTheftsOpen() || Picked.Num() < 2)
+			{
+				Life->ToggleThefts();
+			}
+			if (Picked.Num() >= 2)
+			{
+				Life->PickTheft({Picked[0], FName(*Picked[1]), FString()});
+			}
 		}
 		else if (Step == TEXT("respuesta"))
 		{
@@ -1194,6 +1289,15 @@ void ALethesHud::HandleKeys()
 	}
 	if (Sim->IsLife())
 	{
+		if (Pressed(EKeys::M) || (bMapOpen && Pressed(EKeys::Escape)))
+		{
+			ToggleMap();
+			return;
+		}
+		if (bMapOpen)
+		{
+			return; // the keys of her day wait
+		}
 		if (Pressed(EKeys::Q))
 		{
 			Life->ToggleWheel();
@@ -1201,6 +1305,10 @@ void ALethesHud::HandleKeys()
 		if (Pressed(EKeys::F))
 		{
 			Life->Follow();
+		}
+		if (Pressed(EKeys::R) || (Pressed(EKeys::Escape) && Life->IsTheftsOpen()))
+		{
+			Life->ToggleThefts();
 		}
 		if (Pressed(EKeys::Escape) && Life->IsWheelOpen())
 		{

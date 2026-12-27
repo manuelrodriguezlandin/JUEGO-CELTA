@@ -138,6 +138,26 @@ namespace LethesUi
 	// Those as a question, a row of buttons (the ones said, marked) and the note. SayTheft keeps the last said of a line.
 	void AddTheftChoices(UWidgetTree& Tree, UVerticalBox& Box, const FString& Line, const TArray<FString>& Said, TFunction<void(const FString&)> Send);
 	void SayTheft(TArray<FString>& Said, const FString& Command);
+	// The panel «robos» with buttons: under each theft not known yet, what to do («acusar», «ver-ganado», «preguntar»,
+	// «dejarlo»), then with which neighbour and, for asking around, who goes; «ir-a-por» on the known ones. The words
+	// and the numbers are the text's. bSheGoes: Una vida, where she goes herself and decides only on the thefts in Hers.
+	struct FTheftPick
+	{
+		FString Theft;     // its number; empty: nothing being chosen
+		FName Verb;
+		FString Neighbour; // its number in the text's list
+	};
+	struct FTheftDesk
+	{
+		FTheftPick Pick;
+		TArray<TPair<int32, FString>> Goers;
+		bool bSheGoes = false;
+		TArray<int32> Hers;
+		TFunction<void(const FTheftPick&)> Choose; // rebuilds the panel with it
+		TFunction<void(const FString&)> Send;
+		TFunction<void(const TArray<FString>&)> AddLines; // writes the text's lines in the box
+	};
+	void AddThefts(UWidgetTree& Tree, UVerticalBox& Box, const TArray<FString>& Lines, const FTheftDesk& Desk);
 	// A line whose columns are aligned with spaces (three or more together after its indent).
 	bool IsTabular(const FString& Line);
 

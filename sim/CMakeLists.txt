@@ -313,7 +313,7 @@ if(GALSIM_BUILD_TESTS)
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
     # Block 5 (Una vida): the same with the scripts of Una vida, with their options.
-    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30 mesa,--sin-vecinos,--seed,5)
+    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 robo_vida_averiguar,--seed,9,--pruebas pleito,--seed,9 balde_alba,--seed,30 mesa,--sin-vecinos,--seed,5)
       string(REPLACE "," ";" _parts "${vida}")
       list(POP_FRONT _parts guion)
       add_test(NAME texto_interfaz_${guion}
