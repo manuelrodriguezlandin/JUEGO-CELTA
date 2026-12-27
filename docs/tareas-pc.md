@@ -63,7 +63,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - la cinta de lana;
   - barba rala de 17 a 24 años;
   - el sayo al hombro derecho;
-  - el manto gris más cálido y solo cuando toca (P1799);
+  - el manto gris más cálido y solo cuando toca (P1799: los casos exactos los ha dado Roi en `provisionales.md`; se pone o se quita al cambiar de franja, fuera de cámara);
   - el cuchillo corto en vaina parda, en la mitad de los hombres y una de cada cuatro mujeres;
   - «retama», nunca «xesta», en pantalla;
   - `queiroga` → `brecina`;
