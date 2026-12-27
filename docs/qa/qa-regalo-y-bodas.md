@@ -189,6 +189,8 @@ _27-12-2026, rama `claude/qa-regalo-bodas-arreglos-2`, con las decisiones de Roi
 - 0093 dio 1 al principio: alguien que vino por una boda acabó en Alto do Castro y volvió como llegada por parentesco (semilla 3007). Ahora las llegadas nunca toman a nadie de una boda (`ArrivalsSystem::set_weddings`) y da 0.
 - `galsim_economy_criteria --e4 --semillas 60 --pares 20`: E-M30 −24 % (42/55, igual que antes, porque la tanda «regala» da un regalo grande, 0,5); E-M30-p −16 % (46/55); R3 0 de 1 743 votaciones; AS1, AP1–AP8, E-M31, E-M32, E-M36 y E-M37 cumplen. **E-M30-c no cumple: −27 % (40/55; pide de −28 a −45)**, igual en la base de esta rama sin mis cambios (9e275f6), así que no viene de aquí; en el ADR 0092 daba −30 % (38/54).
 
+**Pruebas:** `ctest` 242 de 242 en `debug` y en `sanitize` (ASan/UBSan); `python3 tools/validar_datos.py`, válidos.
+
 **Huellas.** Las de oro no cambian. Cambian las partidas con bodas (quién encabeza, las bodas entre vecinos con otra probabilidad) y las que tienen un regalo que no es grande (el lazo de 0,5 pasa a 0,8 o 0,6). Ninguna partida guardada cambia de formato.
 
 **Queda:** con ganado, una casa puede salir «ganado de sobra · nada: no le sobran cerdos» (el estado y lo que puede dar de esa especie se cuentan distinto: por cabezas enteras sobre la raya J). No lo he visto con ovejas ni con grano, que es lo que pide el criterio.
