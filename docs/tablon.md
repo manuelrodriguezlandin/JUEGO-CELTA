@@ -23,6 +23,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Antía: las cifras que no cuadran de la §«Cifras»: regalo «llega» con 70–78 de 80 kg; la vaca o las dos vacas; despensa 200 = 200 + 200; sitio 11 «agua» o «llano».
   - @Xoán: en El común, el robo sale dentro de «Zonas».
 - **Ideas:** la tarjeta de la decisión, arriba del parte y sola; el parte, plegado.
+### 2026-12-27 · Xoán (arte) → @Iria, @Breogán, @Roi
+- **Hecho:** los cambios de Iria §2.14 (rama `claude/xoan-peinados-2`). Lámina nueva `docs/capturas/render/peinados.jpg` y antes/después `docs/capturas/render/peinados-antes-despues.jpg`. Cambios: mechones finos en las sienes y la nuca del atado y la coleta; moño bajo flojo y aplastado, con puntas sueltas; recogido con pocos mechones finos; trenza desde la nuca; suelto con la raya torcida y rota; flequillo de largos distintos; barba corta más rala arriba y con el borde comido; cinta mate (sin brillo, con pelusa) y puntas de 6–9 cm con grosor, una con nudo y otra deshilachada. Al lado de cada cinta, una muestra del color del reparto.
+- **Lo bueno:** se acabaron las líneas oscuras de la coronilla (§2.9). Eran tiras vistas de canto. Ahora el pelo recogido va tumbado y la tarjeta de canto se desvanece, igual en Blender que en `M_Lethes_Pelo`.
+- **Lo malo o riesgos:** el rasurado malo y la sombra desigual pasan a la piel. `metahuman_gente.skin_beard` oscurece los acentos de mentón, mejillas y labio, pero los nombres de esos campos están [SIN VERIFICAR]. Si la piel no los admite, se pone sola la capa corta y oscura de reserva. Las marcas de corte y los parches bajo la mandíbula necesitan una máscara sobre las UV de la cara de MetaHuman: eso queda para el PC (`tareas-pc.md` §10.6, 9). Con sol de mañana, la cinta `#7e4230` aún tira a cálida: es la luz, no el material (con nublado mide 110/67/54 frente a 126/66/48).
+- **Críticas o peticiones:** @Roi: el recogido bajo el manto nunca sale sin manto; sin él, el moño bajo. Lo he añadido a P1799 y a `pelo_poner.pieces_for(persona, cloak=False)`. @Iria: mira las sienes del recogido y la raya del suelto en la lámina.
+- **Ideas:** la lámina no tiene vista cenital; si hace falta juzgar la raya, la añado.
 
 ### 2026-12-27 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisados los 11 peinados, las 4 barbas y las 3 cintas (rama `claude/iria-peinados`; dictamen en `arte/demo-arte.md` §2.14). **Vale con cambios, sin veto.**

@@ -44,9 +44,20 @@ def camel(text):
     return "".join(w[:1].upper() + w[1:] for w in str(text).split("_") if w)
 
 
-def hair_piece(person):
+UNDER_CLOAK = "recogido_bajo_manto"    # only what shows under the cloak: never worn without it (Iria demo-arte 2.14)
+OPEN_BUN = "mono_bajo"                 # what she wears when a scene leaves her without the cloak
+SKIN_BEARDS = ("rasurado_malo", "sombra_desigual")   # in the skin, not cards (Iria 2.14); the cards are a fallback
+
+
+def hair_value(person, cloak=True):
+    """The hairstyle of the cast, or the low bun if she wears the hair under the cloak and has none on now."""
+    value = person["pelo"]["peinado"]
+    return OPEN_BUN if (value == UNDER_CLOAK and not cloak) else value
+
+
+def hair_piece(person, cloak=True):
     hair = person["pelo"]
-    return "SM_Pelo_" + camel(hair["peinado"]) + ("Entradas" if hair.get("entradas") else "")
+    return "SM_Pelo_" + camel(hair_value(person, cloak)) + ("Entradas" if hair.get("entradas") else "")
 
 
 def beard_piece(person):
@@ -54,26 +65,31 @@ def beard_piece(person):
     return None if beard in NO_BEARD else "SM_Barba_" + camel(beard)
 
 
-def pieces_for(person):
-    """[(kind, piece name)]: the hairstyle always, the beard if any, the band if any (single definition)."""
-    out = [("peinado", hair_piece(person))]
+def pieces_for(person, skin_beard=True, cloak=True):
+    """[(kind, piece name)]: the hairstyle always, the beard if any, the band if any (single definition).
+    skin_beard: the bad shave and the uneven shadow go in the skin (metahuman_gente.skin_beard), so no piece; False
+    when the skin did not take them, and their short dark shell goes on instead (Iria demo-arte 2.14).
+    cloak: whether she has the cloak or the cloth on her head now; the hair under the cloak is never seen without it
+    (Iria 2.14; the rule of the cloak, P1799 in provisionales.md), so without it she wears the low bun."""
+    out = [("peinado", hair_piece(person, cloak))]
     beard = beard_piece(person)
-    if beard:
+    if beard and not (skin_beard and person.get("barba") in SKIN_BEARDS):
         out.append(("barba", beard))
     if person.get("cinta"):     # the band is fitted to the hairstyle it sits on: one per hairstyle that has one
-        out.append(("cinta", band_piece(person)))
+        out.append(("cinta", band_piece(person, cloak)))
     return out
 
 
-def band_piece(person):
-    return "SM_Cinta_" + hair_piece(person)[len("SM_Pelo_"):]
+def band_piece(person, cloak=True):
+    return "SM_Cinta_" + hair_piece(person, cloak)[len("SM_Pelo_"):]
 
 
 def needed(people):
-    """{piece name: (kind, reparto value, entradas, [ids])} of every piece some person wears."""
+    """{piece name: (kind, reparto value, entradas, [ids])} of every piece some person wears (the skin fallbacks of
+    the beards included: they are made in case the skin does not take the shadow)."""
     out = {}
     for p in people:
-        for kind, name in pieces_for(p):
+        for kind, name in pieces_for(p, skin_beard=False):
             value = {"peinado": p["pelo"]["peinado"], "barba": p.get("barba"), "cinta": hair_piece(p)}[kind]
             entry = out.setdefault(name, (kind, value, bool(kind == "peinado" and p["pelo"].get("entradas")), []))
             entry[3].append(p["id"])
@@ -130,6 +146,12 @@ def check(reparto, manifest, folder=PELO_DIR):
             out.append("%s: %s triángulos, más que el presupuesto de %s %s" % (name, tris, kind, top))
         if kind == "cinta" and piece.get("sobre") != value:
             out.append("%s: debe ir ajustada sobre %s" % (name, value))
+    for p in reparto.get("personas", []):
+        if p["pelo"]["peinado"] == UNDER_CLOAK:
+            if not any(c.get("prenda") == "Manto_M" for c in p.get("prendas", [])):
+                out.append("%s: el recogido bajo el manto sin manto en su ropa (Iria §2.14)" % p["id"])
+            if hair_piece(p, cloak=False) not in pieces:
+                out.append("%s: sin manto lleva %s, que no está en el manifiesto" % (p["id"], hair_piece(p, cloak=False)))
     for tex in manifest.get("texturas", {}).values():
         if not os.path.isfile(os.path.join(folder, tex.get("archivo", ""))):
             out.append("falta la textura %s" % tex.get("archivo"))
@@ -158,6 +180,9 @@ def srgb(hexrgb):
 # The hair shader (the same sums as the Blender material of the sheet, pelo_juego.mat_cards):
 # Col = grey value of the strand, Alfa = coverage, RP = (root-tip, strand number, clump occlusion), VC = vertex colour
 # (R density: 1 on cards, the stubble's density on the beard shell; G a number per card; B root-tip along the card).
+# Pw (camera-relative world position) and V (camera vector) fade out a card seen edge-on, with its true normal from
+# the screen derivatives (demo-arte 2.9: the dark lines on the crown's outline; pelo_juego.EDGE_FADE). [SIN VERIFICAR]
+# until it compiles on the PC.
 HAIR_CODE = """
 float Strand = frac(RP.g + VC.g * 7.31);
 float3 Base = ColorPelo * (0.6 + 1.0 * Col.r);
@@ -165,6 +190,8 @@ float3 C = lerp(Base, ColorCanas * (0.75 + 0.4 * Col.r), step(Strand, Canas));
 C *= lerp(1.0 - Raiz, 1.0, saturate(VC.b * 3.0));
 C *= lerp(0.72, 1.0, RP.b);
 float A = Alfa.r * step(RP.g, VC.r + 0.001);
+float3 Ng = normalize(cross(ddx(Pw), ddy(Pw)));
+A *= smoothstep(0.06, 0.22, abs(dot(Ng, normalize(V))));
 uint2 At = uint2(Parameters.SvPosition.xy);
 const float Order[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 float Seen = LethesFundido >= 0.999 ? 1.0 : step((Order[(At.x & 3u) + 4u * (At.y & 3u)] + 0.5) / 16.0, LethesFundido);
@@ -221,6 +248,16 @@ def custom_material(kit, name, code, textures, params, masked):
         y += 160
     if "VC" in code:
         inputs.append(("VC", kit["expression"](material, unreal.MaterialExpressionVertexColor, -1100, y), ""))
+    if "Pw" in code:
+        node = kit["expression"](material, unreal.MaterialExpressionWorldPosition, -1100, y + 320)
+        try:
+            node.set_editor_property("world_position_shader_offset",
+                                     unreal.WorldPositionIncludedOffsets.WPT_CAMERA_RELATIVE)
+        except Exception:  # noqa: BLE001 - absolute position: the derivatives are the same, only less precise far away
+            pass
+        inputs.append(("Pw", node, ""))
+    if "dot(Ng, normalize(V))" in code:
+        inputs.append(("V", kit["expression"](material, unreal.MaterialExpressionCameraVectorWS, -1100, y + 480), ""))
     if "P *" in code:
         inputs.append(("P", kit["expression"](material, unreal.MaterialExpressionLocalPosition, -1100, y + 160), ""))
     custom = kit["expression"](material, unreal.MaterialExpressionCustom, -500, 0)
@@ -240,8 +277,9 @@ def custom_material(kit, name, code, textures, params, masked):
             mask.set_editor_property(channel, channel in channels)
         kit["connect"](custom, "", mask, "")
         mel.connect_material_property(mask, "", prop)
-    for pin, value, prop, y in (("Aspereza", 0.6 if masked else 0.92, unreal.MaterialProperty.MP_ROUGHNESS, 400),
-                                ("Especular", 0.25 if masked else 0.3, unreal.MaterialProperty.MP_SPECULAR, 560)):
+    # the wool, mate and without gloss (Iria demo-arte 2.14: the tone of the cast, never a clean red or orange)
+    for pin, value, prop, y in (("Aspereza", 0.6 if masked else 1.0, unreal.MaterialProperty.MP_ROUGHNESS, 400),
+                                ("Especular", 0.25 if masked else 0.08, unreal.MaterialProperty.MP_SPECULAR, 560)):
         node = kit["parameter"](material, unreal.MaterialExpressionScalarParameter, pin, value, -200, y)
         mel.connect_material_property(node, "", prop)
     mel.recompile_material(material)
@@ -311,9 +349,9 @@ def _head_component(actor):
     return found[0] if found else None
 
 
-def put_on(actor, person, log=print):
-    """Attach this person's hairstyle, beard and band to the head of the spawned MetaHuman actor.
-    Returns (spawned actors, note for the log)."""
+def put_on(actor, person, log=print, skin_beard=True, cloak=True):
+    """Attach this person's hairstyle, beard and band to the head of the spawned MetaHuman actor (skin_beard and
+    cloak as in pieces_for). Returns (spawned actors, note for the log)."""
     unreal = _unreal()
     manifest = load(MANIFEST)
     pieces = {p["nombre"]: p for p in manifest["piezas"]}
@@ -331,7 +369,7 @@ def put_on(actor, person, log=print):
         where = bone + unreal.MathLibrary.greater_greater_vector_rotator(off, rot)
     spawned, said = [], []
     sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    for kind, name in pieces_for(person):
+    for kind, name in pieces_for(person, skin_beard, cloak):
         mesh = unreal.load_asset("%s/%s" % (FOLDER, name))
         if mesh is None or name not in pieces:
             said.append("falta %s" % name)

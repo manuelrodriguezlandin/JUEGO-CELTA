@@ -266,6 +266,48 @@ def strip_stock(sub, character):
     return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(removed) or "nada que quitar")
 
 
+# The bad shave and the uneven shadow go in the skin, not as cards (Iria demo-arte 2.14). The 5.9 page does not give
+# the skin's sub-fields; the Creator shows «Accents» by region (chin, cheeks, lips...) with lightness, so this darkens
+# those regions from their current value, if the fields exist ([SIN VERIFICAR] until the PC; the log says which are
+# missing). The longer patches under the jaw and the small shaving nicks (pelo_juego.NICKS, no blood) need a mask in
+# the face's own texture (the Creator's texture override): pending for the PC (tareas-pc 10.6). If nothing is set,
+# put_on gets skin_beard=False and the short dark fallback shell goes on (pelo_poner.pieces_for).
+SKIN_BEARD = {"rasurado_malo": {"chin": 0.30, "cheeks": 0.18, "lips": 0.10},
+              "sombra_desigual": {"chin": 0.22, "cheeks": 0.10, "lips": 0.08}}
+
+
+def skin_beard(sub, character, person):
+    """(set, note): the stubble shadow in MetaHuman's skin for the bad shave and the uneven shadow."""
+    want = SKIN_BEARD.get(person.get("barba") or "")
+    if not want:
+        return True, ""
+    try:
+        skin = character.get_editor_property("skin_settings")
+        accents = skin.get_editor_property("accents")
+    except Exception as error:  # noqa: BLE001
+        return False, "sombra de barba sin piel (%s): tarjetas de reserva" % error
+    done = []
+    for region, darker in want.items():
+        try:
+            inner = accents.get_editor_property(region)
+            value = float(inner.get_editor_property("lightness"))
+            set_fields(inner, {"lightness": max(0.0, value - darker)}, "skin.accents." + region)
+            accents.set_editor_property(region, inner)
+            done.append(region)
+        except Exception:  # noqa: BLE001
+            if ("accents", region) not in STATE["missing"]:
+                STATE["missing"].add(("accents", region))
+                log("sin campo skin.accents.%s.lightness" % region)
+    if not done:
+        return False, "sombra de barba: la piel no la admite: tarjetas de reserva"
+    try:
+        skin.set_editor_property("accents", accents)
+        sub.commit_skin_settings(character, skin)
+    except Exception as error:  # noqa: BLE001
+        return False, "sombra de barba sin guardar (%s): tarjetas de reserva" % error
+    return True, "sombra de barba en la piel (%s; cortes y parches bajo la mandibula: pendiente, mascara)" % ", ".join(done)
+
+
 def make_person(person, people, built):
     unreal = _unreal()
     sub = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
@@ -325,6 +367,9 @@ def make_person(person, people, built):
         notes.append("piel tono %d" % person["piel"]["tono"])
     except Exception as error:  # noqa: BLE001
         notes.append("piel sin tocar (%s)" % error)
+    skin_ok, said = skin_beard(sub, character, person)
+    if said:
+        notes.append(said)
     try:
         coefficients = list(sub.get_face_model_coefficients(character))
     except Exception:  # noqa: BLE001
@@ -347,7 +392,7 @@ def make_person(person, people, built):
     actor.set_actor_location(unreal.Vector(0, 0, 0), False, False)
     # our own hairstyle, beard and band, after the stock ones are off (Iria 2.13); attached in the rest pose
     try:
-        hair, what = pelo_poner.put_on(actor, person, log)
+        hair, what = pelo_poner.put_on(actor, person, log, skin_beard=skin_ok)   # the portrait: with her cloak
     except Exception as error:  # noqa: BLE001 - the person is still made; the log says why
         hair, what = [], "pelo propio sin poner (%s); importalo antes con cabanas.ps1 -Solo Pelo" % error
     STATE["hair"] = hair
