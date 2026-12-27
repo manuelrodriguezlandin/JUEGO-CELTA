@@ -368,6 +368,14 @@ namespace LethesToolRules
 	const FName LeftMiddle(TEXT("middle_01_l"));
 	const TCHAR* const Hoe = TEXT("SM_Herr_Azada");
 	const TCHAR* const Axe = TEXT("SM_Herr_Hacha");
+	// They hang upright from the hand, whatever it does: the spindle by its thread, turning, and the basket by its handle.
+	const TCHAR* const Spindle = TEXT("SM_Herr_Huso");
+	const TCHAR* const HandBasket = TEXT("SM_Herr_Cesto_Mano");
+	const FName Thumb(TEXT("thumb_03_r"));
+	const FName Pinch(TEXT("index_03_r"));
+	constexpr double ThreadCm = 36.0;       // from the foot of the spindle to where the fingers hold the thread
+	constexpr double BasketCm = 37.5;       // and from the foot of the basket to its handle
+	constexpr double SpinDegPerSecond = 620.0;
 	const FName GripSocket(TEXT("Agarre_D"));
 	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
 	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
@@ -422,6 +430,15 @@ void ALethesPerson::AimTool()
 	// The hoe and the axe go through both palms while they work: the left hand behind, near the end of the handle
 	// (+Z of the piece along it, +X its edge). At rest they hang from the right one.
 	using namespace LethesToolRules;
+	const bool bSpindle = ToolName == Spindle;
+	if (Tool != nullptr && Tool->GetStaticMesh() != nullptr && (bSpindle || ToolName == HandBasket))
+	{
+		const FVector Held = bSpindle ? FMath::Lerp(Mesh->GetSocketLocation(Thumb), Mesh->GetSocketLocation(Pinch), 0.5)
+			: FMath::Lerp(Mesh->GetSocketLocation(Hand), Mesh->GetSocketLocation(Middle), 0.85) - FVector(0.0, 0.0, PalmCm);
+		const double Yaw = bSpindle && IsAtTask() ? FMath::Fmod(GetWorld()->GetTimeSeconds() * SpinDegPerSecond, 360.0) : GetActorRotation().Yaw;
+		Tool->SetWorldLocationAndRotation(Held - FVector(0.0, 0.0, bSpindle ? ThreadCm : BasketCm), FRotator(0.0, Yaw, 0.0));
+		return;
+	}
 	const bool bBoth = Tool != nullptr && Tool->GetStaticMesh() != nullptr && (ToolName == Hoe || ToolName == Axe) && IsAtTask();
 	if (!bBoth)
 	{

@@ -1,6 +1,6 @@
 """The gestures of the people, written by script (docs/tareas-pc.md 3.36; demo-unreal.md 3, U2 criterion 3).
 
-First version, "de bloqueo": the poses of the 12 gestures of game/Datos/gestos.json (and sitting on the bench) as numbers,
+First version, "de bloqueo": the poses of the gestures of game/Datos/gestos.json (and sitting on the bench) as numbers,
 solved with two-bone inverse kinematics on Epic's mannequin and saved as AnimSequence in /Game/Castro/Gestos. Xoan's
 hand-made ones take their place with the same names. Run it with tools/unreal/cabanas.ps1 -Solo Gestos.
 
@@ -80,6 +80,18 @@ GESTURES = {
         (0.35, dict(L=(6, 30, 47), R=(-5, 27, 67), Re=(-1, 0.1, -0.2), h=22)),
         (0.5, dict(L=(6, 30, 47), R=(-5, 27, 67), Re=(-1, 0.1, -0.2), h=20)),
         (0.8, dict(L=(6, 30, 46), R=(-8, 32, 48), Re=(-1, -0.2, -0.4), h=12, hy=14))]),
+    # Standing: the wool in the left hand, up; the right one gives the spindle its turn and goes down with the thread.
+    "hilar": (3.6, dict(STAND, s=6, h=24), [
+        (0.0, dict(p=(-1, 0, 92), L=(13, 25, 134), Le=(1, -0.2, -0.7), R=(-7, 30, 128), Re=(-1, -0.2, -0.6), hy=-4)),
+        (0.18, dict(p=(-1, 0, 92), L=(13, 25, 134), Le=(1, -0.2, -0.7), R=(-6, 31, 126), Re=(-1, -0.2, -0.6), hy=-4)),
+        (0.7, dict(p=(1, 0, 92), L=(13, 24, 136), Le=(1, -0.2, -0.7), R=(-10, 33, 106), Re=(-1, -0.3, -0.5), h=32, hy=-8))]),
+    # Crouched, from the ground to the basket that the right hand holds.
+    "recolectar": (3.0, dict(STAND, p=(0, -20, 44), pt=42, s=40, h=52, l=(17, 10, 9), r=(-15, -14, 17), lk=(0.4, 1, 0.1), rk=(-0.4, 1, 0.1), rt=35,
+                             R=(-27, 34, 47), Re=(-1, -0.4, 0.1), Le=(1, -0.3, 0.2)), [
+        (0.0, dict(L=(16, 44, 22), sy=-4)),
+        (0.2, dict(L=(9, 46, 20), sy=-8)),
+        (0.55, dict(L=(-15, 38, 46), sy=-10, s=34, hy=-14)),
+        (0.7, dict(L=(-13, 38, 44), sy=-8, s=34, hy=-12))]),
     "dormir": (5.0, dict(STAND, p=(0, 0, 93), s=6, h=12, L=(9, 15, 104), R=(-9, 16, 98), Le=(1, -0.3, 0), Re=(-1, -0.3, 0), l=(9, 10, 14),
                          r=(-7, 20, 20), lt=30, rt=30, flat=90), [
         (0.0, dict()),
@@ -87,7 +99,7 @@ GESTURES = {
 }
 
 # Those that hold a handle, and with which hands: the fingers close on it.
-HOLDING = {"cavar": "lr", "cortar_lena": "lr", "segar": "r", "cuidar_ganado": "r", "moler": "lr"}
+HOLDING = {"cavar": "lr", "cortar_lena": "lr", "segar": "r", "cuidar_ganado": "r", "moler": "lr", "recolectar": "r"}
 CLOSED = {"thumb": 22.0, "index": 48.0, "middle": 52.0, "ring": 54.0, "pinky": 54.0}
 
 PARENTS = {"pelvis": "root", "spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "spine_04": "spine_03",
