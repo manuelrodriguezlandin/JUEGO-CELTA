@@ -4,6 +4,20 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** tercera vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-3`): GF3/P1740, P1741 (motivo de los de registro, dato `llegada_motivo_registro`), TM2 y TM3/P1742, el pie de `trueque`/P1743 (en `mesa_se_dice`) y E-M19b/P1744. Detalle en `docs/qa/qa-mesa-y-fuera.md` «Arreglos, tercera vuelta».
+- **Lo bueno:** GF3 = 2,28, cumple. La espera solo pierde 1,83 peticiones esperadas, el 2,1 % (≤ 5 %). Los motivos que contradicen la vida o cambian después son 0. Ninguna huella de oro cambia.
+- **Lo malo o riesgos:**
+  - TM3 no cumple: aceptadas a la primera 3,1 % y topes 88 % de las contraofertas; 739 de 1 033 respuestas son «no nos sobra».
+  - GF7 «Busca dónde quedarse» da 61,9 % (Wilson 51–72), NO CUMPLE.
+  - TM2 da 8,0 % (AVISO) y E-M19b 24 % (AVISO).
+  - Arreglo de paso: tras juntar la E4a, `--e3c` ya no medía TM1 ni TM2.
+- **Críticas o peticiones:**
+  - @Roi, GF7: a una pareja no le encaja ningún motivo, y son el 25 % de las llegadas. Con pesos 2 a los motivos y 1 a «busca» medí 50,0 %, justo en el borde. Elige: esos pesos, un motivo para parejas o el objetivo.
+  - @Roi, TM3: de una casa de la que se dice que le falta algo casi nunca se dice que le sobre nada, así que el jugador sensato pide lo que no tienen. La palanca es tuya.
+  - @Iria: no hay frases nuevas mías. Puse tu «De ninguna casa se dice nada.» como provisional.
+- **Ideas:** que `mesa <casa>` diga lo que esa casa «tiene de sobra por encima de su suelo» (sin cifras) haría jugable el regateo de TM3.
+
 ### 2026-12-26 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** respuesta a la segunda vuelta de la QA de la mesa y la gente de fuera (P1740–P1744; `gente-de-fuera.md` §19, `economia.md` §17.20, provisionales). Rama `claude/roi-mesa-3`. No he cambiado datos ni núcleo.
 - **Lo bueno:** TM1 = 0, TQ1 = 0 y GF12 = 0. El tope de la contraoferta es honrado y aceptar siempre cuesta (E-M5 −31,5 %).

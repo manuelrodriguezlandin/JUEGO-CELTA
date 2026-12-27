@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <fstream>
@@ -372,4 +373,33 @@ TEST_CASE("P1658: a couple given a place takes what it brought and food from abo
         if (arrival_value::provision_gift_of(value) > 0) CHECK(arrivals.food_state(world, host_house) > larder_code::kScarce);
     }
     CHECK(seen);
+}
+
+TEST_CASE("P1741: who comes from a castro of records tells a motive that fits, drawn once and the same every time") {
+    std::int32_t told = 0;
+    std::int32_t seek = 0;
+    for (std::uint64_t seed = 1; seed <= 24; ++seed) {
+        std::array<std::uint8_t, 2> seen{};
+        for (int twin = 0; twin < 2; ++twin) {
+            FoundingSetup setup = create_founding(seed, from_bce(300), kDataDir, with_arrivals());
+            REQUIRE(setup);
+            World& world = *setup.world;
+            ArrivalsSystem& arrivals = *setup.arrivals;
+            arrivals.force_arrival_for_test(neighbour_code::kXinzo, kNone, seed % 2 == 0 ? kAlone : kMother);
+            world.step_days(1);
+            if (arrivals.arrivals().empty()) break;
+            const Arrival a = arrivals.arrivals().back();  // a copy: more may come in 30 days
+            const std::uint8_t m = arrivals.motive(world, a);
+            REQUIRE(m < kMotives);
+            CHECK(((arrivals.record_motives_fit(world, a) >> m) & 1U) != 0);
+            CHECK((arrivals.record_motives_fit(world, a) & (1U << kMotiveNone)) != 0);
+            world.step_days(30);  // the motive does not change with what happens after
+            CHECK(arrivals.motive(world, a) == m);
+            seen[static_cast<std::size_t>(twin)] = m;
+            if (twin == 0) (m == kMotiveNone ? seek : told) += 1;
+        }
+        CHECK(seen[0] == seen[1]);  // a pure function of the seed and the arrival
+    }
+    CHECK(told > 0);
+    CHECK(seek > 0);
 }

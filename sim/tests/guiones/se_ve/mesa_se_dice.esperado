@@ -1,4 +1,4 @@
-P1684, P1686, P1683 (QA mesa-fuera, segunda vuelta): lo que se dice de cada casa en la mesa y en «trueque».
+P1684, P1686, P1683 (QA mesa-fuera, segunda vuelta) y P1743 (tercera): lo que se dice de cada casa en la mesa y en «trueque».
 opciones: --seed 42 --modo vida
 + Se dice que les sobran vacas y ovejas.
 + De esa casa no se dice nada: ni que les sobre ni que les falte.
@@ -6,4 +6,6 @@ opciones: --seed 42 --modo vida
 + LO QUE SE DICE DE CADA CASA
 + Medamus: les sobran vacas y ovejas.
 + Veroblius: les sobran ovejas.
-- Reburrus: 
+- Reburrus: les sobran vacas
+1 De las demás casas no se dice nada.
++ De Vecius y Boutius no se dice nada.

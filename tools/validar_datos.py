@@ -2867,6 +2867,7 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
     brings: set = set()
     places: set = set()
     phrases: set = set()
+    motive_seen = False
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -2887,6 +2888,21 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'sola', 'pareja', 'madre' y 'casa' deben ser enteros de 0 a 100")
             elif sum(values) != 100:
                 errors.append(f"{where}: los grupos deben sumar 100")
+        elif kind == "motivo_registro":
+            # P1741, twin of the "motivo_registro" record of arrivals_from_json.
+            if motive_seen:
+                errors.append(f"{where}: motivos repetidos")
+            motive_seen = True
+            weights = [rec.get(k) for k in ("busca", "viuda", "hermanos", "nadie")]
+            if not all(is_int(v) and 0 <= v <= 100 for v in weights):
+                errors.append(f"{where}: 'busca', 'viuda', 'hermanos' y 'nadie' deben ser enteros de 0 a 100")
+            elif weights[0] == 0:
+                errors.append(f"{where}: 'busca' debe pesar")
+            ages = [rec.get(k) for k in ("viuda_edad_min", "hermanos_edad_min", "hermanos_edad_max", "nadie_edad_min")]
+            if not all(is_int(v) and 16 <= v <= 80 for v in ages):
+                errors.append(f"{where}: las edades de los motivos deben ser enteros de 16 a 80")
+            elif ages[1] > ages[2]:
+                errors.append(f"{where}: hermanos_edad_min no puede ser mayor que hermanos_edad_max")
         elif kind == "trae":
             cause = rec.get("causa")
             if cause not in ARRIVAL_CAUSES or cause == "arruinada_fuego":
@@ -2934,6 +2950,8 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: falta lo que trae {c}")
     if "huerfano" not in brings:
         errors.append(f"{rel}: falta lo que trae un huérfano")
+    if not motive_seen:
+        errors.append(f"{rel}: falta llegada_motivo_registro (P1741)")
     for v in ARRIVAL_PLACES:
         if v not in places:
             errors.append(f"{rel}: faltan las palabras de {v}")

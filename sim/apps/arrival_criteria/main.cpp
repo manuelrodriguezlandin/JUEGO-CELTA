@@ -12,15 +12,17 @@
 //
 //   GF1  requests a year (without orphans) in the larga: mean 0.1-0.3; no year > 2; whole houses <= 1 every 5 years
 //   GF2  people by request / people come by a union from another castro: 0.15-0.5 (shown, not judged until CF18: P1655)
-//   GF3  requests in a whole bad agricultural year / in a normal one: >= 2.5 (P1652), with the 95 % interval
-//        of the ratio and the draws skipped for a request waiting (P1689; 600 and 600)
+//   GF3  requests in a whole bad agricultural year / in a normal one: >= 2 (P1740; was 2.5), with the 95 % interval
+//        of the ratio and the draws skipped for a request waiting (P1689; 600 and 600), and the requests
+//        expected of them (the sum of their chance): <= 5 % of those of the bad years (P1740)
 //   GF12 who came for a quarrel and heard «no» (or left before) never lives at their castro after (P1681): 0
 //   GF4  the 116 without the player: «sí» with the castro «suficiente» or better and no quarrel 65-85 %; with «escasez» <= 15 %
 //        (Wilson at 95 % below 300 votes, as judge_share of the conflicts: P1653)
 //   GF5  share from Alto do Castro: 40-70 % (Wilson: P1654)
 //   GF6  requests in bonanza / in penuria: 2-5, and the push of the neighbours the same in both
 //   GF7  the groups by cause within ±10 points of llegadas.json (shown; a warning outside; «parentesco» and
-//        «sin causa» together: P1656)
+//        «sin causa» together: P1656); of those «sin causa», «Busca dónde quedarse» 25-50 % (Wilson) and
+//        motives that contradict the life of whoever came 0 (P1741)
 //   GF8  of those who came by hunger and stayed, who went back: 15-40 %
 //   GF9  orphans of Alto do Castro whose nearest kin heading a house lives here that did not come: 0
 //   GF10 living in the castro at the end, with and without arrivals: difference 15-35 % (P1650, question 59 a);
@@ -100,6 +102,16 @@ struct Run {
     std::int64_t window_skipped = 0;         // P1689: draws not made, a request waiting
     std::int64_t window_months_waiting = 0;  // ... months
     std::int64_t window_skipped_cap = 0;     // ... the year's cap
+    double window_lost = 0;                  // P1740: the requests expected of the draws skipped waiting
+    double window_lost_cap = 0;              // ... by the cap
+    // GF7 (P1741): the arrivals «sin causa», those left in «Busca dónde quedarse», and the motives
+    // that contradict the life of whoever came (Alto do Castro), do not fit (records) or change after.
+    std::int64_t none_arrivals = 0;
+    std::int64_t none_seek = 0;
+    std::int64_t none_records = 0;
+    std::int64_t none_records_seek = 0;
+    std::int64_t motive_wrong = 0;
+    std::int64_t motive_changed = 0;
     // GF12 (P1681): who came for a quarrel and heard «no» or went before, and of them back home.
     std::int64_t quarrel_out = 0;
     std::int64_t quarrel_home = 0;
@@ -200,6 +212,42 @@ std::vector<PersonId> expected_orphans(const World& world, const FoundingSetup& 
     return out;
 }
 
+// GF7 (P1741): whether the motive of an arrival «sin causa» holds, checked apart from
+// ArrivalsSystem::motive. From Alto do Castro, against their life on the day they came
+// (P1688); from a castro of records, against their age and group (record_motive).
+bool motive_holds(const World& world, const DemographySystem& demography, const ArrivalsSystem& arrivals, const Arrival& x,
+                  std::uint8_t m, SettlementId here) {
+    const std::span<const Person> all = world.people().all();
+    const PersonId id = x.members.front();
+    const Person& p = all[id - 1];
+    const std::int64_t age = People::age_years(p, x.day);
+    if (x.origin != neighbour_code::kAltoDoCastro) return ((arrivals.record_motives_fit(world, x) >> m) & 1U) != 0;
+    const auto alive = [&](PersonId q) { return q != kNobody && (!all[q - 1].is_dead() || all[q - 1].death_day > x.day); };
+    switch (m) {
+        case kMotiveWidowed:
+            for (const PersonId q : demography.partners_of(id)) {
+                if (q != kNobody && all[q - 1].is_dead() && all[q - 1].death_day <= x.day &&
+                    all[q - 1].death_day + 3 * kDaysPerYear >= x.day) {
+                    return true;
+                }
+            }
+            return false;
+        case kMotiveSiblings: {
+            const PersonId parent = p.mother != kNobody ? p.mother : p.father;
+            if (parent == kNobody) return false;
+            std::int32_t n = 0;
+            for (const PersonId q : world.people().children_of(parent)) {
+                n += q != id && all[q - 1].sex == p.sex && alive(q) && all[q - 1].home != here ? 1 : 0;
+            }
+            return n >= 3;
+        }
+        case kMotiveNobody:
+            return age >= 25 && x.members.size() == 1 && !alive(p.mother) && !alive(p.father) &&
+                   !alive(demography.partner_of(id));
+        default: return true;
+    }
+}
+
 Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t forced_food, std::uint8_t second_year) {
     Run r;
     FoundingOptions options = founding_options(arrivals);
@@ -222,6 +270,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
     };
     r.living_start = living_here();
     r.living_min = r.living_start;
+    std::vector<std::uint8_t> motive_at;  // GF7: by arrival, the motive the day they came
     r.living_max = r.living_start;
     std::vector<PersonId> expected;
     for (std::int64_t day = start; day < end; ++day) {
@@ -235,6 +284,8 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             r.window_skipped = -a.stats().skipped_waiting;
             r.window_months_waiting = -a.stats().months_waiting;
             r.window_skipped_cap = -a.stats().skipped_cap;
+            r.window_lost = -a.stats().lost_waiting.to_double();
+            r.window_lost_cap = -a.stats().lost_cap.to_double();
         }
         if (second_year != food_code::kAnyYear && window_from >= 0 && day >= window_from + kDaysPerYear) break;
         // GF4, GF11: before a vote (at the next dawn), the castro's food and the host's house.
@@ -271,6 +322,13 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
         }
         if (!stepped) world.step_days(1);
         if (!arrivals) continue;
+        // GF7 (P1741): the motive the day they came, checked against their life then.
+        for (std::size_t i = motive_at.size(); i < a.arrivals().size(); ++i) {
+            const Arrival& x = a.arrivals()[i];
+            const std::uint8_t m = a.motive(world, x);
+            motive_at.push_back(m);
+            if (x.cause == kNone && m != kMotiveNone && !motive_holds(world, *s.demography, a, x, m, s.founded)) ++r.motive_wrong;
+        }
         // GF9: the orphans of yesterday's deaths came today.
         for (const PersonId c : expected) {
             ++r.orphans;
@@ -296,6 +354,8 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
         r.window_skipped += a.stats().skipped_waiting;
         r.window_months_waiting += a.stats().months_waiting;
         r.window_skipped_cap += a.stats().skipped_cap;
+        r.window_lost += a.stats().lost_waiting.to_double();
+        r.window_lost_cap += a.stats().lost_cap.to_double();
     }
     // The tally.
     for (const Arrival& x : a.arrivals()) {
@@ -326,6 +386,15 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             r.house_days.push_back(x.day);
         }
         if (x.group < kGroups) ++r.groups[x.cause == kRuinedFire ? kRuinedTheft : x.cause][x.group];
+        if (x.cause == kNone) {
+            const std::uint8_t m = a.motive(world, x);
+            const bool records = x.origin != neighbour_code::kAltoDoCastro;
+            ++r.none_arrivals;
+            r.none_seek += m == kMotiveNone ? 1 : 0;
+            r.none_records += records ? 1 : 0;
+            r.none_records_seek += records && m == kMotiveNone ? 1 : 0;
+            if (x.number >= 1 && x.number <= motive_at.size() && motive_at[x.number - 1] != m) ++r.motive_changed;
+        }
         if (x.cause == kHunger && (x.state == kStays || x.state == kBack)) {
             ++r.hunger_stayed;
             r.hunger_back += x.state == kBack ? 1 : 0;
@@ -540,6 +609,12 @@ int main(int argc, char** argv) {
         living_with.push_back(r.living_end);
         total.quarrel_out += r.quarrel_out;
         total.quarrel_home += r.quarrel_home;
+        total.none_arrivals += r.none_arrivals;
+        total.none_seek += r.none_seek;
+        total.none_records += r.none_records;
+        total.none_records_seek += r.none_records_seek;
+        total.motive_wrong += r.motive_wrong;
+        total.motive_changed += r.motive_changed;
         if (o.detail == 1000 + k) {
             std::printf("  semilla %llu: %lld peticiones, %lld de Alto do Castro, vivos al final %lld\n",
                         static_cast<unsigned long long>(1000 + k), static_cast<long long>(r.requests),
@@ -629,6 +704,17 @@ int main(int argc, char** argv) {
             std::printf("\n");
         }
         std::printf("     %s\n", warn ? "AVISO: algún grupo fuera de ±10 puntos (con 20 o más casos)" : "dentro de ±10 puntos");
+        // P1741: «Busca dónde quedarse» 25-50 % of those «sin causa» (Wilson, as GF5); motives that
+        // contradict the life of whoever came (or do not fit their age and group, or change after): 0.
+        const WilsonShare w = wilson(total.none_seek, total.none_arrivals);
+        const Judged j = judge_share(total.none_seek, total.none_arrivals, 25, 50);
+        const bool wrong = total.motive_wrong != 0 || total.motive_changed != 0;
+        failed = failed || j == Judged::kFails || wrong;
+        std::printf("     «Busca dónde quedarse» %lld de %lld sin causa = %.1f %% (25-50 %%; Wilson 95 %% %.1f-%.1f %%; de registro %lld de %lld)"
+                    " · %s; motivos que contradicen su vida %lld, que cambian después %lld (0) · %s\n",
+                    static_cast<long long>(total.none_seek), static_cast<long long>(total.none_arrivals), w.pct, w.lo, w.hi,
+                    static_cast<long long>(total.none_records_seek), static_cast<long long>(total.none_records), judged_word(j),
+                    static_cast<long long>(total.motive_wrong), static_cast<long long>(total.motive_changed), judge(!wrong));
     }
     const double gf8 = ratio(static_cast<double>(total.hunger_back), static_cast<double>(total.hunger_stayed));
     std::printf("GF8  vinieron por hambre y se quedaron %lld; vuelven %lld = %.0f %% (15-40 %%) · %s\n",
@@ -647,6 +733,7 @@ int main(int argc, char** argv) {
         std::int64_t bad = 0;
         std::int64_t normal = 0;
         std::array<std::int64_t, 2> skipped{}, months{}, cap{};
+        std::array<double, 2> lost{}, lost_cap{};
         for (std::uint32_t k = 0; k < o.bad; ++k) {
             const Run b = play(5000 + k, 2, true, larder_code::kNoState, food_code::kBadYear);
             const Run n = play(5000 + k, 2, true, larder_code::kNoState, food_code::kNormalYear);
@@ -658,23 +745,35 @@ int main(int argc, char** argv) {
             skipped[1] += n.window_skipped;
             months[1] += n.window_months_waiting;
             cap[1] += n.window_skipped_cap;
+            lost[0] += b.window_lost;
+            lost[1] += n.window_lost;
+            lost_cap[0] += b.window_lost_cap;
+            lost_cap[1] += n.window_lost_cap;
         }
         // P1689: the ratio of two counts over the same exposure, with its 95 % interval (the share
-        // bad / (bad + normal), Wilson, turned into a ratio): meets at >= 2,5; AVISO if only the
-        // interval reaches it; fails if the whole interval is below.
+        // bad / (bad + normal), Wilson, turned into a ratio): meets at >= 2 (P1740; was 2,5); AVISO if
+        // only the interval reaches it; fails if the whole interval is below.
         const double gf3 = ratio(static_cast<double>(bad), static_cast<double>(normal));
         const WilsonShare w = wilson(bad, bad + normal);
         const auto to_ratio = [](double pct) { return pct >= 100 ? 1e9 : pct / (100 - pct); };
         const double lo = to_ratio(w.lo), hi = to_ratio(w.hi);
-        const char* word = gf3 >= 2.5 ? "cumple" : hi >= 2.5 ? "AVISO" : "NO CUMPLE";
-        if (gf3 < 2.5 && hi < 2.5) failed = true;
+        const char* word = gf3 >= 2 ? "cumple" : hi >= 2 ? "AVISO" : "NO CUMPLE";
+        if (gf3 < 2 && hi < 2) failed = true;
         std::printf("GF3  peticiones en el segundo año agrícola entero (1-X a 30-IX), %u malos frente a %u normales: %lld / %lld = %.2f"
-                    " (intervalo al 95 %%: %.2f-%.2f; >= 2,5) · %s\n",
+                    " (intervalo al 95 %%: %.2f-%.2f; >= 2) · %s\n",
                     o.bad, o.bad, static_cast<long long>(bad), static_cast<long long>(normal), gf3, lo, hi, word);
         std::printf("     sorteos que no se hicieron por tener ya una petición esperando: %lld en años malos (%lld meses), %lld en normales"
                     " (%lld meses); por el tope del año: %lld y %lld\n",
                     static_cast<long long>(skipped[0]), static_cast<long long>(months[0]), static_cast<long long>(skipped[1]),
                     static_cast<long long>(months[1]), static_cast<long long>(cap[0]), static_cast<long long>(cap[1]));
+        // P1740: the requests those draws would have brought (the sum of their chance), against the
+        // requests of the bad years: <= 5 %.
+        const double lost_share = bad > 0 ? 100 * lost[0] / static_cast<double>(bad) : 0;
+        const bool lost_ok = lost_share <= 5;
+        failed = failed || !lost_ok;
+        std::printf("     peticiones esperadas que se perdieron por la espera: %.2f en años malos = %.1f %% de sus %lld peticiones"
+                    " (<= 5 %%) · %s; en normales %.2f; por el tope del año %.2f y %.2f\n",
+                    lost[0], lost_share, static_cast<long long>(bad), judge(lost_ok), lost[1], lost_cap[0], lost_cap[1]);
     }
 
     // ---- bonanza and penuria (GF6)

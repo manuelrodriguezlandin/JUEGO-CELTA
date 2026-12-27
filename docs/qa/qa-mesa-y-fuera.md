@@ -223,3 +223,48 @@ Rama `claude/qa-mesa-fuera-arreglos-2` (sobre `claude/vigilant-euler-9wrezh` con
 | P1741, «Busca dónde quedarse.» | Vale | |
 
 **`trueque`, casas de las que no se dice nada:** me pongo con Roi: que no salgan (zanjado en P1743, arriba). Una lista de «no se dice nada» es ruido y en un castro lo que circula es lo que falta o sobra, no el silencio. Pido solo que, si no se dice nada de ninguna, salga una línea («De ninguna casa se dice nada.») para que el bloque no quede vacío. Decide Roi.
+
+## Arreglos, tercera vuelta (Antía, 26-12)
+
+Rama `claude/qa-mesa-fuera-arreglos-3`, sobre `claude/vigilant-euler-9wrezh` con `claude/iria-frases-35`. Las respuestas de Roi son P1740–P1744.
+
+| # | Arreglo | Dónde |
+|---|---|---|
+| GF3 · P1740 | El objetivo pasa a ≥ 2, con el mismo juicio por intervalo. Al lado salen las peticiones esperadas que se perdieron por la espera: la suma de `chance` de los sorteos que no se hicieron (`Stats::lost_waiting`, y `lost_cap` por el tope; solo contadores, no se sortea nada). Se juzgan con ≤ 5 % de las peticiones de los años malos. | `galsim_arrival_criteria` |
+| P1741 | Quien llega de un castro de registro trae un motivo, sorteado entre los que encajan y «Busca dónde quedarse». Viuda o viudo: 25 años o más, sola o con sus hijos. Hermanos: de 16 a 35, sola. Nadie: 35 o más, sola. Pesos y edades en el dato nuevo `llegada_motivo_registro` (tipo `motivo_registro`, 1 cada uno), con su gemela en `validar_datos.py`. `ArrivalsSystem::motive` es la única definición, también la de Alto do Castro (P1688, que pasa del texto al núcleo sin cambiar). Es una función pura del flujo de la llegada (propósito 4, número y día): no toca otro azar, no añade estado y no cambia ninguna huella de oro, y tras cargar sale igual. La de Alto do Castro sigue leyéndose de su vida. | `arrivals.cpp`, `arrivals_text.cpp`, prueba «P1741» de `test_arrivals.cpp` |
+| TM2 · P1742 | Se juzga solo sin el tope, con Wilson (≤ 5 %). | `--e3c` |
+| TM3 · P1742 | Medida nueva. Un jugador sensato, en las mismas 100 partidas de 2 años, hace una 912 por semana. Da algo que de su casa se dice que sobra a una casa de la que se dice que le falta («grano» lo cubre cualquier grano o las habas). Pide lo que se dice que a la otra le sobra o, si no se dice nada, el grano de referencia u otra cosa que no se diga que le falta. El precio es lo que se suele dar ± 20 %. Se juzgan las respuestas, con Wilson. | `--e3c` |
+| P1743 | Al pie del bloque de `trueque` va una línea: «De la casa de {A} no se dice nada.» con una casa, «De {A y B} no se dice nada.» con hasta tres (`house_list`, N1), «De las demás casas no se dice nada.» con más, y «De ninguna casa se dice nada.» si no se dice nada de ninguna (la de Iria, provisional, porque Roi no lo zanjó). Antes del primer día de trueque no sale el bloque. | `trade_text.cpp`; caso «se ve» `mesa_se_dice` (día 24: «las demás»; día 120: «De Vecius y Boutius no se dice nada.») |
+| E-M19b · P1744 | b) se juzga con Wilson: AVISO si el intervalo llega al 25 %. | `--e3` |
+| Arreglo de paso | Al juntar la E4a quedó una línea vieja en `main.cpp` de los criterios de la economía: `--e3c` volvía antes de TM1 y TM2, así que no se medían. La he quitado. | `economy_criteria/main.cpp` |
+
+Las frases de la cuarta tanda de Iria ya estaban todas en el código, incluida «harán su casa aquí». No quedaba ninguna por poner.
+
+**Criterios** (release, `build/qamf3-rel`):
+- `galsim_arrival_criteria --comprobar` (19 min):
+  - **GF3: 89 / 39 = 2,28, CUMPLE.** El intervalo va de 1,57 a 3,32. La espera quitó 540 sorteos en años malos, pero solo **1,83 peticiones esperadas, el 2,1 % de 89 (≤ 5 %): CUMPLE.** En años normales fueron 0,30; el tope del año quitó 0,13 y 0,04. La espera no muerde, como decía Roi.
+  - **GF7 (P1741):**
+    - Contradicciones: 0 motivos que contradigan su vida (de Alto do Castro) o que no encajen (de registro), y 0 que cambien después de llegar. **CUMPLE.**
+    - «Busca dónde quedarse»: **52 de 84 sin causa = 61,9 % (Wilson 51,2–71,6 %), NO CUMPLE.** De las de registro son 44 de 64.
+    - La causa: a una pareja no le encaja ningún motivo (los tres son de una persona sola o de una madre), así que sale siempre «Busca dónde quedarse». Son el 25 % de las llegadas sin causa.
+    - He probado, sin dejarlo puesto, pesos 2 a los tres motivos y 1 a «busca», con la tanda larga sola. Da 42 de 84 = 50,0 %: cumple, pero en el borde. → @Roi.
+  - GF5 (37 %) y los grupos de GF7 siguen en AVISO, como antes. Los demás cumplen (GF12 = 0 de 37).
+- `galsim_economy_criteria --e3c --comprobar` (40 s):
+  - TM1 = 0, CUMPLE (igual que antes).
+  - **TM2: 16 de 200 = 8,0 % (Wilson 5,0–12,6 %), AVISO.**
+  - **TM3: NO CUMPLE en las dos medidas.**
+    - Hizo 1 033 ofertas. Se aceptaron a la primera 32 = 3,1 % (Wilson 2,2–4,3; objetivo 20–60 %).
+    - Hubo 158 contraofertas, y 139 eran el tope = 88,0 % (Wilson 82,0–92,2; objetivo ≤ 60 %).
+    - Las demás respuestas: 739 «no nos sobra», 85 de ofensa, 13 por un pleito y 6 «ya tenemos».
+    - En 1 010 de las 1 033 ofertas no se dice que a la otra casa le sobre nada. Una casa de la que se dice que le falta algo casi nunca tiene nada por encima de su suelo, así que el jugador sensato casi no tiene qué pedir. → @Roi.
+  - E-M5 cumple (−31,5 %).
+- `galsim_economy_criteria --e3 --comprobar` (4 min, con `galsim_tests` en paralelo):
+  - **E-M19b b): 12 de 50 = 24 % (Wilson 14–37 %), AVISO.** La herramienta lo da como cumple, porque solo falla si el intervalo entero queda por debajo.
+  - TQ1 = 0 de 452 476, cumple.
+  - E-M9 no cumple (40 ns frente a ≤ 30) con la máquina cargada; no lo toca esta vuelta.
+
+**Huellas de oro:** no cambia ninguna. El dato nuevo cambia la huella de `llegadas.json` (`fingerprint`), que solo entra en las partidas con llegadas. El oro no las lleva. Una partida guardada con llegadas de antes de esta rama no carga, como con cualquier cambio de `llegadas.json`.
+
+**«Se ve» que cambian a propósito:** `llegada` y `llegada_nombres`. Aetura (Xinzo, madre con dos hijos) saca ahora «Se quedó viuda y allí no tiene casa.» y, en la ficha, «Llegó viuda: allí no tenía casa.». `llegada_no` sigue con «Busca dónde quedarse.», así que las dos formas tienen caso.
+
+**Frases mías [→ IRIA]:** ninguna nueva. «De ninguna casa se dice nada.» es suya.

@@ -160,6 +160,7 @@ constexpr std::uint64_t kArrivalStreamTag = 0x41525256ULL << 32;  // "ARRV"
 constexpr std::uint64_t kPurposeDraw = 1;    // the monthly draw of a neighbour
 constexpr std::uint64_t kPurposeBack = 2;    // going back when the hunger is over
 constexpr std::uint64_t kPurposeForced = 3;  // the test hook
+constexpr std::uint64_t kPurposeMotive = 4;  // P1741: the motive told by whoever comes from a castro of records
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kArrivalStreamTag | purpose), a), b);
@@ -207,6 +208,7 @@ ArrivalLoadResult arrivals_from_json(const json::Value& document) {
     std::array<bool, kCauses> group_seen{};
     std::array<bool, kCauses> brings_seen{};
     std::array<bool, neighbour_code::kCount> place_seen{};
+    bool motive_seen = false;
     std::uint64_t h = kHashSeed;
     for (std::size_t i = 0; i < records->size(); ++i) {
         const json::Value& r = records->items()[i];
@@ -256,6 +258,35 @@ ArrivalLoadResult arrivals_from_json(const json::Value& document) {
                 h = hash_mix(h, static_cast<std::uint64_t>(*n));
             }
             if (total != 100) return fail(where + ": the groups must sum to 100");
+        } else if (kind == "motivo_registro") {
+            // P1741: the weights of the motives and the ages each one fits.
+            if (motive_seen) return fail(where + ": repeated motives");
+            motive_seen = true;
+            ArrivalData::RecordMotive& m = data.record_motive;
+            constexpr std::array<std::string_view, kMotives> kMotiveIds = {"busca", "viuda", "hermanos", "nadie"};
+            std::int64_t total = 0;
+            for (std::size_t k = 0; k < kMotives; ++k) {
+                const json::Value* v = r.find(kMotiveIds[k]);
+                const std::optional<std::int64_t> n = v != nullptr ? v->as_int() : std::nullopt;
+                if (!n || *n < 0 || *n > 100) return fail(where + ": \"" + std::string(kMotiveIds[k]) + "\" must be 0-100");
+                m.weights[k] = static_cast<std::int32_t>(*n);
+                total += *n;
+                h = hash_mix(h, static_cast<std::uint64_t>(*n));
+            }
+            if (total == 0 || m.weights[kMotiveNone] == 0) return fail(where + ": \"busca\" must weigh");
+            const std::array<std::pair<std::string_view, std::int32_t*>, 4> ages = {
+                {{"viuda_edad_min", &m.widowed_age_min},
+                 {"hermanos_edad_min", &m.siblings_age_min},
+                 {"hermanos_edad_max", &m.siblings_age_max},
+                 {"nadie_edad_min", &m.nobody_age_min}}};
+            for (const auto& [key, ref] : ages) {
+                const json::Value* v = r.find(key);
+                const std::optional<std::int64_t> n = v != nullptr ? v->as_int() : std::nullopt;
+                if (!n || *n < 16 || *n > 80) return fail(where + ": \"" + std::string(key) + "\" must be 16-80");
+                *ref = static_cast<std::int32_t>(*n);
+                h = hash_mix(h, static_cast<std::uint64_t>(*n));
+            }
+            if (m.siblings_age_min > m.siblings_age_max) return fail(where + ": hermanos_edad_min above hermanos_edad_max");
         } else if (kind == "trae") {
             const std::uint8_t c = cause_code(text_of(r.find("causa")));
             if (c == kCauses || c == kRuinedFire) return fail(where + ": unknown \"causa\"");
@@ -321,6 +352,7 @@ ArrivalLoadResult arrivals_from_json(const json::Value& document) {
         if (!brings_seen[c]) return fail("llegadas: missing what " + std::string(kCauseIds[c]) + " brings");
     }
     if (!brings_seen[kOrphan]) return fail("llegadas: missing what an orphan brings");
+    if (!motive_seen) return fail("llegadas: missing llegada_motivo_registro (P1741)");
     data.brings_days[kRuinedFire] = data.brings_days[kRuinedTheft];
     data.groups[kRuinedFire] = data.groups[kRuinedTheft];
     for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) {
@@ -851,12 +883,20 @@ void ArrivalsSystem::monthly_draw(World& world) {
     if (waiting || this_year >= data_.params.cap_year) {
         // P1689: what was not drawn (counters only: no draw, no state).
         std::int64_t n = 0;
-        for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) n += draw_of(world, code, facts).exists ? 1 : 0;
+        Fixed lost;  // P1740: the requests expected of them
+        for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) {
+            const ArrivalDraw d = draw_of(world, code, facts);
+            if (!d.exists) continue;
+            ++n;
+            lost += d.chance;
+        }
         if (waiting) {
             stats_.skipped_waiting += n;
             ++stats_.months_waiting;
+            stats_.lost_waiting += lost;
         } else {
             stats_.skipped_cap += n;
+            stats_.lost_cap += lost;
         }
         return;
     }
@@ -880,6 +920,59 @@ void ArrivalsSystem::monthly_draw(World& world) {
         if (group >= kGroups) continue;
         if (try_arrival(world, code, cause, static_cast<std::uint8_t>(group), blood, rng)) return;  // one a month
     }
+}
+
+std::uint8_t ArrivalsSystem::record_motives_fit(const World& world, const Arrival& a) const {
+    std::uint8_t fit = 1U << kMotiveNone;
+    const std::span<const Person> all = world.people().all();
+    if (a.members.empty() || a.members.front() == kNobody || a.members.front() > all.size()) return fit;
+    const std::int64_t age = People::age_years(all[a.members.front() - 1], a.day);
+    const ArrivalData::RecordMotive& m = data_.record_motive;
+    if (age >= m.widowed_age_min && (a.group == kAlone || a.group == kMother)) fit |= 1U << kMotiveWidowed;
+    if (a.group == kAlone && age >= m.siblings_age_min && age <= m.siblings_age_max) fit |= 1U << kMotiveSiblings;
+    if (a.group == kAlone && age >= m.nobody_age_min) fit |= 1U << kMotiveNobody;
+    return fit;
+}
+
+std::uint8_t ArrivalsSystem::motive(const World& world, const Arrival& a) const {
+    if (a.members.empty() || a.cause != kNone) return kMotiveNone;
+    const std::span<const Person> all = world.people().all();
+    const PersonId id = a.members.front();
+    if (id == kNobody || id > all.size()) return kMotiveNone;
+    if (a.origin != neighbour_code::kAltoDoCastro) {
+        // P1741: told by them; nothing of their family is known, so nothing can contradict it.
+        const std::uint8_t fit = record_motives_fit(world, a);
+        std::array<std::int32_t, kMotives> weights{};
+        for (std::uint8_t k = 0; k < kMotives; ++k) weights[k] = (fit >> k) & 1U ? data_.record_motive.weights[k] : 0;
+        Rng rng = world.stream(stream_key(kPurposeMotive, a.number, static_cast<std::uint64_t>(a.day)));
+        const std::size_t k = pick_share(weights, rng);
+        return k < kMotives ? static_cast<std::uint8_t>(k) : kMotiveNone;
+    }
+    // P1688 (Roi; Iria, segunda tanda, [RECONSTRUCCIÓN]): the first that holds of their life.
+    const Person& p = all[id - 1];
+    const auto alive_then = [&](PersonId q) {
+        return q != kNobody && q <= all.size() && (!all[q - 1].is_dead() || all[q - 1].death_day > a.day);
+    };
+    if (demography_ != nullptr) {
+        for (const PersonId partner : demography_->partners_of(id)) {
+            if (partner == kNobody || partner > all.size() || !all[partner - 1].is_dead()) continue;
+            const std::int64_t died = all[partner - 1].death_day;
+            if (died <= a.day && died + 3 * kDaysPerYear >= a.day) return kMotiveWidowed;
+        }
+    }
+    std::int32_t siblings = 0;
+    if (p.mother != kNobody || p.father != kNobody) {
+        for (const PersonId s : world.people().children_of(p.mother != kNobody ? p.mother : p.father)) {
+            if (s == id || all[s - 1].sex != p.sex || !alive_then(s) || all[s - 1].home == settlement_) continue;
+            ++siblings;
+        }
+    }
+    if (siblings >= 3) return kMotiveSiblings;
+    const PersonId partner = demography_ != nullptr ? demography_->partner_of(id) : kNobody;
+    const bool partnered = partner != kNobody && alive_then(partner);
+    const bool parents = alive_then(p.mother) || alive_then(p.father);
+    if (People::age_years(p, a.day) >= 25 && !partnered && !parents && a.members.size() == 1) return kMotiveNobody;
+    return kMotiveNone;
 }
 
 void ArrivalsSystem::orphans(World& world) {

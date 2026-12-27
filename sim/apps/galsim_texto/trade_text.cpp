@@ -428,19 +428,35 @@ void TextGame::show_trade(std::ostream& out) const {
         }
     }
     // P1686 (Iria, segunda tanda): what is heard of each house, the reading of `mesa` (LarderSystem::heard);
-    // the houses with nothing said are left out (Roi, §17.19).
+    // the houses with nothing said go in one line at the foot (P1743, Roi; Iria, cuarta tanda): «De la casa
+    // de {A} no se dice nada.» with one, «De {A, B y C} no se dice nada.» with up to kNamedSilent, «De las
+    // demás casas no se dice nada.» with more, and «De ninguna casa se dice nada.» if nothing is said of any
+    // (Iria; provisional). Before the first day of barter, no block.
+    constexpr std::size_t kNamedSilent = 3;
     std::vector<std::string> heard;
+    std::vector<std::string> silent;
+    bool any_day = false;
     for (const LarderHouse& h : larder_->houses(castro_)) {
         const LarderSystem::Heard said = larder_->heard(castro_, h.house);
+        any_day = any_day || said.day >= 0;
         const std::string sobra = heard_side(said.spare, true);
         const std::string falta = heard_side(said.lack, false);
-        if (sobra.empty() && falta.empty()) continue;
+        if (sobra.empty() && falta.empty()) {
+            silent.push_back(larder_house_name(h));
+            continue;
+        }
         heard.push_back(" " + larder_house_name(h) + ": " + sobra + (sobra.empty() || falta.empty() ? "" : "; ") + falta + ".");
     }
-    if (!heard.empty()) {
-        out << "LO QUE SE DICE DE CADA CASA\n";
-        for (const std::string& l : heard) out << l << "\n";
-    }
+    if (!any_day) return;
+    out << "LO QUE SE DICE DE CADA CASA\n";
+    for (const std::string& l : heard) out << l << "\n";
+    // N1: the incised names last, the incise closed with a comma.
+    std::string names = silent.size() == 1 ? silent.front() : house_list(silent, true);
+    if (std::any_of(silent.begin(), silent.end(), [](const std::string& n) { return n.find(", ") != std::string::npos; })) names += ",";
+    if (heard.empty()) out << " De ninguna casa se dice nada.\n";
+    else if (silent.size() == 1) out << " De la casa de " << names << " no se dice nada.\n";
+    else if (silent.size() > kNamedSilent) out << " De las demás casas no se dice nada.\n";
+    else if (!silent.empty()) out << " De " << names << " no se dice nada.\n";
 }
 
 }  // namespace galsim::text

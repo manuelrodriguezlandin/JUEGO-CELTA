@@ -727,6 +727,24 @@
    "nota": "Quién llega según la causa, en porcentajes (§3.5, P1558; tabla de P1651). [RECONSTRUCCIÓN]: no hay datos. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Sastre 2004: 102; Pereira Menaut 1982: 258; Fernández Cortizo 2004: 85, 88; Diodoro V 34, 1; Tácito, Germ. 21; García Ramos 1909; Dias 1948: 92. Decisión 0087 §1; diseño docs/diseno/gente-de-fuera.md"
   },
   {
+   "id": "llegada_motivo_registro",
+   "tipo": "motivo_registro",
+   "busca": 1,
+   "viuda": 1,
+   "hermanos": 1,
+   "nadie": 1,
+   "viuda_edad_min": 25,
+   "hermanos_edad_min": 16,
+   "hermanos_edad_max": 35,
+   "nadie_edad_min": 35,
+   "certeza": "reconstruccion",
+   "fuentes": [
+    "pereira_menaut_1982"
+   ],
+   "documento": "docs/diseno/gente-de-fuera.md",
+   "nota": "P1741: el motivo que cuenta al llegar quien viene de un castro de registro, sorteado una vez con estos pesos entre los que encajan con su edad y su grupo (viuda: viuda_edad_min o más, sola o con sus hijos; hermanos: de hermanos_edad_min a hermanos_edad_max, sola; nadie: nadie_edad_min o más, sola) y «Busca dónde quedarse» (busca). [RECONSTRUCCIÓN]: razones de salida de una casa de su tiempo (Iria, P1688 y cuarta tanda), no un dato; pesos iguales por defecto. Sin datos de acogida de gente de fuera en el Hierro del Noroeste [CONSENSO sobre la laguna]; Pereira Menaut 1982: 258."
+  },
+  {
    "id": "trae_hambre",
    "tipo": "trae",
    "causa": "hambre",
