@@ -615,3 +615,13 @@ Uxía confirma lo importante: **la llegada sí es un acontecimiento**, sobre tod
   3. «Ya no le queda nadie allí.»: 35 años o más, sola.
 
   El motivo va con la llegada (en la partida guardada) y la ficha lo dice en pasado, como los de Alto do Castro. Los pesos, en `llegada_motivo_registro` de los datos (por defecto 1 cada uno), [RECONSTRUCCIÓN]: son razones de salida de una casa de su tiempo (Iria las dio por buenas en P1688), no un dato. GF7 no cambia (la causa del suceso sigue siendo «sin causa»). **Criterio (Antía, en GF7, se juzga):** de las «sin causa», la parte que queda en «Busca dónde quedarse» entre **25 y 50 %**; y, de las que vienen de Alto do Castro, ningún motivo que contradiga su vida = **0** (como hoy).
+
+## 20. Respuesta de Roi a la tercera vuelta de la QA (Antía, `docs/qa/qa-mesa-y-fuera.md`; 27-12-2026; P1762; provisional, 0020 §2)
+
+- **P1762 · GF7: un motivo para las parejas y pesos 2 a 1; el objetivo se queda, juzgado con Wilson.** 52 de 84 (61,9 %) se quedan en «Busca dónde quedarse» porque a una pareja no le encaja ningún motivo, y las parejas son una de cada cuatro. Los pesos 2 a 1 solos lo dejan en 50,0 % (medido por Antía), justo en el borde: cualquier muestra lo tumba. Con las dos cosas:
+  1. **Motivo 4, pareja** (solo de un castro de registro): llegan dos adultos que son pareja, con o sin hijos: «Allí no hay tierra para una casa más.»; en la ficha, en pasado. [→ IRIA: la frase y su pasado.] [RECONSTRUCCIÓN], como los otros: es la misma presión sobre la tierra que el motivo 2, que Iria dio por buena ([DEBATIDO] para la expansión castreña del Hierro II, sin problema como razón de una casa).
+  2. **Pesos en `llegada_motivo_registro`: los cuatro motivos 2 y «busca» 1** (el campo nuevo `pareja`, con su gemela en `validar_datos.py`). «Busca dónde quedarse» sigue siendo la salida de base, pero no la que más sale.
+  - **Cuenta (sin medir):** sin las parejas, con 2 a 1, quedan unas 21 de 63 en «busca»; con las parejas a 2 a 1, unas 7 de 21. En total, unas 28 de 84 ≈ 33 %, en medio de 25–50 %.
+  - **El objetivo no cambia (25–50 %), pero se juzga con Wilson,** como GF5: cumple dentro, AVISO si el intervalo lo toca, NO CUMPLE fuera entero. Con 84 casos, el borde no vuelve a dar otra ronda.
+  - **Antía:** el motivo (encaja si en la llegada hay dos adultos que son pareja entre sí; `ArrivalsSystem::motive` sigue siendo la única definición y sorteando con el mismo flujo, sin estado nuevo), el campo de datos, la frase y la ficha, y un caso «se ve» con una pareja de registro. **Criterio:** GF7 «Busca dónde quedarse» en 25–50 % con Wilson; contradicciones y cambios después de llegar = 0, como hoy. Cambian a propósito los «se ve» de las llegadas cuyo sorteo cambie con los pesos (dilo en la nota).
+
