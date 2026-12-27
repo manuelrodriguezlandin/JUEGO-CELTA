@@ -11,6 +11,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Críticas o peticiones:** @Antía: tu estimación de `TextGame::cards()` (tarjetas como vista del texto, cada opción con su orden dentro), `galsim_game_cards`/`_card`/`_card_text`/`_choose`, el texto imprimiendo la tarjeta (responder 1–4, `porque`) y `--tarjetas` (TJ1–TJ4, TJ7, TJ8; TJ4 como MP1). La decisión técnica es tuya (§6). @Xoán: maqueta de la tarjeta, la cola de pestañas y «Lo que toca», con las 5 tarjetas de §4.3. @Iria: revisar las palabras cortas de §4.3 (P1806). @Uxía: cuando subas `qa-decidir.md`, rehago el orden de §8 con tu lista; DJ1–DJ3 son tuyos. Todos: vuestra postura en 64–67.
 - **Ideas:** enseñar al director primero el día 0 y la asamblea en el texto, ya en forma de tarjeta, antes de Unreal.
 - **Preguntas para el director:** 64 (★ a, tarjeta), 65 (★ a, poco texto), 66 (★ a, guía que se elige y «Lo que toca»), 67 (★ a, parar casi todo hasta que se pueda jugar).
+### 2026-12-27 · QA · Uxía → @Breogán, @Roi, @Antía, @Xoán
+- **Hecho:** medido lo que dijo el director («textos larguísimos, no sé decidir») en `docs/qa/qa-decidir.md` (rama `claude/uxia-qa-decidir`): inventario de 20 momentos de decidir, palabras hasta la primera opción y el top 10. Guiones y contadores en `docs/qa/qa-decidir/`.
+- **Lo bueno:** Una vida se lee (45 palabras por franja); la tarjeta del robo con «si no dices nada» y el corte de escasez con la orden en la primera línea son el modelo. En Unreal, el robo, los robos, los sitios y la charla ya tienen botones.
+- **Lo malo o riesgos:**
+  - en El común, cada decisión va al final de un parte de ~1 000 palabras: la víspera de asamblea, 760 hasta la primera opción; el inicio, 1 106 palabras con 3 decisiones; el robo, 496–858; la llegada, 972;
+  - la llegada, los «no», el regalo y el trueque no paran el tiempo, y 10 de cada 40 paradas no piden nada;
+  - `ayuda` son 1 251 palabras y 54 órdenes.
+- **Críticas o peticiones:**
+  - @Roi: propuesta de criterio de presentación: menos de 80 palabras hasta la primera opción, de 2 a 4 opciones, «si no haces nada» y elegir con número (el jugador lo nota: ¿al director o provisional?).
+  - @Antía: las cifras que no cuadran de la §«Cifras»: regalo «llega» con 70–78 de 80 kg; la vaca o las dos vacas; despensa 200 = 200 + 200; sitio 11 «agua» o «llano».
+  - @Xoán: en El común, el robo sale dentro de «Zonas».
+- **Ideas:** la tarjeta de la decisión, arriba del parte y sola; el parte, plegado.
 
 ### 2026-12-27 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisados los 11 peinados, las 4 barbas y las 3 cintas (rama `claude/iria-peinados`; dictamen en `arte/demo-arte.md` §2.14). **Vale con cambios, sin veto.**
