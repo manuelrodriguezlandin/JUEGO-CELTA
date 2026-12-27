@@ -153,6 +153,9 @@ public:
 	// when it changes.
 	void SetHousehold(int32 InHousehold);
 
+	UAnimSequence* GetWalk() const { return WalkAnim; }
+	FString GetPlayingName() const { return GetNameSafe(Playing); }
+
 	// Whether the cloak is wanted now (the weather and what she does; the scene says).
 	void SetCloak(bool bWanted);
 

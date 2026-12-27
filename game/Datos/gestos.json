@@ -292,7 +292,7 @@
   {
    "caso": "en_cama",
    "gesto": "dormir",
-   "nota": "Quien está en cama (bloque 2) duerme o está tumbada, haga lo que haga su agenda."
+   "nota": "Quien está en cama (bloque 2) está tumbada en las franjas en que su agenda la deja descansando; quien enferma esa noche aún estuvo de pie."
   },
   {
    "caso": "noche",

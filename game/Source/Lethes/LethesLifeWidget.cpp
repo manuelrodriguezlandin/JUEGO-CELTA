@@ -404,14 +404,22 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	{
 		LethesUi::AddV(*TopBox, LethesUi::Text(*WidgetTree, Life.CutWords, EFont::Italic, 14.0f, TEXT("ambar")));
 	}
-	// The stop of a theft whose party she leads: from its title to the end of its part, on the band with its buttons.
+	// The stop of a theft whose party she leads: its title and the indented lines under it, on the band with
+	// its buttons (at dawn the scene of the morning comes after them in the same part).
 	TArray<FString> Stop;
 	for (const int32 Index : {1, 3, 4, 5})
 	{
 		bool bInStop = false;
 		for (const FString& Line : Part(Index))
 		{
-			bInStop = bInStop || (Life.bLeadStop && Line.StartsWith(TEXT("ROBO DE "), ESearchCase::CaseSensitive));
+			if (Life.bLeadStop && Line.StartsWith(TEXT("ROBO DE "), ESearchCase::CaseSensitive))
+			{
+				bInStop = true;
+			}
+			else if (!Line.StartsWith(TEXT(" ")))
+			{
+				bInStop = false;
+			}
 			if (bInStop)
 			{
 				Stop.Add(Line);

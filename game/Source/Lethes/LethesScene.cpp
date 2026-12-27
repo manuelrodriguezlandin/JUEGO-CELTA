@@ -192,6 +192,14 @@ void ALethesScene::BeginPlay()
 	}
 }
 
+// Laid in bed in this slot. The state is that of the end of the day (in Una vida, of a day still being lived), so whoever
+// falls ill tonight was up all day: the plan of the slot says it too, that sends to rest at home who wakes up in bed.
+static bool LethesInBed(const FGalSimPerson& Person, FName Activity)
+{
+	static const FName Rest(TEXT("descansar"));
+	return Person.bInBed && Activity == Rest;
+}
+
 FName ALethesScene::GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
 	bool bMinding, const FGalSimSnapshot& Snapshot, FString& OutObject) const
 {
@@ -200,7 +208,7 @@ FName ALethesScene::GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNi
 	FLethesGestures::FQuery Query;
 	Query.Activity = Now != nullptr ? Now->ActivityLabel : NAME_None;
 	Query.Slot = Slot;
-	Query.bInBed = Person.bInBed;
+	Query.bInBed = LethesInBed(Person, Query.Activity);
 	Query.bNight = bNight;
 	Query.Place = Now != nullptr ? Now->PlaceLabel : NAME_None;
 	if (Person.Sites.IsValidIndex(Slot) && Snapshot.SiteLabels.IsValidIndex(Person.Sites[Slot]))
@@ -839,7 +847,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 	const auto WantedOf = [Slot, bHome](const FGalSimPerson& One, FName Her) -> FName
 	{
 		const FName Activity = One.Slots.IsValidIndex(Slot) ? One.Slots[Slot].ActivityLabel : NAME_None;
-		return One.bInBed ? Bed : bHome ? NAME_None : Activity == Quern ? Quern : Activity == Weaving && Slot != 2 ? Loom : Her;
+		return LethesInBed(One, Activity) ? Bed : bHome ? NAME_None : Activity == Quern ? Quern : Activity == Weaving && Slot != 2 ? Loom : Her;
 	};
 	const FName Wanted = WantedOf(Person, NAME_None);
 	int32 Turn = 0;

@@ -538,6 +538,20 @@ void ALethesHud::Tour(double Now)
 		}
 		return;
 	}
+	if (Step == TEXT("cerca"))
+	{
+		// cerca, to the log: who is within six metres of the camera and what each one plays.
+		const APlayerCameraManager* Eyes = GetOwningPlayerController() != nullptr ? GetOwningPlayerController()->PlayerCameraManager.Get() : nullptr;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Eyes != nullptr; ++It)
+		{
+			const double Away = FVector::Dist2D(It->GetActorLocation(), Eyes->GetCameraLocation());
+			if (Away < 600.0)
+			{
+				UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido, cerca %d a %.0f cm%s: %s"), It->GetPersonId(), Away, It->IsLed() ? TEXT(" (llevada)") : TEXT(""), *It->GetPlayingName());
+			}
+		}
+		return;
+	}
 	if (Step == TEXT("tecla") && !Sim->IsLife())
 	{
 		TourKey = FKey(*Rest); // over the castro: a press (tecla:Tab)
@@ -953,7 +967,7 @@ void ALethesHud::Tour(double Now)
 	else if (Step == TEXT("fila"))
 	{
 		// fila, seven people (children too) standing in a row, whole and close, with the cloak; fila:7, the next seven; fila:7:180,
-		// from behind; fila:7:0:0, without the cloak.
+		// from behind; fila:7:0:0, without the cloak; fila:7:0:1:1, walking on the spot.
 		TArray<FString> Parts;
 		Rest.ParseIntoArray(Parts, TEXT(":"), false);
 		int32 Skip = Parts.IsValidIndex(0) ? FCString::Atoi(*Parts[0]) : 0;
@@ -972,7 +986,7 @@ void ALethesHud::Tour(double Now)
 			}
 			It->SetAsleep(false);
 			It->SetFacing(FRotator::NormalizeAxis(Turn + 180.0f));
-			It->SetGesture(nullptr);
+			It->SetGesture(Parts.IsValidIndex(3) && FCString::Atoi(*Parts[3]) != 0 ? It->GetWalk() : nullptr);
 			It->SetTool(FString());
 			It->SetCloak(bWithCloak);
 			It->GoTo(FVector(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + (Place - 3) * 95.0, Pawn->LookAtOnStart.Z), NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
