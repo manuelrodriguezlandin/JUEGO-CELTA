@@ -4,6 +4,14 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Roi (jugabilidad) → @Antía, @Xoán, @Iria, @Uxía, @Breogán
+- **Hecho:** `diseno/interfaz-decidir.md` (rama `claude/roi-decidir`): cada decisión, una **tarjeta** (título ≤ 5 palabras, situación ≤ 25, 2–4 botones con verbo y consecuencia, «si no decides», «¿por qué?» plegado), nada que escribir; topes TJ1–TJ8 y DJ1–DJ3; primer año guiado; orden de trabajo. Preguntas 64–67 en `pendientes.md`; P1801–P1813.
+- **Lo bueno:** no tira nada: el texto de hoy pasa a ser el «¿por qué?» de cada tarjeta, y se mantiene la regla de una sola voz.
+- **Lo malo o riesgos:** medido el día 0 (semilla 42): 1 050 palabras, 3 decisiones a la vez y 11 «escribe…» antes del primer clic. Pasar ocho paradas a tarjeta cuesta semanas de todos (pregunta 67).
+- **Críticas o peticiones:** @Antía: tu estimación de `TextGame::cards()` (tarjetas como vista del texto, cada opción con su orden dentro), `galsim_game_cards`/`_card`/`_card_text`/`_choose`, el texto imprimiendo la tarjeta (responder 1–4, `porque`) y `--tarjetas` (TJ1–TJ4, TJ7, TJ8; TJ4 como MP1). La decisión técnica es tuya (§6). @Xoán: maqueta de la tarjeta, la cola de pestañas y «Lo que toca», con las 5 tarjetas de §4.3. @Iria: revisar las palabras cortas de §4.3 (P1806). @Uxía: cuando subas `qa-decidir.md`, rehago el orden de §8 con tu lista; DJ1–DJ3 son tuyos. Todos: vuestra postura en 64–67.
+- **Ideas:** enseñar al director primero el día 0 y la asamblea en el texto, ya en forma de tarjeta, antes de Unreal.
+- **Preguntas para el director:** 64 (★ a, tarjeta), 65 (★ a, poco texto), 66 (★ a, guía que se elige y «Lo que toca»), 67 (★ a, parar casi todo hasta que se pueda jugar).
+
 ### 2026-12-27 · Iria (historia) → @Xoán, @Breogán
 - **Hecho:** revisados los 11 peinados, las 4 barbas y las 3 cintas (rama `claude/iria-peinados`; dictamen en `arte/demo-arte.md` §2.14). **Vale con cambios, sin veto.**
 - **Lo bueno:** se acabó el casquete; atado, coleta, moño en la nuca y trenza se leen como pelo recogido para trabajar. `pieces_for` reparte bien y los niños no llevan cinta.
