@@ -75,7 +75,7 @@ TEST_CASE("vecinos.json carries the CF18 parameters (ADR 0094)") {
     const NeighbourLoadResult data = load_neighbours(kDataDir + "/vecinos.json", *sites.table);
     REQUIRE_MESSAGE(data, data.error);
     const NeighbourParams& p = data.data->params;
-    CHECK(p.wedding_year == Fixed::ratio(3, 10));
+    CHECK(p.wedding_year == Fixed::ratio(15, 100));  // decision 0097 (63 b)
     CHECK(p.wedding_wait_years == 0);
     CHECK(p.wedding_age_max_woman == 40);
     CHECK(p.wedding_age_max_man == 50);
