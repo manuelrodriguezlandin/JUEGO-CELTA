@@ -158,53 +158,53 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
 {
  "juego": "Lethes: Terra Castrexa",
  "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados, el robo según la situación, el duelo, la mesa del trueque en Una vida y la gente de fuera que pide sitio. Unreal: la despensa ya pasa por la interfaz; el portátil compila el editor; el resto, a falta del PC.",
- "actualizado": "2026-12-26 22:00",
- "siguiente": "Segunda vuelta de los arreglos de la mesa y la gente de fuera, juntar los datos nuevos de la comida y la E4a (lo que pone cada casa y el regalo). Ninguna pregunta abierta: la 59, respondida (0093). El portátil sigue con tareas-pc §0.",
+ "actualizado": "2026-12-27 13:30",
+ "siguiente": "Las bodas con los vecinos (CF18, Antía), lo que queda de la E4a (Roi), y la escena entera de Unreal con Megascans y MetaHuman (0095). Para el director: añadir las 54 fichas de Fab y la sesión del portátil.",
  "equipo": [
   {
    "id": "breogan",
    "nombre": "Breogán",
    "rol": "Producción · productor y CEO",
    "estado": "trabajando",
-   "tarea": "Juntar las ramas de la noche y subirlas a main",
-   "ultimo_mensaje": "Mesa del trueque, gente de fuera y Novedades juntadas en main.",
+   "tarea": "Integrar y subir a main; CF18 y 0095",
+   "ultimo_mensaje": "Todo lo del 26 y el 27 en main (2236130).",
    "entregas": [
+    "Decisión 0095 y la página de Fab",
     "E3c, gente de fuera y NV1 en main (c6eafe5)",
     "Arreglos de la QA del duelo en main",
-    "Duelo y lo del portátil en main",
-    "Decisiones 0089 y 0090"
+    "Duelo y lo del portátil en main"
    ],
-   "actualizado": "2026-12-26"
+   "actualizado": "2026-12-27"
   },
   {
    "id": "antia",
    "nombre": "Antía",
    "rol": "Programación",
    "estado": "trabajando",
-   "tarea": "Arreglos de la QA de la mesa y fuera; juntar los datos nuevos; la E4a",
-   "ultimo_mensaje": "Gente de fuera, segunda vuelta: H-F1, P1658 y P1659.",
+   "tarea": "CF18: bodas con los vecinos",
+   "ultimo_mensaje": "La CI con detectores, de 3 h 24 a 1 h 05.",
    "entregas": [
+    "Tests en 48 trozos (ADR 0096)",
     "Gente de fuera, 2.ª vuelta",
     "Arreglos de la QA del duelo y el robo",
-    "P1625–P1631",
-    "Modo portátil (0090)"
+    "P1625–P1631"
    ],
-   "actualizado": "2026-12-26"
+   "actualizado": "2026-12-27"
   },
   {
    "id": "xoan",
    "nombre": "Xoán",
    "rol": "Arte y gráficos",
    "estado": "libre",
-   "tarea": "Siguiente: lo que pida el portátil",
-   "ultimo_mensaje": "Puñal de San Cibrao rehecho y volcados con la bellota.",
+   "tarea": "Siguiente: el arte de la demo (0095)",
+   "ultimo_mensaje": "54 fichas de Fab y el plan de MetaHuman.",
    "entregas": [
+    "Fichas de Fab y plan de MetaHuman",
     "Puñal de San Cibrao (25,3 cm)",
     "Volcados de la despensa con la bellota",
-    "Auditoría de LOD y Nanite",
-    "Lista visual del PC del hermano"
+    "Auditoría de LOD y Nanite"
    ],
-   "actualizado": "2026-12-26"
+   "actualizado": "2026-12-27"
   },
   {
    "id": "uxia",
@@ -225,35 +225,51 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
    "id": "roi",
    "nombre": "Roi",
    "rol": "Jugabilidad",
-   "estado": "libre",
-   "tarea": "Siguiente: lo que pida la segunda vuelta",
-   "ultimo_mensaje": "P1661–P1666 y P1680–P1689: G7, la parida, QC7 y la QA de la mesa.",
+   "estado": "trabajando",
+   "tarea": "AS1, la parida y la simiente de tu casa",
+   "ultimo_mensaje": "Encargo de CF18 y cierre de la mesa.",
    "entregas": [
+    "CF18 listo para programar",
     "P1680–P1689 (QA de la mesa)",
     "P1639–P1641",
-    "P1628–P1638",
-    "P1625–P1627"
+    "P1628–P1638"
    ],
-   "actualizado": "2026-12-26"
+   "actualizado": "2026-12-27"
   },
   {
    "id": "iria",
    "nombre": "Iria",
    "rol": "Historia y realismo",
    "estado": "libre",
-   "tarea": "Siguiente: las frases de la E4a",
-   "ultimo_mensaje": "Frases de la mesa, de la casa nueva y de P1680–P1689, sin veto.",
+   "tarea": "Siguiente: las frases de CF18",
+   "ultimo_mensaje": "Fab y MetaHuman sin veto; Germania 15 cotejada.",
    "entregas": [
+    "Revisión de Fab y MetaHuman",
     "Frases 31–33",
     "Frases de los arreglos del duelo",
-    "Fuentes del PC en la biblia",
-    "Puñal: apto"
+    "Fuentes del PC en la biblia"
    ],
-   "actualizado": "2026-12-26"
+   "actualizado": "2026-12-27"
   }
  ],
  "preguntas": [],
  "tablon": [
+  {
+   "fecha": "2026-12-27",
+   "autor": "Breogán",
+   "para": [
+    "Todos"
+   ],
+   "texto": "0095: la escena entera en el portátil, Megascans y MetaHuman, más arte."
+  },
+  {
+   "fecha": "2026-12-27",
+   "autor": "Antía",
+   "para": [
+    "Todos"
+   ],
+   "texto": "galsim_tests en 48 trozos: la CI con detectores tarda 1 h."
+  },
   {
    "fecha": "2026-12-26",
    "autor": "Breogán",
@@ -279,22 +295,6 @@ dialog::backdrop{background:rgba(10,16,20,.6)}
     "Iria"
    ],
    "texto": "QA de la mesa y la gente de fuera: «Sin nombre» el día de la llegada y «aceptar» que cierra una contraoferta vieja."
-  },
-  {
-   "fecha": "2026-12-26",
-   "autor": "Breogán",
-   "para": [
-    "Todos"
-   ],
-   "texto": "Arreglos de la QA del duelo y el robo en main (8cf64d0)."
-  },
-  {
-   "fecha": "2026-12-26",
-   "autor": "Roi",
-   "para": [
-    "Antía"
-   ],
-   "texto": "P1630 se queda solo el día de la muerte; D6–D8b y RH5 para medir."
   }
  ]
 }
