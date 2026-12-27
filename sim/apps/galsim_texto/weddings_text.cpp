@@ -90,7 +90,7 @@ std::string TextGame::wedding_reason_words(const Wedding& w, bool past) const {
     if (!w.overrode || w.reason == kReasonNone || w.partner == kNobody) return {};  // only if it changed the rule
     const std::span<const Person> all = world_.people().all();
     const bool she_comes = all[w.partner - 1].sex == Sex::Female;
-    // The card is in the past: «Vino ella, porque él cuidaba de su madre.» [→ IRIA]
+    // The card is in the past: «Vino ella, porque él cuidaba de su madre.» (Iria, 27-12: good)
     const std::string comes = std::string(past ? "Vino " : "Viene ") + (she_comes ? "ella" : "él") + ", porque ";
     const std::string ours = she_comes ? "él" : "ella";
     switch (w.reason) {
@@ -148,7 +148,7 @@ std::string TextGame::wedding_line(const Event& e) const {
     const std::string heads = wedding_heads(*w);
     if (w->comes) {
         const bool she = all[w->partner - 1].sex == Sex::Female;
-        // Without «de la casa de …» when ours heads the house [→ IRIA].
+        // Without «de la casa de …» when ours heads the house (Iria, 27-12: good).
         std::string line = "Se casan " + name_of(w->person) + house + (house.empty() ? " y " : ", y ") + name_of(w->partner) +
                            ", de " + place + ". " + (she ? "Ella" : "Él") + " viene a vivir aquí.";
         if (!heads.empty()) line += " Trae " + heads + " para la casa.";
@@ -183,7 +183,7 @@ std::string TextGame::wedding_card_line(PersonId id) const {
 
 // «Tenemos parientes allí: {Toutona} se casó allí; {Cloutia} vino de allí.» (Iria §18.12): who went there and is
 // under lazo_edad_max (always in the past: it does not lie if they died), and who came from there and lives here;
-// three names at most and «y {n} más» [→ IRIA, where it goes].
+// three names at most and, after a semicolon, «y {n} más» (Iria, 27-12: never glued to the last clause).
 std::string TextGame::wedding_kin_line(std::uint8_t n) const {
     if (weddings_ == nullptr || !weddings_->enabled() || neighbours_ == nullptr) return {};
     const std::span<const Person> all = world_.people().all();
@@ -213,7 +213,7 @@ std::string TextGame::wedding_kin_line(std::uint8_t n) const {
     const std::size_t more = total - shown_went - shown_came;
     if (more > 0) {
         const char* m = count_word(static_cast<std::int64_t>(more));
-        line += ", y " + (m != nullptr ? std::string(m) : std::to_string(more)) + " más";
+        line += "; y " + (m != nullptr ? std::string(m) : std::to_string(more)) + " más";
     }
     return line + ".";
 }
@@ -272,11 +272,11 @@ std::vector<std::string> TextGame::wedding_night_lines() const {
 // --pruebas «bodas» (§18.5): the weddings, who may this month and why not each single of the ages.
 void TextGame::show_weddings_test(std::ostream& out) const {
     if (weddings_ == nullptr || !weddings_->enabled() || neighbours_ == nullptr || agenda_ == nullptr || demography_ == nullptr) {
-        out << "En esta partida no hay bodas con los vecinos.\n";  // [→ IRIA] (only --pruebas)
+        out << "En esta partida no hay bodas con los vecinos.\n";  // only --pruebas (Iria, 27-12: good)
         return;
     }
     static constexpr const char* kWhy[kWhyCount] = {"puede",        "edad",          "tiene pareja",       "no busca pareja",
-                                                    "tiene con quién dentro", "es de fuera", "en cama o herida", "de duelo",
+                                                    "tiene con quién dentro", "es de fuera", "en cama o con heridas", "de duelo",
                                                     "su casa ya perdió a alguien", "es tu persona"};
     const std::int64_t today = world_.days_elapsed();
     const std::vector<PersonId> houses = provisional_households(world_, agenda_->data().params, demography_, today);

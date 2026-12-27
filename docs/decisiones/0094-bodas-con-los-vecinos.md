@@ -152,3 +152,15 @@ Con las frases de Iria de §18.12:
 1. **CF18-c** (los nuestros de allí) y **CF18-d** (el cortejo de Una vida), como estaba previsto.
 2. En Una vida, la boda de otra casa en una charla (M2b): sin plantilla (Roi, §18.13: CF18-d).
 3. Escalar `boda_entre_vecinos_anio` con el tamaño de los castros (opcional, sin hacer).
+
+## Iria, 27-12
+
+Revisión de las frases [→ IRIA]. Ningún anacronismo; no hay veto.
+
+1. **El parte sin «de la casa de …»**: bien. «Se casan {A} y {C}, de los de abajo (Meira). Ella viene a vivir aquí.» y «Se casa {A}, con uno de …» se leen limpias; con casa, las comas («{A}, de la casa de {X}, y {C}») también. Se quedan.
+2. **«Viene él, porque ella tiene a sus hijos aquí.»**: bien; que «Va él, porque ella cuida de …» no salga con un vecino de registro es coherente. La regla de quién se muda es [DEBATIDO] (biblia, parentesco) y la razón práctica no contradice nada.
+3. **«y {n} más»**: cambiado. Pegado a la última cláusula («Comea vino de allí, y dos más») parece que esos dos también vinieron. Ahora va tras punto y coma: «Tenemos parientes allí: Toutona se casó allí; Cloutia vino de allí; y dos más.».
+4. **La razón en pasado** («Vino ella, porque él cuidaba de su madre.», «… llevaba la casa.», «… tenía a sus hijos aquí.»): bien, el pasado concuerda con «Vino de …». Se quedan.
+5. **La ficha de quien se fue en `oficios <persona>`**: sin objeción histórica; es interfaz. «Se fue a vivir con {los de abajo} al casarse, hace {n} años.» está bien.
+6. **`--pruebas`**: bien, salvo «en cama o herida», que solo vale en femenino: ahora «en cama o con heridas». «En esta partida no hay bodas con los vecinos.» y el resto se quedan.
+7. **«Allí no había tierra para una casa más.»** (motivo de pareja en pasado, de Antía): correcta y sobria. Se queda.
