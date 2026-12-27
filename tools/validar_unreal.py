@@ -47,6 +47,9 @@ What the cloud can check before the first build on the PC:
 - the Fab mounting (decision 0095): game/Fuentes/Fab/montaje.json against fichas.json, the bake and the hut slots
   (tools/unreal/fab_montar.py check and self_test), and cabanas.ps1 -Solo Fab chained to terreno.ps1;
 - the cast of the 36 MetaHumans (game/Fuentes/Personas/reparto.json) against Iria's rules (metahuman_gente.check);
+- our own hair (demo-arte 2.4): every hairstyle, beard and band that a person of the cast wears
+  (tools/unreal/pelo_poner.pieces_for) has its three LOD FBX in game/Fuentes/Personas/Pelo, within the budget, and
+  the textures; metahuman_gente.py puts them on (pelo_poner.put_on) and cabanas.ps1 -Solo Pelo imports them;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -741,6 +744,25 @@ def check_people() -> None:
         problem("game/Fuentes/Personas/reparto.json: " + text)
 
 
+def check_hair() -> None:
+    """Our own hairstyles, beards and bands (tools/render/pelo_juego.py -> tools/unreal/pelo_poner.py)."""
+    reparto = GAME / "Fuentes" / "Personas" / "reparto.json"
+    manifest = GAME / "Fuentes" / "Personas" / "Pelo" / "manifiesto.json"
+    if not reparto.is_file():
+        return
+    if not manifest.is_file():
+        problem(f"falta {manifest.relative_to(ROOT)}: los peinados propios del reparto (tools/render/pelo_juego.py)")
+        return
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import pelo_poner  # noqa: PLC0415 - plain Python, shared with the editor
+    for text in pelo_poner.check(load_json(reparto), load_json(manifest)):
+        problem(f"{manifest.relative_to(ROOT)}: {text}")
+    if "pelo_poner.put_on(" not in (TOOLS_UNREAL / "metahuman_gente.py").read_text(encoding="utf-8"):
+        problem("tools/unreal/metahuman_gente.py: debe poner el pelo propio tras quitar el de serie (pelo_poner.put_on)")
+    if '"Pelo"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
+        problem("tools/unreal/cabanas_importar.py: falta -Solo Pelo (pelo_poner.make)")
+
+
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
 
 
@@ -1043,6 +1065,7 @@ def main() -> int:
     check_terrain()
     check_fab()
     check_people()
+    check_hair()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):

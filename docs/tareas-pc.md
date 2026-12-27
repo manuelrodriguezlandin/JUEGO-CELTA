@@ -1653,6 +1653,17 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 3. Si abre, prueba que una prenda propia (la túnica de `game/Fuentes/Personas/`, cuando esté) encaja en su cuerpo.
 4. **No se juzgan caras en el portátil** y no se sube nada de `/Game/MetaHumans/` (ignorado).
 
+**El pelo propio (Xoán, 27-12; rama `claude/xoan-peinados`).** Como el pelo de serie se quita, cada persona lleva el nuestro: 11 peinados, 4 barbas y 3 cintas de lana en tarjetas de pelo, con 3 LOD (`game/Fuentes/Personas/Pelo`, de `tools/render/pelo_juego.py`; lámina `docs/capturas/render/peinados.jpg`). Quién lleva qué lo dice `reparto.json` (`tools/unreal/pelo_poner.py`).
+
+5. **Antes de `metahuman.ps1`, importa el pelo una vez:** `powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Pelo` (un par de minutos). Crea `/Game/Castro/Pelo` con las tres texturas, los materiales `M_Lethes_Pelo` y `M_Lethes_PeloLana` y las 18 mallas sin Nanite. Apunta la línea `CABANAS: OK 18 piezas de pelo…` o el error.
+6. **Luego `metahuman.ps1 -Solo 1`** pone a la persona su peinado, su barba y su cinta, cada uno como una malla pegada al hueso `head`. En el registro sale `pelo propio: Pelo_AtadoAtrasEntradas, Barba_CortaDesigual (cabeza x1.00)`. Si sale `pelo propio sin poner (…)`, apunta el error entero.
+7. **Mira la captura `mh_MH_01_cara.png` y apunta:**
+   - si el pelo **encaja** en la cabeza o si flota, se hunde o está corrido. Si no encaja, selecciona en el editor el actor `MH_01_SM_Pelo_…`, muévelo a mano hasta que encaje y apunta cuántos centímetros lo has movido hacia delante, hacia arriba y hacia un lado. Ese número va a `enganche.desplazamiento_cm` de `game/Fuentes/Personas/Pelo/manifiesto.json` y no hay que rehacer las mallas. Hoy es (0; 1,5; 7) cm desde el hueso `head`, una estimación [SIN VERIFICAR];
+   - si el pelo **mira a otro sitio** que la cara (de lado o hacia atrás): entonces el giro del cuerpo de MetaHuman no es el que supongo;
+   - el **alto de la cabeza** de Jorge y de Jelena, de la coronilla al mentón (la regla del editor vale). Las mallas están hechas para una cabeza de 23,2 cm, también [SIN VERIFICAR];
+   - con `-Solo 14` (la niña de 2 años), si su cuerpo tiene el hueso `head`: los niños usan el mismo pelo escalado (`pelo_poner.head_scale`).
+8. **Lo que puede fallar y lo que haríamos:** no he podido leer en la nube cómo se pone un *groom* o una malla de pelo en un MetaHuman Character de la 5.9. Por eso va como malla estática pegada al hueso de la cabeza: no se mueve con el viento ni roza los hombros, y una trenza o una coleta giran con la cabeza en bloque. Si en el editor ves que la pestaña de pelo del personaje acepta una malla o un *groom* propios, apúntalo con el nombre de la función: sería mejor y lo cambio.
+
 ### 10.7 La sesión del portátil: montar lo bajado en la escena con una sola orden (Xoán, 27-12; rama `claude/xoan-fab-montar`)
 
 Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué ficha va en cada sitio lo dice `game/Fuentes/Fab/montaje.json` (las 7 capas del suelo y el monte quemado, cada especie del horneado, los huecos `MI_<slot>` de las cabañas y las peñas de granito). El guion es `tools/unreal/fab_montar.py`. Lo que no esté bajado se queda como estaba y sale en la línea `FAB: OK … (faltan: …)`.
