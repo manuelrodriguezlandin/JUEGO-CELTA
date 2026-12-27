@@ -29,7 +29,7 @@ constexpr std::uint64_t kPurposeDraw = 1;     // the month's draw of a person
 constexpr std::uint64_t kPurposePick = 2;     // which of those who hit
 constexpr std::uint64_t kPurposeMarry = 3;    // the neighbour, the residence and the age (person)
 constexpr std::uint64_t kPurposeBetween = 4;  // a pair of neighbours
-constexpr std::uint64_t kPurposeForced = 5;   // the test hook
+// Purpose 5 is kept for the test hook (never reuse it).
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kWeddingStreamTag | purpose), a), b);
