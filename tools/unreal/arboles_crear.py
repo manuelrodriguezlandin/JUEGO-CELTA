@@ -46,9 +46,10 @@ SPECIES = {
     # The low scrub, evergreen, in flower in its season; instead of the reserve mats, that near the eyes are round lumps.
     "tojo": dict(crown=0.62, low=-0.10, stems=0, trunk=0.0, clumps=30, leaf=(66, 84, 42), bark=(90, 70, 50)),
     "brezo": dict(crown=0.52, low=-0.10, stems=0, trunk=0.0, clumps=28, leaf=(74, 82, 48), bark=(90, 66, 52)),
-    "queiroga": dict(crown=0.90, low=-0.15, stems=0, trunk=0.0, clumps=20, leaf=(82, 80, 50), bark=(90, 66, 52)),
-    # The broom: a sheaf of thin green rods from the foot, that arch outwards (its own texture, RODS).
-    "xesta": dict(crown=0.46, low=0.0, stems=0, trunk=0.0, clumps=30, leaf=(74, 96, 42), bark=(90, 80, 52), rods=True),
+    "brecina": dict(crown=0.90, low=-0.15, stems=0, trunk=0.0, clumps=20, leaf=(82, 80, 50), bark=(90, 66, 52)),
+    # The broom (retama, Cytisus scoparius and striatus): a sheaf of thin green rods from the foot, upright, taller than
+    # wide, so that from afar it is not a ball like the gorse (Iria, demo-arte.md 3.4); its own texture, RODS.
+    "xesta": dict(crown=0.34, low=0.0, stems=0, trunk=0.0, clumps=30, leaf=(74, 96, 42), bark=(90, 80, 52), rods=True),
     "roble_tocon": dict(crown=0.0, low=0.0, stems=1, trunk=0.42, clumps=0, leaf=(92, 104, 48), bark=(104, 90, 72)),
 }
 
@@ -175,7 +176,7 @@ def sheaf(spec, mesh, draw, lod):
     wide, total = spec["crown"] * HEIGHT, spec["clumps"]
     for k in range(total):
         out = math.sqrt((k + 0.5) / total)  # 0 the middle, 1 the outermost
-        turn, long = k * 2.399963 + draw.uniform(-0.3, 0.3), HEIGHT * (1.04 - 0.30 * out * out) * draw.uniform(0.86, 1.06)
+        turn, long = k * 2.399963 + draw.uniform(-0.3, 0.3), HEIGHT * (1.04 - 0.34 * out * out) * draw.uniform(0.86, 1.06)
         spin, tone = draw.uniform(-0.9, 0.9), min(3, 1 + int(3.0 * draw.random()))
         half = 0.23 * HEIGHT * larger * draw.uniform(0.85, 1.15)
         if k % step:
@@ -187,7 +188,7 @@ def sheaf(spec, mesh, draw, lod):
         for bend in range(bends + 1):
             share = bend / float(bends)
             rows.append((at, share))
-            lean = math.radians(4.0 + 30.0 * out + 26.0 * out * share)
+            lean = math.radians(3.0 + 17.0 * out + 15.0 * out * share)
             at = add(add(at, way, math.sin(lean) * long / bends), (0.0, 0.0, 1.0), math.cos(lean) * long / bends)
         for (low, v0), (high, v1) in zip(rows, rows[1:]):
             corners = [add(low, side, -half), add(low, side, half), add(high, side, half), add(high, side, -half)]
@@ -438,7 +439,9 @@ def make(kit):
     code = """float day = Today + (Chance - 0.5) * 16.0;
 float grown = smoothstep(Brota, Llena, day);
 float gone = smoothstep(Amarillea, Pelado, day);
-float leafy = max(grown * (1.0 - gone), Queda);
+// Queda: the evergreens keep it all; of the oaks, twice that share keep a third of their dead leaves till the buds open.
+float kept = Queda > 0.5 ? Queda : 0.35 * step(frac(Chance * 13.7), Queda * 2.0);
+float leafy = max(grown * (1.0 - gone), kept);
 float dry = max(smoothstep(Amarillea - 30.0, Amarillea + 8.0, day), 1.0 - grown);
 float leaf = Spray.a * step(Spray.b, leafy * 1.05 - 0.02);
 float speck = frac(sin(dot(floor(UV * 90.0), float2(12.9898, 78.233))) * 43758.5453);
@@ -447,7 +450,11 @@ leaf = lerp(leaf, step(0.22 + 0.62 * speck, leaf), Varas); // far off the thin r
     shade = code + """float tone = 0.78 + 0.16 * floor(UV.x);
 float grey = pow(Spray.r, 4.4);
 float3 green = Verde * lerp(float3(0.86, 0.94, 0.80), float3(1.22, 1.06, 0.92), Chance) * lerp(1.35, 1.0, grown);
-float3 colour = lerp(green, Seca * lerp(0.8, 1.2, Chance), Queda > 0.9 ? dry : dry * step(0.5, grown)) * grey * 1.75;
+float3 dead = Seca * lerp(0.8, 1.2, Chance);
+float turning = Queda > 0.9 ? dry : Queda > 0.5 ? dry * step(0.5, grown) : dry;
+float3 colour = lerp(green, dead, turning);
+colour = lerp(colour, dot(colour, float3(0.3, 0.59, 0.11)) * float3(1.08, 1.0, 0.86), Queda > 0.5 ? 0.0 : lerp(0.60, 0.30 * dry, step(0.5, grown))); // a dull ochre, never orange (Iria)
+colour *= grey * 1.75;
 float away = abs(frac((Today - FlorDia) / 365.0 + 0.5) - 0.5) * 365.0;
 float open = Flores * (1.0 - smoothstep(FlorMedia * 0.55, FlorMedia, away + (Chance - 0.5) * 20.0)) * (0.35 + 0.35 * floor(UV.x));
 colour = lerp(colour, Flor * (0.5 + 0.9 * grey), step(Spray.b + (speck - 0.5) * 0.34 * Varas, open));

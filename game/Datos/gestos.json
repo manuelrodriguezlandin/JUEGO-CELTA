@@ -131,7 +131,7 @@
    "animacion": "A_Gesto_hilar",
    "objeto": "SM_Herr_Huso",
    "hito": "U3a",
-   "nota": "De pie, la lana en la izquierda y el huso con su fusayola colgando de la derecha, que da vueltas (guion del portátil, 27-12-2026). Falta el copo de lana en la mano. Pendiente de Iria."
+   "nota": "De pie, la lana en la izquierda y el huso con su fusayola colgando de la derecha, que da vueltas (guion del portátil, 27-12-2026). El copo y la hebra los pone ALethesPerson (copo_crear.py). Revisado por Iria el 27-12 (demo-arte.md §3.7)."
   },
   {
    "id": "recolectar",

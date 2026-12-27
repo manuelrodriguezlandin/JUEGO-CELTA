@@ -142,9 +142,11 @@ def cloak(body, name, lod, under=()):
             r += 2.4 * wave * (0.6 + 0.4 * share)
             # Room at the sides for the arms that hang under it: the round of the shoulder, then the elbow and the hand.
             r += way[0] * way[0] * (4.4 * smooth(0.0, 0.05, share) + 6.5 * smooth(0.35, 0.8, share))
+            # And before them: at rest the hands hang forward of the hips.
+            r += 9.0 * smooth(0.3, 0.65, share) * sum(max(0.0, math.cos(a - math.radians(to))) ** 3 for to in (42.0, 138.0))
             u += r * 2.0 * open_way / span if k else 0.0
             shade = (max(0.0, -wave), smooth(0.9, 1.0, share))
-            lift = 3.2 * way[0] * way[0] * smooth(0.0, 0.05, share) * (1.0 - smooth(0.18, 0.35, share))  # over the round of the shoulder
+            lift = (3.2 if name.endswith("_H") else 4.8) * way[0] * way[0] * smooth(0.0, 0.05, share) * (1.0 - smooth(0.18, 0.35, share))  # over the round of the shoulder
             row.append(((middle[0] + way[0] * r, middle[1] + way[1] * r, z + lift), (u / 100.0, z / 100.0), shade, cloak_follow(z, shoulder[2], waist, hip, way[0] * r)))
         rows.append(row)
     wool.grid(rows, out_of_axis)

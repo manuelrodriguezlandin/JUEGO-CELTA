@@ -250,7 +250,10 @@ void ALethesPerson::Dress(int32 AgeYears)
 	const FLinearColor MouthShape(Between(18, 0.82, 1.16) * FMath::Lerp(0.82f, 1.0f, Grown), Between(19, -0.35, 0.35), Between(20, 0.65, 1.25));
 	const FLinearColor NoseShape(Between(21, 0.75, 1.35) * FMath::Lerp(0.75f, 1.0f, Grown), Between(22, -0.4, 0.5) - 0.5f * (1.0f - Grown), Between(23, 0.4, 1.5));
 	bBeard = bMale && AgeYears >= BeardAge && Draw(11) < 0.65;
-	const FLinearColor Shaved(bMale && AgeYears >= 17 && !bBeard ? Between(24, 0.15, 0.45) : 0.0f, bBeard ? 1.0f : 0.0f, 0.0f); // never a moustache on shaved cheeks, that is of the Gauls (Iria)
+	// Without a beard: until 24 a thin one that comes in patches; later, badly shaved, some places longer (Iria, demo-arte.md
+	// 3.1). Never a moustache on shaved cheeks, that is of the Gauls.
+	const bool bDown = AgeYears < 25;
+	const FLinearColor Shaved(bMale && AgeYears >= 17 && !bBeard ? (bDown ? Between(24, 0.45, 0.85) : Between(24, 0.2, 0.5)) : 0.0f, bBeard ? 1.0f : 0.0f, bDown ? 1.0f : 0.0f);
 	const float Lines = static_cast<float>(FMath::Clamp((AgeYears - 26.0) / 34.0, 0.0, 1.0));
 	int32 EyeColour = 0;
 	for (const double Sort = Draw(26); EyeColour + 1 < static_cast<int32>(UE_ARRAY_COUNT(Eyes)) && Sort >= EyeShares[EyeColour];)
@@ -313,23 +316,28 @@ void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Hair)
 			Hairdo->SetMaterial(Slot, UMaterialInstanceDynamic::Create(Cut->GetMaterials()[Slot].MaterialInterface, this));
 		}
 	}
-	const FLinearColor Leather = FLinearColor(FColor(0x4b, 0x32, 0x21));
+	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
+	// The band is of wool, raw, brown or dyed, never of leather (Iria, demo-arte.md 3.1).
+	const uint32 BandWools[] = {LethesClothes::Wool[4], LethesClothes::Wool[2], LethesClothes::Dyed[0], LethesClothes::Dyed[3]};
+	const FLinearColor BandWool = LethesClothes::Of(BandWools[FMath::Min(static_cast<int32>(Draw(29) * 4.0), 3)]);
 	for (int32 Slot = 0; Slot < FMath::Min<int32>(Hairdo->GetNumMaterials(), LethesClothes::Count); ++Slot)
 	{
 		if (UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Hairdo->GetMaterial(Slot)))
 		{
-			Paint->SetVectorParameterValue(TEXT("Color"), Slot == LethesClothes::Band ? Leather : Hair);
-			Paint->SetScalarParameterValue(TEXT("Trama"), 0.0f);
+			Paint->SetVectorParameterValue(TEXT("Color"), Slot == LethesClothes::Band ? BandWool : Hair);
+			Paint->SetScalarParameterValue(TEXT("Trama"), Slot == LethesClothes::Band ? 1.0f : 0.0f);
 			Paint->SetScalarParameterValue(TEXT("Hebra"), Slot == LethesClothes::Band ? 0.0f : 1.0f);
 		}
 	}
-	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
 	bCloak = !bChild;
 	bTail = Draw(9) < 0.4;
-	bBand = !bChild && Draw(10) < 0.35;
-	// Few things of metal, and cared for: the knife of the common man, less often on a woman (Iria, decoracion 2.7; the
-	// shares are the studio's). Never the dagger, one in the castro and for the feast.
-	bKnife = !bChild && Draw(27) < (bMale ? 0.7 : 0.35);
+	// A third of the grown, and more of the young men: "they tie their hair on the brow before the fight" (Strabo III 3, 7).
+	bBand = !bChild && Draw(10) < (bMale && AgeYears < 35 ? 0.55 : 0.27);
+	// Few things of metal, and cared for: about half the men and one woman in four carry a knife, sooner with the years
+	// (those who lead a house, the old women who heal): [RECONSTRUCCION] of Iria (demo-arte.md 3.3). Never the dagger, one
+	// in the castro and for the feast.
+	const double Years = FMath::Clamp((AgeYears - 14.0) / 36.0, 0.0, 1.0);
+	bKnife = !bChild && Draw(27) < (bMale ? FMath::Lerp(0.3, 0.75, Years) : FMath::Lerp(0.1, 0.45, Years));
 	ShowPieces();
 }
 
@@ -340,8 +348,13 @@ namespace LethesBelt
 	const FVector OnMan(-16.5, 15.7, 103.3);
 	const FVector OnWoman(-16.5, 13.9, 101.0);
 	const FName Bone(TEXT("spine_01"));
-	// The loop of the sheath (its socket Cinto) and where the knife goes in (its socket Cuchillo).
-	const FVector Loop(0.2, 1.29, -1.4);
+	// The loop of the sheath (its socket Cinto, here 2.4 cm higher: only the handle stands over the belt) and where the knife
+	// goes in (its socket Cuchillo); it hangs a little forward.
+	const FVector Loop(0.2, 1.29, 1.0);
+	constexpr double LeanDegrees = 12.0;
+	// Dark leather, and a worn handle of wood or antler (Iria, demo-arte.md 3.3): in the sun the plain ones looked like a stake.
+	const FLinearColor Hide(0.050f, 0.027f, 0.014f);
+	const FLinearColor Handle(0.085f, 0.050f, 0.026f);
 	const FVector Mouth(0.0, 0.0, 4.0);
 }
 
@@ -364,6 +377,15 @@ void ALethesPerson::WearKnife()
 			Piece->bReceivesDecals = false;
 			Piece->SetupAttachment(Parent, Parent == Mesh ? LethesBelt::Bone : NAME_None);
 			Piece->RegisterComponent();
+			for (const TPair<FName, FLinearColor>& Look : {TPair<FName, FLinearColor>(TEXT("cuero"), LethesBelt::Hide), TPair<FName, FLinearColor>(TEXT("madera_mango"), LethesBelt::Handle)})
+			{
+				const int32 Slot = Piece->GetMaterialIndex(Look.Key);
+				UMaterialInstanceDynamic* Paint = Slot != INDEX_NONE ? Piece->CreateDynamicMaterialInstance(Slot) : nullptr;
+				if (Paint != nullptr)
+				{
+					Paint->SetVectorParameterValue(TEXT("Color"), Look.Value);
+				}
+			}
 			return Piece;
 		};
 		Sheath = Make(TEXT("SM_Herr_Cuchillo_Vaina"), Mesh);
@@ -378,7 +400,8 @@ void ALethesPerson::WearKnife()
 		// Its back (+Y) to the body, hanging down; its own size whatever the size of who wears it.
 		const FVector At = bMale ? LethesBelt::OnMan : LethesBelt::OnWoman;
 		const FVector Out = FVector(At.X, At.Y, 0.0).GetSafeNormal();
-		const FQuat Turn = FRotationMatrix::MakeFromZY(FVector::UpVector, -Out).ToQuat();
+		const FQuat Lean(Out, FMath::DegreesToRadians(LethesBelt::LeanDegrees));
+		const FQuat Turn = Lean * FRotationMatrix::MakeFromZY(FVector::UpVector, -Out).ToQuat();
 		const FTransform Hung(Turn, At - Turn.RotateVector(LethesBelt::Loop) / Scale, FVector(1.0 / Scale));
 		const FTransform Rest(Body->GetComposedRefPoseMatrix(LethesBelt::Bone));
 		Sheath->SetRelativeTransform(Hung.GetRelativeTransform(Rest));

@@ -123,7 +123,7 @@ SLOT_LOOK = {
     "pezuna": ((0.03, 0.025, 0.02), 0.6), "mucosa": ((0.02, 0.015, 0.012), 0.3),
     # tools/render/objetos_juego.py OBJ_SLOTS
     "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
-    "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
+    "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.27, 0.175, 0.085), 0.85),
     # tools/render/herramientas_juego.py (bronze hilt and sheath fittings of the dagger)
     "bronce": ((0.30, 0.20, 0.08), 0.45),
     "cuero": ((0.105, 0.048, 0.022), 0.7), "madera_mango": ((0.20, 0.11, 0.05), 0.6), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
@@ -215,12 +215,13 @@ def allow_use(material, usage):
 
 
 # The grain of each surface, from UV0 (metres; on a post or a branch V goes along it): how many ridges in a metre across
-# and along, how much they change the colour and how deep they look.
+# and along, how much they change the colour and how deep they look. A colour below 0: not a grain but a weave of withies,
+# that many uprights in a metre round it and that many rows in a metre up.
 GRAIN = {
     "madera_mango": (70.0, 4.0, 0.45, 0.25),
     "madera": (55.0, 3.0, 0.55, 0.5), "corteza": (46.0, 5.0, 0.45, 0.9), "varas": (70.0, 5.0, 0.6, 0.4), "barro": (11.0, 13.0, 0.4, 0.5),
     "cubierta": (85.0, 5.0, 1.0, 0.9), "paja_vieja": (85.0, 5.0, 0.9, 0.9), "piedra": (42.0, 38.0, 0.35, 0.6), "tierra": (17.0, 15.0, 0.6, 0.7),
-    "ramaje": (60.0, 8.0, 0.5, 0.7), "cesped": (45.0, 30.0, 0.9, 0.9), "cesteria": (60.0, 45.0, 0.6, 0.8), "cuerda": (90.0, 40.0, 0.5, 0.5),
+    "ramaje": (60.0, 8.0, 0.5, 0.7), "cesped": (45.0, 30.0, 0.9, 0.9), "cesteria": (21.0, 105.0, -0.9, 0.9), "cuerda": (90.0, 40.0, 0.5, 0.5),
     "lana_tejida": (170.0, 150.0, 0.35, 0.3), "piel": (90.0, 30.0, 0.5, 0.4), "cuero": (30.0, 26.0, 0.3, 0.2),
     "pelo": (26.0, 75.0, 0.45, 0.25), "lana": (34.0, 38.0, 0.75, 1.0),
 }
@@ -228,6 +229,19 @@ GRAIN_CODE = """
 #define CELL(I) frac(sin(dot((I) - 289.0 * floor((I) / 289.0), float2(12.9898, 78.233))) * 4375.8545)
 float seen = saturate(1.5 - max(fwidth(UV.x) * Grano.x, fwidth(UV.y) * Grano.y));
 float h[3];
+if (Grano.z < 0.0)
+{
+    for (int w = 0; w < 3; ++w)
+    {
+        float2 q = UV * Grano.xy + float2(w == 1, w == 2) * 0.12;
+        float row = floor(q.y);
+        float over = 0.5 + 0.5 * sin(3.14159265 * (q.x + row)); // over one upright and under the next, the other way in the next row
+        float round = sqrt(saturate(1.0 - pow(2.0 * (q.y - row) - 1.0, 2.0)));
+        h[w] = round * (0.45 + 0.55 * over) * (0.82 + 0.36 * CELL(float2(row, floor(q.x * 0.21))));
+    }
+    float2 bent = float2(h[0] - h[1], h[0] - h[2]) * Grano.w * seen * 1.6;
+    return float4(bent, 1.0, lerp(0.72, 0.30 + 1.05 * h[0], seen * -Grano.z));
+}
 for (int k = 0; k < 3; ++k)
 {
     float2 q = UV * Grano.xy + float2(k == 1, k == 2) * 0.35;
@@ -851,7 +865,12 @@ Skin = lerp(Skin, Skin * float3(1.12, 0.82, 0.78), Nariz.z * exp(-pow((Side - 4.
 Skin *= 1.0 - 0.42 * Lines;
 Skin *= 1.0 - 0.22 * Old * step(0.93, frac(sin(dot(floor(B * 1.3 + 7.0), float3(39.3468, 11.135, 83.155))) * 24634.6345)); // the spots of the sun
 float Jaw = (1.0 - smoothstep(161.4, 163.0, B.z + 0.35 * max(3.0 - Side, 0.0) - 0.45 * max(Side - 4.0, 0.0))) * (1.0 - Lips);
-Skin = lerp(Skin, lerp(Piel, Pelo, 0.55), Barba.x * Jaw);
+// Not even (Barba.z: 0, badly shaved, some places longer; 1, the down of a young man, in patches).
+float2 Spot = float2(B.x + 0.35 * B.y, B.z) + 7.0 * Boca.x + 3.0 * Nariz.x;
+float Patch = 0.5 + 0.25 * sin(Spot.x * 1.9 + 1.3 * sin(Spot.y * 1.6)) + 0.25 * sin(Spot.y * 2.7 + 1.7 * sin(Spot.x * 1.2));
+float Stubble = 0.75 + 0.5 * frac(sin(dot(floor(B * 6.0), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+float Longer = lerp(lerp(0.45, 1.6, Patch), smoothstep(0.42, 0.78, Patch), saturate(Barba.z));
+Skin = lerp(Skin, lerp(Piel, Pelo, 0.6), saturate(Barba.x * Longer * Stubble) * Jaw);
 float Moustache = (1.0 - smoothstep(0.55, 0.85, abs(B.z - (0.5 * (Tip + 161.3 + Boca.y)) + 0.10 * Side * Side - 0.1))) * (1.0 - smoothstep(2.6, 3.3, Side));
 Skin = lerp(Skin, Piel * float3(0.80, 0.50, 0.46), Lips * 0.85);
 Skin = lerp(Skin, Pelo * 1.15, Barba.y * Moustache * 0.92);
@@ -1118,6 +1137,15 @@ def make_clothes():
         sys.path.insert(0, here)
     import ropa_crear
     return ropa_crear.make(globals())
+
+
+def make_fleece():
+    """The raw wool of whoever spins (copo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import copo_crear
+    return copo_crear.make(globals())
 
 
 def make_hair():
@@ -1876,7 +1904,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Copo"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1888,6 +1916,7 @@ def main():
         "Arboles": lambda: "%d arboles y arbustos en /Game/Castro/Arboles" % make_trees(),
         "Ropa": make_clothes,
         "Pelo": lambda: "%d cortes de pelo en /Game/Castro/Pelo" % make_hair(),
+        "Copo": make_fleece,
         "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
         "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),
         "Cielo": lambda: make_sky() or "las nubes, la lluvia y el humo en /Game/Cielo",
@@ -1977,6 +2006,7 @@ def main():
         make_sky()
         make_gestures()
         make_trees()
+        make_fleece()
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

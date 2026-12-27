@@ -927,20 +927,23 @@ void ALethesHud::Tour(double Now)
 	}
 	else if (Step == TEXT("gesto"))
 	{
-		// gesto:cavar, one grown person at that gesture, close.
+		// gesto:cavar, one grown person at that gesture, close; gesto:hilar:mujer, a woman.
+		FString Named = Rest, Whom;
+		Rest.Split(TEXT(":"), &Named, &Whom);
 		TActorIterator<ALethesScene> Scene(GetWorld());
 		ALethesCameraPawn* Pawn = CameraPawn();
 		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr; ++It)
 		{
 			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
-			if (Person == nullptr || Person->AgeYears < 18)
+			if (Person == nullptr || Person->AgeYears < 18 || (Whom == TEXT("mujer") && Person->bMale))
 			{
 				continue;
 			}
 			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
 			It->SetFacing(-125.0f);
-			It->SetGesture(Scene->AnimationFor(FName(*Rest)));
-			It->SetTool(FLethesGestures::Get().ObjectOf(FName(*Rest), NAME_None));
+			It->SetGesture(Scene->AnimationFor(FName(*Named)));
+			It->SetTool(FLethesGestures::Get().ObjectOf(FName(*Named), NAME_None));
+			It->SetCloak(false); // at work
 			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
 			const double Ground = LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this);
 			Pawn->SetTestView(FVector(At.X - 250.0, At.Y, Ground + 135.0), FRotator(-10.0, 0.0, 0.0));

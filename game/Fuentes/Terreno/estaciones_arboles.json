@@ -1,8 +1,8 @@
 {
- "descripcion": "Cuándo echa y pierde la hoja cada especie de árbol y arbusto propio (tools/unreal/arboles_crear.py): día del año en que brota, en que está llena, en que empieza a amarillear y en que queda pelada; «queda», la parte de la hoja que no pierde en invierno (0 a 1); «seca», el color sRGB de la hoja al acabar; «flor», el día en que más hay, los días a cada lado, la parte de la mata y su color. Lo comprueba tools/validar_unreal.py. A mano (sesión del portátil, 27-12-2026).",
- "certeza": "[RECONSTRUCCIÓN]: las estaciones, de biblia-visual.md §3.2 (robles pelados en invierno, brotes en abril y mayo, pardos en otoño; helecho rojizo); los días exactos son del estudio, para el fondo de un valle gallego, sin fuente. Revisión de Iria pendiente",
+ "descripcion": "Cuándo echa y pierde la hoja cada especie de árbol y arbusto propio (tools/unreal/arboles_crear.py): día del año en que brota, en que está llena, en que empieza a amarillear y en que queda pelada; «queda», la parte de la hoja que no pierde en invierno (0 a 1; por debajo de 0,5, el doble de esa parte de los árboles guarda un tercio de la hoja, seca, hasta que brota); «seca», el color sRGB de la hoja al acabar; «flor», el día en que más hay, los días a cada lado, la parte de la mata y su color. «xesta» es la retama (Cytisus scoparius y C. striatus): a la vista del jugador, siempre «retama»; «brecina», Calluna vulgaris. Lo comprueba tools/validar_unreal.py. A mano (sesión del portátil, 27-12-2026).",
+ "certeza": "[RECONSTRUCCIÓN]: las estaciones, de biblia-visual.md §3.2 (robles pelados en invierno, brotes en abril y mayo, pardos en otoño; helecho rojizo); los días exactos son del estudio, para el fondo de un valle gallego, sin fuente. Revisado por Iria el 27-12 (demo-arte.md §3)",
  "especies": {
-  "roble": {"dias": [100, 140, 295, 335], "queda": 0.0, "seca": [130, 98, 56]},
+  "roble": {"dias": [100, 140, 295, 335], "queda": 0.15, "seca": [130, 98, 56]},
   "aliso": {"dias": [82, 120, 305, 340], "queda": 0.0, "seca": [98, 94, 50]},
   "fresno": {"dias": [98, 130, 288, 320], "queda": 0.0, "seca": [158, 148, 76]},
   "abedul": {"dias": [88, 120, 283, 322], "queda": 0.0, "seca": [178, 150, 62]},
@@ -18,6 +18,6 @@
   "tojo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [68, 78, 42], "flor": {"dia": 45, "media": 115, "parte": 0.30, "color": [206, 164, 44]}},
   "xesta": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [92, 100, 50], "flor": {"dia": 128, "media": 48, "parte": 0.50, "color": [218, 184, 44]}},
   "brezo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [82, 76, 50], "flor": {"dia": 185, "media": 90, "parte": 0.40, "color": [126, 82, 106]}},
-  "queiroga": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [88, 74, 50], "flor": {"dia": 235, "media": 55, "parte": 0.45, "color": [134, 96, 118]}}
+  "brecina": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [88, 74, 50], "flor": {"dia": 245, "media": 45, "parte": 0.45, "color": [134, 96, 118]}}
  }
 }

@@ -254,6 +254,12 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Tool;
 
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Fleece; // spinning: the raw wool in the left hand, and the strand drawn from it
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Strand;
+
 	FString ToolName;
 
 	UPROPERTY()

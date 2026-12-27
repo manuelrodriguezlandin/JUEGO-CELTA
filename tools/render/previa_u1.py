@@ -191,8 +191,8 @@ def vegetation(cam):
             continue
         h, yaw = inst[keep, 3] / 100, -np.radians(inst[keep, 4])
         pos = np.stack([x[keep], y[keep], z[keep] - 0.1], 1)
-        if sp in ("tojo", "xesta", "brezo", "queiroga"):
-            nm = {"tojo": "SM_Tojo_Alta", "xesta": "SM_Xesta_Alta", "brezo": "SM_Brezo_Alta", "queiroga": "SM_Brezo_Pastada"}[sp]
+        if sp in ("tojo", "xesta", "brezo", "brecina"):
+            nm = {"tojo": "SM_Tojo_Alta", "xesta": "SM_Xesta_Alta", "brezo": "SM_Brezo_Alta", "brecina": "SM_Brezo_Pastada"}[sp]
             c, top = game_coll(nm)
         elif e["forma"] == "arbol":
             kind = {"roble": "oak", "aliso": "alder", "fresno": "ash", "abedul": "birch"}.get(sp, "oak")
