@@ -174,7 +174,8 @@ public:
 
     // Why `id` may not marry out today (wedding_code::kWhy…, kMay if they
     // may): the one rule for the draw, the test view and the criteria.
-    // `houses` are the provisional households of today (index id - 1).
+    // `houses` are the provisional households of today (index id - 1); empty:
+    // without the check of the house that lost someone (the draw's first pass).
     std::uint8_t why_not(const World& world, PersonId id, std::span<const PersonId> houses) const;
     // The practical reason of `id` to stay (§18.3; wedding_code::kReason…)
     // and whom they care for: the one rule.
@@ -225,6 +226,7 @@ private:
         std::uint8_t comes = 0;
     };
     void rebuild_derived();
+    bool house_lost(const World& world, PersonId id, std::span<const PersonId> houses) const;
     void monthly(World& world);
     void between(World& world);
     bool marry(World& world, PersonId id, std::uint8_t neighbour, std::span<const PersonId> houses,

@@ -391,7 +391,7 @@ TEST_CASE("P1741: who comes from a castro of records tells a motive that fits, d
             const Arrival a = arrivals.arrivals().back();  // a copy: more may come in 30 days
             const std::uint8_t m = arrivals.motive(world, a);
             REQUIRE(m < kMotives);
-            CHECK(((arrivals.record_motives_fit(world, a) >> m) & 1U) != 0);
+            CHECK(((static_cast<unsigned>(arrivals.record_motives_fit(world, a)) >> m) & 1U) != 0);
             CHECK((arrivals.record_motives_fit(world, a) & (1U << kMotiveNone)) != 0);
             world.step_days(30);  // the motive does not change with what happens after
             CHECK(arrivals.motive(world, a) == m);

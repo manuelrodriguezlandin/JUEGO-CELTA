@@ -159,6 +159,21 @@ std::uint8_t WeddingsSystem::reason_to_stay(const World& world, PersonId id, std
     return cares != kCaresNone ? kReasonParents : kReasonNone;
 }
 
+bool WeddingsSystem::house_lost(const World& world, PersonId id, std::span<const PersonId> houses) const {
+    const std::span<const Person> all = world.people().all();
+    const Person& p = all[id - 1];
+    const std::int64_t today = world.days_elapsed();
+    const PersonId house = id <= houses.size() ? houses[id - 1] : kNobody;
+    for (const Wedding& w : weddings_) {
+        if (w.comes || today - w.day >= kDaysPerYear) continue;
+        const Person& gone = all[w.person - 1];
+        const bool kin = gone.mother == id || gone.father == id || p.mother == w.person || p.father == w.person ||
+                         (p.mother != kNobody && p.mother == gone.mother) || (p.father != kNobody && p.father == gone.father);
+        if ((house != kNobody && w.house == house) || kin) return true;
+    }
+    return false;
+}
+
 std::uint8_t WeddingsSystem::why_not(const World& world, PersonId id, std::span<const PersonId> houses) const {
     const std::span<const Person> all = world.people().all();
     if (id == kNobody || id > all.size()) return kWhyAge;
@@ -180,16 +195,10 @@ std::uint8_t WeddingsSystem::why_not(const World& world, PersonId id, std::span<
     if (woman && !demography_->seeks_partner(world, id)) return kWhyNotSeeking;
     if (needs_ != nullptr && (needs_->bedridden(id) || needs_->wounded(id))) return kWhyBed;
     if (agenda_ != nullptr && agenda_->mourning(id, today) != nullptr) return kWhyMourning;
-    // No one of their house (or their first degree) gone by a wedding in the last year.
-    const PersonId house = id <= houses.size() ? houses[id - 1] : kNobody;
-    for (const Wedding& w : weddings_) {
-        if (w.comes || today - w.day >= kDaysPerYear) continue;
-        const Person& gone = all[w.person - 1];
-        const bool kin = gone.mother == id || gone.father == id || p.mother == w.person || p.father == w.person ||
-                         (p.mother != kNobody && p.mother == gone.mother) || (p.father != kNobody && p.father == gone.father);
-        if ((house != kNobody && w.house == house) || kin) return kWhyHouseLost;
-    }
     if (!demography_->no_candidates(world, id)) return kWhyCandidate;
+    // No one of their house (or their first degree) gone by a wedding in the last year. Last: the
+    // houses cost a pass over the world, so the draw asks for them only for whoever is left (empty: not yet).
+    if (!houses.empty() && house_lost(world, id, houses)) return kWhyHouseLost;
     return kMay;
 }
 
@@ -258,15 +267,19 @@ bool WeddingsSystem::marry(World& world, PersonId id, std::uint8_t code, std::sp
 
 void WeddingsSystem::monthly(World& world) {
     const std::int64_t today = world.days_elapsed();
-    const std::vector<PersonId> houses =
-        provisional_households(world, agenda_->data().params, demography_, today);
     ++stats_.months;
-    // Who may, in id order (living() is sorted).
+    // Who may, in id order (living() is sorted). The houses (a pass over the
+    // world) only if someone passes everything else (CF18j, ADR 0041).
     std::vector<PersonId> may;
+    std::vector<PersonId> houses;
     const std::span<const Person> all = world.people().all();
     for (const PersonId id : world.people().living()) {
         if (all[id - 1].home != settlement_) continue;
-        const std::uint8_t why = why_not(world, id, houses);
+        std::uint8_t why = why_not(world, id, {});
+        if (why == kMay) {
+            if (houses.empty()) houses = provisional_households(world, agenda_->data().params, demography_, today);
+            if (house_lost(world, id, houses)) why = kWhyHouseLost;
+        }
         if (why != kWhyAge && why != kWhyPaired) ++stats_.why[why];
         if (why == kMay) may.push_back(id);
     }

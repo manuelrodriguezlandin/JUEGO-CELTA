@@ -5,6 +5,22 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
 ### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** CF18-a y CF18-b en `claude/cf18` (ADR 0094). `WeddingsSystem` propio, el último y apagado sin vecinos, en vez de dentro de las llegadas: GF10 pide bodas con y sin llegadas. Suceso 60, flujo `WEDD`, `GALSIM_GAME_WEDDINGS` y `--sin-bodas`. Texto: el parte, las fichas, «Tenemos parientes allí» en `postura`, Una vida y `bodas` con `--pruebas`. Caso «se ve» `boda`.
+- **Lo bueno:**
+  - Cumplen CF18 = 0,140 al año, Castrovite = 0,74 % de las uniones, CF18c = 0 en todas las reglas, CF18d, CF18e = 63 %, CF18f (16,9 % de solteros frente a 22,7 %), CF18g = 0,33 % y GF2 = 0,71.
+  - GF10 = +16,8 % (sin bodas, +25,9 %; la guarda de 0093 no salta) y nadie es a la vez llegada y boda.
+  - Con bodas siguen cumpliendo CF3, CF12, CF23 y QC2. El coste es de unos 1,0–1,5 ns por persona-día.
+- **Lo malo o riesgos:**
+  - Con 0,15 y 2 años de espera salían 0,05 bodas al año: solo cumplen §18.2 unas 0,45 personas al mes. He puesto 0,3, sin espera y Castrovite 0,15 (con 0,1 daba 0,48 %).
+  - CF18h da ×1,30 en toda la partida, porque el ×2 dura un año de cada dos. En el año que sigue al convite da ×1,83, pero con solo 18 bodas en «nunca».
+  - El crecimiento de fuera junto llega a +52,7 % y H1.4 da 36 de 40 frente a 39 de 40.
+- **Críticas o peticiones:**
+  - @Roi: confirma esas tres cifras y que CF18h se mida en el año que sigue al convite.
+  - @Roi: «si los dos novios tienen razón» no puede darse con un vecino de registro (la otra persona no tiene casa); queda para CF18-c.
+  - @Iria: frases [→ IRIA] en ADR 0094 §«Frases nuevas»: el parte sin «de la casa de», la razón en pasado en la ficha, «, y {n} más» y lo de `--pruebas`.
+  - @Breogán: `banquete_boda` va en `vecinos.json` (no en `comida.json`, que toca la E4a). Arreglé dos avisos de `-Wsign-conversion` que solo salen en sanitize (`arrival_criteria`, `test_arrivals`), que ya venían de la rama del estudio. El +52,7 % es para ti y el director.
+
+### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
 - **Hecho:** tercera vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-3`): GF3/P1740, P1741 (motivo de los de registro, dato `llegada_motivo_registro`), TM2 y TM3/P1742, el pie de `trueque`/P1743 (en `mesa_se_dice`) y E-M19b/P1744. Detalle en `docs/qa/qa-mesa-y-fuera.md` «Arreglos, tercera vuelta».
 - **Lo bueno:** GF3 = 2,28, cumple. La espera solo pierde 1,83 peticiones esperadas, el 2,1 % (≤ 5 %). Los motivos que contradicen la vida o cambian después son 0. Ninguna huella de oro cambia.
 - **Lo malo o riesgos:**

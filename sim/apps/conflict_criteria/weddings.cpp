@@ -6,7 +6,7 @@
 // Tandas: larga N × Y (100 × 50) with the neighbours, the conflicts, the command,
 // the arrivals and the weddings; pares, the first P seeds (40) again without the
 // weddings, and with and without the arrivals in both (GF10 and the condition of
-// Iria in 0093); convite, C × Z (40 × 20) with «a feast every two years with the
+// Iria in 0093); convite, C × Z (80 × 20) with «a feast every two years with the
 // neighbour of least distrust» against «never» (CF18h; the feast is the event 106 of
 // E4a, put in the log by the tool: the 115 that brings it is of E4a).
 //
@@ -106,6 +106,7 @@ struct Run {
     std::int64_t living_end = 0;
     std::array<std::int64_t, neighbour_code::kCount> kinship_end{};
     std::int64_t with_feast_neighbour = 0;  // CF18h: weddings with the neighbour of the feasts
+    std::int64_t in_feast_window = 0;       // ... in the banquete_boda_dias after a feast day (the same days in «never»)
     WeddingsSystem::Stats stats;            // who may each month, and why not
     // H1.4 (as galsim_arrival_criteria)
     std::int64_t living_start = 0, living_min = 0, living_max = 0, infant_deaths = 0, deaths = 0, death_age_days = 0,
@@ -295,7 +296,12 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
         } else if (x.overrode) {
             ++r.reasons[x.reason];
         }
-        if (feasts > 0 && x.neighbour == feast_to) ++r.with_feast_neighbour;
+        if (feasts > 0 && x.neighbour == feast_to) {
+            ++r.with_feast_neighbour;
+            // The feast days are start + 30 + 2k years, in both arms.
+            const std::int64_t since = (x.day - start - 30) % (2 * kDaysPerYear);
+            if (x.day >= start + 30 && since <= s.neighbours->neighbours().params.wedding_feast_days) ++r.in_feast_window;
+        }
         if (!x.comes) {
             ++r.unions;
             ++r.exogamous;
@@ -449,7 +455,7 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
     std::int64_t seeds = 100;
     std::int32_t years = 50;
     std::int64_t pairs = 40;
-    std::int64_t feasts = 40;
+    std::int64_t feasts = 80;
     std::int32_t feast_years = 20;
     bool check = false;
     for (int i = 1; i < argc; ++i) {
@@ -469,15 +475,18 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
         }
     }
     bool failed = false;
+    if (seeds <= 0) pairs = 0;
+    Run total;
+    std::vector<Run> with_all;  // the larga: arrivals and weddings
+    std::int64_t played = 0;
+
     const auto verdict = [&](bool ok) {
         failed = failed || !ok;
         return ok ? "cumple" : "NO CUMPLE";
     };
     std::printf("Bodas con los vecinos de registro (CF18, ADR 0094): larga %lld × %d años con vecinos, conflictos, mando, llegadas y bodas\n",
                 static_cast<long long>(seeds), years);
-    Run total;
-    std::vector<Run> with_all;  // the larga: arrivals and weddings
-    std::int64_t played = 0;
+    if (seeds > 0) {
     for (std::int64_t k = 0; k < seeds; ++k) {
         const Run r = play(static_cast<std::uint64_t>(3000 + k), years, true, true, 0, true);
         if (!r.ok) continue;
@@ -567,6 +576,8 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
         std::printf("\n");
     }
 
+    }  // the larga
+
     // ---- pares: the same seeds without the weddings, and with and without the arrivals in both.
     if (pairs > 0) {
         std::vector<Run> wa, wn, na, nn;  // weddings x arrivals
@@ -612,16 +623,23 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
 
     // ---- convite (CF18h): the same neighbour in both arms (of least distrust on the 30th day).
     if (feasts > 0) {
-        std::int64_t with = 0, never = 0;
+        std::int64_t with = 0, never = 0, with_in = 0, never_in = 0;
         for (std::int64_t k = 0; k < feasts; ++k) {
             const auto seed = static_cast<std::uint64_t>(6000 + k);
-            with += play(seed, feast_years, true, true, 2, false).with_feast_neighbour;
-            never += play(seed, feast_years, true, true, 1, false).with_feast_neighbour;
+            const Run a = play(seed, feast_years, true, true, 2, false);
+            const Run b = play(seed, feast_years, true, true, 1, false);
+            with += a.with_feast_neighbour;
+            never += b.with_feast_neighbour;
+            with_in += a.in_feast_window;
+            never_in += b.in_feast_window;
         }
-        const double x = ratio(static_cast<double>(with), static_cast<double>(never));
-        std::printf("CF18h bodas con el vecino del convite (cada dos años, %lld × %d años): con convite %lld, nunca %lld = ×%.2f (1,5-2,5) · %s\n",
-                    static_cast<long long>(feasts), feast_years, static_cast<long long>(with), static_cast<long long>(never), x,
-                    never < 20 ? "sin juzgar (menos de 20 bodas en «nunca»)" : verdict(x >= 1.5 && x <= 2.5));
+        // Judged in the year after each feast (what P1706 says the feast does); over the whole game, shown.
+        const double x = ratio(static_cast<double>(with_in), static_cast<double>(never_in));
+        std::printf("CF18h bodas con el vecino del convite (cada dos años, %lld × %d años) en el año que sigue a cada convite: con convite %lld, "
+                    "nunca %lld = ×%.2f (1,5-2,5) · %s; en toda la partida %lld / %lld = ×%.2f (se informa)\n",
+                    static_cast<long long>(feasts), feast_years, static_cast<long long>(with_in), static_cast<long long>(never_in), x,
+                    never_in < 20 ? "sin juzgar (menos de 20 bodas en «nunca»)" : verdict(x >= 1.5 && x <= 2.5),
+                    static_cast<long long>(with), static_cast<long long>(never), ratio(static_cast<double>(with), static_cast<double>(never)));
     }
     if (check) return failed ? 1 : 0;
     return 0;

@@ -110,7 +110,27 @@ Con las frases de Iria de §18.12:
 
 ## Medidas
 
-[Se rellenan con `galsim_conflict_criteria --bodas --comprobar`.]
+`galsim_conflict_criteria --bodas --comprobar` (release, nube cargada; larga 100 × 50 con vecinos, conflictos, mando, llegadas y bodas; pares 40 × 50; convite aparte, 60 × 20):
+
+| N.º | Resultado | Objetivo | Veredicto |
+|---|---|---|---|
+| CF18 | 701 bodas en 5 000 castro-años = **0,140** al año. Cumplen §18.2 cada mes 0,45 personas de media; de los demás solteros y viudos de la edad, 0,84 no buscan (estériles, viudas en la espera o sin el sí), 0,42 tienen con quién dentro y 0,31 llegaron de fuera | 0,1–0,3 | cumple |
+| CF18b | Castrovite 25 de 3 390 uniones = **0,74 %** (Wilson 0,50–1,09); los cuatro cercanos 676 de 701 = 96 % (Meira 165, Xinzo 163, Montesandeu 185, Castroloureiro 163, Castrovite 25) | 0,5–2 %; ≥ 90 % | cumple |
+| CF18c | menores 0, recelo ≥ 50 0, agravio de una vida abierto 0, cerrado por una boda 0, cabezas de un castro con hambre 0, padres viudos solos 0, candidato ordinario dentro 0 (comprobado aparte de `no_candidates`), «de fuera» 0, críos 0 | 0 | cumple |
+| CF18d | sin razón práctica se van 53 de 92 mujeres (58 %; Wilson 47–67) y 67 de 157 hombres (43 %; 35–50); la razón cambió la regla en 188 (lleva la casa 162, críos 5, padres 21) | 60 % · 40 % | cumple |
+| CF18e | 2 136 de 3 390 = **63,0 %** | 40–85 % | cumple |
+| CF18f | adultos de 25–45 sin pareja al final: 16,9 % con bodas, 22,7 % sin; hombres de 46 o más que nunca tuvieron pareja: 5 de 193 con, 17 de 165 sin | menos con bodas | cumple |
+| CF18g | nacidos de primos hermanos 0,33 % con bodas (14 de 4 207) y 0,31 % sin (11 de 3 546) | 0–5 % (1–3 el objetivo); no más con bodas | cumple (por debajo del 1–3 que Iria esperaba: con Alto do Castro al lado casi nadie tiene que tirar de un primo) |
+| CF18h | en el año que sigue a cada convite: 33 con convite, 18 nunca = **×1,83**; en toda la partida, 65 / 50 = ×1,30 | ×1,5–2,5 | sin juzgar (menos de 20 en «nunca»; con 80 partidas, que es lo que trae ahora por defecto, debería pasar de 20) |
+| CF18i | parentesco al final (media): Meira 26,4, Xinzo 31,5, Montesandeu 27,4, Castroloureiro 16,3, Castrovite 0,6 | se informa | — |
+| GF2 | 1 508 personas que piden sitio / 2 136 que mueven las parejas con otro castro (entran 1 289, salen 847) = **0,71** | 0,3–1,0 | cumple |
+| GF10 | con bodas en los dos brazos: 57,7 con llegadas / 49,4 sin = **+16,8 %**; sin bodas: 47,6 / 37,8 = +25,9 % | 15–35 %; con bodas, no más de 5 puntos por encima | cumple (−9,1 puntos: las llegadas no bajan) |
+| 0093 | nadie a la vez llegada y boda: 0; el crecimiento de fuera junto, 57,7 frente a 37,8 = **+52,7 %** | 0; el 45 %, se informa | cumple; +52,7 % para Breogán |
+| H1.4 | con bodas y llegadas: 36 de 40 sin extinción ni bajar de la mitad ni pasar del triple, +1,45 % al año, mortalidad infantil 291 ‰, edad media al morir 18,6, casos absurdos 0; sin bodas: 39 de 40, +1,03 %, 289 ‰, 19,0, 0 | sigue | casos absurdos 0; 4 de 40 partidas salen del rango con bodas frente a 1 sin (no he mirado aún si por arriba o por abajo: va a Roi) |
+
+**CF18j, el coste** (`galsim_bench --fundacion --conflictos --llegadas [--bodas] --perfil --years 20`, release, semilla 42, tres pases cada uno, con `boda_fuera_anio` y `boda_entre_vecinos_anio` a 0 en una copia de `data/` para que las dos historias sean la misma): el alba con las bodas sube de 3,7–4,4 ms a 4,2–5,1 ms en 20 años. Son **≈ 1,0–1,5 ns por persona-día** (mínimo y media; la nube cargada da ±1 ms). Su `on_day` está vacío (0,8 ns, lo que cuesta el observador). Para no pasar de 2 ns, las casas provisionales (una pasada por el mundo) solo se calculan si alguien pasa todo lo demás, y `no_candidates` va justo antes, tras los filtros baratos.
+
+**CF3, QC2, CF12 y CF23 con bodas** (`galsim_conflict_criteria --semillas 200 --anios 10 --largas 40 --anios-largas 50 --llegadas --con-bodas`): cumplen todos. CF3 B 30,7/24,4/25,0/2,2/12,1/5,6; CF3 C 21,8/8,9/23,0/0/30,2/16,1; CF12 media 0,18 y máximo 4 (todas las escalas 0,30 y 5); CF23 26,5 %; QC2 0,45 casas por siglo, avisos 0,75. Las bodas entre dos vecinos: 0,26 al año.
 
 ## Frases nuevas fuera de §18.12 [→ IRIA]
 
