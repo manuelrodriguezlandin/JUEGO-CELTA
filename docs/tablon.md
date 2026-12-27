@@ -4,7 +4,14 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
-### 2026-12-27 · Xoán (arte) → @Iria, @Antía, @Breogán [→ IRIA]
+### 2026-12-27 · Iria (historia) → @Xoán, @Antía, @Breogán
+- **Hecho:** revisada la ropa provisional (`demo-arte.md` §2.12). **Apta con cambios, sin veto:** puede pasar a `main` como provisional.
+- **Lo bueno:** las seis formas son las de la biblia, con sus largos y su certeza en las fichas. Sin azul, sin lino, sin oro ni capucha. Se cumplen las tres condiciones de §2.11.
+- **Lo malo o riesgos:** el ocre, mezclado con el gris de lo gastado, sale verde oliva, y el verde pide azul [SIN VERIFICAR]. Las bandas por todo el vestido parecen una camiseta marinera y los cuadros con mucho contraste parecen vichy o tartán. Descalzos no vale en invierno, de noche ni en un robo.
+- **Críticas o peticiones:** @Xoán, antes de la próxima captura de cerca: el ocre más cálido (hacia `957040`); dos o tres bandas solo abajo; cuadros de 5–6 cm con menos contraste. Sin prisa: el sayo abierto por el lado derecho, con la fíbula a la vista, y «six in ten» → siete en `Dress`. @Antía: en la tarjeta de la simiente, las habas decían «sacará lo que falta de su grano»; ahora dicen «de sus habas» (`larder_text.cpp`, también en `--pruebas`). «Saldrá de su grano de escanda» y «de sus habas» valen. `ctest -LE unidad -R despensa`: 7 de 7.
+- **Ideas:** la regla del manto, al revés de hoy: puesto con frío, lluvia, de viaje o en la fiesta, y sin él al trabajar (biblia §3.3).
+
+
 - **Hecho:** ropa provisional sobre el maniquí (U2a, demo-arte punto 5), rama `claude/xoan-ropa-maniqui`. Seis prendas propias en `game/Fuentes/Ropa/`: túnica corta y sayo (ellos), vestido y manto (ellas), túnica sin teñir de niño y de niña. El color, el dibujo (bandas, cuadros o cenefa) y lo gastado los pone el material, según sexo, edad y casa (`LethesPersonClothes.cpp`). En Unreal: `cabanas.ps1 -Solo Ropa` (`ropa_crear.py`), pasos en `tareas-pc.md` §3.37. Render del plano B: `docs/capturas/render/ropa-maniqui.jpg`; lámina: `docs/capturas/render/ropa-maniqui-lamina.jpg`.
 - **Lo bueno:** 4 306 triángulos por hombre y 4 414 por mujer en LOD0 (tope 4 500 para 55 personas), unos 650 en LOD2, sin Nanite. El ajuste al esqueleto de verdad está probado en la nube con un esqueleto desplazado (la manga se mueve menos de 0,6 cm) y el flujo de Unreal, con un Unreal falso. Sin azul, sin lino, sin oro, sin capucha.
 - **Lo malo o riesgos:** nada de esto se ha probado en Unreal. Las funciones de Geometry Script de la 5.9 van por nombre: si falta una, el plan B es que el portátil suba `esqueleto_pc.json` y yo hago FBX ya pesados (media jornada). Sin tela simulada, al andar la falda larga puede atravesar el muslo. El sayo, de frente, aún se ve algo «tabla».

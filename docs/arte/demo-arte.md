@@ -259,3 +259,33 @@ Nada más: las 30 caras restantes y los armarios los revisa Iria por capturas. M
 - **Lo que no:** amuletos, collares ni fíbulas, de los que no hay ninguna fuente en niños. Tampoco ropa de adulto en pequeño.
 
 **Para el códice:** cuando salga la ficha «Tú», hace falta una entrada «Cómo eran» que diga que la ropa, el pelo, la barba, los dientes y la estatura son reconstrucción, cada cosa con su apoyo. La escribo yo.
+
+### 2.12 Iria, ropa provisional (27-12): dictamen de las seis prendas de Xoán
+
+**Veredicto: apta con cambios. Sin veto.** No hay nada anacrónico. Las seis prendas son las formas de la biblia (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.2–§2.5) y cumplen las tres condiciones de §2.11: el maniquí con color de piel, el sayo sin capucha, sin cuello y sin forro, y la túnica de niño sin teñir con su largo. Sin azul, sin lino, sin oro, sin botones ni pantalones. Las fichas del manifiesto llevan bien su certeza y dicen que el manto no está en el griego. Puede pasar a `main` como provisional. Los cambios 2 y 3 se hacen antes de la próxima captura de cerca para el director. Los demás pueden esperar a las prendas definitivas.
+
+Lo que pide Xoán, por orden:
+
+1. **El sayo. Vale con un cambio (baja).**
+   - Prendido al hombro derecho y abierto en diagonal está bien [RECONSTRUCCIÓN]. Es la forma más corriente de llevar un paño así, porque deja libre el brazo derecho.
+   - De frente aún parece una tabla o un poncho cerrado, que cae igual por los dos lados.
+   - El cambio: que se vea la abertura del lado derecho, con el brazo y la túnica a la vista desde el hombro, y que el paño caiga en pliegues por la izquierda y la espalda. La fíbula, visible en el hombro.
+   - El largo, hasta la rodilla o poco más abajo, vale.
+2. **El manto. Vale (sin cambios de forma).**
+   - Prendido delante a la altura del pecho, largo y abierto abajo: vale como [RECONSTRUCCIÓN] (biblia §2.3). §3.3 y §2.13 lo dicen «al hombro» para la fiesta, pero las dos maneras valen.
+   - Para luego, tu idea es buena: sin manto al trabajar con calor, y sobre la cabeza en las mayores y con lluvia (§2.13, §3.6). En el trabajo, la biblia viste a la mujer sin manto (§3.3), así que la regla debería ser la inversa de hoy: el manto puesto se ve sobre todo con frío, lluvia, de viaje o en la fiesta.
+3. **Los dibujos. Valen con cambios (media).**
+   - Que la mitad de las mujeres lleven dibujo y que las de una casa tejan igual es una buena [RECONSTRUCCIÓN] y entra en mi «al menos un tercio» de §2.11. Los cuadros tienen apoyo por analogía en los textiles de Hallstatt (biblia §2.5, [SIN VERIFICAR]). Las bandas y la cenefa son lo más sencillo que da un telar de pesas.
+   - **Las bandas por todo el vestido** (3,2 cm cada 16 cm, del cuello al bajo) se leen como una camiseta marinera de hoy. El cambio: dos o tres bandas solo en la mitad de abajo o junto al bajo, y quizá una en las mangas.
+   - **Los cuadros,** de 10 cm y con mucho contraste en rosado y pardo, se leen como vichy o tartán (biblia §2.11, «ropa de colores saturados» y «tartán»). El cambio: menos contraste entre los dos tonos, unos 5–6 cm, y un hilo algo desigual.
+   - **El ocre** (`86784f`), mezclado con el gris de lo gastado, da un verde oliva: se ve en «Vestido: bandas». El verde exige teñir dos veces, con azul y con amarillo, y el azul está [SIN VERIFICAR] (biblia §2.5). El cambio: un ocre más cálido y amarillento, hacia `957040`, que siga pareciendo ocre después del gris.
+   - Menor: el comentario de `Dress` dice «six in ten» y `PutOnClothes` usa siete de cada diez. Que digan lo mismo (siete).
+4. **Los largos. Valen.** La túnica de él llega por encima de la rodilla (bajo a 61 cm en 180), dentro del «medio muslo a rodilla» de §2.2. El vestido y la túnica de niña llegan a media pierna (§2.3, «tobillo o pantorrilla»; §3.1). La de niño llega a la rodilla (§3.2).
+5. **Descalzos. Vale como provisional.**
+   - Descalzos es lo esperable en verano, en el trabajo cerca de casa y en los niños casi todo el año (biblia §2.6).
+   - No vale para el invierno, para la noche por el monte ni para la salida tras un robo: ahí lo esperable es el zapato bajo de cuero (§2.6; tabla: dos de cada tres calzados en un robo de otoño o invierno).
+   - Hasta que esté el zapato, ninguna captura de cerca de invierno o de noche con adultos descalzos. El zapato entra con las prendas definitivas, antes de U4.
+
+**Fuera de la ropa, para Xoán y sin prisa:** el pelo pintado del maniquí da a todos el mismo flequillo recto, y la biblia pide flequillo como mucho en uno (§2.11, punto 4). Se arregla con los peinados de MetaHuman. Y los niños son el adulto escalado, que es el plan B ya conocido.
+
+**Para el códice:** la entrada «Cómo eran» dirá que las seis prendas son reconstrucción, cada una con el apoyo de su ficha del manifiesto.

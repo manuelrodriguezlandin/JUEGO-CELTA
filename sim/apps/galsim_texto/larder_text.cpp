@@ -1220,7 +1220,7 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
                 << " g apartados), lo justo " << house.seed_just_g[crop]
                 << " g (" << house.planned_ha[crop].to_double() << " ha), el margen " << house.seed_margin_g[crop] << " g; falta "
                 << house.seed_short_g[crop] << " g"
-                << (((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0 ? " (lo que falta sale de su grano)" : "")
+                << (((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0 ? " (lo que falta sale de " + grain_of(crop) + ")" : std::string())
                 << "\n";
         }
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
@@ -1521,8 +1521,9 @@ std::vector<TextGame::LarderCardView> TextGame::larder_card_views() const {
             std::string part = std::string(kCrop[crop]) + " " + state_lower(c.state[t]);
             if (short_of > 0) part += " (" + std::to_string(short_of) + (short_of == 1 ? " casa sin bastante)" : " casas sin bastante)");
             else if (covered > 0) {
-                part += " (" + std::to_string(covered) + (covered == 1 ? " casa sacará lo que falta de su grano)"
-                                                                       : " casas sacarán lo que falta de su grano)");  // P1772 [→ IRIA]
+                // Iria, 27-12: the beans are not grain, «de sus habas».
+                const char* from = crop == food_code::kBean ? " lo que falta de sus habas)" : " lo que falta de su grano)";
+                part += " (" + std::to_string(covered) + (covered == 1 ? " casa sacará" : " casas sacarán") + from;  // P1772
             }
             parts.push_back(part);
         }
