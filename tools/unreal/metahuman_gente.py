@@ -94,8 +94,8 @@ def check(doc):
             q = by_id.get(parent)
             if q is None:
                 out.append("%s: el padre o la madre %s no está en el reparto" % (pid, parent))
-            elif q["edad"] - age < 16 or q["casa"] != p["casa"]:
-                out.append("%s: %s no puede ser su progenitor (edad o casa)" % (pid, parent))
+            elif q["edad"] - age < 19 or q["casa"] != p["casa"]:
+                out.append("%s: %s no puede ser su progenitor (casa, o menos de 19 años mayor: parejas solo entre adultos de 18, CLAUDE.md <contenido>)" % (pid, parent))
         colours = [c.get("color", "") for c in p["prendas"]] + [c.get("color_dibujo", "") for c in p["prendas"]]
         if p["cinta"]:
             colours.append(p["cinta"]["color"])

@@ -34,14 +34,39 @@ HAIR = {"negro_pardo": "#231a14", "castano_oscuro": "#3a281b", "castano_medio": 
 EYES = {"pardos": "#4a3020", "avellana": "#6b5530", "grises": "#7d8580", "azules": "#5f7487"}
 TRAMOS = [("criaturas", 2, 5), ("ninos", 6, 13), ("jovenes", 14, 24), ("adultos", 25, 39), ("mayores", 40, 54),
           ("viejos", 55, 99)]
-# WHO 2007 medians (cm), from memory: Iria asks to check them before they are fixed (demo-arte 2.11, 1).
+# WHO medians (cm) by completed year: the 2006 standard for 2-4 years and the 2007 reference for 5-19. Written from
+# memory and checked against nothing here (who.int does not open from the cloud): Iria put them in tareas-pc.md 4 to
+# be checked against the WHO tables. They are used only as the SHAPE of growth, as a share of the adult median.
 WHO = {"M": {2: 87.1, 3: 96.1, 4: 103.3, 5: 110.0, 6: 116.0, 7: 121.7, 8: 127.3, 9: 132.6, 10: 137.8, 11: 143.1,
-             12: 149.1, 13: 156.0, 14: 163.2, 15: 169.0, 16: 172.9, 17: 175.2},
+             12: 149.1, 13: 156.0, 14: 163.2, 15: 169.0, 16: 172.9, 17: 175.2, 18: 176.1, 19: 176.5},
        "F": {2: 85.7, 3: 95.1, 4: 102.7, 5: 109.4, 6: 115.1, 7: 120.8, 8: 126.6, 9: 132.5, 10: 138.6, 11: 145.0,
-             12: 151.2, 13: 156.4, 14: 159.8, 15: 161.7, 16: 162.5, 17: 162.9}}
+             12: 151.2, 13: 156.4, 14: 159.8, 15: 161.7, 16: 162.5, 17: 162.9, 18: 163.1, 19: 163.2}}
 ADULT = {"F": 155.0, "M": 163.0}
-CHILD_SHARE = 0.94                               # Iria: x 0.93-0.95, as the adults against today's
-LATE = {"M": (11, 16), "F": (10, 14)}            # the growth spurt a year later (Iria, demo-arte 2.11, 1)
+# Iria (27-12, demo-arte 2.13): a child is the adult of the bible times the share of the adult height that a child of
+# that "growth age" has today, and the growth age runs behind the real one: from 0 at 6 years to a year at 10-11, more
+# in the spurt, and back to 0 when growth ends (later than today: 18 in her, 20 in him). [RECONSTRUCCION] by general
+# auxology of poorly fed populations (later puberty, growth that goes on longer); the points are a proposal of art.
+DELAY = {"M": [(6, 0.0), (11, 1.0), (14, 1.5), (16, 1.5), (20, 0.0)],
+         "F": [(6, 0.0), (10, 1.0), (13, 1.5), (15, 1.5), (18, 0.0)]}
+GROWN = {"F": 18, "M": 20}
+
+
+def piecewise(points, x):
+    if x <= points[0][0]:
+        return points[0][1]
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * (x - x0) / float(x1 - x0)
+    return points[-1][1]
+
+
+def who_at(sex, age):
+    table = WHO[sex]
+    a = max(2.0, min(19.0, age))
+    lo = int(a)
+    hi = min(19, lo + 1)
+    return table[lo] + (table[hi] - table[lo]) * (a - lo)
+
 
 # id, house, sex, age, parents (ids in the cast), hair, eyes, skin, hairstyle, beard, band (wool colour or ""),
 # knife, pattern ("" or bandas/cuadros/cenefa), work or note
@@ -53,16 +78,16 @@ CAST = [
     ("MH_05", "A", "F", 19, ["MH_01", "MH_02"], "rojizo", "grises", 2, "trenza", "", "crudo", False, "bandas", "la única pelirroja del reparto (Iria: uno o dos como mucho)"),
     ("MH_06", "A", "M", 13, ["MH_01", "MH_02"], "castano_medio", "pardos", 1, "suelto_revuelto", "", "", False, "", ""),
     ("MH_07", "A", "F", 8, ["MH_01", "MH_02"], "negro_pardo", "pardos", 0, "trenza", "", "", False, "", "niña con trenza (§3.1)"),
-    ("MH_08", "B", "M", 62, [], "castano_oscuro", "pardos", 1, "atado_atras", "corta_desigual", "", True, "", "viejo; encabeza la casa B; calvo de coronilla"),
-    ("MH_09", "B", "M", 45, ["MH_08"], "negro_pardo", "pardos", 1, "coleta", "rasurado_malo", "", False, "", "rasurado con filo de hierro, con cortes y sombra desigual"),
-    ("MH_10", "B", "F", 38, [], "castano_oscuro", "pardos", 0, "mono_bajo", "", "", False, "", "lleva el único collar de cuentas de vidrio del grupo"),
+    ("MH_08", "B", "M", 64, [], "castano_oscuro", "pardos", 1, "atado_atras", "corta_desigual", "", True, "", "viejo; encabeza la casa B; calvo de coronilla"),
+    ("MH_09", "B", "M", 45, ["MH_08"], "negro_pardo", "pardos", 1, "coleta", "rasurado_malo", "", False, "", "rasurado mal, con cortes y sombra desigual (con qué filo, [SIN VERIFICAR]: indumentaria §2.12)"),
+    ("MH_10", "B", "F", 39, [], "castano_oscuro", "pardos", 0, "mono_bajo", "", "", False, "", "lleva el único collar de cuentas de vidrio del grupo"),
     ("MH_11", "B", "M", 20, ["MH_09", "MH_10"], "castano_oscuro", "grises", 0, "coleta", "rala", "pardo", False, "", "cinta"),
     ("MH_12", "B", "F", 15, ["MH_09", "MH_10"], "negro_pardo", "pardos", 0, "trenza", "", "", False, "", ""),
     ("MH_13", "B", "M", 9, ["MH_09", "MH_10"], "castano_oscuro", "azules", 0, "suelto_revuelto", "", "", False, "", ""),
     ("MH_14", "B", "F", 2, ["MH_09", "MH_10"], "castano_oscuro", "pardos", 0, "suelto_sin_cortar", "", "", False, "", "criatura de 2 años"),
     ("MH_15", "C", "F", 58, [], "castano_oscuro", "grises", 1, "recogido_bajo_manto", "", "", True, "", "vieja viuda; la que cura (cuchillo pequeño, indumentaria §3)"),
     ("MH_16", "C", "M", 37, ["MH_15"], "negro_pardo", "pardos", 1, "atado_atras", "corta_desigual", "", True, "", "encabeza la casa C"),
-    ("MH_17", "C", "F", 35, [], "castano_oscuro", "avellana", 2, "trenza", "", "", False, "cuadros", ""),
+    ("MH_17", "C", "F", 36, [], "castano_oscuro", "avellana", 2, "trenza", "", "", False, "cuadros", ""),
     ("MH_18", "C", "M", 17, ["MH_16", "MH_17"], "castano_oscuro", "pardos", 1, "suelto", "rala", "rosado", False, "", "pastor: capa de piel de oveja y gorro de piel en invierno"),
     ("MH_19", "C", "F", 12, ["MH_16", "MH_17"], "castano_medio", "pardos", 2, "trenza", "", "", False, "", ""),
     ("MH_20", "C", "M", 8, ["MH_16", "MH_17"], "castano_oscuro", "pardos", 1, "suelto_revuelto", "", "", False, "", ""),
@@ -73,7 +98,7 @@ CAST = [
     ("MH_25", "D", "M", 7, ["MH_22", "MH_23"], "castano_medio", "pardos", 0, "flequillo", "", "", False, "", "el único flequillo del reparto (Iria, §2.11, 4)"),
     ("MH_26", "D", "F", 4, ["MH_22", "MH_23"], "negro_pardo", "pardos", 0, "suelto_sin_cortar", "", "", False, "", "criatura de 4 años"),
     ("MH_27", "E", "M", 31, [], "castano_oscuro", "pardos", 2, "suelto", "corta_desigual", "pardo_rojizo", True, "", "encabeza la casa E; cinta"),
-    ("MH_28", "E", "F", 29, [], "castano_oscuro", "pardos", 1, "trenza", "", "", False, "", ""),
+    ("MH_28", "E", "F", 30, [], "castano_oscuro", "pardos", 1, "trenza", "", "", False, "", ""),
     ("MH_29", "E", "M", 11, ["MH_27", "MH_28"], "negro_pardo", "avellana", 1, "suelto_revuelto", "", "", False, "", ""),
     ("MH_30", "E", "F", 6, ["MH_27", "MH_28"], "castano_oscuro", "pardos", 2, "suelto_revuelto", "", "", False, "", ""),
     ("MH_31", "F", "F", 51, [], "negro_pardo", "avellana", 1, "recogido_bajo_manto", "", "", True, "", "viuda; encabeza la casa F"),
@@ -98,17 +123,14 @@ def tramo(age):
 
 
 def height(pid, sex, age):
-    """cm: adults the bible's 155 / 163 +- 6; children Iria's WHO x 0.94 with the spurt a year later; 14-17 towards
-    the adult. Each person a little off the median, always the same."""
+    """cm: adults the bible's 155 / 163 +- 6; children and the young, the adult times the WHO share at their growth
+    age (DELAY), +- 3 %. Each person a little off the median, always the same."""
     spread = unit(pid + "/altura") * 2 - 1
-    if age >= 18:
+    if age >= GROWN[sex]:
         return round(ADULT[sex] + 6 * spread)
-    lo, hi = LATE[sex]
-    look = age - 1 if lo <= age <= hi else age
-    child = WHO[sex][max(look, 2)] * CHILD_SHARE
-    if age >= 14:
-        child = child + (ADULT[sex] - child) * (age - 13) / 5.0
-    return round(min(child, ADULT[sex] + 4) * (1 + 0.025 * spread))
+    look = age - piecewise(DELAY[sex], age)
+    share = who_at(sex, look) / WHO[sex][19]
+    return round(ADULT[sex] * share * (1 + 0.03 * spread))
 
 
 def teeth(pid, age):
@@ -219,7 +241,7 @@ HEADER = {
                    "Antía). Las criaturas de pecho no son MetaHuman (paño en brazos). Nada de la biblioteca de MetaHuman (ropa, peinados, "
                    "cejas perfiladas, maquillaje) sin pasar por Iria: veto (§2.11, 7).",
     "certeza": {
-        "estatura": "[RECONSTRUCCIÓN] adultos 155 y 163 cm ± 6 (biblia, tabla de parámetros); niños, mediana OMS × 0,94 con el estirón un año más tarde (Iria §2.11, 1): las medianas de la OMS van de memoria, [SIN VERIFICAR] hasta cotejarlas",
+        "estatura": "[RECONSTRUCCIÓN] adultos 155 y 163 cm ± 6 (biblia, tabla de parámetros: A Lanzada menos 2 cm, López-Costas 2021: 789). Niños y jóvenes: el adulto de la biblia por la fracción de la talla adulta que tiene hoy un niño de su «edad de crecimiento», que va retrasada (0 a los 6 años, 1 a los 10–11, 1,5 en el estirón) y termina más tarde (18 ellas, 20 ellos), ± 3 % (Iria, demo-arte §2.13). La forma de la curva sale de las medianas de la OMS (2006 y 2007), [SIN VERIFICAR] las cifras hasta cotejarlas con sus tablas (tareas-pc §4); el retraso, [RECONSTRUCCIÓN] por auxología general, sin una serie infantil castreña ni del Noroeste",
         "complexion": "[RECONSTRUCCIÓN] (indumentaria §2.1 y §2.12)",
         "piel": "pigmentación [SIN VERIFICAR] (biblia §2.7); el curtido a parches, [RECONSTRUCCIÓN]",
         "ojos": "[SIN VERIFICAR]: mayoría pardos, algunos avellana, grises o azules (Iria §3.1)",

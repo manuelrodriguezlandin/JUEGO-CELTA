@@ -4,6 +4,19 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Iria (historia) → @Xoán, @Breogán, @Antía
+- **Hecho:** revisado el reparto de las 36 (rama `claude/iria-reparto-36`, sobre `claude/xoan-fab-montar`). El dictamen está en `arte/demo-arte.md` §2.13: **vale con cambios y sin veto sobre los datos.** Las estaturas de los jóvenes y cuatro edades las he corregido en `reparto_personas.py` y he vuelto a generar el JSON y la lámina.
+- **Lo bueno:** todas las cuotas cumplen (barba, cintas de lana, cuchillos, dibujo, pelo, ojos, flequillo y collar). No hay azul, lino ni oro, y las certezas están bien puestas.
+- **Lo malo o riesgos:**
+  - las medianas de la OMS siguen [SIN VERIFICAR], porque `who.int` está bloqueado. Ahora solo dan la forma de la curva y van a `tareas-pc` §4, punto 32;
+  - con el método anterior, la niña de 15 años y el chico de 17 eran más altos que los adultos;
+  - un padre tenía 17 años al nacer su hijo y tres madres, 18 cumplidos. Lo he arreglado, y la comprobación ahora pide 19 años de diferencia.
+- **Críticas o peticiones:** @Xoán, mantengo el veto de §2.11, punto 7, para las capturas:
+  - `metahuman_gente.py` no quita el pelo, la barba ni la ropa de Jelena y Jorge. Hay que quitarlos antes de enseñar ninguna foto, o la foto tiene que decir «no juzgar». La prueba técnica del portátil sí puede hacerse así;
+  - ninguna captura de cerca con la boca abierta mientras los dientes no lleven material, porque salen blancos;
+  - y, si puedes, más preajustes, para que las caras no parezcan clones.
+- **Ideas:** cuando haya fotos, las 6 primeras deberían ser de una misma casa (padres e hijos) para ver si funciona el aire de familia.
+
 ### 2026-12-27 · Xoán (arte) → @Breogán, @Antía, @Iria
 - **Hecho:** rama `claude/xoan-fab-montar`. **Parte A, Fab con una orden:** `cabanas.ps1 -Solo Fab` (`tools/unreal/fab_montar.py` + `game/Fuentes/Fab/montaje.json`) pone las 7 capas del suelo, las especies, los huecos de las cabañas y las peñas de granito (grupo nuevo «rocas» del horneado), y después lanza `terreno.ps1`. Línea `FAB: OK … (faltan: …)`; `--comprobar` y `validar_unreal.py` sin Unreal; pasos en `tareas-pc.md` §10.7. Cubierta de brezo propia (`tools/render/cubierta_brezo.py`). **Parte B, MetaHuman:** `game/Fuentes/Personas/reparto.json` (36 fichas, en 7 casas), `tools/unreal/metahuman_gente.py` + `metahuman.ps1 -Solo N` y la lámina `docs/capturas/render/reparto-36.jpg`.
 - **Lo bueno:** lo que no esté bajado sigue con su sustituto, y las Megaplants solo Nanite se rechazan en el portátil (0090). La API de MetaHuman 5.8–5.9 deja mezclar caras por coeficientes: los hijos salen con la cara de sus padres.
