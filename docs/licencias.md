@@ -52,11 +52,68 @@ Textos oficiales leídos enteros; las copias de trabajo están en el PC (`build/
 | **Fab, licencia estándar** | Fab EULA, **última actualización 1-10-2024** (fab.com/eula) | Uso comercial y modificación, **sin atribución obligatoria**. Se puede distribuir el juego con los recursos dentro, solo en código objeto y sin que el jugador pueda extraerlos (§4 c). **No se pueden repartir sueltos** salvo a colaboradores, en un repositorio **privado** (§5 a): por eso nada de Fab, Megascans ni MetaHuman se sube al GitHub público (ADR 0078). Prohibido mezclarlos con licencias GPL, LGPL (salvo enlace dinámico) o CC BY-SA (§6 a) y meterlos en herramientas de edición de mapas que dejen exportarlos (§6 b iii). Niveles: «Personal» solo si el grupo ingresa **menos de 100 000 $** al año en contenido digital; «Professional», por encima; los dos dan los mismos derechos (§2 a). Los recursos ya adquiridos siguen con la licencia del día en que se cogieron (§7 a): hay que **apuntar la fecha** de cada uno. Los marcados *NoAI* no pueden alimentar IA generativa (§16 l). Algunos recursos de Fab van con **CC BY 4.0** en lugar de la licencia estándar: esos sí exigen atribución. |
 | **Megascans (Quixel)** | Las fichas de Fab, con la licencia estándar | El 19-12-2026, **las 169 fichas de «Quixel Megascans» y «Quixel Megaplants» que salieron en el inventario cuestan 0 $ en Personal y en Professional** (API de búsqueda de Fab). No se ha encontrado el anuncio oficial de que vuelvan a ser gratis; como la licencia es la del día de la adquisición, conviene **añadirlos a la biblioteca de la cuenta mientras estén a 0 $**. Megaplants (plantas con Nanite) indican UE 5.7–5.8; hay que probar que abren en la 5.9. |
 
-#### Fichas de Fab en la biblioteca del director (decisión 0095; pendiente)
+#### Fichas de Fab en la biblioteca del director (decisión 0095)
 
 Xoán eligió el 27-12-2026 **54 fichas de Quixel** (44 de Megascans y 10 de Megaplants). Su porqué está en `docs/arte/fab-fichas.md` y sus datos, en `game/Fuentes/Fab/fichas.json`. Ese día las 54 costaban **0 $** en Personal y en Professional, con la **licencia estándar** (sin CC BY, así que sin atribución), y ninguna estaba marcada *NoAI* ni como generada por IA. Lo leímos en la API pública de búsqueda de Fab.
 
-**Ninguna está añadida aún.** Cuando el director las añada (`tareas-pc.md` §10.1), la sesión del portátil pega aquí la tabla de `python3 tools/render/fab_fichas.py --licencias`, con la fecha de cada una, la versión bajada y la carpeta. Manda la licencia del día en que se añadió (Fab EULA §7 a). Las carpetas, fuera de git (`game/.gitignore`).
+**El director añadió las 54 a su biblioteca de Fab el 27-12-2026** (lo dijo en el chat: «ya está todo guardado en la biblioteca»). Manda la licencia de ese día (Fab EULA §7 a): la estándar, sin atribución. La sesión del portátil rellena la versión bajada y la carpeta (fuera de git, `game/.gitignore`) cuando las baje (`tareas-pc.md` §10.2–§10.3), y vuelve a sacar esta tabla con `python3 tools/render/fab_fichas.py --licencias`.
+
+| N.º | Ficha (id de Fab) | Añadida a la biblioteca | Versión bajada | Carpeta del proyecto (fuera de git) |
+|---|---|---|---|---|
+| 1 | Uncut Grass (`69f0e5f2-0fce-43f5-b737-b3d18de2eb62`) | 2026-12-27 | — | — |
+| 2 | Wild Grass (`459a98c9-6424-4a96-a625-1d915f153c8b`) | 2026-12-27 | — | — |
+| 3 | Trampled Forest Path (`d3634d90-b9b4-419e-acfc-7739cc5257e8`) | 2026-12-27 | — | — |
+| 4 | Dry Grassy Ground (`f62291d8-8ed3-4170-9fab-4e8184de28be`) | 2026-12-27 | — | — |
+| 5 | Muddy Ground (`a64ab663-9c55-44ef-aa07-5dbc6ef27d25`) | 2026-12-27 | — | — |
+| 6 | Moist Chunky Mud (`80b01ee6-81a3-48c8-92eb-979f9aebcdb8`) | 2026-12-27 | — | — |
+| 7 | Rock Granite With Lichen (`6286942b-20ed-4bc7-af59-17d93d5e3838`) | 2026-12-27 | — | — |
+| 8 | Ploughed Soil (`21e083bc-f3df-4ad5-bc30-d36bbf65410d`) | 2026-12-27 | — | — |
+| 9 | Oak Forest Floor (`39780389-fc04-46fe-8d92-1ed2d5c5475a`) | 2026-12-27 | — | — |
+| 10 | Forest Path (`b7a8a798-5bf2-4039-a09d-a06f47521c27`) | 2026-12-27 | — | — |
+| 11 | Burnt Forest Floor (`85b73693-1b7c-4a73-8c8c-ba1954918ac6`) | 2026-12-27 | — | — |
+| 12 | Granite Rock (`d1777536-668e-47c7-8506-e600d0900eed`) | 2026-12-27 | — | — |
+| 13 | Granite Rock (`da896be1-9e7e-4b21-b90a-a5b4c492df9a`) | 2026-12-27 | — | — |
+| 14 | Granite Rock (`3e441085-0d1d-4476-93bc-e68d184026f2`) | 2026-12-27 | — | — |
+| 15 | Rock Granite (`481b2d60-e602-40b7-82b6-51eeb938ad34`) | 2026-12-27 | — | — |
+| 16 | Granite Rocky Ground (`146ee9db-634a-41b9-8bef-592843dabc3c`) | 2026-12-27 | — | — |
+| 17 | Small Granite Rock (`e647e9d7-ac66-46d9-8656-5034d0918030`) | 2026-12-27 | — | — |
+| 18 | Megaplants: English Oak (`83642c38-7661-4df1-8629-0422e1898d26`) | 2026-12-27 | — | — |
+| 19 | European Black Alder (`9de7ce19-5813-42d2-a5f0-5e6447006f72`) | 2026-12-27 | — | — |
+| 20 | Common Hazel (`81bc7ba6-4686-4f94-9d2b-83eb1fdc4079`) | 2026-12-27 | — | — |
+| 21 | Megaplants: Common Heather (`5d88b60a-524c-4774-a9d7-7e1cd4510be6`) | 2026-12-27 | — | — |
+| 22 | Megaplants: Bracken Fern (`4d60e635-7a49-4f19-818c-d018046be39f`) | 2026-12-27 | — | — |
+| 23 | Bracken Fern (`b4bf4ef7-f341-48ee-b851-c3297909485d`) | 2026-12-27 | — | — |
+| 24 | Blackberry (`5839c15b-97f3-452f-9ddd-3318ea2d44b4`) | 2026-12-27 | — | — |
+| 25 | Velvet Grass (`19845a7b-bc09-4a34-8837-666f4d5f3e15`) | 2026-12-27 | — | — |
+| 26 | Cock's-foot Grass (`237bfa58-1039-4835-8970-be9505d47e07`) | 2026-12-27 | — | — |
+| 27 | Megaplants: Black Alder (`9257b627-e37a-4112-82c7-4a99c1a8aec6`) | 2026-12-27 | — | — |
+| 28 | Megaplants: Common Hazel (`27ded0d2-8bb2-4e44-a795-3a35725af218`) | 2026-12-27 | — | — |
+| 29 | Megaplants: Elder (`fe7a58b3-19fe-4249-b496-2214b32650b3`) | 2026-12-27 | — | — |
+| 30 | Elderberry (`d72dd7bb-d514-4a14-8b4b-3333c99057fb`) | 2026-12-27 | — | — |
+| 31 | Megaplants: European Ash (`fe1cd5bd-2777-40f5-95ae-04d46eabb10e`) | 2026-12-27 | — | — |
+| 32 | Megaplants: Goat Willow (`7186b73d-7bca-4095-b195-15f050262c64`) | 2026-12-27 | — | — |
+| 33 | Rough Meadow Grass (`82b4a272-5e9a-4113-a393-e513772da73f`) | 2026-12-27 | — | — |
+| 34 | Ribwort Plantain (`86df4da9-aaed-4518-8d7e-4b933fc507c6`) | 2026-12-27 | — | — |
+| 35 | Lady Fern (`3eead001-af7f-4b65-afcc-89c368f089bc`) | 2026-12-27 | — | — |
+| 36 | Granite Rock Face (`6896fe23-db5a-427b-acd1-c826b38d43d3`) | 2026-12-27 | — | — |
+| 37 | Straw and Mud Surface (`35cf334b-d08f-4694-be76-1c5a54189e1b`) | 2026-12-27 | — | — |
+| 38 | Mud Ground (`2926f16d-4caf-48df-ba07-3f3be6cad0ed`) | 2026-12-27 | — | — |
+| 39 | Powdered Ash (`2d705483-52d7-4510-a181-18a0d6865ee9`) | 2026-12-27 | — | — |
+| 40 | Charcoal Pile (`13b5f1e8-2292-47e5-80cf-8f5f8caf6e71`) | 2026-12-27 | — | — |
+| 41 | Burnt Tree Stump (`e3c2a107-becf-44f6-b5d9-cb47e1567b1f`) | 2026-12-27 | — | — |
+| 42 | Broken Stump (`767f5e4d-21ca-4971-8554-aab5ebd532f1`) | 2026-12-27 | — | — |
+| 43 | Fallen Log (`8c058dd2-d70a-4f3d-b797-bf4e80730ad5`) | 2026-12-27 | — | — |
+| 44 | Dead Oak Branch (`a95982ec-8d1b-4ac0-9d5a-0793e81ec1ea`) | 2026-12-27 | — | — |
+| 45 | Oak Bark (`68025ac3-ac2f-4166-b045-2e9e18a64038`) | 2026-12-27 | — | — |
+| 46 | Hay (`fdaa18a8-fa21-4e07-87c3-aa282b4162c6`) | 2026-12-27 | — | — |
+| 47 | Tileable Sheep Fur (`178c554f-4770-4ed1-b44c-efd551a218ff`) | 2026-12-27 | — | — |
+| 48 | Cow Fur Tileable (`5b2dcde1-780b-420c-b470-f753e20eb6bd`) | 2026-12-27 | — | — |
+| 49 | Goat Fur Tileable (`10833942-69c4-4842-a8ed-06068a377bb9`) | 2026-12-27 | — | — |
+| 50 | Sheep Skin (`3c13eb3b-fba4-411d-895f-26a9e10c6385`) | 2026-12-27 | — | — |
+| 51 | Megaplants: Silver Birch (`94262633-61ed-4f4b-993e-dbc24af3e6ba`) | 2026-12-27 | — | — |
+| 52 | Megaplants: Rowan Tree (`aa1a2a69-9440-4c95-a143-706d247bc717`) | 2026-12-27 | — | — |
+| 53 | Clovers (`e7671b8f-a4a4-44df-a84e-d8d453e22689`) | 2026-12-27 | — | — |
+| 54 | Granite Cliff (`9253e224-5522-4052-82e2-2447e62ff80f`) | 2026-12-27 | — | — |
 
 ### Audio (muestras `docs/audio/castrolandin-otono-llovizna.ogg`, `castrolandin-invierno-temporal.ogg` y `castrolandin-verano-siega.ogg`, 2026-12-16)
 
