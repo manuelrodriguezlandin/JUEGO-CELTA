@@ -274,6 +274,12 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
         L.asked += std::max<std::int64_t>(0, more);
         plan.asked_total += std::max<std::int64_t>(0, more);
     }
+    // P1750: what is asked, in days of the house's own food (the vote of the 115).
+    for (std::size_t g = 0; g < hs.size(); ++g) {
+        GiveOutHouse& gh = plan.houses[g];
+        gh.need_day = hs[g].need_day;
+        gh.asked_kcal = heads ? std::min<std::int64_t>(gh.asked, std::int64_t{1} << 20) * head_kcal(species) : gh.asked;
+    }
     // What each house says it puts («por su cuenta y uno a uno»): its character, within its cap.
     for (GiveOutHouse& gh : plan.houses) {
         if (gh.asked <= 0) continue;

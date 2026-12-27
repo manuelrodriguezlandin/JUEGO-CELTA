@@ -96,6 +96,7 @@ constexpr ParameterSlot kParameters[] = {
     fixed_slot("inercia", "postura", &AssemblyParams::inertia, Fixed::lit(0.0), Fixed::lit(1.0)),
     fixed_slot("esfuerzo_base", "factor", &AssemblyParams::effort_base, Fixed::lit(0.0), Fixed::lit(10.0)),
     fixed_slot("peso_aporte", "factor", &AssemblyParams::weight_share, Fixed::lit(0.0), Fixed::lit(10.0)),
+    fixed_slot("aporte_dias_tope", "dias", &AssemblyParams::share_days, Fixed::lit(0.0), Fixed::lit(30.0)),
     fixed_slot("cumplir_a_favor", "probabilidad", &AssemblyParams::comply_in_favour, Fixed::lit(0.0),
                Fixed::lit(1.0)),
     fixed_slot("cumplir_pendiente_postura", "factor", &AssemblyParams::comply_slope, Fixed::lit(0.0),
@@ -147,7 +148,13 @@ std::int8_t which_of(std::uint8_t reason, const json::Value* value) {
         case kRisk:
             return text == "atrevida" ? kBold : text == "prudente" ? kPrudent : std::int8_t{-2};
         case kSolidarity:
-            return text == "generosa" ? kGenerous : text == "celosa" ? kJealous : std::int8_t{-2};
+            return text == "generosa"   ? kGenerous
+                   : text == "celosa"   ? kJealous
+                   : text == "pedida"   ? kAsked
+                   : text == "pedida_2" ? static_cast<std::int8_t>(kAsked + 1)
+                   : text == "pedida_3" ? static_cast<std::int8_t>(kAsked + 2)
+                   : text == "lleva"    ? kCarries
+                                        : std::int8_t{-2};
         default:
             return value == nullptr ? kNoWhich : std::int8_t{-2};
     }
@@ -514,6 +521,10 @@ AssemblyLoadResult assembly_from_json(const json::Value& document) {
             if (error.empty()) error = need_phrase(kRisk, pole, sign);
             if (error.empty()) error = need_phrase(kSolidarity, pole, sign);
         }
+        if (sign < 0) {  // P1750: the house asked for the 115 only says these against
+            for (std::int8_t w = kAsked; w < kAsked + kAskedVariants && error.empty(); ++w) error = need_phrase(kSolidarity, w, sign);
+            if (error.empty()) error = need_phrase(kSolidarity, kCarries, sign);
+        }
         if (error.empty()) error = need_phrase(kEffort, kNoWhich, sign);
         if (error.empty()) error = need_phrase(kTrust, kNoWhich, sign);
         if (!error.empty()) return fail(error);
@@ -814,9 +825,11 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     Fixed total_weight;
     Fixed weighted_trust;
     Fixed support;
+    std::int8_t asked_said = 0;  // houses asked that already gave their phrase: the next takes the next variant
     for (const AssemblyHouse& house : session.houses) {
         std::array<Fixed, kReasons> terms{};
         bool share_asked = false;
+        bool only_carries = false;
         Fixed need;
         std::size_t top_need = kIndicators;
         Fixed top_need_value;
@@ -834,21 +847,30 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         terms[kSolidarity] = p.weight_solidarity * option.share * house.generosity;
         if (give_out) {
             bool asked = true;  // a house the plan does not know (a birthday tomorrow) votes as asked
-            Fixed part;         // P1705: what it is asked of what it may give (only carrying: 0,1)
+            Fixed part;         // P1750: days of its own food asked, over aporte_dias_tope (only carrying: 0,1)
             for (const FoodSystem::GiveOutHouse& gh : give_out->houses) {
                 if (gh.house != house.house) continue;
                 asked = gh.asked > 0 || gh.carries > 0;
-                part = gh.asked > 0 && gh.can > 0 ? Fixed::ratio(std::min(gh.asked, gh.can), gh.can)
-                       : gh.carries > 0          ? Fixed::lit(0.1)
-                                                 : Fixed::zero();
+                only_carries = gh.asked <= 0 && gh.carries > 0;
+                if (gh.asked > 0 && p.share_days == Fixed::zero()) {
+                    // aporte_dias_tope 0: the rule of P1705, what is asked of what it may give.
+                    part = gh.can > 0 ? Fixed::ratio(std::min(gh.asked, gh.can), gh.can) : Fixed::zero();
+                } else if (gh.asked > 0) {
+                    // A house with no ration to measure by (none) feels it whole.
+                    part = gh.need_day > 0 && gh.asked_kcal < (std::int64_t{1} << 40)
+                               ? std::min(Fixed::one(), Fixed::ratio(gh.asked_kcal, gh.need_day) / p.share_days)
+                               : Fixed::one();
+                } else if (gh.carries > 0) {
+                    part = Fixed::lit(0.1);
+                }
             }
             if (!asked) {
                 terms[kNeed] = terms[kEffort] = terms[kRisk] = terms[kSolidarity] = Fixed::zero();
                 top_need = kIndicators;
                 top_need_value = Fixed::zero();
             } else if (part > Fixed::zero()) {
-                // The house votes by what is asked of it (§19.3, P1705); said
-                // as «que cada casa mire por lo suyo» (the jealous phrase).
+                // The house votes by what is asked of it (§19.3, P1705,
+                // P1750), said with its own phrase (Iria), not the jealous one.
                 terms[kSolidarity] -= p.weight_share * part;
                 share_asked = true;
             }
@@ -896,7 +918,12 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             } else if (best == kRisk) {
                 reason.which = house.boldness >= Fixed::zero() ? kBold : kPrudent;
             } else if (best == kSolidarity) {
-                reason.which = house.generosity >= Fixed::zero() && !(share_asked && terms[kSolidarity] < Fixed::zero()) ? kGenerous : kJealous;
+                if (share_asked && terms[kSolidarity] < Fixed::zero()) {
+                    reason.which = only_carries ? kCarries : static_cast<std::int8_t>(kAsked + asked_said % kAskedVariants);
+                    if (!only_carries) ++asked_said;
+                } else {
+                    reason.which = house.generosity >= Fixed::zero() ? kGenerous : kJealous;
+                }
             }
             (reason.sign > 0 ? shown_for : shown_against) = true;
             v.reasons[shown++] = reason;
@@ -1566,7 +1593,7 @@ bool AssemblySystem::load(Reader& in) {
                 r.sign = static_cast<std::int8_t>(in.u8());
                 const bool none = r.reason == kNoReason;
                 if ((!none && r.reason >= kReasons) || r.which < kNoWhich ||
-                    r.which >= static_cast<std::int8_t>(kIndicators) || r.sign < -1 || r.sign > 1) {
+                    r.which >= kWhichEnd || r.sign < -1 || r.sign > 1) {
                     return false;
                 }
             }

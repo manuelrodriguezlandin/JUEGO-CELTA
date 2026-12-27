@@ -153,3 +153,42 @@ El porqué: en los primeros años lo que sobra en el castro es poco (en `regalo.
 2. **«Los de Vecius ya no podían».** Sigue haciendo falta solo cuando el núcleo guarde quién podía al votar; con lo que hay, «Sale menos de lo acordado: hoy no sobraba tanto.» es verdad y suficiente. No bloquea: queda como deseo para cuando se guarde, no como petición abierta.
 3. **El códice** (`docs/codice/el-regalo-a-otro-castro.md`), corregido por mí: las cifras decían 0,6 y «algo más de la mitad, un poco más con convite», pero los datos tienen `robo_regalo` 0,5 y `robo_convite` 0,5 (ya «la mitad, igual con los dos, no se suman»); cotejado *Germ.* 15 con su latín, con el aviso de que Tácito habla de caballos, armas y adornos, no de comida. Quito «pendiente de revisión».
 
+
+## Tercera vuelta (Antía, 27-12; P1750–P1752 de Roi, `economia.md` §19.18, y la frase de Iria)
+
+Rama `claude/economia-e4a-3` (sobre `claude/economia-e4a-2`, `claude/roi-e4a-2` y `claude/iria-e4a-2`).
+
+**Lo programado:**
+
+1. **P1750, lo pedido en días de su propia comida.** `GiveOutHouse::asked_kcal` (las cabezas por su carne, `head_kcal`) y `need_day` (la casa a ración entera) salen del reparto; en la 115, la casa a la que se pide suma −`peso_aporte` × mín(1, `asked_kcal` / `need_day` / `aporte_dias_tope`); la que solo lleva, −`peso_aporte` × 0,1. Parámetro nuevo `aporte_dias_tope` (`asamblea.json`, gemelo en el validador, 0–30 días). Con **0** vale la regla de P1705 (lo pedido / lo que puede dar): es el valor que queda en los datos, porque con 3–6 AS1 no cumple (abajo); cambiarlo es una cifra.
+2. **La frase de Iria.** Solo cuando a la casa se le pide algo (y su razón de solidaridad queda en contra), su «cual» deja de ser «celosa»: `pedida`, `pedida_2` y `pedida_3` («Nos pedís más de lo que nos sobra.», «Eso sale de la boca de los míos.», «Lo que sobra en mi casa no llega a tanto.»), por turno entre las casas pedidas de una misma votación (la primera, la principal), y `lleva` («No es mucho, pero también cuesta llevarlo.») para la que solo lleva. Códigos `assembly_code::kAsked`…`kCarries`; la partida guardada acepta «cual» < `kWhichEnd` (6). Las cuatro frases son obligatorias en contra (cargador y validador) y no valen a favor.
+3. **E-M30-c (P1752)** en `--e4`: tanda «convida» (las mismas semillas, un convite a los de abajo en la víspera de cada otoño en lugar del regalo) frente a «nunca».
+4. **El códice:** «la mitad con un regalo y algo más con un convite, el lazo más fuerte porque se come juntos; si hay los dos, vale el que más baja», con `robo_convite` 0,4. El latín, sin tocar.
+
+**AS1 con P1750 no cumple con ningún valor de 3 a 6** (20 × 10, `--e4`):
+
+| `aporte_dias_tope` | Grande (55–80 %) | Pequeño (≥ 85 %) |
+|---|---|---|
+| 0 (regla de P1705) | 59 % (60 × 10: 67 %) | 74 % |
+| 3 | 2 % | 6 % |
+| 4 | 2 % | 8 % |
+| 5 | 3 % | 10 % |
+| 6 | 3 % | 12 % |
+| 10 (fuera de rango) | 3 % | 36 % |
+| 20 | 4 % | 60 % |
+| 30 | 4 % | 66 % |
+
+El porqué, medido en las casas a las que se pide: «cuatro días de comida» del regalo grande son cuatro días de **los de abajo** (Meira, unas 40 personas: unas 320 000 kcal), repartidos entre una a tres casas de unas 5 personas (4 000–14 000 kcal al día). A cada una se le piden entre 5 y 45 días de su propia comida; el regalo pequeño (medio día de los de abajo, 40 000 kcal) aún le pide 3 o más. Así el término llega casi siempre a mín(1, …) = 1, el castigo entero, y antes nunca pasaba de `aporte_tope` (lo pedido ≤ el tope de lo que puede dar). Con 3–6 votan en contra 1 110 de 1 129 casas pedidas (grande) y 957 de 1 131 (pequeño). **No he tocado el objetivo ni el valor de diseño: la tabla, para Roi.** Dos salidas que vería yo (diseño, no mías): medir los días contra la comida de los de abajo que se les da por boca de la casa (los días del regalo ÷ las casas que ponen), o contar «días» sobre lo que le sobra a la casa, no sobre lo que come.
+
+**Medido** (release, `galsim_economy_criteria --e4 --semillas 60`, con `aporte_dias_tope` 0, es decir, lo de la segunda vuelta, que da las mismas cifras bit a bit):
+
+| Criterio | 60 × 10 |
+|---|---|
+| E-M30, «regala» / «nunca» | 39 / 54 (−28 %): cumple; los demás 439 / 437 (+0 %) |
+| **E-M30-c, «convida» / «nunca»** | **38 / 54 (−30 %): cumple (−28 a −45)**; los demás 439 / 437 (+0 %, ± 10); 600 propuestos, 320 salen, 307 van |
+| AS1 | grande 67 % (cumple), pequeño 74 % (no cumple, 20 × 10) |
+| AP1–AP8, E-M31, E-M32, E-M37 | cumplen |
+
+El convite baja algo más que el regalo (−30 % frente a −28 %) aunque sale menos en la asamblea (53 % frente a 67 %): con 0,4 no se pasa del −45 %.
+
+**Pruebas:** un caso nuevo en `test_outside.cpp`: con una copia de los datos con `aporte_dias_tope` 4, la postura de cada casa pedida cambia exactamente −0,8 × (mín(1, días / 4) − lo pedido / lo que puede dar) frente a 0, y sus frases son `pedida` por turno (o `lleva`) y existen en los datos. Sin la E4, ninguna huella cambia (E-M36: 0 de 200 pares). `test_assembly` cuenta 27 frases (antes 23). En debug: ctest sin `galsim_tests`, 168 de 168; `galsim_tests`, 521 casos (el único fallo de la primera pasada era esa cuenta, ya puesta). El sanitize no lo he pasado en esta vuelta. E-M37 dio +28,9 ns en la tanda 20 × 10 con otras compilaciones en la máquina; en la de 60 × 10, −1,3 ns.
