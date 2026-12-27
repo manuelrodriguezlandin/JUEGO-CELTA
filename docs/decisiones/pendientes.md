@@ -24,35 +24,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-### 60–62 · Unreal se ve feo: qué hacemos para ir más rápido (Breogán, 27-12, tras la pregunta del director «¿es normal? ¿qué te impide ir más rápido?»)
-
-**Contexto.**
-- Lo que se ve hoy en el portátil no es aún la escena de la demo:
-  - faltan por correr allí los guiones que ponen las cabañas, la interfaz y el suelo (`tareas-pc.md` §0);
-  - la gente son los muñecos grises de Unreal;
-  - el portátil va en calidad mínima, sin la luz y las sombras buenas (decisión 0090).
-- El estudio ha puesto casi todo el esfuerzo en la simulación (el «cerebro»), como pedía 0024 §3 («paso a paso»).
-- El freno de verdad es que **Unreal solo corre en tu máquina**: la nube no tiene Unreal ni tarjeta gráfica. Cada paso visual espera a que el portátil esté encendido con la sesión local.
-- El arte al nivel de *Kingdom Come* pide muchísimos modelos (gente, ropa, animaciones, plantas, piedra).
-- Las licencias ya están leídas (`licencias.md`, 19-12):
-  - MetaHuman es gratis dentro de Unreal por debajo de 1 M$ de ingresos;
-  - las 169 fichas de Megascans y Megaplants estaban a 0 $ en Fab, y se quedan con la licencia del día en que se añaden.
-
-**60 · ¿Montamos ya la escena entera en el portátil?**
-- **a) ★ Sí:** las próximas sesiones del portátil corren los guiones que faltan y te dejan Castrolandín jugable con lo que ya está hecho, aunque en mínimo. Pide el portátil encendido con la sesión local unas 2–3 h.
-- **b) Esperar al PC de tu hermano** para verlo ya con calidad.
-
-**61 · ¿Metemos ya Megascans (suelos, rocas, plantas) y MetaHuman (la gente)?**
-- **a) ★ Sí.** Tú añades gratis a tu biblioteca de Fab las fichas que te diga Xoán (pasos en `tareas-pc.md`, unos 15 minutos; nada se compra). La sesión del portátil las baja. Iria revisa ropa y aspecto de época. Acelera mucho, sobre todo la gente, que es lo más caro de hacer a mano.
-  - Contra: no se pueden subir al GitHub público (licencia de Fab), así que irán fuera del repositorio.
-  - Contra: Megaplants pide comprobar que abre en la 5.9.
-- **b) No:** todo hecho por el estudio. Más propio, pero mucho más lento.
-
-**62 · ¿Más peso al arte ahora?**
-- **a) ★ Sí:** Xoán con encargos seguidos para la escena de la demo (cabañas, ropa, ganado, vegetación), en paralelo a la simulación.
-- **b) Como hasta ahora:** primero cerrar la simulación.
-
-**Recomendación:** 60 a, 61 a, 62 a. Las posturas de los departamentos, por pedir.
+### 60–62 · respondidas el 27-12 («60a 61a 62a»): ver [0095](0095-unreal-escena-entera-megascans-metahuman-y-mas-arte.md)
 
 ### 59 · respondida el 26-12 («59 a poco a poco»): ver [0093](0093-pregunta-59-gente-de-fuera-poco-a-poco.md)
 
