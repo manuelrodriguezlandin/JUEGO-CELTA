@@ -1382,7 +1382,7 @@ La lista son **54 fichas de Quixel** (Megascans y Megaplants), con su porqué, e
 Añadir una ficha a la biblioteca es gratis y no descarga nada. La licencia que manda es la **del día en que la añades** (licencia de Fab, §7 a): por eso hay que **apuntar la fecha**.
 
 1. **Apunta la fecha de hoy** en un papel o en el chat: «Fab, añadidas el …».
-2. **Abre la lista de fichas.** La sesión del portátil te la deja abierta en Edge: es una página con un enlace por ficha y una casilla para marcar (§10.2, paso 1). Si no está abierta, vale también la lista de `docs/arte/fab-fichas.md` en GitHub: cada nombre es un enlace.
+2. **Abre la lista de fichas.** Tienes una página privada con un enlace por ficha y una casilla para marcar: https://claude.ai/artifact/7vcWLt6MzfhjHc5vM93UHr (27-12, ya revisada por Iria; se abre también en el móvil). La sesión del portátil puede dejarte la misma página abierta en Edge (§10.2, paso 1). También vale la lista de `docs/arte/fab-fichas.md` en GitHub: cada nombre es un enlace.
 3. **Entra en Fab:** en el primer enlace, arriba a la derecha, pulsa **Sign in** («Iniciar sesión»). Usa la misma cuenta de Epic que el lanzador de Unreal. Solo la primera vez.
 4. **Haz esto con cada ficha, de arriba abajo:**
    1. pulsa su enlace: se abre la ficha en una pestaña nueva;
