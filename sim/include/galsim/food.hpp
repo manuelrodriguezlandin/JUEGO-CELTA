@@ -1084,6 +1084,11 @@ public:
     // P1538: today is within pedir_simiente_dias before the sowing of `crop`
     // (the window where the kin are asked for seed, lend_week step 3).
     bool in_seed_ask_window(const World& world, std::size_t crop) const;
+    // P1761: the days to the sowing of `crop` on `day_of_year` while within
+    // pedir_simiente_dias of it, else -1. The one window of the seed asked
+    // for: between kin (lend_week step 3), in the barter (its seed lacks and
+    // «… tenemos») and what is heard of a house (LarderSystem::heard).
+    std::int32_t seed_ask_until(std::size_t crop, std::int32_t day_of_year) const noexcept;
     // P1536: the order 901 for house `b` would pass its checks today (something
     // set aside by the other houses and the prestige to open it).
     bool reserve_possible(const World& world, SettlementId sid, std::span<const HouseFood> houses, PersonId b) const;
@@ -1370,6 +1375,7 @@ public:
         std::int64_t need_day = 0;
         bool spare = false;  // it may give that much above its floor (§17.2)
         std::int64_t holds = 0;  // what it has of `good` (kg of that class; whole heads)
+        bool has_it = false;     // offered `good`, it answers «… tenemos» (the 912 and 915; P1761)
     };
     TableWorth table_worth(const World& world, PersonId member, std::uint8_t good, std::int64_t qty) const;
     // E3c: kcal of a kg of a food good (the larder's kcal_kg_* and the meat; the food's kcal_por_kg without the larder).

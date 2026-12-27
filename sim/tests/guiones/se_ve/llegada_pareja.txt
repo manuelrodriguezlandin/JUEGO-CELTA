@@ -1,0 +1,13 @@
+# P1762 (QA mesa-fuera, cuarta vuelta; semilla 371): una pareja de un castro de registro trae su motivo,
+# «Allí no hay tierra para una casa más.», en la llegada y en «llegadas»; tras darle sitio, en la ficha
+# de quien la encabeza, en pasado. El motivo es ArrivalsSystem::motive (dos adultos que son pareja).
+seguir
+seguir
+seguir
+seguir
+llegadas
+acoger 1 si
+seguir
+seguir
+llegadas
+fin

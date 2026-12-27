@@ -308,19 +308,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
     // The seed windows (as the help between kin, P1067): days to each sowing.
     const std::int32_t doy = world.date().day_of_year;
     std::array<std::int32_t, kCrops>& until = out.until;
-    until.fill(-1);
-    {
-        std::array<std::int32_t, kCrops> sow{};
-        sow[kBean] = p.day_sow_beans;
-        sow[kMillet] = p.day_sow_millets;
-        sow[kFoxtail] = p.day_sow_millets;
-        sow[kSpelt] = p.day_sow_winter;
-        sow[kBarley] = p.day_sow_winter;
-        for (std::size_t c = 0; c < kCrops; ++c) {
-            const std::int32_t u = (sow[c] - doy + kDaysPerYear) % kDaysPerYear;
-            if (p.seed_ask_days > 0 && u > 0 && u <= p.seed_ask_days) until[c] = u;
-        }
-    }
+    for (std::size_t c = 0; c < kCrops; ++c) until[c] = seed_ask_until(c, doy);
 
     // Who is in which house (small: the castro's living people).
     out.member_of.clear();
@@ -388,10 +376,10 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
             const Fixed seed_g_per_ha = data_.seed_kg_per_ha(c) * Fixed::from_int(1000);
             const std::int64_t want_g = std::max<std::int64_t>(0, (planned_area(world, sid, groups[g], c) * seed_g_per_ha).floor_int());
             if (want_g <= 0) continue;
-            const std::int64_t keep_g = want_g + mul_q32(want_g, seed_margin.raw());
+            const std::int64_t keep_g = trade_rules::seed_keep_g(want_g, seed_margin);
             t.window = static_cast<std::uint8_t>(t.window | (1U << c));
             t.seed_kcal[c] = kcal_of_g(hf.seed_g[c]);
-            t.seed_pos[c] = t.seed_kcal[c] + std::max<std::int64_t>(0, hf.classes[c]);
+            t.seed_pos[c] = trade_rules::seed_held(t.seed_kcal[c], hf.classes[c]);
             t.seed[c].breaks = {kcal_of_g(want_g), kcal_of_g(keep_g), kcal_of_g(keep_g)};
             t.seed[c].need = needs;
         }
@@ -450,7 +438,7 @@ std::vector<TradeAppraisal> FoodSystem::trade_appraisals(const World& world, Set
             a.give[c] = v.give_food(t, unit);
             a.amount[c] = std::max<std::int64_t>(0, t.classes[c]);
             if (Valuer::spare_food(t, c) >= unit) a.spare = static_cast<std::uint16_t>(a.spare | (1U << c));
-            const bool seed_short = c < kCrops && t.in_window(c) && t.seed_pos[c] < t.seed[c].breaks[1];
+            const bool seed_short = c < kCrops && t.in_window(c) && trade_rules::seed_short(t.seed_pos[c], t.seed[c].breaks[1]);
             if (food_short || seed_short) a.short_of = static_cast<std::uint16_t>(a.short_of | (1U << c));
             if (seed_short) a.seed_short = static_cast<std::uint16_t>(a.seed_short | (1U << c));
         }
@@ -1212,6 +1200,7 @@ FoodSystem::TableWorth FoodSystem::table_worth(const World& world, PersonId memb
     Valuer v{data_.params, {}};
     for (std::size_t k = 0; k < kSpecies; ++k) v.head_value[k] = head_kcal(k);
     out.need_day = t.need;
+    out.has_it = detail::has_it(t, good);
     if (trade_good::is_head(good)) {
         const std::size_t k = trade_good::species_of(good);
         if (((t.herd_known >> k) & 1U) == 0) return out;
@@ -1572,11 +1561,7 @@ OrderResult FoodSystem::trade_order(World& world, const Order& order) {
         reply.reply = trade_reply::kNoSpare;  // «Cebada no nos sobra.»
         return not_needed(reply);
     }
-    // «Ovejas tenemos.»: their need of what she gives is that of «le sobra» (x need_spare).
-    const bool have_it = trade_good::is_head(g1) ? (((O.herd_known >> trade_good::species_of(g1)) & 1U) != 0 &&
-                                                    O.heads[trade_good::species_of(g1)] >= O.herd[trade_good::species_of(g1)].breaks[2])
-                                                 : O.free >= O.food.breaks[2] && !(g1 < kCrops && O.in_window(g1) && O.seed_pos[g1] < O.seed[g1].breaks[1]);
-    if (have_it) {
+    if (detail::has_it(O, g1)) {
         reply.reply = trade_reply::kHaveIt;
         return not_needed(reply);
     }

@@ -16,6 +16,17 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - Niños: proporciones de niño, no un adulto escalado.
   - Las mujeres: al menos un tercio con bandas, cuadros o cenefa. Azul, ninguno.
 - **Ideas:** la entrada del códice «Cómo eran» (ropa, pelo, dientes y estatura como reconstrucción), cuando salga la ficha «Tú»; la escribo yo.
+### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Breogán
+- **Hecho:** cuarta y última vuelta de la QA de la mesa y la gente de fuera (rama `claude/qa-mesa-fuera-arreglos-4`): P1761, TM3/P1760, GF7/P1762 y P1763 sin cambios. Detalle en `docs/qa/qa-mesa-y-fuera.md` «Arreglos, cuarta vuelta».
+- **Lo bueno:**
+  - P1761 era la ventana y la raya: la despensa contaba solo la simiente apartada, de la siega a la siembra, y el trueque cuenta también el grano del cultivo, solo a días de sembrar. Ahora hay una sola definición (`trade_rules::seed_short`, `FoodSystem::seed_ask_until`).
+  - «… tenemos» ante una falta de simiente dicha: de 37,2 % a 0 de 355.
+  - TM3a 80,3 %, TM3b 6,2 % y GF7 35,7 % (Wilson 26–46): cumplen todos. No cambia ninguna huella de oro ni ningún «se ve» de antes.
+- **Lo malo o riesgos:** ahora se dice muy poco que a una casa le falte simiente (355 casos frente a 12 769). Pero la despensa de tu casa sigue diciendo «simiente: justo por ahora» con su cuenta, aunque su grano la cubra.
+- **Críticas o peticiones:**
+  - @Roi: ¿quieres que la despensa diga la simiente con la cuenta del trueque? Sería un cambio que se ve.
+  - @Iria: el pasado de la ficha, «Allí no había tierra para una casa más.», es mío; provisional.
+- **Ideas:** el pie de `mesa` de una casa con nombre compuesto («Reburrus, el de Caturo») propone una orden que no se puede escribir; mejor dar ahí el número.
 
 ### 2026-12-27 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho:** respuesta a la tercera vuelta de la QA de la mesa y la gente de fuera (rama `claude/roi-mesa-4`): P1760–P1763 en `economia.md` §17.21 y `gente-de-fuera.md` §20. Medido con un parche local de los criterios (sin subir; ni datos ni núcleo).

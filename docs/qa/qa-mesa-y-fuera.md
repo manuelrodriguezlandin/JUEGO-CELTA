@@ -268,3 +268,42 @@ Las frases de la cuarta tanda de Iria ya estaban todas en el código, incluida �
 **«Se ve» que cambian a propósito:** `llegada` y `llegada_nombres`. Aetura (Xinzo, madre con dos hijos) saca ahora «Se quedó viuda y allí no tiene casa.» y, en la ficha, «Llegó viuda: allí no tenía casa.». `llegada_no` sigue con «Busca dónde quedarse.», así que las dos formas tienen caso.
 
 **Frases mías [→ IRIA]:** ninguna nueva. «De ninguna casa se dice nada.» es suya.
+
+## Arreglos, cuarta vuelta (Antía, 27-12)
+
+Rama `claude/qa-mesa-fuera-arreglos-4`, sobre `claude/vigilant-euler-9wrezh` con la tercera vuelta de Roi (P1760–P1763). Es la última vuelta de esta QA.
+
+| # | Arreglo | Dónde |
+|---|---|---|
+| P1761, el fallo | **Qué era:** la despensa decía «le falta simiente de X» con su propia cuenta. Contaba solo la simiente apartada y toda su ventana, de la siega a la siembra. El trueque, en cambio, cuenta la simiente y el grano de ese cultivo (lo que falta se siembra de ahí, E2s), y solo en los `pedir_simiente_dias` antes de la siembra. Por eso a esa casa le sobraba para contestar «Escanda tenemos.». **El arreglo:** una sola definición. `trade_rules::seed_short`, `seed_held` y `seed_keep_g` dan la raya y lo que se tiene. `FoodSystem::seed_ask_until` da la ventana, la misma para la ayuda entre parientes, el trueque y `in_seed_ask_window`. `detail::has_it` es el «… tenemos» de la 912 y la 915, y también lo da `table_worth`. `LarderSystem::heard(world, …)` solo dice la falta de simiente cuando el trueque la ve así ese día de trueque. La pantalla de la despensa de cada casa no cambia. | `trade.hpp`, `food_trade.cpp`, `food_trade_detail.hpp`, `food_orders.cpp`, `food_lending.cpp`, `larder.cpp`; caso «se ve» `mesa_simiente` |
+| TM3 · P1760 | **El jugador nuevo** solo ofrece cuando se dice que a la otra casa le sobra lo que pide y le falta lo que da (la falta de simiente solo la cubre ese grano, y «grano», cualquier grano o las habas). Además, de su casa se tiene que decir que le sobra lo que da. Juega 100 partidas de 6 años. **Se juzga con Wilson:** TM3a (≥ 50 %), TM3b (≤ 10 %) y la falta de simiente de P1761. Esta se mide sin ofrecer, en cada casa y semana de la que se dice que le falta simiente: ¿contestaría «… tenemos» si se le ofreciera ese grano esa mañana? Lo dice `table_worth(…).has_it`, la cuenta de la 912 (≤ 5 %). **Se enseñan sin juzgar** «Hecho.» a la primera, los topes y las ocasiones por jugador y año. El objetivo de los topes se quita. `TM3_DETALLE=1` da los casos. | `economy_criteria/e3c.cpp` |
+| GF7 · P1762 | Motivo 4, `kMotivePair`: «Allí no hay tierra para una casa más.»; en la ficha, «Allí no había tierra para una casa más.» [→ IRIA, provisional]. Encaja cuando la llegada trae dos adultos que son pareja (`Arrival::woman` y `man`, de 16 años o más). `ArrivalsSystem::motive` sigue siendo la única definición, con el mismo flujo y sin estado nuevo. Campo `pareja` en `llegada_motivo_registro`, con su gemela en `validar_datos.py`. Pesos: 2 a los cuatro motivos y 1 a «busca». | `arrivals.hpp`, `arrivals.cpp`, `arrivals_text.cpp`, `data/llegadas.json`; prueba «P1762» de `test_arrivals.cpp`; caso «se ve» `llegada_pareja` |
+| P1763 | TM2 y E-M19b b) se quedan en AVISO. No he cambiado nada. | — |
+
+**Criterios** (release, `build/qamf4-rel`):
+
+| Criterio | Antes | Ahora | Objetivo | Veredicto |
+|---|---|---|---|---|
+| TM3a, trato que se puede cerrar | — | 155 de 193 = 80,3 % (Wilson 74,1–85,3) | ≥ 50 % | CUMPLE |
+| TM3b, «no» contra lo que se dice | 40 de 225 = 17,8 % (con la falta de antes) | 12 de 193 = 6,2 % (Wilson 3,6–10,6) | ≤ 10 % | CUMPLE |
+| TM3b de la simiente, «… tenemos» ante esa falta | 4 749 de 12 769 = 37,2 %; con oferta, 28 de 29 | 0 de 355 = 0,0 % (Wilson 0,0–1,1) | ≤ 5 % | CUMPLE |
+| «Hecho.» a la primera (sin juzgar) | — | 42 = 21,8 % | — | — |
+| Topes de las contraofertas (sin juzgar) | — | 78 de 113 = 69,0 % | (quitado) | — |
+| Ocasiones (sin juzgar) | — | 195 semanas de 28 269; 0,36 por jugador y año | — | — |
+| GF7, «Busca dónde quedarse» | 52 de 84 = 61,9 % | 30 de 84 = 35,7 % (Wilson 26,3–46,4; de registro, 22 de 64) | 25–50 % | CUMPLE |
+| GF7, motivos que contradicen o cambian | 0 y 0 | 0 y 0 | 0 | CUMPLE |
+| TM1 | 0 | 0 | 0 | CUMPLE |
+| TM2 | 8,0 % | 8,0 % (Wilson 5,0–12,6) | ≤ 5 % | AVISO (P1763) |
+| E-M5 | −31,5 % | −31,46 % | ≤ 5 % | CUMPLE |
+
+En «antes» de la simiente está el mismo jugador, con la definición vieja de `heard` puesta a mano un momento. Los demás GF salen como en la tercera vuelta: GF3 = 2,28, que cumple; GF5 37 % y los grupos de GF7, en AVISO.
+
+**Lo que se nota al jugar:** de una casa se dice mucho menos que le falta simiente. En el jugador de prueba bajó de 12 769 casos (casa y semana) a 355, y los que quedan son de verdad. Ahora solo se dice cuando ni su simiente ni su grano de ese cultivo llegan, y a días de la siembra. La despensa de cada casa sigue enseñando su simiente con su propia cuenta, la simiente apartada en toda su ventana. **Riesgo:** tu casa puede ver «simiente: justo por ahora» y que de ella no se diga nada. Es coherente, porque el grano de ese cultivo la cubre, pero son dos cifras. → @Roi, si quieres que la despensa diga lo mismo.
+
+**Huellas de oro:** no cambia ninguna. Lo que cambia en el núcleo es la misma cuenta escrita una sola vez, y `heard` solo lo lee el texto. El campo `pareja` cambia la huella de `llegadas.json`, que solo entra en las partidas con llegadas: una partida guardada con llegadas de antes no carga, como con cualquier cambio de ese archivo.
+
+**«Se ve»:** ninguno de los de antes ha cambiado (los sorteos de `llegada`, `llegada_no`, `llegada_nombres` y los demás salen con el mismo motivo). Hay dos nuevos: `mesa_simiente`, con la semilla 38 en Una vida, y `llegada_pareja`, con la semilla 371.
+
+**Visto de paso, sin tocar:** el pie de `mesa` de una casa con nombre compuesto dice «ofrecer Reburrus, el de Caturo <cuánto> …», y eso no se puede escribir: hay que usar el número de un miembro (`mesa_simiente` usa `76`).
+
+**Frases mías [→ IRIA]:** «Allí no hay tierra para una casa más.» es de Roi; el pasado de la ficha, «Allí no había tierra para una casa más.», es mío.

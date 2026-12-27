@@ -2903,9 +2903,9 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
             if motive_seen:
                 errors.append(f"{where}: motivos repetidos")
             motive_seen = True
-            weights = [rec.get(k) for k in ("busca", "viuda", "hermanos", "nadie")]
+            weights = [rec.get(k) for k in ("busca", "viuda", "hermanos", "nadie", "pareja")]
             if not all(is_int(v) and 0 <= v <= 100 for v in weights):
-                errors.append(f"{where}: 'busca', 'viuda', 'hermanos' y 'nadie' deben ser enteros de 0 a 100")
+                errors.append(f"{where}: 'busca', 'viuda', 'hermanos', 'nadie' y 'pareja' deben ser enteros de 0 a 100")
             elif weights[0] == 0:
                 errors.append(f"{where}: 'busca' debe pesar")
             ages = [rec.get(k) for k in ("viuda_edad_min", "hermanos_edad_min", "hermanos_edad_max", "nadie_edad_min")]

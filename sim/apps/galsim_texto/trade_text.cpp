@@ -437,7 +437,7 @@ void TextGame::show_trade(std::ostream& out) const {
     std::vector<std::string> silent;
     bool any_day = false;
     for (const LarderHouse& h : larder_->houses(castro_)) {
-        const LarderSystem::Heard said = larder_->heard(castro_, h.house);
+        const LarderSystem::Heard said = larder_->heard(world_, castro_, h.house);
         any_day = any_day || said.day >= 0;
         const std::string sobra = heard_side(said.spare, true);
         const std::string falta = heard_side(said.lack, false);

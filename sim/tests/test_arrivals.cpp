@@ -403,3 +403,31 @@ TEST_CASE("P1741: who comes from a castro of records tells a motive that fits, d
     CHECK(told > 0);
     CHECK(seek > 0);
 }
+
+TEST_CASE("P1762: a couple from a castro of records may tell «no hay tierra para una casa más», never someone alone") {
+    std::int32_t pair = 0;
+    std::int32_t seek = 0;
+    for (std::uint64_t seed = 1; seed <= 24; ++seed) {
+        FoundingSetup setup = create_founding(seed, from_bce(300), kDataDir, with_arrivals());
+        REQUIRE(setup);
+        World& world = *setup.world;
+        ArrivalsSystem& arrivals = *setup.arrivals;
+        arrivals.force_arrival_for_test(neighbour_code::kXinzo, kNone, seed % 3 == 0 ? kAlone : kCouple);
+        world.step_days(1);
+        if (arrivals.arrivals().empty()) continue;
+        const Arrival a = arrivals.arrivals().back();
+        const std::uint8_t fit = arrivals.record_motives_fit(world, a);
+        CHECK(((fit >> kMotivePair) & 1U) == (a.group == kCouple ? 1U : 0U));
+        const std::uint8_t m = arrivals.motive(world, a);
+        if (a.group != kCouple) {
+            CHECK(m != kMotivePair);
+            continue;
+        }
+        pair += m == kMotivePair ? 1 : 0;
+        seek += m == kMotiveNone ? 1 : 0;
+        world.step_days(30);
+        CHECK(arrivals.motive(world, a) == m);
+    }
+    CHECK(pair > 0);
+    CHECK(seek > 0);
+}
