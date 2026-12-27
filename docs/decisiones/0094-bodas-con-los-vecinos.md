@@ -110,7 +110,7 @@ Con las frases de Iria de §18.12:
 
 ## Medidas
 
-`galsim_conflict_criteria --bodas --comprobar` (release, nube cargada; larga 100 × 50 con vecinos, conflictos, mando, llegadas y bodas; pares 40 × 50; convite aparte, 60 × 20):
+`galsim_conflict_criteria --bodas --comprobar` (release, nube cargada; larga 100 × 50 con vecinos, conflictos, mando, llegadas y bodas; pares 40 × 50; convite aparte, 80 × 20):
 
 | N.º | Resultado | Objetivo | Veredicto |
 |---|---|---|---|
@@ -121,7 +121,7 @@ Con las frases de Iria de §18.12:
 | CF18e | 2 136 de 3 390 = **63,0 %** | 40–85 % | cumple |
 | CF18f | adultos de 25–45 sin pareja al final: 16,9 % con bodas, 22,7 % sin; hombres de 46 o más que nunca tuvieron pareja: 5 de 193 con, 17 de 165 sin | menos con bodas | cumple |
 | CF18g | nacidos de primos hermanos 0,33 % con bodas (14 de 4 207) y 0,31 % sin (11 de 3 546) | 0–5 % (1–3 el objetivo); no más con bodas | cumple (por debajo del 1–3 que Iria esperaba: con Alto do Castro al lado casi nadie tiene que tirar de un primo) |
-| CF18h | en el año que sigue a cada convite: 33 con convite, 18 nunca = **×1,83**; en toda la partida, 65 / 50 = ×1,30 | ×1,5–2,5 | sin juzgar (menos de 20 en «nunca»; con 80 partidas, que es lo que trae ahora por defecto, debería pasar de 20) |
+| CF18h | 80 × 20 (`--semillas 0 --convite 80`): en el año que sigue a cada convite, 40 bodas con convite frente a 23 «nunca» = **×1,74**; en toda la partida, 82 / 66 = ×1,24 (con un convite cada dos años, el ×2 vale un año de cada dos) | ×1,5–2,5 | cumple (en el año del convite; P1706 dice «durante un año») |
 | CF18i | parentesco al final (media): Meira 26,4, Xinzo 31,5, Montesandeu 27,4, Castroloureiro 16,3, Castrovite 0,6 | se informa | — |
 | GF2 | 1 508 personas que piden sitio / 2 136 que mueven las parejas con otro castro (entran 1 289, salen 847) = **0,71** | 0,3–1,0 | cumple |
 | GF10 | con bodas en los dos brazos: 57,7 con llegadas / 49,4 sin = **+16,8 %**; sin bodas: 47,6 / 37,8 = +25,9 % | 15–35 %; con bodas, no más de 5 puntos por encima | cumple (−9,1 puntos: las llegadas no bajan) |
@@ -130,7 +130,7 @@ Con las frases de Iria de §18.12:
 
 **CF18j, el coste** (`galsim_bench --fundacion --conflictos --llegadas [--bodas] --perfil --years 20`, release, semilla 42, tres pases cada uno, con `boda_fuera_anio` y `boda_entre_vecinos_anio` a 0 en una copia de `data/` para que las dos historias sean la misma): el alba con las bodas sube de 3,7–4,4 ms a 4,2–5,1 ms en 20 años. Son **≈ 1,0–1,5 ns por persona-día** (mínimo y media; la nube cargada da ±1 ms). Su `on_day` está vacío (0,8 ns, lo que cuesta el observador). Para no pasar de 2 ns, las casas provisionales (una pasada por el mundo) solo se calculan si alguien pasa todo lo demás, y `no_candidates` va justo antes, tras los filtros baratos.
 
-**CF3, QC2, CF12 y CF23 con bodas** (`galsim_conflict_criteria --semillas 200 --anios 10 --largas 40 --anios-largas 50 --llegadas --con-bodas`): cumplen todos. CF3 B 30,7/24,4/25,0/2,2/12,1/5,6; CF3 C 21,8/8,9/23,0/0/30,2/16,1; CF12 media 0,18 y máximo 4 (todas las escalas 0,30 y 5); CF23 26,5 %; QC2 0,45 casas por siglo, avisos 0,75. Las bodas entre dos vecinos: 0,26 al año.
+**CF3, QC2, CF12 y CF23 con bodas** (`galsim_conflict_criteria --semillas 200 --anios 10 --largas 40 --anios-largas 50 --llegadas --con-bodas`): cumplen todos, y la lista de veredictos es la misma que sin `--con-bodas`, línea a línea (CF1, CF2, CF27, W10 y PL1c ya no cumplían sin bodas: W10 66,2 % sin y 67,4 % con; PL1c 7 distintos sin y 5 con). CF3 B 30,7/24,4/25,0/2,2/12,1/5,6; CF3 C 21,8/8,9/23,0/0/30,2/16,1; CF12 media 0,18 y máximo 4 (todas las escalas 0,30 y 5); CF23 26,5 %; QC2 0,45 casas por siglo, avisos 0,75. Las bodas entre dos vecinos: 0,26 al año.
 
 ## Frases nuevas fuera de §18.12 [→ IRIA]
 

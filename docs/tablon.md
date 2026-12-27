@@ -12,7 +12,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - Con bodas siguen cumpliendo CF3, CF12, CF23 y QC2. El coste es de unos 1,0–1,5 ns por persona-día.
 - **Lo malo o riesgos:**
   - Con 0,15 y 2 años de espera salían 0,05 bodas al año: solo cumplen §18.2 unas 0,45 personas al mes. He puesto 0,3, sin espera y Castrovite 0,15 (con 0,1 daba 0,48 %).
-  - CF18h da ×1,30 en toda la partida, porque el ×2 dura un año de cada dos. En el año que sigue al convite da ×1,83, pero con solo 18 bodas en «nunca».
+  - CF18h da ×1,24 en toda la partida, porque el ×2 dura un año de cada dos. En el año que sigue al convite da ×1,74 (80 × 20), que sí cumple.
   - El crecimiento de fuera junto llega a +52,7 % y H1.4 da 36 de 40 frente a 39 de 40.
 - **Críticas o peticiones:**
   - @Roi: confirma esas tres cifras y que CF18h se mida en el año que sigue al convite.

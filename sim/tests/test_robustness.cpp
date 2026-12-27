@@ -421,12 +421,13 @@ TEST_CASE("Corrupt agendas in a save are rejected or still run") {
     // Then the conflicts (ADR 0063 §11), off: u32 name length, "conflicts", u64 size 0.
     // Then the mountain (ADR 0075), off: u32 name length, "mountain", u64 size 0.
     // Then the larder (ADR 0076), never any state: u32 name length, "larder", u64 size 0.
-    // Last, the arrivals (ADR 0091), off: u32 name length, "arrivals", u64 size 0.
+    // Then the arrivals (ADR 0091), off: u32 name length, "arrivals", u64 size 0.
+    // Last, the weddings (ADR 0094), off: u32 name length, "weddings", u64 size 0.
     // Since P856 the plans are followed by the houses of the plan (u32 count, count u32) and,
     // only with someone in mourning, the mourning (none here).
     REQUIRE(setup.agenda->mourners().empty());
     REQUIRE(first + count * 9 + 4 + count * 4 + 4 + 8 + 8 + 12 + 4 + 4 + 8 + 4 + 4 + 6 + 8 + 1 + 4 + 12 + 8 + 4 + 4 + 5 + 8 + 1 + 4 + 4 + 8 +
-                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 + 4 + 8 + 8 ==
+                4 + 5 + 8 + 4 + 4 + 8 + 8 + 4 + 10 + 8 + 4 + 9 + 8 + 4 + 8 + 8 + 4 + 6 + 8 + 4 + 8 + 8 + 4 + 8 + 8 ==
             save.size());
     // A living person's plan as saved is the one the system reports.
     const PersonId someone = original.people().living().back();
