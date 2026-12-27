@@ -947,6 +947,29 @@ void ALethesHud::Tour(double Now)
 			break;
 		}
 	}
+	else if (Step == TEXT("cara"))
+	{
+		// cara:3, the fourth grown person, standing, from the front and close.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Left = FCString::Atoi(*Rest);
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr; ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 18 || Left-- > 0)
+			{
+				continue;
+			}
+			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + 300.0 * FCString::Atoi(*Rest), Pawn->LookAtOnStart.Z);
+			It->SetFacing(-150.0f);
+			It->SetGesture(nullptr);
+			It->SetTool(FString());
+			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			const double Ground = LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this);
+			Pawn->SetTestView(FVector(At.X - 130.0, At.Y, Ground + 140.0), FRotator(-4.0, 0.0, 0.0));
+			break;
+		}
+	}
 	else if (Step == TEXT("cerrar"))
 	{
 		CloseSites(false);

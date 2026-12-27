@@ -395,9 +395,12 @@ return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
     for name, (node, output) in colours.items():
         connect(node, output, mixed, name)
     # Far away the twigs of the texture run together (some 20 % of it): a fixed pattern on the card lets as much through.
+    # And before one's nose they open, a hole in the leaves instead of a wall of them.
     pins["UV"] = colours["UV"]
+    pins["P"] = (expression(leaves, unreal.MaterialExpressionWorldPosition, -900, 480), "")
+    pins["Eyes"] = (expression(leaves, unreal.MaterialExpressionCameraPositionWS, -900, 560), "")
     cut = custom(leaves, code + """float chance = frac(sin(dot(floor(UV * 60.0), float2(12.9898, 78.233))) * 43758.5453);
-return max(leaf, step(chance * 0.85 + 0.10, Spray.g));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
+return max(leaf, step(chance * 0.85 + 0.10, Spray.g)) * step(frac(chance * 7.31) * 0.98 + 0.01, smoothstep(90.0, 230.0, distance(P, Eyes)));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
     for name, (node, output) in pins.items():
         connect(node, output, cut, name)
     mel.connect_material_property(cut, "", unreal.MaterialProperty.MP_OPACITY_MASK)

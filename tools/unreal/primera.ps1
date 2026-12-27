@@ -28,6 +28,7 @@
 # zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
 # In Una vida: elegir:2, tecla:W:2 (that key held two seconds), raton:30:-10 (the mouse, degrees right and up), orden:dias_60; and
 # anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
+# cara:3 stands the fourth grown person before the camera, close.
 # dia:300 shows the trees as on that day of the year (dia:0, the day of the game).
 # -Semilla <n>: another game (default 42).
 # -Pruebas: the commands of galsim_texto --pruebas in -Recorrido (orden:robo-forzado_Veroblius).

@@ -1,8 +1,9 @@
 """The clothes and the hair of the people, by script, over Epic's mannequin (docs/arte/biblia-visual.md 2.1 and 2.2).
 
 Three skeletal meshes in /Game/Castro/Ropa on the skeleton of the mannequin, cut to its body: SK_Ropa_Hombre (short tunic,
-belt, cloak, hair), SK_Ropa_Mujer (dress to the ankle, belt, cloak, hair) and SK_Ropa_Nina (tunic to the knee; the boys wear
-the one of the men). Each with two LOD and the slots Tunica, Cinto, Manto and Pelo, that ALethesPerson paints and shows.
+belt, cloak, hair, beard), SK_Ropa_Mujer (dress to the ankle, belt, cloak, hair) and SK_Ropa_Nina (tunic to the knee; the boys wear
+the one of the men). Each with two LOD and the slots SLOTS, that ALethesPerson paints and shows: the
+hair of the skull goes with the braid or with the tail, and with the band or without it.
 Over them, until the real clothes (MetaHuman, U4): the painted mannequin is only what shows of arms, legs and face.
 
 Run with tools/unreal/cabanas.ps1 -Solo Ropa (after tools/unreal/maniqui.ps1). Needs the plugin GeometryScripting (engine).
@@ -15,7 +16,7 @@ import sys
 
 FOLDER = "/Game/Castro/Ropa"
 BODIES = {"Hombre": "Manny", "Mujer": "Quinn", "Nina": "Quinn"}
-SLOTS = ("Tunica", "Cinto", "Manto", "Pelo")
+SLOTS = ("Tunica", "Cinto", "Manto", "Pelo", "Trenza", "Coleta", "Cinta", "Barba")  # LethesClothes::ESlot
 # Hem of the tunic and of the cloak as a share of the way from the ankle (0) to the hip (1); how much it opens; the braid.
 CUTS = {
     "Hombre": dict(hem=0.62, cloak=0.72, flare=0.16, fold=1.3, sleeve=0.80, braid=16.0),
@@ -210,7 +211,7 @@ def garments(body, kind, lod):
         for k in range(span + 1):
             a = -math.pi / 2.0 + lerp(-open_way, open_way, k / float(span))  # from the back (-Y) both ways
             way = (math.cos(a), math.sin(a))
-            r = max(collar + 1.6, widest(near, middle, way) + 3.6 + 3.0 * share)
+            r = max(collar + 1.6, widest(near, middle, way) + 4.8 + 2.0 * share)
             wave = math.sin(6.0 * a + 0.8 * math.sin(3.0 * a)) * smooth(0.1, 0.8, share)
             r += 1.7 * wave
             u += r * 2.0 * open_way / span if k else 0.0
@@ -218,7 +219,7 @@ def garments(body, kind, lod):
             row.append(((middle[0] + way[0] * r, middle[1] + way[1] * r, z), (u / 100.0, z / 100.0), shade, cloak_follow(z, shoulder[2], waist, hip)))
         rows.append(row)
     cloak.grid(rows, out_of_axis)
-    # --- the hair: a cap over the skull and a braid down the back
+    # --- the hair: a cap over the skull and, down the back, a braid or a loose tail
     hair = pieces["Pelo"]
     low, high = min(p[2] for p in body.head), max(p[2] for p in body.head)
     skull = (0.0, sum(p[1] for p in body.head) / len(body.head), lerp(low, high, 0.58))
@@ -238,18 +239,55 @@ def garments(body, kind, lod):
             row.append((tuple(c + w * (r + thick) for c, w in zip(skull, way)), (a * 0.09, r * (math.pi / 2 - rise) / 100.0), (0.0, 0.0), {"head": 1.0}))
         rows.append(row)
     hair.grid(rows, lambda p: away(p, skull))
+    def face(front, rise):
+        """A point of the head: degrees from the face (+Y) towards its left, and over the horizon."""
+        a, b = math.radians(front), math.radians(rise)
+        way = (math.sin(a) * math.cos(b), math.cos(a) * math.cos(b), math.sin(b))
+        return way, max([5.0] + [d for beam, d in beams if dot(beam, way) > 0.985])
+
+    # The band over the brow, and the short beard: from the ears down round the chin, under the mouth.
+    band = []
+    for up, thick in ((2.2, 1.7), (2.0, 2.7), (-2.0, 2.7), (-2.2, 1.7)):
+        row = []
+        for k in range(turns + 1):
+            front = 360.0 * k / turns
+            way, r = face(front, lerp(36.0, 2.0, 0.5 - 0.5 * math.cos(math.radians(front))) + up * 2.2)
+            row.append((tuple(c + w * (r + thick) for c, w in zip(skull, way)), (math.radians(front) * 0.09, up / 100.0), (0.0, 0.0), {"head": 1.0}))
+        band.append(row)
+    pieces["Cinta"].grid(band, lambda p: away(p, skull))
+    beard, columns, levels = [], (18, 8)[lod], (5, 2)[lod]
+    for level in range(levels + 1):
+        row, share = [], level / float(levels)
+        for k in range(columns + 1):
+            front = lerp(-88.0, 88.0, k / float(columns))
+            wide = smooth(8.0, 80.0, abs(front))
+            rise = lerp(lerp(-42.0, 4.0, wide), lerp(-74.0, -34.0, wide), share)
+            way, r = face(front, rise)
+            thick = 0.15 + 1.0 * math.sin(math.pi * min(share * 1.1, 1.0)) * (1.0 - 0.6 * wide) * (0.0 if k in (0, columns) else 1.0) + 0.1 * math.sin(1.7 * k + level)
+            row.append((tuple(c + w * (r + thick) for c, w in zip(skull, way)), (front / 1000.0, share * 0.08), (0.0, 0.0), {"head": 1.0}))
+        beard.append(row)
+    pieces["Barba"].grid(beard, lambda p: away(p, skull))
     nape = min(p[1] for p in body.head) - 0.4
-    rows, links = [], (14, 6)[lod]
-    long = cut["braid"] + (low + 4.0 - neck[2])
-    for link in range(links + 1):
-        share = link / float(links)
-        z = low + 5.0 - long * share
-        back = widest([p for p in trunk if p[2] >= z - 1.5], middle, (0.0, -1.0)) + 5.8
-        y = lerp(nape, min(nape, middle[1] - back), smooth(0.05, 0.45, share)) if z < neck[2] + 14.0 else nape
-        r = lerp(2.5, 1.1, share) * (1.0 + 0.16 * math.sin(share * 9 * math.pi)) * (0.35 if link == links else 1.0)
-        follow = {"head": 1.0 - smooth(0.05, 0.4, share), "spine_05": smooth(0.05, 0.4, share)}
-        rows.append([((math.cos(a) * r, y + math.sin(a) * r * 0.75, z), (a * 0.03, z / 100.0), (0.0, 0.0), follow) for a in (2 * math.pi * k / 8 for k in range(9))])
-    hair.grid(rows, lambda p: (p[0], p[1] - nape, 0.0) if p[2] > neck[2] + 10.0 else (p[0], -1.0 + 0.0 * p[1], 0.0) if abs(p[0]) < 0.4 else (p[0], 0.0, 0.0))
+    out_of_back = lambda p: (p[0], p[1] - nape, 0.0) if p[2] > neck[2] + 10.0 else (p[0], -1.0, 0.0) if abs(p[0]) < 0.4 else (p[0], 0.0, 0.0)  # noqa: E731
+    for slot in ("Trenza", "Coleta"):
+        tail = slot == "Coleta"
+        rows, links = [], (14, 6)[lod]
+        long = cut["braid"] * (0.7 if tail else 1.0) + (low + 4.0 - neck[2])
+        for link in range(links + 1):
+            share = link / float(links)
+            z = low + 5.0 - long * share
+            back = widest([p for p in trunk if p[2] >= z - 1.5], middle, (0.0, -1.0)) + 5.8
+            y = lerp(nape, min(nape, middle[1] - back), smooth(0.05, 0.45, share)) if z < neck[2] + 14.0 else nape
+            if tail:  # tied at the nape, then loose and flat
+                r = 2.6 if share < 0.08 else 1.7 if share < 0.16 else lerp(2.2, 4.2, smooth(0.16, 0.6, share)) * (1.0 - 0.45 * smooth(0.75, 1.0, share))
+                flat = 0.45
+            else:
+                r = lerp(2.5, 1.1, share) * (1.0 + 0.16 * math.sin(share * 9 * math.pi))
+                flat = 0.75
+            r *= 0.3 if link == links else 1.0
+            follow = {"head": 1.0 - smooth(0.05, 0.4, share), "spine_05": smooth(0.05, 0.4, share)}
+            rows.append([((math.cos(a) * r, y + math.sin(a) * r * flat, z), (a * 0.03, z / 100.0), (0.0, 0.0), follow) for a in (2 * math.pi * k / 8 for k in range(9))])
+        pieces[slot].grid(rows, out_of_back)
     return pieces
 
 
@@ -281,6 +319,7 @@ f = f * f * (3.0 - 2.0 * f);
 float worn = lerp(lerp(CELL(i), CELL(i + float2(1, 0)), f.x), lerp(CELL(i + float2(0, 1)), CELL(i + float2(1, 1)), f.x), f.y);
 float3 cloth = lerp(Color, Cenefa, step(0.45, Shade.g) * step(Shade.g, 0.93) * Orla);
 cloth *= (0.80 + 0.40 * worn) * lerp(1.0, 0.72 + 0.56 * weave, seen * Trama) * (1.0 - 0.55 * Shade.r);
+cloth *= lerp(1.0, 0.55 + 0.9 * CELL(float2(floor(UV.x * 620.0), 3.0)), Hebra * saturate(1.5 - fwidth(UV.x) * 420.0));
 cloth = lerp(cloth, float3(0.075, 0.055, 0.038), 0.55 * smoothstep(0.5, 1.0, Shade.g) * worn * Barro);
 uint2 At = uint2(Parameters.SvPosition.xy);
 const float Pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
@@ -299,7 +338,7 @@ def make_material(kit):
     inputs = {"UV": expression(material, unreal.MaterialExpressionTextureCoordinate, -1000, 0),
               "Shade": expression(material, unreal.MaterialExpressionVertexColor, -1000, 100)}
     for row, (cls, name, value) in enumerate(((vector, "Color", colour(0.07, 0.04, 0.025, 1.0)), (vector, "Cenefa", colour(0.2, 0.15, 0.1, 1.0)),
-                                              (scalar, "Orla", 0.0), (scalar, "Trama", 1.0), (scalar, "Barro", 1.0), (scalar, "LethesFundido", 1.0))):
+                                              (scalar, "Orla", 0.0), (scalar, "Trama", 1.0), (scalar, "Hebra", 0.0), (scalar, "Barro", 1.0), (scalar, "LethesFundido", 1.0))):
         inputs[name] = parameter(material, cls, name, value, -1000, 250 + 170 * row)
     custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
     rows = []

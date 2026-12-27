@@ -107,6 +107,19 @@ namespace LethesClothes
 	constexpr uint32 HairLight = 0x6b4a2e;
 	constexpr uint32 HairRed = 0x6e3520;
 	constexpr uint32 HairGrey = 0x8a857c;
+	// The slots of the clothes (SLOTS of tools/unreal/ropa_crear.py).
+	enum ESlot : int32
+	{
+		Tunic,
+		Belt,
+		Cloak,
+		HairCap,
+		Braid,
+		Tail,
+		Band,
+		Beard,
+		Count,
+	};
 	constexpr uint32 Skin[] = {0xb98a68, 0xa87856, 0xc49a78};
 
 	FLinearColor Of(uint32 Rgb)
@@ -186,22 +199,27 @@ void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinea
 		}
 	}
 	const FLinearColor Leather = FLinearColor(FColor(0x4b, 0x32, 0x21));
-	const FLinearColor Colours[] = {Wool, Leather, Over, Hair}; // SLOTS of ropa_crear.py
-	for (int32 Slot = 0; Slot < FMath::Min(Clothes->GetNumMaterials(), 4); ++Slot)
+	const FLinearColor Colours[] = {Wool, Leather, Over, Hair, Hair, Hair, Leather, Hair};
+	for (int32 Slot = 0; Slot < FMath::Min<int32>(Clothes->GetNumMaterials(), LethesClothes::Count); ++Slot)
 	{
 		if (UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Clothes->GetMaterial(Slot)))
 		{
 			Paint->SetVectorParameterValue(TEXT("Color"), Colours[Slot]);
 			Paint->SetVectorParameterValue(TEXT("Cenefa"), Border);
-			Paint->SetScalarParameterValue(TEXT("Orla"), Slot == 0 && bBorder ? 1.0f : 0.0f);
-			Paint->SetScalarParameterValue(TEXT("Trama"), Slot == 0 || Slot == 2 ? 1.0f : 0.0f);
+			Paint->SetScalarParameterValue(TEXT("Orla"), Slot == LethesClothes::Tunic && bBorder ? 1.0f : 0.0f);
+			Paint->SetScalarParameterValue(TEXT("Trama"), Slot == LethesClothes::Tunic || Slot == LethesClothes::Cloak ? 1.0f : 0.0f);
+			Paint->SetScalarParameterValue(TEXT("Hebra"), Slot >= LethesClothes::HairCap && Slot != LethesClothes::Band ? 1.0f : 0.0f);
 		}
 	}
+	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
 	bCloak = !bChild;
-	ShowCloak();
+	bTail = Draw(9) < 0.4;
+	bBand = !bChild && Draw(10) < 0.35;
+	bBeard = bMale && AgeYears >= 19 && Draw(11) < 0.65;
+	ShowPieces();
 }
 
-void ALethesPerson::ShowCloak()
+void ALethesPerson::ShowPieces()
 {
 	if (Clothes == nullptr || Clothes->GetSkeletalMeshAsset() == nullptr)
 	{
@@ -209,9 +227,14 @@ void ALethesPerson::ShowCloak()
 	}
 	// Off for the basket on the back, and before her own eyes, where it would be a wall.
 	const bool bShow = bCloak && ToolName != TEXT("SM_Cesto_Espalda") && !Mesh->IsBoneHiddenByName(TEXT("head"));
+	const TPair<int32, bool> Pieces[] = {{LethesClothes::Cloak, bShow}, {LethesClothes::Braid, !bTail}, {LethesClothes::Tail, bTail},
+		{LethesClothes::Band, bBand}, {LethesClothes::Beard, bBeard}};
 	for (int32 Lod = 0; Lod < Clothes->GetNumLODs(); ++Lod)
 	{
-		Clothes->ShowMaterialSection(2, 2, bShow, Lod);
+		for (const TPair<int32, bool>& Piece : Pieces)
+		{
+			Clothes->ShowMaterialSection(Piece.Key, Piece.Key, Piece.Value, Lod);
+		}
 	}
 }
 
@@ -348,7 +371,7 @@ void ALethesPerson::SetTool(const FString& Piece)
 		return;
 	}
 	ToolName = Wanted;
-	ShowCloak();
+	ShowPieces();
 	UStaticMesh* Shape = Wanted.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr,
 		*FString::Printf(TEXT("/Game/Castro/%s/%s.%s"), bBasket ? TEXT("Objetos") : TEXT("Herramientas"), *Wanted, *Wanted), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Shape == nullptr && !Wanted.IsEmpty())

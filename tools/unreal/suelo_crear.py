@@ -107,15 +107,26 @@ def grass(lod):
 def leaves(lod):
     """Dead leaves of oak lying one over another, and a few blades of grass and moss between them."""
     draw, mesh = random.Random("hojas%d" % lod), arboles_crear.Mesh()
-    count, large = ((40, 0.72), (11, 1.5))[lod]
+    count, large = ((34, 0.85), (11, 1.5))[lod]
     up = (0.0, 0.0, 1.0)
     for k in range(count):
         turn, out = k * 2.399963 + draw.uniform(-0.3, 0.3), 36.0 * math.sqrt((k + 0.5) / count)
         x, y, z = math.cos(turn) * out, math.sin(turn) * out, draw.uniform(0.4, 1.8)
         way, long, half = draw.uniform(0, 2 * math.pi), draw.uniform(3.2, 5.2) * large, draw.uniform(1.6, 2.6) * large
         c, s, curl, tone = math.cos(way), math.sin(way), draw.uniform(0.2, 1.6), draw.random()
-        spots = [(-long, 0.0, 0.0), (-long * 0.1, -half, curl), (long, 0.0, curl * 0.4), (long * 0.2, half, curl * draw.uniform(0.3, 1.3))]
-        mesh.quad(0, [(x + a * c - b * s, y + a * s + b * c, z + d) for a, b, d in spots], [up] * 4, [(tone, 0.12 + 0.12 * d) for _a, _b, d in spots])
+        if lod or k % 3:  # most of them, plain: the laptop draws thousands of these tufts
+            spots = [(-long, 0.0, 0.0), (-long * 0.1, -half, curl), (long, 0.0, curl * 0.4), (long * 0.2, half, curl)]
+            mesh.quad(0, [(x + a * c - b * s, y + a * s + b * c, z + d) for a, b, d in spots], [up] * 4, [(tone, 0.12 + 0.12 * d) for _a, _b, d in spots])
+            continue
+        # Of oak (Quercus robur): narrow at the stalk, widest past the middle, with round lobes; two of them each side.
+        edge = [(-1.0, 0.0), (-0.45, 0.62), (-0.18, 0.30), (0.35, 1.0), (0.55, 0.55), (1.0, 0.18)]
+        for turned in (-1, 1):
+            first = len(mesh.points)
+            spots = [(long * a, turned * half * b, curl * (0.3 + 0.7 * b) if turned > 0 else curl * b * 0.6) for a, b in edge] + [(long * 0.2, 0.0, 0.0)]
+            mesh.points += [(x + a * c - b * s, y + a * s + b * c, z + d) for a, b, d in spots]
+            for t in range(5):
+                three = (first + 6, first + t, first + t + 1)
+                mesh.faces.append((0, list(three), [up] * 3, [(tone, 0.12 + 0.12 * spots[k - first][2]) for k in three]))
     for k in range((6, 2)[lod]):
         root = (draw.uniform(-30, 30), draw.uniform(-30, 30), -1.0)
         blade(mesh, root, draw.uniform(0, 2 * math.pi), draw.uniform(6, 11), (0.6, 1.6)[lod], draw.uniform(0.3, 0.7), draw.random(), HEIGHTS["Hojas"], 1, start=0.5)
@@ -224,7 +235,7 @@ def make(kit):
             "float3 low = %s * %s;" % (mixed(layer), SHADE),
             "float own = frac(UV.x * 7.13 + Chance);",
             {"hierba": "low = lerp(low, lerp(hierba_a * 0.8, hierba_b * 1.2, own), 0.75);",
-             "hojarasca": "low = lerp(hojarasca_a, hojarasca_b, own) * %s * 1.1;" % SHADE,
+             "hojarasca": "low = hojarasca_a * lerp(0.75, 1.7, own) * %s;" % SHADE,
              "brezal": "low = lerp(low, lerp(brezal_a, brezal_b, own), 0.6);",
              "roca": "low = lerp(roca_a, roca_b * 1.2, own) * 1.35;"}[layer],
             "return low * lerp(%s, saturate(UV.y)) * (0.86 + 0.28 * own);" % {"hierba": "0.34, 1.5", "hojarasca": "0.6, 1.6", "brezal": "0.4, 1.5", "roca": "0.8, 1.3"}[layer]]
