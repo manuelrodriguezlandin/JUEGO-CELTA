@@ -452,3 +452,30 @@ _Lo completo, en `calidad-0082.md` §17. Aquí, lo que cambia de este documento.
 - **P1536 · El corte por comida:** entrar en escasez sin llegar a la siega (cambia la última frase de §2.6).
 - **P1537 · «Lo justo» es J en kilos de verdad, y a su lado siempre la cantidad del estado** (con la bellota, sin reserva ni simiente), con la misma función y el mismo redondeo en ficha, gráfica, tabla, tarjeta y volcado; «← hoy» es hoy; el rótulo de la historia dice «Comida con la bellota»; la proyección que cruza la siega (§4.6) marca la siega, dibuja lo justo como escalón y dice «Tras la siega, lo justo es lo de un año entero: hasta la siega del año que viene.» [→ IRIA].
 - **Criterios:** DS1–DS3 leen también las Novedades, la concordia y las razones de la asamblea: 0 casa-días con «llega» en una pantalla y «no llega» en otra, y 0 con otra palabra de estado.
+
+## 14. La simiente de tu casa con la misma cuenta que el trueque (Roi, 27-12-2026; P1772; provisional, 0020 §2; sin medir)
+
+**El problema.** Con P1761, decir que a una casa le falta simiente, contestar «… tenemos» y prestar simiente usan una sola definición: `trade_rules::seed_short`, que cuenta lo apartado más el grano de ese cultivo frente a lo justo con su margen. La tarjeta de la despensa sigue con su cuenta vieja. Mira solo lo apartado, y da por cubierta la falta con **cualquier** comida que sobre (P1017) o con su grano si falta menos de 1 kg (P1204). Así pasan dos cosas que se notan al jugar:
+- una casa con escanda de sobra en grano sale con su simiente de escanda en escasez, y luego contesta «Escanda tenemos.»;
+- una casa con cebada de sobra y nada de mijo sale con el mijo en «justo por ahora · saldrá de su comida», pero en la siembra siembra menos (suceso 95), porque la simiente que falta solo sale de su propio cultivo (E2s). La despensa promete algo que no pasa.
+
+**P1772 · La tarjeta de la simiente pasa a la misma definición.** Lo que se mide es **lo que tiene para sembrar**: `seed_held` (lo apartado más el grano de ese cultivo), siempre frente a las mismas cifras que usa el trueque:
+| Estado | Cuándo | Qué dice |
+|---|---|---|
+| Escasez | lo que tiene para sembrar < lo justo de la simiente, y faltan `casi_nada_simiente_kg` o más (P1204 se queda con ese sentido) | «no llega para sembrarlo todo» |
+| Justo por ahora | por encima de eso, pero por debajo de lo justo con su margen (`seed_keep_g`): es justo `seed_short` | «llega para sembrar, sin margen» |
+| Suficiente | ≥ lo justo con su margen | — |
+| Sembrada | fuera de su ventana, como hoy | — |
+
+- **Rayas:** C = lo justo (menos `casi_nada_simiente_kg`), J = `seed_keep_g`, sin M ni S: la simiente se queda con tres estados en su ventana y «sembrada» fuera de ella (ya no tenía «sobra»; ahora tampoco tiene «para un año malo»). Así, «escasez o justo por ahora» es exactamente `seed_short`, y lo que se dice de la casa no contradice su tarjeta.
+- **Lo que se pierde de P1017 se dice en una línea:** si lo apartado no llega a lo justo y el grano lo cubre, la ficha y la tabla añaden «(lo que falta saldrá de su grano de {cultivo})». Es un detalle de la línea, no un estado. La falta que solo cubriría **otra** comida ya no cuenta como cubierta: es escasez, y la salida es el trueque o un préstamo de simiente. Eso es una decisión para el jugador, no una promesa falsa.
+- **La ventana se queda como está:** de la siega a la siembra. La tarjeta de tu casa sirve para ver venir la siembra, y fuera de los `pedir_simiente_dias` nadie dice nada de la simiente de nadie, así que no hay nada que contradecir. La cuenta, eso sí, es la misma todo el tiempo.
+- **Se quedan:** P1402 (sube tras 14 días seguidos, baja al momento), los avisos y las paradas de simiente (`food_cuts`, que ya leen la escasez dentro de la ventana de pedir), la barra de arriba y la tarjeta del castro (suma y casas por estado).
+- **Riesgo:** el grano de ese cultivo cuenta en la comida y en la simiente a la vez. Una casa en escasez de comida con escanda puede salir «suficiente» de simiente, y si se come el grano, la simiente baja al momento (P1402). Es lo que hace el trueque, y la comida en escasez se dice primero (barra y avisos).
+
+**Criterio para @Antía (en `--despensa2`, sin tanda nueva):**
+- **DV12a:** en cada casa, día y cultivo dentro de la ventana de la simiente, (estado ≤ justo por ahora) ⇔ `seed_short(seed_held, seed_keep_g)`. Desacuerdos que no expliquen los 14 días de P1402: **0**.
+- **DV12b:** días con escasez de simiente cuando lo apartado más su grano llega a lo justo: **0**. Con esto, el criterio SIMIENTE de `--e1` sale solo.
+- **DV2b**, DV1b y DS1–DS3 siguen cumpliendo.
+- **TM3b**, con su parte de P1761, igual o mejor.
+- **Caso «se ve» `despensa_simiente_grano`:** una casa con lo apartado corto y grano de escanda que lo cubre sale «suficiente» o «justo por ahora», con «saldrá de su grano de escanda», y nunca «escasez». Otra, sin mijo y con cebada de sobra, sale con el mijo en escasez.
