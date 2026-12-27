@@ -144,6 +144,21 @@ struct DvTotals {
     std::int64_t house_width_n = 0;
     // DV1b (P1440, §2.5): the word against the amount and the rayas said beside it.
     std::int64_t dv1b_checks = 0;
+    // DV12a (P1772): house-day-crops in the seed's window, the card (escasez or justo por ahora)
+    // against trade_rules::seed_short of what it holds to sow; the disagreements P1402 explains
+    // (rising, held below) apart. Against the barter itself (FoodSystem::trade_appraisals, in
+    // pedir_simiente_dias of the sowing): the same, with its «le falta simiente».
+    std::int64_t dv12a_checks = 0;
+    std::int64_t dv12a_bad = 0;
+    std::int64_t dv12a_rising = 0;
+    std::int64_t dv12a_trade_checks = 0;
+    std::int64_t dv12a_trade_bad = 0;
+    std::int64_t dv12a_trade_rising = 0;
+    std::string dv12a_where;
+    // DV12b: escasez of a seed whose seed kept and grain reach lo justo (P1402's rise apart).
+    std::int64_t dv12b_bad = 0;
+    std::int64_t dv12b_rising = 0;
+    std::int64_t dv12_covered = 0;  // house-day-crops «saldrá de su grano» (shown)
     std::int64_t dv1b_contradictions = 0;  // the figures said below the word, or above it without «(aún …)»
     std::int64_t dv1b_still = 0;           // words with «(aún …)» (report)
     std::int64_t dv1b_old_differs = 0;     // house-days the old rule (of the rounded figure) said another word (report)
@@ -283,6 +298,56 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
                     }
                 }
                 t.dv1b_old_differs += said.old_state != said.state ? 1 : 0;
+            }
+        }
+        // DV12a and DV12b (P1772): the seed's card and the barter's «le falta simiente», one definition.
+        {
+            const std::int64_t kpg = (s.food->data().params.kcal_per_kg / Fixed::from_int(1000)).raw();
+            std::uint8_t asking = 0;  // crops in pedir_simiente_dias of their sowing
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                if (s.food->seed_ask_until(c, doy) >= 0) asking = static_cast<std::uint8_t>(asking | (1U << c));
+            }
+            std::vector<TradeAppraisal> appraised;
+            bool any_window = false;
+            for (const LarderHouse& h : hs) any_window = any_window || (h.seed_window & asking) != 0;
+            if (any_window) {
+                std::array<std::int64_t, food_code::kClasses> unit{};
+                for (std::uint8_t g = 0; g <= trade_good::kBean; ++g) unit[g] = s.larder->quote_unit_kcal(g);
+                appraised = s.food->trade_appraisals(world, s.founded, unit);
+            }
+            for (const LarderHouse& h : hs) {
+                for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                    if (((static_cast<unsigned>(h.seed_window) >> c) & 1U) == 0) continue;
+                    const std::uint8_t st = h.state[kSeedFirst + c];
+                    const bool rising = ((static_cast<unsigned>(h.seed_held) >> c) & 1U) != 0;
+                    const std::int64_t grain = std::max<std::int64_t>(0, h.classes[c]);
+                    const std::int64_t held = trade_rules::seed_held(trade_rules::mul_q32(std::max<std::int64_t>(0, h.seed_g[c]), kpg), grain);
+                    const bool is_short = trade_rules::seed_short(held, trade_rules::mul_q32(h.seed_margin_g[c], kpg));
+                    const bool card_short = st == kScarce || st == kTight;
+                    ++t.dv12a_checks;
+                    if (card_short != is_short) ++(rising ? t.dv12a_rising : t.dv12a_bad);
+                    if (st == kScarce && held >= trade_rules::mul_q32(h.seed_just_g[c], kpg)) ++(rising ? t.dv12b_rising : t.dv12b_bad);
+                    t.dv12_covered += ((static_cast<unsigned>(h.seed_covered) >> c) & 1U) != 0 ? 1 : 0;
+                    if (((static_cast<unsigned>(asking) >> c) & 1U) == 0) continue;
+                    for (const TradeAppraisal& a : appraised) {
+                        if (a.house != h.house) continue;
+                        const bool trade_short = ((static_cast<unsigned>(a.seed_short) >> c) & 1U) != 0;
+                        ++t.dv12a_trade_checks;
+                        if (trade_short == card_short) continue;
+                        ++(rising ? t.dv12a_trade_rising : t.dv12a_trade_bad);
+                        if (!rising && t.dv12a_where.empty()) {
+                            const auto bit = static_cast<std::uint8_t>(1U << c);
+                            const Fixed now_ha = s.food->planned_areas(world, s.founded, h.members, bit)[c];
+                            char buf[320];
+                            std::snprintf(buf, sizeof buf, "semilla %llu, día %lld, casa %u, cultivo %zu: tarjeta %u, trueque %s; %lld g + %lld kcal frente a %lld g (%.4f ha en la tarjeta, %.4f hoy)",
+                                          static_cast<unsigned long long>(seed), static_cast<long long>(today), unsigned{h.house}, c,
+                                          unsigned{st}, trade_short ? "le falta" : "no le falta", static_cast<long long>(h.seed_g[c]),
+                                          static_cast<long long>(grain), static_cast<long long>(h.seed_margin_g[c]), h.planned_ha[c].to_double(),
+                                          now_ha.to_double());
+                            t.dv12a_where = buf;
+                        }
+                    }
+                }
             }
         }
         for (const LarderHouse& h : hs) {
@@ -632,6 +697,18 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
                   static_cast<long long>(t.seed_worst[1]), static_cast<long long>(t.seed_over6[1]),
                   static_cast<long long>(t.seed_months[1])));
     }
+    // DV12a and DV12b (P1772)
+    verdict(t.dv12a_checks > 0 && t.dv12a_bad == 0 && t.dv12a_trade_bad == 0, "DV12a",
+            f("la simiente de la tarjeta con la cuenta del trueque: «escasez o justo por ahora» frente a seed_short de lo apartado más su grano, "
+              "%lld desacuerdos de %lld casa-día-cultivo en su ventana (0), %lld más que explica P1402 (sube tras sus días); frente al "
+              "«le falta simiente» del trueque a días de la siembra, %lld de %lld (0), %lld por P1402%s%s",
+              static_cast<long long>(t.dv12a_bad), static_cast<long long>(t.dv12a_checks), static_cast<long long>(t.dv12a_rising),
+              static_cast<long long>(t.dv12a_trade_bad), static_cast<long long>(t.dv12a_trade_checks), static_cast<long long>(t.dv12a_trade_rising),
+              t.dv12a_where.empty() ? "" : "; el primero: ", t.dv12a_where.c_str()));
+    verdict(t.dv12b_bad == 0, "DV12b",
+            f("escasez de simiente con lo apartado más su grano por encima de lo justo: %lld casa-día-cultivo (0), %lld más mientras sube (P1402); "
+              "«saldrá de su grano» %lld casa-día-cultivo (se informa)",
+              static_cast<long long>(t.dv12b_bad), static_cast<long long>(t.dv12b_rising), static_cast<long long>(t.dv12_covered)));
     // DV3 (P1389): three tandas of days
     {
         static const char* const kMonths[12] = {"enero", "febrero", "marzo", "abril", "mayo", "junio",

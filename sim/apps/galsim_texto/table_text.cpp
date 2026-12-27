@@ -192,6 +192,33 @@ std::string TextGame::heard_side(std::span<const LarderSystem::HeardThing> thing
     return std::string(spare ? (plural ? "les sobran " : "les sobra ") : (plural ? "les faltan " : "les falta ")) + list;
 }
 
+// The house at the head of the words: «Reburrus, el de Caturo» is four words, and
+// whatever the mesa or «cambiar» propose, pasted as it is, must be read back.
+const LarderHouse* TextGame::larder_house_words(std::span<const LarderHouse> houses, std::span<const std::string_view> words,
+                                                std::size_t& used) const {
+    used = 0;
+    for (std::size_t n = words.size(); n >= 1; --n) {
+        std::string typed;
+        for (std::size_t i = 0; i < n; ++i) typed += (i == 0 ? "" : " ") + lower(words[i]);
+        for (const LarderHouse& h : houses) {
+            if (lower(larder_house_name(h)) == typed) {
+                used = n;
+                return &h;
+            }
+        }
+    }
+    if (words.empty()) return nullptr;
+    for (const LarderHouse& h : houses) {
+        for (const PersonId id : h.members) {
+            if (std::to_string(id) == words[0]) {
+                used = 1;
+                return &h;
+            }
+        }
+    }
+    return nullptr;
+}
+
 // ---- El común: «cambiar» (910) ----
 
 void TextGame::errand_trade_command(std::span<const std::string_view> words, std::ostream& out) {
@@ -203,26 +230,18 @@ void TextGame::errand_trade_command(std::span<const std::string_view> words, std
         out << "Aún no se lleva la comida de las casas: avanza un día.\n";
         return;
     }
-    if (words.size() != 6 || lower(words[3]) != "por") {
+    const std::span<const LarderHouse> houses = larder_->houses(castro_);
+    // Both houses may take several words («Reburrus, el de Caturo»).
+    std::size_t used_a = 0;
+    std::size_t used_b = 0;
+    const LarderHouse* a = larder_house_words(houses, words, used_a);
+    const LarderHouse* b = a != nullptr ? larder_house_words(houses, words.subspan(used_a), used_b) : nullptr;
+    const std::span<const std::string_view> rest = a != nullptr && b != nullptr ? words.subspan(used_a + used_b) : words.subspan(0, 0);
+    if ((a != nullptr && b != nullptr && (rest.size() != 4 || lower(rest[1]) != "por")) || words.size() < 6) {
         out << "Escribe «cambiar <casa que da> <casa con la que cambia> <cosa que da> por <cuánto> <cosa que recibe>»"
                " (los kilos o las cabezas que recibe la primera; lo que da lo ponen ellas).\n";
         return;
     }
-    const std::span<const LarderHouse> houses = larder_->houses(castro_);
-    const auto find = [&](std::string_view word) -> const LarderHouse* {
-        const std::string wanted = lower(word);
-        for (const LarderHouse& h : houses) {
-            if (lower(larder_house_name(h)) == wanted) return &h;
-        }
-        for (const LarderHouse& h : houses) {
-            for (const PersonId id : h.members) {
-                if (std::to_string(id) == wanted) return &h;
-            }
-        }
-        return nullptr;
-    };
-    const LarderHouse* a = find(words[0]);
-    const LarderHouse* b = find(words[1]);
     if (a == nullptr || b == nullptr) {
         out << "No encuentro esa casa: escribe el nombre de quien la encabeza, como en «despensa».\n";
         return;
@@ -231,9 +250,9 @@ void TextGame::errand_trade_command(std::span<const std::string_view> words, std
         out << "Tienen que ser dos casas distintas.\n";
         return;
     }
-    const std::uint8_t gives = good_named(words[2]);
-    const std::uint8_t gets = good_named(words[5]);
-    const std::optional<std::int64_t> qty = count_of(words[4]);
+    const std::uint8_t gives = good_named(rest[0]);
+    const std::uint8_t gets = good_named(rest[3]);
+    const std::optional<std::int64_t> qty = count_of(rest[2]);
     if (gives == trade_good::kNone || gets == trade_good::kNone || gives == trade_good::kMeat || gets == trade_good::kMeat) {
         out << kGoods << ".\n";
         return;
@@ -327,25 +346,17 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
     for (const LarderHouse& h : houses) {
         if (member(h.members, led_)) mine = &h;
     }
-    const auto find = [&](std::string_view word) -> const LarderHouse* {
-        const std::string wanted = lower(word);
-        for (const LarderHouse& h : houses) {
-            if (lower(larder_house_name(h)) == wanted) return &h;
-        }
-        for (const LarderHouse& h : houses) {
-            for (const PersonId id : h.members) {
-                if (std::to_string(id) == wanted) return &h;
-            }
-        }
-        return nullptr;
-    };
+    // The house at the head of the words (it may take several, «Reburrus, el de Caturo»).
+    std::size_t used = 0;
+    const LarderHouse* named = larder_house_words(houses, words, used);
+    const std::span<const std::string_view> rest = named != nullptr ? words.subspan(used) : words.subspan(std::min<std::size_t>(1, words.size()));
     const bool decides = mine != nullptr && food_->heads_house(world_, led_, mine->members);
     const PersonId head = house_head(led_);
     const FoodSystem* copy_food = copy_systems_.food;
     std::optional<offer_value::Offer> said;  // her offer (912), that a counter-offer answers
     if (answer) {
         // 913: the counter-offer of today (the only one, or that of the house named).
-        if (words.size() > 1) {
+        if (!words.empty() && (named == nullptr || !rest.empty())) {
             out << "Escribe «" << command << "» (o «" << command << " <casa>» si hoy te han hecho más de una).\n";
             return;
         }
@@ -367,7 +378,7 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
         std::size_t live = 0;
         for (const LarderHouse& h : houses) {
             if (&h == mine || copy_food == nullptr || copy_food->table_counter(*copy_, h.house) == nullptr) continue;
-            if (words.empty() || find(words[0]) == &h) {
+            if (words.empty() || named == &h) {
                 theirs = &h;
                 ++live;
             }
@@ -395,13 +406,13 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
         out << (other ? "Vuelves a lo que te ofrecía la casa de " + larder_house_name(*theirs) + ": «" : std::string("Le dices: «"))
             << (command == "aceptar" ? "Trato hecho." : "Así no.") << "»\n";  // «Vuelves a …»: Iria, tercera tanda; «Así no.» [→ IRIA]
     } else {
-        if ((offer && (words.size() != 6 || lower(words[3]) != "por")) || (ask && (words.size() != 5 || lower(words[3]) != "por"))) {
+        if ((offer && (rest.size() != 5 || lower(rest[2]) != "por")) || (ask && (rest.size() != 4 || lower(rest[2]) != "por"))) {
             out << (offer ? "Escribe «ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa>» (kilos de grano o cabezas)."
                           : "Escribe «tantear <casa> <cuánto> <cosa> por <cosa>»: te dicen qué os darían.")
                 << "\n";
             return;
         }
-        const LarderHouse* theirs = find(words[0]);
+        const LarderHouse* theirs = named;
         if (theirs == nullptr || mine == nullptr) {
             out << "No encuentro esa casa: escribe el nombre de quien la encabeza, como en «despensa».\n";
             return;
@@ -410,10 +421,10 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
             out << "Es tu propia casa.\n";
             return;
         }
-        const std::uint8_t g1 = good_named(words[2]);
-        const std::uint8_t g2 = good_named(words[offer ? 5 : 4]);
-        const std::optional<std::int64_t> q1 = count_of(words[1]);
-        const std::optional<std::int64_t> q2 = offer ? count_of(words[4]) : std::optional<std::int64_t>(0);
+        const std::uint8_t g1 = good_named(rest[1]);
+        const std::uint8_t g2 = good_named(rest[offer ? 4 : 3]);
+        const std::optional<std::int64_t> q1 = count_of(rest[0]);
+        const std::optional<std::int64_t> q2 = offer ? count_of(rest[3]) : std::optional<std::int64_t>(0);
         if (g1 == trade_good::kNone || g2 == trade_good::kNone) {
             out << kGoods << " (y la carne, si la das).\n";
             return;
@@ -519,16 +530,15 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
         }
         return;
     }
-    if (words.size() != 1) {
+    std::size_t used = 0;
+    const LarderHouse* theirs = larder_house_words(houses, words, used);
+    if (theirs != nullptr && used != words.size()) {
         out << "Escribe «mesa <casa>».\n";
         return;
     }
     const LarderHouse* mine = nullptr;
-    const LarderHouse* theirs = nullptr;
     for (const LarderHouse& h : houses) {
         if (member(h.members, led_)) mine = &h;
-        if (lower(larder_house_name(h)) == lower(words[0])) theirs = &h;
-        for (const PersonId id : h.members) theirs = theirs == nullptr && std::to_string(id) == words[0] ? &h : theirs;
     }
     if (theirs == nullptr || mine == nullptr || theirs == mine) {
         out << (theirs == mine && mine != nullptr ? "Es tu propia casa.\n" : "No encuentro esa casa: escribe el nombre de quien la encabeza.\n");

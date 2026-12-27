@@ -1,0 +1,10 @@
+# Lo que propone la mesa se puede pegar tal cual (QA de Roi, 27-12; semilla 38, Una vida, Boutius): la casa
+# de Reburrus, el de Caturo, se nombra con cuatro palabras. «mesa», «ofrecer» y «tantear» la leen
+# (TextGame::larder_house_words), y también «aceptar <casa>» y «cambiar» en El común.
+elegir 1
+dias 200
+mesa
+mesa Reburrus, el de Caturo
+ofrecer Reburrus, el de Caturo 10 escanda por 1 oveja
+tantear Reburrus, el de Caturo 10 escanda por cebada
+fin

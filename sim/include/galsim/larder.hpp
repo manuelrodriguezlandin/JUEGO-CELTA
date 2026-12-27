@@ -381,9 +381,12 @@ struct LarderHouse {
     std::array<Fixed, food_code::kCrops> planned_ha{};
     std::uint8_t seed_window = 0;   // bit c: between its harvest and its sowing (light on)
     std::uint8_t seed_planned = 0;  // bit c: the house sows it this year (in the table)
-    // E1c (P1017): bit c, the seed short of lo justo comes out of the house's
-    // food without taking it below its own lo justo (acorns aside): at most
-    // amber, «saldrán de su comida»; and what is short (g).
+    // P1772 (despensa-v2 §14): what it holds to sow in its window, the seed kept and the
+    // grain of that crop (g; trade_rules::seed_held; out of it, the seed kept), the amount of the seed's state;
+    // seed_margin_g is trade_rules::seed_keep_g. Bit c of seed_covered: the seed kept is
+    // short of lo justo and its grain of that crop covers it («saldrá de su grano», a
+    // detail of the line, not a state); and what the seed kept is short of lo justo (g).
+    std::array<std::int64_t, food_code::kCrops> seed_have_g{};
     std::uint8_t seed_covered = 0;
     std::array<std::int64_t, food_code::kCrops> seed_short_g{};
     // Heads per species and per consumption unit over the castro's level, in
@@ -398,7 +401,7 @@ struct LarderHouse {
     // are food_just and food_margin), whether the house eats below
     // umbral_hambre lately (P1362: «escasez» until racion_entera_dias at full
     // ration), the four rayas of each thing as the state counts them (the food
-    // in kcal, the seed in g, the herd in thousandths of the castro's level),
+    // in kcal, the seed in g (C and J only, P1772), the herd in thousandths of the castro's level),
     // and the states today (with hysteresis) and yesterday.
     std::int64_t food_short = 0;
     std::int64_t food_spare = 0;

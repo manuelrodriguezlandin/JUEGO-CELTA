@@ -362,11 +362,12 @@ void TextGame::larder_export(std::span<const std::string_view> words, std::ostre
             j.open('{');
             j.field("cultivo", kCropId[crop]);
             j.field("sembrada", !window);
-            j.field("g", house.seed_g[crop]);
+            j.field("g", house.seed_have_g[crop]);  // P1772: what it holds to sow (the seed kept and its grain)
+            j.field("apartada_g", house.seed_g[crop]);
             j.field("lo_justo_g", house.seed_just_g[crop]);
             j.field("margen_g", house.seed_margin_g[crop]);
             j.field("falta_g", house.seed_short_g[crop]);
-            j.field("sale_de_su_comida", ((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0);
+            j.field("sale_de_su_grano", ((static_cast<unsigned>(house.seed_covered) >> crop) & 1U) != 0);
             j.field("color", colour_id(window ? house.colour[kSeedFirst + crop] : kNoColour));
             j.field("estado", state_id(house.state[kSeedFirst + crop]));
             if (window) {

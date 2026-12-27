@@ -140,8 +140,7 @@ struct AssemblyParams {
     Fixed weight_risk;
     Fixed weight_solidarity;
     Fixed weight_trust;
-    Fixed weight_share;  // peso_aporte (E4a, P1705, P1750): a house asked for the 115 votes -this x min(1, days asked / share_days)
-    Fixed share_days;    // aporte_dias_tope (P1750): days of its own food asked that cost the whole weight (0: the rule of P1705, asked / can)
+    Fixed weight_share;  // peso_aporte (E4a, P1705, P1770): a house asked for the 115 votes -this x min(1, asked / what it may give)
     Fixed inertia;
     Fixed effort_base;
     Fixed comply_in_favour;

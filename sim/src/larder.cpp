@@ -694,7 +694,8 @@ LarderSystem::Heard LarderSystem::heard(const World& world, SettlementId settlem
     const std::int64_t back = std::max<std::int64_t>(0, world.days_elapsed() - at->day) % kDaysPerYear;
     const auto at_doy = static_cast<std::int32_t>((world.date().day_of_year - back + kDaysPerYear) % kDaysPerYear);
     const auto seed_lacks = [&](std::uint8_t c) {
-        if (food_->seed_ask_until(c, at_doy) < 0) return false;
+        // P1772: and never once its sowing has come since (sown, nothing is lacking any more).
+        if (food_->seed_ask_until(c, at_doy) < 0 || food_->seed_ask_until(c, world.date().day_of_year) < 0) return false;
         const std::int64_t keep = trade_rules::mul_q32(trade_rules::seed_keep_g(at->seed_just_g[c], data_.params.seed_margin),
                                                        k_.kcal_per_g.raw());
         const std::int64_t seed = trade_rules::mul_q32(at->seed_g[c], k_.kcal_per_g.raw());
@@ -1124,7 +1125,6 @@ void LarderSystem::process(const World& world, Castro& castro) {
     const std::array<Fixed, food_code::kSpecies> level = food_->herd_level(sid);
     const std::span<const FoodSystem::Harvested> harvested = food_->harvested_today();
     const Fixed outside = Fixed::one() - lp.outside_share;
-    const Fixed kcal_per_g = k_.kcal_per_g;
     bool house_warned = false;
     // E2b: the days something of the weather is seen (the forecast moves), and
     // the castro's plan of the herd, read once on a day a floor is computed.
@@ -1153,6 +1153,13 @@ void LarderSystem::process(const World& world, Castro& castro) {
     for (std::size_t c = 0; c < food_code::kCrops; ++c) {
         if (in_seed_window(fp, c, doy)) seed_window_today = static_cast<std::uint8_t>(seed_window_today | (1U << c));
     }
+    // P1772: in pedir_simiente_dias of a sowing the planned area is read every day, as the
+    // barter reads it (FoodSystem::seed_ask_until): «le falta simiente» and the card, one count.
+    std::uint8_t seed_asking_today = 0;
+    for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+        if (food_->seed_ask_until(c, doy) >= 0) seed_asking_today = static_cast<std::uint8_t>(seed_asking_today | (1U << c));
+    }
+    seed_asking_today = static_cast<std::uint8_t>(seed_asking_today & seed_window_today);
     for (Memory& m : castro.memory) m.seen = false;
     std::int64_t reserve = 0;
     std::int64_t need = 0;
@@ -1292,7 +1299,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
         v.ration_short = m.ration_short;
         // Seed (P903): lit only from its harvest to its sowing.
         // The crops in their window not read yet, read together (DV8).
-        if (const auto unread = static_cast<std::uint8_t>(seed_window_today & ~m.planned_mask); unread != 0) {
+        if (const auto unread = static_cast<std::uint8_t>((seed_window_today & ~m.planned_mask) | seed_asking_today); unread != 0) {
             if (m.planned_mask == 0) m.planned_day = today;
             const std::array<Fixed, food_code::kCrops> read = food_->planned_areas(world, sid, h.members, unread);
             for (std::size_t c = 0; c < food_code::kCrops; ++c) {
@@ -1309,7 +1316,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
                     v.seed_window = static_cast<std::uint8_t>(v.seed_window | bit);
                     v.seed_planned = static_cast<std::uint8_t>(v.seed_planned | bit);
                     v.seed_just_g[c] = (v.planned_ha[c] * k_.seed_g_per_ha[c]).floor_int();
-                    v.seed_margin_g[c] = v.seed_just_g[c] + times(v.seed_just_g[c], lp.seed_margin);
+                    v.seed_margin_g[c] = trade_rules::seed_keep_g(v.seed_just_g[c], lp.seed_margin);  // P1772: as the barter
                 }
             } else if (h.area_m2[c] > 0) {
                 v.seed_planned = static_cast<std::uint8_t>(v.seed_planned | bit);  // «sembrada»
@@ -1349,25 +1356,30 @@ void LarderSystem::process(const World& world, Castro& castro) {
             v.colour[thing] = larder_rules::colour(amount, just, margin, m.colour[thing], lp.hysteresis);
         };
         light(kFood, v.food, v.food_just, v.food_margin);
-        // The seed short of lo justo that the house's food covers without going
-        // below its own lo justo is amber at most (P1017); never the acorns.
-        std::int64_t spare = h.food - v.food_just;
-        for (std::size_t c = 0; c < food_code::kCrops; ++c) {
-            if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
-            light(kSeedFirst + c, v.seed_g[c], v.seed_just_g[c], v.seed_margin_g[c]);
-            v.seed_short_g[c] = std::max<std::int64_t>(0, v.seed_just_g[c] - v.seed_g[c]);
-            if (!e1c_ || v.colour[kSeedFirst + c] != kRed) continue;
-            const std::int64_t short_kcal = times(v.seed_short_g[c], kcal_per_g);
-            if (spare >= short_kcal) {
-                spare -= short_kcal;
-                v.colour[kSeedFirst + c] = kAmber;
-                v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
-            } else if (v.seed_short_g[c] < static_cast<std::int64_t>(lp.almost_nothing_seed_kg) * 1000 &&
-                       h.classes[c] >= short_kcal) {
-                // P1204: less than casi_nada_simiente_kg short, and its own grain
-                // covers it: it comes out of the food without a warning.
-                v.colour[kSeedFirst + c] = kAmber;
-                v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
+        // P1772 (despensa-v2 §14): the seed of a crop is what it holds to sow, the seed
+        // kept and the grain of that crop (trade_rules::seed_held), against lo justo and
+        // lo justo with its margin (seed_keep_g): the one definition of the barter's
+        // «le falta simiente» (P1761). The states are counted in kcal as the barter
+        // counts them; the grams are what is seen. Escasez only if casi_nada_simiente_kg
+        // or more short (P1204); «saldrá de su grano» (seed_covered) is a detail, not a state.
+        std::array<std::uint8_t, food_code::kCrops> seed_plain{};
+        {
+            const std::int64_t kpg = k_.kcal_per_g.raw();
+            const std::int64_t almost = static_cast<std::int64_t>(lp.almost_nothing_seed_kg) * 1000;
+            for (std::size_t c = 0; c < food_code::kCrops; ++c) {
+                v.seed_have_g[c] = v.seed_g[c];  // out of its window, the seed kept (sown)
+                if (((static_cast<unsigned>(v.seed_window) >> c) & 1U) == 0) continue;
+                const std::int64_t grain = std::max<std::int64_t>(0, h.classes[c]);
+                v.seed_have_g[c] = v.seed_g[c] + trade_rules::div_fixed(grain, k_.kcal_per_g);
+                v.seed_short_g[c] = std::max<std::int64_t>(0, v.seed_just_g[c] - v.seed_g[c]);
+                const std::int64_t held = trade_rules::seed_held(trade_rules::mul_q32(std::max<std::int64_t>(0, v.seed_g[c]), kpg), grain);
+                const std::int64_t scarce_g = std::max<std::int64_t>(0, v.seed_just_g[c] - almost);
+                seed_plain[c] = held < trade_rules::mul_q32(scarce_g, kpg) ? kScarce
+                                : trade_rules::seed_short(held, trade_rules::mul_q32(v.seed_margin_g[c], kpg)) ? kTight
+                                                                                                                : kEnough;
+                if (v.seed_short_g[c] > 0 && held >= trade_rules::mul_q32(v.seed_just_g[c], kpg)) {
+                    v.seed_covered = static_cast<std::uint8_t>(v.seed_covered | (1U << c));
+                }
             }
         }
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
@@ -1413,12 +1425,16 @@ void LarderSystem::process(const World& world, Castro& castro) {
                     m.seed_up_run[c] = 0;
                     continue;
                 }
-                const bool covered = ((static_cast<unsigned>(v.seed_covered) >> c) & 1U) != 0;
                 const std::size_t t = kSeedFirst + c;
-                set(t, v.seed_g[c], {{covered ? 0 : v.seed_just_g[c], v.seed_just_g[c], v.seed_margin_g[c], kNoLine}});
+                // P1772: C (casi_nada_simiente_kg below lo justo) and J (its margin), in grams
+                // as seen; no M nor S. The state is the one counted in kcal (seed_plain), with
+                // no hysteresis: what rises waits P1402's days, nothing more.
+                v.lines[t] = {{std::max<std::int64_t>(0, v.seed_just_g[c] - static_cast<std::int64_t>(lp.almost_nothing_seed_kg) * 1000),
+                               v.seed_margin_g[c], kNoLine, kNoLine}};
                 // P1402: the seed falls at once and rises only after simiente_subir_dias in a row above.
-                const std::uint8_t candidate = v.state[t];
+                const std::uint8_t candidate = seed_plain[c];
                 v.state[t] = larder_rules::rise_after(candidate, m.state[t], m.seed_up_run[c], lp.seed_up_days);
+                v.colour[t] = v.state[t] == kScarce ? kRed : v.state[t] == kTight ? kAmber : kGreen;  // the warnings (E1)
                 if (v.state[t] < candidate) v.seed_held = static_cast<std::uint8_t>(v.seed_held | (1U << c));
             }
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
@@ -1548,7 +1564,7 @@ void LarderSystem::process(const World& world, Castro& castro) {
                 if (!any[t]) lines[t] = v.lines[t];
                 else add(lines[t], v.lines[t]);
                 any[t] = true;
-                amount[t] += v.seed_g[c];
+                amount[t] += v.seed_have_g[c];  // P1772: what each house holds to sow
             }
             for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
                 if (v.state[kHerdFirst + k] == kNoState) continue;

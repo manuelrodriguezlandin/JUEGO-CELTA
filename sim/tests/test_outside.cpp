@@ -3,9 +3,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <sstream>
 #include <span>
 #include <string>
 #include <vector>
@@ -22,7 +19,6 @@
 #include "galsim/outside.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
-#include "temp_dir.hpp"
 
 using namespace galsim;
 
@@ -382,66 +378,27 @@ TEST_CASE("E4a, second round: a house votes by what the 115 asks of it (P1705)")
     CHECK(lower >= 1);
 }
 
-TEST_CASE("E4a, third round: what is asked in days of its own food, and the phrase of the house asked (P1750)") {
-    // A copy of data/ with aporte_dias_tope 4 against the data as they are (0: the rule of P1705).
-    const std::filesystem::path dir = galsim::test::unique_temp_dir("galsim_outside_days");
-    std::filesystem::create_directories(dir);
-    for (const auto& entry : std::filesystem::directory_iterator(kDataDir)) {
-        if (entry.path().extension() == ".json") std::filesystem::copy_file(entry.path(), dir / entry.path().filename());
-    }
-    {
-        std::ifstream in(dir / "asamblea.json", std::ios::binary);
-        std::stringstream text;
-        text << in.rdbuf();
-        std::string assembly = text.str();
-        const std::string from = "\"id\": \"aporte_dias_tope\", \"tipo\": \"parametro\", \"valor\": 0,";
-        const std::size_t at = assembly.find(from);
-        REQUIRE(at != std::string::npos);
-        assembly.replace(at, from.size(), "\"id\": \"aporte_dias_tope\", \"tipo\": \"parametro\", \"valor\": 4,");
-        in.close();
-        std::ofstream(dir / "asamblea.json", std::ios::binary) << assembly;
-    }
-    std::int32_t checked = 0;
+TEST_CASE("E4a, third round: the phrase of the house asked (P1750; one rule, P1705 and P1770)") {
     std::int32_t phrases = 0;
-    for (std::uint64_t seed = 1; seed <= 10 && (checked == 0 || phrases == 0); ++seed) {
+    for (std::uint64_t seed = 1; seed <= 10 && phrases == 0; ++seed) {
         FoundingSetup a = founding(seed, true);
-        FoundingSetup b = create_founding(seed, from_bce(300), dir.string(), e4_options(true));
-        REQUIRE_MESSAGE(b, b.error);
         to_eve(a, Season::Autumn);
-        to_eve(b, Season::Autumn);
-        REQUIRE(a.world->state_hash() == b.world->state_hash());
         const OrderRequest r = give_out(a, outside_code::kGift, kMeira, outside_value::basket(trade_good::kBarley, 20), true);
         const AssemblyProbe pa = a.assembly->probe(*a.world, r);
-        const AssemblyProbe pb = b.assembly->probe(*b.world, r);
-        if (pa.reason != order_reason::kNone || pb.reason != order_reason::kNone) continue;
-        const FoodSystem::GiveOutPlan plan = a.food->give_out_plan(*a.world, a.founded, outside_code::kGift, kMeira, r.params[2]);
-        const Fixed weight = a.assembly->data().params.weight_share;
+        if (pa.reason != order_reason::kNone) continue;
         std::int8_t next_variant = assembly_code::kAsked;
-        for (std::size_t h = 0; h < pa.decision.votes.size(); ++h) {
-            const HouseVote& va = pa.decision.votes[h];
-            const HouseVote& vb = pb.decision.votes[h];
-            REQUIRE(va.house == vb.house);
-            for (const ShownReason& s : vb.reasons) {
+        for (const HouseVote& va : pa.decision.votes) {
+            for (const ShownReason& s : va.reasons) {
                 if (s.reason != assembly_code::kSolidarity || s.sign >= 0) continue;
                 if (s.which == assembly_code::kGenerous || s.which == assembly_code::kJealous) continue;
                 ++phrases;
-                CHECK(b.assembly->data().phrase(s.reason, s.which, s.sign) != nullptr);
+                CHECK(a.assembly->data().phrase(s.reason, s.which, s.sign) != nullptr);
                 if (s.which != assembly_code::kCarries) {
                     CHECK(s.which == next_variant);  // the houses asked take the variants in turn
                     next_variant = static_cast<std::int8_t>(assembly_code::kAsked + (next_variant - assembly_code::kAsked + 1) % assembly_code::kAskedVariants);
                 }
             }
-            for (const FoodSystem::GiveOutHouse& gh : plan.houses) {
-                if (gh.house != va.house || gh.asked <= 0 || gh.can <= 0 || gh.need_day <= 0) continue;
-                if (abs(va.posture) == Fixed::one() || abs(vb.posture) == Fixed::one()) continue;  // clamped
-                const Fixed part0 = Fixed::ratio(std::min(gh.asked, gh.can), gh.can);
-                const Fixed part4 = std::min(Fixed::one(), Fixed::ratio(gh.asked_kcal, gh.need_day) / Fixed::lit(4.0));
-                CHECK(vb.posture - va.posture == weight * part0 - weight * part4);
-                ++checked;
-            }
         }
     }
-    CHECK(checked >= 1);
     CHECK(phrases >= 1);
-    std::filesystem::remove_all(dir);
 }
