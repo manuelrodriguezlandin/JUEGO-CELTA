@@ -30,6 +30,11 @@
 // a counter-offer >= 50 % of the answers; TM3b, «… tenemos» or «no nos sobra»
 // <= 10 %, and «… tenemos» to a grain whose seed is heard lacking <= 5 %
 // (P1761). Shown, not judged: «Hecho.» at once, the caps and the occasions.
+//
+// MP1 (QA of Roi, 27-12): whatever «mesa» proposes, pasted as it is, the text reads: in Una
+// vida as galsim_texto plays it, every week «mesa» (the houses), «mesa <casa>» for each, and
+// its foot «ofrecer <casa> …» and «tantear <casa> …» filled in; a rejection is «No encuentro
+// esa casa» or «Escribe «…»». Objective 0, and the houses with a compound name, counted.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
@@ -38,6 +43,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -49,6 +56,7 @@
 #include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/trade.hpp"
+#include "text_game.hpp"
 
 using namespace galsim;
 
@@ -450,8 +458,8 @@ void play_tm3(std::uint64_t seed, std::int64_t years, Tm3Totals& t) {
                     const bool have = p.food->table_worth(w, h.house, l.good, 1).has_it;
                     t.seed_heard_have += have ? 1 : 0;
                     if (tm3_detail()) {
-                        std::printf("    [falta de simiente] semilla %llu, día %lld tras elegir, casa de %u, cultivo %u%s\n", static_cast<unsigned long long>(seed),
-                                    static_cast<long long>(w.days_elapsed() - start), static_cast<unsigned>(h.house), static_cast<unsigned>(l.good),
+                        std::printf("    [falta de simiente] semilla %llu, día %lld tras elegir (se dice del día %lld), casa de %u, cultivo %u%s\n", static_cast<unsigned long long>(seed),
+                                    static_cast<long long>(w.days_elapsed() - start), static_cast<long long>(other.day - start), static_cast<unsigned>(h.house), static_cast<unsigned>(l.good),
                                     have ? ": «… tenemos»" : "");
                     }
                 }
@@ -520,7 +528,110 @@ void play_tm3(std::uint64_t seed, std::int64_t years, Tm3Totals& t) {
     }
 }
 
+// MP1: «mesa» and its foot, pasted (see the head of the file).
+struct PasteTotals {
+    std::int64_t games = 0;
+    std::int64_t pasted = 0;    // commands pasted from what the text proposed
+    std::int64_t rejected = 0;  // ... the text did not read
+    std::int64_t compound = 0;  // of them, with a house of a compound name
+    std::string first;          // the first rejection
+};
+
+bool rejected(const std::string& said) {
+    return said.find("No encuentro esa casa") != std::string::npos || said.find("Escribe «") != std::string::npos;
+}
+
+void play_paste(std::uint64_t seed, std::int64_t years, PasteTotals& t) {
+    text::GameOptions o;
+    o.seed = seed;
+    o.data_dir = kE3cDataDir;
+    o.founding.mode = play_mode::kLife;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    if (game == nullptr) {
+        std::fprintf(stderr, "%s\n", error.c_str());
+        return;
+    }
+    ++t.games;
+    std::ostringstream out;
+    game->intro(out);
+    (void)game->execute("elegir 1", out);
+    const std::int64_t end = game->world().days_elapsed() + years * kDaysPerYear;
+    const auto paste = [&](const std::string& command, bool compound) {
+        out.str({});
+        (void)game->execute(command, out);
+        ++t.pasted;
+        t.compound += compound ? 1 : 0;
+        if (!rejected(out.str())) return;
+        ++t.rejected;
+        if (t.first.empty()) t.first = "semilla " + std::to_string(seed) + ": «" + command + "» → " + out.str().substr(0, 160);
+    };
+    while (game->world().days_elapsed() < end) {
+        if (game->led() == kNobody) {
+            out.str({});
+            (void)game->execute("elegir 1", out);
+            if (game->led() == kNobody) break;
+        }
+        const std::int64_t before = game->world().days_elapsed();
+        out.str({});
+        (void)game->execute("dias 7", out);
+        if (game->world().days_elapsed() == before) break;
+        out.str({});
+        (void)game->execute("mesa", out);
+        std::vector<std::string> names;
+        {
+            std::istringstream lines(out.str());
+            std::string line;
+            bool list = false;
+            while (std::getline(lines, line)) {
+                if (line.starts_with("Las casas del castro")) {
+                    list = true;
+                    continue;
+                }
+                if (!list || !line.starts_with("  ")) continue;
+                std::string name = line.substr(2);
+                if (const std::size_t at = name.find("  ("); at != std::string::npos) name.resize(at);
+                names.push_back(name);
+            }
+        }
+        for (const std::string& name : names) {
+            const bool compound = name.find(' ') != std::string::npos;
+            out.str({});
+            (void)game->execute("mesa " + name, out);
+            const std::string table = out.str();
+            ++t.pasted;
+            t.compound += compound ? 1 : 0;
+            if (rejected(table)) {
+                ++t.rejected;
+                if (t.first.empty()) t.first = "semilla " + std::to_string(seed) + ": «mesa " + name + "» → " + table.substr(0, 160);
+                continue;
+            }
+            // The foot: «ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa>», filled in as a player would.
+            const std::size_t at = table.find("«ofrecer ");
+            if (at == std::string::npos) continue;
+            const std::size_t from = at + std::string("«ofrecer ").size();
+            const std::size_t to = table.find(" <cuánto>", from);
+            if (to == std::string::npos) continue;
+            const std::string house = table.substr(from, to - from);
+            paste("ofrecer " + house + " 10 escanda por 1 oveja", compound);
+            paste("tantear " + house + " 10 cebada por escanda", compound);
+        }
+    }
+}
+
 }  // namespace
+
+int run_paste(std::int64_t seeds, std::int64_t years, bool check) {
+    PasteTotals t;
+    for (std::int64_t seed = 1; seed <= seeds; ++seed) play_paste(static_cast<std::uint64_t>(seed), years, t);
+    const bool ok = t.pasted > 0 && t.rejected == 0;
+    std::printf("MP1 lo que propone «mesa», pegado tal cual (Una vida, %lld partidas de %lld años, cada semana «mesa», «mesa <casa>» y su pie «ofrecer» y «tantear»):\n",
+                static_cast<long long>(t.games), static_cast<long long>(years));
+    std::printf("    órdenes que el texto no entiende: %lld de %lld (0); con una casa de nombre compuesto, %lld%s%s — %s\n",
+                static_cast<long long>(t.rejected), static_cast<long long>(t.pasted), static_cast<long long>(t.compound),
+                t.first.empty() ? "" : "; la primera: ", t.first.c_str(), ok ? "CUMPLE" : "NO CUMPLE");
+    return check && !ok ? 1 : 0;
+}
 
 int run_tm(std::int64_t seeds, std::int64_t years, bool check) {
     TmTotals t;

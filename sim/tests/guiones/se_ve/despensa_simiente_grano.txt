@@ -1,0 +1,31 @@
+# P1772 (despensa-v2 §14; semilla 10): la simiente de una casa es lo que tiene para sembrar, lo apartado más el grano
+# de ese cultivo, con la cuenta del trueque (trade_rules::seed_short). La casa de Caturo tiene poca escanda apartada y
+# mucha en grano: suficiente, con «saldrá de su grano de escanda» y nunca escasez. La de Tridia, sin escanda ni cebada
+# y con mijo y panizo, sale con la escanda y la cebada en escasez: otra comida ya no cubre la falta. (Una casa con la
+# comida por encima de lo justo en otro grano y sin el suyo no salió en 10 semillas × 2 años; esta es la más cercana.)
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+despensa Caturo
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+dia 30
+despensa Tridia
+fin

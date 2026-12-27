@@ -11,7 +11,7 @@
 //    nearest castro of the district: always the same one, so that E-M30 reads
 //    its thefts), of the grain with most to spare, four days of their food;
 //  - «nunca»: the same seeds without any 115;
-//  - «pequeño» (AS1, P1705): the same seeds with half a day of their food;
+//  - «pequeño» (AS1, P1705, P1770: ≥ 70 % and ≥ 10 points above the big one): the same seeds with half a day of their food;
 //  - «convida» (E-M30-c, P1752): the same seeds, a feast for Meira instead of
 //    the gift on the same eve;
 //  - pares (E-M36): N seeds x 1 year with the E4 on and no 115 against the E4
@@ -421,10 +421,10 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
     {
         const double big = pct(gift.passed, gift.proposed);
         const double little = pct(small.passed, small.proposed);
-        judge(big >= 55.0 && big <= 80.0 && little >= 85.0, "AS1",
-              f("salen en la asamblea: regalo grande (cuatro días) %lld de %lld (%.0f %%, 55–80); pequeño (medio día, %lld × %lld) %lld de %lld (%.0f %%, ≥ 85); casas a las que se pide que votan en contra: %lld de %lld grande, %lld de %lld pequeño (sin juzgar)",
+        judge(big >= 55.0 && big <= 80.0 && little >= 70.0 && little >= big + 10.0, "AS1",
+              f("salen en la asamblea: regalo grande (cuatro días) %lld de %lld (%.0f %%, 55–80); pequeño (medio día, %lld × %lld) %lld de %lld (%.0f %%, ≥ 70 y ≥ el grande + 10: %+.0f puntos); casas a las que se pide que votan en contra: %lld de %lld grande, %lld de %lld pequeño (sin juzgar)",
                 static_cast<long long>(gift.passed), static_cast<long long>(gift.proposed), big, static_cast<long long>(small_seeds),
-                static_cast<long long>(years), static_cast<long long>(small.passed), static_cast<long long>(small.proposed), little,
+                static_cast<long long>(years), static_cast<long long>(small.passed), static_cast<long long>(small.proposed), little, little - big,
                 static_cast<long long>(gift.asked_against), static_cast<long long>(gift.asked_houses),
                 static_cast<long long>(small.asked_against), static_cast<long long>(small.asked_houses)));
     }

@@ -15,6 +15,7 @@
 #include "galsim/json.hpp"
 #include "galsim/larder.hpp"
 #include "galsim/scenario.hpp"
+#include "galsim/trade.hpp"
 
 using namespace galsim;
 using namespace galsim::larder_code;
@@ -257,31 +258,38 @@ TEST_CASE("Larder E1c: lo justo less the sown floor, the seed the food covers, o
                 }
                 CHECK(h.sown_floor < ordinary);
             }
-            // P1017: a covered seed is amber, with the food (acorns aside) above lo justo by what is short.
-            std::int64_t spare = h.food - h.acorns - h.food_just;
+            // P1772 (despensa-v2 §14): the seed is what it holds to sow (the seed kept and the grain
+            // of that crop, trade_rules::seed_held) against lo justo with its margin (seed_keep_g);
+            // escasez with casi_nada_simiente_kg or more short; «saldrá de su grano» never escasez.
+            const LarderParams& lp = s.larder->data().params;
+            const std::int64_t kpg = kcal_per_g.raw();
             for (std::size_t c = 0; c < food_code::kCrops; ++c) {
                 const bool lit = ((static_cast<unsigned>(h.seed_window) >> c) & 1U) != 0;
                 const bool covered = ((static_cast<unsigned>(h.seed_covered) >> c) & 1U) != 0;
                 if (!lit) {
                     CHECK_FALSE(covered);
+                    CHECK(h.seed_have_g[c] == h.seed_g[c]);
                     continue;
                 }
                 CHECK(h.seed_short_g[c] == std::max<std::int64_t>(0, h.seed_just_g[c] - h.seed_g[c]));
-                // What is short in kcal, as the larder counts it (floor of g x kcal/g).
-                const std::int64_t short_kcal = (Fixed::from_int(static_cast<std::int32_t>(h.seed_short_g[c])) * kcal_per_g).floor_int();
-                if (covered) {
-                    CHECK(h.colour[kSeedFirst + c] == kAmber);
-                    if (spare >= short_kcal - 1) {
-                        spare -= short_kcal;
-                    } else {
-                        // P1204: less than a kilo short, covered by its own grain.
-                        CHECK(h.seed_short_g[c] < 1000 * s.larder->data().params.almost_nothing_seed_kg);
-                        CHECK(h.classes[c] + 1 >= short_kcal);
-                    }
-                } else if (h.colour[kSeedFirst + c] == kRed) {
-                    // Red only if the food (acorns aside) cannot cover it.
-                    CHECK(spare < short_kcal + 1);
+                CHECK(h.seed_margin_g[c] == trade_rules::seed_keep_g(h.seed_just_g[c], lp.seed_margin));
+                const std::int64_t grain = std::max<std::int64_t>(0, h.classes[c]);
+                CHECK(h.seed_have_g[c] == h.seed_g[c] + trade_rules::div_fixed(grain, kcal_per_g));
+                const std::int64_t held = trade_rules::seed_held(trade_rules::mul_q32(h.seed_g[c], kpg), grain);
+                const bool is_short = trade_rules::seed_short(held, trade_rules::mul_q32(h.seed_margin_g[c], kpg));
+                const std::uint8_t st = h.state[kSeedFirst + c];
+                const bool rising = ((static_cast<unsigned>(h.seed_held) >> c) & 1U) != 0;  // P1402
+                if (!rising) CHECK((st <= kTight) == is_short);
+                if (st == kScarce) {
+                    CHECK(held < trade_rules::mul_q32(h.seed_just_g[c], kpg));
+                    CHECK(h.seed_just_g[c] - h.seed_have_g[c] >= 1000 * lp.almost_nothing_seed_kg - 1);
                 }
+                if (covered) {
+                    CHECK(h.seed_g[c] < h.seed_just_g[c]);
+                    CHECK(held >= trade_rules::mul_q32(h.seed_just_g[c], kpg));
+                    if (!rising) CHECK(st != kScarce);
+                }
+                CHECK(h.colour[kSeedFirst + c] == (st == kScarce ? kRed : st == kTight ? kAmber : kGreen));
             }
         }
         // P1021: the trust of the rumour is the one a session of the assembly gives.

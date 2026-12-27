@@ -823,7 +823,6 @@ ASSEMBLY_PARAMETERS = {
     "peso_razon_riesgo": ("factor", 0, 10, False), "peso_razon_solidaridad": ("factor", 0, 10, False),
     "peso_razon_confianza": ("factor", 0, 10, False), "inercia": ("postura", 0, 1, False),
     "esfuerzo_base": ("factor", 0, 10, False), "peso_aporte": ("factor", 0, 10, False),
-    "aporte_dias_tope": ("dias", 0, 30, False),
     "cumplir_a_favor": ("probabilidad", 0, 1, False), "cumplir_pendiente_postura": ("factor", 0, 10, False),
     "cumplir_confianza": ("factor", 0, 10, False), "cumplir_minimo": ("probabilidad", 0, 1, False),
     "cumplir_maximo": ("probabilidad", 0, 1, False),

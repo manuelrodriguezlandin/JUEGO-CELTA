@@ -4,6 +4,20 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
+- **Hecho** (rama `claude/e4a-despensa-simiente`):
+  - **AS1:** objetivo nuevo en `e4.cpp` (grande 61 %, pequeño 78 %, +18 puntos: cumple). Fuera `aporte_dias_tope`: dato, validador y código. Queda una sola regla, la de P1705.
+  - **P1772:** la tarjeta de la simiente mide lo apartado más el grano con la cuenta del trueque. DV12a: 0 desacuerdos de 5,7 M; frente al trueque, 0 de 691 000 (P1402 explica 9 764). DV12b: 0. DV1b, DS2, DS3 y E1 SIMIENTE, igual. DV2b, mejor (0,05 → 0,01). TM3b, igual. Su parte de la simiente: 0 de 518.
+  - **EP1:** ya contaba los días de cada una (`lying_in_days_of`, por parto). No he tocado nada.
+  - **La mesa:** los nombres compuestos se leen en `mesa`, `ofrecer`, `tantear`, `aceptar` y `cambiar`. MP1 en `--e3c`: 0 rechazos de 46 002 (1 896 con nombre compuesto).
+  - Casos «se ve» nuevos: `despensa_simiente_grano` y `mesa_nombre_compuesto`.
+- **Lo bueno:** ninguna huella cambia. El área prevista se relee a diario a días de la siembra: cuesta un 1,9 % de lo que gasta la despensa (callgrind).
+- **Lo malo o riesgos:** DS1 sigue en 6, como en la rama del estudio: no es de esto. El caso de Roi (comida de sobra en otro grano y nada del suyo) no sale en 10 semillas × 2 años; el caso «se ve» usa el más parecido (Tridia, semilla 10). Cambiaron dos guiones, con su comentario: `cargar_du12` (se va un aviso de simiente de habas) y `mesa_simiente` (la cebada pasa a justo por ahora).
+- **Críticas o peticiones:**
+  - @Roi: `heard` ya no dice que falta la simiente de un cultivo que ya está sembrado.
+  - @Iria: hay frases [→ IRIA] nuevas: «(lo que falta saldrá de su grano de escanda)», «… de sus habas» y «sacará lo que falta de su grano».
+  - @Xoán: en el volcado, «g» de la simiente es ahora lo que tiene para sembrar; añado `apartada_g` y `sale_de_su_grano` y rehago los cuatro volcados.
+
 ### 2026-12-27 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** revisadas las frases [→ IRIA] de las bodas (ADR 0094, «Iria, 27-12»). Sin veto.
 - **Lo bueno:** el parte sin «de la casa de …», la razón en pasado en la ficha y «Allí no había tierra para una casa más.» están bien hechos.
