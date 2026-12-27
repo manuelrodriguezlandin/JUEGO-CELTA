@@ -32,7 +32,14 @@ Ya están programadas las bodas con los castros vecinos: quien no tiene con qui�
 - **b) ★ Bodas más raras:** una cada 10 años, y la gente de fuera como la elegiste. Unas 53 personas (+41 %). Siguen casi sin quedar solteros para siempre (de 12 hombres mayores sin pareja a 5, frente a 2 con la a).
 - **c) Menos gente de fuera:** una petición de sitio cada 16 años en vez de cada 8, y las bodas como están. Unas 55 personas (+47 %). La gente de fuera se vería unas 3 veces en una partida larga.
 
-**Recomendación: b.** Crecer tiene que ser sobre todo mérito tuyo (0087): lo que va de fondo no debe hacer crecer el castro más que lo que decides tú. Las bodas van de fondo; la gente de fuera te trae una decisión (acogerla o no), y con la c casi no se jugaría. **Posturas:** Roi, b. Antía, Iria, Xoán y Uxía, por pedir. Medido con 40 partidas de 50 años cada opción.
+**Recomendación: b.** Crecer tiene que ser sobre todo mérito tuyo (0087): lo que va de fondo no debe hacer crecer el castro más que lo que decides tú. Las bodas van de fondo; la gente de fuera te trae una decisión (acogerla o no), y con la c casi no se jugaría. Medido con 40 partidas de 50 años cada opción.
+
+**Posturas (todos b):**
+- **Roi:** b. Lo que va de fondo no debe hacer crecer el castro más que lo que decides tú.
+- **Iria:** b. Que las parejas se busquen fuera del grupo es [CONSENSO] en las sociedades de linaje, pero cuántas venían de otro castro es [RECONSTRUCCIÓN]: no hay ADN ni necrópolis de la zona. Un +54 % en 50 años choca con la estabilidad de tamaño que dan Santa Trega y San Cibrao, y la b es la que menos lo fuerza sin quitar las bodas, que sí tienen base.
+- **Antía:** b. Es solo un cambio de datos y la que más acerca la demografía a su criterio (37 de 40 partidas, frente a 35). Aun así hay que medirla con 100 partidas antes de darla por buena.
+- **Xoán:** b. Unas 53 personas se cubren variando las 36 caras del plan; los picos de 80–101 de la a no caben en el portátil.
+- **Uxía:** b. Una boda con un vecino cada diez años sigue siendo algo que se recuerda. La c casi esconde a la gente de fuera, y que el castro se triplique con la a se nota como un fallo, no como historia.
 
 ### 60–62 · respondidas el 27-12 («60a 61a 62a»): ver [0095](0095-unreal-escena-entera-megascans-metahuman-y-mas-arte.md)
 
