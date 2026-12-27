@@ -991,6 +991,7 @@ std::int64_t castro_heads(const World& world, const FoodSystem& food, Settlement
 
 bool g_conflicts = true;
 bool g_arrivals = false;  // --llegadas: the people from outside on (GF10 of ADR 0091, P1650)
+bool g_weddings = false;  // --con-bodas: the weddings with the neighbours on (CF18, ADR 0094: CF3, QC2, CF12, CF23 do not break)
 std::string g_data = GALSIM_DATA_DIR;  // --datos DIR: a copy of data/ to try values (W12, P775)
 
 bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool detail, bool neighbours = true) {
@@ -999,6 +1000,7 @@ bool play(std::uint64_t seed, std::int32_t years, bool alert, Count& c, bool det
     options.neighbours = neighbours;
     options.conflicts = g_conflicts;
     options.arrivals = g_arrivals && neighbours;
+    options.neighbour_weddings = g_weddings && neighbours;
     FoundingSetup setup = create_founding(seed, from_bce(300), g_data, options);
     if (!setup || setup.neighbours == nullptr || (neighbours && !setup.neighbours->enabled())) {
         std::fprintf(stderr, "semilla %llu: %s\n", static_cast<unsigned long long>(seed), setup.error.c_str());
@@ -2488,7 +2490,14 @@ int run_rp3(std::int64_t seeds, std::int32_t years, bool check) {
     return check && !(sooner && hurts && heavier && even && rp3c && rp3d && rp3e && blows) ? 1 : 0;
 }
 
+// CF18 (ADR 0094): the weddings with the neighbours of records (weddings.cpp).
+int run_weddings(int argc, char** argv, bool check);
+
 int main(int argc, char** argv) {
+    // CF18 (ADR 0094): --bodas has its own tandas and options (weddings.cpp).
+    for (int i = 1; i < argc; ++i) {
+        if (std::string_view(argv[i]) == "--bodas") return run_weddings(argc, argv, false);
+    }
     std::int64_t seeds = 50;
     std::int32_t years = 20;
     bool check = false;
@@ -2519,6 +2528,8 @@ int main(int argc, char** argv) {
             g_conflicts = false;
         } else if (a == "--llegadas") {
             g_arrivals = true;
+        } else if (a == "--con-bodas") {
+            g_weddings = true;
         } else if (a == "--datos" && i + 1 < argc) {
             g_data = argv[++i];
         } else if (a == "--largas" && more) {
@@ -2540,7 +2551,7 @@ int main(int argc, char** argv) {
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3] [--su-castro]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3] [--su-castro] [--llegadas] [--con-bodas] [--bodas [--pares N] [--convite N]]\n");
             return 2;
         }
     }

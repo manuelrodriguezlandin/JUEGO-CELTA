@@ -1132,3 +1132,36 @@ Acepto todo, con un solo matiz en C4. Las frases de §18.12 son las del encargo.
 3. En Una vida, la boda de otra casa en una charla (M2b): falta la plantilla. Propongo dejarla para CF18-d y que en CF18-b no salga.
 
 Para Antía: **CF18-a y CF18-b listos para programar** con §18.2–§18.8 tal como quedan; CF18-d espera a la demo.
+
+### 18.14 Roi, tras la medida de CF18-a (27-12; P1780–P1785)
+
+**Medido por mí** (`galsim_conflict_criteria --bodas --semillas 40 --pares 40 --convite 0`, release, rama del estudio con CF18; con un volcado de cada partida que se sale y de H1.4 en los cuatro brazos, solo en mi copia, sin subir). Tres tandas de 40 × 50, mismas semillas: los datos de Antía, `boda_fuera_anio` 0,15 y `llegada_salida_base` 0,04.
+
+| | Datos de Antía (0,3) | Bodas 0,15 | Llegadas 0,04 |
+|---|---|---|---|
+| CF18 (bodas al año) | 0,147 | 0,097 | 0,138 |
+| Quién puede cada mes | 0,49 | 0,71 | — |
+| Castrovite (de las uniones) | 1,04 % | 0,65 % | — |
+| CF18f (25–45 sin pareja: con / sin) | 17,9 / 21,8 % | 17,6 / 21,8 % | — |
+| GF10 con bodas (guarda: sin bodas) | +19,4 % (+26,0) | +17,0 % (+26,0) | +14,1 % (+15,1) |
+| **Crecimiento de fuera junto** | **+54,0 %** (58,0 / 37,6) | +41,4 % (53,2) | +47,1 % (55,4) |
+| Solo las bodas, sin llegadas | +29 % (48,6 / 37,6) | +21 % (45,5) | — |
+| H1.4, bodas y llegadas | **35 de 40** (las 5 pasan del triple), +1,47 %/año | 37 de 40 (2 por arriba, 1 por abajo), +1,26 % | 39 de 40 (1 por arriba), +1,35 % |
+| H1.4, sin bodas ni llegadas | 39 de 40 (1 por abajo), +0,46 %/año | igual | igual |
+
+**Lo que dice la medida:**
+- **Las bodas hacen crecer el castro mucho más de lo que yo calculé** (§18.8: «+5 a +15 %»): solas, **+29 %** a 50 años, tanto como toda la gente de fuera de 0093. Por dos cosas: casan a hombres que antes no se casaban nunca (de 12 a 2 de 181 hombres de 46 o más sin pareja), y meten más gente de la que sacan (entran 528 y salen 341 por pareja en 2 000 castro-años), porque quien no tiene candidato es casi siempre él, y viene ella.
+- **Las partidas que se salen de H1.4 se pasan por arriba, todas** (de 26–28 personas a 80–101). Sin bodas ni llegadas no pasa ninguna del triple. Con 40 partidas, 35 frente a 39 está cerca del ruido, pero el sentido es claro. H1.4 pide ≥ 95 %; con los datos de Antía queda en 87,5 % (Antía, 90 %).
+- **El crecimiento de toda la partida con bodas y llegadas es +1,47 % al año**; la biblia pone sin crisis +0,44 % (−0,1 a +1,0). Sin nada da +0,46 %: la base está bien, y lo que sobra viene de fuera.
+- **+54 % es la b de la pregunta 59, que el director descartó** («poco a poco», +27–30 %). Por eso va a la pregunta 63 (P1785).
+
+| P | Decisión (provisional, 0020 §2) | Por qué |
+|---|---|---|
+| **P1780** | **Sin espera (`boda_fuera_espera_anios` 0), confirmado.** `boda_fuera_anio` **0,3 se queda hasta que responda la 63.** Con la b ★, baja a **0,15** (CF18 ≈ 0,10) y el objetivo de CF18 pasa a **0,08–0,3** | La espera repetía lo que ya hace `no_candidates`: quien tiene con quién dentro no entra. Mi 0,15 sin la espera da 0,10, una boda cada diez años; con 0,3 sale una cada siete, y la diferencia la paga el crecimiento. El 0,1 de abajo de CF18 salía de una cuenta de servilleta (`boda_anio` 0,2), no de una fuente |
+| **P1781** | **Se queda la regla de Antía: nunca se casa fuera quien llegó pidiendo sitio**, aunque ya sea «de aquí» (más estricta que §18.2 punto 3) | Es lo que deja fuera a 0,31 personas al mes, pero no es la razón de que haya tan pocas: 0,91 al mes no buscan pareja por las reglas de la demografía (estériles, viudas en la espera) y 0,42 tienen con quién dentro, que es justo lo que se busca. Abrirla daría más bodas y más crecimiento, que es lo que sobra. Y la condición de Iria (0093) se cumple sin contar nada |
+| **P1782** | **Castrovite, `peso_boda` 0,15, confirmado** | Da 0,74 % (100 partidas) y 1,04 % (mis 40); con las bodas a 0,15, 0,65 %. Dentro del 0,5–2 % en los dos casos. Iria ya decía «si queda bajo el 0,5 %, se sube hacia 0,15» |
+| **P1783** | **CF18h se juzga en el año que sigue a cada convite (×1,5–2,5; Antía: ×1,74).** El de toda la partida (×1,24) se enseña sin juzgar | P1706 dice «×2 durante un año»: es lo que se promete al jugador, y lo que se mide. Con «nunca» por debajo de 20 bodas, sin juzgar, como ya estaba |
+| **P1784** | **H1.4 en `--bodas`: por arriba y por abajo aparte, en los cuatro brazos, con 100 pares, juzgado a ≥ 95 %** (como pide ESTADO.md) | Con 40 no se distingue 35 de 39. Hoy **no cumple** con bodas y llegadas: depende de la 63. Con la b, si sigue por debajo del 95 % con 100 pares, vuelvo a mirarlo |
+| **P1785** | **El crecimiento de fuera junto se lleva al director (pregunta 63).** Con la b ★: ≤ **+45 %** como guarda (hoy solo se informaba) | Cambia lo que eligió en la 59. Recomiendo bajar las bodas y no la gente de fuera: la gente de fuera trae una decisión al jugador (acogerla o no) y las bodas van de fondo; además, si baja la gente de fuera, GF10 se sale (+14,1 %) |
+
+**Lo que no está medido:** las dos cosas a la mitad a la vez (bodas 0,15 y llegadas 0,04), que daría del orden del +30 % de la 59. No la ofrezco porque deja la gente de fuera en una petición cada 16 años, y eso casi no se juega (la c de la 59).

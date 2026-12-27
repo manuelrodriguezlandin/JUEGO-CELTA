@@ -234,16 +234,17 @@
       "lindes": false,
       "fuego": "no",
       "peso_mediar": 0,
-      "peso_boda": 0.05,
+      "peso_boda": 0.15,
       "certeza": "consenso",
       "fuentes": [
+        "fernandez_cortizo_2004",
         "parcero_oubina_2000",
         "nion_alvarez_2022",
         "carballo_arceo_1998",
         "ign_ngbe"
       ],
       "documento": "docs/historia/castros/vecinos-de-castrolandin.md",
-      "nota": "Vecino lejano (Orazo, A Estrada; aún no está en yacimientos.json): rumbo 55–58° (se toma 56), distancia ±1 km. Tamaño 40–80 sin ningún dato ([RECONSTRUCCIÓN]). Bodas raras: peso_boda 0,05 deja 1–2 % de las bodas con vecinos (Iria: 1–3 %)."
+      "nota": "Vecino lejano (Orazo, A Estrada; aún no está en yacimientos.json): rumbo 55–58° (se toma 56), distancia ±1 km. Tamaño 40–80 sin ningún dato ([RECONSTRUCCIÓN]). Bodas raras: peso_boda 0,15 ([RECONSTRUCCIÓN], C6 de Iria, conflictos.md §18.12; con 0,1 quedaba en el 0,4–0,5 % y §18.2 dice subir hacia 0,15) busca un 0,5–2 % de todas las uniones de Castrolandín (Terra de Montes, a 20–30 km ≈ 1 % de las bodas; Fernández Cortizo 2004: 91, tabla 5, analogía)."
     },
     {
       "id": "fuera_costa",
@@ -605,7 +606,7 @@
       "valor": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Bodas al año con todos los vecinos juntos (0,1–0,3, P602)."
+      "nota": "Ya no es un parámetro (CF18, conflictos.md §18.2): queda como el objetivo de CF18, las bodas con vecinos de registro al año (0,1–0,3, P602); las mueve boda_fuera_anio."
     },
     {
       "id": "boda_recelo_max",
@@ -615,6 +616,81 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
       "nota": "Con recelo ≥ esto no hay bodas con ese vecino (§8.1)."
+    },
+    {
+      "id": "boda_fuera_anio",
+      "tipo": "parametro",
+      "unidad": "bodas_anio",
+      "valor": 0.3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (conflictos.md §18.2, P1721): probabilidad al año, por cada persona de Castrolandín que cumple §18.2 (soltera o viuda, en su edad y sin ningún candidato ordinario en los dos castros simulados), de casarse con alguien de un vecino de registro; el sorteo es el primer día de cada mes (/12) y hay como mucho una boda al mes. Rango 0,05–0,4. Medido (ADR 0094): con 0,15 y la espera de 2 años, 0,05 bodas al año (solo 0,47 personas cumplen §18.2 cada mes, no las 1,5–2 de la cuenta de servilleta); con 0,3 y sin espera, 0,14. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
+    },
+    {
+      "id": "boda_fuera_espera_anios",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 0,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (§18.2): años por encima de edad_union_mujer o edad_union_hombre (demografia.json) desde los que quien no tiene con quién casarse dentro mira fuera. Nunca por debajo de 18 (regla de contenido: el núcleo usa el mayor). Rango 0–5. 0 desde ADR 0094 (era 2: casi nadie cumplía §18.2, la primera palanca de §18.7); quien no tiene con quién ya esperó el año de la demografía."
+    },
+    {
+      "id": "boda_fuera_edad_max_mujer",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 40,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (§18.2): la mujer de Castrolandín que se casa con alguien de un vecino de registro tiene esta edad como mucho; la mujer que viene de fuera, también. Rango 35–45."
+    },
+    {
+      "id": "boda_fuera_edad_max_hombre",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (§18.2): el hombre de Castrolandín que se casa con alguien de un vecino de registro tiene esta edad como mucho. Rango 45–60."
+    },
+    {
+      "id": "boda_entre_vecinos_anio",
+      "tipo": "parametro",
+      "unidad": "bodas_anio",
+      "valor": 0.03,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (§18.4, P1726): bodas al año entre cada par de castros vecinos de registro sin recelo ≥ boda_recelo_max entre ellos (unas 0,3 noticias al año entre los diez pares); +parentesco_boda al par, sin crear gente. Coherente con 0,5 uniones al año en un castro de 30–50 personas, una cuarta parte con otro castro cercano (Iria, §18.12, [RECONSTRUCCIÓN]). Rango 0–0,1. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
+    },
+    {
+      "id": "lazo_edad_max",
+      "tipo": "parametro",
+      "unidad": "anios",
+      "valor": 55,
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "fernandez_cortizo_2004"
+      ],
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 (§18.5, P1727): «Tenemos parientes allí» nombra a quien se fue a un vecino al casarse mientras no pase de esta edad (no se simula su muerte; con la e15 de docs/historia/04-hierro-castreno/sociedad-y-demografia.md, a los 60 es más probable que haya muerto; la frase va siempre en pasado). Rango 50–60."
+    },
+    {
+      "id": "banquete_boda",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 y P1706 (E4a, economia.md §19.5): el peso de las bodas con un vecino se multiplica por esto los banquete_boda_dias tras un convite con él. Rango 1,5–3. Tácito, Germ. 22 (en los banquetes se tratan las paces y los parentescos), solo analogía."
+    },
+    {
+      "id": "banquete_boda_dias",
+      "tipo": "parametro",
+      "unidad": "dias",
+      "valor": 365,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/conflictos.md",
+      "nota": "CF18 y P1706: días tras un convite con un vecino en que sus bodas cuentan por banquete_boda. Rango 180–730."
     },
     {
       "id": "conflictos_abiertos_max",

@@ -654,6 +654,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     setup.mountain = systems.mountain;
     setup.larder = systems.larder;
     setup.arrivals = systems.arrivals;
+    setup.weddings = systems.weddings;
     setup.mother = mother;
     setup.founded = castro;
     setup.start_day = start_day;
@@ -867,6 +868,7 @@ TextGame::TextGame(const GameOptions& options, FoundingSetup&& setup)
       mountain_(setup.mountain),
       larder_(setup.larder),
       arrivals_(setup.arrivals),
+      weddings_(setup.weddings),
       mother_(setup.mother),
       castro_(setup.founded),
       start_day_(setup.start_day),
@@ -1268,6 +1270,10 @@ void TextGame::report(std::ostream& final_out) {
                 if (const std::string seed = arrival_seed_line(e); !seed.empty()) lines.push_back(when + seed);
                 if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
                 break;
+            case event_kind::kNeighbourMarriage:
+                // CF18-b (ADR 0094, Iria §18.12).
+                if (const std::string line = wedding_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kMourning: {
                 // P854, P1549, E1 (Iria): the first day of a house's mourning, by whom and how long;
                 // nothing of the rite. «(un día, por la siega)» when the harvest leaves one day.
@@ -1278,6 +1284,7 @@ void TextGame::report(std::ostream& final_out) {
                 break;
             }
             case event_kind::kUnion:
+                if (wedding_told(e)) break;  // CF18-b: the wedding's line tells it
                 lines.push_back(when + name_of(e.subject) + " y " + name_of(e.object) + " forman pareja; viven en " +
                                 settlement_name(static_cast<SettlementId>(e.value)) + ".");
                 break;
@@ -1285,6 +1292,7 @@ void TextGame::report(std::ostream& final_out) {
                 lines.push_back(when + "se funda " + settlement_name(e.subject) + ".");
                 break;
             case event_kind::kMove: {
+                if (wedding_told(e)) break;  // CF18-b: the wedding's line tells it
                 const std::uint32_t reason = event_kind::move_reason_of(e.value);
                 moves[{e.day, e.subject}] = MoveLine{lines.size(), static_cast<SettlementId>(e.object), reason, false};
                 const SettlementId from = event_kind::move_origin(e.value);
@@ -1612,6 +1620,7 @@ void TextGame::report(std::ostream& final_out) {
             }
             case event_kind::kHerdDowry: {
                 // P693, P746.
+                if (wedding_told(e)) break;  // CF18-b: «se lleva dos cabras» in the wedding's line
                 const std::string heads = heads_text(e.value);
                 if (heads.empty()) break;
                 if (herd_value::how(e.value) == herd_value::kIn) {
@@ -2942,11 +2951,16 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
         out << ": murió.\n";
         return;
     }
+    if (const std::string card = wedding_card_line(id); !card.empty() && p.home != castro_) {
+        out << "\n  " << card << "\n";  // CF18-b: who went (out of the world)
+        return;
+    }
     if (!skills_->tracked(id)) {
         out << ": sus oficios no se siguen en esta partida (no vive en " << settlement_name(castro_) << ").\n";
         return;
     }
     if (const std::string card = arrival_card_line(id); !card.empty()) out << "\n  " << card;  // ADR 0091 (§15.1)
+    if (const std::string card = wedding_card_line(id); !card.empty()) out << "\n  " << card;  // CF18-b (Iria §18.12)
     // Two spaces at least between columns, also after «de los mejores del castro».
     out << "\n  " << padded("OFICIO", 21) << padded("NIVEL", 28) << "CÓMO VA\n";
     std::vector<std::size_t> order(data.skills.size());
@@ -4167,6 +4181,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "prestar" || command == "perdonar" || command == "abrir-reserva") {
         debt_command(command, rest, out);
+        return true;
+    }
+    if (command == "bodas" && options_.details) {
+        show_weddings_test(out);  // CF18-b (§18.5): only the test view
         return true;
     }
     if (command == "robo-forzado" && options_.details) {

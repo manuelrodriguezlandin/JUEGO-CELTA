@@ -61,6 +61,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.trade = (flags & GALSIM_GAME_TRADE) != 0U;
     options.founding.outside = (flags & GALSIM_GAME_OUTSIDE) != 0U;
     options.founding.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
+    options.founding.neighbour_weddings = (flags & GALSIM_GAME_WEDDINGS) != 0U;
     options.details = (flags & GALSIM_GAME_TEST) != 0U;
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;

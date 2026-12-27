@@ -22,6 +22,7 @@
 #include "galsim/kinship.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
+#include "galsim/weddings.hpp"
 
 namespace galsim {
 
@@ -1671,7 +1672,14 @@ std::size_t FoodSystem::settle_departures(World& world, std::size_t skip, std::i
                 share(id).food += brought;
                 food_classes::add_mix(share(id).classes, brought, founding_mix());
                 c.ledger.arrived += brought;
-                if (reason == event_kind::move_reason::kUnion) {
+                // CF18 (P1736): whoever comes by a wedding from a neighbour with
+                // hunger that year brings no heads (the event 60 of the dawn says it).
+                const bool hungry_castro = reason == event_kind::move_reason::kUnion &&
+                                           std::any_of(todays.begin(), todays.end(), [&](const Event& g) {
+                                               return g.kind == event_kind::kNeighbourMarriage && g.object == id &&
+                                                      wedding_value::hungry_of(g.value);
+                                           });
+                if (reason == event_kind::move_reason::kUnion && !hungry_castro) {
                     std::array<std::int64_t, kSpecies> herd{};
                     std::vector<PersonId> houses;
                     for (const PersonId q : people.living()) {

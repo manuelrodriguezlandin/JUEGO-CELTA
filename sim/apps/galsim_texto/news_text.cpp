@@ -57,6 +57,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kArrivalProvision:  // P1658
         case event_kind::kArrivalDecided: return house(e.object, 3);
         case event_kind::kArrivalLeft: return person(e.subject, 3);
+        // CF18-b (ADR 0094): one of ours marries out (block 3, as the births); between two neighbours, block 4.
+        case event_kind::kNeighbourMarriage: return e.subject == 0 ? NewsInfo{4} : person(e.subject, 3);
         case event_kind::kMove: return person(e.subject, 3, news_group::kMove);
         case event_kind::kWeather: return NewsInfo{4};
         case event_kind::kFoodShortage: return house(e.subject, 4, news_group::kRation);

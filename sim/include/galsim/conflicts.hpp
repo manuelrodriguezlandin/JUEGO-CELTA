@@ -106,6 +106,7 @@ class NeedsSystem;
 class NeighbourSystem;
 class PrestigeSystem;
 class SkillsSystem;
+class WeddingsSystem;
 class ZonesSystem;
 
 // Stage 4a (ADR 0063 §16.1): the chase, the encounter and the clash.
@@ -795,6 +796,12 @@ public:
     void set_zones(const ZonesSystem* zones) noexcept { zones_ = zones; }
     void set_life(const LifeSystem* life) noexcept { life_ = life; }
     void set_needs(const NeedsSystem* needs) noexcept { needs_ = needs; }
+    // CF18 (ADR 0094; may be null): a wedding of one of ours with a neighbour
+    // (event 60 of the dawn) closes the greatest living grudge of weight <= 3
+    // between our castro and it (never an account of a life: C2 of Iria).
+    void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
+    // The conflict weight of a grudge (its conflict's; 1 without one): the one rule.
+    std::uint8_t grudge_weight(const Grudge& g) const noexcept;
     void set_skills(const SkillsSystem* skills) noexcept { skills_ = skills; }
     // QA 1 of 3b (P805): the own hut counts as days given.
     void set_construction(const ConstructionSystem* construction) noexcept { construction_ = construction; }
@@ -1226,6 +1233,7 @@ private:
     // conflict of cause 2 «trabajo» between the two houses.
     void read_debts(World& world);
     void ease_grudges(std::uint8_t neighbour, std::int32_t amount, std::int64_t today);
+    void read_weddings(World& world);
     // The weights of step_weights; `quelled`, the part of «se apaga» that is
     // the weight of a fight the pair cannot have (P802).
     std::array<Fixed, conflict_code::kOutcomes> weights(const World& world, const Conflict& c, Fixed* quelled) const;
@@ -1278,6 +1286,7 @@ private:
     const ZonesSystem* zones_ = nullptr;
     const LifeSystem* life_ = nullptr;
     const NeedsSystem* needs_ = nullptr;
+    const WeddingsSystem* weddings_ = nullptr;
     const SkillsSystem* skills_ = nullptr;
     const ConstructionSystem* construction_ = nullptr;
     const PrestigeSystem* prestige_ = nullptr;

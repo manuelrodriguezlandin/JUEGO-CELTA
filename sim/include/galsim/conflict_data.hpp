@@ -137,6 +137,15 @@ struct NeighbourParams {
     std::int32_t kinship_fade_years = 5;  // parentesco_olvido_anios
     Fixed marriages_year;  // boda_anio
     std::int32_t marriage_distrust_max = 50;  // boda_recelo_max
+    // CF18 (conflictos.md §18, ADR 0094): the weddings with the neighbours of records.
+    Fixed wedding_year;                       // boda_fuera_anio: a year, per person who may
+    std::int32_t wedding_wait_years = 2;      // boda_fuera_espera_anios: over the union age
+    std::int32_t wedding_age_max_woman = 40;  // boda_fuera_edad_max_mujer
+    std::int32_t wedding_age_max_man = 50;    // boda_fuera_edad_max_hombre
+    Fixed wedding_between_year;               // boda_entre_vecinos_anio: a year, per pair of castros
+    std::int32_t tie_age_max = 55;            // lazo_edad_max: «Tenemos parientes allí»
+    Fixed wedding_feast;                      // banquete_boda: x the weight after a feast (P1706)
+    std::int32_t wedding_feast_days = 365;    // banquete_boda_dias
     std::int32_t open_conflicts_max = 2;  // conflictos_abiertos_max
     Fixed size_change_year;  // tamano_hambre_anio
     // Stage 2 (ADR 0063 §10): the hunger of a neighbour by the class of the

@@ -114,6 +114,7 @@ struct GameOptions {
         f.trade = true;     // the barter inside the castro (E3 of the economy, §17)
         f.outside = true;   // what the castro gives out (E4a, ADR 0092): only with the neighbours on
         f.arrivals = true;  // the people from outside (ADR 0091): only with the neighbours on
+        f.neighbour_weddings = true;  // the weddings with the neighbours of records (ADR 0094): only with them on
         return f;
     }();
     std::string data_dir;
@@ -760,6 +761,19 @@ private:
     void show_take_in_eve(std::int64_t day, std::ostream& out) const;
     void show_arrivals(std::ostream& out) const;
     void arrival_command(std::span<const std::string_view> words, std::ostream& out);
+    // The weddings with the neighbours of records (CF18-b, ADR 0094; weddings_text.cpp).
+    const Wedding* wedding_of_person(PersonId id) const;
+    bool wedding_told(const Event& e) const;  // a move, union or heads of a wedding's day the 60 tells
+    std::string wedding_place(std::uint8_t n, const Wedding* w, bool map) const;
+    std::string wedding_reason_words(const Wedding& w, bool past) const;
+    std::string wedding_heads(const Wedding& w) const;
+    PersonId wedding_house_head(const Wedding& w) const;
+    std::string wedding_line(const Event& e) const;  // the news of the event 60 (empty: none)
+    std::string wedding_card_line(PersonId id) const;
+    std::string wedding_kin_line(std::uint8_t n) const;  // «Tenemos parientes allí: …» (empty: none)
+    std::vector<std::string> wedding_dawn_lines() const;
+    std::vector<std::string> wedding_night_lines() const;
+    void show_weddings_test(std::ostream& out) const;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
@@ -1439,6 +1453,7 @@ private:
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
     const ArrivalsSystem* arrivals_ = nullptr;     // the people from outside (ADR 0091)
+    const WeddingsSystem* weddings_ = nullptr;     // the weddings with the neighbours of records (ADR 0094)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

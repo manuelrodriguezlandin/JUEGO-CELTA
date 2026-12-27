@@ -25,6 +25,7 @@ text::GameOptions story_options(std::uint64_t seed) {
     o.seed = seed;
     o.data_dir = GALSIM_DATA_DIR;
     o.founding.neighbours = true;  // as galsim_texto plays it
+    o.founding.neighbour_weddings = false;  // the histories of before the weddings (ADR 0094)
     return o;
 }
 

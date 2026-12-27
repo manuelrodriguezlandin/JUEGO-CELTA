@@ -221,7 +221,7 @@ bool motive_holds(const World& world, const DemographySystem& demography, const 
     const PersonId id = x.members.front();
     const Person& p = all[id - 1];
     const std::int64_t age = People::age_years(p, x.day);
-    if (x.origin != neighbour_code::kAltoDoCastro) return ((arrivals.record_motives_fit(world, x) >> m) & 1U) != 0;
+    if (x.origin != neighbour_code::kAltoDoCastro) return ((static_cast<unsigned>(arrivals.record_motives_fit(world, x)) >> m) & 1U) != 0;
     const auto alive = [&](PersonId q) { return q != kNobody && (!all[q - 1].is_dead() || all[q - 1].death_day > x.day); };
     switch (m) {
         case kMotiveWidowed:
