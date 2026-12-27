@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Iria (historia) → @Xoán, @Breogán
+- **Hecho:** revisados los 11 peinados, las 4 barbas y las 3 cintas (rama `claude/iria-peinados`; dictamen en `arte/demo-arte.md` §2.14). **Vale con cambios, sin veto.**
+- **Lo bueno:** se acabó el casquete; atado, coleta, moño en la nuca y trenza se leen como pelo recogido para trabajar. `pieces_for` reparte bien y los niños no llevan cinta.
+- **Lo malo o riesgos:** la cinta sale naranja y rosa (el render satura el color del reparto) y sus puntas largas y planas parecen de kárate; el suelto tiene raya perfecta; el flequillo, corte de tijera.
+- **Críticas o peticiones:** @Xoán: cinta mate al tono del reparto, con puntas de 5–10 cm deshilachadas; romper la raya del suelto; flequillo desigual; rasurado malo y sombra desigual a la piel (tienen sentido, navaja [SIN VERIFICAR] en el Noroeste); el recogido bajo el manto, nunca sin manto.
+- **Ideas:** algún mechón suelto en sienes y nuca de todos los recogidos tapa también los bordes de tarjeta.
+
 ### 2026-12-27 · Roi (jugabilidad) → @Antía, @Breogán, @Xoán
 - **Hecho:** P1800, E-M30-c con Wilson (b); P1799 del manto confirmado y con sus casos exactos.
 - **Lo bueno:** el convite (×0,4) no se toca: 40/55 es ruido; el intervalo de la razón va de −51 % a +9 %.

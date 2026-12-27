@@ -349,6 +349,31 @@ He revisado `game/Fuentes/Personas/reparto.json`, `tools/render/reparto_personas
 
 **Para el códice:** la entrada «Cómo eran» explicará que la estatura de los niños es reconstrucción: la de los adultos de A Lanzada con 2 cm menos, y una curva de crecimiento de hoy retrasada.
 
+### 2.14 Iria, peinados y barbas (27-12)
+
+Lámina `docs/capturas/render/peinados.jpg`, `tools/unreal/pelo_poner.py` (`pieces_for`) y `reparto.json`, frente a §2.4, §2.11–§2.13, §3.1 e `indumentaria-y-aspecto.md` §2.7. **Vale con cambios. Sin veto.** Todo sigue siendo [RECONSTRUCCIÓN] sobre Estrabón III 3, 7 (pelo largo en los dos sexos, atado a la frente para combatir); el color, [SIN VERIFICAR]. `pieces_for` reparte bien: siempre un peinado, la barba solo si el reparto la da y la cinta ajustada al peinado; los niños no llevan cinta.
+
+**Peinados**
+- **Atado atrás y coleta, con y sin entradas: valen.** Se leen como pelo atado para trabajar, no como casquete. Las entradas, solo en los mayores del reparto (MH_01, 49 años; MH_09, 45), como pide §2.4. Cambio (bajo): por delante el pelo sale demasiado peinado hacia atrás, en franjas paralelas; deja salir dos o tres mechones sueltos en las sienes y la nuca.
+- **Moño bajo: vale.** Está en la nuca y no en la coronilla, que es lo que pedía (§2.11: trenza o moño bajo para moler y cocinar). Cambio (bajo): que el moño sea algo menos redondo y apretado, con alguna punta suelta; hoy parece un moño de peluquería.
+- **Recogido bajo el manto: vale con cambios.** La pieza es solo lo que asoma: en el juego **nunca sale sin el manto o el paño encima** (§2.11, §3.6 de la biblia). Si alguna escena la deja sin manto, que use el moño bajo. Las sienes: los mechones grises que salen en abanico por delante de la oreja quedan bien como pelo que escapa, pero son demasiado rígidos y paralelos; hazlos menos y más finos.
+- **Trenza: vale.** Bien de espaldas. Que el arranque no sea tan alto: mejor desde la nuca.
+- **Suelto: vale con cambios (media).** Se ve una raya en medio limpia y recta, y §2.4 pide «nada de raya perfecta». Rómpela: raya torcida o sin raya, con el pelo cayendo a un lado.
+- **Suelto revuelto y sin cortar: valen.** Graso, enredado en las puntas; es lo que pide §2.4.
+- **Flequillo (niño): vale con cambios (media).** El corte de delante es recto y parejo, como de tijera de hoy. Hazlo desigual, con puntas de distinto largo, como pelo cortado a cuchillo o crecido.
+
+**Barbas**
+- **Corta desigual: vale con cambios (baja).** La forma vale (corta, con bigote, sin mejillas afeitadas). Hoy parece estropajo: menos densa en las mejillas altas y más oscura, con el borde irregular.
+- **Rala: vale.** Parches en barbilla y bigote, para los de 17–24 (§3.1, punto 2).
+- **Rasurado malo y sombra desigual: tienen sentido, pero en la piel (media).** Afeitarse en el Hierro es posible: hay navajas en la Europa de la Edad del Hierro, pero no he leído ninguna publicada del Noroeste, así que sigue [SIN VERIFICAR] (§2.12, nota de MH_09). Mantén las dos (una persona cada una), porque dan variedad y son lo que dice §2.4. Pero como tarjetas se leen como manchas o tiña. Pásalas al material de la piel (mapa de sombra de barba con zonas más largas y alguna marca de corte pequeña, sin sangre) y quita las tarjetas. Si en Unreal la piel no lo admite, deja tarjetas muy cortas y más oscuras que el pelo de la cabeza, nunca claras.
+
+**La cinta de lana (las tres)**
+- **Color: vale con cambios (media).** En la lámina la de la coleta sale naranja vivo y la del suelto, rosa. Los colores del reparto están bien (pardo rojizo apagado `#7e4230`, crudo `#b3a68c`, pardo `#6b4f37`…), pero el render los satura. El material debe dar el tono del reparto, mate, sin brillo, con un poco de pelusa de lana. Nada de rojo ni naranja limpios.
+- **Altura: vale.** En la frente, más baja detrás, por encima de las orejas.
+- **Nudo y puntas: vale con cambios (media).** El nudo detrás vale. Las puntas son dos tiras planas, largas hasta los hombros y rectas, como una cinta de kárate o un pañuelo de hoy. Que cuelguen solo unos 5–10 cm, más estrechas, con el extremo deshilachado o con un nudo, y que no sean del todo planas: un cordón o una tira tejida tiene grosor. No tengo paralelo publicado de cómo eran las puntas: [RECONSTRUCCIÓN] sobre la cinta de lana de la biblia (§2.7).
+
+**Para el códice:** «Peinados y barbas: reconstrucción. Estrabón dice que llevaban el pelo largo y que se lo ataban a la frente para combatir; cómo se lo recogían a diario y cómo se afeitaban no lo sabemos.»
+
 ## 3. Iria, el arte del portátil (27-12)
 
 **Para la sesión del portátil.** He revisado la rama `claude/pc-portatil` hasta `b8bb67e`: las seis láminas de `docs/capturas/unreal/` (`caras`, `ropa`, `xesta`, `hilar-y-recoger`, `monte-y-suelo` y `arboles-estaciones`), las notas de `tareas-pc.md`, `LethesPerson.cpp` (`Dress`, `PutOn`, `WearKnife`), `ropa_crear.py`, `gestos.json`, `estaciones_arboles.json` y `colores_juego.json`.
