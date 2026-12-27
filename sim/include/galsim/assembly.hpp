@@ -60,6 +60,7 @@ class NeighbourSystem;
 class PrestigeSystem;
 class MountainSystem;
 class ArrivalsSystem;
+class WeddingsSystem;
 struct Arrival;
 
 namespace assembly_code {
@@ -91,7 +92,8 @@ inline constexpr std::int8_t kJealous = 1;     // celosa
 inline constexpr std::int8_t kAsked = 2;       // pedida
 inline constexpr std::int8_t kAskedVariants = 3;
 inline constexpr std::int8_t kCarries = 5;     // lleva
-inline constexpr std::int8_t kWhichEnd = 6;    // a saved "cual" is below this (indicators 0-4, poles, the above)
+inline constexpr std::int8_t kPrepares = 6;    // prepara: the house that only helps to prepare a feast (R12, Iria)
+inline constexpr std::int8_t kWhichEnd = 7;    // a saved "cual" is below this (indicators 0-4, poles, the above)
 inline constexpr std::int8_t kNoWhich = -1;
 // Parameters of a proposal: p0..p2; p3 (params[3] of the order) is "insist".
 inline constexpr std::size_t kMaxProposalParams = 3;
@@ -344,6 +346,8 @@ public:
     // rule for the assembly and the text: `members` are the living members of
     // one house. kNobody if no one is of edad_minima_cabeza or more.
     PersonId head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const;
+    // 0012 §3 alone (head_of before P1795).
+    PersonId head_by_rule(const World& world, std::span<const PersonId> members, std::int64_t day) const;
     SettlementId player_settlement() const noexcept { return player_; }
 
     // Whether `day` is an assembly day of `settlement`: the first day of a
@@ -413,6 +417,10 @@ public:
     // The people from outside (ADR 0091, may be null): head_of never takes
     // whoever is «de fuera» in their first year (ArrivalsSystem::no_vote).
     void set_arrivals(const ArrivalsSystem* arrivals) noexcept { arrivals_ = arrivals; }
+    // P1795 (conflictos.md §18.15): the man who came by a wedding with a
+    // neighbour never heads the house of his wife while an adult of its blood
+    // would head it by 0012 §3 (head_of without him first).
+    void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
     // The 116, «darle sitio» (gente-de-fuera.md §4.2): how the houses of the
     // player's castro would vote `arrival` on `day` (an assembly day), with
     // its reasons (ArrivalsSystem::take_in_points), their weights and trust,
@@ -464,6 +472,7 @@ private:
     const NeighbourSystem* neighbours_ = nullptr;
     const MountainSystem* mountain_ = nullptr;
     const ArrivalsSystem* arrivals_ = nullptr;
+    const WeddingsSystem* weddings_ = nullptr;
     std::int32_t effective_trust(std::int32_t base, PersonId head) const noexcept;
     SettlementId player_ = kNoSettlement;
     std::vector<std::pair<PersonId, Traits>> known_;  // houses that took part, per member; sorted by id

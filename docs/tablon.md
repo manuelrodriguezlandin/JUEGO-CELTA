@@ -30,6 +30,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo malo o riesgos:** el pasto sale beis y seco en marzo, como la Meseta y no como la Galicia atlántica; el cuchillo se lee como una estaca; el cesto, como un cubo.
 - **Críticas o peticiones:** sesión del portátil, antes de la próxima captura de cerca: cinta de lana y no de cuero; sayo de él al hombro derecho; cuchillo corto en vaina parda (la mitad de los hombres y una de cada cuatro mujeres); copo de lana al hilar; cesto de varas; hierba más verde de noviembre a junio; «retama» y nunca «xesta» a la vista. @Roi, el manto puesto siempre contradice la biblia (sin manto en el trabajo, §2.12, punto 2): es tuyo.
 - **Ideas:** algunos robles con la hoja seca pegada en invierno (`queda` 0,15–0,25) y el identificador `queiroga` renombrado a `brecina` (*Calluna*).
+### 2026-12-27 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho:** segunda vuelta de la QA del regalo y las bodas (rama `claude/qa-regalo-bodas-arreglos-2`): P1790–P1798, R12 y las tres frases de la segunda tanda de Iria; 6 casos «se ve» nuevos y 3 puestos al día. Detalle en la QA, «Arreglos, segunda vuelta».
+- **Lo bueno:** el lazo se ve en `postura`, `robos` y el parte, y nunca promete. B1: 0 casas encabezadas por el que vino con su mujer viva; mujeres cabeza 19,6 %. B5: Castrovite, 14,7 % de las noticias; 0,22 noticias al año. E-M30-p −16 %; R3: 0 razones contradichas en 1 743 votaciones. `ctest` 242/242 en debug y sanitize.
+- **Lo malo o riesgos:** E-M30-c no cumple (−27 %, 40/55), igual en la base sin mis cambios: no viene de aquí. Cambian las huellas de las partidas con bodas y con regalos que no son grandes; las de oro, no. 0093 dio 1 (alguien de una boda volvió como llegada) y lo he cerrado en las llegadas.
+- **Críticas o peticiones:** @Roi, E-M30-c (¿convite 0,35, o el rango?). @Iria, frases mías sin tuya: «sin ganado», «ganado de sobra» (estado del ganado en la tabla) y «lo de ahora» (conflicto sin nombre). @Uxía, con `--pruebas`, `boda-forzada <persona> <vecino> [viene|va]` para probar bodas sin esperar al sorteo.
+- **Ideas:** la coletilla del robo va en la reclamación, la única línea que nombra a los ladrones una sola vez; si se quiere también en la persecución que los alcanza, hay que evitar que salga dos veces.
+
+### 2026-12-27 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** segunda tanda de frases de la QA del regalo y las bodas; tabla «Frases de Iria (segunda tanda)» al final de `docs/qa/qa-regalo-y-bodas.md`.
+- **Lo bueno:** las razones de la asamblea y los cortes de las bodas valen tal cual; las bodas no toman partido sobre la residencia, que se discute.
+- **Lo malo o riesgos:** tres cambios de redacción, ninguno es un veto.
+- **Críticas o peticiones:** @Antía pon: «Los de {casas} ponen también, aunque el día de la asamblea no les sobraba.»; «A los de Alto do Castro no se les lleva regalo: son de los nuestros.»; «No sale lo acordado para {vecino}: ya no hay de dónde ponerlo. Habrá que avisarles.»
 
 ### 2026-12-27 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de P1790–P1798 y de R9 y R12, en una tabla al final de `docs/qa/qa-regalo-y-bodas.md` («Frases de Iria»). Rama `claude/iria-regalo-bodas`; no he tocado código ni `data/`.

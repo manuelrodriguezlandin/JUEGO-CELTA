@@ -128,6 +128,8 @@ struct NeighbourParams {
     std::int32_t fame_low = 30;  // fama_baja
     Fixed theft_gift;  // robo_regalo (E4a, P1700: the bond of a gift, regalo_vuelta_dias of comida.json)
     Fixed theft_feast;  // robo_convite (P1700, the bond of a feast)
+    Fixed theft_gift_small;  // robo_regalo_pequeno (P1791: the bond of «un regalo pequeño»)
+    Fixed theft_gift_big;    // robo_regalo_grande (P1791: the bond of «un regalo grande»)
     std::int32_t theft_gap_days = 60;  // robo_dias_entre
     std::int32_t fame_initial = 50;  // fama_inicial
     std::int32_t fame_up = 10;  // fama_subir

@@ -18,6 +18,7 @@
 #include "galsim/mountain.hpp"
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
+#include "galsim/weddings.hpp"
 
 namespace galsim {
 
@@ -153,6 +154,7 @@ std::int8_t which_of(std::uint8_t reason, const json::Value* value) {
                    : text == "pedida_2" ? static_cast<std::int8_t>(kAsked + 1)
                    : text == "pedida_3" ? static_cast<std::int8_t>(kAsked + 2)
                    : text == "lleva"    ? kCarries
+                   : text == "prepara"  ? kPrepares
                                         : std::int8_t{-2};
         default:
             return value == nullptr ? kNoWhich : std::int8_t{-2};
@@ -523,6 +525,7 @@ AssemblyLoadResult assembly_from_json(const json::Value& document) {
         if (sign < 0) {  // P1750: the house asked for the 115 only says these against
             for (std::int8_t w = kAsked; w < kAsked + kAskedVariants && error.empty(); ++w) error = need_phrase(kSolidarity, w, sign);
             if (error.empty()) error = need_phrase(kSolidarity, kCarries, sign);
+            if (error.empty()) error = need_phrase(kSolidarity, kPrepares, sign);
         }
         if (error.empty()) error = need_phrase(kEffort, kNoWhich, sign);
         if (error.empty()) error = need_phrase(kTrust, kNoWhich, sign);
@@ -919,7 +922,9 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
                 reason.which = house.boldness >= Fixed::zero() ? kBold : kPrudent;
             } else if (best == kSolidarity) {
                 if (share_asked && terms[kSolidarity] < Fixed::zero()) {
-                    reason.which = only_carries ? kCarries : static_cast<std::int8_t>(kAsked + asked_said % kAskedVariants);
+                    // R12 (Iria): in a feast nothing is carried, it is prepared.
+                    const bool feast = give_out->cls == outside_code::kFeast;
+                    reason.which = only_carries ? (feast ? kPrepares : kCarries) : static_cast<std::int8_t>(kAsked + asked_said % kAskedVariants);
                     if (!only_carries) ++asked_said;
                 } else {
                     reason.which = house.generosity >= Fixed::zero() ? kGenerous : kJealous;
@@ -1448,6 +1453,23 @@ std::uint64_t AssemblySystem::state_hash() const noexcept {
 }
 
 PersonId AssemblySystem::head_of(const World& world, std::span<const PersonId> members, std::int64_t day) const {
+    // P1795: without the men who came by a wedding with a neighbour, if anyone else heads it.
+    if (weddings_ != nullptr && weddings_->any_came()) {
+        const std::span<const Person> everyone = world.people().all();
+        std::vector<PersonId> blood;
+        blood.reserve(members.size());
+        for (const PersonId id : members) {
+            if (everyone[id - 1].sex != Sex::Male || weddings_->wedding_partner(id) == kNobody) blood.push_back(id);
+        }
+        if (blood.size() != members.size() && !blood.empty()) {
+            const PersonId head = head_by_rule(world, blood, day);
+            if (head != kNobody) return head;
+        }
+    }
+    return head_by_rule(world, members, day);
+}
+
+PersonId AssemblySystem::head_by_rule(const World& world, std::span<const PersonId> members, std::int64_t day) const {
     const std::span<const Person> all = world.people().all();
     const AssemblyParams& p = data_.params;
     if (agenda_ == nullptr) return kNobody;

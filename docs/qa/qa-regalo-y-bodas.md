@@ -145,3 +145,52 @@ _27-12-2026, rama `claude/qa-regalo-bodas-arreglos`. Solo los fallos de código;
 **Frases nuevas [→ IRIA]:** «Nadie puede poner {cosa}: no hay de dónde.» / «Nadie puede poner la comida del convite: no hay de dónde.» (+ «No se lleva a la asamblea.»); «Sale porque las casas que dudan se ponen de tu lado.»; «Se aplaza: las casas que dudan no se ponen de tu lado.»; «Se aplaza porque las casas que dudan no se deciden.»; «No sale porque pesan más las casas que están en contra.»; «Los de {casas} ponen algo que el día de la asamblea no les sobraba.»; «se casa {X} con alguien de {grupo}, que viene a vivir con vosotros» y «se casa {X} y se va a vivir con {grupo}» (el corte de «dias»); «A Alto do Castro no se le lleva un regalo: son de los nuestros.» y «A los de Alto do Castro no se les convida: son de los nuestros.»; el texto de «ayuda regalo».
 
 **Queda:** R2 en el núcleo. Si la comida cambia entre la propuesta y la salida, sigue saliendo «nadie podía poner. Habrá que avisarles» (la frase es de Iria). La línea de R4 «ponen algo que…» no tiene caso «se ve»: no he encontrado una partida en que pase.
+
+## Frases de Iria (segunda tanda)
+
+Revisión del 27-12-2026 de las frases [→ IRIA] de «Arreglos (Antía)». Ninguna tiene anacronismos; los cambios son de claridad y concordancia.
+
+| Frase (dónde) | Veredicto | Frase final |
+|---|---|---|
+| «Nadie puede poner {cosa}: no hay de dónde.» + «No se lleva a la asamblea.» (`outside_text.cpp` 190) | Vale | Igual. |
+| «Nadie puede poner la comida del convite: no hay de dónde.» (189) | Vale | Igual. |
+| «Sale porque las casas que dudan se ponen de tu lado.» (`text_game.cpp` 2586) | Vale | Igual. |
+| «Se aplaza: las casas que dudan no se ponen de tu lado.» (2591) | Vale | Igual (se distingue bien de la siguiente). |
+| «Se aplaza porque las casas que dudan no se deciden.» (2592) | Vale | Igual. |
+| «No sale porque pesan más las casas que están en contra.» (2595) | Vale | Igual. |
+| «Los de {casas} ponen algo que el día de la asamblea no les sobraba.» (`outside_text.cpp` 418, 431) | Vale con cambios | «Los de {casas} ponen también, aunque el día de la asamblea no les sobraba.» («algo» suena a que ponen otra cosa). |
+| Corte de «dias»: «se casa {X} con alguien de {grupo}, que viene a vivir con vosotros» (`weddings_text.cpp` 315) | Vale | Igual. Neutra sobre la residencia tras la boda, que es [DEBATIDO]. |
+| Corte de «dias»: «se casa {X} y se va a vivir con {grupo}» (321) | Vale | Igual. |
+| «A Alto do Castro no se le lleva un regalo: son de los nuestros.» (`outside_text.cpp` 264) | Vale con cambios | «A los de Alto do Castro no se les lleva regalo: son de los nuestros.» (concordancia: el sujeto de «son» es la gente, no el lugar; y queda paralela a la del convite). |
+| «A los de Alto do Castro no se les convida: son de los nuestros.» (265) | Vale | Igual. |
+| Texto de «ayuda regalo» (`give_out_help`, `outside_text.cpp` 109) | Vale | Igual. Los kilos son convención de la interfaz, no del habla de los personajes. |
+| «No sale lo acordado para {vecino}: nadie podía poner. Habrá que avisarles.» (397) | Vale con cambios | «No sale lo acordado para {vecino}: ya no hay de dónde ponerlo. Habrá que avisarles.» («ya» cubre el caso de que la comida cambie entre la asamblea y la salida, y no contradice lo que dijo el sondeo). |
+
+## Arreglos, segunda vuelta (Antía)
+
+_27-12-2026, rama `claude/qa-regalo-bodas-arreglos-2`, con las decisiones de Roi (P1790–P1798) y las frases de Iria (las dos tandas). Cada arreglo tiene su caso «se ve» en `sim/tests/guiones/se_ve/`._
+
+| # | Qué se ha hecho | Caso «se ve» |
+|---|---|---|
+| P1790, P1794 (R1) | El lazo se ve. En `postura` y en `robos`, mientras dura: «Les llevasteis un regalo pequeño en otoño: hasta el otoño que viene se lo pensarán antes de robaros.» (convite: «Vinieron a comer aquí…» y, solo si alguien de Castrolandín puede casarse fuera, «…, y se habla de bodas con ellos»). Con un conflicto abierto con ellos: «El regalo no os ata mientras siga lo del robo a la casa de Vecius.». En el parte: «Este año les costará más robaros.» al entregar (convite: «…, y se ha hablado de bodas.», con la misma condición), «Ha pasado un año desde el regalo a los de abajo: ya no os deben nada.» al acabar (bloque 4; no sale si se renueva o si no lo devuelven), «Lo del regalo ya no les ata.» tras «no han devuelto el regalo», y «Se ha hablado de bodas con los de abajo.» entre 3 y 7 días tras el convite. La coletilla «Y eso que les llevasteis un regalo.» / «Y eso que vinieron a comer aquí.» va en la reclamación del robo, que es la línea que los nombra, una vez por robo y solo si esa noche el lazo valía (sin otro conflicto abierto con ellos). Nunca «no os robarán». Con `--pruebas`: «lazo x 0,80, quedan 362 días». | `regalo_lazo`, `regalo_convite`, `regalo_robo` |
+| P1795 (B1) | `AssemblySystem::head_of` prueba primero la casa sin los hombres que vinieron por una boda con un vecino; si así hay cabeza por 0012 §3, es esa. La línea de la boda, con las frases de Iria: «Se casan Acca, que lleva su casa, y Nicer [190], de los de la otra ladera (Xinzo): él viene a vivir con ella.» (o «de la casa de {cabeza de antes}, …: él viene a vivir con ellos.»). | `boda_casa_antes` (semilla 18: «Casa de Acca» en `gente`) |
+| P1797 (B5) | Cada par de vecinos pesa el menor de sus dos `peso_boda`; `boda_entre_vecinos_anio` 0,03 → 0,04. Las tres formas de Iria, elegidas por el día. | `boda_casa_antes` (salen las tres) |
+| P1792, P1793 (R5, R6, R2, R3) | La tabla da siempre una cantidad («menos de 5 kg de cebada» por debajo del primer escalón; «algo» ya no es cantidad en la tabla, la salida ni la vuelta), la cabecera «(cuánto pone de lo que le sobra · cuánto es)», el estado de la cosa pedida («ganado para un año malo», «ganado de sobra») y los cuatro «nada: …» de Iria («no le sobra cebada», «no le sobran ovejas», «van justos/escasos», «con lo de las demás basta», «no tiene brazos libres»). «no se le pide» ya no sale. R3 se comprueba en `--e4`. | `regalo_lazo`, `regalo` |
+| P1791 (R8) | «un regalo pequeño / un buen regalo / un regalo grande»: «Para los de abajo sería un regalo grande.» en el sondeo y la víspera; «Sale menos de lo acordado: hoy no sobraba tanto; para los de abajo es un regalo pequeño.» si baja de escalón; y en `postura`. El lazo según el tamaño: `robo_regalo_pequeno` 0,8 y `robo_regalo_grande` 0,5 (nuevos en `vecinos.json`, con su gemela en el validador) y `robo_regalo` 0,6 para el bueno; el convite sigue en 0,4. Una sola regla del tamaño: `outside_rules::size`. | `regalo_lazo` |
+| P1796 (B4) | Con `llevar`: «Hoy viene a vivir contigo Tridia [153], de los de abajo: os casáis.» al alba; «Hoy te vas con los de abajo: te has casado allí.» (y «Te llevas …») por la noche, y al día siguiente «Ya no llevas a Reburrus [7]: vive con los de abajo.». | `boda_llevar_viene`, `boda_llevar_va` |
+| P1798 | La boda de uno de los nuestros es la primera del bloque 3 y nunca se junta (`news_group::kWedding`); «Ya tenemos parientes allí.» en la primera con cada vecino, detrás de «Desde el convite se hablaba de ello.» si la hubo; la ficha de quien se queda: «Se casó con Medama [160], de los de abajo (Meira, «O Castelo»), este año.» (o «…, que ya murió.»). | `regalo_convite`, `boda_casa_antes` |
+| R12 | «No es mucho, pero también cuesta prepararlo.» (frase nueva `prepara` en `asamblea.json`, para la casa que solo ayuda a preparar el convite). | `regalo_convite_preparar` |
+| Frases de Iria, segunda tanda | «ponen también, aunque el día de la asamblea no les sobraba», «A los de Alto do Castro no se les lleva regalo: son de los nuestros.» y «ya no hay de dónde ponerlo. Habrá que avisarles.». | `regalo_ayuda`, `regalo_nadie` |
+
+**Para las pruebas:** con `--pruebas`, `boda-forzada <persona> <vecino> [viene|va]` casa mañana al alba a esa persona, si puede (no se guarda ni se repite, como `robo-forzado`; la copia de `llevar` también la tiene). Los casos de las bodas ya no dependen de que el sorteo caiga en un día.
+
+**Medidas (release):**
+- `galsim_conflict_criteria --bodas --semillas 100 --anios 50 --pares 30 --convite 0`: B1 0 casas encabezadas por el que vino con su mujer viva y brazo; mujeres cabeza 19,6 % (17,5 % sin bodas); B5 1 117 noticias, 0,22 al año, Castrovite 14,7 %, la forma más dicha 34 %; CF18 0,093 al año; CF18b–CF18g, GF2, GF10 y 0093 cumplen. H1.4 con bodas y llegadas da AVISO con 30 pares (28 de 30, Wilson 79–98 %).
+- 0093 dio 1 al principio: alguien que vino por una boda acabó en Alto do Castro y volvió como llegada por parentesco (semilla 3007). Ahora las llegadas nunca toman a nadie de una boda (`ArrivalsSystem::set_weddings`) y da 0.
+- `galsim_economy_criteria --e4 --semillas 60 --pares 20`: E-M30 −24 % (42/55, igual que antes, porque la tanda «regala» da un regalo grande, 0,5); E-M30-p −16 % (46/55); R3 0 de 1 743 votaciones; AS1, AP1–AP8, E-M31, E-M32, E-M36 y E-M37 cumplen. **E-M30-c no cumple: −27 % (40/55; pide de −28 a −45)**, igual en la base de esta rama sin mis cambios (9e275f6), así que no viene de aquí; en el ADR 0092 daba −30 % (38/54).
+
+**Pruebas:** `ctest` 242 de 242 en `debug` y en `sanitize` (ASan/UBSan); `python3 tools/validar_datos.py`, válidos.
+
+**Huellas.** Las de oro no cambian. Cambian las partidas con bodas (quién encabeza, las bodas entre vecinos con otra probabilidad) y las que tienen un regalo que no es grande (el lazo de 0,5 pasa a 0,8 o 0,6). Ninguna partida guardada cambia de formato.
+
+**Queda:** con ganado, una casa puede salir «ganado de sobra · nada: no le sobran cerdos» (el estado y lo que puede dar de esa especie se cuentan distinto: por cabezas enteras sobre la raya J). No lo he visto con ovejas ni con grano, que es lo que pide el criterio.

@@ -288,6 +288,8 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.demography->set_weddings(setup.weddings);
     setup.neighbours->set_weddings(setup.weddings);
     setup.conflicts->set_weddings(setup.weddings);
+    setup.assembly->set_weddings(setup.weddings);  // P1795
+    setup.arrivals->set_weddings(setup.weddings);  // 0093
     return setup;
 }
 

@@ -1,0 +1,6 @@
+# QA regalo R12 (semilla 42, 21-IX-300): en el convite, la casa que solo ayuda a preparar la comida dice «cuesta prepararlo», no «llevarlo».
+dia 200
+dia 200
+dia 200
+proponer convite meira insistir
+dia

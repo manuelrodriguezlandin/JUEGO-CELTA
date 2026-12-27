@@ -47,6 +47,7 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/arrivals.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
@@ -118,7 +119,35 @@ struct Run {
     std::uint64_t seed = 0;
     std::int32_t year_out = -1;
     std::int64_t arrival_in = 0, arrival_out = 0;  // people moved in by an arrival (asking to stay) and back out
+    // P1795 (conflictos.md §18.15): the houses at the start of each year: how many, headed by a woman,
+    // headed by a man who came by a wedding with his wife alive in the house and brazo (must be 0).
+    std::int64_t houses = 0, women_heads = 0, came_heads = 0;
+    // P1797: the news of weddings between two neighbours: all, with Castrovite, by the form of the day (day % 3).
+    std::int64_t between_news = 0, between_cv = 0;
+    std::array<std::int64_t, 3> between_form{};
 };
+
+// P1795: the heads of the houses of Castrolandín today.
+void tally_heads(const World& world, const FoundingSetup& s, Run& r) {
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<PersonId> houses = provisional_households(world, s.agenda->data().params, s.demography, today);
+    const std::span<const Person> all = world.people().all();
+    std::map<PersonId, std::vector<PersonId>> by_house;
+    for (const PersonId id : world.people().living()) {
+        if (all[id - 1].home == s.founded && houses[id - 1] != kNobody) by_house[houses[id - 1]].push_back(id);
+    }
+    const Fixed brazo = s.assembly->data().params.arms_min_strength;
+    for (const auto& [house, members] : by_house) {
+        const PersonId head = s.assembly->head_of(world, members, today);
+        if (head == kNobody) continue;
+        ++r.houses;
+        if (all[head - 1].sex == Sex::Female) ++r.women_heads;
+        if (s.weddings == nullptr || all[head - 1].sex != Sex::Male) continue;
+        const PersonId wife = s.weddings->wedding_partner(head);
+        if (wife == kNobody || all[wife - 1].is_dead() || std::find(members.begin(), members.end(), wife) == members.end()) continue;
+        if (s.agenda->data().capacity_for(People::age_years(all[wife - 1], today), Effort::Strength) >= brazo) ++r.came_heads;
+    }
+}
 
 FoundingOptions options_of(bool arrivals, bool weddings) {
     FoundingOptions o;
@@ -186,6 +215,7 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
     std::int64_t next_feast = start + 30;
     for (std::int64_t day = start; day < end; ++day) {
         if ((day - start) % kDaysPerYear == 0) {
+            if (day > start) tally_heads(world, s, r);
             const std::int64_t n = living_here();
             r.living_min = std::min(r.living_min, n);
             r.living_max = std::max(r.living_max, n);
@@ -350,7 +380,16 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
         for (const Arrival& x : s.arrivals->arrivals()) {
             if (x.cause == arrival_code::kOrphan) continue;
             r.people_requests += static_cast<std::int64_t>(x.members.size());
-            for (const PersonId m : x.members) r.both += w.wedding_of(m) != nullptr ? 1 : 0;
+            for (const PersonId m : x.members) {
+                const Wedding* wd = w.wedding_of(m);
+                if (wd == nullptr) continue;
+                ++r.both;
+                // Who it is, for the report (0093 must be 0).
+                std::printf("      0093: semilla %llu, %u (llegada del día %lld, causa %u; boda del día %lld, %s, %s)\n",
+                            static_cast<unsigned long long>(seed), static_cast<unsigned>(m), static_cast<long long>(x.day),
+                            static_cast<unsigned>(x.cause), static_cast<long long>(wd->day), wd->person == m ? "el nuestro" : "quien vino",
+                            wd->comes ? "viene" : "se va");
+            }
         }
     }
     for (const PersonId id : world.people().living()) {
@@ -386,6 +425,14 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, bool weddings, i
         }
     }
     for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) r.kinship_end[c] = s.neighbours->state(c).kinship;
+    for (const Event& e : world.events().between(start, now)) {
+        if (e.kind != event_kind::kNeighbourMarriage || e.subject != 0 || !wedding_value::between_of(e.value)) continue;
+        ++r.between_news;
+        if (wedding_value::neighbour_of(e.value) == neighbour_code::kCastrovite || wedding_value::groom_of(e.value) == neighbour_code::kCastrovite) {
+            ++r.between_cv;
+        }
+        ++r.between_form[static_cast<std::size_t>(e.day % 3)];
+    }
     r.stats = w.stats();
     r.ok = true;
     return r;
@@ -429,6 +476,12 @@ void add(Run& t, const Run& r) {
     t.deaths += r.deaths;
     t.death_age_days += r.death_age_days;
     t.absurd += r.absurd;
+    t.houses += r.houses;
+    t.women_heads += r.women_heads;
+    t.came_heads += r.came_heads;
+    t.between_news += r.between_news;
+    t.between_cv += r.between_cv;
+    for (std::size_t i = 0; i < 3; ++i) t.between_form[i] += r.between_form[i];
     t.stats.months += r.stats.months;
     t.stats.may += r.stats.may;
     t.stats.hits += r.stats.hits;
@@ -617,6 +670,24 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
                                            static_cast<double>(total.people_unions_in + total.people_unions_out));
                     return verdict(g >= 0.3 && g <= 1.0);
                 }());
+    {
+        // P1795: the man who came by a wedding never heads while his wife lives and is brazo; women heads 10-30 % (0012 §3).
+        const double women = 100 * ratio(static_cast<double>(total.women_heads), static_cast<double>(total.houses));
+        std::printf("B1    casas encabezadas por el que vino a casarse con su mujer viva y brazo: %lld (0) · %s; casas encabezadas por "
+                    "mujeres %lld de %lld = %.1f %% (10-30 %%; 0012 §3) · %s\n",
+                    static_cast<long long>(total.came_heads), verdict(total.came_heads == 0), static_cast<long long>(total.women_heads),
+                    static_cast<long long>(total.houses), women, verdict(women >= 10 && women <= 30));
+        // P1797: the news of weddings between two neighbours, by nearness.
+        const double cv = 100 * ratio(static_cast<double>(total.between_cv), static_cast<double>(total.between_news));
+        const double per_year = ratio(static_cast<double>(total.between_news), castro_years);
+        std::int64_t top = 0;
+        for (const std::int64_t f : total.between_form) top = std::max(top, f);
+        const double top_pct = 100 * ratio(static_cast<double>(top), static_cast<double>(total.between_news));
+        std::printf("B5    noticias de bodas entre vecinos: %lld, %.2f al año (0,1-0,3) · %s; con Castrovite %lld = %.1f %% (5-20 %%) · %s; "
+                    "la forma más dicha %.0f %% (<= 50 %%) · %s\n",
+                    static_cast<long long>(total.between_news), per_year, verdict(per_year >= 0.1 && per_year <= 0.3),
+                    static_cast<long long>(total.between_cv), cv, verdict(cv >= 5 && cv <= 20), top_pct, verdict(top_pct <= 50));
+    }
     std::printf("0093  personas a la vez llegada y boda: %lld (0) · %s\n", static_cast<long long>(total.both), verdict(total.both == 0));
     {
         std::printf("CF18i parentesco al final (media):");
@@ -648,6 +719,9 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
                     "hombres de 46 o más que nunca tuvieron pareja: %lld de %lld con, %lld de %lld sin\n",
                     single_w, single_n, verdict(single_w < single_n), static_cast<long long>(t_wa.men_never),
                     static_cast<long long>(t_wa.men_old), static_cast<long long>(t_na.men_never), static_cast<long long>(t_na.men_old));
+        std::printf("      B1 sin bodas: casas encabezadas por mujeres %lld de %lld = %.1f %% (con bodas, arriba)\n",
+                    static_cast<long long>(t_na.women_heads), static_cast<long long>(t_na.houses),
+                    100 * ratio(static_cast<double>(t_na.women_heads), static_cast<double>(t_na.houses)));
         const double cous_w = 100 * ratio(static_cast<double>(t_wa.cousin_births), static_cast<double>(t_wa.births));
         const double cous_n = 100 * ratio(static_cast<double>(t_na.cousin_births), static_cast<double>(t_na.births));
         std::printf("CF18g nacidos de primos hermanos: con bodas %lld de %lld = %.2f %%, sin %lld de %lld = %.2f %% (0-5 %%, 1-3 el objetivo; "

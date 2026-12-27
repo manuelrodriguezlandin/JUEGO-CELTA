@@ -1977,6 +1977,7 @@ void TextGame::report(std::ostream& final_out) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
         news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i], child_line[i] != 0, same[i]});
+        news.back().lead = info[i].group == news_group::kWedding;  // P1798
     }
     join_news(news, info);  // P1298
     // P1451: the lines of one theft go together, in the highest block of theirs, by date.
@@ -2000,6 +2001,7 @@ void TextGame::report(std::ostream& final_out) {
     // P1297: by block, and inside each by day (the order the events came in).
     std::stable_sort(news.begin(), news.end(), [&](const NewsLine& a, const NewsLine& b) {
         if (a.block != b.block) return a.block < b.block;
+        if (a.lead != b.lead) return a.lead;  // P1798: the weddings first in their block
         if (key_day(a) != key_day(b)) return key_day(a) < key_day(b);
         if (a.story != b.story) return a.story < b.story;
         if (a.day != b.day) return a.day < b.day;
@@ -4234,6 +4236,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "robo-forzado" && options_.details) {
         theft_test_hook(rest, out);
+        return true;
+    }
+    if (command == "boda-forzada" && options_.details) {
+        wedding_test_hook(rest, out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {

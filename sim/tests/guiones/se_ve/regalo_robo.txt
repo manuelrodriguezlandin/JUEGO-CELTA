@@ -1,0 +1,12 @@
+# QA regalo P1790 (semilla 42, --pruebas): los de abajo roban durante el lazo del regalo: su reclamación lo dice una vez, y postura dice que el regalo no ata mientras siga lo del robo.
+dia 200
+dia 200
+dia 200
+proponer regalo meira 80 cebada insistir
+dia
+dia
+robo-forzado 39 vecino 2
+dia
+perseguir dejar
+dia
+postura

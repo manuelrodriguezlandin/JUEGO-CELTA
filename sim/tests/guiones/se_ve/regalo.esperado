@@ -1,7 +1,7 @@
 E4a (ADR 0092): la 115 en El común. El menú la ofrece con los vecinos; el sondeo y la propuesta dicen lo que pone cada casa con palabras (P1499; Iria §19.16); la asamblea la aplica; el parte del día de salir dice quién puso, quién no y quién lleva la cesta, y que llegó. Con los vecinos encendidos, como el jugador.
 + para_fuera · Lo que se pone para fuera
 + Hace falta: unos 80 kg de cebada. Con lo que sobra no llega: faltarían
-+ Lo que pone cada casa:
++ Lo que pone cada casa (cuánto pone de lo que le sobra · cuánto es):
 + · justo por ahora · nada: van justos
 + · brazos · uno lleva la carga
 + · para un año malo · mucho ·
@@ -10,13 +10,17 @@ E4a (ADR 0092): la 115 en El común. El menú la ofrece con los vecinos; el sond
 + Para el regalo a los de abajo (Meira), con lo que sobra no llega: faltarían
 + Para el regalo a los de abajo (Meira) han puesto: Deocena, unos 20 kg de cebada;
 + no ponen: llevan la carga.
-+ Sale menos de lo acordado: hoy no sobraba tanto.
++ Sale menos de lo acordado: hoy no sobraba tanto
 + Sale el regalo para los de abajo: unos 20 kg de cebada. Lo llevan dos.
 + Los nuestros vuelven de Meira. Han dejado el regalo; los de abajo lo han recibido bien.
 + Han venido los de abajo (Meira) con un regalo, por lo que les llevamos en otoño:
 + Se reparte entre las casas que pusieron.
 - Esta versión todavía no la aplica
 ~ precio|vender|comprar|mercado|negocio|ganancia|alianza|jefe
-+ · suficiente · nada: no les sobra
++ · suficiente · nada: no le sobra cebada
+QA regalo P1792: siempre una cantidad, sin «no se le pide»; P1790: lo que gana el regalo, en el parte.
+- algo de cebada
+- no se le pide
++ Este año les costará más robaros.
 + no ponen: no les sobra.
 - no ponen grano

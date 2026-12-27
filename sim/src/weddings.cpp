@@ -334,8 +334,11 @@ void WeddingsSystem::between(World& world) {
             if (data.neighbours[b].kind != neighbour_code::kCastro || !neighbours_->exists(world, b, year)) continue;
             const std::int32_t distrust = conflicts ? conflicts_->distrust_pair(a, b) : neighbours_->pair_distrust(a, b);
             if (distrust >= np.marriage_distrust_max) continue;
+            // P1797 (conflictos.md §18.15): each pair weighs the lesser of its two peso_boda (the near ones 1, Castrovite 0.2).
+            const Fixed weight = std::min(data.neighbours[a].marriage_weight, data.neighbours[b].marriage_weight);
+            if (weight <= Fixed::zero()) continue;
             Rng rng = world.stream(stream_key(kPurposeBetween, std::uint64_t{a} * 16 + b, static_cast<std::uint64_t>(today)));
-            if (!rng.chance(month)) continue;
+            if (!rng.chance(month * weight)) continue;
             const bool hers_a = rng.chance(Fixed::ratio(1, 2));  // the sex, at random (Iria §18.12)
             const std::int32_t kin = std::min(100, neighbours_->pair_kinship(a, b) + np.kinship_marriage);
             world.record_event(event_kind::kNeighbourMarriage, 0, 0,

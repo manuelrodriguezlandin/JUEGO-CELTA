@@ -28,6 +28,8 @@
 #include "galsim/food.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
+#include "galsim/weddings.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -257,6 +259,9 @@ bool TextGame::rebuild_copy() {
     }
     if (!copy_->load(real_bytes_)) return false;
     for (const OrderRequest& r : decisions_) (void)copy_->submit_order(r);
+    if (forced_wedding_.day == world_.days_elapsed() && copy_systems_.weddings != nullptr) {
+        copy_systems_.weddings->force_wedding_for_test(forced_wedding_.person, forced_wedding_.neighbour, forced_wedding_.comes);
+    }
     std::size_t needs_index = copy_->system_count();
     for (std::size_t i = 0; i < copy_->system_count(); ++i) {
         if (copy_->system_name(i) == "needs") needs_index = i;
@@ -1296,8 +1301,14 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
             life_relay(out, gone, housemates);  // P1191 (§5.8)
             return;
         }
-        out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
-            << " Vuelves a la vista de organizador.\n";
+        const Wedding* gone = me.is_dead() ? nullptr : wedding_of_person(led_);
+        if (gone != nullptr && !gone->comes && gone->person == led_ && neighbours_ != nullptr) {
+            // P1796 (Iria): as «soltar».
+            out << "Ya no llevas a " << name_of(led_) << ": vive con " << neighbours_->neighbours().neighbours[gone->neighbour].speech << ".\n";
+        } else {
+            out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
+                << " Vuelves a la vista de organizador.\n";
+        }
         led_ = kNobody;
         report(out);
         return;

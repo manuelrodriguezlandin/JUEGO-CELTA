@@ -268,9 +268,33 @@ Fixed NeighbourSystem::bond_factor(std::uint8_t code, std::int64_t day) const no
     // Stored as the day + 1 (0: none), so that a zeroed table has no bond.
     const auto bound = [&](std::int64_t from1) { return from1 > 0 && day >= from1 - 1 && day - (from1 - 1) < span; };
     Fixed f = Fixed::one();
-    if (bound(bond_gift_[code])) f = std::min(f, data_.params.theft_gift);
+    if (bound(bond_gift_[code])) f = std::min(f, gift_factor(bond_size_[code]));
     if (bound(bond_feast_[code])) f = std::min(f, data_.params.theft_feast);
     return f;
+}
+
+// P1791: the bond of a gift by its size.
+Fixed NeighbourSystem::gift_factor(std::uint8_t size) const noexcept {
+    return size == outside_rules::kSmall ? data_.params.theft_gift_small
+           : size == outside_rules::kBig ? data_.params.theft_gift_big
+                                         : data_.params.theft_gift;
+}
+
+NeighbourSystem::Bond NeighbourSystem::bond_of(std::uint8_t code, std::int64_t day) const noexcept {
+    Bond b;
+    if (code >= neighbour_code::kCount || food_ == nullptr || !food_->outside()) return b;
+    const std::int64_t span = food_->data().params.gift_back_days;
+    const auto bound = [&](std::int64_t from1) { return from1 > 0 && day >= from1 - 1 && day - (from1 - 1) < span; };
+    const bool gift = bound(bond_gift_[code]);
+    const bool feast = bound(bond_feast_[code]);
+    if (!gift && !feast) return b;
+    const bool take_feast = feast && (!gift || data_.params.theft_feast <= gift_factor(bond_size_[code]));
+    b.cls = take_feast ? outside_code::kFeast : outside_code::kGift;
+    b.day = (take_feast ? bond_feast_[code] : bond_gift_[code]) - 1;
+    b.size = take_feast ? outside_rules::kGood : bond_size_[code];
+    b.last = b.day + span - 1;
+    b.open = grievance(code);
+    return b;
 }
 
 // The events 106 and 107 of our castro between `from` and `to` (inclusive),
@@ -283,6 +307,10 @@ void NeighbourSystem::read_bonds(const World& world, std::int64_t from, std::int
             const outside_value::Delivery d = outside_value::delivery_of(e.value);
             if (d.neighbour >= neighbour_code::kCount) continue;
             (d.cls == outside_code::kFeast ? bond_feast_ : bond_gift_)[d.neighbour] = e.day + 1;
+            if (d.cls != outside_code::kFeast) {
+                const FoodParams& fp = food_->data().params;
+                bond_size_[d.neighbour] = outside_rules::size(d.days_x10, fp.gift_days_small, fp.gift_days_big);
+            }
         } else if (e.kind == event_kind::kNeighbourGives && outside_value::gives_what(e.value) == outside_code::kNoReturn) {
             const std::uint8_t n = outside_value::gives_neighbour(e.value);
             if (n >= neighbour_code::kCount) continue;
@@ -295,6 +323,7 @@ void NeighbourSystem::read_bonds(const World& world, std::int64_t from, std::int
 void NeighbourSystem::after_load(const World& world) {
     bond_gift_.fill(0);
     bond_feast_.fill(0);
+    bond_size_.fill(0);
     if (!enabled_ || food_ == nullptr || !food_->outside()) return;
     const std::int64_t today = world.days_elapsed();
     read_bonds(world, today - food_->data().params.gift_back_days - 1, today);
