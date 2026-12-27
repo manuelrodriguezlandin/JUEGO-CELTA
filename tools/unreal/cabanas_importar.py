@@ -214,6 +214,74 @@ def allow_use(material, usage):
         mel.set_material_usage(material, value)
 
 
+# The grain of each surface, from UV0 (metres; on a post or a branch V goes along it): how many ridges in a metre across
+# and along, how much they change the colour and how deep they look.
+GRAIN = {
+    "madera": (55.0, 3.0, 0.55, 0.5), "corteza": (46.0, 5.0, 0.45, 0.9), "varas": (70.0, 5.0, 0.6, 0.4), "barro": (11.0, 13.0, 0.4, 0.5),
+    "cubierta": (85.0, 5.0, 1.0, 0.9), "paja_vieja": (85.0, 5.0, 0.9, 0.9), "piedra": (13.0, 11.0, 0.6, 0.9), "tierra": (17.0, 15.0, 0.6, 0.7),
+    "ramaje": (60.0, 8.0, 0.5, 0.7), "cesped": (45.0, 30.0, 0.9, 0.9), "cesteria": (60.0, 45.0, 0.6, 0.8), "cuerda": (90.0, 40.0, 0.5, 0.5),
+    "lana_tejida": (170.0, 150.0, 0.35, 0.3), "piel": (90.0, 30.0, 0.5, 0.4), "cuero": (30.0, 26.0, 0.3, 0.2),
+    "pelo": (26.0, 75.0, 0.45, 0.25), "lana": (34.0, 38.0, 0.75, 1.0),
+}
+GRAIN_CODE = """
+#define CELL(I) frac(sin(dot((I) - 289.0 * floor((I) / 289.0), float2(12.9898, 78.233))) * 4375.8545)
+float seen = saturate(1.5 - max(fwidth(UV.x) * Grano.x, fwidth(UV.y) * Grano.y));
+float h[3];
+for (int k = 0; k < 3; ++k)
+{
+    float2 q = UV * Grano.xy + float2(k == 1, k == 2) * 0.35;
+    float sum = 0.0;
+    float share = 0.6;
+    for (int o = 0; o < 2; ++o)
+    {
+        float2 i = floor(q);
+        float2 f = q - i;
+        f = f * f * (3.0 - 2.0 * f);
+        sum += share * lerp(lerp(CELL(i), CELL(i + float2(1, 0)), f.x), lerp(CELL(i + float2(0, 1)), CELL(i + float2(1, 1)), f.x), f.y);
+        q = q * 2.17 + 17.3;
+        share = 0.4;
+    }
+    h[k] = sum;
+}
+float2 slope = float2(h[0] - h[1], h[0] - h[2]) * Grano.w * seen * 1.6;
+return float4(slope, 1.0, 1.0 + (h[0] - 0.5) * Grano.z * lerp(0.25, 1.0, seen));
+"""
+
+
+def add_grain(material, x, y):
+    """The grain of GRAIN on a master: connects its normal and returns the factor for the colour."""
+    mel = unreal.MaterialEditingLibrary
+    node = expression(material, unreal.MaterialExpressionCustom, x, y)
+    node.set_editor_property("code", GRAIN_CODE.strip())
+    node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    rows = []
+    for name in ("UV", "Grano"):
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", name)
+        rows.append(row)
+    node.set_editor_property("inputs", rows)
+    connect(expression(material, unreal.MaterialExpressionTextureCoordinate, x - 300, y), "", node, "UV")
+    how = parameter(material, unreal.MaterialExpressionVectorParameter, "Grano", unreal.LinearColor(20.0, 20.0, 0.0, 0.0), x - 300, y + 150)
+    connect(how, "RGBA", node, "Grano")
+    masks = []
+    for channels in ("rgb", "a"):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, x + 250, y + 100 * len(masks))
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(node, "", mask, "")
+        masks.append(mask)
+    normal = expression(material, unreal.MaterialExpressionNormalize, x + 450, y)
+    connect(masks[0], "", normal, "VectorInput")
+    if not mel.connect_material_property(normal, "", unreal.MaterialProperty.MP_NORMAL):
+        raise Failure("the grain has no normal")
+    return masks[1]
+
+
+def set_grain(instance, slot):
+    if slot in GRAIN:
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(instance, "Grano", unreal.LinearColor(*GRAIN[slot]))
+
+
 def make_master():
     path = MATERIALS + "/" + MASTER
     if unreal.EditorAssetLibrary.does_asset_exist(path):
@@ -248,7 +316,10 @@ def make_master():
     connect(var, "", k, "B")
     tinted = expression(material, unreal.MaterialExpressionMultiply, -800, -200)
     connect(colour, "", tinted, "A")
-    connect(k, "", tinted, "B")
+    grained = expression(material, unreal.MaterialExpressionMultiply, -900, -120)
+    connect(k, "", grained, "A")
+    connect(add_grain(material, -1700, 700), "", grained, "B")
+    connect(grained, "", tinted, "B")
     mud = expression(material, unreal.MaterialExpressionConstant3Vector, -800, 0)
     mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
     base = expression(material, unreal.MaterialExpressionLinearInterpolate, -600, -100)
@@ -414,6 +485,7 @@ def make_instance(master, slot):
     rgb, rough = SLOT_LOOK.get(slot, ((0.2, 0.15, 0.1), 0.9))
     mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    set_grain(mi, slot)
     unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
     return mi
 
@@ -977,6 +1049,24 @@ def make_trees():
     return arboles_crear.make(globals())
 
 
+def make_turf():
+    """The grass, the dead leaves and the heather at one's feet (suelo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import suelo_crear
+    return suelo_crear.make(globals())
+
+
+def make_clothes():
+    """The clothes and the hair of the people (ropa_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import ropa_crear
+    return ropa_crear.make(globals())
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1377,11 +1467,12 @@ def ensure_sockets(mesh, grips, problems):
 def make_animal_master():
     """Opaque, used with skeletal meshes: mix(Color, ColorClaro, B) * (1 - 0.65 R), then mud by G."""
     path = MATERIALS + "/" + ANIMAL
-    if unreal.EditorAssetLibrary.does_asset_exist(path):
-        unreal.EditorAssetLibrary.delete_asset(path)
-    tools = unreal.AssetToolsHelpers.get_asset_tools()
-    material = tools.create_asset(ANIMAL, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     mel = unreal.MaterialEditingLibrary
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        material = unreal.load_asset(path)  # in place: the coats and their meshes keep it
+        mel.delete_all_material_expressions(material)
+    else:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(ANIMAL, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     try:
         material.set_editor_property("used_with_skeletal_mesh", True)
     except Exception as error:  # noqa: BLE001
@@ -1406,7 +1497,10 @@ def make_animal_master():
     connect(vc, "R", dark, "Alpha")
     tinted = expression(material, unreal.MaterialExpressionMultiply, -900, -100)
     connect(light, "", tinted, "A")
-    connect(dark, "", tinted, "B")
+    grained = expression(material, unreal.MaterialExpressionMultiply, -1000, 50)
+    connect(dark, "", grained, "A")
+    connect(add_grain(material, -1700, 500), "", grained, "B")
+    connect(grained, "", tinted, "B")
     mud = expression(material, unreal.MaterialExpressionConstant3Vector, -900, 100)
     mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
     base = expression(material, unreal.MaterialExpressionLinearInterpolate, -650, -50)
@@ -1421,7 +1515,11 @@ def make_animal_master():
     return material
 
 
-def animal_instance(master, dest, name, colour, pale, rough):
+def coat_grain(skeleton):
+    return "lana" if "oveja" in skeleton.lower() else "pelo"
+
+
+def animal_instance(master, dest, name, colour, pale, rough, grain=""):
     if unreal.EditorAssetLibrary.does_asset_exist(dest + "/" + name):
         unreal.EditorAssetLibrary.delete_asset(dest + "/" + name)
     tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -1431,8 +1529,27 @@ def animal_instance(master, dest, name, colour, pale, rough):
     mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(colour[0], colour[1], colour[2], 1.0))
     mel.set_material_instance_vector_parameter_value(mi, "ColorClaro", unreal.LinearColor(pale[0], pale[1], pale[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    set_grain(mi, grain)
     unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
     return mi
+
+
+def refresh_coats():
+    """The master of the animals again and the grain of their coats, in place, without importing a mesh (-Solo Pelaje)."""
+    make_animal_master()
+    with open(os.path.join(ANIMALS[0], "manifiesto.json"), encoding="utf-8") as f:
+        skeletons = json.load(f)["esqueletos"]
+    done = 0
+    for sk in skeletons:
+        for k in range(len(sk["capas"])):
+            path = "%s/MI_%s_Capa%d" % (ANIMALS[1], sk["nombre"], k)
+            coat = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+            if coat is None:
+                raise Failure("no existe %s: primero cabanas.ps1 -Solo Animales" % path)
+            set_grain(coat, coat_grain(sk["nombre"]))
+            unreal.EditorAssetLibrary.save_loaded_asset(coat, False)
+            done += 1
+    return done
 
 
 def set_options(data, what, pairs):
@@ -1629,7 +1746,7 @@ def import_animals(source_dir, dest):
     fps = manifest.get("fps", 30)
     for sk in manifest["esqueletos"]:
         coats = [animal_instance(master, dest, "MI_%s_Capa%d" % (sk["nombre"], k), c["Color"], c["ColorClaro"],
-                                 0.9) for k, c in enumerate(sk["capas"])]
+                                 0.9, coat_grain(sk["nombre"])) for k, c in enumerate(sk["capas"])]
         instances = dict(fixed)
         instances["pelo"] = instances["lana"] = coats[0]
         skeleton = None
@@ -1697,7 +1814,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1709,6 +1826,15 @@ def main():
         return
     if only == ["Arboles"]:
         unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())
+        return
+    if only == ["Ropa"]:
+        unreal.log("CABANAS: OK %d ropas en /Game/Castro/Ropa" % make_clothes())
+        return
+    if only == ["Pelaje"]:
+        unreal.log("CABANAS: OK el pelaje de %d capas de animales" % refresh_coats())
+        return
+    if only == ["Suelo"]:
+        unreal.log("CABANAS: OK %d matas del suelo en /Game/Castro/Suelo" % make_turf())
         return
     if only == ["Cielo"]:
         make_sky()

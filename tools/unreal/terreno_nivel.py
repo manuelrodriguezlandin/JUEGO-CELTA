@@ -37,6 +37,7 @@ and what is missing is written to the log rather than guessed. ASCII only in wha
 import json
 import math
 import os
+import sys
 import traceback
 
 import unreal
@@ -50,12 +51,9 @@ ALTO = os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro", "manifiesto.json")
 ALTO_DIR = "/Game/Castro/AltoDoCastro"
 # Cull distance per plant shape in m (0 = none), hand-written data next to the bake.
 CULL = os.path.join(BAKE_DIR, "corte_plantas.json")
-# Two shades of each ground layer for the game, hand-written too ("color_previa" of the bake is of a map).
-COLOURS = os.path.join(BAKE_DIR, "colores_juego.json")
-# The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas"); the low heather
-# is Xoan's grazed brezo.
+# The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas").
 OWN = "/Game/Castro/Arboles/SM_Arbol_%s"
-OWN_OTHER = {"queiroga": "/Game/Castro/Vegetacion/SM_Brezo_Pastada"}
+OWN_FIRST = ("tojo", "brezo")  # before the reserve mats of Xoan (/Game/Castro), after the final ones (/Game/Vegetacion)
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"
@@ -287,10 +285,13 @@ def ground_noise():
 def layer_material(bake, textures):
     """Base colour = the sum over the layers of weight x colour, the weights read from the bake through the
     world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W), and the colour of each layer between its two
-    shades of colores_juego.json by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
+    shades of colores_juego.json (on that day of the year: suelo_crear.tone_code) by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
     edge between two layers is not that of the squares of 4 m of the bake."""
-    with open(COLOURS, encoding="utf-8") as f:
-        shades = json.load(f)["capas"]
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import arboles_crear
+    import suelo_crear as ground
+    shades = ground.read_colours()
     path = LAYER_DIR + "/" + MATERIAL
     if asset_exists(path):
         unreal.EditorAssetLibrary.delete_asset(path)
@@ -331,22 +332,27 @@ def layer_material(bake, textures):
         return sample
 
     noise = ground_noise()
-    near = read(noise, custom("return float2(P.x * 0.83 - P.y * 0.56, P.x * 0.56 + P.y * 0.83) / 2600.0;", {"P": (pos, "")}, two, -1700, 400), -1400, 400)
-    wide = read(noise, custom("return P.yx / 9700.0;", {"P": (pos, "")}, two, -1700, 700), -1400, 700)
+    near = read(noise, custom(ground.NEAR_UV, {"P": (pos, "")}, two, -1700, 400), -1400, 400)
+    wide = read(noise, custom(ground.WIDE_UV, {"P": (pos, "")}, two, -1700, 700), -1400, 700)
     fine = read(noise, custom("return P.xy / 310.0;", {"P": (pos, "")}, two, -1700, 1000), -1400, 1000)
+    grain = read(noise, custom("return float2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) / 74.0;", {"P": (pos, "")}, two, -1700, 1300), -1400, 1300)
     where = custom("float2 at = P.xy / 100.0 + (Near.xy - 0.5) * 9.0;\nreturn float2((at.x - %.4f) / %.4f, (%.4f + at.y) / %.4f);"
                    % (grid["x0_m"], width_m, grid["y_norte_m"], width_m), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1150, 0)
     samples = dict((name, read(texture, where, -900, -300 + 400 * i)) for i, (name, texture) in enumerate(sorted(textures.items())))
-    linear = lambda rgb: "float3(%s)" % ", ".join("%.5f" % ((c / 255.0) ** 2.2) for c in rgb)  # noqa: E731
-    code = ["float t = saturate(0.15 + 0.7 * (0.45 * Near.r + 0.55 * Wide.g) + 0.5 * (Near.b - 0.5));", "float clumps = saturate((Near.b * 0.7 + Wide.b * 0.3 - 0.36) * 4.0);", "float3 sum = 0;", "float all = 0.0001;", "float w;"]
+    today = mel.create_material_expression(material, unreal.MaterialExpressionCollectionParameter, -900, 900)
+    today.set_editor_property("collection", arboles_crear.season_collection())
+    today.set_editor_property("parameter_name", arboles_crear.DAY)
+    code = ground.MIX + ["float3 sum = 0;", "float all = 0.0001;", "float w;", "float under = %s;" % ground.UNDER,
+                         "float close = 1.0 - smoothstep(600.0, 2200.0, distance(P, Eyes));"]
     channel = {"R": "r", "G": "g", "B": "b", "A": "a"}
     for layer in bake["capas"]:
         # The square of the weight: the layer that wins shows itself, without a wide blur between two.
-        code.append("w = %s.%s; w *= w; all += w; sum += w * lerp(%s, %s, %s);" % (
-            layer["textura"], channel[layer["canal"]], linear(shades[layer["capa"]][0]), linear(shades[layer["capa"]][1]),
-            "clumps" if layer["capa"] in ("brezal", "hojarasca") else "t"))  # low scrub and moss grow in patches
-    code.append("return sum / all * (0.80 + 0.40 * Wide.r) * (0.86 + 0.28 * Near.g) * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b));")
-    inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB")}
+        code += ground.tone_code(layer["capa"], shades)
+        code.append("w = %s.%s; w *= w; all += w; sum += w * %s * %s;" % (
+            layer["textura"], channel[layer["canal"]], ground.mixed(layer["capa"]), "under" if layer["capa"] in ("hierba", "brezal") else "1.0"))
+    code.append("return sum / all * %s * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b)) * (1.0 + close * (0.9 * (Grain.g - 0.5) + 0.7 * (Grain.b - 0.5) * Fine.g));" % ground.SHADE)
+    inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB"), "Today": (today, ""), "Grain": (grain, "RGB"), "P": (pos, ""),
+              "Eyes": (mel.create_material_expression(material, unreal.MaterialExpressionCameraPositionWS, -900, 1000), "")}
     inputs.update((name, (sample, "RGBA")) for name, sample in samples.items())
     total = custom("\n".join(code), inputs, three, -500, 0)
     links.append(mel.connect_material_property(total, "", unreal.MaterialProperty.MP_BASE_COLOR))
@@ -486,7 +492,10 @@ def draw_paths_line(meshes):
 def place_plants(actors, bake, cull):
     placed, stand_ins, groups = 0, [], 0
     for key, group in sorted(bake["plantas"]["especies"].items()):
-        found = [path for path in group.get("mallas", []) + [OWN_OTHER.get(key, OWN % key)] if asset_exists(path)]
+        given = group.get("mallas", []) + [OWN % key]
+        if key in OWN_FIRST:
+            given.sort(key=lambda path: (not path.startswith("/Game/Vegetacion/"), path != OWN % key))
+        found = [path for path in given if asset_exists(path)]
         real = bool(found)
         if real:
             mesh_path = found[0]

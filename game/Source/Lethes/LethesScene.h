@@ -16,6 +16,7 @@ class ALethesAnimal;
 class ALethesFields;
 class ALethesHeaps;
 class ALethesSmoke;
+class ALethesTurf;
 class ALethesHut;
 class ALethesPerson;
 class ALethesSky;
@@ -178,6 +179,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<ALethesSmoke> Smoke; // of the hearths
 	void SyncSmoke();
+
+	UPROPERTY()
+	TObjectPtr<ALethesTurf> Turf; // the grass at one's feet
+	void SyncTurf();
 	TArray<FVector> OldTops; // the tips of the roofs of Alto do Castro
 
 	FGalSimSnapshotPtr Shown;

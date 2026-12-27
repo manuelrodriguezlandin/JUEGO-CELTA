@@ -35,6 +35,7 @@
 #include "LethesPlaces.h"
 #include "LethesSky.h"
 #include "LethesSmoke.h"
+#include "LethesTurf.h"
 #include "LethesTracks.h"
 
 namespace LethesSceneRules
@@ -434,6 +435,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		SyncHuts(*Snapshot, Places);
 		SyncSmoke();
+		SyncTurf();
 	}
 	if (bNewDay && bShowFields)
 	{
@@ -504,7 +506,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 		if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
 		{
-			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f);
+			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f, EyesIn != ELethesInside::Day || Sample != nullptr);
 			const bool bNightEye = EyesIn == ELethesInside::Night;
 			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
 		}
@@ -532,6 +534,12 @@ void ALethesScene::Tick(float DeltaSeconds)
 		// evening, with everybody at home. In the pause it stays in the air.
 		const double Fire = bNight ? 0.4 : Phase == 0 ? 0.8 : Phase == 1 ? 0.5 : 1.0;
 		Smoke->Drift(Eyes, Fire, DayLight->IsWindy(), DayLight->GetAirColour(), Sim->bPaused ? 0.0f : DeltaSeconds);
+		if (Turf == nullptr)
+		{
+			Turf = GetWorld()->SpawnActor<ALethesTurf>();
+			SyncTurf();
+		}
+		Turf->Attend(Eyes, DayLight->IsWindy());
 	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).
 	const bool bPausedNow = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
@@ -676,6 +684,31 @@ void ALethesScene::SyncSmoke()
 		One.Top = FVector(At.X, At.Y, Hut->Get()->GetComponentsBoundingBox(true).Max.Z);
 	}
 	Smoke->SetHearths(Hearths);
+}
+
+void ALethesScene::SyncTurf()
+{
+	if (Turf == nullptr)
+	{
+		return;
+	}
+	TArray<FVector> Bare;
+	TArray<int32> Ids;
+	Huts.GetKeys(Ids);
+	Ids.Sort();
+	for (const int32 Id : Ids)
+	{
+		if (const ALethesHut* Hut = Huts[Id].Get())
+		{
+			const FVector At = Hut->GetActorLocation();
+			Bare.Add(FVector(At.X, At.Y, Hut->GetDiameterCm() * 0.5 + 40.0)); // and the strip where the eaves drip
+		}
+	}
+	for (const FTransform& Old : OldHouses)
+	{
+		Bare.Add(FVector(Old.GetLocation().X, Old.GetLocation().Y, 330.0));
+	}
+	Turf->SetBare(Bare);
 }
 
 ALethesHut* ALethesScene::AnyLivedIn() const

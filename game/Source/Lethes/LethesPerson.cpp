@@ -154,6 +154,65 @@ void ALethesPerson::Dress(int32 AgeYears)
 		Paint->SetScalarParameterValue(TEXT("Manto"), bChild ? 0.0f : 1.0f);
 		Paint->SetScalarParameterValue(TEXT("Talla"), MeshHeightCm / 180.0f);
 	}
+	// A border in the hem of one dress in five, of one of the natural wools: few patterns, never a tartan.
+	PutOn(AgeYears, Body, Over, Hair, Of(Wool[Draw(7) < 0.5 ? 0 : 4]), !bMale && !bChild && Draw(8) < 0.2);
+}
+
+void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinearColor& Over, const FLinearColor& Hair, const FLinearColor& Border, bool bBorder)
+{
+	const bool bChild = AgeYears < 14;
+	const TCHAR* const Kind = bMale ? TEXT("Hombre") : bChild ? TEXT("Nina") : TEXT("Mujer");
+	USkeletalMesh* Cut = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("/Game/Castro/Ropa/SK_Ropa_%s.SK_Ropa_%s"), Kind, Kind), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (Cut == nullptr)
+	{
+		return; // only the painted mannequin
+	}
+	if (Clothes == nullptr)
+	{
+		Clothes = NewObject<USkeletalMeshComponent>(this, TEXT("Clothes"));
+		Clothes->SetupAttachment(Mesh);
+		Clothes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Clothes->SetCanEverAffectNavigation(false);
+		Clothes->bReceivesDecals = false;
+		Clothes->RegisterComponent();
+	}
+	if (Clothes->GetSkeletalMeshAsset() != Cut)
+	{
+		Clothes->SetSkeletalMeshAsset(Cut);
+		Clothes->SetLeaderPoseComponent(Mesh, true);
+		for (int32 Slot = 0; Slot < Clothes->GetNumMaterials(); ++Slot)
+		{
+			Clothes->SetMaterial(Slot, UMaterialInstanceDynamic::Create(Cut->GetMaterials()[Slot].MaterialInterface, this));
+		}
+	}
+	const FLinearColor Leather = FLinearColor(FColor(0x4b, 0x32, 0x21));
+	const FLinearColor Colours[] = {Wool, Leather, Over, Hair}; // SLOTS of ropa_crear.py
+	for (int32 Slot = 0; Slot < FMath::Min(Clothes->GetNumMaterials(), 4); ++Slot)
+	{
+		if (UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Clothes->GetMaterial(Slot)))
+		{
+			Paint->SetVectorParameterValue(TEXT("Color"), Colours[Slot]);
+			Paint->SetVectorParameterValue(TEXT("Cenefa"), Border);
+			Paint->SetScalarParameterValue(TEXT("Orla"), Slot == 0 && bBorder ? 1.0f : 0.0f);
+			Paint->SetScalarParameterValue(TEXT("Trama"), Slot == 0 || Slot == 2 ? 1.0f : 0.0f);
+		}
+	}
+	bCloak = !bChild;
+	ShowCloak();
+}
+
+void ALethesPerson::ShowCloak()
+{
+	if (Clothes == nullptr || Clothes->GetSkeletalMeshAsset() == nullptr)
+	{
+		return;
+	}
+	// Off for the basket on the back, and before her own eyes, where it would be a wall.
+	const bool bShow = bCloak && ToolName != TEXT("SM_Cesto_Espalda") && !Mesh->IsBoneHiddenByName(TEXT("head"));
+	for (int32 Lod = 0; Lod < Clothes->GetNumLODs(); ++Lod)
+	{
+		Clothes->ShowMaterialSection(2, 2, bShow, Lod);
+	}
 }
 
 void ALethesPerson::SetAge(int32 AgeYears)
@@ -289,6 +348,7 @@ void ALethesPerson::SetTool(const FString& Piece)
 		return;
 	}
 	ToolName = Wanted;
+	ShowCloak();
 	UStaticMesh* Shape = Wanted.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr,
 		*FString::Printf(TEXT("/Game/Castro/%s/%s.%s"), bBasket ? TEXT("Objetos") : TEXT("Herramientas"), *Wanted, *Wanted), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Shape == nullptr && !Wanted.IsEmpty())
@@ -573,6 +633,10 @@ void ALethesPerson::SetFade(float Opacity)
 	{
 		// PC: comprobar firma (UPrimitiveComponent::SetScalarParameterValueOnMaterials).
 		Mesh->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
+		if (Clothes != nullptr)
+		{
+			Clothes->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
+		}
 	}
 	else if (Opacity <= 0.0f)
 	{

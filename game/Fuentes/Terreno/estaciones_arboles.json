@@ -1,5 +1,5 @@
 {
- "descripcion": "Cuándo echa y pierde la hoja cada especie de árbol y arbusto propio (tools/unreal/arboles_crear.py): día del año en que brota, en que está llena, en que empieza a amarillear y en que queda pelada; «queda», la parte de la hoja que no pierde en invierno (0 a 1); «seca», el color sRGB de la hoja al acabar. Lo comprueba tools/validar_unreal.py. A mano (sesión del portátil, 27-12-2026).",
+ "descripcion": "Cuándo echa y pierde la hoja cada especie de árbol y arbusto propio (tools/unreal/arboles_crear.py): día del año en que brota, en que está llena, en que empieza a amarillear y en que queda pelada; «queda», la parte de la hoja que no pierde en invierno (0 a 1); «seca», el color sRGB de la hoja al acabar; «flor», el día en que más hay, los días a cada lado, la parte de la mata y su color. Lo comprueba tools/validar_unreal.py. A mano (sesión del portátil, 27-12-2026).",
  "certeza": "[RECONSTRUCCIÓN]: las estaciones, de biblia-visual.md §3.2 (robles pelados en invierno, brotes en abril y mayo, pardos en otoño; helecho rojizo); los días exactos son del estudio, para el fondo de un valle gallego, sin fuente. Revisión de Iria pendiente",
  "especies": {
   "roble": {"dias": [100, 140, 295, 335], "queda": 0.0, "seca": [130, 98, 56]},
@@ -14,6 +14,9 @@
   "sauco": {"dias": [42, 85, 292, 330], "queda": 0.0, "seca": [140, 132, 70]},
   "espino": {"dias": [70, 102, 288, 325], "queda": 0.0, "seca": [140, 104, 58]},
   "zarza": {"dias": [70, 110, 300, 345], "queda": 0.7, "seca": [96, 74, 50]},
-  "helecho": {"dias": [112, 155, 262, 292], "queda": 1.0, "seca": [124, 80, 46]}
+  "helecho": {"dias": [112, 155, 262, 292], "queda": 1.0, "seca": [124, 80, 46]},
+  "tojo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [68, 78, 42], "flor": {"dia": 45, "media": 115, "parte": 0.30, "color": [206, 164, 44]}},
+  "brezo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [82, 76, 50], "flor": {"dia": 185, "media": 90, "parte": 0.40, "color": [126, 82, 106]}},
+  "queiroga": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [88, 74, 50], "flor": {"dia": 235, "media": 55, "parte": 0.45, "color": [134, 96, 118]}}
  }
 }

@@ -462,13 +462,13 @@ void ALethesCameraPawn::SetInsideExposure(bool bInside, float MinEv, float MaxEv
 	Eye.AutoExposureMaxBrightness = MaxEv;
 }
 
-void ALethesCameraPawn::SetOutsideDarkness(float Darkness)
+void ALethesCameraPawn::SetOutsideDarkness(float Darkness, bool bInside)
 {
-	constexpr float DayBias = 1.0f;   // the engine's own (r.DefaultFeature.AutoExposure.Bias)
-	constexpr float NightStops = 3.0f;
+	constexpr float DayBias = 0.35f;  // the engine's own, 1, washes the colours of the ground and the wool
+	constexpr float NightBias = -2.0f;
 	FPostProcessSettings& Eye = Camera->PostProcessSettings;
-	Eye.bOverride_AutoExposureBias = Darkness > 0.0f;
-	Eye.AutoExposureBias = DayBias - NightStops * Darkness;
+	Eye.bOverride_AutoExposureBias = !bInside; // inside, that of SetInsideExposure and the engine's
+	Eye.AutoExposureBias = FMath::Lerp(DayBias, NightBias, Darkness);
 	// By moonlight the eye hardly sees colours, and what it sees looks blue.
 	Eye.bOverride_ColorSaturation = Darkness > 0.0f;
 	Eye.ColorSaturation = FVector4(1.0, 1.0, 1.0, FMath::Lerp(1.0, 0.4, static_cast<double>(Darkness)));

@@ -42,6 +42,10 @@ SPECIES = {
     "espino": dict(crown=0.46, low=0.12, stems=2, trunk=0.020, clumps=28, leaf=(98, 112, 60), bark=(100, 92, 80)),
     "zarza": dict(crown=0.95, low=-0.10, stems=0, trunk=0.0, clumps=22, leaf=(80, 90, 50), bark=(90, 60, 50)),
     "helecho": dict(crown=0.80, low=-0.05, stems=0, trunk=0.0, clumps=16, leaf=(120, 110, 56), bark=(110, 84, 50)),
+    # The low scrub, evergreen, in flower in its season; instead of the reserve mats, that near the eyes are round lumps.
+    "tojo": dict(crown=0.62, low=-0.10, stems=0, trunk=0.0, clumps=30, leaf=(66, 84, 42), bark=(90, 70, 50)),
+    "brezo": dict(crown=0.52, low=-0.10, stems=0, trunk=0.0, clumps=28, leaf=(74, 82, 48), bark=(90, 66, 52)),
+    "queiroga": dict(crown=0.90, low=-0.15, stems=0, trunk=0.0, clumps=20, leaf=(82, 80, 50), bark=(90, 66, 52)),
     "roble_tocon": dict(crown=0.0, low=0.0, stems=1, trunk=0.42, clumps=0, leaf=(92, 104, 48), bark=(104, 90, 72)),
 }
 
@@ -160,10 +164,10 @@ def grow(key, lod):
     return mesh
 
 
-def write_fbx(mesh, path, name):
-    """An ASCII FBX 7.4 with one mesh and its two slots, Corteza and Hojas."""
+def write_fbx(mesh, path, name, names=("Corteza", "Hojas")):
+    """An ASCII FBX 7.4 with one mesh and the slots it uses of those names."""
     used = sorted(set(face[0] for face in mesh.faces))
-    slots = [("Corteza", "Hojas")[k] for k in used]
+    slots = [names[k] for k in used]
 
     def numbers(values, form="%.3f"):
         texts = [form % v for v in values]
@@ -276,6 +280,20 @@ def write_all(folder):
     return counts, write_leaves(os.path.join(folder, LEAVES + ".png"))
 
 
+def season_collection():
+    """MPC_Estacion, with the day of the year (ALethesSky::KeepSeason): the leaves and the ground read it."""
+    import unreal
+    if unreal.EditorAssetLibrary.does_asset_exist(FOLDER + "/" + SEASON):
+        return unreal.load_asset(FOLDER + "/" + SEASON)
+    season = unreal.AssetToolsHelpers.get_asset_tools().create_asset(SEASON, FOLDER, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+    day = unreal.CollectionScalarParameter()
+    day.set_editor_property("parameter_name", DAY)
+    day.set_editor_property("default_value", 79.0)
+    season.set_editor_property("scalar_parameters", [day])
+    unreal.EditorAssetLibrary.save_loaded_asset(season, False)
+    return season
+
+
 def make(kit):
     """In the editor, with the helpers of cabanas_importar.py (kit: its globals). Returns how many meshes."""
     import unreal
@@ -292,15 +310,7 @@ def make(kit):
             kit["warn"]("T_Hojas: %s not set (%s)" % (name, error))
     texture.set_editor_property("srgb", False)
     library.save_loaded_asset(texture, False)
-    if library.does_asset_exist(FOLDER + "/" + SEASON):
-        season = unreal.load_asset(FOLDER + "/" + SEASON)
-    else:
-        season = unreal.AssetToolsHelpers.get_asset_tools().create_asset(SEASON, FOLDER, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-        day = unreal.CollectionScalarParameter()
-        day.set_editor_property("parameter_name", DAY)
-        day.set_editor_property("default_value", 79.0)
-        season.set_editor_property("scalar_parameters", [day])
-        library.save_loaded_asset(season, False)
+    season = season_collection()
     mel = unreal.MaterialEditingLibrary
     connect, parameter, expression = kit["connect"], kit["parameter"], kit["expression"]
 
@@ -368,11 +378,17 @@ float leaf = Spray.a * step(Spray.b, leafy * 1.05 - 0.02);
 float grey = pow(Spray.r, 4.4);
 float3 green = Verde * lerp(float3(0.86, 0.94, 0.80), float3(1.22, 1.06, 0.92), Chance) * lerp(1.35, 1.0, grown);
 float3 colour = lerp(green, Seca * lerp(0.8, 1.2, Chance), Queda > 0.9 ? dry : dry * step(0.5, grown)) * grey * 1.75;
+float away = abs(frac((Today - FlorDia) / 365.0 + 0.5) - 0.5) * 365.0;
+float open = Flores * (1.0 - smoothstep(FlorMedia * 0.55, FlorMedia, away + (Chance - 0.5) * 20.0)) * (0.35 + 0.35 * floor(UV.x));
+colour = lerp(colour, Flor * (0.5 + 0.9 * grey), step(Spray.b, open));
 return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
     pins = {"Spray": (sample, "RGBA"), "Chance": (expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300), ""), "Today": (today, "")}
     for k, (name, value) in enumerate((("Brota", 100.0), ("Llena", 140.0), ("Amarillea", 295.0), ("Pelado", 335.0), ("Queda", 0.0))):
         pins[name] = (number(leaves, name, value, -900, 1000 + 90 * k), "")
     colours = dict(pins, UV=(expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), ""))
+    for k, (name, value) in enumerate((("FlorDia", 50.0), ("FlorMedia", 60.0), ("Flores", 0.0))):
+        colours[name] = (number(leaves, name, value, -1200, 1000 + 90 * k), "")
+    colours["Flor"] = (colour(leaves, "ColorFlor", -1200, 780), "")
     for k, name in enumerate(("Verde", "Seca", "Ramas")):
         colours[name] = (colour(leaves, "Color" + name, -1200, 180 + 200 * k), "")
     mixed = custom(leaves, shade, tuple(colours), three, -500, 0)
@@ -398,13 +414,14 @@ return max(leaf, step(chance * 0.85 + 0.10, Spray.g));""", tuple(pins), unreal.C
     dates = seasons()
     for key, spec in SPECIES.items():
         instances = {}
+        flower = dates.get(key, {}).get("flor")
         when = dates.get(key, dates["roble"])
-        for slot, master, paints in (("Hojas", leaves, {"ColorVerde": spec["leaf"], "ColorSeca": when["seca"], "ColorRamas": TWIGS.get(key, TWIGS[""])}), ("Corteza", bark, {"ColorCorteza": spec["bark"]})):
+        for slot, master, paints in (("Hojas", leaves, {"ColorVerde": spec["leaf"], "ColorSeca": when["seca"], "ColorRamas": TWIGS.get(key, TWIGS[""]), "ColorFlor": flower["color"] if flower else spec["leaf"]}), ("Corteza", bark, {"ColorCorteza": spec["bark"]})):
             instance = kit["new_instance"]("MI_%s_%s" % (slot, key), FOLDER, master)
             for name, rgb in paints.items():
                 mel.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*[(c / 255.0) ** 2.2 for c in rgb], 1.0))
             if slot == "Hojas":
-                for name, value in list(zip(("Brota", "Llena", "Amarillea", "Pelado"), when["dias"])) + [("Queda", when["queda"])]:
+                for name, value in list(zip(("Brota", "Llena", "Amarillea", "Pelado"), when["dias"])) + [("Queda", when["queda"])] + ([("FlorDia", flower["dia"]), ("FlorMedia", flower["media"]), ("Flores", flower["parte"])] if flower else []):
                     mel.set_material_instance_scalar_parameter_value(instance, name, float(value))
             library.save_loaded_asset(instance, False)
             instances[slot] = instance

@@ -36,6 +36,11 @@
 			"Enabled": true
 		},
 		{
+			"Name": "GeometryScripting",
+			"Enabled": true,
+			"TargetAllowList": [ "Editor" ]
+		},
+		{
 			"Name": "AndroidFileServer",
 			"Enabled": false
 		}

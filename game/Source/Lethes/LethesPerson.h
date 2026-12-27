@@ -145,6 +145,8 @@ public:
 
 	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
 	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
+	// Over it, her clothes and her hair (tools/unreal/ropa_crear.py, cabanas.ps1 -Solo Ropa), cut to the mannequin and moved
+	// by its bones.
 	void Dress(int32 AgeYears);
 
 	// Normal pace (P1271) and the most she hurries (P1272).
@@ -202,6 +204,13 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Mesh;
+
+	UPROPERTY()
+	TObjectPtr<USkeletalMeshComponent> Clothes;
+
+	void PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinearColor& Over, const FLinearColor& Hair, const FLinearColor& Border, bool bBorder);
+	void ShowCloak();
+	bool bCloak = false;
 
 	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
 	// it into the palm ("agarres_convenio" of the manifest of the tools).

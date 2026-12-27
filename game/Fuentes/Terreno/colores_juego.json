@@ -9,5 +9,11 @@
   "hojarasca": [[70, 59, 38], [76, 78, 44]],
   "brezal": [[90, 77, 55], [56, 59, 35]],
   "hierba": [[68, 77, 39], [98, 97, 55]]
+ },
+ "estaciones_que": "Las capas vivas cambian con el día del año: [día, tono 1, tono 2], de menor a mayor; entre dos días se mezclan y del último se vuelve al primero. Lo que no está aquí es igual todo el año. Lo usan el suelo y las matas de hierba, hojarasca y brezo a los pies (tools/unreal/suelo_crear.py). Días y tonos, del estudio, [RECONSTRUCCIÓN], a partir de biblia-visual.md §3.2; revisión de Iria pendiente",
+ "estaciones": {
+  "hierba": [[25, [72, 76, 42], [98, 94, 58]], [110, [62, 82, 36], [88, 100, 50]], [165, [78, 84, 46], [106, 102, 62]], [225, [88, 84, 52], [116, 104, 68]], [295, [70, 80, 40], [98, 98, 54]]],
+  "hojarasca": [[20, [72, 57, 38], [84, 70, 46]], [125, [64, 58, 36], [72, 82, 42]], [250, [68, 60, 38], [80, 78, 44]], [318, [104, 74, 42], [122, 92, 50]], [350, [84, 62, 40], [98, 76, 48]]],
+  "brezal": [[30, [86, 72, 52], [56, 56, 36]], [130, [82, 76, 50], [58, 66, 36]], [225, [90, 76, 56], [82, 62, 58]], [285, [94, 74, 54], [62, 56, 38]]]
  }
 }

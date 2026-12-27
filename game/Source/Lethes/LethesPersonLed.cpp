@@ -101,6 +101,7 @@ void ALethesPerson::SetHeadHidden(bool bHide)
 	{
 		Mesh->UnHideBoneByName(LethesLedRules::Head);
 	}
+	ShowCloak();
 }
 
 void ALethesPerson::JumpLed()

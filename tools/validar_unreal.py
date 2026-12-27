@@ -70,6 +70,7 @@ ENGINE_PLUGINS = {
     "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
     "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
+    "GeometryScripting": "cuts the clothes on the mannequin, tools/unreal/ropa_crear.py (only in the editor)",
     "AndroidFileServer": "off: on by default, it writes a security token in DefaultEngine.ini, and the repository is public",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
@@ -639,6 +640,9 @@ def check_terrain() -> None:
         days = tree.get("dias", [])
         if len(days) != 4 or days != sorted(days) or not all(1 <= d <= 365 for d in days) or not 0 <= tree.get("queda", -1) <= 1 or len(tree.get("seca", [])) != 3:
             problem(f"estaciones_arboles.json: {key or 'falta o no se lee'}: cuatro días del año en orden, «queda» de 0 a 1 y el color «seca»")
+        flower = tree.get("flor")
+        if flower is not None and not (1 <= flower.get("dia", 0) <= 365 and 0 < flower.get("media", 0) <= 182 and 0 < flower.get("parte", 0) <= 1 and len(flower.get("color", [])) == 3):
+            problem(f"estaciones_arboles.json: {key}: la flor lleva «dia», «media», «parte» (0 a 1) y «color»")
     colours = bake_dir / "colores_juego.json"
     shades = load_json(colours).get("capas", {}) if colours.is_file() else {}
     if set(shades) != {layer.get("capa") for layer in doc.get("capas", [])}:
@@ -646,6 +650,12 @@ def check_terrain() -> None:
     for layer, pair in shades.items():
         if len(pair) != 2 or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in pair):
             problem(f"colores_juego.json: {layer} son dos tonos sRGB de 0 a 255")
+    for layer, keys in (load_json(colours).get("estaciones", {}) if colours.is_file() else {}).items():
+        days = [key[0] for key in keys]
+        tones = [tone for key in keys for tone in key[1:]]
+        if layer not in shades or len(keys) < 2 or days != sorted(set(days)) or not all(1 <= day <= 365 for day in days) or \
+                len(tones) != 2 * len(keys) or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in tones):
+            problem(f"colores_juego.json: estaciones de {layer}: dos o más [día, tono, tono], con los días del año en orden")
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
@@ -962,7 +972,7 @@ def main() -> int:
         text = build.read_text(encoding="utf-8")
         for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
             if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json", "EnhancedInput",
-                              "NavigationSystem", "AssetRegistry", "UMG", "Slate", "SlateCore"}:
+                              "NavigationSystem", "AssetRegistry", "UMG", "Slate", "SlateCore", "ImageCore"}:
                 continue
             if dependency not in modules:
                 problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")
