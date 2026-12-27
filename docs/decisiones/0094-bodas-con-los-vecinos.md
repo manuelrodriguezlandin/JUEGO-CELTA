@@ -164,3 +164,41 @@ Revisión de las frases [→ IRIA]. Ningún anacronismo; no hay veto.
 5. **La ficha de quien se fue en `oficios <persona>`**: sin objeción histórica; es interfaz. «Se fue a vivir con {los de abajo} al casarse, hace {n} años.» está bien.
 6. **`--pruebas`**: bien, salvo «en cama o herida», que solo vale en femenino: ahora «en cama o con heridas». «En esta partida no hay bodas con los vecinos.» y el resto se quedan.
 7. **«Allí no había tierra para una casa más.»** (motivo de pareja en pasado, de Antía): correcta y sobria. Se queda.
+
+## 0,15 (decisión 0097)
+
+Antía, 27-12. `boda_fuera_anio` baja de 0,3 a **0,15** (`data/vecinos.json`, con la nota a 0097); Castrovite sigue con `peso_boda` 0,15 y `boda_fuera_espera_anios` en 0 (P1780). Cambios en la herramienta (`sim/apps/conflict_criteria/weddings.cpp`):
+- CF18 se juzga en **0,08–0,3**;
+- el crecimiento de fuera junto se juzga (≤ +45 %, P1785);
+- H1.4 en los **cuatro casos** (con y sin bodas, con y sin llegadas), con 100 pares por defecto, juzgado a ≥ 95 % con `judge_share` (Wilson al 95 %), las partidas que se salen **por arriba** (> triple) y **por abajo** (extinción o < mitad) aparte y, de cada una, la semilla, el año en que se sale y lo que entró (nacidos, llegadas y las que vuelven, parejas con otro castro que entran y salen, bodas con vecinos), frente a la media de su tanda (P1784).
+
+**Medida** (`galsim_conflict_criteria --bodas --semillas 100 --pares 100 --convite 0 --comprobar`, release; larga 100 × 50 y pares 100 × 50, semillas 3000–3099):
+
+| | Cifra | Objetivo | |
+|---|---|---|---|
+| CF18 | 486 bodas en 5 000 castro-años = **0,097** | 0,08–0,3 | cumple |
+| Quién puede cada mes | 0,68 personas | — | |
+| CF18b Castrovite | 15 de 3 093 uniones = **0,48 %** (Wilson 0,29–0,80 %) | 0,5–2 % | **NO CUMPLE** (por poco; con 0,3 daba 0,74 %) |
+| CF18c, CF18d, CF18e, GF2, 0093 | 0; mujeres 59 %, hombres 48 %; 60,8 %; 0,78; 0 | | cumplen |
+| CF18f (25–45 sin pareja) | 16,5 % con / 20,8 % sin; hombres de 46+ que nunca: 12 de 446 / 38 de 408 | menos con bodas | cumple |
+| CF18g (de primos hermanos) | 0,10 % / 0,12 % | ≤ 5 %, no más con bodas | cumple |
+| **GF10** (con bodas en los dos) | 53,9 / 44,3 = **+21,7 %** | 15–35 % | cumple |
+| guarda de 0093 | −1,6 puntos (sin bodas +23,3 %) | ≤ 5 | cumple |
+| **Crecimiento de fuera junto** | 53,9 / 38,5 = **+40,0 %** | ≤ +45 % | cumple |
+| **H1.4 con bodas y llegadas** | **96 de 100** (Wilson 90–98 %); 3 por arriba, 1 por abajo; +1,30 %/año | ≥ 95 % | cumple |
+| H1.4 con bodas, sin llegadas | 99 de 100; 0 por arriba, 1 por abajo; +0,87 %/año | | cumple |
+| H1.4 sin bodas, con llegadas | 100 de 100; +1,05 %/año | | cumple |
+| H1.4 sin bodas ni llegadas | 99 de 100; 0 por arriba, 1 por abajo; +0,55 %/año | | cumple |
+
+**Las que se salen** (con bodas y llegadas; media de la tanda: 98,7 nacidos, 8,1 llegadas netas, +2,8 por parejas con otro castro):
+- **Por arriba, 3027, 3036 y 3096**: empiezan con 26–27 y acaban en 76–88; se salen **tarde, los años 35, 38 y 49**. Lo común es **la natalidad**: 161, 145 y 144 nacidos (×1,5 la media). Las llegadas netas (22, 13, 10) y las parejas con otro castro netas (+8, +11, +1) suman encima, pero solas no la explican: 3096 tiene +1 por parejas. Ninguna se sale en los dos casos sin llegadas.
+- **Por abajo, 3003** (29 → 14, el año 46, muchas parejas que se van: 15 salen, 4 entran) y **3018** (la misma semilla se sale por abajo con bodas y sin llegadas y sin nada: es la base, no las bodas).
+- Con 100 pares, H1.4 cumple en los cuatro casos; con bodas y llegadas queda justo (96 %), y el intervalo baja a 90 %. No toco más cifras (0097).
+
+**El caso «se ve» `boda`** (semilla 8) sigue dando su escena con 0,15: no cambia.
+
+**Huellas:** ninguna cambia (todas las de ctest corren sin bodas o sin vecinos); solo la comprobación del dato en `test_weddings.cpp` (0,3 → 0,15).
+
+### Castrovite a 0,2 (Breogán, 27-12; P1786)
+
+Con las bodas a 0,15, CF18b daba 0,48 % (por debajo del 0,5 %). Con `peso_boda` de Castrovite a 0,2, en 100 × 50 (`--bodas --convite 0`): CF18 0,097 al año; CF18b 16 de 3 092 = 0,52 % (Wilson 0,32–0,84 %), los cuatro cercanos 97 %; GF10 +21,7 %; crecimiento de fuera junto +40,0 %; H1.4 96, 99, 100 y 99 de 100 en los cuatro casos. Todo cumple.

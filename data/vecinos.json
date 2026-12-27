@@ -234,7 +234,7 @@
       "lindes": false,
       "fuego": "no",
       "peso_mediar": 0,
-      "peso_boda": 0.15,
+      "peso_boda": 0.2,
       "certeza": "consenso",
       "fuentes": [
         "fernandez_cortizo_2004",
@@ -606,7 +606,7 @@
       "valor": 0.2,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "Ya no es un parámetro (CF18, conflictos.md §18.2): queda como el objetivo de CF18, las bodas con vecinos de registro al año (0,1–0,3, P602); las mueve boda_fuera_anio."
+      "nota": "Ya no es un parámetro (CF18, conflictos.md §18.2): queda como el objetivo de CF18, las bodas con vecinos de registro al año (0,08–0,3 desde la decisión 0097; antes 0,1–0,3, P602); las mueve boda_fuera_anio."
     },
     {
       "id": "boda_recelo_max",
@@ -621,10 +621,10 @@
       "id": "boda_fuera_anio",
       "tipo": "parametro",
       "unidad": "bodas_anio",
-      "valor": 0.3,
+      "valor": 0.15,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "CF18 (conflictos.md §18.2, P1721): probabilidad al año, por cada persona de Castrolandín que cumple §18.2 (soltera o viuda, en su edad y sin ningún candidato ordinario en los dos castros simulados), de casarse con alguien de un vecino de registro; el sorteo es el primer día de cada mes (/12) y hay como mucho una boda al mes. Rango 0,05–0,4. Medido (ADR 0094): con 0,15 y la espera de 2 años, 0,05 bodas al año (solo 0,47 personas cumplen §18.2 cada mes, no las 1,5–2 de la cuenta de servilleta); con 0,3 y sin espera, 0,14. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
+      "nota": "0,15 por la decisión 0097 (pregunta 63 b, P1780: bodas más raras, una cada 10 años de media; antes 0,3). CF18 (conflictos.md §18.2, P1721): probabilidad al año, por cada persona de Castrolandín que cumple §18.2 (soltera o viuda, en su edad y sin ningún candidato ordinario en los dos castros simulados), de casarse con alguien de un vecino de registro; el sorteo es el primer día de cada mes (/12) y hay como mucho una boda al mes. Rango 0,05–0,4. Medido (ADR 0094): con 0,15 y la espera de 2 años, 0,05 bodas al año (solo 0,47 personas cumplen §18.2 cada mes, no las 1,5–2 de la cuenta de servilleta); con 0,3 y sin espera, 0,14. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
     },
     {
       "id": "boda_fuera_espera_anios",
