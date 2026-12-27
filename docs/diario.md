@@ -4,6 +4,19 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-27 · Unreal más rápido (0095), Fab, la CI en trozos y todo en main
+
+- **Director:** «59 a poco a poco» (0093). Preguntó por qué Unreal se ve feo; ronda 60–62 respondida «60a 61a 62a» (0095): la escena entera en el portátil, Megascans y MetaHuman, y más arte.
+- **Hecho:**
+  - Xoán: 54 fichas de Fab, los pasos del director (`tareas-pc.md` §10), el plan de MetaHuman (36 personas, creadas en el PC del hermano) y la lista de arte de la demo (`docs/arte/`).
+  - Iria: sin veto; 32 fichas valen y 22 con cambios. Página de fichas para el director, creada como artefacto.
+  - Antía: la cuarta vuelta de la QA de la mesa (P1761: una sola definición de la falta de simiente) y la E4a en tres vueltas (el lazo del regalo, E-M30 −28 %; el convite, −30 %).
+  - Antía: los datos nuevos de la comida, otra vez juntados, con P1661–P1666 (QC7: la noche de Una vida nombraba las casas con la agenda del mundo real; arreglado). `galsim_tests` en 48 trozos (ADR 0096).
+  - Roi: P1680–P1689, P1700–P1706, P1720–P1738 (CF18), P1740–P1744, P1750–P1752 y P1760–P1763. Iria: frases 31–35, E4a, CF18 y Germania 15 cotejada.
+  - En main: 1d632b4, 76cbcdd y 2236130; CI en verde las dos primeras.
+- **Incidencias:** el contenedor se reinició de madrugada y se cortó CF18 (retomada); un «se ve» (`mesa_se_dice`) cambió con los datos nuevos (una casa sin decir nada, no dos).
+- **Sigue:** CF18 (Antía), AS1 y lo que devuelve Roi, la sesión del portátil y las fichas de Fab del director.
+
 ## 2026-12-26 · Unreal en el portátil, colocar en main y la integración de la noche
 
 - **Hecho:** en main, colocar cabañas (núcleo, texto e interfaz C), el duelo, la QA 4 del robo con la QA 5 de la 804 y el modo portátil de `primera.ps1`; CI verde. Arreglado un aviso de MSVC que puso la CI en rojo (ec3d03b). En la rama: DU12a (guardar y cargar), colocar 2 y 3 (13 sitios el año 1, la cabaña empezada que no viaja, «bueno» desde +1, el aviso de la cabaña de otra casa), QA 4 de la comida, QA 6 del robo, el corte de las plantas, la auditoría de LOD de Xoán y la lista visual del PC del hermano. Uxía: el tema de la apertura (caramillo y tarareo sintetizados) y las QA 5 y 6. Iria: la música del Hierro, interiores, piezas (puñal de bronce y hierro), frases del duelo, colocar y robo, «el parapeto».
