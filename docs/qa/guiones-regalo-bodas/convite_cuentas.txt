@@ -1,0 +1,19 @@
+# R7 (semilla 42, año 1): el convite pide unos 50 kg, Deocena pone unos 20 y «faltarían unos 40»; el regalo de 80 kg sale con 20.
+# galsim_texto --guion convite_cuentas.txt
+dia 200
+dia 200
+dia 200
+postura
+ayuda regalo
+regalo
+convite
+sondear convite meira
+proponer convite meira
+dia
+dia
+dia
+postura
+regalo
+convite
+robos
+fin

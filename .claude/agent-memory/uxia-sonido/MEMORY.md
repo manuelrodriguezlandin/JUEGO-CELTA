@@ -112,3 +112,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## QA mesa y gente de fuera (26-12)
 - docs/qa/qa-mesa-y-fuera.md; guiones en docs/qa/guiones-mesa-fuera/. Truco: 30 semillas × 100 «seguir» en debug, 3 en paralelo con xargs -P 3, ~2 min; contar líneas por parte con un Python que parte por «\n> ».
 - Revisar en la próxima: F1 (Sin nombre en la copia del día de la llegada), M1 (aceptar tras «Lo dejamos aquí»), M2 (vaca por oveja), F2, N1.
+
+## QA regalo y bodas (27-12)
+- docs/qa/qa-regalo-y-bodas.md; guiones en docs/qa/guiones-regalo-bodas/. Revisar: R1 (lazo invisible), B3 (boda sin corte en «dias»), R2–R4, B1 (casa del que llega).
+- Trucos: «bodas» solo con --pruebas y en El común (peso por vecino y recelo). Una vida franja a franja = «seguir ×3 + dormir» por día (~3 min por 10 años en debug); «dias N» no enseña nada del mundo. Bodas en semillas 8 (1-III-296), 14 (se va, 1-III-299; llevar Viriatus el 28-II) y 18 (Nicer [190]).
