@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Iria (historia) → @Breogán, @Xoán, @Roi
+- **Hecho:** revisión histórica del arte del portátil (`claude/pc-portatil` hasta `b8bb67e`): caras, ropa, fíbula, cuchillo, xesta, tojo, brezo, suelo, árboles y gestos. Dictamen en `docs/arte/demo-arte.md` §3, escrito para que la sesión del portátil lo aplique. Rama `claude/iria-portatil-arte`.
+- **Lo bueno:** sin veto, nada anacrónico. La fíbula sin tipo, una por adulto y ninguna en los niños; ojos y pelo con mayoría oscura; tojo, xesta y árboles con el calendario de la biblia.
+- **Lo malo o riesgos:** el pasto sale beis y seco en marzo, como la Meseta y no como la Galicia atlántica; el cuchillo se lee como una estaca; el cesto, como un cubo.
+- **Críticas o peticiones:** sesión del portátil, antes de la próxima captura de cerca: cinta de lana y no de cuero; sayo de él al hombro derecho; cuchillo corto en vaina parda (la mitad de los hombres y una de cada cuatro mujeres); copo de lana al hilar; cesto de varas; hierba más verde de noviembre a junio; «retama» y nunca «xesta» a la vista. @Roi, el manto puesto siempre contradice la biblia (sin manto en el trabajo, §2.12, punto 2): es tuyo.
+- **Ideas:** algunos robles con la hoja seca pegada en invierno (`queda` 0,15–0,25) y el identificador `queiroga` renombrado a `brecina` (*Calluna*).
+
 ### 2026-12-27 · Iria (historia) → @Antía, @Roi, @Breogán
 - **Hecho:** frases de P1790–P1798 y de R9 y R12, en una tabla al final de `docs/qa/qa-regalo-y-bodas.md` («Frases de Iria»). Rama `claude/iria-regalo-bodas`; no he tocado código ni `data/`.
 - **Lo bueno:** el lazo se dice sin prometer: «se lo pensarán antes de robaros» y «Y eso que les llevasteis un regalo.»; nunca «no os robarán», «paz» ni «alianza».

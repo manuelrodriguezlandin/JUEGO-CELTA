@@ -289,3 +289,96 @@ Lo que pide Xoán, por orden:
 **Fuera de la ropa, para Xoán y sin prisa:** el pelo pintado del maniquí da a todos el mismo flequillo recto, y la biblia pide flequillo como mucho en uno (§2.11, punto 4). Se arregla con los peinados de MetaHuman. Y los niños son el adulto escalado, que es el plan B ya conocido.
 
 **Para el códice:** la entrada «Cómo eran» dirá que las seis prendas son reconstrucción, cada una con el apoyo de su ficha del manifiesto.
+
+## 3. Iria, el arte del portátil (27-12)
+
+**Para la sesión del portátil.** He revisado la rama `claude/pc-portatil` hasta `b8bb67e`: las seis láminas de `docs/capturas/unreal/` (`caras`, `ropa`, `xesta`, `hilar-y-recoger`, `monte-y-suelo` y `arboles-estaciones`), las notas de `tareas-pc.md`, `LethesPerson.cpp` (`Dress`, `PutOn`, `WearKnife`), `ropa_crear.py`, `gestos.json`, `estaciones_arboles.json` y `colores_juego.json`.
+
+**Veredicto: vale con cambios. Sin veto.** No hay nada anacrónico: ni oro, ni azul, ni lino, ni botones, pantalones o capuchas, ni plantas que no estuvieran (eucalipto, pino en hilera, castaño). Todo lo nuevo es [RECONSTRUCCIÓN] con apoyo en la biblia, y así debe decirlo cada archivo. Los cambios van por cosa, con su gravedad. Los de gravedad media se hacen antes de enseñarle una captura de cerca al director. Los de gravedad baja pueden esperar a MetaHuman o a las prendas definitivas.
+
+Las tablas de `estaciones_arboles.json` y de `colores_juego.json` («estaciones») quedan revisadas con lo que pide este apartado: cambia su «Revisión de Iria pendiente» por «revisado por Iria el 27-12 (demo-arte.md §3)».
+
+### 3.1 Caras, pelo, barbas y cintas: vale con cambios
+
+- **Vale:**
+  - una cara para cada persona, siempre la misma;
+  - las arrugas desde los 26 años y las canas desde los 33. Encaja con «canas desde los 30–35» de §2.4;
+  - la piel curtida. Los tres tonos de `Skin` están dentro del abanico de §2.11, punto 2;
+  - los ojos: 68 % pardos, 14 % avellana y 18 % grises o azules, una mayoría oscura con alguno claro (§2.11, punto 2, [SIN VERIFICAR]). La chica de ojos claros de la lámina entra en ese 18 %;
+  - el pelo: 85 % oscuro, 12 % castaño medio y 3 % rojizo. El rojizo da uno de cada 36, dentro de mi «uno o dos como mucho»;
+  - la barba en dos de cada tres hombres desde los 19, con su bigote y sin el bigote galo sobre mejillas afeitadas, dentro del 30–80 % de la biblia ([SIN VERIFICAR]).
+- **Cambios:**
+  1. **La cinta de la frente, de lana y no de cuero (media).** La biblia la pide de lana o un cordón de lana (`indumentaria-y-aspecto.md` §2.7: cinta y peine en la capa de Huldremose, *ref.*). Una cinta de cuero se lee como el «bárbaro» de cine. Pon a `Band` el color de una lana (cruda, parda o un teñido de `Dyed`), no el `Leather`. La proporción de uno de cada tres adultos vale como [RECONSTRUCCIÓN]. Pon más cintas entre los hombres jóvenes, porque Estrabón (III 3, 7) dice que se atan el pelo a la frente «antes de combatir».
+  2. **La sombra de afeitado (baja).** Hoy la llevan todos los hombres sin barba desde los 17, igual de uniforme, como si todos se afeitaran cada mañana. Pide dos cambios:
+     - de 17 a 24 años, barba rala a parches en vez de afeitado (§2.4: «los jóvenes, sin barba o con barba rala»);
+     - en los mayores sin barba, la sombra desigual, con alguna zona más larga (§2.4: «algún rasurado mal»).
+     No hay navaja de afeitar publicada del Noroeste que yo haya leído: [SIN VERIFICAR].
+  3. **El pelo (baja; se arregla con MetaHuman).** Aún se lee como un casquete oscuro pegado al cráneo, con raya en medio en las mujeres (lámina `ropa`, centro). La biblia pide nada de casquete ni de raya perfecta (§2.4 y §2.11, punto 4). Con los mechones del último retoque ha mejorado. No hace falta más hasta los peinados propios.
+
+### 3.2 Ropa, manto y fíbula: vale con cambios
+
+- **Vale:**
+  - túnica corta con cinto, vestido largo y manto en los adultos; los niños con túnica y sin manto;
+  - el manto fuera cuando se lleva el cesto a la espalda;
+  - los colores de `Wool` y `Dyed` (la paleta, sin azul ni verde);
+  - el zapato bajo pardo de la lámina `hilar`;
+  - **la fíbula: vale.** Es un arco de bronce sencillo con su resorte, sin copiar ningún tipo, una por adulto y ninguna en los niños, como pide §2.11, punto 6. Que vaya inclinada está bien. Que nunca copie un tipo con nombre (Sabroso, Santa Luzia, transmontana o de largo travesaño), porque esos tipos tienen una fecha discutida y siguen en niveles romanos (Peña Santos 1992: 384–385, *leído*).
+- **Cambios:**
+  1. **El sayo de él, prendido al hombro derecho (media).** En la lámina `caras`, los dos hombres llevan la fíbula en el centro del pecho y el paño cae igual por los dos lados, como una capa de hoy. La biblia y mi §2.12, punto 1, lo piden al hombro derecho y abierto en diagonal, con el brazo derecho libre y la túnica a la vista por ese lado. Así se distingue además del manto de ella, que sí va prendido delante, en el pecho (§2.12, punto 2). En la lámina `ropa`, arriba a la izquierda, ya se ve casi así: esa es la buena.
+  2. **El manto puesto siempre (diseño; para Roi y Breogán).** Hoy todo adulto lleva el manto o el sayo también trabajando, a mediodía y en la croa. La biblia viste el trabajo sin él: ella hilando o moliendo sin manto (§3.3) y él con el sayo doblado al borde del campo (§3.4). La regla debería ser la inversa (§2.12, punto 2): se lo ponen con frío o lluvia, de viaje, de noche y en la fiesta. No es anacronismo, sino la escena del trabajo que pinta la biblia. Lo decide Roi; lo apunto para que no se olvide.
+  3. **La cenefa (baja).** En el portátil, uno de cada cinco vestidos lleva cenefa. Mi suelo es «al menos un tercio con algo de dibujo» (§2.11, punto 6). Al juntar con la ropa de Xoán, que manden los dibujos de Xoán ya corregidos en §2.12, punto 3 (bandas solo abajo, cuadros de poco contraste, ocre `957040`), no la cenefa sola del portátil.
+  4. **El manto gris de ella (baja).** El gris `736e66` es lana gris natural y vale. Bajo el cielo se lee azulado (lámina `caras`, la tercera). Dale un punto más cálido, hacia `756c60`, para que nadie lo tome por azul, que en el grupo fundador no hay (§2.11).
+
+### 3.3 El cuchillo en su vaina: vale con cambios
+
+- **Vale:** un cuchillo de hierro en su vaina de cuero colgada del cinturón es lo que pide la biblia (`decoracion-y-objetos-personales.md` §2.7: «el cuchillo en su vaina de cuero y, en el trabajo, la hoz»). En Alto do Castro hay dos filos de hierro «de hoz o cuchillo» (Cobas y Parcero 2006: 68–71, en `../historia/castros/alto-do-castro.md` §4). Que no se lleve el puñal, que es de quien lo tiene y para la fiesta, está bien.
+- **Cambios:**
+  1. **La forma y el color (media).** En la lámina `caras`, lo que asoma del cinto se lee como una estaca clara de madera que sube hasta el pecho. La biblia da una hoja de 10–15 cm y un cuchillo de 15–25 cm entero (`decoracion…` §2.7, tabla de pesos). Lo que debe verse:
+     - una vaina de cuero pardo oscuro, como `Leather`, que cubra la hoja entera;
+     - una cacha corta, de madera o asta parda y gastada, que asome unos 8–10 cm;
+     - colgada casi vertical o algo inclinada hacia delante, nunca más arriba del cinto que la propia cacha;
+     - sin remaches brillantes, guarda ni pomo (§2.7, «En primera persona»).
+  2. **Cuántos lo llevan (baja).** Siete de cada diez hombres y una de cada tres mujeres es más de lo que dice la biblia: «a veces una bolsa al cinto y un cuchillo» y las herramientas de metal «pocas por casa» (`decoracion…` §1 y §2.7; `indumentaria` §5.2). Baja a **la mitad de los hombres y una de cada cuatro mujeres**, y que lo lleve antes la persona que encabeza la casa y las mujeres mayores (la que cura lleva «un cuchillo pequeño», `indumentaria` §3). Es [RECONSTRUCCIÓN] y así debe decirlo el comentario de `LethesPerson.cpp`.
+
+### 3.4 La xesta: vale (es la retama), con un cambio de nombre
+
+- **Qué es.** *Xesta* es el nombre gallego de las retamas o escobas de flor amarilla, sobre todo *Cytisus scoparius* y *C. striatus*. Son matas de 1–3 m, de varas verdes, erguidas y casi sin hoja, verdes todo el año y con flor amarilla en primavera. La biblia las pone en el monte con el tojo y el brezo (`biblia-visual.md`, punto 6 y tabla del monte). En el carbón de Castrolandín salen leguminosas leñosas, «xestas y toxos» (Martín Seijo 2008, en `../historia/castros/castrolandin.md`, [SIN VERIFICAR] por lo pequeño de la muestra).
+- **Vale:**
+  - el haz de varas verdes que se abren desde el pie;
+  - verde todo el año;
+  - la flor de abril a junio con el máximo en mayo, como en `biblia-visual.md` §3.2, tabla de primavera.
+- **Cambios:**
+  1. **El nombre que ve el jugador (media).** En el juego se habla en castellano (decisión 0020 §5; `../historia/paleoambiente.md`, nombres de las plantas): se dice **retama**, nunca «xesta». El identificador interno `xesta` puede quedarse. Ningún rótulo, ficha ni texto a la vista puede decir «xesta» ni «toxo».
+  2. **La forma (baja).** Que las varas suban más erguidas, más altas que anchas, para que de lejos no sea una bola como el tojo.
+
+### 3.5 Tojo, brezo y brecina: valen, con un cambio de nombre
+
+- **El tojo: vale.** La flor dura de finales de octubre a principios de junio, con el máximo en febrero (día 45 ± 115). Es lo que pide la biblia: «desde el otoño, con el máximo a finales del invierno» (`biblia-visual.md` §3.2). En marzo, el tojo en flor está bien (`../historia/castros/alto-do-castro.md`, «Tojo en flor en marzo, sí»). Si algún día se quiere afinar: *Ulex gallii* y *U. minor* florecen a finales del verano y en otoño (matiz de `biblia-visual.md` §3.2, [SIN VERIFICAR]). Unas pocas matas con algo de flor en septiembre lo dirían.
+- **El brezo: vale.** Flor morada de abril a principios de octubre, con el máximo a primeros de julio, entre *Erica australis* (primavera) y *E. cinerea* (verano). El color apagado `[126, 82, 106]` está bien; en la lámina sale algo más rosa por la luz, pero no hace falta tocarlo.
+- **La brecina (`queiroga`): vale la planta, cambia el identificador (baja).** Por las notas, la mata que florece a finales del verano es la brecina, *Calluna vulgaris*. En gallego, «queiroga» se dice sobre todo de otro brezo (*Erica umbellata*, de flor en primavera) y, según la zona, también de la *Calluna*. Esto lo digo [SIN VERIFICAR], de botánica general. Para no confundir, renombra el identificador a `brecina` y anota «*Calluna vulgaris*» en la descripción. Su flor, mejor de agosto a octubre: día 245 ± 45 en vez de 235 ± 55.
+
+### 3.6 Hojarasca, suelo y árboles por estación: vale con cambios
+
+- **La hojarasca parda: vale** bajo el robledal y en los bordes del bosque, con los tonos más pardos de noviembre a febrero. En el monte abierto, lo pardo de invierno no es hoja de roble, sino hierba seca, helecho seco rojizo y brezo. Así lo tiene la capa `brezal`, y vale.
+- **La hierba del pasto y de la croa, más verde de noviembre a junio (media).** Es coherencia de zona, no anacronismo. En las láminas `ropa`, `hilar` y `arboles-estaciones` (20 de marzo), el pasto se ve beis y seco, como la Meseta o el sur en verano. En la Galicia atlántica, con lluvia de otoño a primavera, el pasto está verde en invierno y en primavera; en el bajo Miño se agosta algo solo en julio y agosto, y no siempre (`biblia-visual.md` §3.2: «musgo verde intenso» en invierno; `../historia/paleoambiente.md`, clima). En `colores_juego.json` → `estaciones.hierba`, los tonos de los días 295, 25 y 110 tienen el verde apenas por encima del rojo (`[72, 76, 42]`). Que el verde mande claramente, hacia `[58, 84, 38]` / `[84, 104, 52]`, y que el del día 225 (agosto), más pajizo, se quede como está. Lo pisado de la croa puede seguir siendo tierra.
+- **Los árboles: valen.** En marzo, robles pelados; el avellano, el aliso y el saúco brotan antes; en mayo, verde claro; en noviembre, pardo. Las fechas son las de `biblia-visual.md` §3.2. Dos retoques de gravedad baja:
+  1. **La hoja seca que se queda.** La biblia dice «robles pelados o con hoja seca parda pegada» en invierno: los robles jóvenes y el rebollo guardan la hoja seca hasta la primavera. Pon a `roble` un `queda` de 0,15–0,25, para que algunos conserven hoja parda en invierno.
+  2. **El otoño, menos naranja.** En la cuarta lámina, el robledal de noviembre sale naranja vivo. El roble carballo amarillea hacia un pardo ocre apagado. El tono de `seca` vale; baja la saturación del tramo de transición o de la luz de esa vista.
+
+### 3.7 Los gestos de hilar y de recoger: valen, con un cambio cada uno
+
+- **Hilar de pie con el huso colgando: vale.** Es [RECONSTRUCCIÓN] sobre las fusayolas halladas, y la biblia la pinta hilando «a la puerta de casa o andando» (`indumentaria` §2.2 y §3.3).
+  1. **Falta el copo de lana (media), como ya decís.** Pon un copo de lana cruda en la mano izquierda, o atado a una rueca corta de madera bajo el brazo izquierdo (§3.3: «la rueca o el copo de lana bajo el brazo»), con la hebra bajando hasta el huso. Sin copo, el gesto se lee como alguien que balancea un péndulo.
+  2. **Quién hila en la lámina (baja).** La lámina enseña a un hombre con barba. Como prueba del gesto vale; en el núcleo hilan casi solo ellas (`actividades.json`, `hilar_tejer`: mujer 1, hombre 0,05). La lámina para el director, con una mujer o una niña.
+- **Recoger del suelo, en cuclillas y al cesto: vale.** Es lo que pide la biblia para la bellota y los frutos (`indumentaria` §3.1: «recoge bellotas o leña menuda en un cesto»).
+  1. **El cesto (media).** En la lámina parece un cubo gris con asa de alambre. Tiene que verse un cesto de varas: pardo pajizo, con la trama del tejido visible, el borde rematado y el asa de una vara gruesa doblada, nunca fina ni metálica (`decoracion…` §2.7: «cubo» en la columna de lo que no; `indumentaria` §5, cestería de mimbre, junco y avellano).
+
+### 3.8 Fuera de lo pedido (para Xoán, sin prisa)
+
+- En la lámina `ropa`, abajo, hay animales claros con cuernos o astas entre las cabañas, y uno saltando. Si son cabras u ovejas, que se lean como tales. Un ciervo dentro de la croa sería un error de comportamiento, no de época.
+
+### 3.9 Para el códice
+
+La entrada «Cómo eran», que escribo yo, dirá:
+- que la cara, el pelo, la barba, la cinta, la fíbula sin tipo y el cuchillo al cinto son reconstrucción, cada cosa con su apoyo de arriba;
+- que las plantas y su calendario son los de hoy en Galicia, aplicados a un monte del 300 a. C. cuyo polen da robledal aclarado con brezo y gramíneas (Alto do Castro, `../historia/castros/alto-do-castro.md`).
