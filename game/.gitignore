@@ -27,6 +27,8 @@ Content/Terreno/Sustitutos/
 # loose, so they are downloaded on each PC (docs/tareas-pc.md 10) and never committed. Anything else that
 # comes from Fab goes under Content/Terceros/ (move it there in the editor) or gets its own line here.
 Content/Fab/
+Content/BlackAlder/
+Content/CommonHazel/
 Content/Megascans/
 Content/MSPresets/
 Content/Quixel/

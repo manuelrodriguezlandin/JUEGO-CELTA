@@ -662,7 +662,7 @@
     "publicada": "2021-12-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.6 (paquete MS_Alder_UE51_V3, sin selector de calidad)", "carpeta": "Content/BlackAlder"}
   },
   {
    "n": 20,
@@ -703,7 +703,7 @@
     "publicada": "2023-05-05"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.6 (paquete MS_Hazel_UE51, sin selector de calidad)", "carpeta": "Content/CommonHazel"}
   },
   {
    "n": 21,
