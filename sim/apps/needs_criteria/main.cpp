@@ -36,7 +36,7 @@ namespace {
 using namespace galsim;
 using Clock = std::chrono::steady_clock;
 
-constexpr std::uint64_t kGoldenWithout = 0xFD923027D353D334ULL;  // ADR 0043 with P416 (0.40) and P505, without the needs (test_needs.cpp)
+constexpr std::uint64_t kGoldenWithout = 0x457698B31B579437ULL;  // the same as test_needs.cpp («Without the needs…»), since the data of the PC sources joined with P1629-P1630 (P1632-P1637; 0x9E51B1DF92985375 on their branch); it was left at 0xFD923027D353D334 (ADR 0043 with P416 and P505) while the test moved on
 constexpr std::int32_t kOct31 = 303;
 constexpr std::int32_t kSkipDays = 30;
 

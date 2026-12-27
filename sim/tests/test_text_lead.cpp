@@ -345,7 +345,11 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     // delivery chose 19 without colocar's rounds; with both, 72 still reaches them); 72 until
     // P1629-P1630 (the day of a death in the agenda): 2; 2 until the E3c (the table in Una vida, with
     // the wait of P1644) and the people from outside (ADR 0091, on in the text game) moved the day: 1.
-    text::GameOptions o = lead_options(1, true);
+    // 1 until the data of the PC sources (P1632-P1637; her two parties no longer talk): 14, Cilenus.
+    // On 6-XI-300 he leads after the cow of Clutamus's house and they are more (he sends back); on
+    // 16-I-298, after the two cows of Corollea's house, he goes with Caturo [29] and Viriatus,
+    // reaches those from below, talks with them and they give back one of two.
+    text::GameOptions o = lead_options(14, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});

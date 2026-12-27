@@ -1,0 +1,261 @@
+# El arte de la demo de Unreal tras la decisión 0095 (62 a) y el plan de MetaHuman (61 a)
+
+_Xoán, 27-12-2026. Rama `claude/xoan-fab-metahuman`. Enlazado desde `docs/diseno/demo-unreal.md` §4.8. Las fichas de Fab están en [`fab-fichas.md`](fab-fichas.md); los pasos del PC, en `docs/tareas-pc.md` §10._
+
+## 0. Por qué hoy se ve «feo y sin sentido»
+
+Casi todo lo de la escena está hecho, pero en ramas sueltas y sin montar (60 a). Lo que ve el director al abrir `Primera` es:
+- un relieve con colores planos;
+- plantas sustitutas (conos y esferas del motor) o matas sin material de biblioteca;
+- cabañas sin texturas;
+- maniquíes blancos de Epic, sin humo ni fuego.
+
+Así no se lee que eso es un castro donde vive gente, y por eso «no tiene sentido». La lista de abajo va por ese orden: **primero el suelo y las plantas** (lo que ocupa el 90 % de la pantalla del gestor), **luego lo que dice «aquí vive gente»** (humo, ropa, cosas a la puerta) y **al final las caras**, que solo se ven de cerca.
+
+## 1. La lista de arte de la demo, con prioridades (62 a)
+
+Los días de nube son míos: Blender, Python y material propio, con licencia clara. Las sesiones de PC son de 2–3 horas de la sesión del portátil (`tareas-pc.md` §0), o del PC del hermano donde se dice. Lo de Fab sale de [`fab-fichas.md`](fab-fichas.md) y lo de MetaHuman, del §2.
+
+| N.º | Qué | Por qué cambia la escena | Nube (Xoán, propio) | De Fab o MetaHuman | Nube | PC | Hito |
+|---|---|---|---|---|---|---|---|
+| 1 | **El suelo con materiales de verdad en sus 7 capas** (hierba, tierra pisada, barro, roca, labor, hojarasca, brezal), más el monte quemado | Es lo que más pantalla ocupa: pasa de colores planos a Galicia | Tabla capa → material, con el color de cada capa medido contra `suelo-vegetacion.jpg`. Ruido de escala grande para que no se vea la repetición cada 2 m | Fichas 1–11 | 0,5 | 2 | U1 |
+| 2 | **Las plantas por especie** en el plano A: roble, aliso, avellano, helecho, brecina y hierbas, con las matas propias de tojo, xesta y brezo | Sin ellas no hay robledal aclarado ni monte | Carteles lejanos del roble (en el portátil) como los de las matas; tabla especie → malla; corte de distancias (`corte_plantas.json`) | Fichas 18–26 (y 27–35 en el PC del hermano) | 1 | 3 | U1 |
+| 3 | **Las cabañas con texturas:** barro del entramado, postes con corteza, cubierta de brezo y suelo de barro con paja | Las cabañas son el centro del plano A; hoy son de un solo color | Textura de brezo horneada desde la cubierta de Blender (no hay brezo para cubierta en Fab); mapas de hollín y salpicado (canales R y G, ya en las mallas) | Fichas 38, 45 y 37 | 1 | 1 | U1 |
+| 4 | **Humo y fuego:** el humo que sale por la cubierta de cada casa con el fuego encendido, el hogar visto por la puerta, el fuego de la croa y la quema de febrero | El humo es la primera señal de que hay gente, también de lejos | Secuencias de humo y llama renderizadas en Blender (propias, en volumen, como las de las láminas) y la ficha del sistema de partículas (Niagara): densidad, viento del núcleo y color | Fichas 39, 40 y 11 (ceniza, carbón y suelo quemado) | 1 | 2 | U1–U3 |
+| 5 | **Ropa provisional sobre el maniquí:** túnica y sayo, vestido y manto, y túnica de niño | Quita el maniquí blanco, que es lo que más «rompe» la escena, sin esperar a MetaHuman | Las 5 prendas de la biblia (§2.5 de abajo) en Blender, pesadas al esqueleto de Epic. Las mismas se ajustarán luego a MetaHuman ([SIN VERIFICAR] que el esqueleto del cuerpo MetaHuman las acepte sin rehacer el pesado; se prueba con la primera) | — | 3 | 1 | adelantado a U2a |
+| 6 | **Granito y peñas** del roquedo, junto a las sendas y en el montón de la obra | El cerro de Castrolandín es de bolos de granito; sin ellos parece un prado | — | Fichas 12–17 (y 36, 54) | 0 | 1 | U1 |
+| 7 | **Las cosas de cada casa a la puerta y en la croa:** leña apilada, cántaro, cesto, piel tendida, haces de brezo, molino a la puerta, banco | Dice quién vive en cada casa y qué hace; la biblia lo pide «limpio y con detalles que tienen función» | Las piezas ya están (`objetos_juego.py`, `interiores_juego.py`); falta la regla de qué va en cada casa según su estado y oficio (`game/Fuentes/Objetos/escenografia.json`, nueva) | Fichas 41–44 (madera muerta y tocones) | 1 | 1 | U2a |
+| 8 | **Sendas, lindes y cercados:** barro y pisadas en las sendas, el talud bajo de tierra de los campos y los cercados de ramas | Une las casas, los campos y el monte; hoy cada cosa está suelta | Calcas de barro y pisada propias (de `huellas_juego.py`); taludes como malla del terreno | Fichas 5 y 6 | 1 | 1 | U2 |
+| 9 | **Campos por estado y ganado con pelo** | Ya están hechos; falta verlos con luz y con el pelo de biblioteca | Ajustes tras la primera captura | Fichas 47–49 | 0,5 | 1 | U2–U3 |
+| 10 | **Luz, niebla y cielo:** exposición fija, el día nublado gallego, la niebla de la vega | Con la exposición que «bombea», nada se ve bien | Los valores (EV100, colores de niebla y sol por estación) desde mis láminas | — | 0,5 | 1 (PC del hermano) | U1 |
+| 11 | **Caras MetaHuman:** las 6 primeras y, después, las 36 | De cerca, en Una vida y en las charlas | Reparto de las 36, guion del editor, peinados y dientes (§2) | MetaHuman | 7 | 6 | U2b y U4 |
+| 12 | **La ropa definitiva:** dos armarios (hombre y mujer) y uno de niños, con mojado y vendas | U4 y la ficha «Tú» | Las 11 prendas de la biblia y la lana propia (§2.5) | — | 15 | 3 | U4 |
+| 13 | Deseables: el agua del regato, la fauna lejana (corzo y jabalí) y los pájaros | Mundo vivo (0023) | Modelos propios, como el ganado | — | 5 | 2 | U5 |
+
+**Coste.** Lo que hace que Castrolandín «tenga sentido» al abrirlo son los puntos 1 a 10:
+- en la nube, **unos 9,5 días** míos;
+- en el PC, **unas 14 sesiones**: 13 en el portátil para montar y comprobar que va, y 1 en el PC del hermano para la luz.
+
+Lo que se ve bonito solo se juzga en el PC del hermano (§9). Los puntos 11 y 12 ya estaban en el calendario de `demo-unreal.md` §15.1 (caras, ficha «Tú» y armarios) y no lo mueven. El punto 13 queda para U5, si hay tiempo.
+
+**Orden de trabajo.**
+- Primero va la escena entera en mínimo (60 a) y, en cuanto el director añada las fichas, los puntos 1, 2, 3 y 6 en una misma sesión del portátil.
+- Mientras tanto, yo en la nube hago el 4 (humo), el 5 (ropa provisional) y el reparto de MetaHuman (§2.7).
+- Así el director ve un cambio grande cada 1–2 semanas, como pide 62 a.
+
+## 2. El plan de MetaHuman para los castreños (61 a)
+
+En dos frases: **36 personas MetaHuman** (las de Castrolandín con margen para los nacimientos y la gente de fuera), cada una con su ficha (edad, sexo, estatura, complexión, pelo, barba, dientes y piel según la biblia §2.12), **sin una sola prenda ni peinado de serie**. Se crean por guion en el PC del hermano: el portátil solo comprueba que el proyecto abre con MetaHuman y que la ropa propia encaja. El director mira las 6 primeras caras y el plano D.
+
+### 2.1 Cuántas personas y de qué edades
+
+La fundación de la semilla 42 (la de las pruebas) sube al cerro con **27 personas: 12 mujeres y 15 hombres**. La agrupo por los tramos de edad de `indumentaria-y-aspecto.md` §2.12:
+
+| Tramo (§2.12) | Mujeres | Hombres | Total | Quiénes (semilla 42) |
+|---|---|---|---|---|
+| Criaturas (0–5) | 3 | 1 | 4 | 2 de pecho (Mantia y Condisa, de 0 años), Meiduena y Adronus, de 3 |
+| Niñas y niños (6–13) | 2 | 5 | 7 | de 7 a 13 años |
+| Jóvenes (14–24) | 2 | 3 | 5 | de 19 a 23 años |
+| Adultos (25–39) | 5 | 5 | 10 | de 25 a 36 años |
+| Mayores (40–54) | 0 | 1 | 1 | Burnus, de 48 |
+| Viejos (55 y más) | 0 | 0 | 0 | — |
+
+Con otras semillas y con los años cambia: Castrolandín tiene 30–40 personas y hay partos (Albura ya espera). Por eso **el reparto es de 36 MetaHumans** con margen en cada tramo, y cada persona del núcleo toma el más cercano por sexo y edad, con su casa como desempate (regla para Antía):
+
+| Tramo | Mujeres | Hombres | Total |
+|---|---|---|---|
+| Criaturas de 2–5 años | 2 | 1 | 3 |
+| Niñas y niños (6–13) | 4 | 5 | 9 |
+| Jóvenes (14–24) | 3 | 4 | 7 |
+| Adultos (25–39) | 6 | 5 | 11 |
+| Mayores (40–54) | 2 | 2 | 4 |
+| Viejos (55 y más) | 1 | 1 | 2 |
+| **Total** | **18** | **18** | **36** |
+
+- **Las criaturas de pecho no son MetaHuman:** van envueltas en un paño, en brazos o en la espalda (pieza propia).
+- **Alto do Castro** (41 personas a 0,8 km) se ve como silueta: no lleva caras. Si alguien de allí se acerca (una visita, el forastero de §3.11), usa uno de los 36 con otro paño y otra fíbula (`indumentaria-y-aspecto.md` §3.11).
+- Para la gente lejana, **MetaHuman Crowds** (documentación de Epic, 5.9) convierte el pelo en tarjetas y quita los LOD altos, y así sale mucho más barato.
+
+### 2.2 Los cuerpos
+
+- **Estatura media adulta:** mujeres 155 cm y hombres 163 cm, ± 6 cm (biblia, tabla de parámetros) [RECONSTRUCCIÓN]. MetaHuman Creator 5.9 tiene «Height» y las medidas por zona en sus parámetros de cuerpo (página *Body Parameters Tool* de Epic, leída el 27-12).
+- **Complexión:** baja y fibrosa, con poca grasa. Hombros, antebrazos y manos de trabajo. Los mayores, con la espalda cargada: eso va en la pose y la animación, no en la malla.
+- **Niñas y niños** [SIN VERIFICAR, el riesgo principal]: no he encontrado en la documentación que MetaHuman haga cuerpos de niño con sus proporciones (la cabeza más grande para el cuerpo). Lo primero que se prueba en el PC es «Unlock Body Ranges» con 110–145 cm. Si no sale bien, el plan B son cuerpos propios de MakeHuman (CC0, los de los retratos, `humano.py`) pasados al esqueleto de Epic: 1–1,5 semanas más.
+- **Estaturas de los niños por edad:** propuesta de arte con curvas de crecimiento de hoy un poco más bajas [→ IRIA].
+
+### 2.3 La cara: piel, dientes, cejas y ojos (§2.12)
+
+- **Variedad y familia:** se parte de los preajustes de MetaHuman y se mezclan con su herramienta «Blend». A los hermanos se les mezcla la cara de sus padres, para que en cada casa haya un aire de familia. Es una propuesta de arte [RECONSTRUCCIÓN].
+- **Pigmentación** [SIN VERIFICAR en la biblia, §2.7]: la mayoría con pelo castaño u oscuro y ojos oscuros, con algo de variedad, y nunca el «celta» pelirrojo como norma.
+- **Piel:**
+  - curtida a parches: cara, cuello, antebrazos y pantorrillas más oscuros que lo tapado, con una máscara propia sobre el material de la piel;
+  - arrugas del sol desde los 30 y manchas;
+  - ojos algo enrojecidos en los mayores;
+  - **maquillaje a cero**, sin tatuajes ni pintura.
+- **Dientes:** la herramienta de dientes de MetaHuman 5.9 tiene «Worn Down» (gastados), «Receding Gums» (encías retiradas) y «Variation» (documentación de Epic). Con eso se hace la tabla de §2.12 por edad:
+  - de 14 a 24, bordes ya algo planos;
+  - de 25 a 39, desgaste plano y 0–1 piezas perdidas;
+  - de 40 a 54, hasta la dentina y algún hueco;
+  - de 55 en adelante, muchas piezas perdidas y la boca hundida;
+  - el color amarillento y el sarro, en el material de los dientes [SIN VERIFICAR qué deja cambiar].
+  - Las piezas que faltan no tienen control propio: las haría con una máscara en el material, [SIN VERIFICAR] hasta probarlo.
+- **Cejas** sin tocar, pobladas o finas, y alguna casi unida.
+- **Manos y uñas:** uñas cortas, rotas y con tierra, y callos. En primera persona se ven a 40 cm: pesan más que la cara (U4a).
+
+### 2.4 Pelo y barba
+
+- **Pelo largo en todos y en los dos sexos** (Estrabón III 3, 7).
+- **Recogido para trabajar:** trenza, coleta, atado a la frente con una cinta o moño bajo. Suelto en algunos.
+- **Cómo es el pelo:** graso y apagado, enredado en las puntas. Canas desde los 30–35 y entradas en algunos hombres mayores. Flequillo, solo en algún niño (Iria, 16-12).
+- **Nada de** degradados, rapados, raya perfecta ni casquete.
+- **Los peinados largos de la biblioteca de MetaHuman son pocos y de hoy.** Hago **6–8 peinados propios** en Blender, con curvas como en los retratos, que se pasan a pelo de MetaHuman:
+  - **pelo de hebras** solo para quien habla de cerca;
+  - **tarjetas** para todos los demás (las hace la tubería de *Crowds*, o se generan desde el pelo de hebras).
+- **Barba:** de cada 10 hombres adultos, entre 3 y 8 con barba, corta y desigual; algún rasurado mal, con sombra y cortes.
+  - Nada de bigote galo con las mejillas rasuradas ni de barba larga trenzada (§2.12).
+  - Los jóvenes, sin barba o con barba rala.
+
+### 2.5 La ropa: de la biblia, nunca la de serie
+
+- **Prendas** (`indumentaria-y-aspecto.md` §2.2–§2.4, §3 y §2.13):
+  - para él, la túnica corta de lana ceñida con cinturón de cuero y el sayo de 1,5–2,5 m prendido con una fíbula de bronce sencilla;
+  - para ella, el vestido largo con faja y el manto largo;
+  - para niñas y niños, la túnica sin teñir con un cordón;
+  - para el invierno y el pastor, fajas de lana en las piernas, capa de piel de oveja con el pelo hacia fuera y gorro de piel atado bajo la barbilla;
+  - zapato bajo de cuero atado con correa, o descalzo;
+  - **11 piezas en total**.
+- **Fiesta:** no es otro traje. Es la misma ropa, limpia, con la prenda de más color, la fíbula y el cordón.
+- **Lana propia:** textura hecha en Blender y horneada a 2K, gruesa, áspera y algo peluda, de fibra desigual.
+  - Los colores salen de `paleta-300ac.jpg`: los hombres en oscuro; las mujeres en teja, ocre, pardo y algún rojo apagado, desiguales y desteñidos.
+  - Remiendos en la ropa de los mayores.
+  - La capa de mojado y barro y las vendas de lana parda, como en `demo-unreal.md` §15.1.
+- **Encaje en el cuerpo:**
+  - se modela en Blender con simulación de tela para la caída y se pesa al esqueleto;
+  - MetaHuman 5.6 y siguientes tienen prendas que se adaptan al cuerpo de cada persona [SIN VERIFICAR en 5.9: la página de *Hair and Clothing Controls* no se abre desde la nube]; si no, una variante por talla (3 por prenda);
+  - tela simulada en vivo (*Chaos Cloth*) solo en mantos y vestidos largos, y solo cerca de la cámara.
+- **Nada de MetaHuman de serie:** ni camisetas, ni pantalones, ni botas, ni capuchas cosidas. La lista de §2.11 de la biblia se pasa en cada captura.
+- **Coste:** las 5 prendas provisionales van en el punto 5 de la lista (3 días). Las 11 definitivas, en el 12 (unas 3 semanas).
+
+### 2.6 El presupuesto
+
+**El portátil** (Iris Xe, 2 GB compartidos, DirectX 11, sin Nanite):
+- Epic recomienda para MetaHuman Creator una gráfica como la RTX 3070 con 8 GB y 32 GB de memoria (*Hardware Requirements*, 5.9). En el portátil **no se crean ni se juzgan caras**.
+- En el juego, todas las personas van como multitud: pelo de tarjetas en calidad baja, LOD bajos, sin correctivos ni física, texturas de 512–1K y sin tela simulada.
+- El objetivo allí es que funcione, no que se vea bien (0090).
+
+**El PC del hermano** (RX 7600 de 8 GB y 16 GB de memoria):
+- **Crear:** se puede con la gráfica, pero la memoria está por debajo de los 32 GB que pide Epic. Se crea una persona cada vez, con el editor solo, en el ensamblado «UE Optimized» y texturas de 2K, no de 8K. Los 16 GB más de la compra pendiente (pregunta 41) lo harían cómodo.
+- **Plano B** (la croa a pie, las 28 personas): LOD 1–3 con pelo de tarjetas.
+- **Plano D:** 2 caras de cerca, con LOD0 y pelo de hebras solo en quien habla (`demo-unreal.md` §15.1).
+- **Lo que propongo para la gente** (lo fija Antía y se mide en U2b): **≤ 1,5 GB de memoria de vídeo** de los 7 de la escena y **≤ 6 ms de gráfica** en los planos B y D.
+- **Disco:** se mide con la primera persona, porque no he encontrado la cifra. El SSD de 1 TB lo hace holgado.
+
+### 2.7 Quién hace qué
+
+**Nube (Xoán):**
+- `game/Fuentes/Personas/reparto.json`, con las 36 fichas de §2.1–§2.4: edad, sexo, estatura, complexión, pelo, barba, dientes, piel y prendas, con la certeza de cada cosa;
+- la ropa y los peinados en Blender, en FBX y Alembic;
+- la lana;
+- una lámina de las 36 para Iria y el director;
+- el guion de Python del editor que crea las 36 desde el reparto. MetaHuman 5.9 se maneja entero por Python (notas de la 5.9 y *Python Scripting for MetaHuman Creator*). Lo hago en la nube y se prueba en el PC.
+
+**Antía:**
+- qué MetaHuman toca a cada persona del núcleo (regla de §2.1);
+- los LOD por plano;
+- el presupuesto;
+- los complementos nuevos en `ENGINE_PLUGINS` de `validar_unreal.py`.
+
+**La sesión del portátil** (`tareas-pc.md` §10.6):
+- activa los complementos de MetaHuman y comprueba que el proyecto compila y abre;
+- lanza el guion con una persona de prueba, aunque vaya lento;
+- prueba que una prenda propia encaja en su cuerpo;
+- si MetaHuman Creator no abre en la Iris Xe, lo apunta y lo deja para el hermano;
+- no juzga caras.
+
+**El PC del hermano** (sesión de §9, adelantada a U2b): crea y ensambla las 6 primeras y, en U4, las 36. Saca capturas en tres luces (mañana, mediodía nublado y la luz del hogar) y mide.
+
+### 2.8 Lo que necesita los ojos del director
+
+1. **Las 6 primeras caras (U2b):** unos 10 minutos con las capturas, o en el PC del hermano. La pregunta es una: «¿parecen gente de aquí y de su tiempo?».
+2. **La ropa provisional sobre la figura (U2a):** un vistazo.
+3. **El plano D en el PC del hermano (U4):** las caras de cerca en una charla.
+
+Nada más: las 30 caras restantes y los armarios los revisa Iria por capturas. MetaHuman Creator baja las texturas con la cuenta de Epic que ya está abierta en el lanzador; si pide iniciar sesión, eso sí es suyo.
+
+### 2.9 Riesgos
+
+| Riesgo | Qué pasa | Qué hacemos |
+|---|---|---|
+| MetaHuman no hace niños con sus proporciones | 9 de 36 sin MetaHuman | Plan B con MakeHuman, 1–1,5 semanas (§2.2) |
+| 16 GB de memoria en el PC del hermano | Ensamblar falla o va lento | Una persona cada vez y texturas de 2K; los 16 GB más (pregunta 41) |
+| Las prendas adaptables no están o no encajan en 5.9 | Ropa que atraviesa el cuerpo | 3 tallas por prenda, pesadas a mano |
+| El pelo largo propio en tarjetas se ve «de cartón» | Peor de lejos | Más tarjetas en el LOD1 y menos gente en hebras |
+| El portátil no abre MetaHuman Creator | Todo en el PC del hermano | Ya está previsto: el portátil solo monta |
+
+### 2.10 Lo que pide el visto bueno de Iria [→ IRIA]
+
+1. Las estaturas de niñas y niños por edad (§2.2).
+2. La pigmentación y el aire de familia por casa (§2.3).
+3. La tabla de dientes por edad llevada a los controles de MetaHuman (§2.3).
+4. Los 6–8 peinados: trenza, coleta, cinta y moño, con quién lleva cada uno (§2.4).
+5. Cuántos hombres con barba y cómo (§2.4).
+6. Las 11 prendas y sus colores por sexo, edad y oficio, también la del forastero (§2.5).
+7. Que nada de la biblioteca de MetaHuman (ropa, peinados, maquillaje) entra sin pasar por ella.
+
+### 2.11 Iria, 27-12: dictamen del plan de MetaHuman y de la ropa provisional
+
+**Veredicto: el plan vale con cambios.** No hay nada anacrónico ni sin base en §2.1–§2.5. Cada punto sale de la biblia (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2 y §3), con su certeza. Lo que cambio o concreto va punto por punto, con la numeración de §2.10.
+
+1. **Estatura de niñas y niños. Vale con cambios.**
+   - **El dato:** no hay ni un esqueleto castreño infantil ni adulto, así que todo es [RECONSTRUCCIÓN].
+   - **La propuesta:** la mediana de las tablas de la OMS (2007) multiplicada por 0,93–0,95. Es la misma rebaja que la de los adultos de la biblia frente a los de hoy (155 y 163 cm). Además, el estirón de la pubertad, uno o dos años más tarde: un chico de 13 parece de 11–12 de hoy. Es lo que se espera en una población con poca comida y mucho trabajo (auxología general [SIN VERIFICAR], no cotejada en una obra concreta).
+   - **Las cifras:** sale algo como 108–110 cm a los 6 años, unos 120 a los 8, unos 130 a los 10 y 140–145 a los 13. Eso coincide con el rango de 110–145 cm de §2.2. Las cifras de la OMS están de memoria y hay que cotejarlas antes de fijarlas en `reparto.json`.
+   - **El cuerpo:** delgados, nunca rollizos. La cabeza grande para el cuerpo hasta los 8–9 años. Si MetaHuman solo escala un adulto, no vale: plan B.
+2. **Pigmentación y aire de familia. Vale.**
+   - El aire de familia por casa es una buena [RECONSTRUCCIÓN] de arte.
+   - El color sigue [SIN VERIFICAR] (biblia §2.7): mayoría de pelo castaño medio a oscuro y de ojos pardos, alguno castaño claro y ojos claros. Rubios y pelirrojos, como mucho uno o dos entre los 36, nunca agrupados en una casa «celta».
+   - Piel del abanico del oeste de Europa, curtida a parches. Ni muy pálida ni oscura.
+3. **Dientes. Vale con cambios.**
+   - La tabla de §2.3 es la de §2.12 de la biblia.
+   - Añado que, de serie, MetaHuman pone los dientes demasiado blancos y alineados: hay que dejar algo de apiñamiento y torsión en los de abajo.
+   - Entre los 6 y los 12 años, dentición mixta: huecos y piezas de distinto tamaño.
+   - Ningún diente blanco puro en nadie, tampoco en los niños: sin cepillo, los de leche también tienen sarro y manchas [RECONSTRUCCIÓN].
+4. **Peinados. Vale.**
+   - Trenza, coleta, cinta y moño bajo son [RECONSTRUCCIÓN] sobre Estrabón III 3, 7 (pelo largo; atado a la frente para combatir). La cinta a la frente en el trabajo también es reconstrucción.
+   - **Quién lleva cada uno:**
+     - ellas: trenza o moño bajo para moler y cocinar;
+     - las mayores: el pelo recogido bajo el manto (§3.6);
+     - ellos: coleta o atado atrás, y alguno suelto;
+     - los jóvenes armados en la fiesta: la cinta a la frente (§3.10);
+     - niñas y niños: sueltos y revueltos, y alguna niña con trenza (§3.1); flequillo, como mucho en uno.
+   - **Nada de:** rastas, trenzas pegadas al cuero cabelludo, raya en medio perfecta, puntas cortadas rectas ni rapados en los laterales.
+5. **Barba. Vale.** De 3 a 8 de cada 10 hombres adultos dentro del 30–80 % de la biblia, que sigue [SIN VERIFICAR]. Barba corta y desigual, algún afeitado malo y los jóvenes con barba rala. Sin bigote galo ni barba trenzada (Diodoro V 28, 3 habla de la Galia).
+6. **Las 11 prendas y sus colores. Vale con cambios.**
+   - **El manto de ellas es [RECONSTRUCCIÓN]:** el griego de Estrabón no lo nombra (§2.3). Se pone, pero el códice tiene que decirlo.
+   - **El color de las mujeres:** el texto no pide ropa apagada (*anthinaí*, «de colores o con dibujo»). Al menos un tercio de las mujeres lleva algo de dibujo sencillo: bandas, cuadros de dos o tres colores o una cenefa en el bajo. Teja, ocre, pardo y rojo apagado como color de fondo, siempre desigual y desteñido.
+   - **Azul:** ninguno en el grupo fundador, porque el glasto en Galicia está [SIN VERIFICAR].
+   - **Cuentas y adornos:** fíbula de bronce sencilla, de arco y resorte, sin copiar un tipo con nombre, una por adulto. Los niños, sin fíbula. Oro, cero. Cuentas de vidrio, 0–2 collares en todo el grupo (tabla de la biblia).
+   - **Lino, ninguno:** ni camisa blanca ni vendas blancas. Vendas de lana parda (§2.13).
+   - **Calzado:** zapato bajo de una o dos piezas de cuero atado con correa, sin tacón ni clavos (§2.6).
+   - **El forastero (§3.11):** otro dibujo u otro color de paño y una fíbula de forma algo distinta. Si viene de la costa, la cuenta de vidrio azul con «ojos». Nunca un tipo de fíbula con nombre.
+   - **Quien forja:** delantal de cuero (§3.7).
+   - **Ropa provisional sobre el maniquí (U2a, punto 5): vale.** Túnica y sayo, vestido y manto, y túnica de niño son las formas de la biblia. Tres condiciones:
+     - el maniquí con color de piel, no blanco;
+     - el sayo, un paño sin capucha cosida, sin cuello y sin forro, prendido con la fíbula;
+     - la túnica de niño de lana sin teñir (crudo o pardo grisáceo), hasta la rodilla en ellos y a media pierna en ellas.
+7. **La biblioteca de MetaHuman. Confirmado, y es veto.** Nada de serie sin pasar por mí:
+   - ni ropa ni calzado;
+   - ni peinados ni cejas perfiladas;
+   - ni pestañas de maquillaje ni uñas pintadas;
+   - ni pendientes, piercings ni tatuajes.
+   La lista de §2.11 de la biblia se pasa en cada captura.
+
+**Los niños con MakeHuman (plan B): lo que pido.** Todo es [RECONSTRUCCIÓN] (biblia §2.4, §3.1 y §3.2, y §2.12):
+- **Proporciones de niño,** no un adulto escalado.
+- **Ropa:** túnica de lana sin teñir ceñida con un cordón; descalzos casi todo el año; en la fiesta, la misma túnica limpia y un cordón de color.
+- **Los de 2–5 años:** túnica corta o un paño atado. Las criaturas de pecho, envueltas en paño o piel (§2.1 de arriba).
+- **Pelo:** largo, sin cortar y revuelto; alguna niña con trenza.
+- **Piel:** arañazos y costras en piernas y brazos, mugre en manos y pies, mejillas rojas en invierno; mocos en invierno, solo de cerca.
+- **Lo que no:** amuletos, collares ni fíbulas, de los que no hay ninguna fuente en niños. Tampoco ropa de adulto en pequeño.
+
+**Para el códice:** cuando salga la ficha «Tú», hace falta una entrada «Cómo eran» que diga que la ropa, el pelo, la barba, los dientes y la estatura son reconstrucción, cada cosa con su apoyo. La escribo yo.

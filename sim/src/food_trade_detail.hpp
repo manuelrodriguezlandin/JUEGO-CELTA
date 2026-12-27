@@ -60,6 +60,17 @@ struct TradeHouse {
     }
 };
 
+// «Ovejas tenemos.» (§17.7): the house's need of `good` is that of «le sobra» (x need_spare), and
+// of a grain, never while it lacks that seed (P1761, trade_rules::seed_short). One definition for
+// the 912 and 915 and FoodSystem::table_worth.
+inline bool has_it(const TradeHouse& t, std::uint8_t good) noexcept {
+    if (trade_good::is_head(good)) {
+        const std::size_t k = trade_good::species_of(good);
+        return ((t.herd_known >> k) & 1U) != 0 && t.heads[k] >= t.herd[k].breaks[2];
+    }
+    return t.free >= t.food.breaks[2] && !(good < kTradeCrops && t.in_window(good) && trade_rules::seed_short(t.seed_pos[good], t.seed[good].breaks[1]));
+}
+
 // The castro this week: the houses, who is in which, and the days to each sowing.
 struct TradeWeek {
     std::vector<TradeHouse> h;

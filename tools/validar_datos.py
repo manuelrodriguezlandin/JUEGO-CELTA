@@ -341,6 +341,12 @@ def check_wild_foods(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{where}: sin restos en castros solo puede ser 'reconstruccion'")
         if "kcal_100g" in rec and (not is_number(rec["kcal_100g"]) or rec["kcal_100g"] <= 0):
             errors.append(f"{where}: 'kcal_100g' debe ser un número positivo")
+        # The certainty of the energy can differ from that of the gathering (P1634).
+        if "certeza_kcal" in rec:
+            if "kcal_100g" not in rec:
+                errors.append(f"{where}: 'certeza_kcal' sin 'kcal_100g'")
+            if rec["certeza_kcal"] not in VALID_CERTAINTY:
+                errors.append(f"{where}: 'certeza_kcal' debe ser una de {sorted(VALID_CERTAINTY)}")
         check_id_list(where, rec, "epocas", epochs, "época", errors)
 
 
@@ -465,7 +471,7 @@ def check_economy(rel, records: list, errors: list[str]) -> None:
 # sim/src/agenda.cpp (a new parameter goes in both places).
 AGENDA_PARAMETERS = {
     "edad_trabajo": "anios", "edad_adulta": "anios", "dias_final_embarazo": "dias",
-    "dias_puerperio": "dias", "dias_parida": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
+    "dias_puerperio": "dias", "dias_parida": "dias", "dias_parida_sola": "dias", "dias_parida_dos": "dias", "dias_crianza": "dias", "edad_vive_con_hijos": "anios",
     "edad_cuida_ninos": "anios", "edad_cuida_hermanos_hasta": "anios", "exponente_tareas_fijas": "exponente", "capacidad_minima_fija": "proporcion",
     "dias_castro_nuevo": "dias", "edad_lleva_el_hogar": "anios", "parentesco_maximo_hogar": "generaciones",
     "umbral_combinar": "proporcion", "dias_duelo": "dias", "dias_duelo_faena": "dias",
@@ -732,6 +738,10 @@ def check_agenda(rel, records: list, errors: list[str]) -> None:
     if "exponente_tareas_fijas" in seen and seen["exponente_tareas_fijas"] not in (1, 2) or isinstance(
             seen.get("exponente_tareas_fijas"), bool):
         errors.append(f"{rel}: 'exponente_tareas_fijas' debe ser 1 o 2")
+    # P1637: the days of parida grow with the women of her house, inside the puerperio.
+    order = [seen.get(k) for k in ("dias_parida_sola", "dias_parida", "dias_parida_dos", "dias_puerperio")]
+    if all(is_int(v) for v in order) and not order[0] <= order[1] <= order[2] <= order[3]:
+        errors.append(f"{rel}: debe ser dias_parida_sola <= dias_parida <= dias_parida_dos <= dias_puerperio")
 
 
 # Parameter -> (unit, required). Mirrors kParameters in sim/src/livestock.cpp.
@@ -812,7 +822,8 @@ ASSEMBLY_PARAMETERS = {
     "peso_razon_necesidad": ("factor", 0, 10, False), "peso_razon_esfuerzo": ("factor", 0, 10, False),
     "peso_razon_riesgo": ("factor", 0, 10, False), "peso_razon_solidaridad": ("factor", 0, 10, False),
     "peso_razon_confianza": ("factor", 0, 10, False), "inercia": ("postura", 0, 1, False),
-    "esfuerzo_base": ("factor", 0, 10, False),
+    "esfuerzo_base": ("factor", 0, 10, False), "peso_aporte": ("factor", 0, 10, False),
+    "aporte_dias_tope": ("dias", 0, 30, False),
     "cumplir_a_favor": ("probabilidad", 0, 1, False), "cumplir_pendiente_postura": ("factor", 0, 10, False),
     "cumplir_confianza": ("factor", 0, 10, False), "cumplir_minimo": ("probabilidad", 0, 1, False),
     "cumplir_maximo": ("probabilidad", 0, 1, False),
@@ -827,7 +838,10 @@ ASSEMBLY_PARAMETERS = {
 }
 ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
 ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
-ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"}, "solidaridad": {"generosa", "celosa"}}
+ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"},
+                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva"}}
+# P1750: the phrases of the house asked for the 115 only go against.
+ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva"}
 ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
 ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
 
@@ -901,6 +915,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'cual' no vale para la razón '{reason}'")
             if sign not in (1, -1) or isinstance(sign, bool):
                 errors.append(f"{where}: 'signo' debe ser 1 o -1")
+            elif text_id(which) in ASSEMBLY_AGAINST_ONLY and sign != -1:
+                errors.append(f"{where}: la frase '{which}' solo va en contra (signo -1)")
             check_text(where, rec, "texto", errors)
             starts_with_name(where, rec.get("texto"), errors)
             key = (reason, which if isinstance(which, str) else None, sign)
@@ -920,7 +936,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
     needed = [("inercia", None, -1)]
     for sign in (1, -1):
         needed += [("necesidad", k, sign) for k in ASSEMBLY_INDICATORS]
-        needed += [(r, pole, sign) for r, poles in ASSEMBLY_POLES.items() for pole in sorted(poles)]
+        needed += [(r, pole, sign) for r, poles in ASSEMBLY_POLES.items() for pole in sorted(poles)
+                   if sign == -1 or pole not in ASSEMBLY_AGAINST_ONLY]
         needed += [("esfuerzo", None, sign), ("confianza", None, sign)]
     for key in needed:
         if key not in phrases:
@@ -2867,6 +2884,7 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
     brings: set = set()
     places: set = set()
     phrases: set = set()
+    motive_seen = False
     for i, rec in enumerate(records):
         if not isinstance(rec, dict):
             continue
@@ -2887,6 +2905,21 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
                 errors.append(f"{where}: 'sola', 'pareja', 'madre' y 'casa' deben ser enteros de 0 a 100")
             elif sum(values) != 100:
                 errors.append(f"{where}: los grupos deben sumar 100")
+        elif kind == "motivo_registro":
+            # P1741, twin of the "motivo_registro" record of arrivals_from_json.
+            if motive_seen:
+                errors.append(f"{where}: motivos repetidos")
+            motive_seen = True
+            weights = [rec.get(k) for k in ("busca", "viuda", "hermanos", "nadie", "pareja")]
+            if not all(is_int(v) and 0 <= v <= 100 for v in weights):
+                errors.append(f"{where}: 'busca', 'viuda', 'hermanos', 'nadie' y 'pareja' deben ser enteros de 0 a 100")
+            elif weights[0] == 0:
+                errors.append(f"{where}: 'busca' debe pesar")
+            ages = [rec.get(k) for k in ("viuda_edad_min", "hermanos_edad_min", "hermanos_edad_max", "nadie_edad_min")]
+            if not all(is_int(v) and 16 <= v <= 80 for v in ages):
+                errors.append(f"{where}: las edades de los motivos deben ser enteros de 16 a 80")
+            elif ages[1] > ages[2]:
+                errors.append(f"{where}: hermanos_edad_min no puede ser mayor que hermanos_edad_max")
         elif kind == "trae":
             cause = rec.get("causa")
             if cause not in ARRIVAL_CAUSES or cause == "arruinada_fuego":
@@ -2934,6 +2967,8 @@ def check_arrivals(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: falta lo que trae {c}")
     if "huerfano" not in brings:
         errors.append(f"{rel}: falta lo que trae un huérfano")
+    if not motive_seen:
+        errors.append(f"{rel}: falta llegada_motivo_registro (P1741)")
     for v in ARRIVAL_PLACES:
         if v not in places:
             errors.append(f"{rel}: faltan las palabras de {v}")
@@ -3129,6 +3164,8 @@ NEIGHBOUR_PARAMETERS = {
     "fama_alta": ("fama", 0, 100, "int"),
     "robo_fama_baja": ("multiplicador", 0, 5, "num"),
     "fama_baja": ("fama", 0, 100, "int"),
+    "robo_regalo": ("multiplicador", 0, 5, "num"),
+    "robo_convite": ("multiplicador", 0, 5, "num"),
     "robo_dias_entre": ("dias", 0, 3650, "int"),
     "fama_inicial": ("fama", 0, 100, "int"),
     "fama_subir": ("fama", 0, 100, "int"),
@@ -4019,6 +4056,26 @@ SCHEMA_CHECKS = {
 }
 
 
+# P1638: nobody says «los cuarenta días» or «la cuarentena» (a Christian norm,
+# Iria): the texts the player reads in these files must not carry them.
+FORBIDDEN_TEXT_FILES = ("charla.json", "vida.json")
+FORBIDDEN_TEXT = re.compile(r"cuarenta\s+d[ií]as|cuarentena|corentena", re.IGNORECASE)
+NOT_PLAYER_TEXT = {"nota", "descripcion", "documento", "fuentes"}
+
+
+def check_forbidden_text(rel, node, errors: list[str], path: str = "") -> None:
+    """Rejects the words of P1638 in every string of `node` but the notes."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key not in NOT_PLAYER_TEXT:
+                check_forbidden_text(rel, value, errors, f"{path}.{key}" if path else key)
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            check_forbidden_text(rel, value, errors, f"{path}[{i}]")
+    elif isinstance(node, str) and FORBIDDEN_TEXT.search(node):
+        errors.append(f"{rel}: {path}: nadie dice «los cuarenta días» ni «la cuarentena» (P1638): {node!r}")
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -4051,6 +4108,8 @@ def main() -> int:
             schema_check(rel, records, errors)
         if isinstance(doc, dict) and doc.get("esquema") == "charla":
             check_talk(rel, doc, errors)
+        if path.name in FORBIDDEN_TEXT_FILES:
+            check_forbidden_text(rel, doc, errors)
         for i, rec in enumerate(records):
             where = f"{rel}[{i}]"
             if not isinstance(rec, dict):
@@ -4071,13 +4130,13 @@ def main() -> int:
             if document is not None and (not isinstance(document, str) or not (ROOT / document).is_file()):
                 errors.append(f"{where} ({rid}): 'documento' no existe: {document!r}")
             sources = rec.get("fuentes", [])
-            if certainty != "equilibrio":
-                if not isinstance(sources, list) or not sources:
-                    errors.append(f"{where} ({rid}): necesita al menos una fuente en 'fuentes'")
-                    continue
-                for sid in sources:
-                    if sid not in source_ids:
-                        errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
+            if certainty != "equilibrio" and (not isinstance(sources, list) or not sources):
+                errors.append(f"{where} ({rid}): necesita al menos una fuente en 'fuentes'")
+                continue
+            # Balance records may cite sources too (the meat of comida.json, P1632).
+            for sid in sources if isinstance(sources, list) else []:
+                if sid not in source_ids:
+                    errors.append(f"{where} ({rid}): fuente desconocida '{sid}'")
             # Nested sources (simiente_kg_ha of cultivos.json, ADR 0079).
             nested = rec.get("simiente_kg_ha")
             if isinstance(nested, dict) and isinstance(nested.get("fuentes"), list):

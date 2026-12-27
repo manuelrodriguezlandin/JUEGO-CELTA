@@ -1265,7 +1265,7 @@ struct GALSIMRUNTIME_API FGalSimApproach
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 Who = 0;
 
-	// GALSIM_APPROACH_...: 1 care for me, 2 assembly, 3 how are you, 4 food, 5 help, 6 chat.
+	// GALSIM_APPROACH_...: 1 care for me, 2 assembly, 3 how are you, 4 food, 5 help, 6 chat, 7 lend, 8 trade.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	int32 Motive = 0;
 

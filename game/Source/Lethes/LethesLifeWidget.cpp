@@ -25,6 +25,7 @@ namespace LethesLifeLayout
 	constexpr float TextRadius = 205.0f;
 	constexpr double AnswerSeconds = 12.0;
 	constexpr int32 MaxAnswerLines = 6;
+	constexpr int32 ApproachFood = 4; // GALSIM_APPROACH_FOOD
 
 	UWidget* Panel(UWidgetTree& Tree, const TCHAR* Piece, const FMargin& Padding, UWidget* Content)
 	{
@@ -414,7 +415,7 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		{
 			const int32 Number = Asking->AnswerNumbers[Index];
 			const FString Command = Asking->Talk > 0 ? FString::Printf(TEXT("responder %d %d"), Asking->Talk, Number)
-			                                         : FString::Printf(TEXT("responder comida %d"), Number);
+				: FString(Asking->Motive == ApproachFood ? TEXT("responder comida ") : TEXT("responder ")) + FString::FromInt(Number); // a loan, a trade
 			while (AnswerCommands.Num() < Number)
 			{
 				AnswerCommands.Add(FString());

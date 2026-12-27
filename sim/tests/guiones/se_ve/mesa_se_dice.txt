@@ -1,9 +1,13 @@
 # P1684, P1686, P1683 (QA mesa-fuera, segunda vuelta; semilla 42, Una vida): lo que se dice de cada casa (el
 # último día de trueque) en la mesa y en «trueque», que en Una vida es de solo lectura; la flecha, «desde la
-# semana pasada».
+# semana pasada». P1743 (tercera vuelta): las casas de las que no se dice nada, al pie: «las demás» el día 24,
+# una por su nombre el día 120 («De la casa de Boutius…»; eran dos, Vecius y Boutius, hasta que con los datos
+# nuevos de la comida y la simiente de P1761 se dice de Vecius que le faltan vacas).
 elegir 1
 dias 24
 mesa Medamus
 mesa Reburrus
+trueque
+dias 96
 trueque
 fin

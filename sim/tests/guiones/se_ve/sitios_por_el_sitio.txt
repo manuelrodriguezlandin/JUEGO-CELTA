@@ -2,14 +2,17 @@
 # sus sitios de mejor a peor y los malos marcados dicen «no queda otro mejor». Clutosus va al sitio 3 (malo: en
 # cuesta y en el borde): al día siguiente «Su cabaña: sitio 3, malo · …» en «sitios» y en la ficha, «allanar el
 # sitio (en cuesta)» en «obras» y, la primera noche de fuego del invierno (1-XI), la línea de la leña.
+# Desde los datos de P1635 (el abrigo al SSO) el 8 y el 10 quedan al abrigo: Vecius va al 8 (antes el 7) y Viriatus [57],
+# tras mirar Apana sus sitios, pasa del 10 al 9 (en el borde), para que C13 tenga dos casas con la misma razón.
 sitio Cilenus 11
 sitio Nicer 5
 sitio Clutosus 3
 sitio 23 6
-sitio Vecius 7
-sitio Viriatus 10
+sitio Vecius 8
+sitio 57 10
 sitio Reburrus 12
 sitios Apana
+sitio 57 9
 dia
 obras
 sitios Clutosus

@@ -24,6 +24,8 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 60–62 · respondidas el 27-12 («60a 61a 62a»): ver [0095](0095-unreal-escena-entera-megascans-metahuman-y-mas-arte.md)
+
 ### 59 · respondida el 26-12 («59 a poco a poco»): ver [0093](0093-pregunta-59-gente-de-fuera-poco-a-poco.md)
 
 ### 45 · respondida el 21-12 («era Kingdom Come Deliverance en primera persona»): ver [0082](0082-a-tope-calidad-profesional-y-unreal-rapido.md)

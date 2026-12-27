@@ -489,6 +489,8 @@ uint32_t galsim_game_life_card(const galsim_game* game, uint32_t index);
 #define GALSIM_APPROACH_FOOD 4u        /* a house asks for food: «responder comida <1-3>» */
 #define GALSIM_APPROACH_HELP 5u        /* «¿Me echas una mano?»: detail = the activity («hacer ...») */
 #define GALSIM_APPROACH_CHAT 6u        /* detail = the chat's code (10: with a topic, see `talk`) */
+#define GALSIM_APPROACH_LEND 7u        /* a kin house asks hers to lend grain (detail 0) or seed (crop + 1): «responder <1-3>» (905) */
+#define GALSIM_APPROACH_TRADE 8u       /* the trade of the week offered to her house: «responder <1-2>» (914) */
 typedef struct galsim_approach {
     uint32_t who;
     uint32_t motive;  /* GALSIM_APPROACH_... */
@@ -519,7 +521,7 @@ int galsim_game_life_talk(const galsim_game* game, uint32_t number, galsim_talk*
 #define GALSIM_LIFE_TEXT_CUT 3u      /* the words of the last «(Se corta el tiempo: ...)»; 0 if none */
 #define GALSIM_LIFE_TEXT_LOOKED 4u   /* index: a person's id, whom she looks at: «Camalus, tu tío» (P53); 0 for herself */
 #define GALSIM_LIFE_TEXT_ANSWER 0x10u /* + a (0-2), index: a chat's number; its answer as listed */
-#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) */
+#define GALSIM_LIFE_TEXT_FOOD 0x20u   /* + a (0-2): the answers to «¿Podéis darnos algo?» or to a kin house's request (motive 7) or its trade (8) */
 size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /* The last view of a slot or of the night, split in parts in the order it

@@ -695,17 +695,8 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
     // what is above its own seed of the crop and above its line of food (P1233).
     if (p.seed_ask_days <= 0) return;
     const std::int32_t doy = world.date().day_of_year;
-    std::array<std::int32_t, kCrops> sow_day{};
-    sow_day.fill(-1);
-    sow_day[kBean] = p.day_sow_beans;
-    sow_day[kMillet] = p.day_sow_millets;
-    sow_day[kFoxtail] = p.day_sow_millets;
-    sow_day[kSpelt] = p.day_sow_winter;
-    sow_day[kBarley] = p.day_sow_winter;
     for (std::size_t crop = 0; crop < kCrops; ++crop) {
-        if (sow_day[crop] < 0) continue;
-        const std::int32_t until = (sow_day[crop] - doy + kDaysPerYear) % kDaysPerYear;
-        if (until <= 0 || until > p.seed_ask_days) continue;
+        if (seed_ask_until(crop, doy) < 0) continue;
         // What each house lacks of the crop for its sowing, in kcal of its grain
         // (negative: what it has to spare of that grain above its seed).
         // `spare_grain`: what a kin has of that grain above its own seed and

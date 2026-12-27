@@ -1060,6 +1060,18 @@ public:
         return a < neighbour_code::kCount && b < neighbour_code::kCount ? distrust_pair_[a][b] : 0;
     }
     std::span<const Grudge> grudges() const noexcept { return grudges_; }
+    // E4a, second round (ADR 0092): today's gifts and feasts (events 106 of
+    // our castro) lower the distrust of the receiver towards us, the one that
+    // `postura` shows (P1701), and a gift not returned (107) gives each other
+    // castro a grudge of regalo_sin_vuelta_recelo towards the one that kept it
+    // (P1704). Called from on_day; public for the tests (it only reads today's log).
+    void read_outside(const World& world);
+    // Only for the tests: a grudge of `neighbour` towards us from today,
+    // lasting `years` (the distrust is recomputed).
+    void add_grudge_for_test(std::uint8_t neighbour, std::int32_t amount, std::int64_t today, std::int32_t years) {
+        add_grudge(conflict_value::kNoNeighbour, neighbour, amount, today, years, 0);
+        recompute_distrust(today);
+    }
     // 3b: the distrust between two houses of ours today (0-100), the parts.
     std::int32_t distrust_houses(PersonId a, PersonId b, std::int64_t today) const noexcept;
     // QA 1 of 3b (ADR 0063 §18.1): the last fight of each pair of houses
@@ -1213,6 +1225,7 @@ private:
     // E2c (ADR 0079, P1073, E-M20): yesterday's overdue debt (event 93), a
     // conflict of cause 2 «trabajo» between the two houses.
     void read_debts(World& world);
+    void ease_grudges(std::uint8_t neighbour, std::int32_t amount, std::int64_t today);
     // The weights of step_weights; `quelled`, the part of «se apaga» that is
     // the weight of a fight the pair cannot have (P802).
     std::array<Fixed, conflict_code::kOutcomes> weights(const World& world, const Conflict& c, Fixed* quelled) const;

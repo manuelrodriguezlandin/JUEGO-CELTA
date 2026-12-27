@@ -122,6 +122,13 @@ inline constexpr std::uint8_t kLeftBack = 3;  // back to their castro when the h
 // kArrivalLocal (163): why.
 inline constexpr std::uint8_t kLocalYears = 1;
 inline constexpr std::uint8_t kLocalUnion = 2;
+// The motive of «Busca dónde quedarse» (P1688, P1741; ArrivalsSystem::motive).
+inline constexpr std::uint8_t kMotiveNone = 0;      // «Busca dónde quedarse.»
+inline constexpr std::uint8_t kMotiveWidowed = 1;   // «Se quedó viuda y allí no tiene casa.»
+inline constexpr std::uint8_t kMotiveSiblings = 2;  // «Son muchos hermanos y allí no hay tierra para todos.»
+inline constexpr std::uint8_t kMotiveNobody = 3;    // «Ya no le queda nadie allí.»
+inline constexpr std::uint8_t kMotivePair = 4;      // «Allí no hay tierra para una casa más.» (P1762, of records only)
+inline constexpr std::uint8_t kMotives = 5;
 }  // namespace arrival_code
 
 // Packs of the event values (event_kinds.hpp 160-164).
@@ -249,6 +256,16 @@ struct ArrivalData {
     std::array<std::int32_t, arrival_code::kCauses> brings_days{};
     std::array<ArrivalPlace, neighbour_code::kCount> places{};
     std::vector<ArrivalReasonPhrase> phrases;
+    // P1741: the motive told by whoever comes from a castro of records
+    // (llegadas.json "llegada_motivo_registro"): the weights by motive code
+    // (kMotiveNone is «Busca dónde quedarse») and the ages each one fits.
+    struct RecordMotive {
+        std::array<std::int32_t, arrival_code::kMotives> weights{};
+        std::int32_t widowed_age_min = 25;   // alone or with her children
+        std::int32_t siblings_age_min = 16;  // alone
+        std::int32_t siblings_age_max = 35;
+        std::int32_t nobody_age_min = 35;    // alone
+    } record_motive;
     std::uint64_t fingerprint = 0;
     // The phrase of a reason; nullptr if none.
     const ArrivalReasonPhrase* phrase(std::uint8_t reason, std::int8_t which, std::int8_t sign) const noexcept;
@@ -360,6 +377,20 @@ public:
     // stays in that house when they go (the food, at their move; P1574).
     PersonId host_of(PersonId person) const noexcept;
 
+    // The motive of an arrival «sin causa» (arrival_code::kMotive…; P1688,
+    // P1741), the one rule for the text and the criteria. From Alto do Castro,
+    // read of their life on the day they came (no draw): widowed in the last
+    // 3 years; three or more living siblings of the same sex not here; 25 or
+    // more, alone, with no partner and no living parent. From a castro of
+    // records, drawn once among the motives that fit their age and group and
+    // «Busca dónde quedarse» (record_motive), with the arrival's own stream
+    // (number and day): a pure function, so it is what the save brings back
+    // without a field of its own, and it touches no other draw.
+    std::uint8_t motive(const World& world, const Arrival& arrival) const;
+    // P1741 (GF7): the motives that fit an arrival from a castro of records
+    // (bit per motive code; kMotiveNone always).
+    std::uint8_t record_motives_fit(const World& world, const Arrival& arrival) const;
+
     // The month's draw of `code` as it would be today (read-only).
     ArrivalDraw draw_of(const World& world, std::uint8_t code) const;
     // What the draws of a day read once for every neighbour (one pass over the
@@ -413,6 +444,9 @@ public:
         std::int64_t skipped_waiting = 0;
         std::int64_t skipped_cap = 0;
         std::int64_t months_waiting = 0;
+        // P1740: the requests expected of those draws (the sum of their chance; nothing drawn).
+        Fixed lost_waiting;
+        Fixed lost_cap;
     };
     const Stats& stats() const noexcept { return stats_; }
 

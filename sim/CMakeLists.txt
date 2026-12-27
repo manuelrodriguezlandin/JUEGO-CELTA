@@ -244,7 +244,23 @@ if(GALSIM_BUILD_TESTS)
     ${PROJECT_SOURCE_DIR}/third_party/doctest)
   target_link_libraries(galsim_tests PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_tests PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
-  add_test(NAME galsim_tests COMMAND galsim_tests)
+  # galsim_tests runs in ctest as GALSIM_TEST_SHARDS shards by doctest index,
+  # so that they run in parallel (ADR 0096); galsim_tests_shards checks that
+  # they cover every case exactly once. All carry the label "unidad".
+  set(GALSIM_TEST_SHARDS 48)
+  math(EXPR galsim_last_shard "${GALSIM_TEST_SHARDS} - 1")
+  foreach(shard RANGE ${galsim_last_shard})
+    add_test(NAME galsim_tests_${shard}
+             COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:galsim_tests>
+                     -DSHARD=${shard} -DSHARDS=${GALSIM_TEST_SHARDS}
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/shard.cmake)
+    set_tests_properties(galsim_tests_${shard} PROPERTIES LABELS unidad)
+  endforeach()
+  add_test(NAME galsim_tests_shards
+           COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:galsim_tests>
+                   -DSHARDS=${GALSIM_TEST_SHARDS} -DCHECK=1
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/shard.cmake)
+  set_tests_properties(galsim_tests_shards PROPERTIES LABELS unidad)
 
   # The public C interface used from plain C11, as a foreign front-end would.
   # Linked as C++ so that the core's C++ runtime comes along.
@@ -297,7 +313,7 @@ if(GALSIM_BUILD_TESTS)
           -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_interfaz.cmake)
     endforeach()
     # Block 5 (Una vida): the same with the scripts of Una vida, with their options.
-    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30)
+    foreach(vida visita,--sin-vecinos,--seed,42 robo_vida,--seed,9 pleito,--seed,9 balde_alba,--seed,30 mesa,--sin-vecinos,--seed,5)
       string(REPLACE "," ";" _parts "${vida}")
       list(POP_FRONT _parts guion)
       add_test(NAME texto_interfaz_${guion}
@@ -312,7 +328,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba robo_hijos_ida duelo_vida_puerta vida_pariente_fuera trueque_cambiar mesa_vueltas mesa_oye mesa_trato_semana llegada llegada_no llegada_copia_vida llegada_copia_llevar mesa_superada mesa_otra_casa mesa_trueque_vida cambiar_al_reves llegada_nombres trueque_tres llegada_les_da regalo mesa_tope mesa_no_encabeza mesa_tantear_tres mesa_sin_respuesta mesa_se_dice llegada_vida llegada_ficha novedades_el_de llegada_pleito)
+    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba robo_hijos_ida duelo_vida_puerta vida_pariente_fuera trueque_cambiar mesa_vueltas mesa_oye mesa_trato_semana llegada llegada_no llegada_copia_vida llegada_copia_llevar mesa_superada mesa_otra_casa mesa_trueque_vida cambiar_al_reves llegada_nombres trueque_tres llegada_les_da regalo mesa_tope mesa_no_encabeza mesa_tantear_tres mesa_sin_respuesta mesa_se_dice mesa_simiente llegada_vida llegada_ficha novedades_el_de llegada_pleito llegada_pareja)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -391,7 +407,7 @@ if(GALSIM_BUILD_TESTS)
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
         -DSEED=30
-        "-DNEEDLES=Con esta calentura no vas a ir a ver a Mearus.;Hoy has hecho: descansar."
+        "-DNEEDLES=Con esta calentura no vas a ir a ver a Abana.;Hoy has hecho: descansar."
         "-DABSENT=Hoy has hecho: descansar · descansar · reunirse."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
     add_test(NAME texto_balde_noche
@@ -407,8 +423,9 @@ if(GALSIM_BUILD_TESTS)
         "-DABSENT=No has podido ir a ver a Reburrus"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 12, Mearus):
-    # «la mitad», then her house asks (903) and forgives (906); repeated and saved with the answer of the day.
+    # E2d (economia.md §16.6, P1279): in Una vida a kin house asks hers for grain (seed 18, Clutamus;
+    # seed 12, Mearus, before the data of P1632-P1637): «la mitad», then his house asks (903) and
+    # forgives (906); repeated and saved with the answer of the day.
     add_test(NAME texto_pide_vida
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -417,12 +434,13 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_pide_vida
         -DTEXTO_OPTS=--sin-colocar
         "-DGALSIM_OPTS=--vecinos;--sin-colocar"
-        -DSEED=12
-        "-DNEEDLES=Se te acerca Caturo [22]: «;¿nos dejáis algo de grano?;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
+        -DSEED=18
+        "-DNEEDLES=Se te acerca Arquius: «;Si nos dejáis algo, os lo devolvemos en cuanto seguemos.;  2 Os podemos dejar la mitad.;Le dices: «Os podemos dejar la mitad.»;Le dices: «Lo que nos debéis, dejadlo: ya está.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # E3c (ADR 0083, §17.7): the table of Una vida (seed 5, Vecius): the rounds of a day cut at «# Mitad»
-    # with the decisions open, and the trade of the week offered to her house (914), yes and no.
+    # with the decisions open, and the trade of the week offered to her house (914), yes and no
+    # (Burnus asks two baskets for a sheep since the data of P1632-P1637; before, one and a half).
     add_test(NAME texto_mesa_vida
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -430,10 +448,10 @@ if(GALSIM_BUILD_TESTS)
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/mesa.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_mesa_vida
         -DSEED=5
-        "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Más de cesto y medio de cebada no podemos daros. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais cesto y medio de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
+        "-DNEEDLES=Camalus: «¿Todo eso por una oveja? Eso no se le pide a un vecino.»;Camalus: «Más de cesto y medio de cebada no podemos daros. Lo dejamos aquí.»;Camalus: «Hecho. Mañana os llevamos la cebada.»;Se te acerca Burnus: «Nos falta grano hasta la siega. ¿Nos daríais dos cestos de escanda por una oveja?»;Burnus: «Hecho. Mañana os traemos la oveja.»;Le dices: «Por eso, no.»"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
-    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 15, Boutius).
+    # E2d (§20 of the bank): what was lent comes back, told in the evening (seed 17, Nicer, since the data of P1632-P1637; before, seed 15, Boutius).
     add_test(NAME texto_devuelven
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -442,8 +460,8 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_devuelven
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        -DSEED=15
-        "-DNEEDLES=Veroblius: «Lo del verano: aquí está, todo."
+        -DSEED=17
+        "-DNEEDLES=Reburrus: «Lo del verano: aquí está, todo."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_vida.cmake)
 
     # P1100 (ADR 0063 §20.13): in Una vida, the night of a theft heard whose
@@ -651,14 +669,15 @@ if(GALSIM_BUILD_TESTS)
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_guardar.cmake)
     # The barter inside the castro in sight (E3b, ADR 0083): a year without
     # orders with what is usually given, the trades in the report and the
-    # card; repeated from its orders and cut with save, quit and load.
+    # card; repeated from its orders and cut with save, quit and load (the winter card is
+    # Veroblius's since the data of P1632-P1637; before, Deocena's).
     add_test(NAME texto_trueque
       COMMAND ${CMAKE_COMMAND}
         -DTEXTO=$<TARGET_FILE:galsim_texto>
         -DGALSIM=$<TARGET_FILE:galsim_cli>
         -DGUION=${CMAKE_CURRENT_SOURCE_DIR}/tests/guiones/trueque.txt
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_trueque
-        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado unos 20 kg de grano por 2 ovejas (en invierno);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos;la casa de Deocena da una oveja a la de Burnus a cambio de unos 30 kg de cebada;a la casa de Camalus le pareció poco lo que le daba la de Medamus, y se ofendió contigo;Esta semana ya les propusiste un trato a esas dos casas"
+        "-DNEEDLES=LO QUE SE SUELE DAR EN CASTROLANDÍN;la casa de Boutius da una oveja a la de Veroblius a cambio de unos 20 kg de grano;Este año ha dado una cabra por grano (en invierno) y una oveja por grano (en invierno);Este año ha dado una oveja por grano (en verano);LO QUE SE MUEVE (los últimos 28 días);una oveja         unos;la casa de Deocena da una oveja a la de Burnus a cambio de unos 30 kg de cebada;a la casa de Camalus le pareció poco lo que le daba la de Medamus, y se ofendió contigo;Esta semana ya les propusiste un trato a esas dos casas"
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_trueque_guardar
       COMMAND ${CMAKE_COMMAND}

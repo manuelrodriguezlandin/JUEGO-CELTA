@@ -16,6 +16,7 @@
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
+#include <cmath>
 #include <array>
 #include <chrono>
 #include <cstdint>
@@ -514,11 +515,26 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
     const std::int64_t seed_sourced = on.sourced[3] + bad_on.sourced[3];
     const std::int64_t seed_done = on.sourced_closed[3] + bad_on.sourced_closed[3];
     const double seed_closed = seed_sourced > 0 ? 100.0 * static_cast<double>(seed_done) / static_cast<double>(seed_sourced) : 100.0;
-    judge(seed_worse <= 2.0 && seed_closed >= 25.0, "E-M19b",
-          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 25, P1357)",
+    // P1744: b) with Wilson, as GF5: meets at >= 25 %; AVISO if below but the 95 % interval reaches it;
+    // NO CUMPLE if the whole interval is below.
+    double seed_hi = 100.0;
+    double seed_lo = 100.0;
+    if (seed_sourced > 0) {
+        const double z = 1.959964;
+        const double n = static_cast<double>(seed_sourced);
+        const double p = static_cast<double>(seed_done) / n;
+        const double d = 1 + z * z / n;
+        const double c = (p + z * z / (2 * n)) / d;
+        const double h = z * std::sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+        seed_lo = 100 * std::max(0.0, c - h);
+        seed_hi = 100 * std::min(1.0, c + h);
+    }
+    const char* seed_word = seed_closed >= 25.0 ? "cumple" : seed_hi >= 25.0 ? "AVISO" : "NO CUMPLE";
+    judge(seed_worse <= 2.0 && seed_hi >= 25.0, "E-M19b",
+          f("siembran menos por falta de simiente (años normales): %lld con E3, %lld sin (%+.0f %%, ≤ +2; superficie salvada %.1f ha); con de dónde, %lld de %lld faltas de simiente acaban en trato (%.0f %%, ≥ 25, P1357; Wilson 95 %% %.0f-%.0f %%: %s, P1744)",
             static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_worse,
             static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0, static_cast<long long>(seed_done),
-            static_cast<long long>(seed_sourced), seed_closed));
+            static_cast<long long>(seed_sourced), seed_closed, seed_lo, seed_hi, seed_word));
     // TQ1 (P1683): the arrow of `trueque` never contradicts the figure said, against the week before.
     judge(on.tq_bad == 0, "TQ1",
           f("flecha y cifra dicha que se contradicen frente a la semana anterior: %lld de %lld (0); la cifra dicha cambió en %lld",

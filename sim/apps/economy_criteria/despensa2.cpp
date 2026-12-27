@@ -81,6 +81,12 @@ struct DvTotals {
     std::int64_t all_months = 0;
     std::int64_t all_worst = 0;
     std::array<std::int64_t, 3> worst_by_kind{};  // food, seed, herd
+    // P1664: DV2 by tanda, [0] normal years (judged, <= 6), [1] the bad years (shown, <= 8), with the
+    // house-month of the worst of each.
+    std::array<std::int64_t, 2> worst_by_tanda{};
+    std::array<std::int64_t, 2> changes_by_tanda{};
+    std::array<std::int64_t, 2> months_by_tanda{};
+    std::array<std::string, 2> worst_where;
     // P1401: the same in the 30 days before the winter harvest (corto_plazo_dias), apart.
     std::int64_t near_changes = 0;
     std::int64_t near_months = 0;
@@ -449,6 +455,22 @@ bool play_dv(std::uint64_t seed, std::int64_t years, Tanda tanda, std::int32_t s
         ++t.all_months;
         t.all_changes += n;
         t.all_worst = std::max(t.all_worst, n);
+        {
+            const std::size_t b = tanda == Tanda::kBad ? 1 : 0;
+            ++t.months_by_tanda[b];
+            t.changes_by_tanda[b] += n;
+            if (n > t.worst_by_tanda[b]) {
+                t.worst_by_tanda[b] = n;
+                const std::int32_t key_month = std::get<2>(key);
+                const std::int32_t m12 = ((key_month % 12) + 12) % 12;
+                const std::int32_t year = (key_month - m12) / 12;
+                char buf[160];
+                std::snprintf(buf, sizeof buf, "semilla %llu, casa %u, %s, mes %d de %d a. C.", static_cast<unsigned long long>(seed),
+                              static_cast<unsigned>(std::get<0>(key)),
+                              th == kFood ? "comida" : th < kHerdFirst ? "simiente" : "ganado", m12 + 1, 1 - year);
+                t.worst_where[b] = buf;
+            }
+        }
         const std::size_t kind = th == kFood ? 0 : th < kHerdFirst ? 1 : 2;
         t.worst_by_kind[kind] = std::max(t.worst_by_kind[kind], n);
         if (th == kFood) {
@@ -574,9 +596,19 @@ int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seed
         const double near_mean = t.near_months > 0 ? static_cast<double>(t.near_changes) / static_cast<double>(t.near_months) : 0.0;
         const double near_food =
             t.near_food_months > 0 ? static_cast<double>(t.near_food_changes) / static_cast<double>(t.near_food_months) : 0.0;
-        verdict(all_mean <= 2.0 && t.all_worst <= 6 && t.near_worst <= 10, "DV2",
+        // P1664: judged on the normal years (<= 6); the bad years, shown (<= 8).
+        const auto tmean = [&](std::size_t b) {
+            return t.months_by_tanda[b] > 0 ? static_cast<double>(t.changes_by_tanda[b]) / static_cast<double>(t.months_by_tanda[b])
+                                            : 0.0;
+        };
+        std::printf("  DV2 por tanda (P1664): años normales %.2f y máximo %lld (≤ 6, se juzga; %s); años malos %.2f y máximo %lld "
+                    "(≤ 8, se informa: %s; %s)\n",
+                    tmean(0), static_cast<long long>(t.worst_by_tanda[0]), t.worst_where[0].c_str(), tmean(1),
+                    static_cast<long long>(t.worst_by_tanda[1]), t.worst_by_tanda[1] <= 8 ? "dentro" : "AVISO: pasa de 8",
+                    t.worst_where[1].c_str());
+        verdict(all_mean <= 2.0 && t.worst_by_tanda[0] <= 6 && t.near_worst <= 10, "DV2",
                 f("no parpadea (P1401): fuera de los %lld días antes de la siega, cambios de estado por casa, cosa y mes %.2f (≤ 2), "
-                  "máximo %lld (≤ 6; comida %.2f, máximo %lld; simiente %lld; ganado %lld); en esos días, %.2f y máximo %lld (≤ 10), "
+                  "máximo %lld (≤ 6 en años normales, ≤ 8 en años malos; comida %.2f, máximo %lld; simiente %lld; ganado %lld); en esos días, %.2f y máximo %lld (≤ 10), "
                   "la comida %.2f y máximo %lld (se informa)",
                   static_cast<long long>(t.near_days), all_mean, static_cast<long long>(t.all_worst), food_mean,
                   static_cast<long long>(t.food_worst), static_cast<long long>(t.worst_by_kind[1]),

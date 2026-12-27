@@ -104,50 +104,26 @@ std::string TextGame::arrival_cause_words(const Arrival& a) const {
     }
 }
 
-// P1688 (Roi; Iria, segunda tanda, [RECONSTRUCCIÓN]): the first that holds of who leads them, on the
-// day they came: widowed in the last 3 years; three or more living siblings of the same sex not here;
-// 25 or more with no partner and no living parent. No draw: it is true of their life.
+// P1688 (Roi; Iria, segunda tanda, [RECONSTRUCCIÓN]): of Alto do Castro, read of their life; P1741, of
+// a castro of records, told by them (drawn at the arrival). The one rule is ArrivalsSystem::motive.
 std::string TextGame::arrival_motive(const Arrival& a, bool past) const {
-    if (a.members.empty() || a.cause != kNone) return {};
+    if (arrivals_ == nullptr || a.members.empty() || a.cause != kNone) return {};
     const std::span<const Person> all = world_.people().all();
     const PersonId id = a.members.front();
     if (id == kNobody || id > all.size()) return {};
-    const Person& p = all[id - 1];
-    const bool woman = p.sex == Sex::Female;
-    const auto alive_then = [&](PersonId q) { return q != kNobody && q <= all.size() && (!all[q - 1].is_dead() || all[q - 1].death_day > a.day); };
-    // 1. Widowed in the last 3 years (the unions of the demography).
-    if (demography_ != nullptr) {
-        for (const PersonId partner : demography_->partners_of(id)) {
-            if (partner == kNobody || partner > all.size() || !all[partner - 1].is_dead()) continue;
-            const std::int64_t died = all[partner - 1].death_day;
-            if (died <= a.day && died + 3 * kDaysPerYear >= a.day) {
-                if (past) return woman ? "Llegó viuda: allí no tenía casa." : "Llegó viudo: allí ya no tenía casa propia.";
-                return woman ? "Se quedó viuda y allí no tiene casa." : "Se quedó viudo y allí ya no tiene casa propia.";
-            }
-        }
+    const bool woman = all[id - 1].sex == Sex::Female;
+    switch (arrivals_->motive(world_, a)) {
+        case kMotiveWidowed:
+            if (past) return woman ? "Llegó viuda: allí no tenía casa." : "Llegó viudo: allí ya no tenía casa propia.";
+            return woman ? "Se quedó viuda y allí no tiene casa." : "Se quedó viudo y allí ya no tiene casa propia.";
+        case kMotiveSiblings:
+            if (past) return woman ? "Eran muchas hermanas y allí no había sitio para todas." : "Eran muchos hermanos y allí no había tierra para todos.";
+            return woman ? "Son muchas hermanas y allí no hay sitio para todas." : "Son muchos hermanos y allí no hay tierra para todos.";
+        case kMotiveNobody: return past ? "Allí ya no le quedaba nadie." : "Ya no le queda nadie allí.";
+        // P1762 [→ IRIA]: the phrase and its past for the sheet, provisional.
+        case kMotivePair: return past ? "Allí no había tierra para una casa más." : "Allí no hay tierra para una casa más.";
+        default: return {};
     }
-    // 2. Three or more living siblings of the same sex, not in this castro.
-    std::int32_t siblings = 0;
-    if (p.mother != kNobody || p.father != kNobody) {
-        std::vector<PersonId> kin = world_.people().children_of(p.mother != kNobody ? p.mother : p.father);
-        for (const PersonId s : kin) {
-            if (s == id || all[s - 1].sex != p.sex || !alive_then(s) || all[s - 1].home == castro_) continue;
-            ++siblings;
-        }
-    }
-    if (siblings >= 3) {
-        if (past) return woman ? "Eran muchas hermanas y allí no había sitio para todas." : "Eran muchos hermanos y allí no había tierra para todos.";
-        return woman ? "Son muchas hermanas y allí no hay sitio para todas." : "Son muchos hermanos y allí no hay tierra para todos.";
-    }
-    // 3. 25 or more, no partner and no living parent.
-    const bool partnered = demography_ != nullptr && demography_->partner_of(id) != kNobody && alive_then(demography_->partner_of(id));
-    const bool parents = alive_then(p.mother) || alive_then(p.father);
-    // Only with a life simulated before (Alto do Castro): of a castro of records nothing is known of
-    // its parents, and «no le queda nadie» would be made up (Antía; to Roi).
-    if (a.origin == neighbour_code::kAltoDoCastro && People::age_years(p, a.day) >= 25 && !partnered && !parents && a.members.size() == 1) {
-        return past ? "Allí ya no le quedaba nadie." : "Ya no le queda nadie allí.";
-    }
-    return {};
 }
 
 // «Aetura y sus dos hijos», «Triteus y Deocena», «Deocena y los suyos» (in the world `w`).
@@ -218,9 +194,9 @@ std::vector<std::string> TextGame::arrival_dawn_lines() const {
                            (one ? ", que viene " : ", que vienen ") + arrivals_->data().places[a->origin].from + ".";
         switch (a->cause) {
             case kHunger: line += " Allí pasan hambre."; break;
-            case kDispute: line += one ? " Ha roto con los suyos." : " Han roto con los suyos."; break;  // [→ IRIA] the singular
+            case kDispute: line += one ? " Ha roto con los suyos." : " Han roto con los suyos."; break;  // Iria, 26-12
             case kRuinedTheft:
-            case kRuinedFire: line += one ? " Se quedó sin nada." : " Se quedaron sin nada."; break;  // [→ IRIA] the singular
+            case kRuinedFire: line += one ? " Se quedó sin nada." : " Se quedaron sin nada."; break;  // Iria, 26-12
             default: break;
         }
         lines.push_back(line);
@@ -245,11 +221,11 @@ std::vector<std::string> TextGame::arrival_night_lines() const {
         const bool one = a->members.size() == 1;
         const bool own_house = a->group == kCouple || a->group == kHouse;
         if (what == kDecidedYes) {
-            lines.push_back(own_house ? "La asamblea les da sitio: tendrán casa propia."  // [→ IRIA]
-                            : one     ? "La asamblea le da sitio: se queda en tu casa."   // [→ IRIA] the singular
+            lines.push_back(own_house ? "La asamblea les da sitio: harán su casa aquí."  // Iria, 26-12
+                            : one     ? "La asamblea le da sitio: se queda en tu casa."   // Iria, 26-12
                                       : "La asamblea les da sitio: se quedan en tu casa.");
         } else {
-            lines.push_back(one ? "La asamblea no le da sitio: mañana se va." : "La asamblea no les da sitio: mañana se van.");  // singular [→ IRIA]
+            lines.push_back(one ? "La asamblea no le da sitio: mañana se va." : "La asamblea no les da sitio: mañana se van.");  // Iria, 26-12
         }
     }
     return lines;

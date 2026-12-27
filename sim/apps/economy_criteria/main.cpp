@@ -1052,7 +1052,6 @@ int main(int argc, char** argv) {
     }
     // E4a (§19.10): 20 x 10 of «regala» and «nunca», 200 pairs of a year.
     if (e4) return run_e4(seeds_given ? seeds : 20, years_given ? years : 10, pairs == 5 ? 200 : pairs, check);
-    if (e3c) return run_e3c(seeds_given ? seeds : 20, check);  // E-M5 (§17.9): 20 Una vida games by default
     if (e3c) {
         // E-M5 (§17.9): 20 Una vida games by default; TM1, TM2 (P1680): 100 of 2 years.
         const int a = run_e3c(seeds_given ? seeds : 20, check);

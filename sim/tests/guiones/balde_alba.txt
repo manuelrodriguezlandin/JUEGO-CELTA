@@ -1,8 +1,8 @@
-# QA 4 (Q4-1, P1226; conversacion.md §12.19): Bloena, de la casa de Boutius, semilla 30, con vecinos. El 5 de abril
-# dice «Mañana iré a verlo» por Mearus y esa noche coge calentura. El 6, el alba dice «Con esta calentura no vas a ir a
-# ver a Mearus.» y se queda en casa descansando todo el día. La prueba texto_balde_alba lo juega, lo repite y lo corta en
-# «# Mitad». (Antes era Acca, semilla 28; con el parto acompañado por una mujer de otra casa, calidad 0082c, la agenda
-# de aquellos días cambió. Antes aún, Boutia, semilla 1.) Las líneas que empiezan por # no se leen.
+# QA 4 (Q4-1, P1226; conversacion.md §12.19): Bloena, de la casa de Boutius, semilla 30, con vecinos. El 3 de abril
+# dice «Mañana iré a verla» por Abana y esa noche coge un catarro con calentura. El 4, el alba dice «Con esta calentura no vas
+# a ir a ver a Abana.» y se queda en casa descansando todo el día. La prueba texto_balde_alba lo juega, lo repite y lo corta en
+# «# Mitad». (Desde los datos de P1632–P1637, rehecho con drive_visit.py; antes, el 5-6 de abril por Mearus. Antes aún era
+# Acca, semilla 28, y Boutia, semilla 1.) Las líneas que empiezan por # no se leen.
 elegir 2
 seguir
 seguir
@@ -11,7 +11,13 @@ seguir
 seguir
 seguir
 seguir
-responder 2 1
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
 seguir
 seguir
 seguir
@@ -24,22 +30,9 @@ seguir
 responder 1 1
 seguir
 seguir
-seguir
 responder 1 1
-seguir
-seguir
-seguir
-responder 1 1
-seguir
-seguir
-seguir
-seguir
-seguir
-responder 2 1
-seguir
 seguir
 # Mitad
-responder 1 1
 seguir
 seguir
 seguir
@@ -58,10 +51,6 @@ seguir
 responder 1 1
 seguir
 seguir
-responder 2 1
-seguir
-seguir
-responder 1 1
 seguir
 seguir
 seguir
@@ -70,7 +59,6 @@ seguir
 seguir
 seguir
 responder 1 1
-seguir
 seguir
 seguir
 seguir

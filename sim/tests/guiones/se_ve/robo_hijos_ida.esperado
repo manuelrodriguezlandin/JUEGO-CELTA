@@ -1,9 +1,11 @@
-R6 y R7 (docs/qa/qa-duelo-y-robo.md): «por la vida» y «por los golpes» de una ida, bajo la cabecera de su robo (by_conflict sube por los padres del conflicto), y el año en la cabecera de un robo de otro año.
-opciones: --seed 7
-+ Aucalus [88] trae un corte
-+ Los de más allá del monte reclaman a la casa de Clutosus por la vida de uno de los suyos.
-~ robada el 7 de diciembre[^-]*por la vida de uno de los suyos
-~ robada el 7 de diciembre[^-]*Lo de la muerte de uno de los suyos acabó a golpes
-+ Lo de la vaca de la casa de Aucalus [54], robada el 9 de noviembre:
-+ Lo de la vaca de la casa de Aucalus [54], robada el 9 de noviembre de 292 a. C.:
-    13 de enero
+R6 y R7 (docs/qa/qa-duelo-y-robo.md): «por la vida» y «por los golpes» de una ida, bajo la cabecera de su robo (by_conflict sube por los padres del conflicto), y el año en la cabecera de un robo de otro año. Semilla 4 desde los datos de P1632–P1637 (antes la 7).
+opciones: --seed 4
++ Boutius trae un corte
++   - Lo de la vaca de la casa de Boutius, robada el 10 de enero:
++     9 de febrero de 288 a. C.: Los de la casa de Boutius y sus parientes fueron a por ella y la trajeron.
++   - Lo de los golpes con los del norte, por la vaca de la casa de Boutius:
++     9 de febrero de 288 a. C.: Los del norte reclaman a la casa de Boutius por los golpes de cuando fueron a por la vaca.
+1     Los del norte reclaman a la casa de Boutius por la vida de uno de los suyos.
+~ robada el 3 de octubre de 298 a. C.:[^-]*por la vida de uno de los suyos
+~ robada el 3 de octubre de 298 a. C.:[^-]*Hubo golpes entre la casa de Boutius
++ Lo de la vaca de la casa de Veroblius [92], robada el 3 de octubre de 298 a. C.:

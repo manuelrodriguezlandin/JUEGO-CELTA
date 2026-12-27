@@ -233,6 +233,20 @@ constexpr std::int64_t mul_q32(std::int64_t a, std::int64_t r) noexcept {
     const std::uint64_t frac = ur & 0xFFFFFFFFU;
     return static_cast<std::int64_t>(ua * whole + (ua >> 32) * frac + (((ua & 0xFFFFFFFFU) * frac) >> 32));
 }
+// P1761 (economia.md §17.21): a house lacks the seed of a crop when, within
+// pedir_simiente_dias of its sowing (FoodSystem::seed_ask_until), the seed it
+// keeps and the grain of that crop (sown when the seed falls short, E2s) do not
+// reach lo justo of the seed with margen_simiente. One definition for the
+// barter (its «… tenemos» and its short_of) and what is heard of a house
+// (LarderSystem::heard). In grams: the seed's margin (seed_keep_g); in kcal:
+// what it holds against that margin.
+constexpr std::int64_t seed_keep_g(std::int64_t just_g, Fixed seed_margin) noexcept {
+    return just_g + mul_q32(just_g, seed_margin.raw());
+}
+constexpr std::int64_t seed_held(std::int64_t seed_kcal, std::int64_t grain_kcal) noexcept {
+    return seed_kcal + (grain_kcal > 0 ? grain_kcal : 0);
+}
+constexpr bool seed_short(std::int64_t held_kcal, std::int64_t keep_kcal) noexcept { return held_kcal < keep_kcal; }
 constexpr std::int64_t div_q32(std::int64_t v, std::int64_t r) noexcept {
     if (v <= 0 || r <= 0) return 0;
     const auto uv = static_cast<std::uint64_t>(v);

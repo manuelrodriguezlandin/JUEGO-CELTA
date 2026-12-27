@@ -1,6 +1,6 @@
 QA 4 (P1543): la escanda y la cebada salen en una sola fila («la escanda vale menos»), nunca dos «baja» del mismo par.
 opciones: --seed 23
-+ 10 kg de escanda  unos 6 kg de cebada
++ 10 kg de escanda  unos 7 kg de cebada
 + la escanda vale menos
 + las habas valen menos
 - 10 kg de cebada  

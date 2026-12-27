@@ -718,7 +718,10 @@ public:
         std::vector<HeardThing> spare;
         std::vector<HeardThing> lack;
     };
-    Heard heard(SettlementId settlement, PersonId house) const;
+    // P1761: a seed is heard lacking only as the barter lacks it (trade_rules::seed_short,
+    // FoodSystem::seed_ask_until), so that «… tenemos» never answers it; `world` gives the
+    // day of the year of that barter day.
+    Heard heard(const World& world, SettlementId settlement, PersonId house) const;
     // The derived memory (all of it: views, lights, rings, history) as bytes,
     // and back: the text game keeps it in its envelope (P1184, P1212), so that
     // a loaded game shows and goes on exactly as without cutting (DV7). Never

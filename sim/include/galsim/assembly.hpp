@@ -84,6 +84,14 @@ inline constexpr std::int8_t kBold = 0;        // atrevida
 inline constexpr std::int8_t kPrudent = 1;     // prudente
 inline constexpr std::int8_t kGenerous = 0;    // generosa
 inline constexpr std::int8_t kJealous = 1;     // celosa
+// Solidarity against, for a house asked for the 115 (P1750, Iria): not its
+// character but what is asked of it. kAsked..kAsked + kAskedVariants - 1 are
+// the variants (the houses asked in one vote take them in turn); kCarries is
+// the house that only carries.
+inline constexpr std::int8_t kAsked = 2;       // pedida
+inline constexpr std::int8_t kAskedVariants = 3;
+inline constexpr std::int8_t kCarries = 5;     // lleva
+inline constexpr std::int8_t kWhichEnd = 6;    // a saved "cual" is below this (indicators 0-4, poles, the above)
 inline constexpr std::int8_t kNoWhich = -1;
 // Parameters of a proposal: p0..p2; p3 (params[3] of the order) is "insist".
 inline constexpr std::size_t kMaxProposalParams = 3;
@@ -132,6 +140,8 @@ struct AssemblyParams {
     Fixed weight_risk;
     Fixed weight_solidarity;
     Fixed weight_trust;
+    Fixed weight_share;  // peso_aporte (E4a, P1705, P1750): a house asked for the 115 votes -this x min(1, days asked / share_days)
+    Fixed share_days;    // aporte_dias_tope (P1750): days of its own food asked that cost the whole weight (0: the rule of P1705, asked / can)
     Fixed inertia;
     Fixed effort_base;
     Fixed comply_in_favour;

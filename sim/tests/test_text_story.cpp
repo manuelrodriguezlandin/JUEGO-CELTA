@@ -89,8 +89,11 @@ void check_report(const text::TextGame& game, StoryCount& count) {
         if (steps.empty()) continue;
         ++count.entries;
         INFO("entry: " << n.text);
-        // RH1: never a wound, a cure or the claim «por los golpes» first.
-        const bool bad_first = wound_line(steps.front()) || cure_line(steps.front()) || blows_claim(steps.front());
+        // RH1: never a wound, a cure or the claim «por los golpes» first; but the part of the
+        // children, apart with its own heading above kStoryLines (ADR 0063 §21.37, P1620: «Lo de los
+        // golpes con …, por la vaca de …:»), starts by that claim, its first step.
+        const bool children = heading && n.child;
+        const bool bad_first = wound_line(steps.front()) || cure_line(steps.front()) || (!children && blows_claim(steps.front()));
         CHECK_FALSE(bad_first);
         count.failures += bad_first ? 1 : 0;
         // RH5 (P1641): a death of a wound never between two wounds of the same day.
@@ -129,13 +132,15 @@ TEST_CASE("RH1-RH3, RH5: the story of a theft goes cause before effect, without 
     // Seed 5: the houses that go alone for their cows (February 293 BC) and their
     // wounds; seed 41: the rumour said three times (spring 300 BC); seed 19: one of
     // theirs dies of the fight of the claim (28 January 290 BC, RH5) and seed 7, of the
-    // houses that went for their cow (18 September 292 BC).
+    // houses that went for their cow (18 September 292 BC). Since the data of P1632-P1637 those
+    // deaths no longer happen: seed 4 (63 «seguir», robo_hijos_ida.txt) has one of theirs dead of
+    // the fight of the claim for the blows (1 March 288 BC), in the part of the children.
     struct Run {
         std::uint64_t seed;
         int follows;
     };
     StoryCount count;
-    for (const Run run : {Run{5, 41}, Run{41, 3}, Run{19, 55}, Run{7, 55}}) {
+    for (const Run run : {Run{5, 41}, Run{41, 3}, Run{19, 55}, Run{7, 55}, Run{4, 63}}) {
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(story_options(run.seed), error);
         REQUIRE_MESSAGE(game != nullptr, error);

@@ -360,6 +360,9 @@ public:
     // E2d (§16.6): the answers to a kin house's request of today (as listed; empty: none) and that
     // request (approach kLend) up to this slot.
     std::string lend_answer(std::size_t answer) const;
+    // The trade of the week offered to her house (E3c, §17.7) and its two answers.
+    const LifeSystem::Approach* trade_offered() const;
+    std::string trade_offer_answer(std::size_t answer) const;
     const LifeSystem::Approach* lend_asked() const;
     bool lead_stop_now() const { return lead_stop_today(); }
     bool visit_leaving() const noexcept { return visit_leaving_; }
@@ -709,9 +712,7 @@ private:
     void errand_trade_command(std::span<const std::string_view> words, std::ostream& out);
     void table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out);
     void show_table(std::span<const std::string_view> words, std::ostream& out) const;
-    const LifeSystem::Approach* trade_offered() const;
     std::string trade_offer_words(const LifeSystem::Approach& a) const;
-    std::string trade_offer_answer(std::size_t answer) const;
     bool trade_offer_answer_command(std::size_t answer, std::ostream& out);
     std::vector<std::string> trade_heard_lines() const;
     // P1684, P1686: what is heard of a house (LarderSystem::heard, one definition), as «les sobran
@@ -967,7 +968,9 @@ private:
     std::string inside_conflict_line(const Event& event, const Conflict& conflict, const ConflictSystem& source,
                                      const World& lived) const;
     // QA 1 of 3b: {casa} (C2, C6) and the {lo} of a conflict inside (P807).
-    std::string conflict_house(PersonId house) const;
+    // P1666: `lived`, the world whose day the line tells; in Una vida the copy is a day ahead of the
+    // real world, and its houses are the ones of the event (a house that split today is two).
+    std::string conflict_house(PersonId house, const World* lived = nullptr) const;
     std::string conflict_matter(const Conflict& conflict) const;
     // C5 (P808): the marks of a house in «gente» and the assembly («apartada
     // hasta …», «no se habla con …»); empty if none.

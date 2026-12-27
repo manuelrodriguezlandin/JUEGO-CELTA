@@ -909,6 +909,8 @@ int galsim_game_life_approach(const galsim_game* game, uint32_t index, galsim_ap
         for (std::size_t k = 0; k < 3; ++k) r.answers |= t.food_answer(k).empty() ? 0U : 1U << k;
     } else if (a.motive == galsim::approach_code::kLend) {
         for (std::size_t k = 0; k < 3; ++k) r.answers |= t.lend_answer(k).empty() ? 0U : 1U << k;
+    } else if (a.motive == galsim::approach_code::kTrade) {
+        for (std::size_t k = 0; k < 3; ++k) r.answers |= t.trade_offer_answer(k).empty() ? 0U : 1U << k;
     }
     *out = r;
     return 1;
@@ -950,6 +952,10 @@ size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t in
         // E2d: a kin house's request in this slot has these answers too (the text answers it first).
         if (const LifeSystem::Approach* lend = t.lend_asked(); lend != nullptr && lend->slot == t.living_slot()) {
             return copy_text(t.lend_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity);
+        }
+        // E3c: and the trade of the week offered to her house (motive 8).
+        if (const LifeSystem::Approach* offered = t.trade_offered(); offered != nullptr && offered->slot == t.living_slot()) {
+            return copy_text(t.trade_offer_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity);
         }
         return food_asked(t, n) ? copy_text(t.food_answer(what - GALSIM_LIFE_TEXT_FOOD), out, capacity) : 0;
     }

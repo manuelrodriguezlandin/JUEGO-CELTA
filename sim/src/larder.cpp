@@ -672,7 +672,7 @@ const LarderLine* LarderSystem::line_of(SettlementId settlement, PersonId house)
     return nullptr;
 }
 
-LarderSystem::Heard LarderSystem::heard(SettlementId settlement, PersonId house) const {
+LarderSystem::Heard LarderSystem::heard(const World& world, SettlementId settlement, PersonId house) const {
     using namespace larder_code;
     Heard out;
     const LarderLine* line = line_of(settlement, house);
@@ -688,6 +688,18 @@ LarderSystem::Heard LarderSystem::heard(SettlementId settlement, PersonId house)
     }
     if (at == nullptr) return out;
     out.day = at->day;
+    // P1761: the seed of a crop is heard lacking only as the barter lacks it that day (one
+    // definition, trade_rules::seed_short in FoodSystem::seed_ask_until): its seed and the grain
+    // of that crop below lo justo with its margin, within pedir_simiente_dias of the sowing.
+    const std::int64_t back = std::max<std::int64_t>(0, world.days_elapsed() - at->day) % kDaysPerYear;
+    const auto at_doy = static_cast<std::int32_t>((world.date().day_of_year - back + kDaysPerYear) % kDaysPerYear);
+    const auto seed_lacks = [&](std::uint8_t c) {
+        if (food_->seed_ask_until(c, at_doy) < 0) return false;
+        const std::int64_t keep = trade_rules::mul_q32(trade_rules::seed_keep_g(at->seed_just_g[c], data_.params.seed_margin),
+                                                       k_.kcal_per_g.raw());
+        const std::int64_t seed = trade_rules::mul_q32(at->seed_g[c], k_.kcal_per_g.raw());
+        return trade_rules::seed_short(trade_rules::seed_held(seed, at->classes[c] * LarderPoint::kKcal), keep);
+    };
     // Spare: the food first (as the crop it holds most of), then the species.
     if (at->state[kFood] == kSpare) {
         std::uint8_t most = 0;
@@ -704,7 +716,7 @@ LarderSystem::Heard LarderSystem::heard(SettlementId settlement, PersonId house)
             if (at->state[kHerdFirst + k] == st && out.lack.size() < 2) out.lack.push_back(HeardThing{trade_good::of_species(k), false});
         }
         for (std::uint8_t c = 0; c < food_code::kCrops; ++c) {
-            if (at->state[kSeedFirst + c] == st && out.lack.size() < 2) out.lack.push_back(HeardThing{c, true});
+            if (at->state[kSeedFirst + c] == st && out.lack.size() < 2 && seed_lacks(c)) out.lack.push_back(HeardThing{c, true});
         }
     }
     return out;

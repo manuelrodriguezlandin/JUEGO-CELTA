@@ -1,25 +1,34 @@
-# La ayuda entre parientes en Una vida (E2d parte 4; economia.md §16.6, P1279; banco §20): Mearus, semilla 12.
-# El 31 de agosto del segundo año, Caturo, que encabeza una casa pariente, viene a pedir grano a la suya:
-# «la mitad» (la respuesta 2, la de por defecto). Luego, con su casa, pide él a la de Caturo (903) y
-# perdona lo que Caturo le debe (906). La prueba texto_pide_vida lo juega de corrido, lo repite desde
+# La ayuda entre parientes en Una vida (E2d parte 4; economia.md §16.6, P1279; banco §20): Clutamus [100], semilla 18.
+# El 16 de marzo del segundo año, Arquius, que encabeza una casa pariente, viene a pedir grano a la suya:
+# «la mitad» (la respuesta 2, la de por defecto). Luego, con su casa, pide él a la de Arquius (903) y
+# perdona lo que Arquius le debe (906). La prueba texto_pide_vida lo juega de corrido, lo repite desde
 # sus órdenes y lo corta en «# Mitad» (con la respuesta del día aún sin cerrar) con guardar y --cargar.
+# Desde los datos de P1632–P1637 (unidos al estudio), semilla 18 y la tercera persona: con la 12, la casa de
+# Caturo ya no pide grano a la de Mearus (ni otra en 30 semillas × 2,5 años de la primera persona).
 ver-todos
-elegir 1
-# P1627: «dias» se corta al alba de la muerte de Albura, de su casa
-dias 527
-dias 115
-seguir
-dormir
+elegir 3
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
+dias 30
 responder 2
 # Mitad: la respuesta de hoy va con las decisiones del día
 seguir
 seguir
 dormir
-pedir Caturo
+pedir Arquius
 seguir
 seguir
 dormir
-perdonar Caturo
+perdonar Arquius
 seguir
 seguir
 dormir

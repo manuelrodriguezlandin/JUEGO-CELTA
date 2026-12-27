@@ -1,0 +1,10 @@
+# P1761 (QA mesa-fuera, cuarta vuelta; semilla 38, Una vida, Boutius): de la casa de Reburrus, el de Caturo,
+# se dice que le falta simiente de escanda y de cebada, y es verdad para el trueque (su simiente y su
+# escanda no llegan a lo justo con su margen, a días de la siembra): una sola definición,
+# trade_rules::seed_short. Ofrecerle escanda nunca trae «Escanda tenemos.» (antes, 37 % de esas faltas).
+elegir 1
+dias 200
+mesa 76
+ofrecer 76 10 escanda por 1 oveja
+tantear 76 10 escanda por cebada
+fin

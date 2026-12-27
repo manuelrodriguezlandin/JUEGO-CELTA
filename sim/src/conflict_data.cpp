@@ -180,6 +180,8 @@ constexpr ParamSlot<NeighbourParams> kNeighbourParameters[] = {
     {"fama_alta", "fama", &NeighbourParams::fame_high, nullptr, 0, 100},
     {"robo_fama_baja", "multiplicador", nullptr, &NeighbourParams::theft_fame_low, 0, 5},
     {"fama_baja", "fama", &NeighbourParams::fame_low, nullptr, 0, 100},
+    {"robo_regalo", "multiplicador", nullptr, &NeighbourParams::theft_gift, 0, 5},
+    {"robo_convite", "multiplicador", nullptr, &NeighbourParams::theft_feast, 0, 5},
     {"robo_dias_entre", "dias", &NeighbourParams::theft_gap_days, nullptr, 0, 3650},
     {"fama_inicial", "fama", &NeighbourParams::fame_initial, nullptr, 0, 100},
     {"fama_subir", "fama", &NeighbourParams::fame_up, nullptr, 0, 100},

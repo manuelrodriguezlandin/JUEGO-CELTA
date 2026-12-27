@@ -20,12 +20,24 @@
 // her house gets is worth to it, by its own reckoning (demand 1,00), less than
 // what it gives: 0. TM2, not judged: the share of the counter-offers in which
 // what she gets, at what is usually given (the larder's table), is worth less
-// than 0,4 times what she gives (≤ 5 % expected).
+// than 0,4 times what she gives: judged without the cap only, with Wilson
+// (P1742: meets at <= 5 %; AVISO if only the 95 % interval reaches it).
+//
+// TM3 (P1760, economia.md §17.21): a sensible test player, 100 games of 6
+// years: one 912 a week, only when the other house is heard to have spare what
+// she asks and to lack what she gives, and her house to have it spare, at what
+// is usually given (the larder's table) ± 20 %. With Wilson: TM3a, «Hecho.» or
+// a counter-offer >= 50 % of the answers; TM3b, «… tenemos» or «no nos sobra»
+// <= 10 %, and «… tenemos» to a grain whose seed is heard lacking <= 5 %
+// (P1761). Shown, not judged: «Hecho.» at once, the caps and the occasions.
 // Output in Spanish; logic integers and Fixed, doubles only for the report.
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -323,6 +335,191 @@ void play_tm(std::uint64_t seed, std::int64_t years, TmTotals& t) {
     }
 }
 
+// Wilson's 95 % interval of a share (percent), as judge_share of the conflicts.
+struct Share {
+    double pct = 0, lo = 0, hi = 0;
+};
+Share wilson(std::int64_t hits, std::int64_t n) {
+    Share s;
+    if (n <= 0) return s;
+    const double z = 1.959964;
+    const double p = static_cast<double>(hits) / static_cast<double>(n);
+    const double nn = static_cast<double>(n);
+    const double d = 1 + z * z / nn;
+    const double c = (p + z * z / (2 * nn)) / d;
+    const double h = z * std::sqrt(p * (1 - p) / nn + z * z / (4 * nn * nn)) / d;
+    s.pct = 100 * p;
+    s.lo = 100 * std::max(0.0, c - h);
+    s.hi = 100 * std::min(1.0, c + h);
+    return s;
+}
+// Meets inside [lo, hi]; AVISO if only the interval touches it; NO CUMPLE if the whole interval is outside.
+const char* judge_share(const Share& s, double lo, double hi, bool& fails) {
+    if (s.pct >= lo && s.pct <= hi) return "CUMPLE";
+    if (s.hi >= lo && s.lo <= hi) return "AVISO";
+    fails = true;
+    return "NO CUMPLE";
+}
+
+// TM3_DETALLE=1 prints the offers of a grain whose seed is heard lacking (std::getenv is C4996 on
+// MSVC: _dupenv_s there).
+bool tm3_detail() {
+#ifdef _MSC_VER
+    char* value = nullptr;
+    std::size_t length = 0;
+    const bool set = _dupenv_s(&value, &length, "TM3_DETALLE") == 0 && value != nullptr;
+    std::free(value);
+    return set;
+#else
+    return std::getenv("TM3_DETALLE") != nullptr;
+#endif
+}
+
+struct Tm3Totals {
+    std::int64_t games = 0;
+    std::int64_t weeks = 0;      // weeks played (the day she may offer)
+    std::int64_t occasions = 0;  // ... with some pair to offer
+    std::int64_t offers = 0;     // 912 sent
+    std::int64_t answered = 0;   // ... with an answer (event 102 of her 912)
+    std::int64_t taken = 0;      // ... «Hecho.» at once
+    std::int64_t counters = 0;   // ... a counter-offer
+    std::int64_t capped = 0;     // ... of them, the cap
+    std::int64_t against = 0;    // ... «… tenemos» or «no nos sobra»: against what is heard (TM3b)
+    std::int64_t seed_answered = 0;  // answers to an offer of a grain whose seed is heard lacking
+    std::int64_t seed_have = 0;      // ... «… tenemos»
+    std::int64_t seed_heard = 0;     // (house, week) heard to lack the seed of a crop
+    std::int64_t seed_heard_have = 0;  // ... in which, offered that grain that morning, they would answer «… tenemos» (P1761)
+    std::array<std::int64_t, 16> replies{};  // by reply code (trade_reply)
+};
+
+// P1760: the sensible player offers only when what is heard covers both sides: the other house is
+// heard to have spare what she asks and to lack what she gives (a lack of seed of a crop met only
+// by that grain; «grano», by any grain or the beans), and her house is heard to have it spare.
+void play_tm3(std::uint64_t seed, std::int64_t years, Tm3Totals& t) {
+    FoundingSetup p = create_founding(seed, from_bce(300), kE3cDataDir, e3c_options());
+    if (!p || p.larder == nullptr) return;
+    World& w = *p.world;
+    w.step_days(1);
+    PersonId led = kNobody;
+    std::int64_t most = -1;
+    for (const HouseFood& h : p.food->houses(w, p.founded)) {
+        const PersonId head = p.assembly->head_of(w, h.members, w.days_elapsed());
+        std::int64_t heads = 0;
+        for (const Fixed f : h.heads) heads += f.raw();
+        if (head != kNobody && p.life->can_lead(w, head) && heads > most) {
+            most = heads;
+            led = head;
+        }
+    }
+    if (led == kNobody) return;
+    submit(w, order_kind::kPersonLead, led, 0, 0, 0, 0);
+    w.step_days(1);
+    if (p.life->led() != led) return;
+    ++t.games;
+    Rng rng(seed * 104729 + 31);
+    const std::int64_t start = w.days_elapsed();  // the day after `elegir` (for TM3_DETALLE)
+    const std::int64_t end = start + years * kDaysPerYear;
+    const std::int64_t qkg = p.larder->data().params.quote_kg;
+    while (w.days_elapsed() < end) {
+        if (p.life->led() != led || w.people().all()[led - 1].is_dead()) return;
+        const std::vector<HouseFood> hs = p.food->houses(w, p.founded);
+        const HouseFood* mine = house_of(hs, led);
+        if (mine == nullptr) return;
+        const LarderTradeTable* table = p.larder->trade_table(p.founded);
+        bool sent = false;
+        bool seed_offer = false;
+        std::uint8_t offered = trade_good::kNone;
+        if (w.days_elapsed() % 7 == 3 && table != nullptr && table->day >= 0) {
+            ++t.weeks;
+            const auto known = [&](std::uint8_t g) { return g < trade_good::kGoods && table->quotes[g].known && table->quotes[g].rate_kcal > 0; };
+            const LarderSystem::Heard own = p.larder->heard(w, p.founded, mine->house);
+            struct Pick {
+                PersonId house;
+                std::uint8_t give;
+                std::uint8_t get;
+                bool seed;  // what she gives meets a lack of its seed
+            };
+            std::vector<Pick> picks;
+            for (const HouseFood& h : hs) {
+                if (&h == mine || p.food->house_bond(w, mine->members, h.members) == 1) continue;
+                const LarderSystem::Heard other = p.larder->heard(w, p.founded, h.house);
+                for (const LarderSystem::HeardThing& l : other.lack) {
+                    if (!l.seed) continue;
+                    ++t.seed_heard;
+                    // P1761: offered that grain this morning, would they answer «… tenemos»? (pure)
+                    const bool have = p.food->table_worth(w, h.house, l.good, 1).has_it;
+                    t.seed_heard_have += have ? 1 : 0;
+                    if (tm3_detail()) {
+                        std::printf("    [falta de simiente] semilla %llu, día %lld tras elegir, casa de %u, cultivo %u%s\n", static_cast<unsigned long long>(seed),
+                                    static_cast<long long>(w.days_elapsed() - start), static_cast<unsigned>(h.house), static_cast<unsigned>(l.good),
+                                    have ? ": «… tenemos»" : "");
+                    }
+                }
+                for (const LarderSystem::HeardThing& mine_spare : own.spare) {
+                    const std::uint8_t g1 = mine_spare.good;
+                    if (!known(g1)) continue;
+                    bool lacked = false;
+                    bool by_seed = false;
+                    for (const LarderSystem::HeardThing& l : other.lack) {
+                        if (l.seed && l.good == g1) by_seed = lacked = true;
+                        if (!l.seed && (l.good == g1 || (l.good == trade_good::kGrain && trade_good::is_food(g1) && g1 != trade_good::kMeat))) lacked = true;
+                    }
+                    if (!lacked) continue;
+                    for (const LarderSystem::HeardThing& sp : other.spare) {
+                        if (sp.good != g1 && known(sp.good)) picks.push_back(Pick{h.house, g1, sp.good, by_seed});
+                    }
+                }
+            }
+            t.occasions += picks.empty() ? 0 : 1;
+            if (!picks.empty()) {
+                const Pick k = picks[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(picks.size()) - 1))];
+                const bool head1 = trade_good::is_head(k.give);
+                const std::int64_t has = p.food->table_worth(w, led, k.give, 1).holds;
+                const std::int64_t q1 = head1 ? 1 : rng.uniform_int(10, std::max<std::int64_t>(10, std::min<std::int64_t>(100, has)));
+                if (has >= q1) {
+                    // At what is usually given, ± 20 %: the kcal of the reference grain of each side.
+                    const std::int64_t value = head1 ? q1 * table->quotes[k.give].rate_kcal : q1 * table->quotes[k.give].rate_kcal / std::max<std::int64_t>(1, qkg);
+                    const std::int64_t f = rng.uniform_int(80, 120);
+                    const std::int64_t per2 = table->quotes[k.get].rate_kcal;
+                    const std::int64_t q2 = trade_good::is_head(k.get) ? (value * f / 100 + per2 / 2) / per2 : value * f * qkg / (100 * per2);
+                    if (q2 >= 1) {
+                        submit(w, order_kind::kLifeOffer, k.house, k.give, q1, k.get, q2);
+                        ++t.offers;
+                        sent = true;
+                        seed_offer = k.seed;
+                        offered = k.give;
+                    }
+                }
+            }
+        }
+        w.step_days(1);
+        if (!sent) continue;
+        const std::int64_t today = w.days_elapsed();
+        for (const Event& e : w.events().between(today, today)) {
+            if (e.kind != event_kind::kTradeOffer || e.object != led) continue;
+            const offer_value::Offer o = offer_value::unpack(e.value);
+            if (o.how != trade_how::kOffer) continue;
+            ++t.answered;
+            ++t.replies[o.reply & 0xFU];
+            const bool against = o.reply == trade_reply::kHaveIt || o.reply == trade_reply::kNoSpare;
+            t.against += against ? 1 : 0;
+            t.seed_answered += seed_offer ? 1 : 0;
+            t.seed_have += seed_offer && o.reply == trade_reply::kHaveIt ? 1 : 0;
+            if (seed_offer && tm3_detail()) {
+                std::printf("    [simiente] semilla %llu, día %lld, %u ofrece la cosa %u a %u: respuesta %u\n",
+                            static_cast<unsigned long long>(seed), static_cast<long long>(today), static_cast<unsigned>(led),
+                            static_cast<unsigned>(offered), static_cast<unsigned>(e.subject), static_cast<unsigned>(o.reply));
+            }
+            if (o.reply == trade_reply::kAccept) {
+                ++t.taken;
+            } else if (o.reply == trade_reply::kCounter) {
+                ++t.counters;
+                t.capped += o.cap ? 1 : 0;
+            }
+        }
+    }
+}
+
 }  // namespace
 
 int run_tm(std::int64_t seeds, std::int64_t years, bool check) {
@@ -337,11 +534,50 @@ int run_tm(std::int64_t seeds, std::int64_t years, bool check) {
                 static_cast<long long>(t.counters), static_cast<long long>(t.capped), static_cast<long long>(t.capped_extra),
                 static_cast<long long>(t.tm1), t.worst_seed != 0 ? (" (la primera en la semilla " + std::to_string(t.worst_seed) + ")").c_str() : "",
                 ok ? "CUMPLE" : "NO CUMPLE");
-    std::printf("TM2 (sin juzgar; se espera ≤ 5 %%): contraofertas en que lo recibido, a lo que se suele dar, vale menos de 0,4 veces lo dado:"
-                " %lld de %lld (%.1f %%); sin la frase del tope, %lld de %lld (%.1f %%)\n",
-                static_cast<long long>(t.tm2), static_cast<long long>(t.priced), pct(t.tm2, t.priced), static_cast<long long>(t.tm2_plain),
-                static_cast<long long>(t.priced_plain), pct(t.tm2_plain, t.priced_plain));
-    return check && !ok ? 1 : 0;
+    // P1742: TM2 judged without the cap only, with Wilson (<= 5 %).
+    bool fails = !ok;
+    const Share w2 = wilson(t.tm2_plain, t.priced_plain);
+    const char* tm2 = t.priced_plain > 0 ? judge_share(w2, 0, 5, fails) : "sin casos";
+    std::printf("TM2 contraofertas sin la frase del tope en que lo recibido, a lo que se suele dar, vale menos de 0,4 veces lo dado:"
+                " %lld de %lld = %.1f %% (≤ 5 %%; Wilson 95 %% %.1f-%.1f %%) — %s; con el tope, sin juzgar: %lld de %lld (%.1f %%)\n",
+                static_cast<long long>(t.tm2_plain), static_cast<long long>(t.priced_plain), w2.pct, w2.lo, w2.hi, tm2,
+                static_cast<long long>(t.tm2), static_cast<long long>(t.priced), pct(t.tm2, t.priced));
+    // P1760: TM3, a sensible player (100 games of 6 years), judged with Wilson.
+    constexpr std::int64_t kTm3Years = 6;
+    Tm3Totals t3;
+    for (std::int64_t seed = 1; seed <= seeds; ++seed) play_tm3(static_cast<std::uint64_t>(seed), kTm3Years, t3);
+    const Share wa = wilson(t3.taken + t3.counters, t3.answered);
+    const Share wb = wilson(t3.against, t3.answered);
+    const Share ws = wilson(t3.seed_heard_have, t3.seed_heard);
+    const char* a_word = t3.answered > 0 ? judge_share(wa, 50, 100, fails) : "sin casos";
+    const char* b_word = t3.answered > 0 ? judge_share(wb, 0, 10, fails) : "sin casos";
+    const char* s_word = t3.seed_heard > 0 ? judge_share(ws, 0, 5, fails) : "sin casos";
+    if (t3.answered == 0) fails = true;
+    const double years_played = static_cast<double>(t3.weeks) * 7.0 / static_cast<double>(kDaysPerYear);
+    std::printf("TM3 jugador sensato (P1760; %lld partidas de %lld años, una 912 solo si se dice que a la otra casa le sobra lo que pide y le falta lo que da,"
+                " y a su casa le sobra lo que da; a lo que se suele dar ± 20 %%): %lld ofertas, %lld respondidas\n",
+                static_cast<long long>(t3.games), static_cast<long long>(kTm3Years), static_cast<long long>(t3.offers),
+                static_cast<long long>(t3.answered));
+    std::printf("    TM3a un trato que se puede cerrar («Hecho.» o una contraoferta): %lld de %lld = %.1f %% (≥ 50 %%; Wilson %.1f-%.1f %%) — %s\n",
+                static_cast<long long>(t3.taken + t3.counters), static_cast<long long>(t3.answered), wa.pct, wa.lo, wa.hi, a_word);
+    std::printf("    TM3b un «no» que contradice lo que se dice («… tenemos» o «no nos sobra»): %lld de %lld = %.1f %% (≤ 10 %%; Wilson %.1f-%.1f %%) — %s\n",
+                static_cast<long long>(t3.against), static_cast<long long>(t3.answered), wb.pct, wb.lo, wb.hi, b_word);
+    std::printf("    TM3b de la simiente (P1761): de cada casa y semana de la que se dice que le falta simiente de un grano, «… tenemos» si se le"
+                " ofreciera ese grano esa mañana (la cuenta de la 912, sin ofrecer): %lld de %lld = %.1f %% (≤ 5 %%; Wilson %.1f-%.1f %%) — %s;"
+                " ofertas del jugador de ese grano: %lld, con «… tenemos» %lld\n",
+                static_cast<long long>(t3.seed_heard_have), static_cast<long long>(t3.seed_heard), ws.pct, ws.lo, ws.hi, s_word,
+                static_cast<long long>(t3.seed_answered), static_cast<long long>(t3.seed_have));
+    std::printf("    sin juzgar: «Hecho.» a la primera %lld (%.1f %%); contraofertas %lld, con el tope %lld (%.1f %%); ocasiones (semanas con algún par)"
+                " %lld de %lld semanas, %.2f por jugador y año\n",
+                static_cast<long long>(t3.taken), pct(t3.taken, t3.answered), static_cast<long long>(t3.counters),
+                static_cast<long long>(t3.capped), pct(t3.capped, t3.counters), static_cast<long long>(t3.occasions),
+                static_cast<long long>(t3.weeks), years_played > 0 ? static_cast<double>(t3.occasions) / years_played : 0.0);
+    std::printf("    respuestas por código (trade_reply):");
+    for (std::size_t r = 0; r < t3.replies.size(); ++r) {
+        if (t3.replies[r] > 0) std::printf(" %zu: %lld", r, static_cast<long long>(t3.replies[r]));
+    }
+    std::printf("\n");
+    return check && fails ? 1 : 0;
 }
 
 int run_e3c(std::int64_t seeds, bool check) {

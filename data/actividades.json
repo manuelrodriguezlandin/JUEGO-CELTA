@@ -612,7 +612,25 @@
       "unidad": "dias",
       "certeza": "equilibrio",
       "documento": "docs/diseno/calidad-0082.md",
-      "nota": "Los primeros días del puerperio (el del parto incluido), la madre no trabaja: en casa, con la criatura. P1287; Iria (§13.1): 7–15 días valen como reconstrucción por analogía etnográfica, sin dato del Noroeste antiguo."
+      "nota": "Los primeros días del puerperio (el del parto incluido), la madre no trabaja: en casa, con la criatura. P1287; Iria (§13.1): 7–15 días valen como reconstrucción por analogía etnográfica, sin dato del Noroeste antiguo. Desde P1637, con otra mujer adulta en su casa (sin ninguna, dias_parida_sola; con dos o más, dias_parida_dos): la cama duraba más cuantas más manos había (González López 2020, encuesta del Ateneo: 5–12 y 15–20 días; Iria, 5–20)."
+    },
+    {
+      "id": "dias_parida_sola",
+      "tipo": "parametro",
+      "valor": 6,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "P1637: los días de parida de una madre sin otra mujer adulta en su casa (ninguna que lleve el trabajo de la casa por ella). Dentro de 5–20 de Iria (González López 2020, [RECONSTRUCCIÓN] etnográfica). Ninguno pasa de dias_puerperio, que sigue como recuperación."
+    },
+    {
+      "id": "dias_parida_dos",
+      "tipo": "parametro",
+      "valor": 14,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/calidad-0082.md",
+      "nota": "P1637: los días de parida con dos o más mujeres adultas más en su casa. Dentro de 5–20 de Iria (González López 2020, [RECONSTRUCCIÓN] etnográfica)."
     },
     {
       "id": "dias_crianza",

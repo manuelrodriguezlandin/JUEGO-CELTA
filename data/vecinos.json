@@ -518,6 +518,24 @@
       "nota": "Fama por debajo de la que roban más (§8.1)."
     },
     {
+      "id": "robo_regalo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a, el lazo del regalo (§19.17.1, P1700): robos de un vecino al que dimos un regalo, durante regalo_vuelta_dias (comida.json) desde la entrega (0,6 de Roi bajado a 0,5 por su regla de P1702: con 0,6, E-M30 dio −19 % con 60 × 10); se corta si no lo devuelven y no vale con un conflicto abierto con ellos. [RECONSTRUCCIÓN] por analogía (Tácito, Germ. 15; Mauss 1925) de Iria («con quien hay lazo, hay menos robos»); la cifra es del juego."
+    },
+    {
+      "id": "robo_convite",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "E4a (§19.17.1, P1700): como robo_regalo, tras un convite; con regalo y convite vale el más bajo. 0,4 (P1751): el convite cuesta más y se come juntos, así que pesa algo más que el regalo (0,5). La cifra es del juego."
+    },
+    {
       "id": "robo_dias_entre",
       "tipo": "parametro",
       "unidad": "dias",
