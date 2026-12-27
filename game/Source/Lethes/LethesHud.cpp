@@ -529,6 +529,15 @@ void ALethesHud::Tour(double Now)
 		}
 		return;
 	}
+	if (Step == TEXT("dia"))
+	{
+		// dia:300, the trees as on that day of the year, until dia:0.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestDay(Id);
+		}
+		return;
+	}
 	if (Step == TEXT("tecla") && !Sim->IsLife())
 	{
 		TourKey = FKey(*Rest); // over the castro: a press (tecla:Tab)

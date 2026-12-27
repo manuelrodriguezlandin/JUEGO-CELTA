@@ -1,0 +1,19 @@
+{
+ "descripcion": "Cuándo echa y pierde la hoja cada especie de árbol y arbusto propio (tools/unreal/arboles_crear.py): día del año en que brota, en que está llena, en que empieza a amarillear y en que queda pelada; «queda», la parte de la hoja que no pierde en invierno (0 a 1); «seca», el color sRGB de la hoja al acabar. Lo comprueba tools/validar_unreal.py. A mano (sesión del portátil, 27-12-2026).",
+ "certeza": "[RECONSTRUCCIÓN]: las estaciones, de biblia-visual.md §3.2 (robles pelados en invierno, brotes en abril y mayo, pardos en otoño; helecho rojizo); los días exactos son del estudio, para el fondo de un valle gallego, sin fuente. Revisión de Iria pendiente",
+ "especies": {
+  "roble": {"dias": [100, 140, 295, 335], "queda": 0.0, "seca": [130, 98, 56]},
+  "aliso": {"dias": [82, 120, 305, 340], "queda": 0.0, "seca": [98, 94, 50]},
+  "fresno": {"dias": [98, 130, 288, 320], "queda": 0.0, "seca": [158, 148, 76]},
+  "abedul": {"dias": [88, 120, 283, 322], "queda": 0.0, "seca": [178, 150, 62]},
+  "serbal": {"dias": [90, 120, 272, 312], "queda": 0.0, "seca": [150, 88, 48]},
+  "manzano": {"dias": [84, 115, 295, 330], "queda": 0.0, "seca": [150, 132, 66]},
+  "peral": {"dias": [82, 112, 295, 330], "queda": 0.0, "seca": [146, 118, 58]},
+  "avellano": {"dias": [70, 108, 288, 326], "queda": 0.0, "seca": [166, 142, 62]},
+  "sauce": {"dias": [66, 102, 292, 330], "queda": 0.0, "seca": [152, 140, 76]},
+  "sauco": {"dias": [42, 85, 292, 330], "queda": 0.0, "seca": [140, 132, 70]},
+  "espino": {"dias": [70, 102, 288, 325], "queda": 0.0, "seca": [140, 104, 58]},
+  "zarza": {"dias": [70, 110, 300, 345], "queda": 0.7, "seca": [96, 74, 50]},
+  "helecho": {"dias": [112, 155, 262, 292], "queda": 1.0, "seca": [124, 80, 46]}
+ }
+}

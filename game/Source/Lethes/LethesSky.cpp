@@ -7,6 +7,8 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/World.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "EngineUtils.h"
 
 #include "GalSimTypes.h"
@@ -92,10 +94,29 @@ FVector ALethesSky::Towards(int32 DayOfYear, double Hour, double AheadDeg)
 	return FVector(East, -North, Up).GetSafeNormal();
 }
 
+void ALethesSky::KeepSeason(int32 DayOfYear)
+{
+	if (LeafDay == static_cast<float>(DayOfYear) || GetWorld() == nullptr)
+	{
+		return;
+	}
+	LeafDay = static_cast<float>(DayOfYear);
+	// Not there with the trees of Fab, or before cabanas.ps1 -Solo Arboles.
+	const TCHAR* Path = TEXT("/Game/Castro/Arboles/MPC_Estacion.MPC_Estacion");
+	if (UMaterialParameterCollection* Season = LoadObject<UMaterialParameterCollection>(nullptr, Path, nullptr, LOAD_NoWarn | LOAD_Quiet))
+	{
+		if (UMaterialParameterCollectionInstance* Mine = GetWorld()->GetParameterCollectionInstance(Season))
+		{
+			Mine->SetScalarParameterValue(TEXT("DiaDelAno"), LeafDay);
+		}
+	}
+}
+
 void ALethesSky::Follow(const FGalSimSnapshot& Snapshot, int32 Phase, double Share, bool bFlashes, float DeltaSeconds)
 {
 	using namespace LethesSkyRules;
 	const int32 Day = Snapshot.Date.DayOfYear;
+	KeepSeason(TestDay > 0 ? TestDay : Day);
 	const double Sunset = SunsetHour(Day);
 	const double Sunrise = 24.0 - Sunset;
 	const double Evening = Sunset - EveningBefore;

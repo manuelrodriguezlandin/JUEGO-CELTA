@@ -8,8 +8,10 @@ of each plant. Run with tools/unreal/cabanas.ps1 -Solo Arboles (then terreno.ps1
 
 The pure part has no Unreal in it: "python tools/unreal/arboles_crear.py CARPETA" writes the FBX and the texture there and
 checks them. Always the same trees. Species, sizes and habit: data/suelo_vegetacion.json; the shapes and the colours are
-the studio's, [RECONSTRUCCION]: green all the year for now (the bare oaks of March, when the plants follow the seasons).
+the studio's, [RECONSTRUCCION]. The leaves come and fall with the day of the year (MPC_Estacion, that ALethesSky keeps;
+the dates of each species in game/Fuentes/Terreno/estaciones_arboles.json): in winter the same cards show the twigs.
 """
+import json
 import math
 import os
 import random
@@ -21,6 +23,9 @@ FOLDER = "/Game/Castro/Arboles"
 HEIGHT = 1000.0          # cm of every mesh; the level scales it
 SCREENS = [1.0, 0.22, 0.07]
 LEAVES = "T_Hojas"
+TWIGS = {"": (72, 61, 52), "abedul": (84, 62, 56), "aliso": (70, 56, 54), "sauce": (92, 84, 52), "avellano": (82, 68, 50)}  # bare
+SEASON = "MPC_Estacion"
+DAY = "DiaDelAno"
 
 # habit; crown: radius and lowest leaves as shares of the height; stems; trunk radius (share); leaf and bark in sRGB.
 SPECIES = {
@@ -201,35 +206,44 @@ def write_png(path, size, pixels):
 
 
 def write_leaves(path, size=512):
-    """A spray of leaves seen from the side: grey (the species gives the colour), cut out by its alpha."""
+    """A spray of leaves seen from the side. R: its light and shade (the species gives the colour); G: the bare twigs;
+    B: the turn of each leaf in coming out (0 the first); A: the leaves."""
     draw = random.Random("hojas")
-    pixels = bytearray(b"\xa0\xa0\xa0\x00" * (size * size))
+    pixels = bytearray(b"\xa0\x00\x80\x00" * (size * size))
     middle = size / 2.0
 
-    def spot(x, y, grey):
-        if 0 <= x < size and 0 <= y < size:
-            at = (y * size + x) * 4
-            pixels[at:at + 4] = bytes((grey, grey, grey, 255))
-
-    def leaf(cx, cy, turn, long, wide, grey):
+    def leaf(cx, cy, turn, long, wide, grey, order):
         c, s = math.cos(turn), math.sin(turn)
         reach = int(long) + 1
-        for y in range(int(cy) - reach, int(cy) + reach + 1):
-            for x in range(int(cx) - reach, int(cx) + reach + 1):
+        for y in range(max(0, int(cy) - reach), min(size, int(cy) + reach + 1)):
+            for x in range(max(0, int(cx) - reach), min(size, int(cx) + reach + 1)):
                 u, v = (x - cx) * c + (y - cy) * s, -(x - cx) * s + (y - cy) * c
                 share = u / long
                 if abs(share) < 1.0 and abs(v) < wide * (1.0 - share * share) * (1.0 - 0.25 * share):
-                    lit = grey * (1.12 if abs(v) < 0.8 else 1.0 - 0.10 * (v > 0))
-                    spot(x, y, max(0, min(255, int(lit))))
+                    at = (y * size + x) * 4
+                    pixels[at] = max(0, min(255, int(grey * (1.12 if abs(v) < 0.8 else 1.0 - 0.10 * (v > 0)))))
+                    pixels[at + 2] = order
+                    pixels[at + 3] = 255
+
+    def twig(x, y, turn, long, thick):
+        steps = int(long)
+        for step in range(steps):
+            turn += draw.uniform(-0.05, 0.05)
+            x, y = x + math.cos(turn), y + math.sin(turn)
+            wide = max(0.7, thick * (1.0 - step / float(steps)))
+            for v in range(int(y - wide), int(y + wide) + 1):
+                for u in range(int(x - wide), int(x + wide) + 1):
+                    if 4 <= u < size - 4 and 4 <= v < size - 4:
+                        pixels[(v * size + u) * 4 + 1] = 255
+            if thick > 0.7 and step > 12 and draw.random() < 0.06:
+                twig(x, y, turn + draw.choice((-1, 1)) * draw.uniform(0.45, 0.95), (long - step) * draw.uniform(0.35, 0.75), thick * 0.55)
 
     twigs = []
     for k in range(17):
         turn = 2 * math.pi * k / 17 + draw.uniform(-0.2, 0.2)
         far = middle * draw.uniform(0.74, 0.96)
         twigs.append((turn, far))
-        for step in range(int(far)):
-            for thick in (0, 1):
-                spot(int(middle + math.cos(turn) * step) + thick, int(middle + math.sin(turn) * step), 70)
+        twig(middle, middle, turn, far, 1.6)
     leaves = []
     for turn, far in twigs:
         for k in range(80):
@@ -240,9 +254,15 @@ def write_leaves(path, size=512):
                            turn + side * draw.uniform(0.3, 1.2), draw.uniform(10, 18)))
     for out, x, y, turn, long in sorted(leaves):  # the outer ones over the inner, darker ones
         if math.hypot(x - middle, y - middle) < middle - long - 3:
-            leaf(x, y, turn, long, long * draw.uniform(0.36, 0.50), 118 + 92 * out / middle + draw.uniform(-22, 26))
+            leaf(x, y, turn, long, long * draw.uniform(0.36, 0.50), 118 + 92 * out / middle + draw.uniform(-22, 26), draw.randrange(8, 248))
     write_png(path, size, pixels)
-    return sum(1 for k in range(3, len(pixels), 4) if pixels[k]) / float(size * size)
+    return [sum(1 for k in range(plane, len(pixels), 4) if pixels[k]) / float(size * size) for plane in (3, 1)]
+
+
+def seasons():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "game", "Fuentes", "Terreno", "estaciones_arboles.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["especies"]
 
 
 def write_all(folder):
@@ -270,7 +290,17 @@ def make(kit):
             texture.set_editor_property(name, value)
         except Exception as error:  # noqa: BLE001
             kit["warn"]("T_Hojas: %s not set (%s)" % (name, error))
+    texture.set_editor_property("srgb", False)
     library.save_loaded_asset(texture, False)
+    if library.does_asset_exist(FOLDER + "/" + SEASON):
+        season = unreal.load_asset(FOLDER + "/" + SEASON)
+    else:
+        season = unreal.AssetToolsHelpers.get_asset_tools().create_asset(SEASON, FOLDER, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+        day = unreal.CollectionScalarParameter()
+        day.set_editor_property("parameter_name", DAY)
+        day.set_editor_property("default_value", 79.0)
+        season.set_editor_property("scalar_parameters", [day])
+        library.save_loaded_asset(season, False)
     mel = unreal.MaterialEditingLibrary
     connect, parameter, expression = kit["connect"], kit["parameter"], kit["expression"]
 
@@ -278,6 +308,12 @@ def make(kit):
         node = expression(material, unreal.MaterialExpressionVectorParameter, x, y)
         node.set_editor_property("parameter_name", name)
         node.set_editor_property("default_value", unreal.LinearColor(0.1, 0.12, 0.04, 1.0))
+        return node
+
+    def number(material, name, value, x, y):
+        node = expression(material, unreal.MaterialExpressionScalarParameter, x, y)
+        node.set_editor_property("parameter_name", name)
+        node.set_editor_property("default_value", value)
         return node
 
     def custom(material, code, inputs, kind, x, y):
@@ -313,15 +349,42 @@ def make(kit):
     leaves.set_editor_property("tangent_space_normal", False)  # and so not turned over on the back of a card
     sample = expression(leaves, unreal.MaterialExpressionTextureSample, -900, 0)
     sample.set_editor_property("texture", texture)
-    chance = expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300)
-    where = expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400)
-    mixed = custom(leaves, "float tone = 0.78 + 0.16 * floor(UV.x);\nfloat3 leaf = Colour * lerp(float3(0.86, 0.94, 0.80), float3(1.22, 1.06, 0.92), Chance);\nreturn leaf * Grey * Grey * 1.75 * tone;",
-                   ("Grey", "Colour", "Chance", "UV"), three, -500, 0)
-    connect(sample, "R", mixed, "Grey")
-    connect(colour(leaves, "ColorHojas", -900, 180), "", mixed, "Colour")
-    connect(chance, "", mixed, "Chance")
-    connect(where, "", mixed, "UV")
-    mel.connect_material_property(sample, "A", unreal.MaterialProperty.MP_OPACITY_MASK)
+    try:
+        sample.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    except Exception as error:  # noqa: BLE001
+        kit["warn"]("T_Hojas: sampler type (%s)" % error)
+    today = expression(leaves, unreal.MaterialExpressionCollectionParameter, -900, 900)
+    today.set_editor_property("collection", season)
+    today.set_editor_property("parameter_name", DAY)
+    # How much leaf there is and how dry it is, some days sooner or later in each tree; then what the card shows.
+    code = """float day = Today + (Chance - 0.5) * 16.0;
+float grown = smoothstep(Brota, Llena, day);
+float gone = smoothstep(Amarillea, Pelado, day);
+float leafy = max(grown * (1.0 - gone), Queda);
+float dry = max(smoothstep(Amarillea - 30.0, Amarillea + 8.0, day), 1.0 - grown);
+float leaf = Spray.a * step(Spray.b, leafy * 1.05 - 0.02);
+"""
+    shade = code + """float tone = 0.78 + 0.16 * floor(UV.x);
+float grey = pow(Spray.r, 4.4);
+float3 green = Verde * lerp(float3(0.86, 0.94, 0.80), float3(1.22, 1.06, 0.92), Chance) * lerp(1.35, 1.0, grown);
+float3 colour = lerp(green, Seca * lerp(0.8, 1.2, Chance), Queda > 0.9 ? dry : dry * step(0.5, grown)) * grey * 1.75;
+return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
+    pins = {"Spray": (sample, "RGBA"), "Chance": (expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300), ""), "Today": (today, "")}
+    for k, (name, value) in enumerate((("Brota", 100.0), ("Llena", 140.0), ("Amarillea", 295.0), ("Pelado", 335.0), ("Queda", 0.0))):
+        pins[name] = (number(leaves, name, value, -900, 1000 + 90 * k), "")
+    colours = dict(pins, UV=(expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), ""))
+    for k, name in enumerate(("Verde", "Seca", "Ramas")):
+        colours[name] = (colour(leaves, "Color" + name, -1200, 180 + 200 * k), "")
+    mixed = custom(leaves, shade, tuple(colours), three, -500, 0)
+    for name, (node, output) in colours.items():
+        connect(node, output, mixed, name)
+    # Far away the twigs of the texture run together (some 20 % of it): a fixed pattern on the card lets as much through.
+    pins["UV"] = colours["UV"]
+    cut = custom(leaves, code + """float chance = frac(sin(dot(floor(UV * 60.0), float2(12.9898, 78.233))) * 43758.5453);
+return max(leaf, step(chance * 0.85 + 0.10, Spray.g));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
+    for name, (node, output) in pins.items():
+        connect(node, output, cut, name)
+    mel.connect_material_property(cut, "", unreal.MaterialProperty.MP_OPACITY_MASK)
     mel.connect_material_property(expression(leaves, unreal.MaterialExpressionVertexNormalWS, -500, 500), "", unreal.MaterialProperty.MP_NORMAL)
     finish(leaves, mixed, 0.9)
     bark = kit["new_material"]("M_Lethes_Corteza", FOLDER)
@@ -332,11 +395,17 @@ def make(kit):
     finish(bark, mixed, 0.95)
 
     done = 0
+    dates = seasons()
     for key, spec in SPECIES.items():
         instances = {}
-        for slot, master, name, rgb in (("Hojas", leaves, "ColorHojas", spec["leaf"]), ("Corteza", bark, "ColorCorteza", spec["bark"])):
+        when = dates.get(key, dates["roble"])
+        for slot, master, paints in (("Hojas", leaves, {"ColorVerde": spec["leaf"], "ColorSeca": when["seca"], "ColorRamas": TWIGS.get(key, TWIGS[""])}), ("Corteza", bark, {"ColorCorteza": spec["bark"]})):
             instance = kit["new_instance"]("MI_%s_%s" % (slot, key), FOLDER, master)
-            mel.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*[(c / 255.0) ** 2.2 for c in rgb], 1.0))
+            for name, rgb in paints.items():
+                mel.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*[(c / 255.0) ** 2.2 for c in rgb], 1.0))
+            if slot == "Hojas":
+                for name, value in list(zip(("Brota", "Llena", "Amarillea", "Pelado"), when["dias"])) + [("Queda", when["queda"])]:
+                    mel.set_material_instance_scalar_parameter_value(instance, name, float(value))
             library.save_loaded_asset(instance, False)
             instances[slot] = instance
         name = "SM_Arbol_" + key
@@ -366,4 +435,5 @@ if __name__ == "__main__":
         for LOD in range(3):
             TOP = max(p[2] for p in grow(KEY, LOD).points)
             assert 0.8 * HEIGHT < TOP < 1.35 * HEIGHT, (KEY, LOD, TOP)
-    print("hojas: %.0f %% de la textura" % (100 * COVER))
+    print("hojas: %.0f %% de la textura; ramillas: %.0f %%" % tuple(100 * c for c in COVER))
+    assert set(seasons()) == set(k for k, v in SPECIES.items() if v["clumps"])

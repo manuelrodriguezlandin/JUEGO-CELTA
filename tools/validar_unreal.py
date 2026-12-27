@@ -634,6 +634,11 @@ def check_terrain() -> None:
         for shape, metres in cull.items():
             if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
                 problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
+    seasons = bake_dir / "estaciones_arboles.json"
+    for key, tree in (load_json(seasons).get("especies", {}) if seasons.is_file() else {"": {}}).items():
+        days = tree.get("dias", [])
+        if len(days) != 4 or days != sorted(days) or not all(1 <= d <= 365 for d in days) or not 0 <= tree.get("queda", -1) <= 1 or len(tree.get("seca", [])) != 3:
+            problem(f"estaciones_arboles.json: {key or 'falta o no se lee'}: cuatro días del año en orden, «queda» de 0 a 1 y el color «seca»")
     colours = bake_dir / "colores_juego.json"
     shades = load_json(colours).get("capas", {}) if colours.is_file() else {}
     if set(shades) != {layer.get("capa") for layer in doc.get("capas", [])}:

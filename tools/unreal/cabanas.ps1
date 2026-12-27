@@ -55,6 +55,8 @@ if (Test-Path $Log) { $Lines = Get-Content $Log }
 $Verdict = $Lines | Where-Object { $_ -match "CABANAS: (OK|ERROR)" } | Select-Object -Last 1
 $Warnings = $Lines | Where-Object { $_ -match "Cabanas: " -and $_ -match "Warning" }
 foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
+$Broken = $Lines | Where-Object { $_ -match "Failed to compile Material /Game/" } | Select-Object -First 1
+if ($Broken) { $Verdict = "CABANAS: ERROR un material no compila (log: " + $Log + "): " + $Broken }
 if ($Verdict -and $Verdict -match "CABANAS: OK") {
     Write-Host $Verdict -ForegroundColor Green
     exit 0
