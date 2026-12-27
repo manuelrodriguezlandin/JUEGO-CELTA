@@ -87,3 +87,36 @@ _Uxía (QA), 27-12-2026. `galsim_texto` de `claude/vigilant-euler-9wrezh` (ebc00
   - nunca la palabra «dote» (0 veces en 60 partidas);
   - ninguna frase describe el rito;
   - la línea de la noche de Una vida existe, pero con «dias» no sale (B3).
+
+## Frases de Iria (27-12-2026; P1790–P1798)
+
+Huecos: {vecino} = el nombre del vecino tal como sale hoy («los de abajo», «los del otro lado del río»); {estación} = primavera, verano, otoño o invierno; {cosa}, {persona}, {casa}, {conflicto} como en el resto del texto. Nada de esto describe un rito ni dice «dote», «alianza», «paz» o «no os robarán». El regalo que ata y la boda entre castros vecinos son [RECONSTRUCCIÓN] (la reciprocidad del don, por analogía etnográfica, y la exogamia entre comunidades pequeñas; biblia, sociedad y parentesco): el texto lo cuenta como costumbre de la gente, sin cifras.
+
+| Decisión | Frase | Dónde va | Notas |
+|---|---|---|---|
+| P1790/P1791 | «Les llevasteis {un regalo pequeño \| un buen regalo \| un regalo grande} en {estación}: hasta {la/el} {estación} que viene se lo pensarán antes de robaros.» | `postura` y `robos`, línea del vecino, mientras dura el lazo | El tamaño, el de lo que salió de verdad. Con recelo 0 no se añade nada más |
+| P1790 | «Vinieron a comer aquí en {estación}: hasta {la/el} {estación} que viene se lo pensarán todavía más antes de robaros.» | Ídem, con convite | Si hubo regalo y convite en el año, solo la del convite |
+| P1790 | «… y se habla de bodas con ellos.» | Coletilla de la anterior | Solo con alguien que podría casarse fuera (`kMay`) |
+| P1790 | «El regalo no os ata mientras siga lo de {conflicto}.» / «El convite no os ata mientras siga lo de {conflicto}.» | En lugar del lazo, con conflicto abierto | |
+| P1790 | «Este año les costará más robaros.» | Parte, día de la entrega (106), detrás de «lo han recibido bien» | Convite: «Este año les costará más robaros, y se ha hablado de bodas.» (misma condición) |
+| P1790 | «Ha pasado un año desde el regalo a {vecino}: ya no os deben nada.» / «Ha pasado un año desde el convite con {vecino}: ya no os deben nada.» | Parte, fin del lazo, bloque 4, sin cortar | |
+| P1790 | «Lo del regalo ya no les ata.» | Detrás de «{Vecino} no han devuelto el regalo. Los demás castros lo saben.» (107) | |
+| P1790 | «Y eso que les llevasteis un regalo.» / convite: «Y eso que vinieron a comer aquí.» | Coletilla de la línea del robo durante el lazo | Una vez por robo; nunca en el robo de otro vecino |
+| P1791 | «un regalo pequeño» · «un buen regalo» · «un regalo grande» | Sondeo y víspera: «Para {vecino} sería {tamaño}.»; salida: «… para {vecino} es {tamaño}.» si baja de escalón | Nunca «mediano» ni «regalo bueno» |
+| P1792 | «nada: no le sobra {cosa}» · «nada: van justos» / «nada: van escasos» · «nada: con lo de las demás basta» · «nada: no tiene brazos libres» | Tabla «Lo que pone cada casa» (sondeo, asamblea, salida, vuelta) | {cosa} en plural de masa o de cabezas: «no le sobra cebada», «no le sobran ovejas». Fuera «no se le pide» |
+| P1792 | «(cuánto pone de lo que le sobra · cuánto es)» | Cabecera de la tabla | «menos de 5 kg» por debajo del redondeo |
+| P1793 (R2) | «Nadie puede poner {una vaca}: no hay de dónde.» | `sondear` y `proponer`, sin poner en cola | Al salir: «No sale lo acordado para {vecino}: nadie podía poner.» (sin «Habrá que avisarles») |
+| P1793 (R3) | «Sale porque pesan más las casas a favor.» · «Sale porque las casas que dudan se ponen de tu lado.» · «Se aplaza: las que dudan no se ponen de tu lado.» · «No sale: pesan más las casas en contra.» | Razón de la asamblea, según los pesos | La cuarta, para el caso que faltaba; mismas reglas |
+| P1793 (R9) | «A Alto do Castro no se le lleva un regalo: son de los nuestros.» | Respuesta a la 115 a Alto do Castro | Ídem para convite: «A los de Alto do Castro no se les convida: son de los nuestros.» |
+| R12 | «No es mucho, pero también cuesta prepararlo.» | Frase de casa en el convite | Sustituye a «llevarlo» solo en el convite |
+| P1794 | «Se ha hablado de bodas con {vecino}.» | Parte, 3–7 días tras el convite, bloque 4 | Solo con alguien que pueda casarse fuera |
+| P1794 | «Desde el convite se hablaba de ello.» | Coletilla de la boda con ese vecino dentro del año | Va antes de «Ya tenemos parientes allí.» si salen las dos |
+| P1798 | «Ya tenemos parientes allí.» | Coletilla de la primera boda con cada vecino | Una vez por vecino |
+| P1798 | «Se casó con {persona}, de {vecino}, {este año \| hace N años}.» | Ficha de la nuestra (o el nuestro) que se queda | Con la pareja muerta: «Se casó con {persona}, de {vecino}, que ya murió.» |
+| P1795 (B1) | «Se casan {ella}, que lleva su casa, y {él}, de {vecino}: él viene a vivir con ella.» · «Se casan {ella}, de la casa de {cabeza de antes}, y {él}, de {vecino}: él viene a vivir con ellos.» | Parte, bloque 3, la primera | La casa, como era antes de la boda; cada nombre una sola vez |
+| P1796 (B4) | «Hoy viene a vivir contigo {persona}, de {vecino}: os casáis.» | Alba con `llevar`, si la llevada se casa y viene la otra | Misma función que la del alba de Una vida |
+| P1796 | «Hoy te vas con {vecino}: te has casado allí.» | Noche, si la llevada se va | Si se lleva algo: «Te llevas {una oveja}.» |
+| P1796 | «Ya no llevas a {persona}: vive con {vecino}.» | Al día siguiente, como `soltar` | |
+| P1797 | (1) «Dicen que una de {A} se casa con uno de {B}.» (2) «Se ha casado uno de {A} con una de {B}: se va a vivir allí.» (3) «Hay boda entre {A} y {B}: una de {A} se va con ellos.» | Noticia entre vecinos, bloque 4; se elige con el día | El sexo, el que dé el núcleo en cada forma (cambiar una/uno según toque). Ninguna describe el rito |
+
+**Vetos:** ninguno. Aviso a Antía: «convite» y «boda» son las palabras de la licencia del castellano (0020 §5); no añadir «banquete nupcial», «esponsales», «dote» ni «arras».
