@@ -153,6 +153,15 @@ constexpr std::uint8_t word(std::int64_t put, std::int64_t can, Fixed some, Fixe
     if (ge(some)) return outside_code::kSome;
     return outside_code::kLittle;
 }
+// The size of a gift (P1791, §19.4): against regalo_dias_pequeno and
+// regalo_dias_grande, in days of their food x 10 (the event 106). The one
+// rule for the distrust it takes off, the bond and the words.
+inline constexpr std::uint8_t kSmall = 0;  // «un regalo pequeño»
+inline constexpr std::uint8_t kGood = 1;   // «un buen regalo»
+inline constexpr std::uint8_t kBig = 2;    // «un regalo grande»
+constexpr std::uint8_t size(std::int64_t days_x10, std::int32_t days_small, std::int32_t days_big) noexcept {
+    return days_x10 < 10 * std::int64_t{days_small} ? kSmall : days_x10 <= 10 * std::int64_t{days_big} ? kGood : kBig;
+}
 }  // namespace outside_rules
 
 }  // namespace galsim

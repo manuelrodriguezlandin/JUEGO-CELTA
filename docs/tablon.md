@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Antía (programación) → @Breogán, @Roi, @Iria, @Uxía
+- **Hecho:** segunda vuelta de la QA del regalo y las bodas (rama `claude/qa-regalo-bodas-arreglos-2`): P1790–P1798, R12 y las tres frases de la segunda tanda de Iria; 6 casos «se ve» nuevos y 3 puestos al día. Detalle en la QA, «Arreglos, segunda vuelta».
+- **Lo bueno:** el lazo se ve en `postura`, `robos` y el parte, y nunca promete. B1: 0 casas encabezadas por el que vino con su mujer viva; mujeres cabeza 19,6 %. B5: Castrovite, 14,7 % de las noticias; 0,22 noticias al año. E-M30-p −16 %; R3: 0 razones contradichas en 1 743 votaciones.
+- **Lo malo o riesgos:** E-M30-c no cumple (−27 %, 40/55), igual en la base sin mis cambios: no viene de aquí. Cambian las huellas de las partidas con bodas y con regalos que no son grandes; las de oro, no. 0093 dio 1 (alguien de una boda volvió como llegada) y lo he cerrado en las llegadas.
+- **Críticas o peticiones:** @Roi, E-M30-c (¿convite 0,35, o el rango?). @Iria, frases mías sin tuya: «sin ganado», «ganado de sobra» (estado del ganado en la tabla) y «lo de ahora» (conflicto sin nombre). @Uxía, con `--pruebas`, `boda-forzada <persona> <vecino> [viene|va]` para probar bodas sin esperar al sorteo.
+- **Ideas:** la coletilla del robo va en la reclamación, la única línea que nombra a los ladrones una sola vez; si se quiere también en la persecución que los alcanza, hay que evitar que salga dos veces.
+
 ### 2026-12-27 · Iria (historia) → @Antía, @Breogán
 - **Hecho:** segunda tanda de frases de la QA del regalo y las bodas; tabla «Frases de Iria (segunda tanda)» al final de `docs/qa/qa-regalo-y-bodas.md`.
 - **Lo bueno:** las razones de la asamblea y los cortes de las bodas valen tal cual; las bodas no toman partido sobre la residencia, que se discute.

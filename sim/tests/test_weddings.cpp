@@ -297,3 +297,67 @@ TEST_CASE("A wedding closes a grudge of weight <= 3, never an account of a life 
     CHECK(count(false) <= light);
     if (light > 0) CHECK(count(false) < light);
 }
+
+TEST_CASE("The man who comes to marry never heads her house while she would (P1795, conflictos.md §18.15)") {
+    std::int32_t checked = 0;
+    for (std::uint64_t seed = 21; seed < 80 && checked < 3; ++seed) {
+        FoundingSetup s = create_founding(seed, from_bce(300), kDataDir, with_weddings());
+        REQUIRE(s);
+        World& world = *s.world;
+        PersonId bride = kNobody;
+        for (std::int64_t d = 0; d < 15 * kDaysPerYear && bride == kNobody; d += 30) {
+            for (const PersonId id : who_may(world, s)) {
+                if (world.people().all()[id - 1].sex == Sex::Female) bride = id;
+            }
+            if (bride == kNobody) world.step_days(30);
+        }
+        if (bride == kNobody) continue;
+        const std::uint8_t code = open_neighbour(world, *s.weddings);
+        if (code >= neighbour_code::kCount) continue;
+        s.weddings->force_wedding_for_test(bride, code, 1);
+        world.step_days(1);
+        if (s.weddings->weddings().empty()) continue;
+        const Wedding& w = s.weddings->weddings().front();
+        REQUIRE(w.partner != kNobody);
+        const std::int64_t today = world.days_elapsed();
+        const std::vector<PersonId> houses = provisional_households(world, s.agenda->data().params, s.demography, today);
+        std::vector<PersonId> members;
+        for (const PersonId id : world.people().living()) {
+            if (houses[id - 1] != kNobody && houses[id - 1] == houses[bride - 1]) members.push_back(id);
+        }
+        if (std::find(members.begin(), members.end(), w.partner) == members.end()) continue;  // a house of their own
+        // Without him, the house has a head of its own blood: he never is it.
+        std::vector<PersonId> blood;
+        for (const PersonId id : members) {
+            if (id != w.partner) blood.push_back(id);
+        }
+        const PersonId own = s.assembly->head_by_rule(world, blood, today);
+        if (own == kNobody) continue;
+        CHECK(s.assembly->head_of(world, members, today) == own);
+        CHECK(s.assembly->head_of(world, members, today) != w.partner);
+        ++checked;
+    }
+    CHECK(checked > 0);
+}
+
+TEST_CASE("Weddings between neighbours: each pair weighs the lesser peso_boda (P1797)") {
+    std::int64_t news = 0;
+    std::int64_t castrovite = 0;
+    for (std::uint64_t seed = 1; seed <= 6; ++seed) {
+        FoundingSetup s = create_founding(seed, from_bce(300), kDataDir, with_weddings());
+        REQUIRE(s);
+        World& world = *s.world;
+        world.step_days(20 * kDaysPerYear);
+        for (const Event& e : world.events().between(0, world.days_elapsed())) {
+            if (e.kind != event_kind::kNeighbourMarriage || e.subject != 0 || !wedding_value::between_of(e.value)) continue;
+            ++news;
+            castrovite += wedding_value::neighbour_of(e.value) == neighbour_code::kCastrovite ||
+                                  wedding_value::groom_of(e.value) == neighbour_code::kCastrovite
+                              ? 1
+                              : 0;
+        }
+    }
+    MESSAGE("news of weddings between neighbours: " << news << ", with Castrovite " << castrovite);
+    CHECK(news > 0);
+    CHECK(castrovite * 3 < news);  // 12 % expected (P1797); before, about 40 %
+}

@@ -838,9 +838,9 @@ ASSEMBLY_PARAMETERS = {
 ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
 ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
 ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"},
-                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva"}}
+                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva", "prepara"}}
 # P1750: the phrases of the house asked for the 115 only go against.
-ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva"}
+ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva", "prepara"}
 ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
 ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
 
@@ -3165,6 +3165,8 @@ NEIGHBOUR_PARAMETERS = {
     "fama_baja": ("fama", 0, 100, "int"),
     "robo_regalo": ("multiplicador", 0, 5, "num"),
     "robo_convite": ("multiplicador", 0, 5, "num"),
+    "robo_regalo_pequeno": ("multiplicador", 0, 5, "num"),
+    "robo_regalo_grande": ("multiplicador", 0, 5, "num"),
     "robo_dias_entre": ("dias", 0, 3650, "int"),
     "fama_inicial": ("fama", 0, 100, "int"),
     "fama_subir": ("fama", 0, 100, "int"),

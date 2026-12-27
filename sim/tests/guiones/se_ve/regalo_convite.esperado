@@ -1,0 +1,9 @@
+QA regalo P1790 y P1794: el convite se ve (el parte, postura, la línea de las bodas a los pocos días, con alguien que puede casarse fuera); P1798: la boda con ese vecino lleva «Desde el convite se hablaba de ello.» antes de «Ya tenemos parientes allí.» y la ficha del nuestro dice con quién se casó.
+opciones: --pruebas
++ Han venido a comer los de abajo (Meira), unos veinte.
++ Este año les costará más robaros, y se ha hablado de bodas.
++ Los de abajo: os habláis. Vinieron a comer aquí en otoño: hasta el otoño que viene se lo pensarán todavía más antes de robaros, y se habla de bodas con ellos. (--pruebas: lazo x 0,40, quedan 365 días)
+1 Se ha hablado de bodas con los de abajo.
++ Ella viene a vivir aquí. Trae una oveja para la casa. Desde el convite se hablaba de ello. Ya tenemos parientes allí.
++ Se casó con Medama [160], de los de abajo (Meira, «O Castelo»), este año.
+- no os robarán

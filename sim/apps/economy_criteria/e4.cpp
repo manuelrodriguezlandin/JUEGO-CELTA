@@ -82,7 +82,36 @@ struct E4Totals {
     std::int64_t hunger_deaths_normal = 0;
     // E-M37.
     std::int64_t food_ns = 0, person_days = 0;
+    // R3 (P1793): the votes of a 115 and those whose reason of the text (the one tally) contradicts the weights
+    // of the table (summed here from each house's posture and weight).
+    std::int64_t votes = 0, reason_bad = 0;
 };
+
+// R3: the weights of the table of the vote, summed apart from AssemblySystem::tally,
+// against the reason the text gives (text_game.cpp, «P1309»): 0 if it agrees.
+bool reason_contradicts(const AssemblySystem& assembly, const AssemblyDecision& d) {
+    const Fixed band = assembly.data().params.neutral_band;
+    Fixed pro, con, doubt;
+    for (const HouseVote& v : d.votes) {
+        (v.posture > band ? pro : v.posture < -band ? con : doubt) += v.weight;
+    }
+    const AssemblySystem::Tally t = assembly.tally(d);
+    if (t.for_weight != pro || t.against != con || t.undecided != doubt) return true;
+    switch (d.outcome) {
+        case assembly_outcome::kPassed:
+            // «nadie se opone», «pesan más las casas a favor» or «las que dudan se ponen de tu lado»:
+            // never passed with the houses against weighing more than all the others.
+            if (con > pro + doubt) return true;
+            if (con > Fixed::zero() && pro <= con && doubt == Fixed::zero()) return true;
+            return false;
+        case assembly_outcome::kPostponed:
+        case assembly_outcome::kDeclined:
+            // «pesan más las casas en contra» needs them; «las que dudan» needs some.
+            if (con == Fixed::zero() && doubt == Fixed::zero()) return true;
+            return con > pro + doubt ? false : doubt == Fixed::zero() && con < pro;
+        default: return false;
+    }
+}
 
 FoundingOptions e4_options(bool on) {
     FoundingOptions o;
@@ -164,6 +193,10 @@ bool play_e4(std::uint64_t seed, std::int64_t years, bool gifts, E4Totals& t, E4
         if (!asked_at.empty()) {
             for (const AssemblyDecision& d : s.assembly->decisions()) {
                 if (d.day != today) continue;
+                if (d.kind == order_kind::kGiveOut) {
+                    ++t.votes;
+                    t.reason_bad += reason_contradicts(*s.assembly, d) ? 1 : 0;
+                }
                 const auto it = asked_at.find(d.order);
                 if (it == asked_at.end()) continue;
                 for (const HouseVote& v : d.votes) {
@@ -303,8 +336,8 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
         if (!play_e4(static_cast<std::uint64_t>(k + 1), years, false, never)) return 1;
         if (!play_e4(static_cast<std::uint64_t>(k + 1), years, true, feast, E4Play::kFeast)) return 1;
     }
-    // AS1: the small gift, 20 x 10 at most (P1705).
-    const std::int64_t small_seeds = std::min<std::int64_t>(seeds, 20);
+    // AS1: the small gift (P1705); E-M30-p (P1791) needs the same seeds as E-M30.
+    const std::int64_t small_seeds = seeds;
     for (std::int64_t k = 0; k < small_seeds; ++k) {
         if (!play_e4(static_cast<std::uint64_t>(k + 1), years, true, small, E4Play::kSmall)) return 1;
     }
@@ -402,6 +435,18 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
         } else {
             std::printf("%-7s %s  %s\n", "E-M30-c", "AVISO    ", ftext.c_str());
         }
+        // E-M30-p (P1791): «regala pequeño» (half a day: «un regalo pequeño», robo_regalo_pequeno) against «nunca».
+        const double sm = never.thefts_meira > 0 ? 100.0 * static_cast<double>(small.thefts_meira - never.thefts_meira) / static_cast<double>(never.thefts_meira) : 0.0;
+        const std::string stext =
+            f("con «regala pequeño» (medio día de su comida cada otoño, %lld propuestos, %lld salen, %lld van): robos de los de abajo %lld frente a %lld «nunca» (%+.0f %%, de -5 a -30, y menos que E-M30: %+.0f %%)%s",
+              static_cast<long long>(small.proposed), static_cast<long long>(small.passed), static_cast<long long>(small.went),
+              static_cast<long long>(small.thefts_meira), static_cast<long long>(never.thefts_meira), sm, meira,
+              enough ? "" : "; AVISO: muestra corta (se juzga con --semillas 60)");
+        if (enough) {
+            judge(sm >= -30.0 && sm <= -5.0 && sm > meira, "E-M30-p", stext);
+        } else {
+            std::printf("%-7s %s  %s\n", "E-M30-p", "AVISO    ", stext.c_str());
+        }
         const auto avg = [](std::int64_t a, std::int64_t n) { return n > 0 ? static_cast<double>(a) / static_cast<double>(n) : 0.0; };
         std::printf("%-7s %s  recelo medio de los de abajo hacia nosotros el 1-XII (el de «postura»): %.1f «regala» y %.1f «nunca» (P1701)\n",
                     "recelo", "sin juzgar", avg(gift.distrust_dec, gift.distrust_dec_n), avg(never.distrust_dec, never.distrust_dec_n));
@@ -427,6 +472,13 @@ int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool chec
                 static_cast<long long>(years), static_cast<long long>(small.passed), static_cast<long long>(small.proposed), little, little - big,
                 static_cast<long long>(gift.asked_against), static_cast<long long>(gift.asked_houses),
                 static_cast<long long>(small.asked_against), static_cast<long long>(small.asked_houses)));
+    }
+    {
+        const std::int64_t votes = gift.votes + small.votes + feast.votes;
+        const std::int64_t bad = gift.reason_bad + small.reason_bad + feast.reason_bad;
+        judge(bad == 0 && votes >= 200, "R3",
+              f("razones de la asamblea que contradicen los pesos de su tabla, en las votaciones de una 115 (regalo, pequeño y convite): %lld de %lld (0; ≥ 200 votaciones)",
+                static_cast<long long>(bad), static_cast<long long>(votes)));
     }
     judge(fails == 0, "E-M36", f("sin E4 (o sin ninguna 115), la misma huella cada día y la misma cuenta de la comida: %lld de %lld pares distintos (0)",
                                  static_cast<long long>(fails), static_cast<long long>(pairs)));

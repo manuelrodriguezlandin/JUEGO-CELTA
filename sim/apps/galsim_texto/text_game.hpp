@@ -76,6 +76,7 @@ inline constexpr std::uint8_t kScarceShort = 23;  // «está en escasez y no le 
 inline constexpr std::uint8_t kSeedShort = 24;    // «no le llega la simiente de … para la siembra»
 inline constexpr std::uint8_t kGrainRefused = 25;  // «buscó quien le diera grano…» (variant 1 nobody had, 2 nobody wanted)
 inline constexpr std::uint8_t kKinRefused = 26;   // «pidió grano a sus parientes y nadie le dio»
+inline constexpr std::uint8_t kWedding = 27;      // P1798: a wedding of ours, the first of block 3 and never joined
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -302,6 +303,7 @@ public:
         bool child = false;
         // P1622: the same voice told again (the rumour of the beast): one key per kind of step (0: none).
         std::uint64_t same = 0;
+        bool lead = false;  // P1798: the first of its block (a wedding of ours)
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -709,6 +711,12 @@ private:
     std::string give_out_missing(std::uint8_t good, std::int64_t target, std::span<const std::int64_t> puts) const;
     // «Nadie puede poner una vaca: no hay de dónde.» when the plan puts nothing (QA regalo R2).
     std::string give_out_nobody(const FoodSystem::GiveOutPlan& plan) const;
+    // P1790-P1794 (QA regalo R1): what the gift and the feast win, said.
+    static std::string gift_size_words(std::uint8_t size);  // «un regalo pequeño» · «un buen regalo» · «un regalo grande»
+    std::string bond_line(std::uint8_t neighbour) const;       // `postura` and `robos`, while the bond lasts (empty: none)
+    std::string bond_theft_tail(std::uint8_t neighbour, std::int64_t theft_day) const;  // «Y eso que …» (empty: none)
+    bool someone_may_marry_out() const;                        // WeddingsSystem::why_not == kMay for someone of the castro
+    std::string open_conflict_words(std::uint8_t neighbour) const;  // «lo del robo a la casa de Burnus» (Iria: «mientras siga lo de {conflicto}»)
     // The words of a 115 (`words` from its id): the general ones in `rest`, the neighbour and the basket aside.
     bool parse_give_out(std::span<const std::string_view> words, std::vector<std::string_view>& rest, std::int64_t& neighbour,
                         std::int64_t& basket, std::ostream& out) const;
@@ -783,6 +791,16 @@ private:
     std::vector<std::string> wedding_night_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda, PersonId before) const;
     std::string wedding_dawn_cut();  // QA regalo B3: «dias» stops at the dawn of a wedding of her house
     void show_weddings_test(std::ostream& out) const;
+    // --pruebas: «boda-forzada <persona> <vecino> [viene|va]», the wedding of the next dawn (not saved nor
+    // repeated, like «robo-forzado»); the day lived ahead of «llevar» has it too.
+    void wedding_test_hook(std::span<const std::string_view> words, std::ostream& out);
+    struct ForcedWedding {
+        std::int64_t day = -1;  // the day it was asked (it happens the next dawn)
+        PersonId person = kNobody;
+        std::uint8_t neighbour = 0;
+        std::uint8_t comes = 0;
+    };
+    ForcedWedding forced_wedding_;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
@@ -1467,7 +1485,7 @@ private:
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
     const ArrivalsSystem* arrivals_ = nullptr;     // the people from outside (ADR 0091)
-    const WeddingsSystem* weddings_ = nullptr;     // the weddings with the neighbours of records (ADR 0094)
+    WeddingsSystem* weddings_ = nullptr;  // mutable only for «boda-forzada» (--pruebas)     // the weddings with the neighbours of records (ADR 0094)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;

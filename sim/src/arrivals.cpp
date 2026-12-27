@@ -21,6 +21,7 @@
 #include "galsim/neighbours.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/trade.hpp"
+#include "galsim/weddings.hpp"
 
 namespace galsim {
 
@@ -737,6 +738,12 @@ std::vector<PersonId> ArrivalsSystem::pick_from_mother(World& world, std::uint8_
                 candidates.push_back(std::move(g));
             }
         }
+    }
+    // 0093: never a group with someone of a wedding with a neighbour (who came by it can end up at Alto do Castro).
+    if (weddings_ != nullptr && weddings_->enabled() && !weddings_->weddings().empty()) {
+        std::erase_if(candidates, [&](const std::vector<PersonId>& g) {
+            return std::any_of(g.begin(), g.end(), [&](PersonId id) { return weddings_->wedding_of(id) != nullptr; });
+        });
     }
     if (candidates.empty()) return out;
     out = candidates[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(candidates.size()) - 1))];

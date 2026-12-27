@@ -286,16 +286,22 @@ TEST_CASE("E4a, second round: the bond of the gift lowers their thefts a year an
     world.step_days(1 + g.s.food->data().params.give_departure_days);
     const std::int64_t out_day = world.days_elapsed();
     REQUIRE(events_of(world, event_kind::kDelivery, out_day, out_day).size() == 1);
-    CHECK(n.bond_factor(kMeira, out_day) == np.theft_gift);
+    // P1791: the factor of its size.
+    const NeighbourSystem::Bond bond = n.bond_of(kMeira, out_day);
+    REQUIRE(bond.cls == outside_code::kGift);
+    const Fixed bonded = bond.size == outside_rules::kSmall ? np.theft_gift_small : bond.size == outside_rules::kBig ? np.theft_gift_big : np.theft_gift;
+    CHECK(bond.day == out_day);
+    CHECK(n.bond_factor(kMeira, out_day) == bonded);
     CHECK(n.bond_factor(2, out_day) == Fixed::one());  // only the one that received it
     const std::int64_t span = g.s.food->data().params.gift_back_days;  // the same term (Iria, 26-12)
-    CHECK(n.bond_factor(kMeira, out_day + span - 1) == np.theft_gift);
+    CHECK(n.bond_factor(kMeira, out_day + span - 1) == bonded);
+    CHECK(n.bond_of(kMeira, out_day + span - 1).last == out_day + span - 1);
     CHECK(n.bond_factor(kMeira, out_day + span) == Fixed::one());
     // Saved and loaded, the bond is the same (it is read from the log).
     const std::vector<std::byte> bytes = world.save();
     FoundingSetup other = founding(999, true);
     REQUIRE(other.world->load(std::span<const std::byte>(bytes)));
-    CHECK(other.neighbours->bond_factor(kMeira, out_day + 10) == np.theft_gift);
+    CHECK(other.neighbours->bond_factor(kMeira, out_day + 10) == bonded);
     for (int i = 0; i < 3; ++i) {
         world.step_days(40);
         other.world->step_days(40);

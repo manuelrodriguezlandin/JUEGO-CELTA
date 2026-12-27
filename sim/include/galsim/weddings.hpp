@@ -168,6 +168,7 @@ public:
     // demography lets them be. Sorted.
     bool away(PersonId person) const noexcept;
     bool any_away() const noexcept { return !away_.empty(); }
+    bool any_came() const noexcept { return !came_.empty(); }
     // The day of the last event 60 recorded (derived, not saved): the readers
     // of the event look at the log only then.
     std::int64_t recorded_day() const noexcept { return recorded_day_; }
