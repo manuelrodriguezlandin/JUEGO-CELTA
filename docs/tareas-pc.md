@@ -1649,6 +1649,23 @@ Comprueba con `git check-ignore -v game/Content/Fab/x.uasset` que sale la regla.
    - y por último **una sola Megaplant, el roble (18)**, para la prueba de §10.4.
 4. **Al acabar cada tanda, apunta en `fichas.json`** la carpeta y la versión bajada de cada ficha (`"anadida": {"fecha": …, "version": "UE_5.8", "carpeta": "Content/…"}`), y en la tarea, cuántos MB ocupa.
 
+**Resultado (28-12-2026, portátil; con el director delante):** ✅ las 20 fichas del orden de arriba, bajadas. `git status` limpio tras cada tanda; carpeta y versión, en `fichas.json` y en `docs/licencias.md`. Todo se bajó desde *Ventanas → Fab* del editor (también los paquetes: ofrece la versión más parecida), sin el lanzador.
+
+| Tanda | Carpeta de `game/Content/` | MB |
+|---|---|---|
+| 1–17, suelos y rocas (Medium, 2K) | `Fab/Megascans/…` (y `Fab/Materials`, `Fab/Textures`…) | 446 |
+| 19, aliso (UE 5.6) | `BlackAlder/` | 8 075 |
+| 20, avellano (UE 5.6) | `CommonHazel/` | 4 772 |
+| Compartido por los dos árboles | `MSPresets/` | 11 |
+| 18, roble Megaplant (UE 5.8) | `Megaplant_Library/Tree_English_Oak/` | 192 |
+
+- **Tres carpetas no estaban en `game/.gitignore`** y git las veía: `BlackAlder/`, `CommonHazel/` y `Megaplant_Library/` (la regla decía `Megaplants*/`; ahora, `Megaplant*/`). Añadidas antes de cualquier commit.
+- **El «+» de la biblioteca de Fab baja la versión Raw de 8K**, aunque la calidad preferida sea media. Hay que entrar en la ficha y pulsar *Añadir al proyecto* con «calidad media».
+- **Lo importado de Megascans queda sin guardar:** *Archivo → Guardar todo* tras cada tanda.
+- **Las seis rocas entran con Nanite activado** y la ventana no ofrece quitarlo: se quitó con Python. Traen un solo LOD, de 1 724 a 11 378 triángulos; faltan los 4 LOD de §10.5.
+- **Los paquetes de árbol no dejan elegir calidad.**
+- **Para Xoán e Iria:** *Forest Path* (10) se ve rosada en la ficha.
+
 ### 10.4 La sesión del portátil: ¿abren las Megaplants en la 5.9?
 
 Las Megaplants indican UE 5.7–5.8. La documentación de Epic del editor de vegetación (PVE, página de la 5.9) avisa de dos cosas: es experimental y los recursos de 5.7 **no se abren en 5.8**. Hay que mirar qué pasa en 5.9, con el roble primero:
@@ -1669,6 +1686,14 @@ Las Megaplants indican UE 5.7–5.8. La documentación de Epic del editor de veg
    - Con **C**, se dejan las Megaplants y siguen el aliso y el avellano clásicos y los árboles propios: díselo a Xoán y no bajes las otras 9.
    - Con **A** o **B**, prueba otra (el brezo, 21) y sigue.
 
+**Resultado (28-12-2026, portátil): A, abre todo.** Los 57 archivos del roble cargan (0 fallos), se abren el grafo de PVE (`PVE_English_Oak_Forest_01`), un árbol y una rama, y el registro no tiene ningún error de Nanite, PVE ni Megaplant. Foto de los cuatro robles y una rama: `docs/capturas/unreal/roble-megaplant-portatil.jpg`.
+
+- **Cómo se probó:** complementos activados solo en la orden, sin tocar `Lethes.uproject` ni `DefaultEngine.ini`, así que no hizo falta la rama `claude/pc-fab`: `-dx12 -EnablePlugins=ProceduralVegetationEditor,DynamicWind,NaniteAssemblyEditorUtils "-ini:Engine:[/Script/Engine.RendererSettings]:r.Nanite.Foliage=1"`. Si se adoptan, esos son los nombres para `ENGINE_PLUGINS`; no se han añadido.
+- **En el portátil no sirve tal cual:** la Iris Xe no tiene `atomic64`, que Nanite necesita, y se ve la malla de reserva, con el tronco roto y la copa rala. Hay que exportar la malla estática desde el grafo (§10.5) o seguir con el roble propio. No se ha probado la exportación.
+- **Para Antía, antes de juzgar Nanite en el PC del hermano:** el proyecto compila DirectX 12 solo en SM5 (`BaseEngine.ini` trae `+D3D12TargetedShaderFormats=PCD3D_SM5` y `DefaultEngine.ini` no añade SM6, aunque su comentario lo da por hecho). El editor avisa de que Nanite no se verá bien sin SM6.
+- **Para Xoán:** son robles de bosque, altos y estrechos (8 a 18 m); no valen como roble viejo de copa ancha.
+- **Sin probar:** el brezo (21) y las otras Megaplants.
+
 ### 10.5 La sesión del portátil: usarlas sin Nanite (0090)
 
 En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, DirectX 11). Lo que hay que hacer con cada tipo:
@@ -1682,6 +1707,8 @@ En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, Direc
 | MetaHuman (cuando llegue, `arte/demo-arte.md` §2) | Las personas, como multitud: pelo de tarjetas en calidad baja y LOD bajos | Que el juego abra y la gente ande: no se juzga el aspecto |
 
 Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, con y sin las fichas, y una línea por tipo en esta tarea («bien» o qué falla). El aspecto se juzga en el PC del hermano (§9). Lo que haya que cambiar en las piezas es para Xoán; lo de los complementos y `terreno_nivel.py`, para Antía.
+
+**Estado (28-12-2026):** ⏳ sin empezar. `terreno_nivel.py` no usa todavía ninguna ficha de Fab: el suelo lleva los colores de `colores_juego.json` y los árboles se buscan en `/Game/Vegetacion/<especie>/SM_<clave>`. Por eso `docs/capturas/unreal/valle-fab-portatil.jpg`, hecha con las fichas ya bajadas y los mismos planos que `valle-portatil.jpg`, no las enseña; es el «antes» de este apartado. Se repite con `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 40 -Recorrido croa:60+croa:14+campo:robledal_valle:40+croa:200+campo:agra_de_abajo:30`.
 
 ### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
 
