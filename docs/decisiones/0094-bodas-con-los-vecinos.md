@@ -107,6 +107,12 @@ Con las frases de Iria de §18.12:
   - determinismo, y guardar → cargar en un mundo con otra semilla → seguir cinco años idéntico;
   - la boda cierra un rencor de peso ≤ 3 y nunca uno de una vida.
 - `test_robustness.cpp`: «Corrupt weddings in a save» (200 mutaciones del bloque con dos bodas).
+- Las historias de antes con vecinos van sin bodas: `--sin-bodas` en los casos «se ve» `charla_grupos`, `robo_hijos_ida`, `llegada_les_da` y `novedades_el_de` y en `texto_pleito`, y `neighbour_weddings = false` en `test_text_lead` y `test_text_story`. El tamaño fijo de «Corrupt agendas» crece en los 20 bytes del bloque vacío de las bodas. Caso «se ve» nuevo: `boda` (semilla 8).
+- **Verificado el 27-12:**
+  - en debug, `ctest -E galsim_tests` 168 de 168 tras esos cambios y `galsim_tests` 525 de 525;
+  - en sanitize, `ctest -E galsim_tests` 169 de 169 y, de `galsim_tests`, los 12 casos que toca CF18 (bodas, robustez de bodas, agendas y llegadas, `test_text_lead` y `test_text_story`). El `galsim_tests` entero en sanitize no lo he pasado: tarda más de dos horas con la nube cargada; lo pasa la CI;
+  - `validar_datos.py`: «Datos válidos».
+- Dos avisos de `-Wsign-conversion` que solo salen con sanitize, ya presentes en la rama del estudio, arreglados con un `static_cast` (`arrival_criteria/main.cpp:224`, `test_arrivals.cpp:394`).
 
 ## Medidas
 
