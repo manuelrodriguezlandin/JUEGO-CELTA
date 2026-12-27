@@ -672,6 +672,44 @@ const LarderLine* LarderSystem::line_of(SettlementId settlement, PersonId house)
     return nullptr;
 }
 
+LarderSystem::Heard LarderSystem::heard(SettlementId settlement, PersonId house) const {
+    using namespace larder_code;
+    Heard out;
+    const LarderLine* line = line_of(settlement, house);
+    if (line == nullptr || food_ == nullptr || line->daily.empty()) return out;
+    const std::int32_t weekday = food_->data().params.trade_weekday;
+    const LarderPoint* at = nullptr;
+    for (std::size_t i = line->daily.size(); i-- > 0;) {
+        const LarderPoint& pt = line->daily[i];
+        if (pt.day >= 0 && pt.day % 7 == weekday) {
+            at = &pt;
+            break;
+        }
+    }
+    if (at == nullptr) return out;
+    out.day = at->day;
+    // Spare: the food first (as the crop it holds most of), then the species.
+    if (at->state[kFood] == kSpare) {
+        std::uint8_t most = 0;
+        for (std::uint8_t c = 1; c < food_code::kCrops; ++c) most = at->classes[c] > at->classes[most] ? c : most;
+        out.spare.push_back(HeardThing{most, false});
+    }
+    for (std::size_t k = 0; k < food_code::kSpecies && out.spare.size() < 2; ++k) {
+        if (at->state[kHerdFirst + k] == kSpare) out.spare.push_back(HeardThing{trade_good::of_species(k), false});
+    }
+    // Lacking: escasez before justo por ahora; in each, the food, the species, the seed.
+    for (const std::uint8_t st : {kScarce, kTight}) {
+        if (at->state[kFood] == st && out.lack.size() < 2) out.lack.push_back(HeardThing{trade_good::kGrain, false});
+        for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
+            if (at->state[kHerdFirst + k] == st && out.lack.size() < 2) out.lack.push_back(HeardThing{trade_good::of_species(k), false});
+        }
+        for (std::uint8_t c = 0; c < food_code::kCrops; ++c) {
+            if (at->state[kSeedFirst + c] == st && out.lack.size() < 2) out.lack.push_back(HeardThing{c, true});
+        }
+    }
+    return out;
+}
+
 const LarderCastroHistory* LarderSystem::history(SettlementId settlement) const noexcept {
     const Castro* c = find(settlement);
     return c != nullptr ? &c->history : nullptr;
@@ -789,6 +827,15 @@ void LarderSystem::quote(const World& world, Castro& castro) {
         if (castro.table.day >= 0 && before.known && q.known) {
             q.arrow_known = true;
             q.arrow = trade_rules::arrow(q.rate_kcal, before.rate_kcal, data_.params.quote_arrow);
+            // P1683: never against the figure said (the same reference grain): if it changed, the
+            // arrow goes its way, even below equivalencia_flecha.
+            if (before.ref == q.ref) {
+                const bool food_good = trade_good::is_food(g);
+                const bool head_ref = trade_good::is_head(q.ref);
+                const std::int64_t now = larder_rules::said_rate(food_good, head_ref, q.rate, data_.params.quote_kg);
+                const std::int64_t was = larder_rules::said_rate(food_good, head_ref, before.rate, data_.params.quote_kg);
+                if (now >= 0 && was >= 0 && now != was) q.arrow = static_cast<std::int8_t>(now > was ? 1 : -1);
+            }
             if (q.arrow != 0) {
                 std::int64_t grain_now = 0, grain_before = 0;
                 for (std::size_t c = 0; c < food_code::kCrops; ++c) {

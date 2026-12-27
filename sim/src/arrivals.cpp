@@ -452,7 +452,9 @@ void ArrivalsSystem::rebuild_derived() {
         if (lodged && a.host != kNobody) {
             for (const PersonId m : a.members) lodgers_.emplace_back(m, a.host);
         }
-        if ((a.state == kGone || a.state == kEarly || a.state == kBack) && a.origin != neighbour_code::kAltoDoCastro) {
+        // Out of the world: a record that left, or (P1681) who fled a quarrel, from anywhere.
+        if ((a.state == kGone || a.state == kEarly || a.state == kBack) &&
+            (a.origin != neighbour_code::kAltoDoCastro || a.cause == kDispute)) {
             for (const PersonId m : a.members) away_.push_back(m);
             for (const PersonId m : a.taken) away_.push_back(m);
         }
@@ -839,13 +841,25 @@ void ArrivalsSystem::monthly_draw(World& world) {
     const std::int32_t year = world.date().year;
     // Topes (§3.4): one waiting at a time, llegada_tope_anio a year.
     std::int32_t this_year = 0;
+    bool waiting = false;
     for (const Arrival& a : arrivals_) {
         if (a.cause == kOrphan) continue;
-        if (a.state == kWaiting) return;
+        waiting = waiting || a.state == kWaiting;
         if (date_from_days(world.config().start_year, a.day).year == year) ++this_year;
     }
-    if (this_year >= data_.params.cap_year) return;
     const Facts facts = facts_of(world);
+    if (waiting || this_year >= data_.params.cap_year) {
+        // P1689: what was not drawn (counters only: no draw, no state).
+        std::int64_t n = 0;
+        for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) n += draw_of(world, code, facts).exists ? 1 : 0;
+        if (waiting) {
+            stats_.skipped_waiting += n;
+            ++stats_.months_waiting;
+        } else {
+            stats_.skipped_cap += n;
+        }
+        return;
+    }
     for (std::uint8_t code = 0; code <= neighbour_code::kCastrovite; ++code) {
         const ArrivalDraw d = draw_of(world, code, facts);
         if (!d.exists) continue;
@@ -1037,7 +1051,10 @@ std::vector<PersonId> ArrivalsSystem::who_leaves(const World& world, const Arriv
 }
 
 void ArrivalsSystem::leave(World& world, Arrival& a, std::uint8_t why) {
-    const bool to_mother = a.origin == neighbour_code::kAltoDoCastro && world.settlements().contains(mother_);
+    // P1681 (F2): who fled a quarrel and hears «no» (or goes before the assembly) cannot go back:
+    // they leave the world, also from Alto do Castro (kept in the register, as a record).
+    const bool to_mother = a.origin == neighbour_code::kAltoDoCastro && world.settlements().contains(mother_) &&
+                           !(a.cause == kDispute && why != kLeftBack);
     const std::vector<PersonId> going = who_leaves(world, a, why);
     std::uint8_t gone = 0;
     PersonId lead = kNobody;

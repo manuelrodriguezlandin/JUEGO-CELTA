@@ -12,7 +12,9 @@
 //
 //   GF1  requests a year (without orphans) in the larga: mean 0.1-0.3; no year > 2; whole houses <= 1 every 5 years
 //   GF2  people by request / people come by a union from another castro: 0.15-0.5 (shown, not judged until CF18: P1655)
-//   GF3  requests in a whole bad agricultural year / in a normal one: >= 2.5 (P1652)
+//   GF3  requests in a whole bad agricultural year / in a normal one: >= 2.5 (P1652), with the 95 % interval
+//        of the ratio and the draws skipped for a request waiting (P1689; 600 and 600)
+//   GF12 who came for a quarrel and heard «no» (or left before) never lives at their castro after (P1681): 0
 //   GF4  the 116 without the player: «sí» with the castro «suficiente» or better and no quarrel 65-85 %; with «escasez» <= 15 %
 //        (Wilson at 95 % below 300 votes, as judge_share of the conflicts: P1653)
 //   GF5  share from Alto do Castro: 40-70 % (Wilson: P1654)
@@ -59,7 +61,7 @@ namespace {
 struct Options {
     std::uint32_t seeds = 40;
     std::int32_t years = 50;
-    std::uint32_t bad = 150;
+    std::uint32_t bad = 600;  // P1689
     std::uint32_t bonanza = 40;
     std::int32_t bonanza_years = 30;
     bool pairs = true;
@@ -95,6 +97,12 @@ struct Run {
     std::array<std::int64_t, kCauses> draw_causes{};
     // GF3: requests in the whole agricultural year forced (P1652).
     std::int64_t window_requests = 0;
+    std::int64_t window_skipped = 0;         // P1689: draws not made, a request waiting
+    std::int64_t window_months_waiting = 0;  // ... months
+    std::int64_t window_skipped_cap = 0;     // ... the year's cap
+    // GF12 (P1681): who came for a quarrel and heard «no» or went before, and of them back home.
+    std::int64_t quarrel_out = 0;
+    std::int64_t quarrel_home = 0;
     // GF10's other half: H1.4 of the castro (ADR 0008), with and without arrivals.
     std::int64_t living_start = 0;
     std::int64_t living_min = 0;
@@ -222,7 +230,12 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             r.living_min = std::min(r.living_min, n);
             r.living_max = std::max(r.living_max, n);
         }
-        if (window_from < 0 && world.date().day_of_year == year_start && day > start) window_from = day;
+        if (window_from < 0 && world.date().day_of_year == year_start && day > start) {
+            window_from = day;
+            r.window_skipped = -a.stats().skipped_waiting;
+            r.window_months_waiting = -a.stats().months_waiting;
+            r.window_skipped_cap = -a.stats().skipped_cap;
+        }
         if (second_year != food_code::kAnyYear && window_from >= 0 && day >= window_from + kDaysPerYear) break;
         // GF4, GF11: before a vote (at the next dawn), the castro's food and the host's house.
         bool stepped = false;
@@ -279,9 +292,24 @@ Run play(std::uint64_t seed, std::int32_t years, bool arrivals, std::uint8_t for
             }
         }
     }
+    if (window_from >= 0) {
+        r.window_skipped += a.stats().skipped_waiting;
+        r.window_months_waiting += a.stats().months_waiting;
+        r.window_skipped_cap += a.stats().skipped_cap;
+    }
     // The tally.
     for (const Arrival& x : a.arrivals()) {
         if (x.cause == kOrphan) continue;
+        // GF12: out of the world, never at their castro (a settlement other than this one).
+        if (x.cause == kDispute && (x.state == kGone || x.state == kEarly)) {
+            ++r.quarrel_out;
+            bool home = false;
+            for (const PersonId m : x.members) {
+                const SettlementId h = world.people().all()[m - 1].home;
+                home = home || (h != kNoSettlement && h != s.founded);
+            }
+            r.quarrel_home += home ? 1 : 0;
+        }
         // By calendar year, as the cap counts them (llegada_tope_anio).
         const std::int64_t y = date_from_days(world.config().start_year, x.day).year -
                                date_from_days(world.config().start_year, start).year;
@@ -510,12 +538,16 @@ int main(int argc, char** argv) {
         total.draws += r.draws;
         for (std::size_t c = 0; c < kCauses; ++c) total.draw_causes[c] += r.draw_causes[c];
         living_with.push_back(r.living_end);
+        total.quarrel_out += r.quarrel_out;
+        total.quarrel_home += r.quarrel_home;
         if (o.detail == 1000 + k) {
             std::printf("  semilla %llu: %lld peticiones, %lld de Alto do Castro, vivos al final %lld\n",
                         static_cast<unsigned long long>(1000 + k), static_cast<long long>(r.requests),
                         static_cast<long long>(r.from_mother), static_cast<long long>(r.living_end));
         }
     }
+    std::printf("GF12 vinieron por un pleito y oyeron «no» o se fueron antes: %lld; viven luego en su castro: %lld (0) · %s\n",
+                static_cast<long long>(total.quarrel_out), static_cast<long long>(total.quarrel_home), judge(total.quarrel_home == 0));
     const double per_year = ratio(static_cast<double>(total.requests), static_cast<double>(years_counted));
     std::printf("GF1  peticiones al año: %.3f (0,1-0,3); el año (del calendario) con más: %d (<= 2); casas enteras: %d, a menos de 5 años de otra: %lld · %s\n",
                 per_year, max_year, total.houses, static_cast<long long>(house_violations),
@@ -614,15 +646,35 @@ int main(int argc, char** argv) {
     if (o.bad > 0) {
         std::int64_t bad = 0;
         std::int64_t normal = 0;
+        std::array<std::int64_t, 2> skipped{}, months{}, cap{};
         for (std::uint32_t k = 0; k < o.bad; ++k) {
             const Run b = play(5000 + k, 2, true, larder_code::kNoState, food_code::kBadYear);
             const Run n = play(5000 + k, 2, true, larder_code::kNoState, food_code::kNormalYear);
             bad += b.window_requests;
             normal += n.window_requests;
+            skipped[0] += b.window_skipped;
+            months[0] += b.window_months_waiting;
+            cap[0] += b.window_skipped_cap;
+            skipped[1] += n.window_skipped;
+            months[1] += n.window_months_waiting;
+            cap[1] += n.window_skipped_cap;
         }
+        // P1689: the ratio of two counts over the same exposure, with its 95 % interval (the share
+        // bad / (bad + normal), Wilson, turned into a ratio): meets at >= 2,5; AVISO if only the
+        // interval reaches it; fails if the whole interval is below.
         const double gf3 = ratio(static_cast<double>(bad), static_cast<double>(normal));
-        std::printf("GF3  peticiones en el segundo año agrícola entero (1-X a 30-IX), %u malos frente a %u normales: %lld / %lld = %.2f (>= 2,5) · %s\n",
-                    o.bad, o.bad, static_cast<long long>(bad), static_cast<long long>(normal), gf3, judge(gf3 >= 2.5));
+        const WilsonShare w = wilson(bad, bad + normal);
+        const auto to_ratio = [](double pct) { return pct >= 100 ? 1e9 : pct / (100 - pct); };
+        const double lo = to_ratio(w.lo), hi = to_ratio(w.hi);
+        const char* word = gf3 >= 2.5 ? "cumple" : hi >= 2.5 ? "AVISO" : "NO CUMPLE";
+        if (gf3 < 2.5 && hi < 2.5) failed = true;
+        std::printf("GF3  peticiones en el segundo año agrícola entero (1-X a 30-IX), %u malos frente a %u normales: %lld / %lld = %.2f"
+                    " (intervalo al 95 %%: %.2f-%.2f; >= 2,5) · %s\n",
+                    o.bad, o.bad, static_cast<long long>(bad), static_cast<long long>(normal), gf3, lo, hi, word);
+        std::printf("     sorteos que no se hicieron por tener ya una petición esperando: %lld en años malos (%lld meses), %lld en normales"
+                    " (%lld meses); por el tope del año: %lld y %lld\n",
+                    static_cast<long long>(skipped[0]), static_cast<long long>(months[0]), static_cast<long long>(skipped[1]),
+                    static_cast<long long>(months[1]), static_cast<long long>(cap[0]), static_cast<long long>(cap[1]));
     }
 
     // ---- bonanza and penuria (GF6)

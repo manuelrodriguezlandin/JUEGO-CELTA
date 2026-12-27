@@ -141,3 +141,63 @@ Rama `claude/qa-mesa-fuera-arreglos` (sobre `claude/vigilant-euler-9wrezh` + est
 | P1658 | Las frases de Iria (0091, «Iria, 26-12»): «… les da lo que puede, pero no les llega hasta la siega.» y «… no puede darles nada: empiezan con lo que les queda de lo que traían.». Y su línea de la simiente sin comida, aparte y antes: «La casa de {A} les da la simiente de su primer campo.» (en 30 partidas de 100 «seguir» no ha salido nunca). | `llegada_les_da` (semilla 8) |
 
 Ninguna huella de oro cambia.
+
+## Frases de Iria (26-12, tercera tanda: la primera vuelta de Antía)
+
+| Frase de Antía | Veredicto | Frase que va |
+|---|---|---|
+| «La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.» | Vale (ya era la mía) | La misma. |
+| «La mesa es de «Una vida».» | Vale con cambios: «es de» suena a propiedad | «La mesa solo está en «Una vida».» |
+| «Es más de lo que tiene la casa de {B}.» | Vale | La misma. |
+| «Le dices a {casa}: «Trato hecho.»» | Vale con cambios: con {casa} = «la casa de X», «le dices a la casa» no se dice; y hay que dejar claro que vuelves a otra oferta | «Vuelves a lo que te ofrecía la casa de {B}: «Trato hecho.»» |
+| «Hoy nadie te ha hecho una contraoferta.» | Vale con cambios: «contraoferta» es léxico de comercio moderno | «Hoy nadie te ha ofrecido otro trato.» |
+| 940 «Hablar en la asamblea por quien llega» | Vale | La misma. |
+| 941 «Que otra casa acoja a quien llega» | Vale con cambios: como las demás, con verbo | «Pedir a otra casa que acoja a quien llega» |
+| 942 «Tu palabra sobre quien llega» | Vale con cambios: con verbo | «Dar tu palabra sobre quien llega» |
+| Ayuda de Una vida, `trueque`: «lo que se suele dar en el castro» | Vale | La misma. |
+| N2 «Tres casas cambian ganado por grano: las casas de A, B y C.» | Vale con cambios: no repetir «casas» | «Tres casas cambian ganado por grano: las de A, B y C.» (con más: «las de A, B, C y N más») |
+
+## Arreglos, segunda vuelta (Antía, 26-12)
+
+Rama `claude/qa-mesa-fuera-arreglos-2` (sobre `claude/vigilant-euler-9wrezh` con la primera vuelta y `claude/iria-frases-34`). Las seis frases de la tercera tanda de Iria ya están en el código y en los `.esperado`. Cada arreglo tiene su caso «se ve» en `sim/tests/guiones/se_ve/`.
+
+| # | Arreglo | Caso «se ve» |
+|---|---|---|
+| M2 · P1680 | En el núcleo (`FoodSystem::trade_order`), el mínimo de tu casa (su aprecio, exigencia 1,00) entra siempre, también en la rama de cabezas por cabezas y en el tanteo. Si lo más que da la otra casa no llega, no hay punto medio: añaden una segunda cosa suya por encima de su suelo que cierre la diferencia («Una oveja y unos 40 kg de cebada; más no podemos.»), o dicen su tope («Más de una oveja no podemos daros.»). Las dos se pueden aceptar con 913. El tope es el bit 63 del suceso 102 (`Offer::cap`; con él, la segunda cosa es suya). Si para cerrar hiciera falta más de lo tuyo de lo que tu casa daría, ya no hay contraoferta («Por eso no os podemos dar nada.»). La 914 ya llevaba los dos lados (`evaluate`): no cambia. | `mesa_tope` |
+| M3 | Una sola plantilla para la 912 y la 915: «Por {lo tuyo}, {lo suyo}; más no.» («Por dos cestos de escanda, una oveja; más no.»). | `mesa_tope` |
+| M5 | Quien no encabeza: «{cabeza}: «Eso a la casa no le conviene. Déjalo.»», o «Se lo dices a {cabeza}, y {cabeza} lo lleva a la casa de {B}.» con su respuesta (la contraoferta en sus palabras y debajo «{cabeza} acepta / no lo acepta»). Lo mismo con `tantear`, que la cabeza ya pregunta por ella. `aceptar`: «Cerrar el trato le toca a {cabeza}; ya se lo has dicho.» o «Cerrar un trato le toca a {cabeza}.». | `mesa_no_encabeza` |
+| M6 | Al pie de la mesa: «(Un cesto son unos 10 kg; una carga, unos 30.)». | `mesa_tope` |
+| M7 | «La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.» | `mesa_trueque_vida` |
+| M8 | Por la noche: «{quien} se fue sin respuesta; probarán con otra casa.» (el suceso 102 `kUnanswered` de la oferta a tu casa). | `mesa_sin_respuesta` |
+| P1684 · P1686 | `LarderSystem::heard` (una sola definición): los estados de la despensa de esa casa el último día de trueque, sacados de su historia diaria y sin sorteo. «Sobra» es la comida (dicha como el grano que más tiene) y cada especie. «Falta» es escasez o justo por ahora de la comida («grano»), de cada especie y de la simiente de un cultivo en su ventana, primero lo peor y como mucho dos por lado. En `mesa <casa>`: «Se dice que les sobran …, y que les falta …», «De esa casa no se dice nada: ni que les sobre ni que les falte.» o, antes del primer día de trueque, «De esa casa aún no se dice nada.». En `trueque`: «LO QUE SE DICE DE CADA CASA», sin las casas de las que no se dice nada (Roi). La línea de `sabes` no ha cambiado: sigue saliendo del suceso 102 `kHeard`. | `mesa_se_dice` |
+| P1685 | El primer «no nos sobra» o «… tenemos» de un tanteo a una casa cada día no gasta vuelta; el segundo sí; desde el tercero, «Ya os hemos dicho lo que tenemos.» (el bit `cap` de esa respuesta), que gasta otra. Sin estado: se lee de los sucesos 102. | `mesa_tantear_tres` |
+| C4 · P1683 | La columna dice «Va (desde la semana pasada)». `larder_rules::said_rate` es la única definición de la cifra que se dice (las palabras de `trueque` y la flecha). Si la cifra dicha cambió frente a la semana anterior con el mismo grano de referencia, la flecha va en su sentido. | `mesa_se_dice` |
+| F2 · P1681 | Quien llega por un pleito y oye «no», o se va antes de la asamblea, sale del mundo (`leave_world`) también desde Alto do Castro, y entra en `away()`. «{quien} se va lejos (con los suyos). Aquí no le han dado sitio, y a su castro no puede volver.». | `llegada_pleito` |
+| F4 | «La casa de {A} les da a {quienes} …», con {quienes} «Triteus y Deocena» o «Acca y los suyos», y «… y la simiente para su primer campo» si la lleva. Se quedan las palabras de P1658 («lo que puede, pero no les llega hasta la siega», «no puede darles nada: …»), porque son la revisión posterior de Iria. Sigue saliendo en su día, no debajo de la línea de la asamblea. | `llegada_les_da` |
+| F5 · P1682 | En Una vida, al alba del día en que llegan a tu casa: «Esta noche duermen en tu casa {Aetura} y sus hijos, que vienen de la otra ladera. {causa}». Por la noche, el día de la asamblea: «La asamblea les da sitio: se quedan en tu casa.» o «La asamblea no les da sitio: mañana se van.». No cortan el tiempo. | `llegada_vida` |
+| F7 | En `llegadas`, bajo «De fuera:», el primer año: «{nombre}, que llegó pequeña, ya es de aquí.». En su ficha: «Llegó pequeña con su madre, de la otra ladera (Xinzo).». | `llegada_ficha` |
+| P1687 | En `despensa <casa>`, debajo de la comida: «Come con ellos: Aetura [152] y sus dos hijos (de fuera, desde la primavera).», mientras son huéspedes y el primer año después de que les den sitio en esa casa («la primavera pasada» desde el año siguiente). Aún no sale en `gente`. | `llegada_ficha` |
+| P1688 | Hecho en el texto, con el motivo leído de la vida de quien llega (en la Novedad y, en pasado, en la ficha). **Cambio:** el motivo 3 («Ya no le queda nadie allí.») solo vale para quien viene de Alto do Castro. De un castro de registro no se sabe nada de sus padres, y la frase saldría en casi todas las personas solas de 25 años o más (lo vi en `llegada_no`, Toutona, de Castrovite). En 16 partidas largas, ninguna de las 9 «Busca dónde quedarse» tenía motivo: las de registro no tienen vida anterior. | (`llegada_no` sigue con «Busca dónde quedarse.») |
+| N1 | `house_list`: quien lleva «el de …» va el último, con «de» repetido y «;» si son dos o más. `head_name_mid` cierra el inciso con coma y `tidy_commas` la quita delante de un punto. Va en los avisos de la despensa, la cabecera, la concordia, el trueque, los préstamos y los cortes. | `novedades_el_de` |
+
+**Criterios** (release, `build/qamf2-rel`):
+- `galsim_economy_criteria --e3c --comprobar` (1 min):
+  - **TM1 = 0, CUMPLE.** De 19 926 ofertas salen 3 277 contraofertas; 3 075 llevan la frase del tope (146 con una segunda cosa suya). La primera medida dio 17: el redondeo a kilos dejaba el mínimo de tu casa por debajo, y ahora redondea hacia arriba.
+  - **TM2 (sin juzgar):** 30,8 % del total y 8,0 % sin el tope (16 de 200). Se esperaba ≤ 5 %.
+  - E-M5 cumple (−31,5 % de media): el jugador de E-M5 acepta todos los topes, y le salen caros.
+- `galsim_economy_criteria --e3 --comprobar` (6 min):
+  - **TQ1 = 0 de 452 476, CUMPLE.** La cifra dicha cambió en 33 885 de ellas.
+  - E-M19b (24 % frente a ≥ 25) y E-M9 (93 ns, con la máquina cargada por otras dos compilaciones) no cumplen. Este cambio no toca el trueque de El común; solo la flecha, que es de solo lectura.
+- `galsim_arrival_criteria --comprobar` (19 min):
+  - **GF12 = 0 de 37, CUMPLE.**
+  - **GF3: 89 / 39 = 2,28, AVISO.** El intervalo al 95 % va de 1,57 a 3,32 y llega a 2,5. No se hicieron 540 sorteos en años malos (90 meses) frente a 270 en normales (45 meses), porque ya había una petición esperando; el tope del año quitó 84 y 36.
+  - GF5 (37 %, Wilson 31–43) y GF7 dan AVISO, como antes de esta vuelta. Los demás cumplen.
+
+**Pruebas:** `ctest --test-dir build/qamf2 -E '^galsim_tests$' -j3` dio 165 de 165. `galsim_tests` dio 510 de 510, y después del último arreglo (el redondeo) volví a pasar las de la mesa, el trueque y el oro: 20 de 20, más 32 de ctest. `validar_datos.py`: válidos. Ninguna huella de oro cambia. No he pasado `sanitize`.
+
+**Frases mías [→ IRIA]:**
+- Los singulares de P1682: «Esta noche duerme en tu casa {A}, que viene …», «Ha roto con los suyos.», «Se quedó sin nada.», «La asamblea le da sitio: se queda en tu casa.» y «… no le da sitio: mañana se va.».
+- «La asamblea les da sitio: tendrán casa propia.», para una pareja o una casa entera, que no se quedan en la tuya.
+- «Se quedaron sin nada.», para las dos causas de casa arruinada.
+- «simiente de {cultivo}» en lo que se dice que les falta.
+- «Llegó pequeño/a con los suyos, de …», cuando no vino con su madre ni con su padre.

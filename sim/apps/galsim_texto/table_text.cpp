@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <optional>
 #include <ostream>
+#include <sstream>
 #include <span>
 #include <string>
 #include <string_view>
@@ -110,19 +111,34 @@ std::string TextGame::counter_amount(std::uint8_t good, std::int64_t qty, std::i
 std::string TextGame::table_reply_words(const offer_value::Offer& o, const offer_value::Offer* said) const {
     const bool heads_asked = trade_good::is_head(o.gets);
     std::string words;
+    if (o.cap && (o.reply == trade_reply::kNoSpare || o.reply == trade_reply::kHaveIt)) {
+        words = "Ya os hemos dicho lo que tenemos.";  // P1685 (Iria, segunda tanda)
+        if (o.enough) words += " Lo dejamos aquí.";
+        return words;
+    }
     switch (o.reply) {
         case trade_reply::kAccept:
         case trade_reply::kTaken: words = "Hecho. Mañana os llevamos " + people_amount(o.gets, o.gets_qty, true) + "."; break;
         case trade_reply::kCounter:
-            if (o.extra != trade_good::kNone) {
+            if (o.cap) {
+                // P1680 (Iria, segunda tanda): their most, never said as a price.
+                if (o.extra != trade_good::kNone) {
+                    const std::string second = trade_good::is_head(o.extra)
+                                                   ? people_amount(o.extra, o.extra_qty)
+                                                   : trade_amount(o.extra, o.extra_qty * (food_ != nullptr ? food_->good_kcal_per_kg(o.extra) : 3380), false);
+                    words = people_amount(o.gets, o.gets_qty) + " y " + second + "; más no podemos.";
+                    words[0] = static_cast<char>(words[0] >= 'a' && words[0] <= 'z' ? words[0] - 'a' + 'A' : words[0]);
+                } else {
+                    words = "Más de " + people_amount(o.gets, o.gets_qty) + " no podemos daros.";
+                }
+            } else if (o.extra != trade_good::kNone) {
                 words = "Si añadís " + people_amount(o.extra, o.extra_qty) + ", sí.";
-            } else if (o.how == trade_how::kAsk || !heads_asked) {
-                const std::int64_t said_qty = said != nullptr && said->gets == o.gets ? said->gets_qty : 0;
-                words = "Por " + people_amount(o.gives, o.gives_qty) + ", " + counter_amount(o.gets, o.gets_qty, said_qty) + "; más no.";
             } else {
-                // [→ IRIA] they want more of hers for the heads she asked.
-                const std::int64_t said_qty = said != nullptr && said->gives == o.gives ? said->gives_qty : 0;
-                words = "Por " + people_amount(o.gets, o.gets_qty) + ", " + counter_amount(o.gives, o.gives_qty, said_qty) + "; menos no.";
+                // M3 (Iria, 26-12): one template for the 912 and the 915, what she gives first.
+                const bool theirs_moved = o.how == trade_how::kAsk || !heads_asked;
+                const std::int64_t said_gets = said != nullptr && said->gets == o.gets && theirs_moved ? said->gets_qty : 0;
+                const std::int64_t said_gives = said != nullptr && said->gives == o.gives && !theirs_moved ? said->gives_qty : 0;
+                words = "Por " + counter_amount(o.gives, o.gives_qty, said_gives) + ", " + counter_amount(o.gets, o.gets_qty, said_gets) + "; más no.";
             }
             break;
         case trade_reply::kHaveIt:
@@ -149,6 +165,31 @@ std::string TextGame::table_reply_words(const offer_value::Offer& o, const offer
     }
     if (o.enough && o.reply != trade_reply::kEnough && !words.empty()) words += " Lo dejamos aquí.";
     return words;
+}
+
+// P1684, P1686 (Iria, segunda tanda): «les sobra cebada», «les sobran ovejas y cabras», «les falta
+// grano», «les faltan ovejas»; the verb in plural with two things or a plural one.
+std::string TextGame::heard_side(std::span<const LarderSystem::HeardThing> things, bool spare) {
+    if (things.empty()) return {};
+    bool plural = things.size() > 1;
+    std::string list;
+    for (std::size_t i = 0; i < things.size(); ++i) {
+        const LarderSystem::HeardThing& t = things[i];
+        std::string word;
+        if (t.seed) {
+            word = "simiente de " + std::string(kCrop[std::min<std::uint8_t>(t.good, trade_good::kBean)]);  // [→ IRIA]
+        } else if (trade_good::is_head(t.good)) {
+            word = kHeadMany[trade_good::species_of(t.good)];
+            plural = true;
+        } else if (t.good == trade_good::kGrain) {
+            word = "grano";
+        } else {
+            word = kCrop[std::min<std::uint8_t>(t.good, trade_good::kBean)];
+            plural = plural || t.good == trade_good::kBean;
+        }
+        list += (i == 0 ? "" : " y ") + word;
+    }
+    return std::string(spare ? (plural ? "les sobran " : "les sobra ") : (plural ? "les faltan " : "les falta ")) + list;
 }
 
 // ---- El común: «cambiar» (910) ----
@@ -270,7 +311,7 @@ void TextGame::errand_trade_command(std::span<const std::string_view> words, std
 
 void TextGame::table_command(std::string_view command, std::span<const std::string_view> words, std::ostream& out) {
     if (!vida()) {
-        out << "La mesa es de «Una vida»; en El común, «cambiar».\n";
+        out << "La mesa solo está en «Una vida»; en El común, «cambiar».\n";
         return;
     }
     if (larder_ == nullptr || food_ == nullptr || larder_->castro(castro_) == nullptr || copy_ == nullptr || led_ == kNobody ||
@@ -309,7 +350,17 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
             return;
         }
         if (!decides) {
-            out << "Eso lo decide " << said_name(head) << ".\n";
+            // M5 (Iria, 26-12): closing it is for the head; «ya se lo has dicho» if she had a round today.
+            bool told = false;
+            if (copy_ != nullptr) {
+                for (const Event& e : copy_->events().between(copy_->days_elapsed(), copy_->days_elapsed())) {
+                    if (e.kind != event_kind::kTradeOffer || e.object != led_) continue;
+                    const std::uint8_t how = offer_value::unpack(e.value).how;
+                    told = told || how == trade_how::kOffer || how == trade_how::kAsk;
+                }
+            }
+            out << (told ? "Cerrar el trato le toca a " + said_name(head) + "; ya se lo has dicho.\n"
+                         : "Cerrar un trato le toca a " + said_name(head) + ".\n");
             return;
         }
         const LarderHouse* theirs = nullptr;
@@ -322,7 +373,7 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
             }
         }
         if (theirs == nullptr) {
-            out << "Hoy nadie te ha hecho una contraoferta.\n";
+            out << "Hoy nadie te ha ofrecido otro trato.\n";
             return;
         }
         if (live > 1) {
@@ -341,8 +392,8 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
         }
         const bool other = last_with != kNobody && !member(theirs->members, last_with);
         if (!decide(r, out)) return;
-        out << (other ? "Le dices a " + larder_house_name(*theirs) + ": «" : std::string("Le dices: «"))
-            << (command == "aceptar" ? "Trato hecho." : "Así no.") << "»\n";  // «Así no.», «Le dices a {casa}:» [→ IRIA]
+        out << (other ? "Vuelves a lo que te ofrecía la casa de " + larder_house_name(*theirs) + ": «" : std::string("Le dices: «"))
+            << (command == "aceptar" ? "Trato hecho." : "Así no.") << "»\n";  // «Vuelves a …»: Iria, tercera tanda; «Así no.» [→ IRIA]
     } else {
         if ((offer && (words.size() != 6 || lower(words[3]) != "por")) || (ask && (words.size() != 5 || lower(words[3]) != "por"))) {
             out << (offer ? "Escribe «ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa>» (kilos de grano o cabezas)."
@@ -375,10 +426,6 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
             out << "Cuánto: los kilos de grano o las cabezas, desde 1.\n";
             return;
         }
-        if (ask && !decides) {
-            out << "Eso lo pregunta " << said_name(head) << ".\n";
-            return;
-        }
         // What the day lived so far says (the copy: today's rounds and trades are in it).
         const FoodSystem& now = copy_food != nullptr ? *copy_food : *food_;
         const World& w = copy_food != nullptr ? *copy_ : world_;
@@ -396,20 +443,29 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
         // Her words (people's measures: no kilos).
         const std::string mine_words = people_amount(g1, *q1);
         if (patience.left() > 0 || copy_food == nullptr) {
-            if (!decide(r, out)) return;
+            // M5 (Iria, 26-12): if she does not head her house, the head carries it only if it suits it.
+            std::ostringstream refused;
+            if (!decide(r, decides ? out : refused)) {
+                if (!decides && refused.str().find(order_reason_text(order_reason::kDeclined)) != std::string::npos) {
+                    out << tidy_commas(said_name(head) + ":") << " «Eso a la casa no le conviene. Déjalo.»\n";
+                } else {
+                    out << refused.str();
+                }
+                return;
+            }
         } else {
             out << "La casa de " << larder_house_name(*theirs) << " ya lo dejó aquí esta semana.\n";  // [→ IRIA]
             return;
         }
-        if (!decides) out << "Se lo dices a " << said_name(head) << ".\n";
+        if (!decides) out << "Se lo dices a " << said_name(head) << ", y " << said_name(head) << " lo lleva a la casa de " << larder_house_name(*theirs) << ".\n";  // M5, Iria
         if (offer) {
             said = offer_value::Offer{};
             said->gives = g1;
             said->gives_qty = *q1;
             said->gets = g2;
             said->gets_qty = *q2;
-            out << (decides ? "Les dices" : "Dice " + said_name(head)) << ": «Os damos " << mine_words << " por " << people_amount(g2, *q2) << ".»\n";  // [→ IRIA]
-        } else {
+            if (decides) out << "Les dices: «Os damos " << mine_words << " por " << people_amount(g2, *q2) << ".»\n";  // [→ IRIA]
+        } else if (decides) {
             out << "Les preguntas: «¿Qué nos daríais por " << mine_words << "?»\n";
         }
     }
@@ -423,7 +479,12 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
     }
     if (last == nullptr) return;
     const offer_value::Offer o = offer_value::unpack(last->value);
-    const std::string words_back = table_reply_words(o, o.how == trade_how::kOffer && said ? &*said : nullptr);
+    // M5: if she does not head her house, the head took or left their counter-offer: their words are the counter-offer's.
+    offer_value::Offer shown = o;
+    if (!decides && (o.how == trade_how::kOffer || o.how == trade_how::kAsk) && (o.reply == trade_reply::kTaken || o.reply == trade_reply::kLeft)) {
+        shown.reply = trade_reply::kCounter;
+    }
+    const std::string words_back = table_reply_words(shown, o.how == trade_how::kOffer && said ? &*said : nullptr);
     if (!words_back.empty()) out << tidy_commas(said_name(static_cast<PersonId>(last->subject)) + ":") << " «" << words_back << "»\n";
     // P1645: the counter-offer is for today only (the table answers at once; tomorrow it is gone).
     if (o.reply == trade_reply::kCounter && !o.enough && decides) out << "  (aceptar o rechazar: vale solo para hoy)\n";  // Iria, 26-12
@@ -436,13 +497,13 @@ void TextGame::table_command(std::string_view command, std::span<const std::stri
 // «mesa <casa>»: what her house has (exact, in the organizer's kilos) and what each thing is worth
 // to them, in a range (±35 %, mesa_horquilla: she does not see their house inside; §17.7).
 void TextGame::show_table(std::span<const std::string_view> words, std::ostream& out) const {
-    // M7 (QA mesa-fuera): one message each [→ IRIA].
+    // M7 (QA mesa-fuera): one message each (Iria, tercera tanda).
     if (!vida()) {
-        out << "La mesa es de «Una vida».\n";
+        out << "La mesa solo está en «Una vida».\n";  // Iria, tercera tanda
         return;
     }
     if (led_ == kNobody || larder_ == nullptr || food_ == nullptr || larder_->castro(castro_) == nullptr || !food_->trade()) {
-        out << "La mesa se abre mañana: hoy aún no se lleva la comida de cada casa.\n";
+        out << "La mesa se abre mañana: hoy aún no se sabe lo que tiene cada casa.\n";
         return;
     }
     const std::span<const LarderHouse> houses = larder_->houses(castro_);
@@ -483,6 +544,17 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
     out << (patience.left() <= 0 ? " · ya lo dejaron aquí esta semana\n" : patience.left() == 1 ? " · aguantan una vuelta más esta semana\n"
                                                                                                 : " · aguantan " + std::to_string(patience.left()) +
                                                                                                       " vueltas esta semana\n");  // [→ IRIA]
+    // P1684 (Iria, segunda tanda): what is heard of that house, as of the last day of barter.
+    {
+        const LarderSystem::Heard h = larder_->heard(castro_, theirs->house);
+        const std::string sobra = heard_side(h.spare, true);
+        const std::string falta = heard_side(h.lack, false);
+        if (h.day < 0) out << "De esa casa aún no se dice nada.\n";
+        else if (sobra.empty() && falta.empty()) out << "De esa casa no se dice nada: ni que les sobre ni que les falte.\n";
+        else if (falta.empty()) out << "Se dice que " << sobra << ".\n";
+        else if (sobra.empty()) out << "Se dice que " << falta << ".\n";
+        else out << "Se dice que " << sobra << ", y que " << falta << ".\n";
+    }
     const Fixed band = larder_->data().params.table_range;
     const std::int64_t unit_kg = std::max<std::int32_t>(1, larder_->data().params.quote_kg);
     out << " Lo de tu casa                Para ellos (de cada uno o cada cesto)\n";
@@ -519,6 +591,7 @@ void TextGame::show_table(std::span<const std::string_view> words, std::ostream&
         any = true;
     }
     if (!any) out << " (tu casa no tiene nada que dar)\n";
+    if (any) out << " (Un cesto son unos 10 kg; una carga, unos 30.)\n";  // M6 (Iria, 26-12): the measures of measure_words
     out << "Lo que se suele dar en el castro: «trueque». Ofrecer: «ofrecer " << larder_house_name(*theirs)
         << " <cuánto> <cosa> por <cuánto> <cosa>»; sin ofender: «tantear».\n";
 }

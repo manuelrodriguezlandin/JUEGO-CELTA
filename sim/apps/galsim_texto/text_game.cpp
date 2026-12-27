@@ -362,8 +362,8 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
     // C2 (QA mesa-fuera) [→ IRIA]
     if (kind == order_kind::kSpeakForArrival) return "Hablar en la asamblea por quien llega";
-    if (kind == order_kind::kArrivalHost) return "Que otra casa acoja a quien llega";
-    if (kind == order_kind::kLifeSpeakFor) return "Tu palabra sobre quien llega";
+    if (kind == order_kind::kArrivalHost) return "Pedir a otra casa que acoja a quien llega";
+    if (kind == order_kind::kLifeSpeakFor) return "Dar tu palabra sobre quien llega";
     return "tipo " + std::to_string(kind);
 }
 
@@ -2595,7 +2595,7 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         for (char& c : first) c = c == '-' ? '_' : c;
         if (first == "para_fuera" || first == "115" || first == "regalo" || first == "convite") {
             if (!give_out_on()) {
-                out << "En esta partida el castro no da nada fuera (hacen falta los vecinos).\n";  // [→ IRIA]
+                out << "En esta partida no hay vecinos, así que el castro no da nada fuera.\n";  // Iria, 26-12
                 return;
             }
             if (!parse_give_out(words, rest, give_neighbour, give_basket, out)) {

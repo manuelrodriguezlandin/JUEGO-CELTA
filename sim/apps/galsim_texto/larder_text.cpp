@@ -416,11 +416,8 @@ std::string TextGame::larder_bar() const {
     const std::int64_t today = world_.days_elapsed();
     std::vector<std::string> parts;
     const auto houses_word = [](std::size_t n) { return std::to_string(n) + (n == 1 ? " casa" : " casas"); };
-    const auto list = [](const std::vector<std::string>& names) {
-        std::string text;
-        for (std::size_t i = 0; i < names.size(); ++i) text += (i == 0 ? "" : i + 1 == names.size() ? " y " : ", ") + names[i];
-        return text;
-    };
+    // N1 (Iria, 26-12): the incised names last («Arquius y Vecius, el de Reburrus»).
+    const auto list = [](const std::vector<std::string>& names) { return house_list(names, false); };
     // The castro's food: its state and its date (P1296).
     const CastroFood castro = castro_food(*c);
     std::string food = "comida " + food_state_phrase(c->state[kFood]);  // «Comida: suficiente» (§2.4) after «Despensa: » [→ IRIA]
@@ -574,9 +571,12 @@ std::vector<TextGame::LarderNews> TextGame::larder_news(std::int64_t from, std::
                 done[k] = 1;
             }
         }
-        std::string names;
-        for (std::size_t k = 0; k < houses.size(); ++k) {
-            names += (k == 0 ? "" : k + 1 == houses.size() ? " y " : ", ") + head_name(house_head(houses[k]));
+        // N1 (Iria, 26-12): the incised names last, with «de» repeated.
+        std::vector<std::string> listed;
+        for (const PersonId h : houses) listed.push_back(head_name(house_head(h)));
+        std::string names = house_list(listed, true);
+        if (std::any_of(listed.begin(), listed.end(), [](const std::string& n) { return n.find(", ") != std::string::npos; })) {
+            names += ",";  // the incise (always last) closed with a comma
         }
         const bool many = houses.size() > 1;
         if (w.kind == kWarnScarce) {
@@ -1063,6 +1063,8 @@ void TextGame::larder_card(const LarderHouse& house, std::ostream& out) const {
         }
         if (!kinds.empty()) out << "            de qué: " << kinds << "\n";
     }
+    // P1687: who eats with them, by the state of its food.
+    if (const std::string guests = guests_line(house.members); !guests.empty()) out << "            " << guests << "\n";
     // E2b (§16.3, P1063): each crop in the ground, its range and its word.
     for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
         if (house.area_m2[crop] <= 0) continue;

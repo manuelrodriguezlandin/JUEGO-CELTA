@@ -108,6 +108,10 @@ struct E3Totals {
     // E-M9
     std::int64_t food_ns = 0;
     std::int64_t person_days = 0;
+    // TQ1 (P1683): arrow and figure said against the week before, contradictions
+    std::int64_t tq_checked = 0;
+    std::int64_t tq_bad = 0;
+    std::int64_t tq_moved = 0;  // ... the figure said changed
     std::int64_t hash_fails = 0;  // E-M29
     std::int64_t hash_pairs = 0;
 };
@@ -154,6 +158,7 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
     std::int32_t august_n = 0, spring_n = 0;
     std::map<std::int32_t, std::pair<double, std::int32_t>> autumn;  // calendar year -> sum, n
     std::set<std::pair<PersonId, std::int32_t>> seen_house_years;
+    LarderTradeTable prev_table;  // TQ1: the table of the trade day before
     while (world.days_elapsed() < end) {
         world.step_days(1);
         const std::int64_t today = world.days_elapsed();
@@ -170,6 +175,22 @@ bool play_e3(std::uint64_t seed, std::int64_t years, bool bad, bool trade, E3Tot
             if (h.max_hunger >= 7) hungry_days[h.house].push_back(today);
         }
         const LarderTradeTable* table = s.larder != nullptr ? s.larder->trade_table(s.founded) : nullptr;
+        if (table != nullptr && table->day == today && prev_table.day >= 0 && prev_table.day < today) {
+            // TQ1 (P1683): the arrow never contradicts the figure said (larder_rules::said_rate, the words of `trueque`).
+            const std::int64_t qkg = s.larder->data().params.quote_kg;
+            for (std::uint8_t g = 0; g < trade_good::kGoods; ++g) {
+                const LarderQuote& q = table->quotes[g];
+                const LarderQuote& b = prev_table.quotes[g];
+                if (!q.known || !b.known || !q.arrow_known || q.ref != b.ref || (g > trade_good::kBean && !trade_good::is_head(g))) continue;
+                const std::int64_t now = larder_rules::said_rate(trade_good::is_food(g), trade_good::is_head(q.ref), q.rate, qkg);
+                const std::int64_t was = larder_rules::said_rate(trade_good::is_food(g), trade_good::is_head(b.ref), b.rate, qkg);
+                if (now < 0 || was < 0) continue;
+                ++t.tq_checked;
+                if (now != was) ++t.tq_moved;
+                if ((now != was && q.arrow == 0) || (now > was && q.arrow < 0) || (now < was && q.arrow > 0)) ++t.tq_bad;
+            }
+        }
+        if (table != nullptr && table->day == today) prev_table = *table;
         if (table != nullptr && table->day == today) {
             // E-M6: the sheep in kcal of grain, August of the first year and April-May of the next.
             const LarderQuote& q = table->quotes[trade_good::kSheep];
@@ -498,6 +519,10 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
             static_cast<long long>(on.sown_less), static_cast<long long>(off.sown_less), seed_worse,
             static_cast<double>(off.sown_less_m2 - on.sown_less_m2) / 10000.0, static_cast<long long>(seed_done),
             static_cast<long long>(seed_sourced), seed_closed));
+    // TQ1 (P1683): the arrow of `trueque` never contradicts the figure said, against the week before.
+    judge(on.tq_bad == 0, "TQ1",
+          f("flecha y cifra dicha que se contradicen frente a la semana anterior: %lld de %lld (0); la cifra dicha cambió en %lld",
+            static_cast<long long>(on.tq_bad), static_cast<long long>(on.tq_checked), static_cast<long long>(on.tq_moved)));
     // E-M26 (E3b): what is usually given is honest.
     {
         const std::int64_t n = on.quoted + bad_on.quoted;
