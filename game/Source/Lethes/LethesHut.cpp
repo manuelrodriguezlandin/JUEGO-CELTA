@@ -419,7 +419,7 @@ void ALethesHut::ShowInsideRow(int32 Index, const FLethesInsideRow& Row, bool bS
 	}
 }
 
-void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, const FVector& Camera, double Seconds)
+void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, bool bAsleep, const FVector& Camera, double Seconds)
 {
 	const FLethesInterior& Table = FLethesInterior::Get();
 	if (!Table.IsLoaded() || !bPlaced || ShownAdvance.Num() != LethesHuts::PieceCount || WorkType != FName(TEXT("cabana_perecedera")))
@@ -440,7 +440,7 @@ void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, const FVector& C
 	}
 	const bool bOld = SmokeAge >= 1.0f;
 	const int32 Key = static_cast<int32>(State) | (bInsideNear ? 4 : 0) | (bLivedIn ? 8 : 0) | (bRoofless ? 16 : 0) | (bHasDoor ? 32 : 0) |
-		(bHasHearth ? 64 : 0) | (bOld ? 128 : 0) | (bInsideNear ? FMath::RoundToInt(SmokeAge * 100.0f) << 8 : 0);
+		(bHasHearth ? 64 : 0) | (bOld ? 128 : 0) | (bAsleep ? 1 << 20 : 0) | (bInsideNear ? FMath::RoundToInt(SmokeAge * 100.0f) << 8 : 0);
 	if (Key != InsideKey)
 	{
 		InsideKey = Key;
@@ -455,7 +455,7 @@ void ALethesHut::ShowInside(ELethesInside State, bool bLivedIn, const FVector& C
 		{
 			const FLethesInsideRow& Row = Rows[Index];
 			const bool bShow = bLivedIn && (Row.States & Bit) != 0 && (bInsideNear || Row.bDoor) && (!Row.bOld || bOld) &&
-				!(Row.bUnderRoof && bRoofless) && (!Row.bDoor || bHasDoor) && (!Row.bHearth || bHasHearth);
+				!(Row.bSleepers && !bAsleep) && !(Row.bEmptyBeds && bAsleep && State == ELethesInside::Night) && !(Row.bUnderRoof && bRoofless) && (!Row.bDoor || bHasDoor) && (!Row.bHearth || bHasHearth);
 			ShowInsideRow(Index, Row, bShow);
 			const bool bDrawn = bShow && InsideMeshes[Index] != nullptr;
 			Count += bDrawn ? 1 : 0;

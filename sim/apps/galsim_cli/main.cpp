@@ -51,6 +51,7 @@ void print_usage() {
         "  --vecinos        con --agenda, enciende los vecinos y su persecución, como galsim_texto (ADR 0063 §16.2.4)\n"
         "  --sin-trueque    con --agenda, apaga el trueque entre las casas (E3), como galsim_texto --sin-trueque\n"
         "  --sin-llegadas   con --agenda --vecinos, apaga la gente de fuera (ADR 0091), como galsim_texto --sin-llegadas\n"
+        "  --sin-e4         con --agenda, el castro no da nada fuera (E4a, ADR 0092), como galsim_texto --sin-e4\n"
         "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente, como galsim_texto --sin-colocar\n"
         "  --help           muestra esta ayuda");
 }
@@ -182,6 +183,7 @@ int main(int argc, char** argv) {
     bool show_agenda = false;
     bool neighbours = false;
     bool trade = true;
+    bool outside = true;  // E4a (ADR 0092)
     bool arrivals = true;  // the people from outside (ADR 0091), with --vecinos
     bool sites = true;  // colocar (P1487)
 
@@ -203,6 +205,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-trueque") == 0) {
             trade = false;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-e4") == 0) {
+            outside = false;
             continue;
         }
         if (std::strcmp(arg, "--sin-llegadas") == 0) {
@@ -289,6 +295,7 @@ int main(int argc, char** argv) {
         founding_options.mountain = show_agenda;  // the mountain that comes back (ADR 0075), as the text game
         founding_options.larder = show_agenda;    // the larder in sight (ADR 0076), read-only, as the text game
         founding_options.trade = show_agenda && trade;  // the barter inside the castro (E3 of the economy), as the text game
+        founding_options.outside = show_agenda && outside;  // what the castro gives out (E4a, ADR 0092), as the text game
         founding_options.neighbours = show_agenda && neighbours;  // as galsim_texto without --sin-vecinos (ADR 0063 §16.2.4)
         founding_options.sites = sites;  // colocar (P1487), as galsim_texto without --sin-colocar
         founding_options.arrivals = show_agenda && neighbours && arrivals;  // ADR 0091, as galsim_texto without --sin-llegadas

@@ -223,3 +223,8 @@ He movido el paso de cestos a cargas de 25 kg a 23 kg para no tener que decir «
 
 - «(aceptar o rechazar: vale solo para hoy)» y «(aceptar o rechazar: es lo último, y vale solo para hoy)». Las dos van en la voz del juego, no en boca de la gente. Si prefieres que lo digan ellos, sirve «Si no, mañana lo hablamos otra vez.», la frase de Roi.
 - «casi nada de {cebada}» y «un poco más de {cebada}»: la contraoferta igual a la oferta cuando la cantidad es «un poco».
+
+#### Iria, 26-12
+
+- **La pista de la contraoferta: se queda en la voz del juego, tal cual.** «(aceptar o rechazar: vale solo para hoy)» y «(aceptar o rechazar: es lo último, y vale solo para hoy)», **aptas**. La de Roi, «Si no, mañana lo hablamos otra vez.», es buena frase, pero promete algo que la mesa no siempre da: con la última vuelta («es lo último») o con la paciencia de la semana acabada, mañana no se habla otra vez, y la gente diría algo falso. Además, en boca de la casa suena a regateo de feria (volver a la carga al día siguiente), que es justo lo que la mesa evita. Lo que es de la regla del juego (cuánto dura la oferta) va entre paréntesis, como «(familia: entre vosotros no se cambia, se presta)».
+- **Con «un poco»: cambiada una.** «casi nada de {cebada}» → **«un poco menos de {cebada}»**. En boca de la gente, «Por una oveja, casi nada de cebada; más no.» suena a desprecio por lo que ofreces, y la mesa no se ofende con esas palabras (la ofensa tiene sus frases). «Casi nada» vale en la despensa (E3b), que es la voz del juego, no aquí. **«un poco más de {cebada}», apta**: hace pareja con la nueva. Cambiado en `TextGame::counter_amount` (`table_text.cpp`) y en su prueba de `test_text_lend.cpp`; ningún `.esperado` lleva esas palabras.

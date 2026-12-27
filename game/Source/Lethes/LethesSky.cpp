@@ -69,6 +69,7 @@ void ALethesSky::BeginPlay()
 		FogColour = Fog->FogInscatteringLuminance;
 		FogSunColour = Fog->DirectionalInscatteringLuminance;
 	}
+	MakeWeather();
 	UE_LOG(LogTemp, Log, TEXT("Lethes: cielo, sol %s y niebla %s"), Sun != nullptr ? TEXT("si") : TEXT("NO"), Fog != nullptr ? TEXT("si") : TEXT("NO"));
 }
 
@@ -121,11 +122,17 @@ void ALethesSky::Follow(const FGalSimSnapshot& Snapshot, int32 Phase, double Sha
 		ShownHour = FMath::Fmod(ShownHour + Way + 24.0, 24.0);
 	}
 	const EGalSimRain Falls[4] = {Snapshot.Weather.RainMorning, Snapshot.Weather.RainAfternoon, Snapshot.Weather.RainEvening, Snapshot.Weather.RainNight};
-	const EGalSimRain Rain = Falls[FMath::Clamp(Phase, 0, 3)];
-	const double Wanted = !Snapshot.Weather.bValid || Rain == EGalSimRain::Dry ? 0.0 : static_cast<int32>(Rain) <= 1 ? 0.55 : 1.0;
+	const int32 Rain = TestRain >= 0 ? TestRain : Snapshot.Weather.bValid ? static_cast<int32>(Falls[FMath::Clamp(Phase, 0, 3)]) : 0;
+	const double Wanted = Rain == 0 ? 0.0 : Rain == 1 ? 0.55 : 1.0;
+	WantedFalling = Rain == 0 ? 0.0 : Rain == 1 ? 0.35 : 1.0;
+	// A dry day has its own clouds, the same all day (the core only knows the rain): more after days of rain.
+	const double Own = FMath::Frac(FMath::Sin(Snapshot.Date.DaysElapsed * 12.9898) * 4375.8545);
+	WantedCover = Rain == 0 ? FMath::Clamp(0.2 + 0.4 * FMath::Abs(Own) + (Snapshot.Weather.RainStreak > 0 ? 0.2 : 0.0), 0.2, 0.8) : 1.0;
+	bWindy = Snapshot.Weather.bValid && Snapshot.Weather.bWind;
 	Grey = FMath::FInterpTo(Grey, Wanted, static_cast<double>(DeltaSeconds), 0.7);
 
 	const FVector ToSun = Towards(Day, ShownHour, 0.0);
+	SunWay = ToSun;
 	const double SunUp = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(ToSun.Z, -1.0, 1.0)));
 	Darkness = static_cast<float>(1.0 - FMath::SmoothStep(-9.0, 3.0, SunUp));
 	if (Sun != nullptr)

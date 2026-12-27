@@ -49,7 +49,8 @@ public:
 	// What is inside (docs/tareas-pc.md 3.32), each frame. A hut where nobody sleeps has nothing inside; with the
 	// camera near, the bench, the beds, the hearth and the objects of the state of the light, and its embers lit. The
 	// closed door of the evening and the night shows from any distance.
-	void ShowInside(ELethesInside State, bool bLivedIn, const FVector& Camera, double Seconds);
+	// bAsleep: somebody sleeps in there now, and the beds of the night have people in them.
+	void ShowInside(ELethesInside State, bool bLivedIn, bool bAsleep, const FVector& Camera, double Seconds);
 
 	// 0 the first year; 1 after a winter or two of smoke (ALethesScene counts from the first night somebody slept there).
 	UPROPERTY(EditAnywhere, Category = "Lethes")

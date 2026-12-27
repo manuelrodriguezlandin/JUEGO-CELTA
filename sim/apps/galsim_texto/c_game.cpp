@@ -59,6 +59,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.mountain = (flags & GALSIM_GAME_MOUNTAIN) != 0U;
     options.founding.larder = (flags & GALSIM_GAME_LARDER) != 0U;
     options.founding.trade = (flags & GALSIM_GAME_TRADE) != 0U;
+    options.founding.outside = (flags & GALSIM_GAME_OUTSIDE) != 0U;
     options.founding.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;
@@ -934,6 +935,7 @@ size_t galsim_game_life_text(const galsim_game* game, uint32_t what, uint32_t in
     const TextGame& t = *game->game;
     if (what == GALSIM_LIFE_TEXT_CARD) return copy_text(t.card_text(index), out, capacity);
     if (what == GALSIM_LIFE_TEXT_CUT) return t.views() > 0 && t.last_view().cut ? copy_text(t.last_view().cut_words, out, capacity) : 0;
+    if (what == GALSIM_LIFE_TEXT_LOOKED) return copy_text(t.looked_at(index), out, capacity);
     const LifeNow n = life_now(t);
     if (what == GALSIM_LIFE_TEXT_APPROACH) {
         const std::vector<LifeSystem::Approach> list = slot_approaches(t, n);

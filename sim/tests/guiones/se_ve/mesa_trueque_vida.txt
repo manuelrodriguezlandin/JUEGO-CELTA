@@ -1,0 +1,8 @@
+# M4 y M7 (QA mesa-fuera): la mesa el día 0 de Una vida (un mensaje solo) y «trueque» en Una vida,
+# solo de lectura (§17.7), al que remite la mesa (semilla 5).
+elegir 1
+mesa
+dias 1
+mesa Camalus
+trueque
+fin

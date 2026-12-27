@@ -7,6 +7,8 @@
 // sheet or her menu call FollowPerson; moving the camera lets her go. -LethesSeguir=<id> follows one from the
 // start (tools/unreal/primera.ps1 -Seguir, for the measures of docs/tareas-pc.md 3.22).
 //
+// In Una vida (Embody, LethesCameraBody.cpp) it is not over the castro but in a person: her eyes, or over her shoulder.
+//
 // Enhanced Input, with no editor assets: the input actions and the mapping context are made in C++ when
 // the pawn is possessed (MakeDefaultInput), unless the level gives its own in the properties below.
 #pragma once
@@ -19,6 +21,8 @@
 class UCameraComponent;
 class UInputAction;
 class UInputMappingContext;
+class ALethesPerson;
+struct FMinimalViewInfo;
 struct FInputActionValue;
 
 UCLASS()
@@ -33,6 +37,45 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 	virtual void PawnClientRestart() override;
+	virtual void CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult) override;
+
+	// Into a person (Una vida, U4a): a flight down to her eyes and she is led with WASD and the mouse; 0, up again.
+	void Embody(int32 PersonId);
+	int32 GetEmbodiedId() const { return EmbodiedId; }
+	// Turns her eyes to somebody who comes to talk; the mouse takes over.
+	void LookTo(int32 PersonId);
+	void ToggleShoulder(); // V: from her eyes to over her shoulder and back
+	bool IsOverShoulder() const { return bShoulder; }
+	// While the wheel is open the mouse is its cursor: she neither looks nor walks.
+	void SetCursorFree(bool bFree);
+	void TurnView(double DeltaYaw, double DeltaPitch);
+	// Whom she looks at (P53), near and with nothing between; 0 nobody.
+	int32 GetLookedAtId() const { return LookedAtId; }
+
+	// P46: the field of view of the eyes (75 to 90 degrees) and the sway of the step, which can be taken away.
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float EyesFov = 82.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float SwayCm = 1.6f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float LookDegPerUnit = 1.6f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float WalkCmPerSecond = 160.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float BackCmPerSecond = 100.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float RunCmPerSecond = 400.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float ShoulderBackCm = 340.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Person")
+	float FlightSeconds = 2.5f;
 
 	// Puts the camera over a point of the ground looking at it from Yaw (U2: a warning takes the camera
 	// to its place). Keeps the height and the pitch.
@@ -193,4 +236,36 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<AActor> Followed;
+
+	// In a person (LethesCameraBody.cpp).
+	ALethesPerson* Led() const;
+	void TickBody(float DeltaSeconds);
+	void ApplyCursor();
+	void StartBlend(double Seconds);
+	void FaceSomething();
+	void LookFor(const ALethesPerson& Her, const FVector& Eyes, const FVector& Way, float DeltaSeconds);
+
+	UPROPERTY()
+	TObjectPtr<AActor> Embodied;
+
+	int32 EmbodiedId = 0;
+	bool bShoulder = false;
+	bool bCursorFree = false;
+	bool bInHerEyes = false;
+	int32 SeenLedJumps = 0;
+	double LedCm = 0.0;      // walked, for the sway
+	double SwayShare = 0.0;
+	double EyesZ = 0.0;
+	bool bHasEyesZ = false;
+	double EyesOver = 0.0;   // her eyes over her feet, lower while she goes under a lintel
+	FTransform BlendFrom;
+	float BlendFromFov = 90.0f;
+	double BlendSeconds = 0.0;
+	double BlendLeft = 0.0;
+	int32 LookingAt = 0;
+	int32 LookedAtId = 0;
+	double LookingSeconds = 0.0;
+
+	UPROPERTY()
+	TObjectPtr<AActor> TurningTo;
 };

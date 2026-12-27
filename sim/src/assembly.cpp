@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <utility>
 
@@ -199,7 +200,7 @@ std::string parse_proposal(const json::Value& record, const std::string& where, 
     const json::Value* code = record.find("codigo");
     const std::optional<std::int64_t> kind = code != nullptr ? code->as_int() : std::nullopt;
     if (!kind || !order_kind::is_proposal(static_cast<std::uint32_t>(std::clamp<std::int64_t>(*kind, 0, 0xFFFF)))) {
-        return where + ": \"codigo\" must be a proposal kind (100-112, 114)";
+        return where + ": \"codigo\" must be a proposal kind (100-112, 114, 115)";
     }
     p.kind = static_cast<std::uint32_t>(*kind);
     if (data.find(p.kind) != nullptr) return where + ": repeated \"codigo\"";
@@ -781,6 +782,16 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         const std::uint32_t reason = mountain_->proposal_reason(world, order.day, order.params[0], order.params[1]);
         if (reason != order_reason::kNone) return reason;
     }
+    // E4a (ADR 0092): what the castro gives out, carried out by the food; the
+    // houses the reparto asks nothing of vote by their trust alone (§19.3).
+    std::optional<FoodSystem::GiveOutPlan> give_out;
+    if (order.kind == order_kind::kGiveOut) {
+        if (food_ == nullptr) return order_reason::kNoSystemYet;
+        const auto cls = static_cast<std::uint8_t>(std::clamp<std::int64_t>(order.params[0], 0, 0xFF));
+        const std::uint32_t reason = food_->give_out_reason(world, order.target, order.day, cls, order.params[1], order.params[2]);
+        if (reason != order_reason::kNone) return reason;
+        give_out = food_->give_out_plan(world, order.target, cls, order.params[1], order.params[2]);
+    }
     // One proposal of a kind an assembly; the 114, one a shared mountain (M1b).
     const bool repeated = order.kind == order_kind::kBurnShared
                               ? std::find(session.burn_sites.begin(), session.burn_sites.end(), order.params[0]) != session.burn_sites.end()
@@ -819,6 +830,17 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         terms[kEffort] = -(p.weight_effort * option.effort * (p.effort_base + house.indicators[kFewArms]));
         terms[kRisk] = p.weight_risk * option.risk * house.boldness;
         terms[kSolidarity] = p.weight_solidarity * option.share * house.generosity;
+        if (give_out) {
+            bool asked = true;  // a house the plan does not know (a birthday tomorrow) votes as asked
+            for (const FoodSystem::GiveOutHouse& gh : give_out->houses) {
+                if (gh.house == house.house) asked = gh.asked > 0 || gh.carries > 0;
+            }
+            if (!asked) {
+                terms[kNeed] = terms[kEffort] = terms[kRisk] = terms[kSolidarity] = Fixed::zero();
+                top_need = kIndicators;
+                top_need_value = Fixed::zero();
+            }
+        }
         terms[kTrust] = custom ? Fixed::zero() : p.weight_trust * Fixed::ratio(house.trust - 50, 50);
         terms[kInertia] = custom ? Fixed::zero() : -p.inertia;
         Fixed sum;

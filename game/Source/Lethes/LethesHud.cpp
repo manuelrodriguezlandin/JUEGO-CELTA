@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
+#include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
@@ -121,24 +122,14 @@ void ALethesHud::Tick(float DeltaSeconds)
 	if (bLife)
 	{
 		Life->Refresh(*Sim, Snapshot, Now);
-		// Until she is lived from her own eyes (U4a), the camera comes down to her and follows her; moving it lets her go.
-		FVector Her;
-		const int32 Person = Snapshot.IsValid() && !Snapshot->Life.bChoosing ? Snapshot->Life.Person : 0;
+		// She is lived from her own eyes (U4a); without anybody (choosing, or her life ended), from above.
 		ALethesCameraPawn* Pawn = CameraPawn();
-		if (Person != LivedPerson && Pawn != nullptr && (Person == 0 || WhereIs(EGalSimSheet::Person, Person, Her)))
+		if (Pawn != nullptr && Snapshot.IsValid())
 		{
-			LivedPerson = Person;
-			if (Person != 0)
-			{
-				Pawn->LookFrom(Her, 700.0, -22.0);
-				Pawn->FollowPerson(Person);
-			}
-		}
-		// With a roof in between for a while, from another side.
-		if (Pawn != nullptr && Person != 0 && Pawn->GetFollowedPersonId() == Person && Now >= NextLookAt && WhereIs(EGalSimSheet::Person, Person, Her))
-		{
-			NextLookAt = Now + 1.5;
-			Pawn->TurnToSee(Her + FVector(0.0, 0.0, 120.0));
+			Pawn->Embody(Snapshot->Life.bChoosing ? 0 : Snapshot->Life.Person);
+			Pawn->SetCursorFree(Life->IsWheelOpen());
+			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
+			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
 		}
 	}
 	else
@@ -402,6 +393,15 @@ void ALethesHud::Tour(double Now)
 	constexpr double FirstSeconds = 15.0;
 	constexpr double StepSeconds = 4.0;
 	constexpr double ShotSeconds = 1.5; // before the next step
+	if (TourKey.IsValid() && Now >= TourKeyUntil)
+	{
+		GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Released, 0.0f));
+		TourKey = EKeys::Invalid;
+		if (const AActor* Her = CameraPawn())
+		{
+			UE_LOG(LogTemp, Display, TEXT("Lethes: tras la tecla, la vista en %s, %s"), *Her->GetActorLocation().ToCompactString(), *Her->GetActorRotation().ToCompactString());
+		}
+	}
 	if (TourNextAt < 0.0)
 	{
 		FString Line;
@@ -436,9 +436,37 @@ void ALethesHud::Tour(double Now)
 	UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido %d, %s"), TourStep + 1, *TourSteps[TourStep]);
 	const UGalSimSubsystem* Sim = GetSim();
 	const FGalSimSnapshotPtr Snapshot = Sim->GetSnapshot();
+	if (Step == TEXT("tiempo"))
+	{
+		// tiempo:0 dry, tiempo:1 orballo, tiempo:2 rain, until tiempo:-1.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestRain(Id);
+		}
+		return;
+	}
 	if (Sim->IsLife())
 	{
-		if (Step == TEXT("rueda"))
+		// tecla:W:2, that key held two seconds; raton:300:-40, the mouse moved (degrees to the right and up), as real input.
+		FString First;
+		FString Second;
+		if (!Rest.Split(TEXT(":"), &First, &Second))
+		{
+			First = Rest;
+		}
+		if (Step == TEXT("tecla"))
+		{
+			TourKey = FKey(*First);
+			TourKeyUntil = Now + FMath::Max(FCString::Atod(*Second), 0.05);
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(TourKey, IE_Pressed, 1.0f));
+		}
+		else if (Step == TEXT("raton") && CameraPawn() != nullptr)
+		{
+			const float PerDegree = 1.0f / (CameraPawn()->LookDegPerUnit * 0.07f); // BaseInput.ini: 0.07 a count
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseX, IE_Axis, FCString::Atof(*First) * PerDegree, 1));
+			GetOwningPlayerController()->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::MouseY, IE_Axis, FCString::Atof(*Second) * PerDegree, 1));
+		}
+		else if (Step == TEXT("rueda"))
 		{
 			Life->ToggleWheel();
 		}
@@ -1043,8 +1071,23 @@ void ALethesHud::HandleKeys()
 		{
 			Life->Follow();
 		}
-		const FKey Answers[3] = {EKeys::One, EKeys::Two, EKeys::Three};
-		for (int32 Index = 0; Index < 3; ++Index)
+		if (Pressed(EKeys::Escape) && Life->IsWheelOpen())
+		{
+			Life->ToggleWheel();
+		}
+		if (ALethesCameraPawn* Pawn = CameraPawn())
+		{
+			if (Pressed(EKeys::V))
+			{
+				Pawn->ToggleShoulder();
+			}
+			if (Pressed(EKeys::E) && !Life->IsWheelOpen() && Pawn->GetLookedAtId() != 0)
+			{
+				Life->TalkTo(Pawn->GetLookedAtId());
+			}
+		}
+		const FKey Answers[6] = {EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six};
+		for (int32 Index = 0; Index < 6; ++Index)
 		{
 			if (Pressed(Answers[Index]))
 			{

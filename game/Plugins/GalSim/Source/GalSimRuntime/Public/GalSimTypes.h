@@ -1413,6 +1413,10 @@ struct GALSIMRUNTIME_API FGalSimLife
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimApproach> Approaches;
 
+	// Whom she sees from her own eyes, by person id (P53): «Camalus, tu tío».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TMap<int32, FString> LookedAt;
+
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimTalk> Talks;
 };

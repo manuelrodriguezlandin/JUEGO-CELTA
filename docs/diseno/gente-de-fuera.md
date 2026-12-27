@@ -311,7 +311,7 @@ Tandas propuestas: **larga** 40 × 50 años con vecinos y conflictos; **malos** 
 | GF7 | Grupos: reparto por causa dentro de ±10 puntos de §3.5 | Se enseña; aviso fuera |
 | GF8 | Quienes vinieron por hambre y vuelven | 15–40 % de ellos |
 | GF9 | Huérfanos de Alto do Castro con pariente cabeza aquí que no llegan | 0 |
-| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años **15–35 %** (provisional, P1650; antes ≤ 10 %, que era incompatible con GF1; pregunta 59) |
+| GF10 | Lo que no debe romperse: H1.4 (demografía), CF3, CF12, QC2 y la concordia de CC2 con y sin llegadas | Dentro de sus rangos; diferencia en tamaño a 50 años **15–35 %** (decisión [0093](../decisiones/0093-pregunta-59-gente-de-fuera-poco-a-poco.md), «59 a»; antes ≤ 10 %, que era incompatible con GF1) |
 | GF11 | Coherencia: nadie llega en cama o herido, ni la casa que acoge va en escasez al votar (P1575); nadie de fuera vota el primer año; ningún acogido sin casa provisional | 0 |
 
 ## 10. Riesgos
@@ -535,13 +535,13 @@ Acepto los ocho hallazgos; ninguno cambia el rumbo (son detalle sobre 0087, 0020
 
 ## 17. Respuesta de Roi a la programación (26-12-2026)
 
-Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criterios no cumplían. Casi todo era culpa mía: **GF10 «≤ 10 %» no cabía con GF1 ≥ 0,1** en un castro que por sí solo crece poco (de 28 a 38 personas en 50 años sin llegadas). Ninguna cifra cambia la regla, pero **el peso de la gente de fuera en la demografía sí cambia el rumbo**, así que va al director como **pregunta 59**; mientras responde, se juega con la opción recomendada (P1650).
+Antía lo programó sin forzar el diseño (ADR 0091 «Para Roi») y cinco criterios no cumplían. Casi todo era culpa mía: **GF10 «≤ 10 %» no cabía con GF1 ≥ 0,1** en un castro que por sí solo crece poco (de 28 a 38 personas en 50 años sin llegadas). Ninguna cifra cambia la regla, pero **el peso de la gente de fuera en la demografía sí cambia el rumbo**, así que fue al director como **pregunta 59**. Respondió el 26-12, «59 a poco a poco» ([0093](../decisiones/0093-pregunta-59-gente-de-fuera-poco-a-poco.md)): una petición cada 8 años, como ya se jugaba (P1650).
 
 ### 17.1 Lo que cambia (datos de `llegadas.json`, provisionales)
 
 | Dato | Antes | Ahora | Para qué | P |
 |---|---|---|---|---|
-| `llegada_salida_base` | 0,12 | **0,08** | GF10 y la pregunta 59 (a ★): una petición cada 8 años de media; §3.4 ya decía que se baja esto y nunca la cuota | P1650 |
+| `llegada_salida_base` | 0,12 | **0,08** | GF10 y la pregunta 59 (decidida «a», 0093): una petición cada 8 años de media; §3.4 ya decía que se baja esto y nunca la cuota | P1650 |
 | `grupo_*` (§3.5) | ver la nota de §3.5 | más gente sola y menos casas enteras | 2,7 → **2,1** personas por petición; desde Alto do Castro encaja más a menudo (GF5) | P1651 |
 | `llegada_arruinada_dias` | 365 | **120** | un robo de hace un año no arruina hoy una casa; el 31 % de los sorteos empujaba como «arruinada» (ahora el 12 %) | P1652 |
 | `llegada_empuje_hambre` | 4 | **6** | el techo del rango (3–6) de §3.2: un año de hambre se tiene que notar | P1652 |
@@ -589,3 +589,19 @@ Sorteos del mes: hambre 5 %, «arruinada» 12 % (antes 31 %), sin causa 84 %. H-
 ### 17.5 Para Iria [→ IRIA]
 
 - Una línea del parte para P1658, cuando la casa nueva sale con comida de la que la acogió, p. ej. «La casa de {A} les da para pasar hasta la siega.», y otra si no puede darles nada.
+
+## 18. Respuesta de Roi a la QA de Uxía (`docs/qa/qa-mesa-y-fuera.md`; 26-12-2026; P1681, P1682, P1687–P1689; provisionales, 0020 §2; sin medir)
+
+Uxía confirma lo importante: **la llegada sí es un acontecimiento**, sobre todo en la víspera con las razones de la 116. Fallan cuatro cosas de diseño: quien «no puede volver» vuelve (F2), en Una vida te meten gente en casa sin una palabra (F5), lo que pasa después apenas se ve y «Busca dónde quedarse» es casi la mitad de las llegadas y la más sosa. Los fallos de código (F1, F3, F4, F6, F7) son de Antía y las frases, de Iria.
+
+- **P1681 · F2: quien huye de un pleito y oye «no» se va lejos y sale de la partida, venga de donde venga.** La causa «pleito» dice al llegar que ha roto con los suyos y no puede volver, así que volver a su castro contradice lo que el jugador acaba de leer. Tras el «no» (y en «se va antes de la asamblea»), **sale del mundo** como quien se va con un vecino de registro por una boda (§4.4): se conserva en el registro y no muere, y quienes se lleva salen con `who_leaves` (H-F1). **También desde Alto do Castro**: no hay `move_person` de vuelta. Es poca gente (el pleito es el 25 % de los meses sin otra causa y el «no» le cae a una parte de ellos), y Alto do Castro sigue con su demografía de fondo. No abre conflicto: la reclamación de §4.3 es solo si se queda. Las demás causas no cambian (hambre, arruinada y sin causa vuelven a su castro). La frase es la variante de §15.1 sin destino («{quien} se va. Aquí no le han dado sitio.») con una coletilla que diga que va más lejos [→ IRIA]. **Criterio GF12** (en `galsim_arrival_criteria`): de los que llegan por pleito, ninguno acaba viviendo en su castro de origen tras el «no» o tras irse antes = **0**.
+- **P1682 · F5: sí, una línea al alba antes de GF-e.** En Una vida, el alba del primer día que duermen en tu casa, una línea (no corta el tiempo): «Esta noche duermen en tu casa {Aetura} y sus hijos, que vienen de {la otra ladera}. {Allí pasan hambre.}» (la causa en presente, si la hay). Y la noche del día de la asamblea, si son de tu casa: «La asamblea les da sitio: se quedan en tu casa.» o «La asamblea no les da sitio: mañana se van.». Es poco, pero cierra el hueco que vio Uxía (gente nueva en `casa` y la despensa bajando sin explicación) con texto y sin regla nueva. Cuando llegue GF-e, el abordaje de §7.2 («se te acerca el primer día») la sustituye **ese día**, y la línea del alba queda solo para quien no se acerca (los críos, o si tu persona está en cama). Necesita F1 arreglado antes (los nombres en la copia del día vivido).
+- **P1687 · «Come con ellos» en la ficha de la casa que acoge: sí, ahora.** En `despensa <casa>` (y en la ficha de la casa de `gente`), mientras haya huéspedes y durante el primer año tras darles sitio en esa casa: «Come con ellos: Aetura y sus dos hijos (de fuera, desde la primavera).». Si la casa va en escasez, la línea va junto a su estado de la despensa. Es lo que pedía Uxía para unir la llegada con la despensa: la causa del «se acaba a finales de noviembre» queda escrita al lado. Solo es texto y no tiene criterio, aparte del caso «se ve» con `llegada.txt` [→ IRIA, la frase].
+- **P1688 · «Busca dónde quedarse»: la frecuencia se queda, el motivo se lee de su vida.** Que sea casi la mitad es correcto. Es la salida de base, sin causa contada (§3.2), y bajarla iría contra GF1 y GF10. Lo soso es que no cuenta nada. Antes de decir «Busca dónde quedarse.», el texto mira **hechos reales de quien llega** y dice el primero que se cumpla, sin regla nueva ni azar:
+  1. Enviudó en los últimos 3 años (`partners_of`): «Se quedó viuda y allí no tiene casa.»
+  2. Tiene tres o más hermanos vivos del mismo sexo en su castro: «Son muchos hermanos y allí no hay tierra para todos.»
+  3. Tiene 25 años o más, sin pareja y sin padres vivos: «Ya no le queda nadie allí.»
+  4. Si no se cumple ninguno, «Busca dónde quedarse.», como hoy.
+
+  La ficha lo dice en pasado, como H-F3. La causa del suceso sigue siendo «sin causa» (GF7 no cambia) y el motivo sale de su vida, así que siempre es verdad. [→ IRIA: si los motivos y las edades son de su tiempo, y las frases.] **Medida sin juzgar** (en GF7): qué parte de las «sin causa» se queda en «Busca dónde quedarse»; se espera menos de la mitad.
+- **P1689 · GF3 (2,11 frente a ≥ 2,5): se mide con más partidas y se juzga con su intervalo; no se toca ningún dato.** 19 frente a 9 son muy pocos casos: con esa muestra, la razón está entre más o menos 1 y 4,6, así que 2,11 no dice si cumple. Además, no hay palanca limpia: `llegada_empuje_hambre` ya está en el techo de su rango (6) y la cuenta de servilleta da ≈ 2,8. **Antía:** 600 años malos frente a 600 normales (el segundo año agrícola entero, como ahora), juzgados como `judge_share` pero para la razón de dos tasas (intervalo al 95 %): cumple si la razón medida es ≥ 2,5; AVISO si queda por debajo pero el intervalo llega a 2,5; NO CUMPLE si el intervalo entero queda por debajo. Que la herramienta diga también **cuántos sorteos del mes no se hicieron porque ya había una petición esperando** (en años malos y en normales): si con 600 no cumple y es por ese tope, la palanca es un cambio de regla y vuelve a mí. Lo que se probaría: que en un año malo de toda la comarca puedan esperar dos a la vez. No se baja el objetivo: un año de hambre tiene que notarse.

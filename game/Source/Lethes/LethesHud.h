@@ -9,11 +9,13 @@
 // round its middle, projected with the camera; a hut, a disc of its diameter. People win over animals and
 // animals over huts (they stand inside the huts' discs).
 // The keys of the gestor's panels (menus.md 12): C castro, J assembly, N zones, R chronicle, Esc closes; in
-// Una vida, Q the wheel, F follow the task (seguir) and 1-3 the answer of who came up.
+// Una vida, Q the wheel, F follow the task (seguir), 1-6 the answers and choices of the band, E talk to whom she looks
+// at and V from her eyes to over her shoulder (ALethesCameraPawn::Embody).
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "InputCoreTypes.h"
 
 #include "GalSimTypes.h"
 
@@ -122,8 +124,8 @@ private:
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
-	double NextLookAt = 0.0; // when to see again that nothing hides her
-	int32 LivedPerson = 0; // in Una vida, whom the camera went to (until the first person of U4a)
+	FKey TourKey = EKeys::Invalid; // held by the tour ("tecla:W:2")
+	double TourKeyUntil = 0.0;
 	bool bInfoDecided = false;
 	TArray<FString> TourSteps;
 	int32 TourStep = -1; // the step shown; -1 before the first

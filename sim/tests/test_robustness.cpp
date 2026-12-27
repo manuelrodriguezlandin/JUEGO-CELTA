@@ -33,6 +33,8 @@
 #include "galsim/mountain.hpp"
 #include "galsim/names.hpp"
 #include "galsim/orders.hpp"
+#include "galsim/outside.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/random.hpp"
 #include "galsim/scenario.hpp"
 #include "galsim/sites.hpp"
@@ -780,6 +782,78 @@ TEST_CASE("Corrupt food blocks with the barter are rejected or still run (E3, ec
         CHECK(target.days_elapsed() > 0);
     }
     MESSAGE("corrupt food blocks with the barter: " << rejected << " of 150 rejected");
+    CHECK(rejected > 0);
+}
+
+TEST_CASE("Corrupt food blocks with the E4 are rejected or still run (E4a, ADR 0092)") {
+    // A gift of barley to Meira at the autumn assembly (the founding of the
+    // text: the neighbours on), saved the year after: section 6 of the food
+    // and the events 104-107 in the log.
+    FoundingOptions options;
+    options.trade = true;
+    options.neighbours = true;
+    options.conflicts = true;
+    options.prestige = true;
+    options.outside = true;
+    FoundingSetup setup = create_founding(5, from_bce(300), GALSIM_DATA_DIR, options);
+    REQUIRE_MESSAGE(setup, setup.error);
+    World& original = *setup.world;
+    while (!(setup.assembly->is_assembly_day(original, setup.founded, original.days_elapsed() + 1) &&
+             season_of(date_from_days(original.config().start_year, original.days_elapsed() + 1).day_of_year) == Season::Autumn)) {
+        original.step_days(1);
+    }
+    OrderRequest r;
+    r.day = original.days_elapsed() + 1;
+    r.kind = order_kind::kGiveOut;
+    r.target = setup.founded;
+    r.params = {outside_code::kGift, 1, outside_value::basket(trade_good::kBarley, 40), 1};
+    REQUIRE(original.submit_order(r) != kNoOrder);
+    original.step_days(120);
+    const std::vector<std::byte> save = original.save();
+    const std::string name(setup.food->name());
+    std::vector<std::byte> tag(4 + name.size());
+    put_le(tag, 0, name.size(), 4);
+    for (std::size_t i = 0; i < name.size(); ++i) tag[4 + i] = static_cast<std::byte>(name[i]);
+    const auto found = std::search(save.begin(), save.end(), tag.begin(), tag.end());
+    REQUIRE(found != save.end());
+    const std::size_t at_size = static_cast<std::size_t>(found - save.begin()) + tag.size();
+    const std::size_t blob = at_size + 8;
+    const auto size = static_cast<std::size_t>(get_u64(save, at_size));
+    REQUIRE(blob + size <= save.size());
+    const auto refused = [](const std::vector<std::byte>& bad) {
+        World target = castro_world(0);
+        const std::uint64_t before = target.state_hash();
+        if (target.load(std::span<const std::byte>(bad))) return false;
+        CHECK(target.state_hash() == before);
+        return true;
+    };
+    // Section 6 is the last: the flag, the count and what came back (one castro).
+    const std::size_t section6 = blob + size - 13;
+    std::vector<std::byte> bad = save;
+    bad[section6] = std::byte{2};  // an unknown flag
+    CHECK(refused(bad));
+    bad = save;
+    bad[blob + size - 1] = std::byte{0x80};  // what came back, negative
+    CHECK(refused(bad));
+    Rng rng(92);
+    int rejected = 0;
+    for (int i = 0; i < 150; ++i) {
+        bad = save;
+        // Half of the mutations in the E4's part, half anywhere in the food's block.
+        const std::size_t from = i % 2 == 0 ? section6 - 1 : blob;
+        const auto at = static_cast<std::size_t>(rng.uniform_int(static_cast<std::int64_t>(from), static_cast<std::int64_t>(blob + size) - 1));
+        bad[at] ^= std::byte{static_cast<unsigned char>(1U << rng.uniform_int(0, 7))};
+        INFO("mutation " << i << " at byte " << at);
+        if (refused(bad)) {
+            ++rejected;
+            continue;
+        }
+        World target = castro_world(0);
+        REQUIRE(target.load(std::span<const std::byte>(bad)));
+        target.step_days(30);
+        CHECK(target.days_elapsed() > 0);
+    }
+    MESSAGE("corrupt food blocks with the E4: " << rejected << " of 150 rejected");
     CHECK(rejected > 0);
 }
 

@@ -85,7 +85,7 @@ std::string TextGame::arrival_from(const Arrival& a, bool game_voice) const {
 std::string TextGame::arrival_house(PersonId host) const {
     if (host == kNobody) return "una casa";
     const PersonId head = house_head(host);
-    return "la casa de " + plain_name(head != kNobody ? head : host);
+    return "la casa de " + name_of(head != kNobody ? head : host);  // F3 (QA mesa-fuera): with the number if repeated
 }
 
 std::string TextGame::arrival_cause_words(const Arrival& a) const {
@@ -95,7 +95,7 @@ std::string TextGame::arrival_cause_words(const Arrival& a) const {
         case kRuinedFire: return "El fuego del monte llegó a sus tierras y dicen que lo han perdido casi todo.";
         case kDispute: return "Cuentan que ha roto con los suyos y no puede volver.";
         case kKin:
-            if (a.host != kNobody) return "Aquí vive su " + herd_kin(a.members.front(), a.host) + ", " + plain_name(a.host) + ".";
+            if (a.host != kNobody) return "Aquí vive su " + herd_kin(a.members.front(), a.host) + ", " + name_of(a.host) + ".";
             return "Busca dónde quedarse.";
         default: return "Busca dónde quedarse.";
     }
@@ -120,7 +120,7 @@ std::string TextGame::arrival_group_words(const Arrival& a) const {
         case kCouple: {
             if (partner == kNobody) return {};
             const bool wife = all[partner - 1].sex == Sex::Female;
-            return std::string(wife ? ", con su mujer, " : ", con su marido, ") + plain_name(partner) +
+            return std::string(wife ? ", con su mujer, " : ", con su marido, ") + name_of(partner) +
                    (children.empty() ? std::string() : std::string(", y sus hijos"));
         }
         case kMother: {
@@ -139,7 +139,7 @@ std::string TextGame::arrival_group_words(const Arrival& a) const {
 }
 
 std::string TextGame::arrival_who(const Arrival& a) const {
-    return plain_name(a.members.front());
+    return name_of(a.members.front());  // F3: «Aetura [152]» while another Aetura lives here
 }
 
 std::string TextGame::arrival_line(const Event& e) const {
@@ -170,10 +170,10 @@ std::string TextGame::arrival_line(const Event& e) const {
             const std::string relation = "su " + herd_kin(a->members.front(), kin);
             if (a->members.size() == 1) {
                 return who + ", que se ha quedado sin padre ni madre en el castro viejo, viene a vivir con " + relation + ", " +
-                       plain_name(kin) + ", a " + arrival_house(kin) + ".";
+                       name_of(kin) + ", a " + arrival_house(kin) + ".";
             }
             return who + " y sus hermanos, que se han quedado sin padre ni madre en el castro viejo, vienen a vivir con " +
-                   relation + ", " + plain_name(kin) + ", a " + arrival_house(kin) + ".";
+                   relation + ", " + name_of(kin) + ", a " + arrival_house(kin) + ".";
         }
         case event_kind::kArrivalDecided: {
             const std::uint8_t what = arrival_value::what_of(e.value);
@@ -193,15 +193,15 @@ std::string TextGame::arrival_line(const Event& e) const {
                    arrival_house(static_cast<PersonId>(e.object)) + ".";
         }
         case event_kind::kArrivalProvision: {
-            // P1658: what the house that took them in gives the new house. [→ IRIA] the three lines.
+            // P1658: what the house that took them in gives the new house (Iria, 26-12, ADR 0091).
             const std::string host = arrival_house(static_cast<PersonId>(e.object));
             const std::string cap = host.empty() ? host : std::string(1, static_cast<char>(host[0] - 'a' + 'A')) + host.substr(1);
             if (arrival_value::provision_gift_of(e.value) > 0) {
                 if (arrival_value::provision_full_of(e.value)) return cap + " les da para pasar hasta la siega.";
-                return cap + " les da lo que puede; no les llega para la siega.";
+                return cap + " les da lo que puede, pero no les llega hasta la siega.";
             }
             if (arrival_value::provision_days_of(e.value) > 0) {
-                return cap + " no puede darles nada más: empiezan con lo que les queda de lo que traían.";
+                return cap + " no puede darles nada: empiezan con lo que les queda de lo que traían.";
             }
             return cap + " no puede darles nada: empiezan sin nada.";
         }
@@ -218,6 +218,15 @@ std::string TextGame::arrival_line(const Event& e) const {
         }
         default: return {};
     }
+}
+
+// P1658 (Iria, 26-12): the seed of the first field given without food, a line before the food's.
+std::string TextGame::arrival_seed_line(const Event& e) const {
+    if (e.kind != event_kind::kArrivalProvision || arrivals_ == nullptr || !arrivals_->enabled()) return {};
+    if (!arrival_value::provision_seed_of(e.value) || arrival_value::provision_gift_of(e.value) > 0) return {};
+    const std::string host = arrival_house(static_cast<PersonId>(e.object));
+    if (host.empty()) return {};
+    return std::string(1, static_cast<char>(host[0] - 'a' + 'A')) + host.substr(1) + " les da la simiente de su primer campo.";
 }
 
 // The ficha (§15.1): «Vino {de_donde} {cuando}. {causa} Lo acogió {casa}.»
@@ -238,7 +247,7 @@ std::string TextGame::arrival_card_line(PersonId id) const {
     if (id != lead) {
         const std::string kin = herd_kin(id, lead);
         return "Vino " + arrival_from(*a, true) + " " + cuando + " con " + (kin.empty() ? std::string() : "su " + kin + ", ") +
-               plain_name(lead) + ".";
+               name_of(lead) + ".";
     }
     // Who leads them: the cause in the past.
     std::string cause;
@@ -248,7 +257,7 @@ std::string TextGame::arrival_card_line(PersonId id) const {
         case kRuinedFire: cause = "El fuego del monte les había quemado casi todo."; break;
         case kDispute: cause = "Contaban que había roto con los suyos."; break;
         case kKin:
-            cause = a->host != kNobody ? "Aquí vivía su " + herd_kin(lead, a->host) + ", " + plain_name(a->host) + "."
+            cause = a->host != kNobody ? "Aquí vivía su " + herd_kin(lead, a->host) + ", " + name_of(a->host) + "."
                                        : "Buscaba dónde quedarse.";
             break;
         default: cause = "Buscaba dónde quedarse."; break;
@@ -314,6 +323,9 @@ void TextGame::show_arrivals(std::ostream& out) const {
     std::vector<PersonId> foreign;
     for (const Newcomer& n : arrivals_->newcomers()) {
         const Person& p = world_.people().all()[n.person - 1];
+        // F6 (QA mesa-fuera): until the assembly votes, only under «Esperan la asamblea».
+        const Arrival* a = arrivals_->arrival_of(n.person);
+        if (a != nullptr && a->state == kWaiting) continue;
         if (!p.is_dead() && p.home == castro_ && arrivals_->foreign(n.person, today)) foreign.push_back(n.person);
     }
     if (!foreign.empty()) {

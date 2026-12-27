@@ -132,7 +132,41 @@ bool FLethesInterior::Load(const FString& Path)
 			Row.bUnderRoof = Row.Mesh.Contains(TEXT("_Hollin")) || Row.Mesh.Contains(TEXT("_Colgadero"));
 			Row.bDoor = Row.Mesh.Contains(TEXT("_Puerta"));
 			Row.bHearth = Row.Mesh.Contains(TEXT("_Lar_"));
+			// The beds and their cover give way at night to the beds with their sleepers (3.33).
+			const bool bBeds = Row.Mesh.EndsWith(TEXT("_Yacijas"));
+			Row.bEmptyBeds = bBeds || Row.Mesh == TEXT("SM_Piel_Lecho");
 			(bSmall ? Small : Large).Add(Row);
+			if (bBeds)
+			{
+				Row.Mesh += TEXT("_Durmiendo");
+				Row.States = static_cast<uint8>(1 << static_cast<int32>(ELethesInside::Night));
+				Row.bEmptyBeds = false;
+				Row.bSleepers = true;
+				(bSmall ? Small : Large).Add(Row);
+			}
+		}
+		const TSharedPtr<FJsonObject>* Places = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Seats = nullptr;
+		if (!Root->TryGetObjectField(TEXT("sitios"), Places) || !(*Places)->TryGetArrayField(bSmall ? TEXT("D4") : TEXT("D5"), Seats))
+		{
+			return false;
+		}
+		for (const TSharedPtr<FJsonValue>& Value : *Seats)
+		{
+			const TSharedPtr<FJsonObject> Record = Value.IsValid() ? Value->AsObject() : TSharedPtr<FJsonObject>();
+			const TSharedPtr<FJsonObject>* Placed = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Place = nullptr;
+			FLethesInsideSpot Spot;
+			FString Gesture;
+			double Yaw = 0.0;
+			if (!Record.IsValid() || !Record->TryGetStringField(TEXT("gesto"), Gesture) || !Record->TryGetObjectField(TEXT("unreal"), Placed) ||
+				!(*Placed)->TryGetArrayField(TEXT("ubicacion_cm"), Place) || !ReadVector(*Place, Spot.PlaceCm) || !(*Placed)->TryGetNumberField(TEXT("yaw"), Yaw))
+			{
+				return false;
+			}
+			Spot.Gesture = FName(*Gesture);
+			Spot.YawDeg = static_cast<float>(Yaw);
+			(bSmall ? SmallSpots : LargeSpots).Add(Spot);
 		}
 	}
 	const TSharedPtr<FJsonObject>* States = nullptr;

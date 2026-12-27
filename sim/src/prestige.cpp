@@ -413,7 +413,7 @@ void PrestigeSystem::apply_today(World& world) {
         if (cause < prestige_code::kAccountCauses) c->account[cause] -= amount;
         // A loss (the fire, the avoidable hunger) or a gain (E2d, 12), not a spending.
         if (cause != prestige_code::kBurnEscaped && cause != prestige_code::kAvoidableHunger &&
-            cause != prestige_code::kTurnedAway && amount > 0) {
+            cause != prestige_code::kTurnedAway && cause != prestige_code::kHoarding && amount > 0) {
             c->spent += amount;
         }
         if (cause == prestige_code::kCommanded) ++c->commands;

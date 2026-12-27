@@ -282,7 +282,7 @@ void ALethesCameraPawn::OnMove(const FInputActionValue& Value)
 void ALethesCameraPawn::OnZoom(const FInputActionValue& Value)
 {
 	const float Notches = Value.Get<float>();
-	if (Notches == 0.0f)
+	if (Notches == 0.0f || EmbodiedId != 0)
 	{
 		return;
 	}
@@ -299,6 +299,10 @@ void ALethesCameraPawn::OnTurn(const FInputActionValue& Value)
 
 void ALethesCameraPawn::OnOrbitStarted(const FInputActionValue& Value)
 {
+	if (EmbodiedId != 0)
+	{
+		return;
+	}
 	bOrbiting = true;
 	bHasLastMouse = false;
 	OrbitPivot = Pivot();
@@ -379,6 +383,11 @@ void ALethesCameraPawn::Tick(float DeltaSeconds)
 	else if (!bMappingAdded)
 	{
 		AddMappingContext();
+	}
+	if (EmbodiedId != 0)
+	{
+		TickBody(DeltaSeconds);
+		return;
 	}
 
 	// Move on the plan, faster the higher it is.

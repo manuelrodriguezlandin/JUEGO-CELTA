@@ -1383,6 +1383,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                "  ofrecer <casa> <cuánto> <cosa> por <cuánto> <cosa> · tantear <casa> <cuánto> <cosa> por <cosa>\n"
                "                         cambiar con otra casa (kilos de grano o cabezas); «tantear» pregunta qué os darían\n"
                "  aceptar · rechazar     la contraoferta que te han hecho hoy\n"
+               "  trueque                lo que se suele dar en el castro\n"  // M4 [→ IRIA]
             << (options_.details ? "  guardar · cargar · huella · fin\n" : "  guardar · cargar · fin\n");  // QA 0082 (6)
         return true;
     }
@@ -1724,6 +1725,10 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
     }
     if (vida() && command == "mesa") {
         show_table(rest, out);
+        return true;
+    }
+    if (vida() && command == "trueque") {
+        show_trade(out);  // M4 (QA mesa-fuera, §17.7): what is usually given, read only, as in El común
         return true;
     }
     if (vida() && (command == "perseguir" || command == "encuentro")) {

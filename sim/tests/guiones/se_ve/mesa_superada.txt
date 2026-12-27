@@ -1,0 +1,10 @@
+# M1 (QA mesa-fuera): la contraoferta de Burnus no sigue en pie tras otra vuelta con su casa ni
+# tras «Lo dejamos aquí» (semilla 5, Una vida). Antes, «aceptar» cerraba la vieja: una vaca por una oveja.
+elegir 1
+dias 1
+ofrecer Burnus 1 vaca por 3 oveja
+ofrecer Burnus 1 cabra por 20 mijo
+ofrecer Burnus 1 cerdo por 10 escanda
+ofrecer Burnus 1 cerdo por 10 cebada
+aceptar
+fin

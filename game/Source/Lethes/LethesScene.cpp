@@ -264,6 +264,10 @@ void ALethesScene::FindMannequin()
 		WalkAnim = FindByName<UAnimSequence>(Assets, {TEXT("MM_Walk_Fwd"), TEXT("MF_Unarmed_Walk_Fwd"), TEXT("MM_Unarmed_Walk_Fwd")});
 		WalkAnim = WalkAnim != nullptr ? WalkAnim.Get() : FindByParts<UAnimSequence>(Assets, {TEXT("Walk"), TEXT("Fwd")});
 	}
+	if (RunAnim == nullptr)
+	{
+		RunAnim = FindByName<UAnimSequence>(Assets, {TEXT("MF_Unarmed_Jog_Fwd"), TEXT("MM_Run_Fwd")});
+	}
 	if (FemaleMesh == nullptr)
 	{
 		FemaleMesh = MaleMesh;
@@ -418,7 +422,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 	}
 	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
 	{
-		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, Places);
+		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, bNewPhase, Places);
 	}
 	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
@@ -446,13 +450,13 @@ void ALethesScene::Tick(float DeltaSeconds)
 		{
 			if (ALethesHut* Hut = Pair.Value.Get())
 			{
-				Hut->ShowInside(Inside, LivedIn.Contains(Pair.Key), Eyes, Seconds);
+				Hut->ShowInside(Inside, LivedIn.Contains(Pair.Key), AsleepIn.Contains(Pair.Key), Eyes, Seconds);
 				EyesIn = Hut->Contains(Eyes) ? Inside : EyesIn;
 			}
 		}
 		if (Sample != nullptr)
 		{
-			Sample->ShowInside(SampleState, true, Eyes, Seconds);
+			Sample->ShowInside(SampleState, true, true, Eyes, Seconds);
 			EyesIn = Sample->Contains(Eyes) ? SampleState : EyesIn;
 		}
 		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
@@ -462,6 +466,21 @@ void ALethesScene::Tick(float DeltaSeconds)
 			const bool bNightEye = EyesIn == ELethesInside::Night;
 			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
 		}
+	}
+	if (DayLight != nullptr && ALethesPerson::Rhythm.bCamera)
+	{
+		const FVector& Eyes = ALethesPerson::Rhythm.CameraLocation;
+		const auto Holds = [&Eyes](const ALethesHut* Hut) { return Hut != nullptr && Hut->Contains(Eyes); };
+		bool bIndoors = Holds(Sample);
+		for (const TPair<int32, TObjectPtr<ALethesHut>>& Pair : Huts)
+		{
+			bIndoors = bIndoors || Holds(Pair.Value);
+		}
+		for (const FTransform& Old : OldHouses)
+		{
+			bIndoors = bIndoors || (FVector::Dist2D(Old.GetLocation(), Eyes) < 260.0 && FMath::Abs(Eyes.Z - Old.GetLocation().Z) < 350.0);
+		}
+		DayLight->Attend(Eyes, bIndoors, DeltaSeconds);
 	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).
 	const bool bPausedNow = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
@@ -672,8 +691,68 @@ FVector ALethesScene::HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVecto
 	return FVector(OutCentre.X, OutCentre.Y, 24260.0);
 }
 
+FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, const FGalSimSnapshot& Snapshot, bool bHome, TOptional<float>& OutYaw) const
+{
+	using namespace LethesSceneRules;
+	FVector2D Centre;
+	float Diameter = 0.0f;
+	const FVector At = HomeOf(Person.SleepsInWork, Snapshot, Centre, Diameter);
+	const TObjectPtr<ALethesHut>* Found = Huts.Find(Person.SleepsInWork);
+	const ALethesHut* Hut = Found != nullptr ? Found->Get() : nullptr;
+	if (Hut == nullptr)
+	{
+		return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0));
+	}
+	const FTransform& Plan = Hut->GetActorTransform();
+	if (Hut->WorkType != FName(TEXT("cabana_perecedera")))
+	{
+		// Nobody stands under the branches of a shelter: asleep in it, or by its mouth.
+		if (bHome)
+		{
+			return At;
+		}
+		const FVector Mouth = Plan.TransformPosition(FVector(Diameter * 0.5 + 180.0, 0.0, 0.0));
+		return Around(FVector2D(Mouth.X, Mouth.Y), Mouth.Z, SeedOf(Person.Id, Home), 0.0, 130.0);
+	}
+	// By the fire first, then the loom, the quern and the bench (before it, standing: no sitting gesture yet).
+	int32 Turn = 0;
+	for (const FGalSimPerson& Other : Snapshot.People)
+	{
+		Turn += Other.SleepsInWork == Person.SleepsInWork && Other.Id < Person.Id ? 1 : 0;
+	}
+	static const FName Bed(TEXT("dormir"));
+	static const FName Bench(TEXT("sentarse_banco"));
+	static const FName Fire(TEXT("sentarse_fuego"));
+	const bool bSmall = ALethesHut::IsSmall(Diameter);
+	TArray<const FLethesInsideSpot*> Order;
+	for (const int32 Pass : {0, 1, 2})
+	{
+		for (const FLethesInsideSpot& Spot : FLethesInterior::Get().Spots(bSmall))
+		{
+			const int32 Rank = Spot.Gesture == Fire ? 0 : Spot.Gesture == Bench ? 2 : 1;
+			if (Spot.Gesture != Bed && Rank == Pass)
+			{
+				Order.Add(&Spot);
+			}
+		}
+	}
+	if (Order.Num() == 0)
+	{
+		return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0));
+	}
+	const FLethesInsideSpot& Spot = *Order[Turn % Order.Num()];
+	const double Scale = Diameter / (bSmall ? 400.0 : 500.0);
+	FVector Place(Spot.PlaceCm.X * Scale, Spot.PlaceCm.Y * Scale, 0.0);
+	if (Spot.Gesture == Bench)
+	{
+		Place += FRotator(0.0, Spot.YawDeg, 0.0).Vector() * 50.0;
+	}
+	OutYaw = static_cast<float>(Plan.Rotator().Yaw + Spot.YawDeg);
+	return Plan.TransformPosition(Place);
+}
+
 FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
-	const FLethesPlaces& Places, FName& OutArea) const
+	const FLethesPlaces& Places, FName& OutArea, TOptional<float>& OutYaw) const
 {
 	using namespace LethesSceneRules;
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
@@ -701,16 +780,13 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 					FVector2D Centre;
 					float Diameter = 0.0f;
 					const FVector At = HomeOf(Other.SleepsInWork, Snapshot, Centre, Diameter);
-					return Around(Centre, At.Z, SeedOf(Person.Id, Home), 0.0, FMath::Max(Diameter * 0.3, 60.0));
+					return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0)); // not on the hearth
 				}
 			}
 		}
 		if (Person.SleepsInWork != 0)
 		{
-			FVector2D Centre;
-			float Diameter = 0.0f;
-			const FVector At = HomeOf(Person.SleepsInWork, Snapshot, Centre, Diameter);
-			return Around(Centre, At.Z, SeedOf(Person.Id, Home), 0.0, FMath::Max(Diameter * 0.3, 60.0));
+			return HomeSpot(Person, Snapshot, bHome, OutYaw);
 		}
 		if (Person.Housing == EGalSimHousing::OldCastro)
 		{
@@ -762,8 +838,49 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 	return FVector(0.0, 0.0, 24260.0);
 }
 
+int32 ALethesScene::SpeakerOf(const FGalSimLife& Life)
+{
+	int32 Who = 0;
+	if (!Life.bActive || Life.bChoosing)
+	{
+		return 0;
+	}
+	for (const FGalSimApproach& Approach : Life.Approaches)
+	{
+		Who = Approach.AnswerNumbers.Num() > 0 || Approach.bCuts ? Approach.Who : Who;
+	}
+	for (const FGalSimTalk& Talk : Life.Talks)
+	{
+		Who = Who == 0 && Talk.Slot == Life.Slot && Talk.AnswerNumbers.Num() > 0 ? Talk.Who : Who;
+	}
+	return Who;
+}
+
+void ALethesScene::BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, const FLethesPlaces& Places)
+{
+	const int32 Who = SpeakerOf(Snapshot.Life);
+	const int32 Before = bNewSlot ? 0 : Talker;
+	Talker = Who != 0 ? Who : Before; // once answered she stays until the slot ends
+	const TObjectPtr<ALethesPerson>* Her = People.Find(Snapshot.Life.Person);
+	const TObjectPtr<ALethesPerson>* Other = Talker != 0 ? People.Find(Talker) : nullptr;
+	if (Talker == Before || Her == nullptr || Her->Get() == nullptr || Other == nullptr || Other->Get() == nullptr || Talker == Snapshot.Life.Person)
+	{
+		return;
+	}
+	const double Yaw = ALethesPerson::Rhythm.CameraForward.Rotation().Yaw;
+	TalkerAt = Her->Get()->PlaceBeside(Yaw, 170.0);
+	Other->Get()->SetAsleep(false);
+	Other->Get()->SetFacing(static_cast<float>((Her->Get()->GetActorLocation() - TalkerAt).Rotation().Yaw));
+	Other->Get()->GoTo(TalkerAt, LethesSceneRules::Croa, true, false, Places);
+	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
+	if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
+	{
+		Pawn->LookTo(Talker);
+	}
+}
+
 void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay,
-	const FLethesPlaces& Places)
+	bool bNewPhase, const FLethesPlaces& Places)
 {
 	const bool bFast = FastForward();
 	// "Until the next warning": only the sun moves (P1036); everyone is put in her place.
@@ -782,6 +899,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		}
 	}
 	TSet<int32> Seen;
+	AsleepIn.Reset();
 	for (const FGalSimPerson& Person : Snapshot.People)
 	{
 		Seen.Add(Person.Id);
@@ -801,6 +919,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			Body.Mesh = Person.bMale ? MaleMesh.Get() : FemaleMesh.Get();
 			Body.Idle = IdleAnim;
 			Body.Walk = WalkAnim;
+			Body.Run = RunAnim;
 			Body.WalkAnimCmPerSecond = WalkAnimCmPerSecond;
 			if (Body.Mesh != nullptr)
 			{
@@ -818,13 +937,29 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FGalSimSlot* Evening = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 		const bool bHome = bNight && !(Evening != nullptr && Gestures.AwakeAtNightFor(Evening->ActivityLabel));
 		FName Area;
-		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Area);
+		TOptional<float> Yaw;
+		if (bLife && Person.Id == Talker && !bNewPhase && !bNewDay)
+		{
+			continue; // in front of the one led, talking
+		}
+		const bool bAsleep = bHome && (Person.SleepsInWork != 0 || Person.Housing == EGalSimHousing::OldCastro) && !Actor->IsLed();
+		Actor->SetAsleep(bAsleep);
+		if (bAsleep && Person.SleepsInWork != 0)
+		{
+			AsleepIn.Add(Person.SleepsInWork);
+		}
+		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Area, Yaw);
+		Actor->SetFacing(Yaw);
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
-		Actor->GoTo(Target, Area, bUntilWarning || (bLife && bFar), bFast && bFar, Places);
+		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay : bFar)), bFast && bFar, Places);
 		FString Object;
 		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object));
 		Actor->SetTool(Object);
+	}
+	if (bLife)
+	{
+		BringTalker(Snapshot, bNewPhase || bNewDay, Places);
 	}
 	// The dead and those who left go (the core keeps them; the scene draws the living of the castro).
 	TArray<int32> Gone;

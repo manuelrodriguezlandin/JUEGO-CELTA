@@ -638,10 +638,11 @@ void FGalSimWorker::RunCommands()
 		Word = Word.ToLower();
 		// The words of galsim_texto that move the time or end or swap the game. In Una vida
 		// (block 5) the time moves slot by slot with the player's own words ("seguir",
-		// "dormir", "esperar"...), and "llevar" chooses who she is; days at a time do not.
+		// "dormir", "esperar"...), or by days («dias», which stops by itself when something happens to her),
+		// and "llevar" chooses who she is.
 		static const TCHAR* const TimeWords[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("seguir"), TEXT("estacion"),
 			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("llevar"), TEXT("guardar")};
-		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("dias"), TEXT("semana"), TEXT("estacion"),
+		static const TCHAR* const LifeRefused[] = {TEXT("dia"), TEXT("semana"), TEXT("estacion"),
 			TEXT("fin"), TEXT("salir"), TEXT("cargar"), TEXT("guardar"), TEXT("soltar")};
 		bool bRefused = Word.IsEmpty();
 		if (bLife)
@@ -1419,6 +1420,14 @@ void FGalSimWorker::PublishLife(FGalSimSnapshot& Snapshot)
 		}
 	}
 
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		const FString Words = LifeText(GALSIM_LIFE_TEXT_LOOKED, static_cast<uint32>(Person.Id));
+		if (!Words.IsEmpty())
+		{
+			Out.LookedAt.Add(Person.Id, Words);
+		}
+	}
 	for (uint32 Index = 0; Index < Life.approaches; ++Index)
 	{
 		galsim_approach In;

@@ -69,6 +69,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Lethes|Mannequin")
 	TObjectPtr<UAnimSequence> WalkAnim;
 
+	UPROPERTY(EditAnywhere, Category = "Lethes|Mannequin")
+	TObjectPtr<UAnimSequence> RunAnim;
+
 	// The pace of the walk animation at scale 1 (the mannequin's walk, about 1.5 m/s; to measure on the PC).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Mannequin")
 	float WalkAnimCmPerSecond = 150.0f;
@@ -98,7 +101,7 @@ private:
 	void FindMannequin();
 	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
 	// Phase: 0-2 the slot, 3 the night (P1318: everyone home but the watch). SlotShare: how far into it.
-	void SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay, const FLethesPlaces& Places);
+	void SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay, bool bNewPhase, const FLethesPlaces& Places);
 	// The clock and the camera for every person this frame (ALethesPerson::Rhythm), and DU3a in the middle
 	// of each slot at x1.
 	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
@@ -109,7 +112,12 @@ private:
 	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
 	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
-		const FLethesPlaces& Places, FName& OutArea) const;
+		const FLethesPlaces& Places, FName& OutArea, TOptional<float>& OutYaw) const;
+	// Who speaks to the person led in this slot (an approach or a chat with answers); 0 nobody.
+	static int32 SpeakerOf(const FGalSimLife& Life);
+	void BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, const FLethesPlaces& Places);
+	// At home in a hut of the croa: a spot of its inside, one for each of the house; by a shelter, outside its door.
+	FVector HomeSpot(const FGalSimPerson& Person, const FGalSimSnapshot& Snapshot, bool bHome, TOptional<float>& OutYaw) const;
 	FVector HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVector2D& OutCentre, float& OutDiameter) const;
 	bool FastForward() const;
 	UAnimSequence* GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare, bool bMinding,
@@ -122,6 +130,9 @@ private:
 	UPROPERTY()
 	TMap<int32, TObjectPtr<ALethesHut>> Huts; // by work id
 
+	int32 Talker = 0;     // in Una vida, who came to talk to her in this slot: in front of her
+	FVector TalkerAt = FVector::ZeroVector;
+	TSet<int32> AsleepIn; // works where somebody sleeps now (SyncPeople)
 	TSet<int32> LivedIn; // works where somebody sleeps (SyncHuts)
 	TMap<int32, int32> LivedSince; // by work: the first day somebody slept there (the smoke of its hearth)
 

@@ -935,8 +935,8 @@ def check_assembly(rel, records: list, errors: list[str]) -> None:
 
 def check_proposal(where, rec, errors: list[str], kinds: set[int]) -> None:
     code = rec.get("codigo")
-    if not is_int(code) or not (100 <= code <= 112 or code == 114):
-        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112, 114)")
+    if not is_int(code) or not (100 <= code <= 112 or code in (114, 115)):
+        errors.append(f"{where}: 'codigo' debe ser un tipo de propuesta (100-112, 114, 115)")
     elif code in kinds:
         errors.append(f"{where}: 'codigo' repetido")
     else:
@@ -1178,6 +1178,26 @@ FOOD_PARAMETERS = {
     "paciencia_base": ("vueltas", 1, 10, "int"), "paciencia_min": ("vueltas", 1, 10, "int"),
     "paciencia_max": ("vueltas", 1, 10, "int"), "palabra_paciencia_nivel": ("nivel", 0, 10, "int"),
     "espera_trueque_vida_dias": ("dias", 0, 365, "int"),
+    # E4a (economia.md §18-§19, ADR 0092): what the castro gives out.
+    "aporte_tope": ("proporcion", 0, 1, "num"), "encabeza_parte": ("factor", 1, 2, "num"),
+    "aporte_generosa": ("factor", 0.5, 2, "num"), "aporte_celosa": ("factor", 0.5, 2, "num"),
+    "aporte_algo": ("proporcion", 0, 1, "num"), "aporte_mucho": ("proporcion", 0, 1, "num"),
+    "aporte_salida_dias": ("dias", 1, 30, "int"), "aporte_escasez_dias": ("dias", 0, 120, "int"),
+    "aporte_carga_kg": ("kg", 5, 100, "int"), "aporte_cabezas_portador": ("cabezas", 1, 20, "int"),
+    "aporte_portadores_min": ("personas", 1, 10, "int"), "regalo_kcal_persona": ("kcal", 500, 5000, "int"),
+    "regalo_dias_pequeno": ("dias", 0, 30, "int"), "regalo_dias_grande": ("dias", 0, 60, "int"),
+    "regalo_recelo_pequeno": ("recelo", 0, 50, "int"), "regalo_recelo_bueno": ("recelo", 0, 50, "int"),
+    "regalo_recelo_grande": ("recelo", 0, 50, "int"), "regalo_recelo_alto": ("recelo", 0, 100, "int"),
+    "regalo_vuelta_min": ("proporcion", 0, 1, "num"), "regalo_vuelta_max": ("proporcion", 0, 1, "num"),
+    "regalo_vuelta_hambre": ("hambre", 0, 100, "int"), "regalo_vuelta_dias": ("dias", 30, 730, "int"),
+    "regalo_sin_vuelta_recelo": ("recelo", 0, 50, "int"), "banquete_dias": ("dias", 0, 10, "int"),
+    "banquete_dias_castro": ("dias", 0, 10, "int"), "banquete_convidados_max": ("personas", 1, 100, "int"),
+    "banquete_factor": ("factor", 1, 3, "num"), "banquete_parentesco": ("parentesco", 0, 20, "int"),
+    "banquete_mes_desde": ("mes", 1, 12, "int"), "banquete_mes_hasta": ("mes", 1, 12, "int"),
+    "prestigio_regalo_parte_1": ("proporcion", 0, 1, "num"), "prestigio_regalo_parte_2": ("proporcion", 0, 1, "num"),
+    "prestigio_regalo_parte_3": ("proporcion", 0, 1, "num"), "prestigio_regalo_1": ("prestigio", 0, 20, "int"),
+    "prestigio_regalo_2": ("prestigio", 0, 20, "int"), "prestigio_regalo_3": ("prestigio", 0, 20, "int"),
+    "prestigio_regalo_tope": ("prestigio", 0, 50, "int"), "prestigio_regalo_acaparar": ("prestigio", 0, 20, "int"),
 }
 CLIMATE_PARAMETERS = {
     # Twin of kClimateParameters in sim/src/food.cpp.
@@ -1296,7 +1316,13 @@ def check_food(rel, records: list, errors: list[str]) -> None:
                       ("fecha_escasez_desde", "fecha_escasez_hasta"),
                       # E3 (P1123): the need never rises with what a house has (E-M5).
                       ("necesidad_sobra", "necesidad_verde"), ("necesidad_verde", "necesidad_ambar"),
-                      ("necesidad_ambar", "necesidad_rojo")):
+                      ("necesidad_ambar", "necesidad_rojo"),
+                      # E4a (ADR 0092): the ranges of the gifts and the feast.
+                      ("aporte_algo", "aporte_mucho"), ("regalo_dias_pequeno", "regalo_dias_grande"),
+                      ("regalo_recelo_pequeno", "regalo_recelo_bueno"), ("regalo_recelo_bueno", "regalo_recelo_grande"),
+                      ("regalo_vuelta_min", "regalo_vuelta_max"), ("banquete_mes_desde", "banquete_mes_hasta"),
+                      ("prestigio_regalo_parte_1", "prestigio_regalo_parte_2"),
+                      ("prestigio_regalo_parte_2", "prestigio_regalo_parte_3")):
         if low in p and high in p and p[low] > p[high]:
             errors.append(f"{rel}: '{low}' no puede ser mayor que '{high}'")
 

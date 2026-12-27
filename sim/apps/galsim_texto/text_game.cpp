@@ -360,6 +360,10 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeAskOffer) return "Preguntar qué os darían";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
+    // C2 (QA mesa-fuera) [→ IRIA]
+    if (kind == order_kind::kSpeakForArrival) return "Hablar en la asamblea por quien llega";
+    if (kind == order_kind::kArrivalHost) return "Que otra casa acoja a quien llega";
+    if (kind == order_kind::kLifeSpeakFor) return "Tu palabra sobre quien llega";
     return "tipo " + std::to_string(kind);
 }
 
@@ -888,25 +892,40 @@ std::string TextGame::departure_line() const {
 // QA 0082 (6): the number only with --pruebas or when someone else alive in the same castro
 // has the same name (then the commands need it: «encargo 18 ...»; a name alone picks the one
 // of Castrolandín). The same rule as unique_name and said_name (P978).
+// F1 (QA mesa-fuera): whoever arrives at dawn of the day lived (Una vida, «llevar») is only in the
+// copy: the real world names them when it steps that day. The copy names them as the world will (same
+// save, same orders, the naming's own stream), so a name the real world does not have yet comes from
+// the copy, with the copy's people, houses and partners.
 std::string TextGame::name_of(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+    const World* w = &world_;
+    const NamingSystem* naming = naming_;
+    const DemographySystem* demography = demography_;
+    const AgendaSystem* agenda = agenda_;
+    if (name == nullptr && copy_ != nullptr && copy_systems_.naming != nullptr) {
+        name = copy_systems_.naming->name_of(id);
+        w = copy_.get();
+        naming = copy_systems_.naming;
+        demography = copy_systems_.demography;
+        agenda = copy_systems_.agenda;
+    }
     if (name == nullptr) return "Sin nombre [" + std::to_string(id) + "]";
-    const std::span<const Person> all = world_.people().all();
+    const std::span<const Person> all = w->people().all();
     bool twin = options_.details || id > all.size();
     // P1594: in Una vida her own (her house and first-degree family) never carry the number.
-    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size()) {
+    if (!twin && vida() && led_ != kNobody && id != led_ && id <= all.size() && led_ <= all.size()) {
         const Person& q = all[id - 1];
         const Person& me = all[led_ - 1];
         const bool kin = q.mother == led_ || q.father == led_ || me.mother == id || me.father == id ||
                          (q.mother != kNobody && q.mother == me.mother) || (q.father != kNobody && q.father == me.father) ||
-                         (demography_ != nullptr && demography_->partner_of(led_) == id) ||
-                         (agenda_ != nullptr && agenda_->household_of(id) != kNobody && agenda_->household_of(id) == agenda_->household_of(led_));
+                         (demography != nullptr && demography->partner_of(led_) == id) ||
+                         (agenda != nullptr && agenda->household_of(id) != kNobody && agenda->household_of(id) == agenda->household_of(led_));
         if (kin) return name->name;
     }
-    for (const PersonId other : world_.people().living()) {
+    for (const PersonId other : w->people().living()) {
         if (twin) break;
         if (other == id || all[other - 1].home != all[id - 1].home) continue;
-        const PersonalName* theirs = naming_->name_of(other);
+        const PersonalName* theirs = naming->name_of(other);
         twin = theirs != nullptr && theirs->name == name->name;
     }
     return twin ? name->name + " [" + std::to_string(id) + "]" : name->name;
@@ -923,8 +942,23 @@ std::string TextGame::herd_kin(PersonId dead, PersonId heir) const {
     return kin_word(world_.people(), dead, heir);
 }
 
+std::string TextGame::looked_at(PersonId id) const {
+    const People& people = (copy_ != nullptr ? *copy_ : world_).people();
+    if (!vida() || led_ == kNobody || id == led_ || id < 1 || id > people.size() || led_ > people.size()) return {};
+    std::string line = plain_name(id);
+    const DemographySystem* families = copy_ != nullptr && copy_systems_.demography != nullptr ? copy_systems_.demography : demography_;
+    if (families != nullptr && families->partner_of(led_) == id) {
+        line += people.all()[id - 1].sex == Sex::Female ? ", tu mujer" : ", tu marido";
+    } else if (kinship(people, led_, id, Ancestry::kMaxDepth)) {
+        line += ", tu " + kin_word(people, led_, id);
+    }
+    return line;
+}
+
 std::string TextGame::plain_name(PersonId id) const {
     const PersonalName* name = naming_ != nullptr ? naming_->name_of(id) : nullptr;
+    // F1: the arrivals of the day lived are named in the copy only.
+    if (name == nullptr && copy_ != nullptr && copy_systems_.naming != nullptr) name = copy_systems_.naming->name_of(id);
     return name != nullptr ? name->name : "Sin nombre [" + std::to_string(id) + "]";
 }
 
@@ -1231,6 +1265,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kOrphanArrives:
             case event_kind::kArrivalProvision:
                 // ADR 0091 (§7.1, Iria §15.1).
+                if (const std::string seed = arrival_seed_line(e); !seed.empty()) lines.push_back(when + seed);
                 if (const std::string line = arrival_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kMourning: {
@@ -1630,6 +1665,7 @@ void TextGame::report(std::ostream& final_out) {
                 // 0085: acusar, ver-ganado and dejarlo have the theft's own line.
                 // P1443: preguntar too (its line is the one who comes back), save with --pruebas.
                 if (static_cast<std::uint32_t>(e.value) == order_kind::kRaid) break;  // P1412: the house's answer (127) says it
+                if (static_cast<std::uint32_t>(e.value) == order_kind::kAskTrade) break;  // C2: the trade's own line (100/101) says it
                 if (order_kind::is_theft(static_cast<std::uint32_t>(e.value)) &&
                     (static_cast<std::uint32_t>(e.value) != order_kind::kAskAround || !options_.details)) {
                     break;
@@ -1769,6 +1805,12 @@ void TextGame::report(std::ostream& final_out) {
                                          : NewsInfo{n.block};
         li.variant = n.variant;
         tag_from(lines.size() - 1, li);
+    }
+    // E4a (ADR 0092): what the castro gave out and what came back.
+    for (const TradeNews& n : outside_report_lines(reported_until_ + 1, today)) {
+        tag_lines(n.day);
+        lines.push_back(n.text);
+        tag_from(lines.size() - 1, NewsInfo{n.block});
     }
     for (const LarderNews& n : larder_news(std::max(reported_until_, larder_quiet_until_) + 1, today)) {
         tag_lines(n.day);
@@ -2113,7 +2155,8 @@ bool TextGame::applied(std::uint32_t kind) const {
     // The food carries out its norms (ADR 0031) and the construction the norm 100 (ADR 0043; QA 4 of 0050).
     return (food_ != nullptr && food_->enabled_for(castro_) && FoodSystem::executes(kind)) ||
            (construction_ != nullptr && construction_->enabled_for(castro_) && ConstructionSystem::executes(kind)) ||
-           (kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_));
+           (kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_)) ||
+           (kind == order_kind::kGiveOut && give_out_on());  // E4a (ADR 0092)
 }
 
 std::string TextGame::house_label(const HouseFood& house) const {
@@ -2238,6 +2281,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     }
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
+        if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
         out << "  " << p.id << " · " << p.name << "\n";
         for (const ProposalOption& o : p.options) {
             out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
@@ -2247,6 +2291,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
         }
         if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
+        if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
     }
     show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
@@ -2541,7 +2586,28 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     std::string site_word;
     std::int64_t patch_number = 0;
     std::vector<std::string_view> rest;
-    if (words.size() >= 3) {
+    // E4a (ADR 0092): the 115 takes the neighbour and the basket aside.
+    bool give_out = false;
+    std::int64_t give_neighbour = 0;
+    std::int64_t give_basket = 0;
+    if (!words.empty()) {
+        std::string first = lower_ascii(words[0]);
+        for (char& c : first) c = c == '-' ? '_' : c;
+        if (first == "para_fuera" || first == "115" || first == "regalo" || first == "convite") {
+            if (!give_out_on()) {
+                out << "En esta partida el castro no da nada fuera (hacen falta los vecinos).\n";  // [→ IRIA]
+                return;
+            }
+            if (!parse_give_out(words, rest, give_neighbour, give_basket, out)) {
+                if (rest.empty()) out << "Escribe «" << (send ? "proponer" : "sondear") << " para_fuera a <vecino> <cantidad> <cosa>» o «"
+                                      << (send ? "proponer" : "sondear") << " para_fuera b <vecino>».\n";
+                return;
+            }
+            give_out = true;
+            words = rest;
+        }
+    }
+    if (!give_out && words.size() >= 3) {
         std::string first = lower_ascii(words[0]);
         for (char& c : first) {
             if (c == '-') c = '_';
@@ -2630,6 +2696,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         request.params[0] = *site;
         request.params[1] = patch_number;
     }
+    if (give_out) {
+        request.params[1] = give_neighbour;
+        request.params[2] = give_basket;
+    }
     request.params[kOrderParams - 1] = insist ? 1 : 0;
     if (request.day < 0) {
         out << "No hay ninguna asamblea a la vista.\n";
@@ -2643,6 +2713,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
         case order_reason::kPostponed:
         case order_reason::kDeclined: break;
         case order_reason::kNotPossible:
+            if (proposal->kind == order_kind::kGiveOut) {
+                out << "Ahora no hay de dónde. Después de la siega, sí.\n";  // Iria §19.16 (the feast, September to December)
+                return;
+            }
             if (proposal->kind == order_kind::kBurnShared && proposal->in_season(season)) {
                 out << "Este año les toca quemar a los del castro viejo.\n";
                 return;
@@ -2658,6 +2732,13 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             return;
         }
         case order_reason::kInvalidTarget: out << "Ese castro no es vecino vuestro.\n"; return;
+        case order_reason::kNoSystemYet:
+            if (proposal->kind == order_kind::kGiveOut) {
+                out << "Eso todavía no se puede llevar a la asamblea.\n";  // [→ IRIA]
+                return;
+            }
+            out << "Eso no se puede proponer así.\n";
+            return;
         default:
             if (proposal->kind == order_kind::kBurnShared) {
                 out << "Ese monte no lo compartís, o no tiene ese trozo.\n";
@@ -2674,6 +2755,9 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "  " << herd << "\n";
         }
         show_votes(probe.decision, true, out);
+        if (proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+            show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
+        }
         out << "  Resultado probable: ";
     } else {
         const OrderId order = world_.submit_order(request);
@@ -2689,6 +2773,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Resultado probable: ";
     }
     out << outlook(probe.decision) << ".";
+    if (send && proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+        out << "\n";
+        show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
+    }
     if (options_.details) {
         switch (probe.decision.outcome) {
             case assembly_outcome::kPassed: out << " (Exacto: sale adelante.)"; break;
@@ -3866,6 +3954,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
+               "  proponer regalo <vecino> <n> <cosa> · proponer convite <vecino>   lo que se pone para fuera (la 115, con los vecinos)\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"
@@ -4196,6 +4285,7 @@ void TextGame::finish(std::ostream& out) {
             << options_.founding.history_years << (vida() ? " --modo vida" : "")
             << (neighbours_ == nullptr || !neighbours_->enabled() ? " --sin-vecinos" : "")
             << (food_ == nullptr || !food_->trade() ? " --sin-trueque" : "")
+            << (food_ == nullptr || !food_->outside() ? " --sin-e4" : "")
             << (construction_ != nullptr && !construction_->sites() ? " --sin-colocar" : "") << " --repetir " << options_.record_path << " --dias " << day()
             << "\n";
     }

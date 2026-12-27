@@ -11,6 +11,9 @@
 
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
+class UMaterialInstanceDynamic;
+class USkyLightComponent;
+class UStaticMeshComponent;
 struct FGalSimSnapshot;
 
 UCLASS()
@@ -30,6 +33,12 @@ public:
 	// Tests: that hour of the sun (0-24, 12 the noon) whatever the clock says; negative, the clock again.
 	void SetTestHour(double Hour) { TestHour = Hour; }
 	bool IsTesting() const { return TestHour >= 0.0; }
+
+	// Every frame, also in the pause: the clouds and the rain go with the camera. bIndoors: no rain falls near the eyes.
+	void Attend(const FVector& Eyes, bool bIndoors, float DeltaSeconds);
+
+	// Tests: 0 dry, 1 orballo, 2 rain, whatever the core says; negative, the core again.
+	void SetTestRain(int32 Rain) { TestRain = Rain; }
 
 	// How dark it is outside: 0 by day, 1 in the night (the eye of the camera).
 	float GetDarkness() const { return Darkness; }
@@ -55,6 +64,30 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UExponentialHeightFogComponent> Fog;
+
+	// The clouds and the three curtains of rain (LethesSkyWeather.cpp; materials of cabanas.ps1 -Solo Cielo).
+	void MakeWeather();
+
+	UPROPERTY()
+	TObjectPtr<USkyLightComponent> SkyLight;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Curtains; // 0 the dome of clouds, then the rain, near to far
+
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> CurtainPaints;
+
+	FVector SunWay = FVector::UpVector; // towards it
+	double Cover = 0.35;       // of clouds, 0 to 1
+	double WantedCover = 0.35;
+	double Falling = 0.0;      // of rain, 0 none to 1 heavy
+	double WantedFalling = 0.0;
+	double Drift = 0.0;
+	double Fall = 0.0;
+	bool bWindy = false;
+	int32 TestRain = -1;
+	bool bWeatherSet = false;
+	float Bounce = -1.0f; // the light of the ground given to the sky light
 
 	float SunLux = 10.0f;
 	float FogDensity = 0.004f;

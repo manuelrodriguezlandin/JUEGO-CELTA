@@ -108,3 +108,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## Tema de la apertura (0089 §2, 26-12)
 - sonido.md §19.8 (S19-7), tema_apertura.py: caramillo por guía de ondas STK reescrita (afinar con freq×0,6555, no 0,66666: si no, sale 30 cents alto) + tarareo con pulsos de Rosenberg y formantes. Bucle Python con listas, ~10 s.
 - DU14g medido con ponderación K aproximada por ventanas de 0,4 s: el tema a −20 dB da ≥ 8,7 LU de margen. Rama claude/uxia-tema-apertura.
+
+## QA mesa y gente de fuera (26-12)
+- docs/qa/qa-mesa-y-fuera.md; guiones en docs/qa/guiones-mesa-fuera/. Truco: 30 semillas × 100 «seguir» en debug, 3 en paralelo con xargs -P 3, ~2 min; contar líneas por parte con un Python que parte por «\n> ».
+- Revisar en la próxima: F1 (Sin nombre en la copia del día de la llegada), M1 (aceptar tras «Lo dejamos aquí»), M2 (vaca por oveja), F2, N1.

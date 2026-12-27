@@ -39,6 +39,14 @@ public:
 	// Q: the wheel opens or closes (menus.md 20.7).
 	void ToggleWheel();
 
+	bool IsWheelOpen() const { return bWheelOpen; }
+
+	// E (P52): the wheel open on that person, with what can be said to her.
+	void TalkTo(int32 PersonId);
+
+	// The small point in the middle and, looking at somebody, her name and kinship (P53) with the word of the key.
+	void ShowLookedAt(bool bPoint, const FString& Words);
+
 	// F and 1-3 (ALethesHud): follow the task; the answer n of who came up.
 	void Follow();
 	void Answer(int32 Number);
@@ -56,7 +64,21 @@ private:
 	int32 SectorAt(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) const;
 	void DoSector(int32 Sector);
 	void ShowPicker(FName What);
+	void AddTalkTopics(int32 PersonId, const FString& Name);
 	FString PersonName(int32 Id) const;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> PointText;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> LookedText;
+
+	UPROPERTY()
+	TObjectPtr<UTextBlock> LookedKeyText;
+
+	FString LookedShown;
+	bool bPointShown = false;
+	int32 FirstDay = -1; // the first day lived: the keys are said
 
 	UPROPERTY()
 	TObjectPtr<ALethesHud> Hud;
@@ -102,6 +124,7 @@ private:
 
 	FGalSimSnapshotPtr Shown;
 	int32 ShownView = -1;
+	int32 ShownAnswered = 0; // of the chats of the day: an answered one leaves the band
 	int32 ShownAnswer = 0;
 	double AnswerUntil = 0.0;
 	bool bWheelOpen = false;

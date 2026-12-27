@@ -796,6 +796,106 @@ def make_people():
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
 
 
+# The clouds: a dome round the camera (ALethesSky), its cover from the weather of the core. Value noise in five octaves
+# on a flat layer seen in perspective; near the horizon a clear sky keeps its haze and a covered one closes.
+CLOUDS_CODE = """
+float3 D = normalize(Punto - Ojo);
+float2 Q = D.xy / (max(D.z, 0.0) + 0.13) * 1.5 + Deriva.xy;
+float V = 0.0;
+float A = 0.5;
+for (int O = 0; O < 5; ++O)
+{
+    float2 I = floor(Q);
+    float2 F = Q - I;
+    F = F * F * (3.0 - 2.0 * F);
+    I = I - 289.0 * floor(I / 289.0);
+    float2 J = I + 1.0;
+    J = J - 289.0 * floor(J / 289.0); // the next cell wraps too, or a seam shows where the count starts
+    float2 K = float2(12.9898, 78.233);
+    float4 H = frac(sin(float4(dot(I, K), dot(float2(J.x, I.y), K), dot(float2(I.x, J.y), K), dot(J, K))) * 4375.8545);
+    V += A * lerp(lerp(H.x, H.y, F.x), lerp(H.z, H.w, F.x), F.y);
+    A *= 0.5;
+    Q = float2(1.6 * Q.x + 1.2 * Q.y, 1.6 * Q.y - 1.2 * Q.x) + 7.3;
+}
+V /= 0.96875;
+float Closed = saturate(Cubierto * 5.0 - 4.0);
+float Edge = lerp(0.78, 0.22, Cubierto);
+float C = max(smoothstep(Edge, Edge + 0.2, V), Closed);
+float Thick = lerp(smoothstep(Edge, Edge + 0.4, V), smoothstep(0.25, 0.75, V), Closed);
+float Glow = pow(saturate(dot(D, HaciaSol.xyz)), 6.0) * (1.0 - Thick);
+float3 Colour = lerp(Color, ColorBajo, Thick) + ColorSol * Glow;
+float Low = lerp(smoothstep(0.0, 0.16, D.z), smoothstep(-0.06, 0.02, D.z), Closed);
+return float4(Colour, C * Low * lerp(0.85, 1.0, Closed));
+"""
+
+
+# The rain: streaks on an upright cylinder round the camera, by angle and height; Columnas is whole, so it has no seam.
+RAIN_CODE = """
+float3 R = Punto - Ojo;
+float X = (atan2(R.y, R.x) / 6.2831853 + 0.5) * Columnas + R.z * Inclina;
+float Cell = floor(X);
+float Id = Cell - Columnas * floor(Cell / Columnas);
+float Own = frac(sin(Id * 12.9898 + 4.1) * 4375.8545);
+float Y = Punto.z / Largo + Caida * (0.85 + 0.3 * Own) + Own * 17.0;
+float Row = floor(Y);
+float Drop = frac(sin(dot(float2(Id, Row - 511.0 * floor(Row / 511.0)), float2(39.3468, 11.135))) * 4375.8545);
+float Across = abs(X - Cell - 0.2 - 0.6 * Drop);
+float Along = Y - Row;
+float Wide = max(Grueso, fwidth(X) * 0.6);
+float Streak = saturate(1.0 - Across / Wide) * smoothstep(0.0, 0.1, Along) * (1.0 - smoothstep(0.25, 0.5, Along));
+float Ends = 1.0 - smoothstep(0.6, 0.95, abs(R.z) / max(length(R.xy) * 3.0, 1.0));
+return float4(Color, Streak * step(Drop, Densidad) * Opacidad * Ends * min(Grueso / Wide * 1.6, 1.0));
+"""
+
+
+def make_unlit(name, folder, code, params):
+    """A translucent material with its colour and opacity from HLSL, with no fog of its own (the dome is beyond it)."""
+    material = new_material(name, folder)
+    mel = unreal.MaterialEditingLibrary
+    material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    material.set_editor_property("two_sided", True)
+    material.set_editor_property("use_translucency_vertex_fog", False)
+    scalar, vector = unreal.MaterialExpressionScalarParameter, unreal.MaterialExpressionVectorParameter
+    inputs = [("Punto", expression(material, unreal.MaterialExpressionWorldPosition, -1000, 0), ""),
+              ("Ojo", expression(material, unreal.MaterialExpressionCameraPositionWS, -1000, 120), "")]
+    for row, (key, value) in enumerate(params):
+        colour = not isinstance(value, float)
+        e = parameter(material, vector if colour else scalar, key, unreal.LinearColor(*value) if colour else value, -1000, 260 + 180 * row)
+        inputs.append((key, e, ""))
+    custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
+    rows = []
+    for key, _source, _out in inputs:
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", key)
+        rows.append(row)
+    custom.set_editor_property("inputs", rows)
+    custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    custom.set_editor_property("code", code.strip())
+    for key, source, out in inputs:
+        connect(source, out, custom, key)
+    for prop, channels in ((unreal.MaterialProperty.MP_EMISSIVE_COLOR, "rgb"), (unreal.MaterialProperty.MP_OPACITY, "a")):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, -200, 0 if channels == "rgb" else 200)
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(custom, "", mask, "")
+        mel.connect_material_property(mask, "", prop)
+    mel.recompile_material(material)
+    unreal.EditorAssetLibrary.save_loaded_asset(material, False)
+
+
+def make_sky():
+    """M_Lethes_Nubes and M_Lethes_Lluvia in /Game/Cielo (ALethesSky, docs/tareas-pc.md 3.35)."""
+    folder = "/Game/Cielo"
+    unreal.EditorAssetLibrary.make_directory(folder)
+    make_unlit("M_Lethes_Nubes", folder, CLOUDS_CODE, (
+        ("Cubierto", 0.4), ("Deriva", (0.0, 0.0, 0.0, 0.0)), ("HaciaSol", (0.0, 0.0, 1.0, 0.0)), ("Color", (1.0, 1.0, 1.0, 1.0)),
+        ("ColorBajo", (0.4, 0.42, 0.46, 1.0)), ("ColorSol", (0.5, 0.45, 0.35, 1.0))))
+    make_unlit("M_Lethes_Lluvia", folder, RAIN_CODE, (
+        ("Columnas", 200.0), ("Largo", 90.0), ("Grueso", 0.03), ("Inclina", 0.0), ("Caida", 0.0), ("Densidad", 0.5), ("Opacidad", 0.3),
+        ("Color", (0.5, 0.52, 0.55, 1.0))))
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1516,13 +1616,17 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
+    if only == ["Cielo"]:
+        make_sky()
+        unreal.log("CABANAS: OK las nubes y la lluvia en /Game/Cielo")
+        return
     if only == ["Gente"]:
         make_people()
         unreal.log("CABANAS: OK el material de la gente en /Game/Castro/Gente/M_Lethes_Gente")
@@ -1605,6 +1709,7 @@ def main():
         extras.append("Huellas: %d calcas" % import_prints(*PRINTS))
     if not only:
         make_people()
+        make_sky()
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

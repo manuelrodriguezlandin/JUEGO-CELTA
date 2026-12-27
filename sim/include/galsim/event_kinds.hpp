@@ -367,6 +367,21 @@ inline constexpr std::uint32_t kTrade = 100;
 inline constexpr std::uint32_t kTradeRefused = 101;
 inline constexpr std::uint32_t kTradeOffer = 102;  // E3c: an offer of Una vida and its answer
 inline constexpr std::uint32_t kLastEconomyE3Event = 103;
+// 104-109: E4 of the economy, what the castro gives out (outside.hpp; ADR 0092).
+// Values with outside_value; the object is the order of the 115 they belong to.
+// kGiveOutShare: what a house put (subject = the house, its lowest member).
+inline constexpr std::uint32_t kGiveOutShare = 104;
+// kGiveOutShort: what is spare does not reach (at the vote) or less goes out
+// (the day of the departure). subject = settlement.
+inline constexpr std::uint32_t kGiveOutShort = 105;
+// kDelivery: the gift or the feast reached the neighbour, with what it moved
+// in their distrust, fame and kinship (read by the neighbours that day).
+// subject = settlement.
+inline constexpr std::uint32_t kDelivery = 106;
+// kNeighbourGives: what a neighbour gave back for a gift (to the houses that
+// put, in proportion), or a year without it. subject = settlement.
+inline constexpr std::uint32_t kNeighbourGives = 107;
+inline constexpr std::uint32_t kLastEconomyE4Event = 109;
 // 110-114: the command of El común, calidad 0082 e (prestige.hpp).
 // kGoal (P1349): the goal of the year. subject = settlement, object =
 // goal_code, value = goal_value(outcome, progress, target).

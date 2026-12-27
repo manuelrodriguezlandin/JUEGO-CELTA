@@ -63,6 +63,7 @@ struct FLethesBody
 	USkeletalMesh* Mesh = nullptr;
 	UAnimSequence* Idle = nullptr;
 	UAnimSequence* Walk = nullptr;
+	UAnimSequence* Run = nullptr; // only the one led runs
 	float MeshHeightCm = 180.0f;  // of the mesh at scale 1
 	float WalkAnimCmPerSecond = 150.0f; // the pace of the walk animation at scale 1
 };
@@ -98,6 +99,26 @@ public:
 	// hand, the carrying basket on her back; the other objects stay on the ground (not shown here) and empty, nothing.
 	void SetTool(const FString& Piece);
 	const FString& GetTool() const { return ToolName; }
+
+	// Where she looks once on her spot (a seat by the hearth); unset, as she came.
+	void SetFacing(const TOptional<float>& Yaw) { Facing = Yaw; }
+
+	// Asleep under a roof: once there she is not drawn (the beds of the hut have their sleepers, 3.33).
+	void SetAsleep(bool bInAsleep) { bAsleep = bInAsleep; }
+
+	// The one the player leads in Una vida (U4a, LethesPersonLed.cpp): ALethesCameraPawn moves her with StepLed, walls
+	// stop her, and a new spot of hers puts her there with a blink (LedJumps counts them).
+	void SetLed(bool bInLed);
+	bool IsLed() const { return bLed; }
+	int32 GetLedJumps() const { return LedJumps; }
+	// A place on the ground a step or two from her with nothing between, the nearest to that bearing.
+	FVector PlaceBeside(double Yaw, double DistanceCm) const;
+	// How high her eyes can be there (a step off, on the plan): EyesCm, or less under a lintel or a beam, where she stoops.
+	double EyesUnder(const FVector2D& Off) const;
+	double EyesCm() const; // over her feet
+	void SetHeadHidden(bool bHide); // seen from her own eyes
+	// A step on the plan (cm of this frame) with the body turning to BodyYaw; Rate -1 plays the walk backwards.
+	void StepLed(const FVector2D& Step, float BodyYaw, float Rate, bool bRun, float DeltaSeconds);
 
 	// The pause of the clock: it stops where it is, and so do its animations.
 	void SetPaused(bool bInPaused);
@@ -169,6 +190,8 @@ private:
 	bool SeenNow(double& OutDistanceCm) const;
 	void SetFade(float Opacity);
 	void StopFades();
+	void JumpLed();
+	bool Blocked(const FVector& From, const FVector& To, FVector& OutNormal) const;
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USceneComponent> SceneRoot;
@@ -193,6 +216,9 @@ private:
 	TObjectPtr<UAnimSequence> WalkAnim;
 
 	UPROPERTY()
+	TObjectPtr<UAnimSequence> RunAnim;
+
+	UPROPERTY()
 	TObjectPtr<UAnimSequence> GestureAnim;
 
 	UPROPERTY()
@@ -203,6 +229,7 @@ private:
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;
 	float WalkAnimCmPerSecond = 150.0f;
+	float RunAnimCmPerSecond = 375.0f; // the jog of the pack at scale 1 (by eye)
 	float HeightJitter = 1.0f;
 	float Scale = 1.0f;
 
@@ -226,4 +253,8 @@ private:
 	bool bCountedLate = false;
 	float FacingYaw = 0.0f;
 	bool bPaused = false;
+	bool bAsleep = false;
+	bool bLed = false;
+	int32 LedJumps = 0;
+	TOptional<float> Facing;
 };

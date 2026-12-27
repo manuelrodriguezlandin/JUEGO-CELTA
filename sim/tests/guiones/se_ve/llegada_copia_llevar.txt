@@ -1,0 +1,9 @@
+# F1 (QA mesa-fuera): «llevar» a Praenia en El común el día que llega Aetura (semilla 19, 1-VI-300):
+# la copia nombra a los que llegan (antes, «Sin nombre [152]»).
+dia 72
+llevar Praenia
+seguir
+seguir
+seguir
+soltar
+fin

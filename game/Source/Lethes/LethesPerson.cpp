@@ -83,6 +83,7 @@ void ALethesPerson::Setup(int32 InPersonId, bool bInMale, int32 AgeYears, const 
 	bMale = bInMale;
 	IdleAnim = Body.Idle;
 	WalkAnim = Body.Walk;
+	RunAnim = Body.Run;
 	MeshHeightCm = FMath::Max(Body.MeshHeightCm, 50.0f);
 	WalkAnimCmPerSecond = FMath::Max(Body.WalkAnimCmPerSecond, 50.0f);
 	// +-4 % around the mean of her sex and age, the same every time for the same person.
@@ -296,6 +297,17 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, bool bJump, b
 	if (bHasDestination && FVector::Dist2D(InDestination, Destination) < 50.0)
 	{
 		CurrentArea = Area;
+		if (bLed && bJump && FVector::Dist2D(GetActorLocation(), Destination) > 300.0)
+		{
+			JumpLed(); // the player had walked away from it
+		}
+		return;
+	}
+	if (bLed && bHasDestination)
+	{
+		Destination = InDestination;
+		CurrentArea = Area;
+		JumpLed();
 		return;
 	}
 	const FName FromArea = CurrentArea;
@@ -556,7 +568,12 @@ void ALethesPerson::SetPaused(bool bInPaused)
 void ALethesPerson::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (bPaused || DeltaSeconds <= 0.0f)
+	const bool bGone = bAsleep && !bLed && IsInPlace();
+	if (bGone != IsHidden())
+	{
+		SetActorHiddenInGame(bGone);
+	}
+	if (bPaused || bLed || DeltaSeconds <= 0.0f)
 	{
 		return;
 	}
@@ -604,6 +621,11 @@ void ALethesPerson::Tick(float DeltaSeconds)
 
 	if (RouteIndex >= Route.Num())
 	{
+		if (Facing.IsSet())
+		{
+			FacingYaw = FMath::FixedTurn(FacingYaw, Facing.GetValue(), 180.0f * DeltaSeconds);
+			SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
+		}
 		Play(GestureAnim != nullptr ? GestureAnim.Get() : IdleAnim.Get(), 1.0f);
 		return;
 	}

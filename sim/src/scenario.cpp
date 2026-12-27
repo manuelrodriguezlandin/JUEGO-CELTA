@@ -477,6 +477,7 @@ FoundingSetup create_founding(std::uint64_t seed, std::int32_t start_year, const
             systems.food->force_next_events(options.forced_first_events);
             systems.food->enable(world, founded);
             systems.food->set_trade(options.trade);
+            systems.food->set_outside(options.outside);
         }
         if (options.needs) systems.needs->enable(world, founded);
         if (!systems.life->start(world, options.mode, founded)) {

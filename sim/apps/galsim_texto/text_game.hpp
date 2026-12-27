@@ -112,6 +112,7 @@ struct GameOptions {
         f.mountain = true;  // the mountain that comes back (ADR 0075)
         f.larder = true;    // the larder in sight (ADR 0076), read-only
         f.trade = true;     // the barter inside the castro (E3 of the economy, §17)
+        f.outside = true;   // what the castro gives out (E4a, ADR 0092): only with the neighbours on
         f.arrivals = true;  // the people from outside (ADR 0091): only with the neighbours on
         return f;
     }();
@@ -351,6 +352,8 @@ public:
     std::vector<PersonId> life_cards() const { return cards(); }
     std::string card_text(std::size_t index) const;            // the two lines of a card, as «¿QUIÉN ERES?»
     std::string approach_line(const LifeSystem::Approach& a) const;  // as the slot writes it
+    // P53: whom she looks at from her own eyes: «Camalus, tu tío»; without kin, the name alone.
+    std::string looked_at(PersonId id) const;
     std::string talk_said(const LifeSystem::TalkLine& line) const;   // the words, without who nor quotes
     std::string talk_answer(const LifeSystem::TalkLine& line, std::size_t answer) const;  // as listed; empty: not open
     std::string food_answer(std::size_t answer) const;  // P972, as listed; empty: none
@@ -676,6 +679,18 @@ private:
         bool errand = false;        // what came of your errand 910 (never joined)
     };
     std::vector<TradeNews> trade_report_lines(std::int64_t from, std::int64_t to) const;
+    // E4a (ADR 0092, outside_text.cpp): what the castro gives out, the 115.
+    bool give_out_on() const;
+    std::string give_out_menu_lines() const;
+    std::string give_out_neighbour_list() const;
+    std::optional<std::uint8_t> give_out_neighbour(std::string_view word) const;
+    std::string give_out_speech(std::uint8_t neighbour, bool with_name) const;
+    std::string give_out_amount(std::uint8_t good, std::int64_t qty, bool about) const;
+    void show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostream& out) const;
+    // The words of a 115 (`words` from its id): the general ones in `rest`, the neighbour and the basket aside.
+    bool parse_give_out(std::span<const std::string_view> words, std::vector<std::string_view>& rest, std::int64_t& neighbour,
+                        std::int64_t& basket, std::ostream& out) const;
+    std::vector<TradeNews> outside_report_lines(std::int64_t from, std::int64_t to) const;
     std::vector<std::string> trade_card_lines(std::span<const PersonId> members, std::int32_t trust) const;
     void show_trade(std::ostream& out) const;
     // E3c (ADR 0083, §17.6-§17.7): the table (table_text.cpp). El común: «cambiar <casa A> <casa B>
@@ -713,6 +728,7 @@ private:
     std::string arrival_group_words(const Arrival& a) const;
     std::string arrival_who(const Arrival& a) const;
     std::string arrival_line(const Event& e) const;  // the news of the events 160-164 (empty: none)
+    std::string arrival_seed_line(const Event& e) const;  // P1658: the seed given without food (Iria)
     std::string arrival_card_line(PersonId id) const;
     void show_take_in(const AssemblyDecision& d, bool probe, std::ostream& out) const;
     void show_take_in_eve(std::int64_t day, std::ostream& out) const;

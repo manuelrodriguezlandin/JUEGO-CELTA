@@ -26,6 +26,16 @@ struct FLethesInsideRow
 	bool bUnderRoof = false;           // hangs from the roof: goes with it
 	bool bDoor = false;                // takes the place of SM_Vivienda_D<n>_Puerta
 	bool bHearth = false;              // takes the place of SM_Vivienda_D<n>_Hogar
+	bool bSleepers = false;            // the beds with people in them, only while somebody sleeps there ...
+	bool bEmptyBeds = false;           // ... and the beds they take the place of
+};
+
+// Where somebody sits, grinds, weaves or sleeps inside ("sitios" of the manifest).
+struct FLethesInsideSpot
+{
+	FName Gesture;
+	FVector PlaceCm = FVector::ZeroVector;
+	float YawDeg = 0.0f;
 };
 
 struct FLethesInsideLight
@@ -47,6 +57,7 @@ public:
 
 	// The rows of the 4 m hut or of the 5 m one.
 	const TArray<FLethesInsideRow>& Rows(bool bSmall) const { return bSmall ? Small : Large; }
+	const TArray<FLethesInsideSpot>& Spots(bool bSmall) const { return bSmall ? SmallSpots : LargeSpots; }
 	const TArray<FLethesInsideLight>& Lights(ELethesInside State) const { return ByState[static_cast<int32>(State)]; }
 
 	// 1 +- a few per cent: how the embers beat in that state (Index: each light on its own).
@@ -61,5 +72,7 @@ private:
 	bool bLoaded = false;
 	TArray<FLethesInsideRow> Small;
 	TArray<FLethesInsideRow> Large;
+	TArray<FLethesInsideSpot> SmallSpots;
+	TArray<FLethesInsideSpot> LargeSpots;
 	TArray<FLethesInsideLight> ByState[3];
 };
