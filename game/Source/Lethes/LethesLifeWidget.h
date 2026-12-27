@@ -49,11 +49,15 @@ public:
 
 	// F and 1-3 (ALethesHud): follow the task; the answer n of who came up.
 	void Follow();
+	void Answer(int32 Number);
 
 	// In El comun she can be left (Tab, or "Subir" of the wheel): «soltar». Leave puts this screen away.
 	bool CanGoUp() const;
 	void Leave();
-	void Answer(int32 Number);
+
+	// The card of a theft whose party she leads (P1100) is open: the mouse is for its buttons.
+	bool IsStopOpen() const { return bStopOpen; }
+	void SayStop(const FString& Command); // a button of the card
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -82,6 +86,10 @@ private:
 
 	FString LookedShown;
 	bool bPointShown = false;
+	bool bStopOpen = false;
+	TArray<FString> StopSaid;
+	int32 StopSaidView = -1;
+	int32 StopView = -1; // the view whose card was put away
 	int32 FirstDay = -1; // the first day lived: the keys are said
 
 	UPROPERTY()

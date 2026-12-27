@@ -128,6 +128,7 @@ void AGalSimTestActor::BeginPlay()
 		}
 		if (bAutoStart && !Sim->IsRunning())
 		{
+			FParse::Value(FCommandLine::Get(), TEXT("LethesSemilla="), Seed); // primera.ps1 -Semilla
 			// -LethesVida: the same founding in Una vida (block 5; tools/unreal/primera.ps1 -Vida, docs/tareas-pc.md 3.27).
 			if (FParse::Param(FCommandLine::Get(), TEXT("LethesVida")))
 			{

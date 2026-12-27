@@ -28,6 +28,7 @@
 # zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
 # In Una vida: elegir:2, tecla:W:2 (that key held two seconds), raton:30:-10 (the mouse, degrees right and up), orden:dias_60; and
 # anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
+# -Semilla <n>: another game (default 42).
 # -SinCifras: no frame figures on the pictures (and no measure).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
@@ -74,6 +75,7 @@ param(
     [switch]$SinVentana,
     [switch]$SinParar,
     [switch]$Vida,
+    [int]$Semilla = 0,
     [switch]$Info,
     [switch]$SinCifras,
     [switch]$Portatil,
@@ -266,6 +268,7 @@ function Invoke-Juego {
     if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
     if ($SinVentana) { $Arguments += "-RenderOffscreen" }
     if ($Vida) { $Arguments += "-LethesVida" }
+    if ($Semilla -gt 0) { $Arguments += "-LethesSemilla=" + $Semilla }
     # The day of the huts the clock waits for the player to choose their sites: not in a measure nor a tour.
     if ($Recorrido -ne "" -or $Seguir -gt 0 -or $Velocidad -ne "1" -or $SinVentana -or $SinParar) { $Arguments += "-LethesSinParar" }
     if ($Info) { $Arguments += "-LethesInfo" }

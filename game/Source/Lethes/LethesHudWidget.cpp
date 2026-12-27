@@ -874,6 +874,18 @@ void ULethesHudWidget::AddLines(UVerticalBox& Box, const TArray<FString>& Lines,
 				continue;
 			}
 		}
+		FString Question;
+		FString Note;
+		TArray<LethesUi::FTheftChoice> Choices;
+		if (LethesUi::TheftChoices(Line, Question, Choices, Note))
+		{
+			LethesUi::AddTheftChoices(*WidgetTree, Box, Line, TheftSaid, [this](const FString& Command)
+			{
+				LethesUi::SayTheft(TheftSaid, Command);
+				Send(Command);
+			});
+			continue;
+		}
 		const int32 Indent = Line.Len() - Trimmed.Len();
 		UTextBlock* Text = nullptr;
 		if (LethesUi::IsTabular(Line))
@@ -1525,6 +1537,11 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	if (Panel.IsNone())
 	{
 		return;
+	}
+	if (TheftSaidDay != Snapshot.Date.DaysElapsed)
+	{
+		TheftSaidDay = Snapshot.Date.DaysElapsed;
+		TheftSaid.Reset();
 	}
 	// What the panel shows now, as text: rebuilt only when it changes (the text's lines, the answer, the day).
 	TArray<FString> Now;

@@ -260,6 +260,7 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	SceneBox->ClearChildren();
 	BandBox->ClearChildren();
 	AnswerCommands.Reset();
+	bStopOpen = false;
 	const auto Part = [&Life](int32 Index) -> TArray<FString>
 	{
 		return Life.ViewParts.IsValidIndex(Index) ? Life.ViewParts[Index].Lines : TArray<FString>();
@@ -305,10 +306,23 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	{
 		LethesUi::AddV(*TopBox, LethesUi::Text(*WidgetTree, Life.CutWords, EFont::Italic, 14.0f, TEXT("ambar")));
 	}
-	for (const int32 Index : {1, 3, 4})
+	// The stop of a theft whose party she leads: from its title to the end of its part, on the band with its buttons.
+	TArray<FString> Stop;
+	for (const int32 Index : {1, 3, 4, 5})
 	{
+		bool bInStop = false;
 		for (const FString& Line : Part(Index))
 		{
+			bInStop = bInStop || (Life.bLeadStop && Line.StartsWith(TEXT("ROBO DE "), ESearchCase::CaseSensitive));
+			if (bInStop)
+			{
+				Stop.Add(Line);
+				continue;
+			}
+			if (Index == 5)
+			{
+				continue; // who comes up: on the band
+			}
 			LethesUi::AddV(*SceneBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), EFont::Body, 14.0f, TEXT("texto")), 3.0f);
 		}
 	}
@@ -326,6 +340,44 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 		AddChoice(Row, AnswerCommands.Num(), LethesUi::LabelString(Label), Command, bMain);
 	};
 	UHorizontalBox* Choices = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	bStopOpen = Stop.Num() > 0 && StopView != Life.ViewNumber;
+	// The answers of the text above the band, or above the card.
+	CastChecked<UCanvasPanelSlot>(AnswerPanel->Slot)->SetPosition(FVector2D(0.0, bStopOpen ? -480.0 : -250.0));
+	if (bStopOpen)
+	{
+		if (StopSaidView != Life.ViewNumber)
+		{
+			StopSaidView = Life.ViewNumber;
+			StopSaid.Reset();
+		}
+		for (const FString& Line : Stop)
+		{
+			FString Question;
+			FString Note;
+			TArray<LethesUi::FTheftChoice> Answers;
+			if (LethesUi::TheftChoices(Line, Question, Answers, Note))
+			{
+				LethesUi::AddTheftChoices(*WidgetTree, *BandBox, Line, StopSaid, [this](const FString& Command) { SayStop(Command); });
+				continue;
+			}
+			const bool bTitle = &Line == &Stop[0];
+			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), bTitle ? EFont::Title : EFont::Body, 14.0f, bTitle ? TEXT("ocre") : TEXT("texto")), 3.0f);
+		}
+		// Put away, she can look and walk again; what was said stays.
+		ULethesButton* Done = ULethesButton::Make(*WidgetTree, TEXT("boton_principal"), [this]()
+		{
+			StopView = Shown.IsValid() ? Shown->Life.ViewNumber : -1;
+			if (Shown.IsValid())
+			{
+				Rebuild(*Shown);
+			}
+		});
+		Done->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("robo_listo")), nullptr, 15.0f);
+		LethesUi::AddH(*Choices, Done);
+		LethesUi::AddV(*BandBox, Choices);
+		CastChecked<USizeBox>(BandPanel)->SetWidthOverride(1080.0f);
+		return;
+	}
 
 	// Who came up in this slot with something to answer (the subtitle, menus.md 20.6): the newest; or a chat of
 	// this slot still unanswered. Its answers are the text's wheel (responder <chat> <n>, responder comida <n>).
@@ -438,15 +490,6 @@ void ULethesLifeWidget::Rebuild(const FGalSimSnapshot& Snapshot)
 	if (Life.Day == FirstDay && CanGoUp())
 	{
 		LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("tecla_subir")), EFont::Body, 13.0f, TEXT("texto_suave"), false));
-	}
-	if (Life.bLeadStop)
-	{
-		// The theft whose party she leads (P1100): the text's lines say what can be done; the commands go by the line
-		// of the gestor's text (perseguir ..., encuentro ...) until it has its own buttons.
-		for (const FString& Line : Part(6))
-		{
-			LethesUi::AddV(*BandBox, LethesUi::Text(*WidgetTree, Line.TrimStartAndEnd(), EFont::Body, 13.0f, TEXT("texto_suave")));
-		}
 	}
 }
 
@@ -594,6 +637,16 @@ bool ULethesLifeWidget::CanGoUp() const
 	return Sim != nullptr && Sim->IsLedInCommon();
 }
 
+void ULethesLifeWidget::SayStop(const FString& Command)
+{
+	LethesUi::SayTheft(StopSaid, Command);
+	Send(Command);
+	if (Shown.IsValid())
+	{
+		Rebuild(*Shown);
+	}
+}
+
 void ULethesLifeWidget::Leave()
 {
 	if (bWheelOpen)
@@ -602,6 +655,7 @@ void ULethesLifeWidget::Leave()
 	}
 	AnswerUntil = 0.0;
 	AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+	bStopOpen = false;
 	FirstDay = -1; // the next one led shows the keys again
 	Shown.Reset();
 }

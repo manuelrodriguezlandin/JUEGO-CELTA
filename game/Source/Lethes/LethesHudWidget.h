@@ -51,6 +51,8 @@ public:
 	void CloseSheet();
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
 	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
+	TArray<FString> TheftSaid; // what was answered today to a theft
+	int32 TheftSaidDay = -1;
 	void Say(const FString& Words); // a line of the interface where the answers go
 
 	// The panels on the left: "castro", "asamblea", "zonas", "cronica"; the same again or NAME_None closes.

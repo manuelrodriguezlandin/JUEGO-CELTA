@@ -138,7 +138,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 		if (Pawn != nullptr && Snapshot.IsValid())
 		{
 			Pawn->Embody(Snapshot->Life.bChoosing ? 0 : Snapshot->Life.Person);
-			Pawn->SetCursorFree(Life->IsWheelOpen());
+			Pawn->SetCursorFree(Life->IsWheelOpen() || Life->IsStopOpen());
 			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
 			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
 			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
@@ -493,6 +493,10 @@ void ALethesHud::Tour(double Now)
 		else if (Step == TEXT("rueda"))
 		{
 			Life->ToggleWheel();
+		}
+		else if (Step == TEXT("robo"))
+		{
+			Life->SayStop(Rest.Replace(TEXT("_"), TEXT(" "))); // robo:perseguir_ya, a button of the card of a theft
 		}
 		else if (Step == TEXT("respuesta"))
 		{

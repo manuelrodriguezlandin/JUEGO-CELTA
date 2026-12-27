@@ -125,6 +125,19 @@ namespace LethesUi
 	// A line that only says what to type («Escribe «meta <n.º>»...», the menu «> seguir · hacer...»): on screen there
 	// are buttons for it.
 	bool IsTyped(const FString& Line);
+
+	// A line of the stop of a theft that lists what can be answered («perseguir ya | perseguir juntar <n> (...) |
+	// perseguir dejar», «encuentro pelear | hablar | asustar | dejar (...)»; with two thefts the number goes first,
+	// «perseguir 3 ya»): the order of each choice with its label, the label of the question and the text's own note.
+	struct FTheftChoice
+	{
+		FString Label;
+		FString Command;
+	};
+	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote);
+	// Those as a question, a row of buttons (the ones said, marked) and the note. SayTheft keeps the last said of a line.
+	void AddTheftChoices(UWidgetTree& Tree, UVerticalBox& Box, const FString& Line, const TArray<FString>& Said, TFunction<void(const FString&)> Send);
+	void SayTheft(TArray<FString>& Said, const FString& Command);
 	// A line whose columns are aligned with spaces (three or more together after its indent).
 	bool IsTabular(const FString& Line);
 

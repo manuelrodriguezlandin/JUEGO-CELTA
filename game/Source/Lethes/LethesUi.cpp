@@ -16,6 +16,8 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Components/WrapBox.h"
+#include "Components/WrapBoxSlot.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Font.h"
 #include "Engine/FontFace.h"
@@ -635,6 +637,120 @@ namespace LethesUi
 		const FString Trimmed = Line.TrimStart();
 		const FString Quote = Ch(0x00AB);
 		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> "));
+	}
+
+	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote)
+	{
+		OutChoices.Reset();
+		OutNote.Reset();
+		FString Rest = Line.TrimStartAndEnd();
+		const bool bChase = Rest.StartsWith(TEXT("perseguir "));
+		if ((!bChase && !Rest.StartsWith(TEXT("encuentro "))) || !Rest.Contains(TEXT(" | ")))
+		{
+			return false;
+		}
+		const FString Verb = bChase ? TEXT("perseguir ") : TEXT("encuentro ");
+		// The note in brackets: of «juntar» in the first line, at the end in the others.
+		int32 Open = INDEX_NONE;
+		int32 Close = INDEX_NONE;
+		if (Rest.FindChar(TEXT('('), Open) && Rest.FindLastChar(TEXT(')'), Close) && Close > Open)
+		{
+			OutNote = Rest.Mid(Open + 1, Close - Open - 1);
+			Rest = Rest.Left(Open) + Rest.Mid(Close + 1);
+		}
+		TArray<FString> Listed;
+		Rest.ParseIntoArray(Listed, TEXT("|"));
+		FString Number; // of the theft, when there are two
+		for (int32 Index = 0; Index < Listed.Num(); ++Index)
+		{
+			FString Word = Listed[Index].TrimStartAndEnd();
+			Word.RemoveFromStart(Verb);
+			TArray<FString> Words;
+			Word.ParseIntoArrayWS(Words);
+			if (Words.Num() > 1 && Words[0].IsNumeric())
+			{
+				Number = Words[0] + TEXT(" ");
+				Words.RemoveAt(0);
+			}
+			if (Words.Num() == 0)
+			{
+				continue;
+			}
+			if (Index == 0)
+			{
+				OutQuestion = LabelString(bChase ? TEXT("robo_salir") : Words[0] == TEXT("dejarlos-ir") ? TEXT("robo_si_sueltan") : TEXT("robo_si_alcanzais"));
+			}
+			if (Words[0] != TEXT("juntar"))
+			{
+				OutChoices.Add({LabelString(*(FString(bChase ? TEXT("perseguir_") : TEXT("encuentro_")) + Words[0])), Verb + Number + Words[0]});
+				continue;
+			}
+			// «de tres a ocho», in words as the text says it; without them, gathering does not bring anybody more.
+			static const TCHAR* const Counts[] = {TEXT("dos"), TEXT("tres"), TEXT("cuatro"), TEXT("cinco"), TEXT("seis"), TEXT("siete"), TEXT("ocho"), TEXT("nueve"), TEXT("diez")};
+			TArray<FString> Said;
+			OutNote.Replace(TEXT(";"), TEXT(" ")).Replace(TEXT(","), TEXT(" ")).ParseIntoArrayWS(Said);
+			int32 From = 0;
+			int32 To = 0;
+			for (int32 Word_ = 0; Word_ + 3 < Said.Num() && To == 0; ++Word_)
+			{
+				for (int32 Low = 0; Low < UE_ARRAY_COUNT(Counts); ++Low)
+				{
+					for (int32 High = Low; High < UE_ARRAY_COUNT(Counts); ++High)
+					{
+						if (Said[Word_] == TEXT("de") && Said[Word_ + 1] == Counts[Low] && Said[Word_ + 2] == TEXT("a") && Said[Word_ + 3] == Counts[High])
+						{
+							From = Low + 2;
+							To = High + 2;
+						}
+					}
+				}
+			}
+			for (int32 People = From; People > 0 && People <= To; ++People)
+			{
+				OutChoices.Add({People == From ? LabelString(TEXT("perseguir_juntar")) + FString::Printf(TEXT(" %d"), People) : FString::FromInt(People),
+					Verb + Number + FString::Printf(TEXT("juntar %d"), People)});
+			}
+		}
+		return OutChoices.Num() > 0;
+	}
+
+	void SayTheft(TArray<FString>& Said, const FString& Command)
+	{
+		// One answer to each question: whether to go; what to do if they are caught; what if they drop the cattle.
+		const auto Question = [](const FString& One)
+		{
+			return One.StartsWith(TEXT("perseguir ")) ? 0 : One.EndsWith(TEXT("dejarlos-ir")) || One.EndsWith(TEXT("ir-tras-ellos")) ? 2 : 1;
+		};
+		Said.RemoveAll([&Question, &Command](const FString& One) { return Question(One) == Question(Command); });
+		Said.Add(Command);
+	}
+
+	void AddTheftChoices(UWidgetTree& Tree, UVerticalBox& Box, const FString& Line, const TArray<FString>& Said, TFunction<void(const FString&)> Send)
+	{
+		FString Question;
+		FString Note;
+		TArray<FTheftChoice> Choices;
+		if (!TheftChoices(Line, Question, Choices, Note))
+		{
+			return;
+		}
+		AddV(Box, Text(Tree, Question, EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+		UWrapBox* Row = Tree.ConstructWidget<UWrapBox>(UWrapBox::StaticClass());
+		for (const FTheftChoice& Choice : Choices)
+		{
+			const FString Command = Choice.Command;
+			ULethesButton* Button = ULethesButton::Make(Tree, Said.Contains(Command) ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), [Send, Command]() { Send(Command); });
+			Button->SetLabel(Tree, Choice.Label, nullptr, 14.0f);
+			if (UWrapBoxSlot* PieceSlot = Row->AddChildToWrapBox(Button))
+			{
+				PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 5.0f, 4.0f));
+			}
+		}
+		AddV(Box, Row, 1.0f);
+		if (!Note.IsEmpty())
+		{
+			AddV(Box, Text(Tree, Note, EFont::Italic, 12.0f, TEXT("texto_suave")), 6.0f);
+		}
 	}
 
 	bool IsTabular(const FString& Line)
