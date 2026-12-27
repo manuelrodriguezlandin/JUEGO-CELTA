@@ -1642,6 +1642,8 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 
 ### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
 
+**Antes de juzgar nada (Iria, `demo-arte.md` §2.13):** `metahuman_gente.py` intenta quitar el pelo, la barba y la ropa de serie del preajuste (`strip_stock`; el registro dice «sin pelo ni ropa de serie» o «quedan de serie: …»). Si no puede, las capturas salen como `mh_<id>_<plano>_NO_JUZGAR.png`: valen para la prueba técnica, pero nunca se enseñan como «la gente». Apunta en la tarea los nombres reales de la colección de la 5.9 que dé el registro, para que Xoán los fije. Nada de capturas de cerca con la boca abierta mientras los dientes no lleven su material.
+
 1. En una rama `claude/pc-metahuman`, activa los complementos de MetaHuman que trae la 5.9 (**Edit → Plugins**, busca «MetaHuman»). Apunta sus nombres para `ENGINE_PLUGINS` y comprueba que el proyecto compila y abre.
 2. **Crea una persona de prueba con el guion de Xoán** (27-12): `powershell -ExecutionPolicy Bypass -File tools\unreal\metahuman.ps1 -Solo 1` (unos 5 minutos; `-Solo 1-6` las seis primeras; `-Ensamblar` ensambla con **UE Optimized** en calidad baja). Sale de `game/Fuentes/Personas/reparto.json` y de `tools/unreal/metahuman_gente.py`: altura de la ficha, cara por coeficientes (los hijos con la de sus padres), dientes gastados según la edad y maquillaje a cero; **ningún peinado ni ropa de MetaHuman** (veto de Iria), así que saldrá calva. Apunta aquí:
    - la línea `METAHUMAN: OK …` y las `MHG: …`, sobre todo «medidas del cuerpo: …», «preajustes disponibles: …» y cada «sin campo …» (los nombres que Epic no publica: Xoán los corrige con ellos);

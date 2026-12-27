@@ -6,7 +6,9 @@ photographs with SceneCapture2D) and adds what the MetaHuman Creator Python API 
 with their parents' faces, Iria's family likeness), the teeth (head_model_settings.teeth: worn, gums, variation),
 makeup at zero, the skin and the eyes. Each person goes to /Game/MetaHumans/Lethes/MH_<n.o> (never committed) and
 gets two pictures in game/Saved/Capturas (mh_<id>_cara.png, mh_<id>_cuerpo.png). No hair, clothes or grooms of
-MetaHuman's library: Iria's veto (demo-arte 2.11, 7); our own hairstyles and clothes come later. The struct fields of
+MetaHuman's library: Iria's veto (demo-arte 2.11, 7 and 2.13); strip_stock takes the preset's off, and if it cannot,
+the pictures are named mh_<id>_<plano>_NO_JUZGAR.png and are never shown as "the people". Our own hairstyles and
+clothes come later. The struct fields of
 skin, eyes and teeth that the page does not list are set only if they exist, and the log says which were missing
 ("MHG: sin campo ..."), so that the PC session can tell Xoan their real names.
 
@@ -201,6 +203,65 @@ def blend(sub, character, person, people, built):
     return how
 
 
+STOCK_SLOTS = ("hair", "beard", "mustache", "moustache", "outfit", "clothing", "shoes")   # never eyebrows or lashes
+
+
+def strip_stock(sub, character):
+    """Take the preset's library hair, beard and clothes off (Iria demo-arte 2.13: no stock hair or clothes in a
+    picture of 'the people'). The 5.9 Python names of the wardrobe are not on Epic's page, so every way is tried and
+    the log says which worked; returns (True, what) only if nothing of those slots is left."""
+    tried, removed, left = [], [], []
+    collection = None
+    for getter in ("get_internal_collection", "get_collection"):
+        fn = getattr(character, getter, None)
+        if fn:
+            try:
+                collection = fn()
+                tried.append(getter)
+                break
+            except Exception:  # noqa: BLE001
+                pass
+    items = []
+    if collection is not None:
+        for lister in ("get_items", "get_palette_items"):
+            fn = getattr(collection, lister, None)
+            if fn:
+                try:
+                    got = fn()
+                    items = list(got.items()) if hasattr(got, "items") else [(None, i) for i in got]
+                    tried.append(lister)
+                    break
+                except Exception:  # noqa: BLE001
+                    pass
+    for key, item in items:
+        slot = ""
+        for attr in ("slot_name", "slot"):
+            try:
+                slot = str(item.get_editor_property(attr)).lower()
+                break
+            except Exception:  # noqa: BLE001
+                pass
+        if not any(s in slot for s in STOCK_SLOTS):
+            continue
+        done = False
+        for remover in ("try_remove_item", "remove_item"):
+            fn = getattr(collection, remover, None)
+            if fn and not done:
+                try:
+                    if key is None:
+                        key = item.get_editor_property("item_key") if hasattr(item, "get_editor_property") else item
+                    fn(key)
+                    done = True
+                except Exception:  # noqa: BLE001
+                    pass
+        (removed if done else left).append(slot or "?")
+    if collection is None or not tried:
+        return False, "ropa y pelo de serie sin quitar (no se encontro la coleccion)"
+    if left:
+        return False, "quedan de serie: " + ", ".join(left)
+    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(removed) or "nada que quitar")
+
+
 def make_person(person, people, built):
     unreal = _unreal()
     sub = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
@@ -214,6 +275,9 @@ def make_person(person, people, built):
     character = unreal.load_asset(path)
     sub.try_add_object_to_edit(character)
     notes = [blend(sub, character, person, people, built)]
+    clean, what = strip_stock(sub, character)
+    STATE["clean"] = clean
+    notes.append(what if clean else what + " -> capturas NO_JUZGAR (Iria 2.13)")
     # the body: the height that works (metahuman_prueba); the other constraints are listed once
     limits = list(sub.get_body_constraints(character))
     if STATE["i"] == 0:
@@ -317,7 +381,8 @@ def shoot(name, top):
     if STATE["frames"] < 40:
         return False
     for shot, cam, _comp, rt in cams:
-        unreal.RenderingLibrary.export_render_target(world, rt, out, "mh_%s_%s.png" % (name, shot))
+        tag = "" if STATE.get("clean") else "_NO_JUZGAR"   # Iria 2.13: stock hair or clothes left
+        unreal.RenderingLibrary.export_render_target(world, rt, out, "mh_%s_%s%s.png" % (name, shot, tag))
         a.destroy_actor(cam)
     STATE["cams"] = None
     return True
