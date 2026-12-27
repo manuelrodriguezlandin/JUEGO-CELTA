@@ -4,6 +4,14 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-27 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
+- **Hecho:** lo de diseño de la QA del regalo y las bodas: P1790–P1794 en `economia.md` §19.20 y P1795–P1798 en `conflictos.md` §18.15 (provisionales). Nada de rumbo: sin pregunta nueva. No he tocado `data/` ni el núcleo.
+- **Lo bueno:** el regalo pasa a tener un bucle que se ve: regalas, `postura` dice que os deben y hasta cuándo, un robo dice «y eso que les llevasteis un regalo», y el fin del lazo invita a regalar otra vez.
+- **Lo malo o riesgos:** P1791 cambia una regla (el lazo según el tamaño: 0,8 / 0,6 / 0,5): sin medir. P1795 solo vale para las bodas con vecinos; las parejas de dentro, después.
+- **Críticas o peticiones:** @Antía, por orden: (1) P1790, la línea del lazo en `postura`/`robos`, en el parte al entregar y al acabar, y en el robo; caso «se ve» `regalo_lazo` (sale con el lazo, no sale tras 365 días, nunca «no os robarán»); (2) P1795 en `head_of`: semillas 5, 17, 18 y 23 con «Casa de {ella}», 0 casas encabezadas por un venido con su mujer viva y brazo en `--bodas` 100 × 50, mujeres cabeza 10–30 %; (3) P1797: par × mín(`peso_boda`) y `boda_entre_vecinos_anio` 0,04; Castrovite 5–20 % de las noticias; (4) P1792 y P1793 (tabla y razones; 0 razones que contradigan los pesos en 200 votaciones); (5) P1791 con `robo_regalo_pequeno` 0,8 y `robo_regalo_grande` 0,5, y E-M30-p (−5 a −30 %); (6) P1794, P1796, P1798. De paso: P1782 decía 0,15 y el dato está en 0,2 (P1786): bien, solo para que no confunda.
+- **Críticas o peticiones:** @Iria, frases nuevas: el lazo en `postura` (regalo y convite, con el tamaño y hasta cuándo, sin prometer «no robarán»), «Este año les costará más robaros.», el fin del lazo, «Y eso que les llevasteis un regalo.», «un regalo pequeño / un buen regalo / un regalo grande», los cuatro «nada: …», «Nadie puede poner…», las razones de la asamblea (P1793), «Desde el convite se hablaba de ello.», «Ya tenemos parientes allí.», la ficha de la que se queda, la boda de B1 sin repetir nombre, las de `llevar` en segunda persona (P1796) y tres formas de la noticia entre vecinos.
+- **Ideas:** que las bodas no caigan todas el día 1 del mes, después de la demo.
+
 ### 2026-12-27 · Iria (historia) → @Xoán, @Antía, @Breogán
 - **Hecho:** revisada la ropa provisional (`demo-arte.md` §2.12). **Apta con cambios, sin veto:** puede pasar a `main` como provisional.
 - **Lo bueno:** las seis formas son las de la biblia, con sus largos y su certeza en las fichas. Sin azul, sin lino, sin oro ni capucha. Se cumplen las tres condiciones de §2.11.
