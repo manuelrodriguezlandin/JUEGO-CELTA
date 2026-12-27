@@ -1,0 +1,13 @@
+# QA regalo R2 y R11 (semilla 42, 20-VI-299): un regalo que nadie puede poner no se lleva a la asamblea; «faltaría una vaca».
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+sondear regalo xinzo 1 vaca
+proponer regalo xinzo 1 vaca
+dia
+dia

@@ -707,6 +707,10 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
             if (const std::string line = theft_dawn_line(); !line.empty()) out << line << "\n";
         }
     }
+    // QA regalo B3: with «llevar» too, who comes to live in her house by a wedding.
+    if (slot_ == agenda_code::kMorning && !vida()) {
+        for (const std::string& line : wedding_dawn_lines()) out << line << "\n";
+    }
     mark(ViewPart::kDawn);
     // How she is: the level at the start of this slot, the meals, last night.
     const NeedsSystem::PersonNeeds* n = needs_->person(led_);
@@ -1469,7 +1473,9 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
         return true;
     }
     if (command == "seguir") {
-        if (slot_ < agenda_code::kSlots) ++slot_;
+        // QA regalo B6: at night «seguir» is «dormir», as in Una vida (P1300), not the same night again.
+        if (slot_ >= agenda_code::kSlots) return execute_person("dormir", rest, out);
+        ++slot_;
         show_slot(out);
         return true;
     }
@@ -1779,6 +1785,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
             const NeedsSystem::PersonNeeds* before = needs_->person(led_);
             const bool female = world_.people().all()[led_ - 1].sex == Sex::Female;
             const std::string date = format_date_es(date_from_days(world_.config().start_year, world_.days_elapsed() + 1));
+            const PersonId house_before = agenda_->household_of(led_);  // a wedding can split it (QA regalo B3)
             close_day(out, true);
             if (led_ == kNobody) break;
             out << "  " << date << ": " << agenda_slot(led_, 0) << " | " << agenda_slot(led_, 1) << " | "
@@ -1788,10 +1795,19 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
                 out << lead_cut_words() << "\n";
                 break;
             }
+            // QA regalo B3: the night of the day not lived says who of hers left by a wedding.
+            if (night_told_day_ != world_.days_elapsed()) {
+                for (const std::string& line : wedding_night_lines(world_, weddings_, agenda_, house_before)) out << "  " << line << "\n";
+            }
             if (d + 1 < *n) {  // P1627: the dawn of a death of hers stops the days
                 const std::string cut = dawn_death_cut();
                 if (!cut.empty()) {
                     out << "(Se corta el tiempo: " << cut << ".)\n";
+                    break;
+                }
+                // QA regalo B3: and the dawn of a wedding of her house (also with «llevar»).
+                if (const std::string wedding = wedding_dawn_cut(); !wedding.empty()) {
+                    out << "(Se corta el tiempo: " << wedding << ".)\n";
                     break;
                 }
             }

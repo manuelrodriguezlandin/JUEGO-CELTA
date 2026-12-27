@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "galsim/assembly.hpp"
+#include "galsim/calendar.hpp"
 #include "galsim/conflicts.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -288,10 +289,10 @@ struct Valuer {
 
 void FoodSystem::trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                               std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only,
-                              std::span<const HouseFood> given) const {
+                              std::span<const HouseFood> given, std::int64_t day) const {
     using namespace trade_rules;
     const FoodParams& p = data_.params;
-    const std::int64_t today = world.days_elapsed();
+    const std::int64_t today = day < 0 ? world.days_elapsed() : day;
     const SettlementId sid = castro.id;
     const std::size_t n = groups.size();
     const std::array<Fixed, 4> needs = {p.need_red, p.need_amber, p.need_green, p.need_spare};
@@ -306,7 +307,7 @@ void FoodSystem::trade_houses(const World& world, const CastroFood& castro, cons
     const std::int64_t reserve_weeks = n106 ? (*n106)[0] : 0;
 
     // The seed windows (as the help between kin, P1067): days to each sowing.
-    const std::int32_t doy = world.date().day_of_year;
+    const std::int32_t doy = date_from_days(world.config().start_year, today).day_of_year;
     std::array<std::int32_t, kCrops>& until = out.until;
     for (std::size_t c = 0; c < kCrops; ++c) until[c] = seed_ask_until(c, doy);
 

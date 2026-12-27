@@ -1,0 +1,11 @@
+# QA regalo B2 (semilla 14): la ficha de quien se fue por una boda dice con quién vive y lleva el número si hay otro con su nombre.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+novedades
+oficios Veroblius

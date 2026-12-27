@@ -43,7 +43,7 @@ std::int64_t FoodSystem::just_kcal(const World& world, SettlementId sid, const H
     const std::int64_t to_harvest = next_harvest_day(world, today) - today;
     const std::int32_t min_days = larder_ != nullptr ? larder_->params.min_food_days : 14;
     const std::int64_t need = house.need_day;
-    const SownFloor floor = sown_floor(world, sid, house.members, house.area_m2, &house.heads, nullptr);
+    const SownFloor floor = sown_floor(world, sid, house.members, house.area_m2, &house.heads, nullptr, 0, nullptr, today);
     return std::max(need * to_harvest - floor.kcal - floor.milk - floor.meat, need * min_days);
 }
 

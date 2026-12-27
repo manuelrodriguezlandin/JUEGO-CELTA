@@ -269,6 +269,10 @@ struct HouseVote {
     std::int32_t trust = 0;       // before the vote
     std::int32_t trust_lost = 0;  // by insisting
     std::array<ShownReason, 2> reasons{};
+    // A 115 (QA regalo R4): what the plan the house voted with said it puts
+    // (kcal of a food good; whole heads) and how many of it carry.
+    std::int64_t gives = 0;
+    std::int32_t carries = 0;
     friend bool operator==(const HouseVote&, const HouseVote&) = default;
 };
 
@@ -286,6 +290,7 @@ struct AssemblyDecision {
     Fixed threshold;  // umbral_sale x sum of weights
     Fixed voice;
     std::vector<HouseVote> votes;  // in household-id order
+    bool give_plan = false;        // a 115 voted with its plan (gives, carries of each vote)
     friend bool operator==(const AssemblyDecision&, const AssemblyDecision&) = default;
 };
 
@@ -354,6 +359,17 @@ public:
     // queued for that day (their trust losses and the room they take count).
     // Changes nothing.
     AssemblyProbe probe(const World& world, const OrderRequest& request) const;
+    // The count of P503 of a decision: the weight of the houses for, against
+    // and undecided, and for + the undecided your voice pulls. One definition
+    // for the vote and the words of the result (QA regalo R3).
+    struct Tally {
+        Fixed for_weight;
+        Fixed against;
+        Fixed undecided;
+        Fixed pulled;  // for_weight + undecided x pull
+        Fixed majority;
+    };
+    Tally tally(const AssemblyDecision& d) const;
     // The houses of the player's settlement as the assembly of `day` would see
     // them (with today's state). Read-only.
     std::vector<AssemblyHouse> houses(const World& world, std::int64_t day) const;

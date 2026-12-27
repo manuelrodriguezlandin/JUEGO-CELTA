@@ -148,11 +148,13 @@ std::uint32_t FoodSystem::give_out_reason(const World& world, SettlementId settl
 }
 
 FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, SettlementId settlement, std::uint8_t cls,
-                                                  std::int64_t neighbour, std::int64_t basket) const {
+                                                  std::int64_t neighbour, std::int64_t basket, std::int64_t day) const {
     using namespace trade_rules;
     GiveOutPlan plan;
     plan.cls = cls;
-    plan.reason = give_out_reason(world, settlement, world.days_elapsed(), cls, neighbour, basket);
+    // QA regalo R4: the day of the plan (the probe of the eve, the day of the vote).
+    const std::int64_t today = day < 0 ? world.days_elapsed() : day;
+    plan.reason = give_out_reason(world, settlement, today, cls, neighbour, basket);
     // The month of a feast is the vote's business: the plan is the houses'.
     if (plan.reason == order_reason::kNotPossible) plan.reason = order_reason::kNone;
     if (plan.reason != order_reason::kNone) return plan;
@@ -164,8 +166,7 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
         return plan;
     }
     const FoodParams& p = data_.params;
-    const std::int64_t today = world.days_elapsed();
-    const std::vector<HouseFood> hs = houses(world, settlement);
+    const std::vector<HouseFood> hs = houses(world, settlement, today);
     std::vector<std::vector<PersonId>> groups;
     std::vector<PersonId> ids;
     std::int64_t people = 0;
@@ -175,7 +176,7 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
         people += static_cast<std::int64_t>(h.members.size());
     }
     detail::TradeWeek tw;
-    trade_houses(world, *castro, groups, ids, tw, true, hs);
+    trade_houses(world, *castro, groups, ids, tw, true, hs, today);
     // Lo justo of a vote or a probe (the houses of that time) must not reach the day's barter (as table_week).
     trade_just_.clear();
     trade_just_day_ = -1;
@@ -419,9 +420,10 @@ void FoodSystem::give_out_run(World& world, CastroFood& castro) {
         const GiveOutPlan plan = give_out_plan(world, sid, cls, d.approved[1], d.approved[2]);
         if (d.day == today && d.day != voted) {
             // The assembly passed it: does what is spare reach? (§18.3, Iria §18.12.)
-            if (plan.reason == order_reason::kNone && plan.can_total < plan.target) {
+            // QA regalo R4, R7: what the houses put, as the table of the vote says.
+            if (plan.reason == order_reason::kNone && plan.missing > 0) {
                 world.record_event(event_kind::kGiveOutShort, sid, d.order,
-                                   outside_value::short_by(outside_code::kShortAtVote, plan.good, plan.target - plan.can_total));
+                                   outside_value::short_by(outside_code::kShortAtVote, plan.good, plan.missing));
             }
             if (p.give_departure_days > 0) continue;
         }
