@@ -61,6 +61,7 @@ int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::
 int run_e3c(std::int64_t seeds, bool check);  // E3c: E-M5 (e3c.cpp)
 int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool check);  // E4a (e4.cpp)
 int run_tm(std::int64_t seeds, std::int64_t years, bool check);  // E3c: TM1, TM2 (P1680; e3c.cpp)
+int run_paste(std::int64_t seeds, std::int64_t years, bool check);  // E3c: MP1, the mesa pasted (e3c.cpp)
 // Despensa v2 (despensa2.cpp): DV2-DV5 of despensa-v2.md §8.
 int run_despensa2(std::int64_t seeds, std::int64_t years, std::int64_t long_seeds, std::int64_t long_years, std::int64_t bad_seeds,
                   std::int32_t seed_up_days,
@@ -1056,7 +1057,8 @@ int main(int argc, char** argv) {
         // E-M5 (§17.9): 20 Una vida games by default; TM1, TM2 (P1680): 100 of 2 years.
         const int a = run_e3c(seeds_given ? seeds : 20, check);
         const int b = run_tm(tm_seeds, 2, check);
-        return a != 0 ? a : b;
+        const int c = run_paste(20, 2, check);  // MP1: 20 Una vida games of 2 years
+        return a != 0 ? a : b != 0 ? b : c;
     }
     if (e3) return run_e3(seeds, years, bad_seeds == 100 ? 200 : bad_seeds, pairs == 5 ? 20 : pairs, check);
     if (!e1) {

@@ -41,6 +41,9 @@ What the cloud can check before the first build on the PC:
   of game/Fuentes/Solares and Huellas (docs/tareas-pc.md 3.29 and 3.30);
 - the fade of the people (P1036, P1319): the fixed name of the material parameter in LethesPerson.cpp is
   the one docs/tareas-pc.md asks Xoan for;
+- the provisional clothes (docs/tareas-pc.md 3.37): every garment of game/Fuentes/Ropa/manifiesto.json has its FBX,
+  slots with a material, three LOD shares and the joints the fit needs (tools/unreal/ropa_ajuste.py); a tunic and its
+  cloak keep the budget per person; the garments and material parameters of LethesPersonClothes.cpp exist;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -70,8 +73,8 @@ ENGINE_PLUGINS = {
     "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
     "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
-    "GeometryScripting": "cuts the clothes on the mannequin, tools/unreal/ropa_crear.py (only in the editor)",
     "AndroidFileServer": "off: on by default, it writes a security token in DefaultEngine.ini, and the repository is public",
+    "GeometryScripting": "the skin weights and the skeletal meshes of the clothes and the hair, tools/unreal/ropa_crear.py and pelo_crear.py (only in the editor)",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
 TOOLS_UNREAL = ROOT / "tools" / "unreal"
@@ -570,6 +573,58 @@ def check_fade() -> None:
         problem(f"docs/tareas-pc.md: no pide a Xoán el parámetro `{found.group(1)}` del fundido de la gente (P1036)")
 
 
+ROPA = GAME / "Fuentes" / "Ropa" / "manifiesto.json"
+CLOTHES_CPP = GAME / "Source" / "Lethes" / "LethesPersonClothes.cpp"
+
+
+def check_clothes() -> None:
+    """The provisional clothes (tools/render/ropa_maniqui.py -> tools/unreal/ropa_crear.py -> LethesPersonClothes.cpp)."""
+    if not ROPA.is_file():
+        notes.append(f"{ROPA.relative_to(ROOT)} no está en esta rama: la ropa provisional no se comprueba")
+        return
+    man = load_json(ROPA)
+    where = ROPA.relative_to(ROOT)
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import ropa_ajuste  # noqa: PLC0415 - plain Python, shared with the editor
+    for key, body in man.get("cuerpos", {}).items():
+        lost = [j for j in ropa_ajuste.JOINTS if len(body.get("articulaciones", {}).get(j, [])) != 3]
+        if lost or not body.get("mallas"):
+            problem(f"{where}: el cuerpo {key} no tiene mallas o le faltan articulaciones {lost}")
+    if len(man.get("lod", {}).get("porcentaje", [])) != 3 or man.get("lod", {}).get("nanite") is not False:
+        problem(f"{where}: «lod» debe dar tres porcentajes y «nanite»: false (0090)")
+    pieces = {}
+    for piece in man.get("piezas", []):
+        name = piece.get("nombre", "?")
+        pieces[name] = piece
+        if not (ROPA.parent / piece.get("fbx", "")).is_file():
+            problem(f"{where}: falta {piece.get('fbx')}")
+        if piece.get("asset") != f"SKM_Ropa_{name}":
+            problem(f"{where}: {name} debe dar el asset SKM_Ropa_{name} (LethesPersonClothes.cpp lo carga así)")
+        if piece.get("cuerpo") not in man.get("cuerpos", {}):
+            problem(f"{where}: {name} va sobre un cuerpo que no está en «cuerpos»")
+        for slot in piece.get("slots", []):
+            if slot not in man.get("materiales", {}):
+                problem(f"{where}: {name}, la ranura {slot} no tiene material en «materiales»")
+        tris = piece.get("triangulos", [])
+        if len(tris) != 3 or not tris[0] > tris[1] > tris[2] > 0:
+            problem(f"{where}: {name} debe dar los triángulos de sus tres LOD, de más a menos")
+    budget = man.get("presupuesto", {}).get("por_persona_lod0", 0)
+    for under, over in (("Tunica_H", "Sayo_H"), ("Vestido_M", "Manto_M")):
+        if under in pieces and over in pieces:
+            total = pieces[under]["triangulos"][0] + pieces[over]["triangulos"][0]
+            if total > budget:
+                problem(f"{where}: {under} + {over} son {total} triángulos, más que el tope por persona {budget}")
+    source = CLOTHES_CPP.read_text(encoding="utf-8") if CLOTHES_CPP.is_file() else ""
+    for name in re.findall(r'const TCHAR\* const \w+ = TEXT\("(\w+)"\);', source):
+        if name not in pieces:
+            problem(f"LethesPersonClothes.cpp: la prenda {name} no está en {where}")
+    creator = (TOOLS_UNREAL / "ropa_crear.py").read_text(encoding="utf-8")
+    wear = source.split("bool ALethesPerson::PutOnClothes")[0]   # the garments' material; Dress paints the body
+    for parameter in set(re.findall(r'Set(?:Scalar|Vector)ParameterValue\(TEXT\("(\w+)"\)', wear)):
+        if f'"{parameter}"' not in creator:
+            problem(f"LethesPersonClothes.cpp: el parámetro {parameter} no está en M_Lethes_Ropa (ropa_crear.py)")
+
+
 def check_maps() -> None:
     """Every /Game/... map of DefaultEngine.ini exists in Content/ or a tools/unreal script makes it."""
     ini = GAME / "Config" / "DefaultEngine.ini"
@@ -1013,6 +1068,7 @@ def main() -> int:
     check_fields()
     check_sites_and_tracks()
     check_fade()
+    check_clothes()
     check_ui_kit()
     check_ui_code()
     check_map()

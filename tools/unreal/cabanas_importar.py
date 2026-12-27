@@ -810,7 +810,7 @@ PEOPLE_CODE = """
 float3 B = Cuerpo / max(Talla, 0.1);
 float Side = abs(B.x);
 float Cloth = step(Bajo, B.z) * step(B.z, 149.0) * (1.0 - step(36.0, Side));
-float Hair = max(step(175.5, B.z), step(163.0, B.z) * step(B.y, 1.0)); // under the cap of ropa_crear.py, that is the hair
+float Hair = max(step(175.5, B.z), step(163.0, B.z) * step(B.y, 1.0)); // under the cap of pelo_crear.py, that is the hair
 float Belt = step(100.0, B.z) * step(B.z, 104.0) * (1.0 - step(24.0, Side));
 float Cloak = Manto * step(112.0, B.z) * step(B.z, 152.0) * (1.0 - step(30.0, Side));
 float Weave = 0.9 + 0.1 * frac(sin(dot(floor(B * 1.7), float3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -1105,12 +1105,21 @@ def make_turf():
 
 
 def make_clothes():
-    """The clothes and the hair of the people (ropa_crear.py)."""
+    """The provisional clothes of the people on the mannequin's skeleton (ropa_crear.py, docs/tareas-pc.md 3.37)."""
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
     import ropa_crear
     return ropa_crear.make(globals())
+
+
+def make_hair():
+    """The hair, the beards and the bands of the brow (pelo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import pelo_crear
+    return pelo_crear.make(globals())
 
 
 def make_paint(source_dir, dest, paint):
@@ -1860,7 +1869,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1870,7 +1879,8 @@ def main():
     scripted = {
         "Gestos": lambda: "%d gestos en /Game/Castro/Gestos" % make_gestures(),
         "Arboles": lambda: "%d arboles y arbustos en /Game/Castro/Arboles" % make_trees(),
-        "Ropa": lambda: "%d ropas en /Game/Castro/Ropa" % make_clothes(),
+        "Ropa": make_clothes,
+        "Pelo": lambda: "%d cortes de pelo en /Game/Castro/Pelo" % make_hair(),
         "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
         "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),
         "Cielo": lambda: make_sky() or "las nubes, la lluvia y el humo en /Game/Cielo",

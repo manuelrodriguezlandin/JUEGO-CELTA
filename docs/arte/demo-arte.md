@@ -22,7 +22,7 @@ Los días de nube son míos: Blender, Python y material propio, con licencia cla
 | 2 | **Las plantas por especie** en el plano A: roble, aliso, avellano, helecho, brecina y hierbas, con las matas propias de tojo, xesta y brezo | Sin ellas no hay robledal aclarado ni monte | Carteles lejanos del roble (en el portátil) como los de las matas; tabla especie → malla; corte de distancias (`corte_plantas.json`) | Fichas 18–26 (y 27–35 en el PC del hermano) | 1 | 3 | U1 |
 | 3 | **Las cabañas con texturas:** barro del entramado, postes con corteza, cubierta de brezo y suelo de barro con paja | Las cabañas son el centro del plano A; hoy son de un solo color | Textura de brezo horneada desde la cubierta de Blender (no hay brezo para cubierta en Fab); mapas de hollín y salpicado (canales R y G, ya en las mallas) | Fichas 38, 45 y 37 | 1 | 1 | U1 |
 | 4 | **Humo y fuego:** el humo que sale por la cubierta de cada casa con el fuego encendido, el hogar visto por la puerta, el fuego de la croa y la quema de febrero | El humo es la primera señal de que hay gente, también de lejos | Secuencias de humo y llama renderizadas en Blender (propias, en volumen, como las de las láminas) y la ficha del sistema de partículas (Niagara): densidad, viento del núcleo y color | Fichas 39, 40 y 11 (ceniza, carbón y suelo quemado) | 1 | 2 | U1–U3 |
-| 5 | **Ropa provisional sobre el maniquí:** túnica y sayo, vestido y manto, y túnica de niño | Quita el maniquí blanco, que es lo que más «rompe» la escena, sin esperar a MetaHuman | Las 5 prendas de la biblia (§2.5 de abajo) en Blender, pesadas al esqueleto de Epic. Las mismas se ajustarán luego a MetaHuman ([SIN VERIFICAR] que el esqueleto del cuerpo MetaHuman las acepte sin rehacer el pesado; se prueba con la primera) | — | 3 | 1 | adelantado a U2a |
+| 5 | **Ropa provisional sobre el maniquí:** túnica y sayo, vestido y manto, y túnica de niño | Quita el maniquí blanco, que es lo que más «rompe» la escena, sin esperar a MetaHuman | **Hecho en la nube el 27-12** (rama `claude/xoan-ropa-maniqui`): 6 prendas en `game/Fuentes/Ropa/`, `ropa_crear.py` las pesa al esqueleto en el PC y `LethesPersonClothes.cpp` las pone; render `docs/capturas/render/ropa-maniqui.jpg`. Falta probarlo en el portátil (`tareas-pc.md` §3.37) y el visto bueno de Iria. Las mismas se ajustarán luego a MetaHuman ([SIN VERIFICAR] que el esqueleto del cuerpo MetaHuman las acepte sin rehacer el pesado; se prueba con la primera) | — | 3 | 1 | adelantado a U2a |
 | 6 | **Granito y peñas** del roquedo, junto a las sendas y en el montón de la obra | El cerro de Castrolandín es de bolos de granito; sin ellos parece un prado | — | Fichas 12–17 (y 36, 54) | 0 | 1 | U1 |
 | 7 | **Las cosas de cada casa a la puerta y en la croa:** leña apilada, cántaro, cesto, piel tendida, haces de brezo, molino a la puerta, banco | Dice quién vive en cada casa y qué hace; la biblia lo pide «limpio y con detalles que tienen función» | Las piezas ya están (`objetos_juego.py`, `interiores_juego.py`); falta la regla de qué va en cada casa según su estado y oficio (`game/Fuentes/Objetos/escenografia.json`, nueva) | Fichas 41–44 (madera muerta y tocones) | 1 | 1 | U2a |
 | 8 | **Sendas, lindes y cercados:** barro y pisadas en las sendas, el talud bajo de tierra de los campos y los cercados de ramas | Une las casas, los campos y el monte; hoy cada cosa está suelta | Calcas de barro y pisada propias (de `huellas_juego.py`); taludes como malla del terreno | Fichas 5 y 6 | 1 | 1 | U2 |
@@ -259,3 +259,33 @@ Nada más: las 30 caras restantes y los armarios los revisa Iria por capturas. M
 - **Lo que no:** amuletos, collares ni fíbulas, de los que no hay ninguna fuente en niños. Tampoco ropa de adulto en pequeño.
 
 **Para el códice:** cuando salga la ficha «Tú», hace falta una entrada «Cómo eran» que diga que la ropa, el pelo, la barba, los dientes y la estatura son reconstrucción, cada cosa con su apoyo. La escribo yo.
+
+### 2.12 Iria, ropa provisional (27-12): dictamen de las seis prendas de Xoán
+
+**Veredicto: apta con cambios. Sin veto.** No hay nada anacrónico. Las seis prendas son las formas de la biblia (`../historia/04-hierro-castreno/indumentaria-y-aspecto.md` §2.2–§2.5) y cumplen las tres condiciones de §2.11: el maniquí con color de piel, el sayo sin capucha, sin cuello y sin forro, y la túnica de niño sin teñir con su largo. Sin azul, sin lino, sin oro, sin botones ni pantalones. Las fichas del manifiesto llevan bien su certeza y dicen que el manto no está en el griego. Puede pasar a `main` como provisional. Los cambios 2 y 3 se hacen antes de la próxima captura de cerca para el director. Los demás pueden esperar a las prendas definitivas.
+
+Lo que pide Xoán, por orden:
+
+1. **El sayo. Vale con un cambio (baja).**
+   - Prendido al hombro derecho y abierto en diagonal está bien [RECONSTRUCCIÓN]. Es la forma más corriente de llevar un paño así, porque deja libre el brazo derecho.
+   - De frente aún parece una tabla o un poncho cerrado, que cae igual por los dos lados.
+   - El cambio: que se vea la abertura del lado derecho, con el brazo y la túnica a la vista desde el hombro, y que el paño caiga en pliegues por la izquierda y la espalda. La fíbula, visible en el hombro.
+   - El largo, hasta la rodilla o poco más abajo, vale.
+2. **El manto. Vale (sin cambios de forma).**
+   - Prendido delante a la altura del pecho, largo y abierto abajo: vale como [RECONSTRUCCIÓN] (biblia §2.3). §3.3 y §2.13 lo dicen «al hombro» para la fiesta, pero las dos maneras valen.
+   - Para luego, tu idea es buena: sin manto al trabajar con calor, y sobre la cabeza en las mayores y con lluvia (§2.13, §3.6). En el trabajo, la biblia viste a la mujer sin manto (§3.3), así que la regla debería ser la inversa de hoy: el manto puesto se ve sobre todo con frío, lluvia, de viaje o en la fiesta.
+3. **Los dibujos. Valen con cambios (media).**
+   - Que la mitad de las mujeres lleven dibujo y que las de una casa tejan igual es una buena [RECONSTRUCCIÓN] y entra en mi «al menos un tercio» de §2.11. Los cuadros tienen apoyo por analogía en los textiles de Hallstatt (biblia §2.5, [SIN VERIFICAR]). Las bandas y la cenefa son lo más sencillo que da un telar de pesas.
+   - **Las bandas por todo el vestido** (3,2 cm cada 16 cm, del cuello al bajo) se leen como una camiseta marinera de hoy. El cambio: dos o tres bandas solo en la mitad de abajo o junto al bajo, y quizá una en las mangas.
+   - **Los cuadros,** de 10 cm y con mucho contraste en rosado y pardo, se leen como vichy o tartán (biblia §2.11, «ropa de colores saturados» y «tartán»). El cambio: menos contraste entre los dos tonos, unos 5–6 cm, y un hilo algo desigual.
+   - **El ocre** (`86784f`), mezclado con el gris de lo gastado, da un verde oliva: se ve en «Vestido: bandas». El verde exige teñir dos veces, con azul y con amarillo, y el azul está [SIN VERIFICAR] (biblia §2.5). El cambio: un ocre más cálido y amarillento, hacia `957040`, que siga pareciendo ocre después del gris.
+   - Menor: el comentario de `Dress` dice «six in ten» y `PutOnClothes` usa siete de cada diez. Que digan lo mismo (siete).
+4. **Los largos. Valen.** La túnica de él llega por encima de la rodilla (bajo a 61 cm en 180), dentro del «medio muslo a rodilla» de §2.2. El vestido y la túnica de niña llegan a media pierna (§2.3, «tobillo o pantorrilla»; §3.1). La de niño llega a la rodilla (§3.2).
+5. **Descalzos. Vale como provisional.**
+   - Descalzos es lo esperable en verano, en el trabajo cerca de casa y en los niños casi todo el año (biblia §2.6).
+   - No vale para el invierno, para la noche por el monte ni para la salida tras un robo: ahí lo esperable es el zapato bajo de cuero (§2.6; tabla: dos de cada tres calzados en un robo de otoño o invierno).
+   - Hasta que esté el zapato, ninguna captura de cerca de invierno o de noche con adultos descalzos. El zapato entra con las prendas definitivas, antes de U4.
+
+**Fuera de la ropa, para Xoán y sin prisa:** el pelo pintado del maniquí da a todos el mismo flequillo recto, y la biblia pide flequillo como mucho en uno (§2.11, punto 4). Se arregla con los peinados de MetaHuman. Y los niños son el adulto escalado, que es el plan B ya conocido.
+
+**Para el códice:** la entrada «Cómo eran» dirá que las seis prendas son reconstrucción, cada una con el apoyo de su ficha del manifiesto.

@@ -1,0 +1,15 @@
+# R1 (semilla 42, --pruebas): un regalo que sale y llega; postura no cambia antes ni después, ni tras la vuelta.
+# galsim_texto --pruebas --guion regalo_postura_igual.txt
+dia 200
+dia 200
+dia 200
+postura
+proponer regalo meira 80 cebada insistir
+dia
+dia
+postura
+robos
+dia 200
+dia 200
+postura
+fin

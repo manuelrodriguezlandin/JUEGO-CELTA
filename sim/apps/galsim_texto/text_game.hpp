@@ -1275,6 +1275,11 @@ private:
     void larder_commons(std::ostream& out, bool food = true) const;
     std::string larder_commons_line(const LarderCastro& castro) const;
     std::string larder_house_name(const LarderHouse& house) const;
+    // The house named at the head of `words` (the mesa and «cambiar»): the longest run of words
+    // that spells larder_house_name («Reburrus, el de Caturo» is four words), or one word with
+    // the number of a member. `used`, the words it took (0: none found).
+    const LarderHouse* larder_house_words(std::span<const LarderHouse> houses, std::span<const std::string_view> words,
+                                          std::size_t& used) const;
     // Calidad 0082 (P1292-P1296): one voice for «hasta cuándo llega». The
     // light of a house's food as the table sees it (with the house's trust),
     // and the verdict every screen says with it: it reaches the harvest, it

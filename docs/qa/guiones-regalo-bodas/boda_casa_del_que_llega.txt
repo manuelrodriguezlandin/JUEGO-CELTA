@@ -1,0 +1,75 @@
+# B1 (semilla 18): «Se casan Acca, de la casa de Nicer [190], y Nicer [190]»; la ficha de Nicer: «Vino él, porque ella llevaba la casa.» y gente: «Casa de Nicer [190]».
+# galsim_texto --seed 18 --guion boda_casa_del_que_llega.txt (67 «seguir», unos 3 min en debug)
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+oficios Acca
+oficios 190
+gente
+fin

@@ -1165,3 +1165,32 @@ Para Antía: **CF18-a y CF18-b listos para programar** con §18.2–§18.8 tal c
 | **P1785** | **El crecimiento de fuera junto se lleva al director (pregunta 63).** Con la b ★: ≤ **+45 %** como guarda (hoy solo se informaba) | Cambia lo que eligió en la 59. Recomiendo bajar las bodas y no la gente de fuera: la gente de fuera trae una decisión al jugador (acogerla o no) y las bodas van de fondo; además, si baja la gente de fuera, GF10 se sale (+14,1 %) |
 
 **Lo que no está medido:** las dos cosas a la mitad a la vez (bodas 0,15 y llegadas 0,04), que daría del orden del +30 % de la 59. No la ofrezco porque deja la gente de fuera en una petición cada 16 años, y eso casi no se juega (la c de la 59).
+
+### 18.15 Roi, tras la QA de las bodas (27-12; QA `docs/qa/qa-regalo-y-bodas.md`; P1795–P1798; provisionales, 0020 §2; sin medir)
+
+**P1795 · Quien viene a casarse no encabeza la casa de ella (B1).** Es la decisión 0012 §5 del director: el hombre que va a vivir a casa de su mujer «no tiene más autoridad que la madre ni que un pariente cercano de sangre; la casa la sigue encabezando ella o ese pariente». Hoy el que viene «porque ella llevaba la casa» la encabeza y vota desde el primer día, y la ficha se contradice.
+- **Regla:** quien llega por una boda con un vecino (CF18, `kUnion` desde origen 0) a la casa de su pareja **no la encabeza mientras viva en ella un adulto de sangre de la casa** que la encabezaría por 0012 §3 (ella si la llevaba; su padre; su madre viuda mientras sea brazo; un hijo o hija casados). Si no queda ninguno, `head_of` de siempre. Cuando viene ella a casa de él, nada cambia (él o su padre la encabezan, 0012 §3).
+- **Lo que no toco ahora:** las parejas de dentro del castro en que él va a casa de ella siguen como están (moverlo cambiaría las huellas de toda la demografía sin que la QA lo pida); queda anotado para cuando se repasen las casas.
+- **El texto (B1, Antía e Iria):** la línea de la boda nombra la casa como era antes de la boda y nunca a la misma persona dos veces: «Se casan Acca, que lleva su casa, y Nicer, de los de la otra ladera: él viene a vivir con ella.»
+- **Criterio:** semillas 5, 17, 18 y 23 de la QA: tras la boda, `gente` dice «Casa de {ella}» y la asamblea no cuenta su voto como cabeza; en `--bodas` 100 × 50, casas encabezadas por un hombre venido por boda con su mujer viva y brazo = 0; y las casas encabezadas por mujeres siguen en el 10–30 % de 0012 §3 (se enseña con y sin bodas).
+
+**P1796 · Con `llevar`, la boda se vive (B4; B3 es de Antía).** En Una vida tu persona no se casa fuera hasta CF18-d (`kWhyLed`, se queda). Lo que hace falta **ahora**, en El común con `llevar`:
+- la **línea del alba** de Una vida («Hoy viene a vivir con vosotros…») sale también con `llevar`, para la casa de la persona llevada (la misma función: una sola definición);
+- si la persona llevada **es quien se casa** y viene la otra: en segunda persona, «Hoy viene a vivir contigo {Comea}, de los del otro lado del río: os casáis.» [→ IRIA];
+- si la persona llevada **es quien se va**: esa noche la línea de la despedida, en segunda persona («Hoy te vas con los del otro lado del río: te has casado allí.» [→ IRIA]), y al día siguiente se deja de llevar con una línea («Ya no llevas a {Veroblius}: vive con los del otro lado del río.»), como `soltar`. No se le impide irse por llevarlo: llevar a alguien no debe cambiar su vida;
+- **criterio:** `boda_llevar_novio.txt` (semilla 8) da la línea del alba en segunda persona una vez; un caso «se ve» con la persona llevada que se va (semilla 14, Veroblius) da la noche y «Ya no llevas».
+
+**P1797 · Las bodas entre vecinos, por cercanía y con más de una frase (B5).** Hoy cada par de los cinco castros tiene el mismo 0,03 al año, así que Castrovite (a 17–21 km de todos) entra en 4 de los 10 pares: el 40 % de las noticias (Uxía midió 49 %). §18.4 decía «pares de vecinos cercanos», y no se programó así.
+- **Regla:** probabilidad del par = `boda_entre_vecinos_anio` × mín(`peso_boda` de los dos). Usa el `peso_boda` que ya mide la distancia (1 los cercanos, 0,2 Castrovite, P1786) y no hace falta otro dato: los pares con Castrovite quedan en ×0,2, el **12 %** de las noticias (4 × 0,2 sobre 6 + 0,8).
+- **La cifra:** `boda_entre_vecinos_anio` de **0,03 a 0,04**, para que el total siga cerca de lo que se pensó (6,8 × 0,04 = 0,27 al año entre los pares sin recelo). Rango 0,02–0,06. **No he tocado el dato:** sin la regla, subirlo solo daría más noticias con Castrovite. Lo cambia Antía con la regla (nota con P1797).
+- **El sexo ya es al azar** en el núcleo («una de A» es siempre la de ella): lo que se repite es la frase. Iria escribe **tres** formas y se elige con el día de la noticia (sin azar nuevo).
+- **Criterio (`galsim_conflict_criteria --bodas`):** noticias de bodas entre vecinos con Castrovite **5–20 %** de todas; noticias al año 0,1–0,3; en 30 partidas, ninguna de las tres frases por encima del 50 %.
+
+**P1798 · La boda, más visible sin cortar el tiempo (impresión de Uxía).** Una boda no pide decidir nada, así que no corta en El común (P1728) ni sube al bloque 1 (lo grave, P1297). Pero no puede perderse entre veinte catarros:
+- **La línea de la boda va la primera del bloque 3** de Novedades y nunca se junta con otras (ya no se recorta);
+- **la primera boda con cada vecino** suma «Ya tenemos parientes allí.» (lo que luego dirá `postura`);
+- **la ficha de la nuestra que se queda** dice con quién se casó («Se casó con Nicer, de los de la otra ladera, este año.», idea de Uxía), como ya lo dice la de quien vino;
+- con el convite, P1794 de `economia.md` (la línea «Desde el convite se hablaba de ello.»);
+- **en Una vida** la boda de tu casa corta «dias» al alba (B3, Antía, como P1627).
+- **Queda para después de la demo:** que las bodas no caigan todas el día 1 del mes (cambia los sorteos y las huellas; no cambia ninguna decisión del jugador).
+- **Criterio:** en las 30 partidas largas de la QA, toda boda con un vecino sale en el bloque 3 antes que cualquier otra línea de ese bloque (0 fuera de sitio) y la primera con cada vecino lleva su coletilla una sola vez.

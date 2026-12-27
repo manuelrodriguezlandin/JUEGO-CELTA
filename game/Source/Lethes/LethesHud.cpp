@@ -947,6 +947,41 @@ void ALethesHud::Tour(double Now)
 			break;
 		}
 	}
+	else if (Step == TEXT("fila"))
+	{
+		// fila, seven people (children too) standing in a row, whole and close, with the cloak; fila:7, the next seven; fila:7:180,
+		// from behind; fila:7:0:0, without the cloak.
+		TArray<FString> Parts;
+		Rest.ParseIntoArray(Parts, TEXT(":"), false);
+		int32 Skip = Parts.IsValidIndex(0) ? FCString::Atoi(*Parts[0]) : 0;
+		const float Turn = Parts.IsValidIndex(1) ? FCString::Atof(*Parts[1]) : 0.0f;
+		const bool bWithCloak = !Parts.IsValidIndex(2) || FCString::Atoi(*Parts[2]) != 0;
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Place = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Pawn != nullptr; ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 5 || Skip-- > 0 || Place >= 7)
+			{
+				// Out of the picture, behind the camera: the row before stood in the same places.
+				It->GoTo(FVector(Pawn->LookAtOnStart.X - 1500.0, Pawn->LookAtOnStart.Y + 40.0 * It->GetPersonId(), Pawn->LookAtOnStart.Z), NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+				continue;
+			}
+			It->SetAsleep(false);
+			It->SetFacing(FRotator::NormalizeAxis(Turn + 180.0f));
+			It->SetGesture(nullptr);
+			It->SetTool(FString());
+			It->SetCloak(bWithCloak);
+			It->GoTo(FVector(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + (Place - 3) * 95.0, Pawn->LookAtOnStart.Z), NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			++Place;
+		}
+		if (Pawn != nullptr)
+		{
+			const FVector Row(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
+			const double Ground = LethesGround::Z(GetWorld(), Row.X, Row.Y, Row.Z, this);
+			Pawn->SetTestView(FVector(Row.X - 400.0, Row.Y, Ground + 115.0), FRotator(-4.0, 0.0, 0.0));
+		}
+	}
 	else if (Step == TEXT("cara"))
 	{
 		// cara:3, the fourth grown person, standing, from the front and close; cara:3:270, turned that much (270, from her right).

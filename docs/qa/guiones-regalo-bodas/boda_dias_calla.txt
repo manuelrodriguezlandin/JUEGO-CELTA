@@ -1,0 +1,16 @@
+# B3 (semilla 14): llevando a Viriatus con «dias 4» por el 1-III-299, la marcha de su hermano Veroblius no se dice ni corta.
+# Viviéndolo franja a franja (boda_noche_franjas.txt) sí sale la línea de la noche.
+# galsim_texto --seed 14 --guion boda_dias_calla.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+dia
+dia 68
+llevar Viriatus
+dias 4
+casa
+soltar
+fin

@@ -96,7 +96,6 @@ constexpr ParameterSlot kParameters[] = {
     fixed_slot("inercia", "postura", &AssemblyParams::inertia, Fixed::lit(0.0), Fixed::lit(1.0)),
     fixed_slot("esfuerzo_base", "factor", &AssemblyParams::effort_base, Fixed::lit(0.0), Fixed::lit(10.0)),
     fixed_slot("peso_aporte", "factor", &AssemblyParams::weight_share, Fixed::lit(0.0), Fixed::lit(10.0)),
-    fixed_slot("aporte_dias_tope", "dias", &AssemblyParams::share_days, Fixed::lit(0.0), Fixed::lit(30.0)),
     fixed_slot("cumplir_a_favor", "probabilidad", &AssemblyParams::comply_in_favour, Fixed::lit(0.0),
                Fixed::lit(1.0)),
     fixed_slot("cumplir_pendiente_postura", "factor", &AssemblyParams::comply_slope, Fixed::lit(0.0),
@@ -847,19 +846,13 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         terms[kSolidarity] = p.weight_solidarity * option.share * house.generosity;
         if (give_out) {
             bool asked = true;  // a house the plan does not know (a birthday tomorrow) votes as asked
-            Fixed part;         // P1750: days of its own food asked, over aporte_dias_tope (only carrying: 0,1)
+            Fixed part;         // what is asked of what it may give (P1705, P1770); only carrying: 0,1
             for (const FoodSystem::GiveOutHouse& gh : give_out->houses) {
                 if (gh.house != house.house) continue;
                 asked = gh.asked > 0 || gh.carries > 0;
                 only_carries = gh.asked <= 0 && gh.carries > 0;
-                if (gh.asked > 0 && p.share_days == Fixed::zero()) {
-                    // aporte_dias_tope 0: the rule of P1705, what is asked of what it may give.
+                if (gh.asked > 0) {
                     part = gh.can > 0 ? Fixed::ratio(std::min(gh.asked, gh.can), gh.can) : Fixed::zero();
-                } else if (gh.asked > 0) {
-                    // A house with no ration to measure by (none) feels it whole.
-                    part = gh.need_day > 0 && gh.asked_kcal < (std::int64_t{1} << 40)
-                               ? std::min(Fixed::one(), Fixed::ratio(gh.asked_kcal, gh.need_day) / p.share_days)
-                               : Fixed::one();
                 } else if (gh.carries > 0) {
                     part = Fixed::lit(0.1);
                 }
@@ -870,7 +863,7 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
                 top_need_value = Fixed::zero();
             } else if (part > Fixed::zero()) {
                 // The house votes by what is asked of it (§19.3, P1705,
-                // P1750), said with its own phrase (Iria), not the jealous one.
+                // P1770), said with its own phrase (Iria), not the jealous one.
                 terms[kSolidarity] -= p.weight_share * part;
                 share_asked = true;
             }

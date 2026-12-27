@@ -1,0 +1,9 @@
+P1772: la simiente de tu casa con la cuenta del trueque: lo apartado más su grano; «saldrá de su grano» es una línea, no un estado; otra comida no cubre.
+opciones: --seed 10
++ CASA DE CATURO
++ escanda: unos 300 kg [#########|:###################] SUFICIENTE (lo que falta saldrá de su grano de escanda)
++ CASA DE TRIDIA
++ escanda: menos de 1 kg ESCASEZ  (lo justo: unos 40 kg
+~ escanda:[^\n]*ESCASEZ[^\n]*grano de escanda
+- saldrá de su comida
+- saldrán de su comida

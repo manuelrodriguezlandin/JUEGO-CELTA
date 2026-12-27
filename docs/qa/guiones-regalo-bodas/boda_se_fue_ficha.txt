@@ -1,0 +1,17 @@
+# B2 (semilla 14): «oficios Veroblius» da «Veroblius, hombre de 26, ningún sitio» al que se fue; postura con «Tenemos parientes allí».
+# galsim_texto --seed 14 --guion boda_se_fue_ficha.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+novedades
+oficios Veroblius
+oficios Comea
+gente
+postura
+robos
+fin

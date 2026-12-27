@@ -145,9 +145,16 @@ public:
 
 	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
 	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
-	// Over it, her clothes and her hair (tools/unreal/ropa_crear.py, cabanas.ps1 -Solo Ropa), cut to the mannequin and moved
-	// by its bones.
+	// Over it, moved by its bones, her clothes (cabanas.ps1 -Solo Ropa, docs/tareas-pc.md 3.37) and her hair (-Solo Pelo):
+	// LethesPersonClothes.cpp.
 	void Dress(int32 AgeYears);
+
+	// Her house (FGalSimPerson::Household; 0 not known): the women of a house weave the same pattern. Dresses her again
+	// when it changes.
+	void SetHousehold(int32 InHousehold);
+
+	// Whether the cloak is wanted now (the weather and what she does; the scene says).
+	void SetCloak(bool bWanted);
 
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
@@ -206,12 +213,14 @@ private:
 	TObjectPtr<USkeletalMeshComponent> Mesh;
 
 	UPROPERTY()
-	TObjectPtr<USkeletalMeshComponent> Clothes;
+	TObjectPtr<USkeletalMeshComponent> Hairdo; // the hair, the beard and the band
 
-	void PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinearColor& Over, const FLinearColor& Hair, const FLinearColor& Border, bool bBorder);
+	void PutOn(int32 AgeYears, const FLinearColor& Hair); // the hair
 	void WearKnife(); // in its sheath, on the belt
 	void ShowPieces(); // the cloak, the tail or the braid, the band and the beard
+	bool bGarments = false; // Under and Over are on
 	bool bCloak = false;
+	bool bCloakWanted = true;
 	bool bTail = false;
 	bool bBand = false;
 	bool bKnife = false;
@@ -220,6 +229,16 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Knife;
 	bool bBeard = false;
+	// The provisional clothes, followers of Mesh: the tunic or the dress, and the sayo or the mantle (none on children).
+	UPROPERTY(VisibleAnywhere, Category = "Lethes")
+	TObjectPtr<USkeletalMeshComponent> Under;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lethes")
+	TObjectPtr<USkeletalMeshComponent> Over;
+
+	// Puts on the garments of her sex, age and house; false if they are not imported (then the body is painted). Gives
+	// the colour of the garment underneath and its hem (cm of the mannequin at rest), for the paint of the body.
+	bool PutOnClothes(int32 AgeYears, FLinearColor& OutUnder, float& OutHemCm);
 
 	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
 	// it into the palm ("agarres_convenio" of the manifest of the tools).
@@ -249,6 +268,7 @@ private:
 	TObjectPtr<UAnimSequence> Playing;
 
 	int32 DressedAge = -1;
+	int32 Household = 0;
 	int32 PersonId = 0;
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;

@@ -1919,3 +1919,44 @@ Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la
 - **Medido** (release, `--e4 --semillas 20`, main 2236130, `aporte_dias_tope` 0): grande 122 de 200 (61 %), pequeño 157 de 200 (78 %), +17 puntos: **cumple**. Votan en contra 641 de 1 140 casas pedidas con el grande y 510 de 1 134 con el pequeño. Antía midió 59 % y 74 % (+15); con 60 × 10, el grande da 67 %.
 - **Datos:** `aporte_dias_tope` se queda en **0**, que es la regla de P1705. Solo cambia la nota del parámetro en `asamblea.json`; las frases «pedida» y «lleva» se quedan, porque dicen justo eso.
 - **@Antía:** el AS1 de `e4.cpp`, con el objetivo nuevo (pequeño ≥ 70 % y pequeño − grande ≥ 10 puntos). Cuando vuelvas a tocar la E4, quita `aporte_dias_tope` con su rama y su prueba, para que quede una sola regla. No corre prisa.
+
+### 19.20 Tras la QA del regalo y las bodas: que se vea lo que se gana (27-12-2026; QA `docs/qa/qa-regalo-y-bodas.md`; P1790–P1794; provisionales, 0020 §2; sin medir)
+
+**El problema (R1, crítico).** El jugador regala, el regalo llega, vuelve otro tres meses después… y `postura` sigue en «os habláis». Lo que compra el regalo (el lazo de P1700: ese vecino os roba menos durante un año) y lo que añade el convite (bodas ×2, P1706) solo salen con `--pruebas`. Si el jugador no ve el efecto, no vuelve a regalar, y el regalo se queda en un gasto sin sentido. La regla que sigo: **se dice qué hicisteis, qué cambia, hasta cuándo, y nunca más de lo que hace el núcleo** (×0,6, no cero; ×2 solo si hay quien busque pareja).
+
+**P1790 · El lazo se ve en cuatro sitios (R1).**
+
+| Dónde | Cuándo | Qué dice (contenido; la frase, de Iria) |
+|---|---|---|
+| `postura` y `robos` (`relation_words`), en la línea del vecino | Mientras dura el lazo | Qué se le dio y cuándo, con el tamaño (P1791), que «se lo pensarán antes de robaros» y hasta cuándo (estación). Ej.: «Les llevasteis un buen regalo en otoño: hasta el otoño que viene se lo pensarán antes de robaros.» Con convite: «Vinieron a comer aquí en otoño: hasta el otoño que viene se lo pensarán todavía más antes de robaros.» y, **solo si hoy hay en Castrolandín alguien que podría casarse fuera** (`WeddingsSystem::why_not` = `kMay` salvo el sorteo), «… y se habla de bodas con ellos». Con conflicto abierto con ellos, en lugar del lazo: «El regalo no os ata mientras siga lo de {conflicto}.» |
+| Parte, el día de la entrega (106), detrás de «lo han recibido bien» | Una vez | La misma idea en corto: «Este año les costará más robaros.» (convite: «… y se ha hablado de bodas», con la misma condición) |
+| Parte, el día que acaba el lazo, bloque 4, sin cortar | Una vez | «Ha pasado un año desde el regalo a los de abajo: ya no os deben nada.» Si lo corta el 107 (no devuelven), la línea de §19.16 «Los del paso no han devuelto el regalo. Los demás castros lo saben.» suma «Lo del regalo ya no les ata.» |
+| Parte, un robo de ese vecino durante el lazo | En la línea del robo | «Y eso que les llevasteis un regalo.» Es lo que enseña que el lazo baja el robo y no lo quita: sin esta línea, el primer robo tras un regalo se lee como «el regalo no sirve» |
+
+- **Palabras prohibidas** en todo esto: «no os robarán», «no robarán», «paz», «alianza», «os protege». Y nada de cifras (×0,6) fuera de `--pruebas`, donde sí va: «lazo × 0,6, quedan 212 días».
+- **El recelo** (P1701) solo se menciona si había: con recelo 0 no hay nada que bajar y no se dice.
+- **Por qué así:** `postura` es donde el jugador mira «cómo estamos con ellos»; la línea del robo es la que convence; el fin del lazo es lo que le invita a regalar otra vez (el bucle de otoño). Es el mismo patrón de los conflictos (`relation_words` dice la causa, P1595).
+
+**P1791 · El tamaño del regalo, con palabras, y el lazo según el tamaño (R8).**
+- **Palabras:** «un regalo pequeño» (< `regalo_dias_pequeno`, 1 día de su comida), «un buen regalo» (1–3) y «un regalo grande» (> `regalo_dias_grande`, 3). En boca de la gente, «bueno» va delante («un buen regalo»); nunca «mediano».
+- **Dónde:** en el sondeo y la víspera, debajo de «Hace falta…» («Para los de abajo sería un regalo pequeño.»); en la salida, con lo que sale de verdad («Sale menos de lo acordado…: para los de abajo es un regalo pequeño.» si baja de escalón); y en la línea del lazo de `postura` (P1790).
+- **El lazo depende del tamaño** (cambio de regla): hoy un regalo de 0,7 días compra el mismo lazo que uno de cuatro (×0,6), así que lo listo sería regalar siempre poco, y la palabra «pequeño» no significaría nada. Pasa a: pequeño × **0,8** (`robo_regalo_pequeno`, nuevo), bueno × **0,6** (`robo_regalo`, el de hoy), grande × **0,5** (`robo_regalo_grande`, nuevo); el convite sigue en × 0,4 (P1751). Junto con AS1 (el pequeño pasa más en la asamblea, P1770) da un dilema de verdad: lo fácil de aprobar ata poco; lo que ata, cuesta votos. Rangos: pequeño 0,7–0,9; grande 0,4–0,6 y nunca por debajo del convite.
+- **Datos (los cambia Antía con el código; yo no he tocado `data/`):** dos parámetros nuevos en `vecinos.json` (`equilibrio`, notas con P1791).
+- **Medida:** E-M30 (la tanda «regala» da cuatro días, un regalo grande) se juzga igual, −20 a −50 %; nueva **E-M30-p**, «regala pequeño» (medio día) frente a «nunca», 60 × 10: −5 a −30 % y menos que E-M30. Si E-M30 pasa de −50 %, `robo_regalo_grande` 0,6.
+
+**P1792 · La tabla «Lo que pone cada casa» (R5, R6).**
+- **Una cantidad siempre.** Detrás de mucho/algo/poco va siempre una cantidad redondeada (37a): «unos 10 kg de cebada», «una oveja», y por debajo del primer escalón del redondeo, **«menos de 5 kg»** (el ganado va siempre por cabezas enteras). **«algo» deja de ser una cantidad** en todas las pantallas (tabla, salida, vuelta): solo es la palabra de la escala. La vuelta del regalo también con cantidad («Han venido los de abajo con un regalo…: unos 15 kg de cebada.»).
+- **La escala se explica en la cabecera de la tabla:** «(cuánto pone de lo que le sobra · cuánto es)». Así «mucho · menos de 5 kg» se lee bien: pone casi todo lo poco que le sobra.
+- **El estado es el de la cosa que se pide**, no siempre el de la comida: si se piden ovejas, la columna dice el estado del ganado de la casa (despensa v2, cinco estados por cosa): «Medamus · ganado justo · nada: no le sobran ovejas». Con grano, como hoy.
+- **«nada» siempre con su porqué**, uno de cuatro: «nada: no le sobra {cosa}» (no tiene de esa cosa sobre su margen), «nada: van justos/escasos» (su estado, como hoy), «nada: con lo de las demás basta» (A1 ya cubrió lo pedido antes de llegar a ella) y «nada: no tiene brazos libres». «no se le pide» desaparece.
+- **Criterio:** en `regalo_tabla_palabras.txt` y `regalo.txt`, ninguna fila con «algo de» como cantidad ni «no se le pide»; ninguna fila con «sobra» en el estado y «no le sobra» en lo que pone para la misma cosa (caso «se ve» `regalo_tabla`).
+
+**P1793 · Lo demás de la QA que me tocaba (R2, R3, R9).**
+- **R2, un regalo que nadie puede poner no se vota:** si en el sondeo nadie puede poner nada de lo pedido, `sondear` y `proponer` lo dicen y no lo ponen en cola: «Nadie puede poner {una vaca}: no hay de dónde.» (como el convite en primavera). Si pasa el día de salir (las casas cambiaron), se queda la línea de §19.16 sin «Habrá que avisarles» (no hay orden para avisar): «No sale lo acordado para los de la otra ladera: nadie podía poner.»
+- **R3, la razón de la asamblea sale de las cuentas** (`P1309` la deja fija): «Sale porque pesan más las casas a favor.» solo si las de a favor pesan más que las de en contra; si sale por las que dudan y te siguen: «Sale porque las casas que dudan se ponen de tu lado.»; si se aplaza con las que dudan sin decidir: «Se aplaza: las que dudan no se ponen de tu lado.» Criterio: en `convite_porque.txt` y `regalo_aplaza_porque.txt`, la razón concuerda con los pesos de la tabla (prueba que lo compara en 200 votaciones de `--e4`: 0 que no concuerden).
+- **R9:** «A Alto do Castro no se le lleva un regalo: son de los nuestros.» (para la 115 a Alto do Castro). No cambia la regla (Alto ya está fuera), solo la respuesta.
+
+**P1794 · El convite y las bodas se notan (R1, impresión de Uxía).** Además de lo de P1790:
+- **Unos días después del convite** (3–7, flujo propio), una línea del parte, bloque 4, sin cortar: «Se ha hablado de bodas con los de abajo.» (la de Iria, §19.16), **solo si hoy hay alguien que podría casarse fuera** (P1790). Si no lo hay, no se dice nada de bodas: el convite vale por el lazo.
+- **Si sale una boda con ese vecino dentro del año del convite**, la línea de la boda suma «Desde el convite se hablaba de ello.» (Iria). Es lo que hace ver que la boda «se hizo posible» (§18.5 de `conflictos.md`).
+- No hay orden nueva ni corte: las bodas siguen de fondo (P1728).

@@ -1,0 +1,605 @@
+{
+ "que": "Ropa provisional sobre el maniquí de Epic (demo-arte.md, punto 5; dictamen de Iria en §2.11). Propia, hecha por guion en Blender; licencia del proyecto (docs/licencias.md).",
+ "generado_por": "tools/render/ropa_maniqui.py",
+ "certeza": "[RECONSTRUCCIÓN]",
+ "fuentes": [
+  "docs/historia/04-hierro-castreno/indumentaria-y-aspecto.md §2.2–§2.5, §2.11, §2.13",
+  "docs/arte/demo-arte.md §2.5 y §2.11"
+ ],
+ "unidades": "cm; espacio del maniquí: mira a +Y, su izquierda en +X, Z arriba (el FBX va así tras el espejo Y del importador de Unreal)",
+ "cuerpos": {
+  "H": {
+   "mallas": [
+    "SKM_Manny_Simple",
+    "SKM_Manny"
+   ],
+   "altura_cm": 180,
+   "articulaciones": {
+    "pelvis": [
+     0.0,
+     -6.17,
+     95.64
+    ],
+    "spine_03": [
+     -0.0,
+     -1.55,
+     112.46
+    ],
+    "spine_05": [
+     0.0,
+     -4.74,
+     132.76
+    ],
+    "neck_01": [
+     0.0,
+     1.5,
+     154.96
+    ],
+    "head": [
+     0.0,
+     4.76,
+     164.8
+    ],
+    "clavicle_l": [
+     2.38,
+     2.77,
+     147.18
+    ],
+    "upperarm_l": [
+     19.32,
+     2.11,
+     144.13
+    ],
+    "lowerarm_l": [
+     36.51,
+     2.01,
+     124.53
+    ],
+    "hand_l": [
+     50.08,
+     21.15,
+     111.66
+    ],
+    "clavicle_r": [
+     -2.38,
+     2.77,
+     147.18
+    ],
+    "upperarm_r": [
+     -19.32,
+     2.11,
+     144.13
+    ],
+    "lowerarm_r": [
+     -36.51,
+     2.01,
+     124.53
+    ],
+    "hand_r": [
+     -50.08,
+     21.15,
+     111.66
+    ],
+    "thigh_l": [
+     11.26,
+     -0.25,
+     95.96
+    ],
+    "calf_l": [
+     15.48,
+     3.14,
+     52.28
+    ],
+    "foot_l": [
+     20.06,
+     1.77,
+     7.41
+    ],
+    "thigh_r": [
+     -11.26,
+     -0.25,
+     95.96
+    ],
+    "calf_r": [
+     -15.48,
+     3.14,
+     52.28
+    ],
+    "foot_r": [
+     -20.06,
+     1.77,
+     7.41
+    ]
+   },
+   "nota": "el cuerpo sustituto de la nube (MakeHuman CC0) en la pose A; ropa_crear.py mueve cada vértice a las articulaciones de verdad del maniquí"
+  },
+  "M": {
+   "mallas": [
+    "SKM_Quinn_Simple",
+    "SKM_Quinn"
+   ],
+   "altura_cm": 170,
+   "articulaciones": {
+    "pelvis": [
+     0.0,
+     -6.11,
+     88.59
+    ],
+    "spine_03": [
+     0.0,
+     0.03,
+     102.69
+    ],
+    "spine_05": [
+     0.0,
+     1.44,
+     128.52
+    ],
+    "neck_01": [
+     0.0,
+     0.27,
+     143.81
+    ],
+    "head": [
+     0.0,
+     4.63,
+     155.46
+    ],
+    "clavicle_l": [
+     2.43,
+     2.57,
+     136.5
+    ],
+    "upperarm_l": [
+     16.47,
+     2.56,
+     134.93
+    ],
+    "lowerarm_l": [
+     33.22,
+     3.07,
+     116.76
+    ],
+    "hand_l": [
+     44.96,
+     17.6,
+     104.03
+    ],
+    "clavicle_r": [
+     -2.43,
+     2.57,
+     136.5
+    ],
+    "upperarm_r": [
+     -16.47,
+     2.56,
+     134.93
+    ],
+    "lowerarm_r": [
+     -33.22,
+     3.07,
+     116.76
+    ],
+    "hand_r": [
+     -44.96,
+     17.6,
+     104.03
+    ],
+    "thigh_l": [
+     10.12,
+     1.87,
+     87.04
+    ],
+    "calf_l": [
+     14.29,
+     5.07,
+     47.64
+    ],
+    "foot_l": [
+     17.82,
+     3.1,
+     7.37
+    ],
+    "thigh_r": [
+     -10.12,
+     1.87,
+     87.04
+    ],
+    "calf_r": [
+     -14.29,
+     5.07,
+     47.64
+    ],
+    "foot_r": [
+     -17.82,
+     3.1,
+     7.37
+    ]
+   },
+   "nota": "el cuerpo sustituto de la nube (MakeHuman CC0) en la pose A; ropa_crear.py mueve cada vértice a las articulaciones de verdad del maniquí"
+  }
+ },
+ "holgura_cm": 0.8,
+ "lod": {
+  "porcentaje": [
+   100,
+   40,
+   15
+  ],
+  "pantalla": [
+   1.0,
+   0.3,
+   0.1
+  ],
+  "nanite": false
+ },
+ "presupuesto": {
+  "por_persona_lod0": 4500,
+  "personas": 55,
+  "decision": "0097 y 0090"
+ },
+ "materiales": {
+  "Lana": "M_Lethes_Ropa",
+  "Cinto": "MI_Ropa_Cinto",
+  "Faja": "MI_Ropa_Faja",
+  "Bronce": "MI_Ropa_Bronce"
+ },
+ "colores": {
+  "lana_natural": {
+   "negro_pardo": "2b2420",
+   "pardo_oscuro": "4a3628",
+   "pardo": "6b4f37",
+   "gris_pardo": "736e66",
+   "crudo": "b3a68c"
+  },
+  "lana_tenida": {
+   "teja": "7e4230",
+   "rosado_teja": "977064",
+   "pardo_rojizo": "6c3d28",
+   "ocre": "957040"
+  },
+  "cuero": "4a3020",
+  "bronce": "8c6a3a",
+  "nota": "sRGB; sin azul, sin blanco, sin lino, sin oro (Iria §2.11)"
+ },
+ "dibujos": {
+  "0": "liso",
+  "1": "tres bandas de 2,7 cm junto al bajo, una cada 9 cm",
+  "2": "cuadros de dos hilos, 5,5 cm, de poco contraste (tres tonos)",
+  "3": "cenefa en el bajo: 7 cm y una línea encima"
+ },
+ "piezas": [
+  {
+   "nombre": "Tunica_H",
+   "fbx": "SM_Ropa_Tunica_H.fbx",
+   "asset": "SKM_Ropa_Tunica_H",
+   "cuerpo": "H",
+   "capa": "debajo",
+   "slots": [
+    "Lana",
+    "Cinto"
+   ],
+   "triangulos": [
+    2604,
+    1041,
+    390
+   ],
+   "vertices": 1412,
+   "caja_cm": [
+    [
+     -28.7,
+     -13.0,
+     61.4
+    ],
+    [
+     28.7,
+     18.5,
+     154.1
+    ]
+   ],
+   "bajo_cm": 61.4,
+   "pesos": {
+    "juntar": {
+     "ball_l": "thigh_l",
+     "ball_r": "thigh_r",
+     "calf_l": "thigh_l",
+     "calf_r": "thigh_r",
+     "foot_l": "thigh_l",
+     "foot_r": "thigh_r",
+     "hand_l": "upperarm_l",
+     "hand_r": "upperarm_r",
+     "head": "spine_05",
+     "lowerarm_l": "upperarm_l",
+     "lowerarm_r": "upperarm_r",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05"
+    },
+    "max_huesos": 4,
+    "falda_bajo_cm": 88.0,
+    "falda_mezcla": 0.25
+   },
+   "ficha": "Túnica corta de lana hasta la rodilla, con manga corta y ceñida con un cinturón de cuero (biblia §2.2). [RECONSTRUCCIÓN]: Estrabón deja sitio a una prenda bajo el sayo; las estatuas llevan una ceñida.",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "Sayo_H",
+   "fbx": "SM_Ropa_Sayo_H.fbx",
+   "asset": "SKM_Ropa_Sayo_H",
+   "cuerpo": "H",
+   "capa": "encima",
+   "slots": [
+    "Lana",
+    "Bronce"
+   ],
+   "triangulos": [
+    1702,
+    679,
+    254
+   ],
+   "vertices": 922,
+   "caja_cm": [
+    [
+     -52.9,
+     -17.3,
+     52.1
+    ],
+    [
+     70.7,
+     35.5,
+     153.2
+    ]
+   ],
+   "bajo_cm": 52.1,
+   "pesos": {
+    "juntar": {
+     "ball_l": "pelvis",
+     "ball_r": "pelvis",
+     "calf_l": "pelvis",
+     "calf_r": "pelvis",
+     "foot_l": "pelvis",
+     "foot_r": "pelvis",
+     "hand_l": "lowerarm_l",
+     "hand_r": "lowerarm_r",
+     "head": "spine_05",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05",
+     "spine_01": "spine_03",
+     "spine_02": "spine_03",
+     "thigh_l": "pelvis",
+     "thigh_r": "pelvis"
+    },
+    "max_huesos": 4,
+    "juntar_parte": {
+     "lowerarm_l": [
+      "upperarm_l",
+      0.5
+     ],
+     "lowerarm_r": [
+      "upperarm_r",
+      0.5
+     ]
+    }
+   },
+   "ficha": "Sayo: paño de lana basta sobre los hombros, prendido en el hombro derecho con una fíbula de bronce de arco y resorte, sin capucha, sin cuello y sin forro (Estrabón III 3, 7; Iria §2.11). La medida, por la capa de Gerum [RECONSTRUCCIÓN].",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "Vestido_M",
+   "fbx": "SM_Ropa_Vestido_M.fbx",
+   "asset": "SKM_Ropa_Vestido_M",
+   "cuerpo": "M",
+   "capa": "debajo",
+   "slots": [
+    "Lana",
+    "Faja"
+   ],
+   "triangulos": [
+    2712,
+    1083,
+    405
+   ],
+   "vertices": 1469,
+   "caja_cm": [
+    [
+     -33.4,
+     -11.6,
+     32.2
+    ],
+    [
+     31.7,
+     18.9,
+     143.1
+    ]
+   ],
+   "bajo_cm": 32.2,
+   "pesos": {
+    "juntar": {
+     "ball_l": "thigh_l",
+     "ball_r": "thigh_r",
+     "calf_l": "thigh_l",
+     "calf_r": "thigh_r",
+     "foot_l": "thigh_l",
+     "foot_r": "thigh_r",
+     "hand_l": "upperarm_l",
+     "hand_r": "upperarm_r",
+     "head": "spine_05",
+     "lowerarm_l": "upperarm_l",
+     "lowerarm_r": "upperarm_r",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05"
+    },
+    "max_huesos": 4,
+    "falda_bajo_cm": 82.0,
+    "falda_mezcla": 0.25
+   },
+   "ficha": "Vestido: túnica larga de lana a media pierna, de manga corta, con faja tejida (Estrabón III 3, 7, «vestidos»; el corte es [RECONSTRUCCIÓN], biblia §2.3). El color o el dibujo, en el material.",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "Manto_M",
+   "fbx": "SM_Ropa_Manto_M.fbx",
+   "asset": "SKM_Ropa_Manto_M",
+   "cuerpo": "M",
+   "capa": "encima",
+   "slots": [
+    "Lana",
+    "Bronce"
+   ],
+   "triangulos": [
+    1702,
+    679,
+    254
+   ],
+   "vertices": 922,
+   "caja_cm": [
+    [
+     -60.9,
+     -15.6,
+     31.0
+    ],
+    [
+     62.0,
+     30.7,
+     143.3
+    ]
+   ],
+   "bajo_cm": 31.0,
+   "pesos": {
+    "juntar": {
+     "ball_l": "pelvis",
+     "ball_r": "pelvis",
+     "calf_l": "pelvis",
+     "calf_r": "pelvis",
+     "foot_l": "pelvis",
+     "foot_r": "pelvis",
+     "hand_l": "lowerarm_l",
+     "hand_r": "lowerarm_r",
+     "head": "spine_05",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05",
+     "spine_01": "spine_03",
+     "spine_02": "spine_03",
+     "thigh_l": "pelvis",
+     "thigh_r": "pelvis"
+    },
+    "max_huesos": 4,
+    "juntar_parte": {
+     "lowerarm_l": [
+      "upperarm_l",
+      0.5
+     ],
+     "lowerarm_r": [
+      "upperarm_r",
+      0.5
+     ]
+    }
+   },
+   "ficha": "Manto largo sobre los hombros, prendido delante con una fíbula de bronce. [RECONSTRUCCIÓN]: el griego de Estrabón no lo nombra; hace falta un abrigo en Galicia (biblia §2.3, Iria §2.11).",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "Tunica_Nino",
+   "fbx": "SM_Ropa_Tunica_Nino.fbx",
+   "asset": "SKM_Ropa_Tunica_Nino",
+   "cuerpo": "H",
+   "capa": "debajo",
+   "slots": [
+    "Lana",
+    "Faja"
+   ],
+   "triangulos": [
+    2644,
+    1057,
+    396
+   ],
+   "vertices": 1434,
+   "caja_cm": [
+    [
+     -29.1,
+     -12.8,
+     54.9
+    ],
+    [
+     28.6,
+     18.2,
+     154.1
+    ]
+   ],
+   "bajo_cm": 54.9,
+   "pesos": {
+    "juntar": {
+     "ball_l": "thigh_l",
+     "ball_r": "thigh_r",
+     "calf_l": "thigh_l",
+     "calf_r": "thigh_r",
+     "foot_l": "thigh_l",
+     "foot_r": "thigh_r",
+     "hand_l": "upperarm_l",
+     "hand_r": "upperarm_r",
+     "head": "spine_05",
+     "lowerarm_l": "upperarm_l",
+     "lowerarm_r": "upperarm_r",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05"
+    },
+    "max_huesos": 4,
+    "falda_bajo_cm": 88.0,
+    "falda_mezcla": 0.25
+   },
+   "ficha": "Túnica de niño de lana sin teñir hasta la rodilla, con un cordón (biblia §2.4, Iria §2.11). Sin fíbula. Va sobre el maniquí de él, a escala de la edad.",
+   "certeza": "[RECONSTRUCCIÓN]"
+  },
+  {
+   "nombre": "Tunica_Nina",
+   "fbx": "SM_Ropa_Tunica_Nina.fbx",
+   "asset": "SKM_Ropa_Tunica_Nina",
+   "cuerpo": "M",
+   "capa": "debajo",
+   "slots": [
+    "Lana",
+    "Faja"
+   ],
+   "triangulos": [
+    2700,
+    1079,
+    405
+   ],
+   "vertices": 1463,
+   "caja_cm": [
+    [
+     -30.2,
+     -11.4,
+     32.2
+    ],
+    [
+     31.8,
+     18.8,
+     143.1
+    ]
+   ],
+   "bajo_cm": 32.2,
+   "pesos": {
+    "juntar": {
+     "ball_l": "thigh_l",
+     "ball_r": "thigh_r",
+     "calf_l": "thigh_l",
+     "calf_r": "thigh_r",
+     "foot_l": "thigh_l",
+     "foot_r": "thigh_r",
+     "hand_l": "upperarm_l",
+     "hand_r": "upperarm_r",
+     "head": "spine_05",
+     "lowerarm_l": "upperarm_l",
+     "lowerarm_r": "upperarm_r",
+     "neck_01": "spine_05",
+     "neck_02": "spine_05"
+    },
+    "max_huesos": 4,
+    "falda_bajo_cm": 82.0,
+    "falda_mezcla": 0.25
+   },
+   "ficha": "Túnica de niña de lana sin teñir a media pierna, con un cordón (biblia §2.4, Iria §2.11). Sin fíbula. Va sobre el maniquí de ella, a escala de la edad.",
+   "certeza": "[RECONSTRUCCIÓN]"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+# R3 (semilla 42): el convite sale con 3,7 en contra frente a 3,3 a favor y dice «pesan más las casas a favor»;
+# al día siguiente Veroblius «pone la comida» cuando la tabla decía «brazos». Con --pruebas: recelo -15 de 0, invisible.
+# galsim_texto --guion convite_porque.txt
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+sondear convite meira
+proponer convite meira insistir
+dia
+dia
+dia 10
+postura
+seguir
+seguir
+postura
+fin

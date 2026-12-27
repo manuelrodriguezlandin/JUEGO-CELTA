@@ -1068,11 +1068,13 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 				Body.MeshHeightCm = static_cast<float>(Body.Mesh->GetBounds().BoxExtent.Z * 2.0);
 			}
 			Actor->Setup(Person.Id, Person.bMale, Person.AgeYears, Body);
+			Actor->SetHousehold(Person.Household);
 			People.Add(Person.Id, Actor);
 		}
 		else if (bNewDay)
 		{
 			Actor->SetAge(Person.AgeYears);
+			Actor->SetHousehold(Person.Household);
 		}
 		// At night everyone goes in, but the watch and the chase (P1318).
 		const FGalSimSlot* Evening = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
@@ -1133,6 +1135,12 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);
 		Actor->SetTool(Object);
+		// The cloak: over the shoulders in the cold months (November to March; 0 = January), in the evening, at night and on the way; in the rain always;
+		// off to work (Iria, docs/arte/demo-arte.md 2.12; provisional, docs/tareas-pc.md).
+		const int32 Period = bNight ? 3 : Slot;
+		const bool bCold = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 10 || Period >= 2;
+		const bool bAtRest = Gesture == TEXT("estar") || Gesture == TEXT("sentarse_fuego") || Gesture == TEXT("cuidar_ganado") || Gesture == TEXT("comer");
+		Actor->SetCloak(Snapshot.Weather.RainOf(Period) != EGalSimRain::Dry || (bCold && bAtRest));
 	}
 	if (bLife)
 	{
