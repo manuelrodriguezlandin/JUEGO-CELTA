@@ -206,4 +206,6 @@ _27-12-2026, rama `claude/qa-regalo-bodas-arreglos-2`, con las decisiones de Roi
 - [→ IRIA] «nada: le sobra menos de un cerdo» (una vaca, una oveja, una cabra), con ganado;
 - [→ IRIA] «nada: le sobra comida, pero no mijo» (cebada, escanda, panizo, habas, grano), con el grano y el convite.
 
+**Iria (27-12):** las dos valen tal cual, también con sus variantes (vaca, oveja, cabra; cebada, escanda, panizo, habas, grano): sin anacronismos, claras y concordadas. Nada que aplicar.
+
 **Comprobación.** RT1 en `--e4`: cada víspera de otoño de «nunca» se sondea la tabla con cada grano y cada especie (de solo lectura). Con 60 × 10: 142 828 filas, 45 152 «nada», **0** «de sobra» con «no le sobra …» y 1 124 con la frase nueva (antes del arreglo, 364 de 44 772 con 20 × 10; de ellas, 340 de ganado). Caso «se ve» `regalo_cerdo` (semilla 7, víspera de otoño del año 1, un cerdo a los de abajo): «Triteus · ganado de sobra · nada: le sobra menos de un cerdo».
