@@ -1,0 +1,4 @@
+QA regalo B1: «Se casan Acca y Nicer…»: la casa no se nombra por el que viene (wedding_house_head, con la casa de antes de la boda).
+opciones: --seed 18
++ Se casan Acca y Nicer [190], de los de la otra ladera (Xinzo). Él viene a vivir aquí.
+- de la casa de Nicer [190], y Nicer [190]

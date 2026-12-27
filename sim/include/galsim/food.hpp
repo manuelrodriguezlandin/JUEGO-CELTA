@@ -862,7 +862,9 @@ public:
                      const std::array<std::int64_t, 3>& approved) const;
 
     // The houses of a settlement on the last day processed, in house-id order.
-    std::vector<HouseFood> houses(const World& world, SettlementId settlement) const;
+    // `day` < 0: today. Another day (the vote of a probe, QA regalo R4): the
+    // holdings of now with the households, ages and lines of that day.
+    std::vector<HouseFood> houses(const World& world, SettlementId settlement, std::int64_t day = -1) const;
     // The houses as the food grouped them today, with their shares at the end
     // of its day (derived: empty if the food did not process `settlement`
     // today, e.g. after loading). Without the castro's herd marks (rebuilding,
@@ -1036,7 +1038,8 @@ public:
     SownFloor sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                          const std::array<std::int64_t, food_code::kCrops>& area_m2,
                          const std::array<Fixed, food_code::kSpecies>* heads = nullptr, const HerdView* herd = nullptr,
-                         std::int64_t horizon = 0, std::array<std::int64_t, food_code::kCrops>* crop_low = nullptr) const;
+                         std::int64_t horizon = 0, std::array<std::int64_t, food_code::kCrops>* crop_low = nullptr,
+                         std::int64_t day = -1) const;  // `day` < 0: today
     // Despensa v2 (P1362): `horizon` > 0 counts only what comes in the next
     // `horizon` days (if before the big harvest): the raya C of the larder.
     // `crop_low` (DV8): the low end of each crop's forecast, -1 not worked out
@@ -1210,8 +1213,10 @@ public:
     };
     // The plan of a 115 as it would go out with the state of now (the
     // assembly's vote and probe, the text, the departure): one definition.
+    // `day` < 0: today; the probe of the eve passes the day of the vote, so
+    // the table of the eve is the one the assembly votes with (QA regalo R4).
     GiveOutPlan give_out_plan(const World& world, SettlementId settlement, std::uint8_t cls, std::int64_t neighbour,
-                              std::int64_t basket) const;
+                              std::int64_t basket, std::int64_t day = -1) const;
     // Why a 115 cannot be voted on `day` (order_reason; kNone: it can).
     std::uint32_t give_out_reason(const World& world, SettlementId settlement, std::int64_t day, std::uint8_t cls,
                                   std::int64_t neighbour, std::int64_t basket) const;
@@ -1522,7 +1527,7 @@ private:
     // definition for the barter and trade_appraisals), and the weekly barter.
     void trade_houses(const World& world, const CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                       std::span<const PersonId> ids, detail::TradeWeek& out, bool appraise_only = false,
-                      std::span<const HouseFood> given = {}) const;
+                      std::span<const HouseFood> given = {}, std::int64_t day = -1) const;
     // E3 (food_trade.cpp): the weekly barter of a castro.
     void trade_week(World& world, CastroFood& castro, const std::vector<std::vector<PersonId>>& groups,
                     const std::vector<PersonId>& ids);

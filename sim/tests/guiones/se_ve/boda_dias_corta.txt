@@ -1,0 +1,12 @@
+# QA regalo B3 (semilla 14): llevando a Viriatus, «dias 4» se corta al alba de la boda de su hermano Veroblius (1-III-299), y «dias 1» dice la noche que no se vive.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+dia
+dia 68
+llevar Viriatus
+dias 4
+dias 1

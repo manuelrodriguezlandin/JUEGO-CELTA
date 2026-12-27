@@ -801,7 +801,8 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         const auto cls = static_cast<std::uint8_t>(std::clamp<std::int64_t>(order.params[0], 0, 0xFF));
         const std::uint32_t reason = food_->give_out_reason(world, order.target, order.day, cls, order.params[1], order.params[2]);
         if (reason != order_reason::kNone) return reason;
-        give_out = food_->give_out_plan(world, order.target, cls, order.params[1], order.params[2]);
+        // QA regalo R4: with the day of the vote, also in the probe of the eve.
+        give_out = food_->give_out_plan(world, order.target, cls, order.params[1], order.params[2], order.day);
     }
     // One proposal of a kind an assembly; the 114, one a shared mountain (M1b).
     const bool repeated = order.kind == order_kind::kBurnShared
@@ -829,6 +830,8 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         std::array<Fixed, kReasons> terms{};
         bool share_asked = false;
         bool only_carries = false;
+        std::int64_t gives = 0;
+        std::int32_t carries = 0;
         Fixed need;
         std::size_t top_need = kIndicators;
         Fixed top_need_value;
@@ -849,6 +852,8 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
             Fixed part;         // what is asked of what it may give (P1705, P1770); only carrying: 0,1
             for (const FoodSystem::GiveOutHouse& gh : give_out->houses) {
                 if (gh.house != house.house) continue;
+                gives = gh.puts;
+                carries = gh.carries;
                 asked = gh.asked > 0 || gh.carries > 0;
                 only_carries = gh.asked <= 0 && gh.carries > 0;
                 if (gh.asked > 0) {
@@ -880,6 +885,8 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         v.weight = house.weight;
         v.posture = posture;
         v.trust = house.trust;
+        v.gives = gives;
+        v.carries = carries;
         // The reasons go with the vote (P504): a house for gives its two
         // largest reasons for, one against its two largest against, and an
         // undecided one the largest of each side. Inertia only if nothing
@@ -930,6 +937,7 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         weighted_trust += house.weight * Fixed::ratio(house.trust, 100);
         support += house.weight * posture;
     }
+    out.give_plan = give_out.has_value();
     out.voice = custom ? Fixed::zero() : p.voice_share * weighted_trust;
     if (out.insisted) out.voice = out.voice * p.insist_voice;
     out.support = support + out.voice;
@@ -955,28 +963,10 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
     // pulling part of the undecided: F' = F + U x min(1, their mean trust /
     // 100 x arrastre_indecisas), x insistir_voz when insisting.
     {
-        Fixed for_weight;
-        Fixed against_weight;
-        Fixed undecided_weight;
-        Fixed undecided_trust;
-        for (const HouseVote& v : out.votes) {
-            if (v.posture > p.neutral_band) {
-                for_weight += v.weight;
-            } else if (v.posture < -p.neutral_band) {
-                against_weight += v.weight;
-            } else {
-                undecided_weight += v.weight;
-                undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
-            }
-        }
-        Fixed pull;
-        if (undecided_weight > Fixed::zero()) {
-            pull = undecided_trust / undecided_weight * p.undecided_pull;
-            if (out.insisted) pull = pull * p.insist_voice;
-            pull = std::min(pull, Fixed::one());
-        }
-        const Fixed for_pulled = for_weight + undecided_weight * pull;
-        const Fixed majority = p.majority * total_weight;
+        const Tally count = tally(out);
+        const Fixed against_weight = count.against;
+        const Fixed for_pulled = count.pulled;
+        const Fixed majority = count.majority;
         std::uint8_t cap = assembly_outcome::kPassed;
         if (against_weight >= majority && against_weight > Fixed::zero()) {
             cap = assembly_outcome::kDeclined;
@@ -1381,6 +1371,33 @@ Fixed AssemblySystem::generosity_of(const World& world, PersonId head) const {
 
 // ---------------------------------------------------------------- persistence
 
+AssemblySystem::Tally AssemblySystem::tally(const AssemblyDecision& d) const {
+    const AssemblyParams& p = data_.params;
+    Tally t;
+    Fixed total_weight;
+    Fixed undecided_trust;
+    for (const HouseVote& v : d.votes) {
+        total_weight += v.weight;
+        if (v.posture > p.neutral_band) {
+            t.for_weight += v.weight;
+        } else if (v.posture < -p.neutral_band) {
+            t.against += v.weight;
+        } else {
+            t.undecided += v.weight;
+            undecided_trust += v.weight * Fixed::ratio(v.trust, 100);
+        }
+    }
+    Fixed pull;
+    if (t.undecided > Fixed::zero()) {
+        pull = undecided_trust / t.undecided * p.undecided_pull;
+        if (d.insisted) pull = pull * p.insist_voice;
+        pull = std::min(pull, Fixed::one());
+    }
+    t.pulled = t.for_weight + t.undecided * pull;
+    t.majority = p.majority * total_weight;
+    return t;
+}
+
 std::uint64_t AssemblySystem::state_hash() const noexcept {
     std::uint64_t h = kHashSeed;
     h = hash_mix(h, player_);
@@ -1417,6 +1434,13 @@ std::uint64_t AssemblySystem::state_hash() const noexcept {
                 h = hash_mix(h, r.reason);
                 h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::uint8_t>(r.which)));
                 h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::uint8_t>(r.sign)));
+            }
+        }
+        if (d.give_plan) {  // only a 115 (QA regalo R4): the hashes without one do not change
+            h = hash_mix(h, 0x115U);
+            for (const HouseVote& v : d.votes) {
+                h = hash_mix(h, static_cast<std::uint64_t>(v.gives));
+                h = hash_mix(h, static_cast<std::uint64_t>(v.carries));
             }
         }
     }
@@ -1512,12 +1536,27 @@ void AssemblySystem::save(Writer& out) const {
     // Who has a character of their own (P103). A stage-2 blob ends before
     // this list: then every known person had the house's character (so does
     // a blob with no one known, which keeps the empty layout of stage 2).
-    if (known_.empty()) return;
+    const bool plans = std::any_of(decisions_.begin(), decisions_.end(), [](const AssemblyDecision& d) { return d.give_plan; });
+    if (known_.empty() && !plans) return;
     std::uint32_t characters = 0;
     for (const auto& entry : known_) characters += entry.second.has_character ? 1U : 0U;
     out.u32(characters);
     for (const auto& [id, t] : known_) {
         if (t.has_character) out.u32(id);
+    }
+    // The plans of the 115 voted (QA regalo R4), only if there is one: one
+    // blob of before ends with the characters.
+    if (!plans) return;
+    std::uint32_t count = 0;
+    for (const AssemblyDecision& d : decisions_) count += d.give_plan ? 1U : 0U;
+    out.u32(count);
+    for (std::size_t i = 0; i < decisions_.size(); ++i) {
+        if (!decisions_[i].give_plan) continue;
+        out.u32(static_cast<std::uint32_t>(i));
+        for (const HouseVote& v : decisions_[i].votes) {
+            out.i64(v.gives);
+            out.i32(v.carries);
+        }
     }
 }
 
@@ -1617,6 +1656,27 @@ bool AssemblySystem::load(Reader& in) {
                 (entry.second.boldness != Fixed::zero() || entry.second.generosity != Fixed::zero())) {
                 return false;
             }
+        }
+        if (!in.at_end()) {  // the plans of the 115 voted (QA regalo R4)
+            const std::uint32_t count = in.u32();
+            if (!in.ok() || count == 0 || count > decisions.size()) return false;
+            std::int64_t last = -1;
+            for (std::uint32_t i = 0; i < count; ++i) {
+                const std::uint32_t at = in.u32();
+                if (!in.ok() || at >= decisions.size() || static_cast<std::int64_t>(at) <= last ||
+                    decisions[at].kind != order_kind::kGiveOut) {
+                    return false;
+                }
+                last = at;
+                AssemblyDecision& d = decisions[at];
+                d.give_plan = true;
+                for (HouseVote& v : d.votes) {
+                    v.gives = in.i64();
+                    v.carries = in.i32();
+                    if (!in.ok() || v.gives < 0 || v.carries < 0) return false;
+                }
+            }
+            if (!in.at_end()) return false;
         }
     }
     player_ = player;

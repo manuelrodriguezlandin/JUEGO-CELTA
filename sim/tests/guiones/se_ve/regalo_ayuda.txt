@@ -1,0 +1,7 @@
+# QA regalo R9 y R10 (día 0): la ayuda sin el número de la propuesta, «ayuda regalo», «regalo» y «convite» solos, y Alto do Castro.
+ayuda
+ayuda regalo
+regalo
+convite
+proponer regalo alto 2 ovejas
+proponer convite alto

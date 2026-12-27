@@ -1311,10 +1311,10 @@ void FoodSystem::houses_processed(const World& world, SettlementId settlement, s
     }
 }
 
-std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settlement) const {
+std::vector<HouseFood> FoodSystem::houses(const World& world, SettlementId settlement, std::int64_t day) const {
     std::vector<HouseFood> out;
     if (!enabled_for(settlement) || agenda_ == nullptr) return out;
-    const std::int64_t today = world.days_elapsed();
+    const std::int64_t today = day < 0 ? world.days_elapsed() : day;
     const std::vector<PersonId> house_of = provisional_households(world, agenda_->data().params, demography_, today);
     const std::span<const Person> all = world.people().all();
     std::vector<PersonId> ids;
@@ -2479,11 +2479,12 @@ std::int64_t FoodSystem::milk_floor(std::int64_t milk_day, std::int32_t doy, std
 FoodSystem::SownFloor FoodSystem::sown_floor(const World& world, SettlementId settlement, std::span<const PersonId> members,
                                              const std::array<std::int64_t, kCrops>& area_m2,
                                              const std::array<Fixed, kSpecies>* heads, const HerdView* herd,
-                                             std::int64_t horizon, std::array<std::int64_t, kCrops>* crop_low) const {
+                                             std::int64_t horizon, std::array<std::int64_t, kCrops>* crop_low,
+                                             std::int64_t at_day) const {
     SownFloor out;
     if (!enabled_for(settlement) || members.empty()) return out;
     const FoodParams& p = data_.params;
-    const std::int32_t doy = world.date().day_of_year;
+    const std::int32_t doy = at_day < 0 ? world.date().day_of_year : date_from_days(world.config().start_year, at_day).day_of_year;
     std::int64_t to_winter = days_until(doy, p.day_harvest_winter);
     if (to_winter == 0) to_winter = kDaysPerYear;
     // Despensa v2 (P1362): only what comes within the horizon (the raya C).

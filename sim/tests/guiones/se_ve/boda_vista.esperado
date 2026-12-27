@@ -1,0 +1,6 @@
+QA regalo B7: «bodas» (--pruebas) con la coma decimal y la fecha con su año a. C. (no el año agrícola).
+opciones: --seed 14 --pruebas
++ 1 de marzo de 299 a. C. · Veroblius
+~ [0-9]\.[0-9][0-9] \(recelo
+- del año 1
+- del año 2

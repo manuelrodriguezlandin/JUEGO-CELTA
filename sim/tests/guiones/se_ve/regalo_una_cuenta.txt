@@ -1,0 +1,9 @@
+# QA regalo R4 (semilla 42, 21-IX-300): la víspera, la propuesta, la votación y la salida con la misma cuenta (Medamus pone en las cuatro).
+dia 200
+dia 200
+dia 200
+sondear regalo meira 80 cebada
+proponer regalo meira 80 cebada insistir
+sondear convite meira
+dia
+dia

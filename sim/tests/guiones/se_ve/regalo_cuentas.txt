@@ -1,0 +1,5 @@
+# QA regalo R7 (semilla 42, 21-IX-300): lo que falta es la diferencia de lo que se dice (unos 50 kg, Deocena unos 20: faltan unos 30).
+dia 200
+dia 200
+dia 200
+sondear convite meira

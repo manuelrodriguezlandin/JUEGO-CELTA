@@ -87,3 +87,29 @@ _Uxía (QA), 27-12-2026. `galsim_texto` de `claude/vigilant-euler-9wrezh` (ebc00
   - nunca la palabra «dote» (0 veces en 60 partidas);
   - ninguna frase describe el rito;
   - la línea de la noche de Una vida existe, pero con «dias» no sale (B3).
+
+## Arreglos (Antía)
+
+_27-12-2026, rama `claude/qa-regalo-bodas-arreglos`. Solo los fallos de código; R1, R5, R6, R8, R12, B4 y B5 esperan a Roi e Iria. Cada arreglo tiene su caso «se ve» en `sim/tests/guiones/se_ve/`._
+
+| # | Qué se ha hecho | Caso «se ve» |
+|---|---|---|
+| B3 | «dias» se corta al alba de una boda de tu casa, en Una vida y con `llevar` (`wedding_dawn_cut`, junto a `dawn_death_cut` de P1627): «(Se corta el tiempo: se casa Veroblius y se va a vivir con los del otro lado del río.)». La mañana dice quién viene también con `llevar`, y la noche que no se vive sale con su día en «dias». La casa de antes de la boda cuenta: una boda puede partir la casa (Toutonus quedaba en otra casa el mismo día que Boutius se casaba). | `boda_dias_corta`, `boda_viene_corta` |
+| R2 | El sondeo enseña la tabla y dice «Nadie puede poner una vaca: no hay de dónde.»; `proponer` añade «No se lleva a la asamblea.» y no la manda. La misma cuenta que la tabla (`give_out_plan`, `put_total` = 0). | `regalo_nadie` |
+| R3 | La razón del resultado sale de la cuenta de la votación (`AssemblySystem::tally`, la que ya usaba P503): «Sale porque las casas que dudan se ponen de tu lado.» cuando las de a favor no pesan más que las de en contra; «Se aplaza: las casas que dudan no se ponen de tu lado.» y «Se aplaza porque las casas que dudan no se deciden.» | `asamblea_razon_pesos` |
+| R4 | La víspera hacía el plan con su día y la asamblea con el siguiente: lo justo de cada casa baja un día y Medamus cruzaba la raya (435 565 kcal frente a un margen de 438 813 → 435 407). Ahora el sondeo y la propuesta pasan el día de la votación (`give_out_plan(…, día)`), así que la víspera, la votación y la salida dicen lo mismo. Lo que votó cada casa queda en `HouseVote::gives`. Si al salir pone alguien que no ponía, la línea dice «Los de X ponen algo que el día de la asamblea no les sobraba.» | `regalo_una_cuenta` |
+| R7 | Lo que falta es lo que hace falta menos lo que pone cada casa, redondeado como se dice: «unos 50 kg… faltarían unos 30 kg». Cuenta con lo que pone cada casa (la tabla), no con su tope, también en la línea del parte de la votación. | `regalo_cuentas` |
+| R9 | «A Alto do Castro no se le lleva un regalo: son de los nuestros.» (y «A los de Alto do Castro no se les convida…» para el convite) [→ IRIA]. | `regalo_ayuda` |
+| R10 | La ayuda dice «(con los vecinos; se vota en la asamblea; «ayuda regalo»)»; «ayuda regalo», «regalo» y «convite» solos explican cómo se propone [→ IRIA]. | `regalo_ayuda` |
+| R11 | «faltaría una vaca», «faltaría algo de grano». | `regalo_nadie` |
+| R13 | En la línea juntada solo van las casas que no dicen nada más (también las que dudan); las que dicen dos cosas las dicen en su línea. | `asamblea_razon_pesos` |
+| B1 | La casa se nombra con quien la encabezaba antes de la boda, sin el que llega: «Se casan Acca y Nicer [190], de los de la otra ladera (Xinzo).» | `boda_casa_antes` (unos 3 min en debug) |
+| B2 | «Veroblius [76], hombre de 26, vive con los del otro lado del río». Quien se fue por una boda lleva el número si vive alguien con su nombre, en cualquier castro. | `boda_se_fue` |
+| B6 | Con `llevar`, «seguir» de noche es «dormir», como en Una vida (P1300). | `boda_noche_seguir` |
+| B7 | `bodas` (`--pruebas`): coma decimal y «1 de marzo de 299 a. C.». | `boda_vista` |
+
+**Huellas.** Las de oro no cambian. Cambian las de las partidas con una 115, porque la votación guarda lo que pone cada casa y el plan cambia de día; las demás huellas quedan igual. Lo que pone cada casa se guarda al final del bloque de la asamblea, solo si hay una 115, y las partidas de antes cargan.
+
+**Frases nuevas [→ IRIA]:** «Nadie puede poner {cosa}: no hay de dónde.» / «Nadie puede poner la comida del convite: no hay de dónde.» (+ «No se lleva a la asamblea.»); «Sale porque las casas que dudan se ponen de tu lado.»; «Se aplaza: las casas que dudan no se ponen de tu lado.»; «Se aplaza porque las casas que dudan no se deciden.»; «No sale porque pesan más las casas que están en contra.»; «Los de {casas} ponen algo que el día de la asamblea no les sobraba.»; «se casa {X} con alguien de {grupo}, que viene a vivir con vosotros» y «se casa {X} y se va a vivir con {grupo}» (el corte de «dias»); «A Alto do Castro no se le lleva un regalo: son de los nuestros.» y «A los de Alto do Castro no se les convida: son de los nuestros.»; el texto de «ayuda regalo».
+
+**Queda:** R2 en el núcleo. Si la comida cambia entre la propuesta y la salida, sigue saliendo «nadie podía poner. Habrá que avisarles» (la frase es de Iria). La línea de R4 «ponen algo que…» no tiene caso «se ve»: no he encontrado una partida en que pase.

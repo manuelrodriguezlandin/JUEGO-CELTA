@@ -23,8 +23,10 @@
 #include "galsim/kinship.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/naming.hpp"
+#include "galsim/neighbours.hpp"
 #include "galsim/serialization.hpp"
 #include "galsim/skills.hpp"
+#include "galsim/weddings.hpp"
 
 namespace galsim::text {
 
@@ -924,9 +926,16 @@ std::string TextGame::name_of(PersonId id) const {
                          (agenda != nullptr && agenda->household_of(id) != kNobody && agenda->household_of(id) == agenda->household_of(led_));
         if (kin) return name->name;
     }
+    // QA regalo B2: who went away by a wedding (out of the world, no castro of his own) carries the
+    // number if any living person has his name: he is no longer in any castro to tell them apart.
+    bool anywhere = false;
+    if (id <= all.size() && all[id - 1].home == kNoSettlement && w == &world_) {
+        const Wedding* went = wedding_of_person(id);
+        anywhere = went != nullptr && !went->comes;
+    }
     for (const PersonId other : w->people().living()) {
         if (twin) break;
-        if (other == id || all[other - 1].home != all[id - 1].home) continue;
+        if (other == id || (!anywhere && all[other - 1].home != all[id - 1].home)) continue;
         const PersonalName* theirs = naming->name_of(other);
         twin = theirs != nullptr && theirs->name == name->name;
     }
@@ -2371,13 +2380,10 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
     // said by three houses or more is said once, above the houses, but only
     // with the houses whose stance goes with it (P691): a house in favour with
     // the phrases in favour, one against with those against. A phrase of the
-    // other side goes in the house's own line, after «aunque»; the undecided
-    // say theirs in their line.
+    // other side goes in the house's own line, after «aunque». QA regalo R13:
+    // only the houses that say nothing else go in it (an undecided one too), so
+    // the line above never names a house whose own line says something else.
     const auto side = [&](const HouseVote& v) { return v.posture > band ? 1 : v.posture < -band ? -1 : 0; };
-    const auto with_stance = [&](std::size_t h, const AssemblyPhrase* phrase) {
-        const int s = side(d.votes[h]);
-        return s != 0 && s == phrase->sign;
-    };
     std::vector<std::vector<const AssemblyPhrase*>> said(d.votes.size());
     std::vector<std::pair<const AssemblyPhrase*, std::vector<std::size_t>>> by_phrase;  // first-said order
     // P1010: an option with its own reasons says them instead of the terms' (one by stance).
@@ -2430,21 +2436,28 @@ void TextGame::show_votes(const AssemblyDecision& d, bool probe, std::ostream& o
             }
         }
         for (const AssemblyPhrase* phrase : phrases) {
-            if (phrase == nullptr) continue;
-            said[h].push_back(phrase);
-            if (!with_stance(h, phrase)) continue;
-            auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
-                                   [&](const auto& entry) { return entry.first == phrase; });
-            if (it == by_phrase.end()) {
-                by_phrase.emplace_back(phrase, std::vector<std::size_t>{h});
-            } else {
-                it->second.push_back(h);
-            }
+            if (phrase != nullptr) said[h].push_back(phrase);
+        }
+    }
+    // QA regalo R13: a house goes in a joined line only if that is all it says (its line
+    // then says nothing else), whatever its stance: the line above and its own never differ.
+    const auto groupable = [&](std::size_t h, const AssemblyPhrase* phrase) {
+        const int s = side(d.votes[h]);
+        return said[h].size() == 1 && said[h][0] == phrase && (s == 0 || s == phrase->sign);
+    };
+    for (std::size_t h = 0; h < d.votes.size(); ++h) {
+        if (said[h].empty() || !groupable(h, said[h][0])) continue;
+        const AssemblyPhrase* phrase = said[h][0];
+        auto it = std::find_if(by_phrase.begin(), by_phrase.end(), [&](const auto& entry) { return entry.first == phrase; });
+        if (it == by_phrase.end()) {
+            by_phrase.emplace_back(phrase, std::vector<std::size_t>{h});
+        } else {
+            it->second.push_back(h);
         }
     }
     constexpr std::size_t kGroup = 3;
     const auto grouped = [&](std::size_t h, const AssemblyPhrase* phrase) {
-        if (!with_stance(h, phrase)) return false;
+        if (!groupable(h, phrase)) return false;
         const auto it = std::find_if(by_phrase.begin(), by_phrase.end(),
                                      [&](const auto& entry) { return entry.first == phrase; });
         return it != by_phrase.end() && it->second.size() >= kGroup;
@@ -2558,24 +2571,29 @@ void TextGame::show_decision(const AssemblyDecision& d, std::ostream& out) const
     }
     out << "\n";
     // P1309: why, in words and without numbers (the weights of P503 only with --pruebas).
+    // QA regalo R3: from the count the vote used (AssemblySystem::tally), never against it.
     {
-        const Fixed band = assembly_->data().params.neutral_band;
-        Fixed against;
-        Fixed doubt;
-        for (const HouseVote& v : d.votes) {
-            if (v.posture < -band) against += v.weight;
-            if (v.posture >= -band && v.posture <= band) doubt += v.weight;
-        }
+        const AssemblySystem::Tally count = assembly_->tally(d);
+        const Fixed against = count.against;
+        const Fixed doubt = count.undecided;
         const char* why = nullptr;
         switch (d.outcome) {
             case assembly_outcome::kPassed:
-                why = against == Fixed::zero() ? (doubt > Fixed::zero() ? "Sale porque nadie se opone y las casas que dudan te siguen."
-                                                                         : "Sale porque nadie se opone.")
-                                               : "Sale porque pesan más las casas a favor que las que están en contra.";
+                // [→ IRIA] the two new ones (Roi, the words).
+                why = against == Fixed::zero()       ? (doubt > Fixed::zero() ? "Sale porque nadie se opone y las casas que dudan te siguen."
+                                                                              : "Sale porque nadie se opone.")
+                      : count.for_weight > against ? "Sale porque pesan más las casas a favor que las que están en contra."
+                                                   : "Sale porque las casas que dudan se ponen de tu lado.";
                 break;
             case assembly_outcome::kReduced: why = "Se rebaja porque las casas que dudan no la quieren entera."; break;
-            case assembly_outcome::kPostponed: why = "Se aplaza porque pesan más las casas que están en contra."; break;
-            case assembly_outcome::kDeclined: why = "No sale porque casi todas están en contra."; break;
+            case assembly_outcome::kPostponed:
+                why = against > Fixed::zero() && against >= count.for_weight + doubt ? "Se aplaza porque pesan más las casas que están en contra."
+                      : against > Fixed::zero() && against >= count.pulled           ? "Se aplaza: las casas que dudan no se ponen de tu lado."
+                                                                                     : "Se aplaza porque las casas que dudan no se deciden.";
+                break;
+            case assembly_outcome::kDeclined:
+                why = against >= count.majority ? "No sale porque casi todas están en contra." : "No sale porque pesan más las casas que están en contra.";
+                break;
             default: break;
         }
         if (why != nullptr) out << "    " << why << "\n";
@@ -2757,6 +2775,22 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             return;
     }
     const std::string when = request.day == world_.days_elapsed() + 1 ? "mañana" : "el " + format_date_es(held);
+    // E4a: the plan of the 115 with the day of the vote (QA regalo R4: the table the assembly votes with).
+    std::optional<FoodSystem::GiveOutPlan> give_plan;
+    if (proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+        give_plan = food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2],
+                                         request.day);
+        // QA regalo R2: what nobody can put is not taken to the assembly (the same count as the table).
+        if (const std::string nobody = give_out_nobody(*give_plan); !nobody.empty()) {
+            if (!send) {
+                out << "SONDEO · «" << proposal->name << "»: " << option->text << (insist ? " (insistiendo)" : "")
+                    << " · asamblea de " << season_word(season) << ", " << when << "\n";
+                show_give_out_plan(*give_plan, out);
+            }
+            out << "  " << nobody << (send ? " No se lleva a la asamblea." : "") << "\n";
+            return;
+        }
+    }
     if (!send) {
         out << "SONDEO · «" << proposal->name << "»: " << option->text << (insist ? " (insistiendo)" : "")
             << " · asamblea de " << season_word(season) << ", " << when << "\n";
@@ -2764,9 +2798,7 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "  " << herd << "\n";
         }
         show_votes(probe.decision, true, out);
-        if (proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
-            show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
-        }
+        if (give_plan) show_give_out_plan(*give_plan, out);
         out << "  Resultado probable: ";
     } else {
         const OrderId order = world_.submit_order(request);
@@ -2782,9 +2814,9 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
             << proposal->name << "», " << option->text << (insist ? ", insistiendo" : "") << ".\n  Resultado probable: ";
     }
     out << outlook(probe.decision) << ".";
-    if (send && proposal->kind == order_kind::kGiveOut && food_ != nullptr) {
+    if (send && give_plan) {
         out << "\n";
-        show_give_out_plan(food_->give_out_plan(world_, castro_, static_cast<std::uint8_t>(request.params[0]), request.params[1], request.params[2]), out);
+        show_give_out_plan(*give_plan, out);
     }
     if (options_.details) {
         switch (probe.decision.outcome) {
@@ -2944,8 +2976,14 @@ void TextGame::show_skill_sheet(PersonId id, std::ostream& out) const {
     if (you && !p.is_dead() && skills_->tracked(id)) {
         out << "Tus oficios:";  // «yo» already said who she is (QA 3 of Uxía, 8)
     } else {
-        out << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de " << People::age_years(p, today)
-            << ", " << settlement_name(p.home);
+        out << name_of(id) << ", " << (p.sex == Sex::Female ? "mujer" : "hombre") << " de " << People::age_years(p, today) << ", ";
+        // QA regalo B2: who went away by a wedding lives with them, not in «ningún sitio».
+        const Wedding* went = p.home == kNoSettlement ? wedding_of_person(id) : nullptr;
+        if (went != nullptr && !went->comes && neighbours_ != nullptr) {
+            out << "vive con " << neighbours_->neighbours().neighbours[went->neighbour].speech;
+        } else {
+            out << settlement_name(p.home);
+        }
     }
     if (p.is_dead()) {
         out << ": murió.\n";
@@ -3945,6 +3983,13 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         sites_help(out);  // P1480 (§5.8.2, 6)
         return true;
     }
+    // QA regalo R10: «ayuda regalo» and «regalo» or «convite» alone say how it is proposed.
+    if (((command == "ayuda" || command == "?") && !rest.empty() &&
+         (lower_ascii(rest[0]) == "regalo" || lower_ascii(rest[0]) == "convite" || lower_ascii(rest[0]) == "para_fuera")) ||
+        ((command == "regalo" || command == "convite") && rest.empty())) {
+        give_out_help(out);
+        return true;
+    }
     if (command == "sitios" || command == "solares") {  // «solares», the design's name (never on screen)
         show_sites(rest, out);
         return true;
@@ -3969,7 +4014,7 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  asamblea       el menú de la próxima asamblea y las casas que votan\n"
                "  sondear <propuesta> <letra> [insistir]    qué piensa cada casa y qué saldría, sin cambiar nada\n"
                "  proponer <propuesta> <letra> [insistir]   lleva la propuesta a la próxima asamblea\n"
-               "  proponer regalo <vecino> <n> <cosa> · proponer convite <vecino>   lo que se pone para fuera (la 115, con los vecinos)\n"
+               "  proponer regalo <vecino> <n> <cosa> · proponer convite <vecino>   lo que se pone para fuera (con los vecinos; se vota en la asamblea; «ayuda regalo»)\n"
                "  agenda [quién] qué hace hoy cada persona de Castrolandín, o una (nombre o número)\n"
                "  gente          quién vive en cada castro, casa por casa, dónde duerme y cómo está su casa\n"
                "  ganado         las cabezas del castro y de cada casa, si son pocas o sobran y qué se hará el día de sacrificio\n"

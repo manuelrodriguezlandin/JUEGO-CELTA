@@ -1,0 +1,6 @@
+# QA regalo B3 (semilla 14): llevando a Toutonus, de la casa de Boutius [81], «dias» se corta al alba de la boda de Boutius (1-VI-300) y la mañana dice quién viene a vivir con vosotros (con «llevar»).
+meta 1
+zona sugerir
+dia 70
+llevar Toutonus
+dias 4
