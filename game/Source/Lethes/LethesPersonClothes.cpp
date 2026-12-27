@@ -274,6 +274,7 @@ void ALethesPerson::Dress(int32 AgeYears)
 		Paint->SetVectorParameterValue(TEXT("Barba"), Shaved);
 		Paint->SetVectorParameterValue(TEXT("Iris3"), Of(Eyes[EyeColour]));
 		Paint->SetScalarParameterValue(TEXT("Vejez"), Lines);
+		Paint->SetScalarParameterValue(TEXT("Calzado"), bShod ? 1.0f : 0.0f);
 		// Under the garments the body is painted the colour of the tunic (where the wool of a stride lets it through) and
 		// bare below the hem; the cloak is a mesh, not paint.
 		Paint->SetVectorParameterValue(TEXT("Lana"), bGarments ? UnderColour : Body);
@@ -414,6 +415,16 @@ void ALethesPerson::SetCloak(bool bWanted)
 	{
 		bCloakWanted = bWanted;
 		ShowPieces();
+	}
+}
+
+void ALethesPerson::SetShod(double Share)
+{
+	const bool bNow = FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 228)) < Share;
+	if (bNow != bShod)
+	{
+		bShod = bNow;
+		Mesh->SetScalarParameterValueOnMaterials(TEXT("Calzado"), bShod ? 1.0f : 0.0f);
 	}
 }
 

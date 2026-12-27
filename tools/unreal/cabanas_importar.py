@@ -864,6 +864,13 @@ Colour = lerp(Colour, Pelo, Hair);
 Colour = lerp(Colour, Colour * float3(0.55, 0.45, 0.36), 1.0 - smoothstep(4.0, 26.0, B.z)); // the mud of the feet
 uint2 At = uint2(Parameters.SvPosition.xy);
 const float Pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+// The shoe (Calzado): one low piece of leather gathered round the ankle and tied with a strap (Iria, indumentaria 2.6).
+float Mouth2 = 10.6 + 0.35 * sin(B.x * 5.0) + 0.5 * step(4.0, B.y);
+float Shoe = Calzado * step(B.z, Mouth2);
+float Gather = 0.82 + 0.18 * sin((B.x * 2.4 + B.y * 1.5) * 1.6) * smoothstep(5.0, 9.5, B.z);
+float3 Hide = float3(0.066, 0.036, 0.018) * Gather * (0.85 + 0.3 * frac(sin(dot(floor(B * 1.1), float3(12.9898, 78.233, 37.719))) * 43758.5453));
+Hide = lerp(Hide, float3(0.03, 0.017, 0.009), smoothstep(0.9, 0.5, abs(B.z - 9.3)));
+Colour = lerp(Colour, Hide, Shoe);
 float Seen = LethesFundido >= 0.999 ? 1.0 : step((Pattern[(At.x & 3u) + 4u * (At.y & 3u)] + 0.5) / 16.0, LethesFundido);
 return float4(Colour, Seen);
 """
@@ -888,7 +895,7 @@ def make_people():
             (vector, "Lana", colour(0.07, 0.04, 0.025, 1.0)), (vector, "LanaEncima", colour(0.024, 0.018, 0.014, 1.0)),
             (vector, "Ojos", colour(1.0, 1.0, 1.0, 1.0)), (vector, "Cejas", colour(1.0, 0.0, 0.07, 1.0)),
             (vector, "Boca", colour(1.0, 0.0, 1.0, 1.0)), (vector, "Nariz", colour(1.0, 0.0, 1.0, 1.0)),
-            (vector, "Barba", colour(0.0, 0.0, 0.0, 1.0)), (vector, "Iris3", colour(0.045, 0.026, 0.014, 1.0)), (scalar, "Vejez", 0.0),
+            (vector, "Barba", colour(0.0, 0.0, 0.0, 1.0)), (vector, "Iris3", colour(0.045, 0.026, 0.014, 1.0)), (scalar, "Vejez", 0.0), (scalar, "Calzado", 0.0),
             (scalar, "Bajo", 48.0), (scalar, "Manto", 1.0), (scalar, "Talla", 1.0), (scalar, "LethesFundido", 1.0))):
         inputs.append((name, parameter(material, cls, name, value, -1000, 150 + 180 * row)))
     custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)

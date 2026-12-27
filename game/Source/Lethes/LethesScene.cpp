@@ -1140,6 +1140,10 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const int32 Period = bNight ? 3 : Slot;
 		const bool bCold = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 10 || Period >= 2;
 		const bool bAtRest = Gesture == TEXT("estar") || Gesture == TEXT("sentarse_fuego") || Gesture == TEXT("cuidar_ganado") || Gesture == TEXT("comer");
+		// Shoes: two grown people in three from October to March, one in three in the summer when out at night, few by day;
+		// the children nearly always barefoot (Iria, indumentaria-y-aspecto.md 2.6; provisional).
+		const bool bWinterHalf = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 9;
+		Actor->SetShod(Person.AgeYears < 14 ? (bWinterHalf ? 0.15 : 0.0) : bWinterHalf ? 0.67 : Period == 3 ? 0.33 : 0.1);
 		Actor->SetCloak(Snapshot.Weather.RainOf(Period) != EGalSimRain::Dry || (bCold && bAtRest));
 	}
 	if (bLife)

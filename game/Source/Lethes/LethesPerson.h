@@ -156,6 +156,9 @@ public:
 	// Whether the cloak is wanted now (the weather and what she does; the scene says).
 	void SetCloak(bool bWanted);
 
+	// Shod or barefoot now: the share of people who wear shoes for this season and errand; always the same ones first.
+	void SetShod(double Share);
+
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
 	float WalkCmPerSecond = 130.0f;
@@ -221,6 +224,7 @@ private:
 	bool bGarments = false; // Under and Over are on
 	bool bCloak = false;
 	bool bCloakWanted = true;
+	bool bShod = false;
 	bool bTail = false;
 	bool bBand = false;
 	bool bKnife = false;
