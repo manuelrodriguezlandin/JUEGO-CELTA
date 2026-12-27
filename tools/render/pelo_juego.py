@@ -73,42 +73,59 @@ REG = {
 
 # The hairstyles of the cast (reparto.json pelo.peinado): figura.hair's style and what changes.
 STYLES = {
-    "atado_atras": dict(base="tied", tail=0.08, length=0.30, n=430, w=0.024,
+    "atado_atras": dict(base="tied", tail=0.08, length=0.30, n=430, w=0.024, wisps=(3, 2),
                         ficha="Recogido atrás: todo el pelo a la nuca, atado con una cinta o cordón de lana y una cola "
-                              "corta (unos 8 cm). Ellos, para trabajar (Iria §2.11, 4)."),
-    "coleta": dict(base="tied", tail=0.24, length=0.30, n=430, w=0.024,
-                   ficha="Coleta: recogido en la nuca y la cola suelta por la espalda (unos 24 cm). Ellos (Iria §2.11, 4)."),
-    "mono_bajo": dict(base="bun", length=0.30, n=430, w=0.024,
-                      ficha="Moño bajo: recogido y enrollado en la nuca, para moler y cocinar. Ellas (Iria §2.11, 4)."),
-    "recogido_bajo_manto": dict(base="bun", length=0.30, n=380, w=0.024, flatten=0.45, wisps=16,
-                                ficha="Recogido bajo el manto: moño pequeño y pegado a la nuca, con mechones sueltos en "
-                                      "las sienes; el manto va por encima desde los 40 (Iria §2.11, 4; biblia §3.6)."),
-    "trenza": dict(base="plait", length=0.42, n=430, w=0.024,
-                   ficha="Trenza: el pelo a la nuca y trenzado por la espalda, con un cordón al final. Ellas y alguna "
-                         "niña (Iria §2.11, 4)."),
-    "suelto": dict(base="loose", length=0.30, n=380, w=0.028,
-                   ficha="Suelto: largo hasta los hombros, raya en medio sin marcar. Algún hombre (Estrabón III 3, 7)."),
+                              "corta (unos 8 cm), con algún mechón suelto en las sienes y la nuca. Ellos, para trabajar "
+                              "(Iria §2.11, 4; §2.14)."),
+    "coleta": dict(base="tied", tail=0.24, length=0.30, n=430, w=0.024, wisps=(3, 2),
+                   ficha="Coleta: recogido en la nuca y la cola suelta por la espalda (unos 24 cm), con algún mechón "
+                         "suelto en las sienes y la nuca. Ellos (Iria §2.11, 4; §2.14)."),
+    "mono_bajo": dict(base="bun", length=0.30, n=430, w=0.024, loose_bun=True, wisps=(0, 2),
+                      ficha="Moño bajo: recogido y enrollado en la nuca, flojo y algo aplastado, con alguna punta "
+                            "suelta, para moler y cocinar. Ellas (Iria §2.11, 4; §2.14)."),
+    "recogido_bajo_manto": dict(base="bun", length=0.30, n=380, w=0.024, flatten=0.45, wisps=(6, 0),
+                                ficha="Recogido bajo el manto: moño pequeño y pegado a la nuca, con pocos mechones finos "
+                                      "sueltos en las sienes. Es solo lo que asoma: nunca sale sin el manto o el paño "
+                                      "encima; sin manto, el moño bajo (pelo_poner.pieces_for; Iria §2.11, 4 y §2.14; "
+                                      "biblia §3.6)."),
+    "trenza": dict(base="plait", length=0.42, n=430, w=0.024, low_plait=0.035,
+                   ficha="Trenza: el pelo a la nuca y trenzado por la espalda desde abajo de la nuca, con un cordón al "
+                         "final. Ellas y alguna niña (Iria §2.11, 4; §2.14)."),
+    "suelto": dict(base="loose", length=0.30, n=380, w=0.028, broken_part=True,
+                   ficha="Suelto: largo hasta los hombros, con la raya torcida y rota, el pelo cayendo más a un lado "
+                         "(nunca raya recta y limpia). Algún hombre (Estrabón III 3, 7; Iria §2.14)."),
     "suelto_revuelto": dict(base="loose", messy=True, length=0.22, n=420, w=0.026,
                             ficha="Suelto y revuelto, sin cortar: niñas y niños (Iria §2.11, 4)."),
     "suelto_sin_cortar": dict(base="loose", messy=True, length=0.13, n=380, w=0.024,
                               ficha="Suelto sin cortar, más corto: criaturas de 2 a 4 años (sobre la cabeza adulta; en "
                                     "el juego se escala, pelo_poner.head_scale)."),
     "flequillo": dict(base="loose", messy=True, length=0.17, n=380, w=0.026, fringe=70,
-                      ficha="Revuelto con flequillo desigual: uno solo, en un niño de 7 años (Iria §2.11, 4)."),
+                      ficha="Revuelto con flequillo desigual, de puntas de distinto largo (cortado a cuchillo o "
+                            "crecido): uno solo, en un niño de 7 años (Iria §2.11, 4; §2.14)."),
 }
 ENTRADAS = {"line_front": 0.62}       # figura.scalp_mask's default is 0.42: the forehead corners and the front recede
 BEARDS = {
-    "corta_desigual": dict(cards=900, length=0.018, width=0.013, shell="full",
-                           ficha="Barba corta y desigual, con bigote: más larga a parches (de 3 a 8 de cada 10 "
-                                 "hombres adultos, Iria §2.11, 5)."),
+    "corta_desigual": dict(cards=650, length=0.016, width=0.011, shell="full",
+                           ficha="Barba corta y desigual, con bigote: más larga a parches, rala en lo alto de las "
+                                 "mejillas y con el borde irregular (de 3 a 8 de cada 10 hombres adultos, Iria §2.11, 5 "
+                                 "y §2.14)."),
     "rala": dict(cards=170, length=0.008, width=0.007, shell="patchy",
                  ficha="Barba rala a parches: los de 17 a 24 años (Iria §3.1, 2)."),
-    "rasurado_malo": dict(cards=0, shell="bad_shave",
-                          ficha="Rasurado mal: sombra con zonas más largas bajo la mandíbula y junto a las orejas "
-                                "(Iria §3.1, 2; con qué se rasuraban, [SIN VERIFICAR])."),
-    "sombra_desigual": dict(cards=0, shell="shadow",
-                            ficha="Sin barba, con sombra desigual (Iria §3.1, 2)."),
+    # In the skin (Iria §2.14): MetaHuman's skin gets the shadow (metahuman_gente.skin_beard); these shells are the
+    # fallback only if the skin does not take it (pelo_poner.pieces_for(person, skin_beard=False)): very short, dark.
+    "rasurado_malo": dict(cards=0, shell="bad_shave", skin=True,
+                          ficha="Rasurado mal, EN LA PIEL: sombra con zonas más largas bajo la mandíbula y junto a las "
+                                "orejas y dos o tres marcas de corte pequeñas, sin sangre (Iria §3.1, 2 y §2.14; con qué "
+                                "se rasuraban, [SIN VERIFICAR]). Esta malla es solo la reserva si la piel de MetaHuman "
+                                "no lo admite: sin tarjetas, muy corta y más oscura que el pelo."),
+    "sombra_desigual": dict(cards=0, shell="shadow", skin=True,
+                            ficha="Sin barba, con sombra desigual, EN LA PIEL (Iria §3.1, 2 y §2.14). Esta malla es "
+                                  "solo la reserva si la piel de MetaHuman no lo admite."),
 }
+# Small shaving nicks of the bad shave (Iria §2.14: small, no blood): where (side +1 left, height from the mouth in
+# m, sideways from the mouth in m) and length in mm. The sheet draws them on the reference head; on the PC they go
+# into the skin with the shadow (metahuman_gente.skin_beard), [SIN VERIFICAR] until there.
+NICKS = ((1, -0.045, 0.045, 4.0), (-1, -0.052, 0.030, 3.0), (1, -0.020, 0.058, 2.5))
 BAND_FICHA = ("Cinta de lana a la frente, con su nudo atrás y las puntas colgando; nunca de cuero (Iria §3.1, 1). Una de "
               "cada tres personas de 14 años o más, más entre los hombres jóvenes (Estrabón III 3, 7: «se atan el pelo a "
               "la frente antes de combatir»).")
@@ -241,8 +258,13 @@ def resample(P, n):
     return np.stack([np.interp(t, s, P[:, k]) for k in range(3)], 1), float(s[-1])
 
 
-def card(buf, head, P, width, seg, kmax, region, rng, twist=0.0, flat=False, kmin=3, tip=0.45, gather=None):
-    """One strip along the strand P: lying on the scalp, free (and turned by `twist`) where the hair hangs."""
+def card(buf, head, P, width, seg, kmax, region, rng, twist=0.0, flat=False, kmin=3, tip=0.45, gather=None, lie=False,
+         root=0.0):
+    """One strip along the strand P: lying on the scalp, free (and turned by `twist`) where the hair hangs.
+    `lie`: pulled-back hair lies on the head everywhere above the nape, however far it stands off over the crown
+    (a strip turned there shows its edge against the sky: the hard lines at the crown, demo-arte §2.9).
+    `root`: where along root-to-tip the card starts (vertex B; the material darkens the root): the fluff over the
+    crown is not darkened, or its roots draw a dark rim on the crown's outline."""
     L = float(np.sum(np.linalg.norm(np.diff(P, axis=0), axis=1)))
     if L < 0.004:
         return
@@ -252,7 +274,7 @@ def card(buf, head, P, width, seg, kmax, region, rng, twist=0.0, flat=False, kmi
     T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
     C = head.C
     off = np.linalg.norm(Q - C, axis=1) - head.skin_r(Q)
-    w = np.clip((off - 0.02) / 0.03, 0, 1)
+    w = np.zeros(K) if lie else np.clip((off - 0.02) / 0.03, 0, 1)
     w = np.maximum(w, np.clip((C[2] - 0.05 - Q[:, 2]) / 0.06, 0, 1))
     if flat:
         w = np.zeros(K)
@@ -286,7 +308,7 @@ def card(buf, head, P, width, seg, kmax, region, rng, twist=0.0, flat=False, kmi
     ua, ub = (1.0, 0.0) if flip else (0.0, 1.0)
     UV = np.concatenate([region_uv(region, col, np.full(K, ua), vimg), region_uv(region, col, np.full(K, ub), vimg)])
     g = rng.uniform()
-    COL = np.concatenate([np.stack([np.ones(K), np.full(K, g), t, np.ones(K)], 1)] * 2)
+    COL = np.concatenate([np.stack([np.ones(K), np.full(K, g), root + (1 - root) * t, np.ones(K)], 1)] * 2)
     F = []
     for i in range(K - 1):
         a, b, c, d = i, i + 1, K + i + 1, K + i
@@ -335,7 +357,8 @@ def clear_objects():
 
 
 def grow(head, name, spec, entradas, seed):
-    """The strands (list of arrays) and the ties (list of (V, F) by LOD detail) of one hairstyle."""
+    """The strands (list of arrays), the thin loose locks (cards of their own, narrower) and the ties (list of (V, F)
+    by LOD detail) of one hairstyle."""
     import figura
     rng = np.random.default_rng(seed)
     ob, extras = figura.hair(head.fig, spec["base"], rng, n=spec["n"], length=spec["length"],
@@ -346,11 +369,17 @@ def grow(head, name, spec, entradas, seed):
     clear_objects()
     if spec.get("flatten"):
         strands = flatten(head, strands, spec["flatten"])
+    if spec.get("loose_bun"):
+        strands = loosen_bun(head, strands, rng)
+    if spec.get("broken_part"):
+        strands = break_parting(head, strands, rng)
+    thin = []
     if spec.get("wisps"):
-        strands += wisps(head, rng, spec["wisps"], entradas)
+        temples, napes = spec["wisps"]
+        thin = wisps(head, rng, temples, napes, entradas, soft=bool(spec.get("flatten")))
     if spec.get("fringe"):
         strands = [s for s in strands if not front_root(head, s[0])] + fringe(head, rng, spec["fringe"])
-    return strands, ties
+    return strands, thin, ties
 
 
 def front_root(head, p):
@@ -372,43 +401,131 @@ def flatten(head, strands, k):
     return out
 
 
-def wisps(head, rng, n, entradas):
-    """A few loose locks at the temples and the nape (an older woman's hair under the cloak)."""
+BUN_POINTS = 26        # figura.hair winds the last 26 points of each strand of 'bun' round the knot
+
+
+def loosen_bun(head, strands, rng):
+    """The low bun, loose and lived in (Iria §2.14: «menos redondo y apretado, con alguna punta suelta»): wider than
+    tall and flatter against the nape, every turn at its own radius, and one strand in eight with its end out."""
+    nape = nape_point(head)
+    bc = nape - head.fwd * 0.016 - head.up * 0.004
+    out = []
+    for s in strands:
+        if len(s) <= BUN_POINTS + 2:
+            out.append(s)
+            continue
+        s = s.copy()
+        b = s[-BUN_POINTS:] - bc
+        x, y, z = b @ head.left, b @ head.up, b @ -head.fwd
+        wob = 1.0 + rng.normal(0, 0.16) + 0.14 * np.sin(np.linspace(0, rng.uniform(4, 9), BUN_POINTS) + rng.uniform(0, 6))
+        x, y, z = x * 1.32 * wob, (y * 0.68 - 0.004) * wob, z * 0.6
+        s[-BUN_POINTS:] = bc + np.outer(x, head.left) + np.outer(y, head.up) - np.outer(z, head.fwd)
+        if rng.uniform() < 0.2:            # a loose end: out of the knot and down a few centimetres
+            p, d = s[-1].copy(), s[-1] - s[-2]
+            d = d / max(np.linalg.norm(d), 1e-9) - head.up * 1.2
+            tail = []
+            for _k in range(int(rng.integers(4, 9))):
+                d = d / np.linalg.norm(d)
+                p = p + d * 0.009
+                d = d - head.up * 0.35 + rng.normal(0, 0.15, 3)
+                tail.append(p.copy())
+            s = np.vstack([s, tail])
+        out.append(s)
+    return out
+
+
+def break_parting(head, strands, rng):
+    """No clean middle parting (Iria §2.4 and §2.14): the parting runs crooked, off the middle and broken, and the
+    hair falls more to one side. Strands rooted between the middle and that crooked line cross over: their path is
+    the mirror of their own, reached from their real root in a few points; near the line some cross at random."""
+    C, fwd, up, left = head.C, head.fwd, head.up, head.left
+    ph = rng.uniform(0, 6.3)
+    out = []
+    for s in strands:
+        u0 = (s[0] - C) / np.linalg.norm(s[0] - C)
+        x, f, y = float(u0 @ left), float(u0 @ fwd), float(u0 @ up)
+        if y < 0.15 or len(s) < 6:
+            out.append(s)
+            continue
+        line = 0.16 + 0.07 * math.sin(ph + f * 7.0) + 0.04 * math.sin(ph * 2.3 + f * 17.0)   # to the left, crooked
+        cross = 0.0 < x < line or (abs(x - line) < 0.05 and rng.uniform() < 0.35)
+        if not cross:
+            out.append(s)
+            continue
+        d = s - C
+        m = s - 2.0 * np.outer(d @ left, left)            # the mirror through the middle of the head
+        k = min(5, len(s) - 1)
+        w = np.clip(np.arange(len(s)) / k, 0, 1)[:, None]
+        w = w * w * (3 - 2 * w)
+        q = s * (1 - w) + m * w
+        q[1:k + 1] = np.array([head.push(p, 0.002) for p in q[1:k + 1]])
+        out.append(q)
+    return out
+
+
+def wisps(head, rng, n_temple, n_nape, entradas, soft=False):
+    """A few thin loose locks at the temples and the nape (Iria §2.14): each its own length and way, never a
+    combed fan of parallel strands. `soft`: under the cloak, finer and shorter."""
     import figura
     fig = head.fig
     mask = figura.scalp_mask(fig, **(ENTRADAS if entradas else {}))
-    roots, _nr = figura.sample_surface(fig.V, fig.body_faces, mask, n * 30, rng)
+    roots, _nr = figura.sample_surface(fig.V, fig.body_faces, mask, (n_temple + n_nape + 1) * 200, rng)
     mg = figura.hair_margin(fig, roots, **(ENTRADAS if entradas else {}))
     u = (roots - head.C) / np.linalg.norm(roots - head.C, axis=1, keepdims=True)
-    edge = (mg < 0.12) & (np.abs(u @ head.left) > 0.5)
-    roots = roots[edge][:n]
+    temple = (mg < 0.14) & (np.abs(u @ head.left) > 0.45) & (u @ head.fwd > -0.2)
+    nape = (mg < 0.25) & (u @ head.fwd < -0.25) & (u @ head.up < 0.05)
+    picks = []
+    for sel, n in ((temple, n_temple), (nape, n_nape)):
+        cand = roots[sel]
+        if n and len(cand):        # spread round the edge: no two locks from the same spot
+            order = rng.permutation(len(cand))
+            chosen = []
+            for i in order:
+                if all(np.linalg.norm(cand[i] - c) > 0.015 for c in chosen):
+                    chosen.append(cand[i])
+                if len(chosen) == n:
+                    break
+            picks += [(c, sel is nape) for c in chosen]
     out = []
-    for r0 in roots:
+    for r0, at_nape in picks:
         side = head.left * np.sign((r0 - head.C) @ head.left)
+        d = -head.up + side * rng.uniform(0.0, 0.45) + head.fwd * rng.normal(0, 0.35 if not at_nape else 0.2)
+        if at_nape:
+            d = d - head.fwd * 0.3
         p = r0.copy()
         pts = [p.copy()]
-        L = rng.uniform(0.04, 0.09)
-        for s in range(int(L / 0.006)):
-            p = p - head.up * 0.006 + side * 0.0012 + rng.normal(0, 0.0012, 3)
+        L = rng.uniform(0.03, 0.06) if soft else rng.uniform(0.04, 0.09)
+        ph, amp = rng.uniform(0, 6.3), rng.uniform(0.2, 0.6)
+        for s_ in range(int(L / 0.006)):
+            d = d / np.linalg.norm(d)
+            p = p + d * 0.006 + side * math.sin(ph + s_ * 0.9) * amp * 0.002 + rng.normal(0, 0.0008, 3)
             p = head.push(p, 0.003)
+            d = d - head.up * 0.15
             pts.append(p.copy())
         out.append(np.array(pts))
     return out
 
 
 def fringe(head, rng, n):
-    """The fringe: from the front of the scalp forward and down over the forehead, ending unevenly above the brows."""
+    """The fringe (Iria §2.14): from the front of the scalp forward and down over the forehead, ending unevenly above
+    the brows, in locks of different length (cut with a knife, or grown), never a straight scissor line."""
     import figura
     fig = head.fig
     mask = figura.scalp_mask(fig, line_front=0.36)
     roots, _nr = figura.sample_surface(fig.V, fig.body_faces, mask, n * 12, rng)
     roots = np.array([r for r in roots if front_root(head, r)])[:n]
     brow = fig.lm["eye"][2] + 0.022
+    ph = rng.uniform(0, 6.3)
     out = []
     for r0 in roots:
         p = r0.copy()
-        d = head.fwd * 0.8 + head.up * 0.2 + head.left * rng.normal(0, 0.15)
-        stop = brow + rng.uniform(0.0, 0.022)
+        x = float((r0 - head.C) @ head.left)
+        d = head.fwd * 0.8 + head.up * 0.2 + head.left * rng.normal(0, 0.22)
+        # locks: a slow wave across the forehead, a lock-sized jump, and some much shorter or longer
+        stop = brow + 0.014 + 0.010 * math.sin(ph + x * 70.0) + 0.008 * math.sin(ph * 3.1 + x * 190.0) \
+            + rng.uniform(-0.006, 0.006)
+        r = rng.uniform()
+        stop += 0.022 if r < 0.15 else (-0.012 if r > 0.9 else 0.0)
         pts = [p.copy()]
         for _s in range(40):
             d = d * 0.82 - head.up * 0.32 + head.fwd * 0.04
@@ -451,10 +568,10 @@ def nape_point(head):
     return head.C - head.fwd * (rzb * 0.95) - head.up * (ry * 0.55)
 
 
-def braid_path(head, length):
+def braid_path(head, length, start=None):
     import figura
     prof = figura.body_profile(head.fig)
-    nape = nape_point(head)
+    nape = nape_point(head) if start is None else start
     d = -head.up * 0.92 - head.fwd * 0.38
     d /= np.linalg.norm(d)
     pts = [nape + d * s for s in np.linspace(0, length, 18)]
@@ -539,24 +656,44 @@ def ties_buf(ties, lod):
     return b
 
 
+def low_nape(head, drop):
+    """Where a plait starts when it starts low (Iria §2.14: «desde la nuca»): `drop` below the gathering point,
+    close to the neck."""
+    return nape_point(head) - head.up * drop + head.fwd * (drop * 0.3)
+
+
+def to_low_nape(head, strands, nape, low):
+    """Every strand cut where it reaches the gathering point and taken on, close to the head, to the low one."""
+    out = []
+    for s in strands:
+        k = np.nonzero(np.linalg.norm(s - nape, axis=1) < 0.025)[0]
+        s = s[:k[0] + 1] if len(k) and k[0] >= 2 else s
+        a = s[-1]
+        ext = [head.push(a + (low - a) * t, 0.002) for t in (0.25, 0.5, 0.75)] + [low + (a - low) * 0.1]
+        out.append(np.vstack([s, ext]))
+    return out
+
+
 def hair_piece(head, name, value, entradas, seed):
     spec = STYLES[value]
-    strands, ties = grow(head, name, spec, entradas, seed)
+    strands, thin, ties = grow(head, name, spec, entradas, seed)
     nape = nape_point(head)
-    if spec["base"] in ("tied", "plait", "bun"):
+    gathered = spec["base"] in ("tied", "plait", "bun")
+    if gathered:
         strands = tidy_back(head, strands, nape, np.random.default_rng(seed + 2))
     braid = None
+    gather = nape if gathered else None
     if spec["base"] == "plait":
-        cut = []
-        for s in strands:
-            k = np.nonzero(np.linalg.norm(s - nape, axis=1) < 0.025)[0]
-            cut.append(s[:k[0] + 1] if len(k) and k[0] >= 2 else s)
-        strands = cut
-        braid = braid_path(head, spec["length"])
-    gather = nape if spec["base"] in ("tied", "plait", "bun") else None
+        low = low_nape(head, spec.get("low_plait", 0.0))
+        strands = to_low_nape(head, strands, nape, low)
+        shift = low - nape                       # the ties of figura.hair go down with the plait
+        ties = [((d[0] + shift, d[1]), (c[0] + shift, c[1])) for d, c in ties]
+        braid = braid_path(head, spec["length"], low)
+        gather = low
     rng0 = np.random.default_rng(seed + 1)
-    turn = 1.3 if spec["base"] in ("tied", "plait", "bun") else 0.45
+    turn = 1.3 if gathered else 0.45
     twists = rng0.uniform(-turn, turn, len(strands))
+    tip = 0.2 if spec.get("fringe") else 0.45
     bufs = []
     for lod in LODS:
         lp = lod_params(lod)
@@ -564,13 +701,18 @@ def hair_piece(head, name, value, entradas, seed):
         rng = np.random.default_rng(seed + 10 + lod)
         for i in subset(len(strands), lp["keep"], seed + 20):
             card(b, head, strands[i], spec["w"] * lp["wk"], lp["seg"], lp["kmax"], "largo", rng, twist=twists[i],
-                 gather=gather)
+                 gather=gather, lie=gathered, tip=tip)
         if lod == 0:      # a sparse outer layer of stray hairs: the hair has some fluff, it is not a painted cap
             for i in subset(len(strands), 0.12, seed + 30):
                 s_ = strands[i]
                 out = (s_ - head.C) / np.linalg.norm(s_ - head.C, axis=1, keepdims=True)
                 card(b, head, s_ + out * 0.004, spec["w"] * 0.8, 0.03, 12, "fino", rng, twist=twists[i] * 0.5,
-                     gather=gather)
+                     gather=gather, lie=gathered, root=0.5)
+        if lod < 2:       # the loose locks: thin cards of the fine strands (Iria §2.14)
+            wk = 0.42 if spec.get("flatten") else 0.6
+            for s_ in thin:
+                card(b, head, s_, spec["w"] * wk * lp["wk"], 0.012, 8, "largo", rng, twist=rng.uniform(-0.8, 0.8),
+                     tip=0.3, kmin=4, root=0.3)
         if braid is not None:
             braid_cards(b, head, braid, lod)
         b.extend(cap_buf(head, entradas, lod))
@@ -646,7 +788,15 @@ def beard_piece(head, value, seed):
     below_ear = np.clip(1 - np.abs(ly + 0.03) / 0.05, 0, 1) * np.clip((np.abs(lx) - 0.05) / 0.03, 0, 1)
     shell = spec["shell"]
     if shell == "full":
-        R = dens * 0.95
+        # Iria §2.14: not a scouring pad. A ragged edge (a finer noise eats into the soft border), thinner high on
+        # the cheeks, and the patches of the coarse noise thicker and thinner.
+        fine = np.zeros(len(fig.V))
+        for c, s_ in zip(zp[rng.choice(len(zp), 60)], rng.uniform(0.005, 0.011, 60)):
+            fine += np.exp(-np.sum((fig.V - c) ** 2, axis=1) / (2 * s_ * s_))
+        fine = fine / max(np.percentile(fine[zone], 95), 1e-9)
+        edge = np.clip((dens - 0.42 + 0.35 * (np.clip(fine, 0, 1.2) - 0.5)) * 2.6, 0, 1)
+        high = np.clip((ly - 0.0) / 0.03, 0, 1) * np.clip((np.abs(lx) - 0.035) / 0.02, 0, 1)
+        R = edge * (1.0 - 0.55 * high) * (0.72 + 0.25 * noise)
     elif shell == "patchy":
         R = dens * np.clip((noise - 0.3) * 2.0, 0, 1) * 0.75
     elif shell == "bad_shave":
@@ -663,13 +813,16 @@ def beard_piece(head, value, seed):
     az = np.arctan2(dd @ left, dd @ fwd)
     uu = np.clip(0.5 + az / (math.pi * 0.95), 0, 1)
     vv = np.clip(0.5 - ((V - m) @ up) / 0.17, 0, 1)
-    COL = np.stack([R[ids], rng.uniform(size=len(ids)), np.full(len(ids), 0.6), np.ones(len(ids))], 1)
+    # B darkens the root in M_Lethes_Pelo: the stubble of the skin fallbacks is darker than the hair of the head,
+    # never lighter (Iria §2.14); the short beard a little darker too
+    COL = np.stack([R[ids], rng.uniform(size=len(ids)), np.full(len(ids), 0.05 if spec.get("skin") else 0.3),
+                    np.ones(len(ids))], 1)
     shell_b = Buf()
     shell_b.add(V, fig.N[ids], region_uv("sombra", 0, uu, vv), COL, remap[tri], "Pelo")
     roots, normals = (None, None)
     if spec["cards"]:
-        weight = (R * (noise + 0.3)) if shell == "patchy" else R
-        mask = (weight > (0.25 if shell == "patchy" else 0.4))
+        weight = (R * (noise + 0.3)) if shell == "patchy" else R * rng.uniform(0.6, 1.4, len(R))
+        mask = (weight > (0.25 if shell == "patchy" else 0.45))
         roots, normals = figura.sample_surface(fig.V, fig.body_faces, mask, spec["cards"], rng)
     bufs = []
     for lod in LODS:
@@ -688,13 +841,14 @@ def beard_piece(head, value, seed):
                 dirn = 0.6 * tang + 0.4 * nrm + rl.normal(0, 0.2, 3)
                 dirn /= np.linalg.norm(dirn)
                 pts = np.array([p - nrm * 0.0008, p + dirn * L * 0.5, p + (0.7 * tang + 0.3 * dirn) * L])
-                beard_card(b, pts, nrm, spec["width"] * (1.0, 1.5, 2.4)[lod], rl, head)
+                beard_card(b, pts, nrm, spec["width"] * (1.0, 1.5, 2.4)[lod], rl, head,
+                           dark=shell == "full")
         b.extend(shell_b if lod == 0 else decimate(shell_b, (1.0, 0.35, 0.15)[lod]))
         bufs.append(b)
     return bufs
 
 
-def beard_card(b, P, nrm, width, rng, head):
+def beard_card(b, P, nrm, width, rng, head, dark=False):
     T = np.gradient(P, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True)
     B = np.cross(T, nrm)
@@ -710,7 +864,8 @@ def beard_card(b, P, nrm, width, rng, head):
     vimg = (1 - frac) + frac * t
     UV = np.concatenate([region_uv("corto", col, np.zeros(K), vimg), region_uv("corto", col, np.ones(K), vimg)])
     g = rng.uniform()
-    COL = np.concatenate([np.stack([np.ones(K), np.full(K, g), t, np.ones(K)], 1)] * 2)
+    rt = (0.2 + 0.5 * t) if dark else t        # darker from root to tip: a beard darker than a scouring pad
+    COL = np.concatenate([np.stack([np.ones(K), np.full(K, g), rt, np.ones(K)], 1)] * 2)
     F = []
     for i in range(K - 1):
         F += [[i, i + 1, K + i + 1], [i, K + i + 1, K + i]]
@@ -763,6 +918,8 @@ def loft_box(b, Q, closed, wid, thick, head, up_hint=None):
     nrad /= np.linalg.norm(nrad, axis=1, keepdims=True)
     bw = np.cross(T, nrad)
     corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    wid = np.broadcast_to(np.asarray(wid, float), (K,))[:, None]
+    thick = np.broadcast_to(np.asarray(thick, float), (K,))[:, None]
     V, N = [], []
     for sx, sy in corners:
         V.append(Q + bw * (sx * wid / 2) + nrad * (sy * thick / 2))
@@ -813,13 +970,42 @@ def band_piece(head, hairV):
                 F += [[a, bb, c], [a, c, d]]
         Nk = (sph - knot) / np.maximum(np.linalg.norm(sph - knot, axis=1, keepdims=True), 1e-9)
         b.add(sph, Nk, np.zeros((len(sph), 2)), np.ones((len(sph), 4)), F, "Lana")
-        for s, L in ((-1, 0.10), (1, 0.125)):
+        # The two ends (Iria §2.14): hanging only 5-10 cm, narrower than the band, a woven strip with some
+        # thickness (not a flat ribbon), a little twisted; one ends in a small knot, the other frays into threads.
+        rk = np.random.default_rng(31 + lod)
+        for s, L, end in ((-1, 0.065, "nudo"), (1, 0.09, "hilos")):
             kpts = (7, 5, 3)[lod]
-            tail = []
-            for k in range(kpts):
-                t = k / (kpts - 1)
-                tail.append(knot + head.left * s * (0.006 + 0.01 * t) - head.up * (L * t) - head.fwd * (0.012 * t))
-            loft_box(b, np.array(tail), False, 0.014, 0.002, head)
+            t = np.linspace(0, 1, kpts)
+            tail = np.array([knot + head.left * s * (0.005 + 0.007 * x + 0.003 * math.sin(3 * x))
+                             - head.up * (L * x) - head.fwd * (0.010 * x + 0.004 * x * x) for x in t])
+            loft_box(b, tail, False, 0.0075 * (1 - 0.25 * t), 0.0032 * (1 - 0.15 * t), head)
+            tip, d = tail[-1], tail[-1] - tail[-2]
+            d = d / np.linalg.norm(d)
+            if end == "nudo":
+                kn = []
+                n2 = (6, 5, 4)[lod]
+                for i in range(n2 // 2 + 1):
+                    th = math.pi * i / (n2 // 2)
+                    for j in range(n2):
+                        ph = 2 * math.pi * j / n2
+                        e = np.array([math.sin(th) * math.cos(ph), math.cos(th), math.sin(th) * math.sin(ph)])
+                        kn.append(tip + d * 0.002 + head.left * e[0] * 0.0045 + d * e[1] * 0.004
+                                  - head.fwd * e[2] * 0.004)
+                kn = np.array(kn)
+                F = []
+                for i in range(n2 // 2):
+                    for j in range(n2):
+                        a_, bb = i * n2 + j, i * n2 + (j + 1) % n2
+                        F += [[a_, bb, (i + 1) * n2 + (j + 1) % n2], [a_, (i + 1) * n2 + (j + 1) % n2, (i + 1) * n2 + j]]
+                c0 = kn.mean(0)
+                b.add(kn, (kn - c0) / np.maximum(np.linalg.norm(kn - c0, axis=1, keepdims=True), 1e-9),
+                      np.zeros((len(kn), 2)), np.ones((len(kn), 4)), F, "Lana")
+            elif lod < 2:
+                for _k in range(5):
+                    spread = head.left * rk.normal(0, 0.35) - head.fwd * rk.normal(0, 0.2)
+                    tl = rk.uniform(0.008, 0.018)
+                    th_ = np.array([tip + (d + spread * x) * tl * x for x in np.linspace(0, 1, 3)])
+                    loft_box(b, th_, False, 0.0011, 0.0011, head)
         bufs.append(b)
     return bufs
 
@@ -1192,6 +1378,9 @@ def comprobar():
 LIGHTS = (("Sol de mañana", (0.86, 0.88, 0.90)), ("Nublado", (0.74, 0.75, 0.76)), ("Lumbre", (0.13, 0.10, 0.08)))
 
 
+EDGE_FADE = (0.06, 0.22)     # |true normal . view| below which a hair card fades out (the same in pelo_poner.HAIR_CODE)
+
+
 def srgb_lin(hexrgb):
     h = hexrgb.lstrip("#")
     c = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
@@ -1267,7 +1456,21 @@ def mat_cards(name, colour, canas, out_dir):
     c = mixc(1.0, c, _rgb(nt, math_("MULTIPLY", root, occ)), "MULTIPLY")
     nt.links.new(c, bsdf.inputs["Base Color"])
     vis = math_("LESS_THAN", sep.outputs[1], math_("ADD", vsep.outputs[0], 0.001))
-    a = math_("GREATER_THAN", math_("MULTIPLY", alf.outputs["Color"], vis), 0.33)
+    # a card seen edge-on fades out (demo-arte §2.9: the hard dark lines on the crown's outline): with the true
+    # normal of the strip, not its shading normal, which leans towards the head's
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(geo.outputs["True Normal"], dot.inputs[0])
+    nt.links.new(geo.outputs["Incoming"], dot.inputs[1])
+    face = math_("ABSOLUTE", dot.outputs["Value"])
+    fade = nt.nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHSTEP"
+    nt.links.new(face, fade.inputs["Value"])
+    fade.inputs["From Min"].default_value = EDGE_FADE[0]
+    fade.inputs["From Max"].default_value = EDGE_FADE[1]
+    a = math_("GREATER_THAN", math_("MULTIPLY", math_("MULTIPLY", alf.outputs["Color"], vis), fade.outputs["Result"]),
+              0.33)
     nt.links.new(a, bsdf.inputs["Alpha"])
     bsdf.inputs["Roughness"].default_value = 0.6
     bsdf.inputs["Specular IOR Level"].default_value = 0.25
@@ -1292,8 +1495,77 @@ def mat_wool(name, colour):
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*srgb_lin(colour), 1.0)
-    b.inputs["Roughness"].default_value = 0.95
+    # mate wool (Iria §2.14): no gloss, a little fuzz (a grey sheen at grazing angles), the tone of the cast
+    b.inputs["Roughness"].default_value = 1.0
+    b.inputs["Specular IOR Level"].default_value = 0.1
+    try:
+        b.inputs["Sheen Weight"].default_value = 0.5
+        b.inputs["Sheen Roughness"].default_value = 0.6
+        b.inputs["Sheen Tint"].default_value = (0.55, 0.53, 0.50, 1.0)
+    except (KeyError, TypeError):  # older Blender: no sheen
+        pass
     return m
+
+
+def mat_skin_shadow(name, colour, out_dir):
+    """The sheet's picture of the stubble IN THE SKIN (Iria §2.14): a soft darkening of the skin from the shell's
+    density (vertex R) and the fine stubble of the atlas, never a cut card. In the game it goes into MetaHuman's skin
+    (metahuman_gente.skin_beard)."""
+    import bpy
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    im = bpy.data.images.get("T_Pelo_Alfa.png") or bpy.data.images.load(os.path.join(out_dir, "T_Pelo_Alfa.png"))
+    im.colorspace_settings.name = "Non-Color"
+    tex.image = im
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    uvn.uv_map = "UV_Pelo"
+    nt.links.new(uvn.outputs[0], tex.inputs[0])
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "Pelo"
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(vc.outputs["Color"], sep.inputs[0])
+    spk = nt.nodes.new("ShaderNodeMath")
+    spk.operation = "MULTIPLY_ADD"
+    nt.links.new(tex.outputs["Color"], spk.inputs[0])
+    spk.inputs[1].default_value = 0.45
+    spk.inputs[2].default_value = 0.45
+    a = nt.nodes.new("ShaderNodeMath")
+    a.operation = "MULTIPLY"
+    nt.links.new(spk.outputs[0], a.inputs[0])
+    nt.links.new(sep.outputs[0], a.inputs[1])
+    a2 = nt.nodes.new("ShaderNodeMath")
+    a2.operation = "MULTIPLY"
+    nt.links.new(a.outputs[0], a2.inputs[0])
+    a2.inputs[1].default_value = 1.0
+    nt.links.new(a2.outputs[0], bsdf.inputs["Alpha"])
+    c = srgb_lin(colour)
+    bsdf.inputs["Base Color"].default_value = (c[0] * 0.35, c[1] * 0.35, c[2] * 0.35, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.7
+    bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    return m
+
+
+def nick_objects(head):
+    """The small shaving nicks of the bad shave (NICKS): thin dark scabs a few millimetres long, no blood."""
+    fig = head.fig
+    m = fig.lm["mouth"]
+    b = Buf()
+    for side, h, x, mm in NICKS:
+        c = head.push(m + head.up * h + head.left * side * x + head.fwd * 0.0, 0.0006)
+        k = int(np.argmin(np.sum((head.hv - c) ** 2, axis=1)))
+        nrm = head.hn[k]
+        along = head.left * 0.8 + head.up * 0.6 * side
+        along = along - nrm * (along @ nrm)
+        along /= np.linalg.norm(along)
+        acr = np.cross(nrm, along)
+        L, W = mm / 1000.0, 0.0005
+        V = np.array([c - along * L / 2 - acr * W, c + along * L / 2 - acr * W, c + along * L / 2 + acr * W,
+                      c - along * L / 2 + acr * W])
+        b.add(V, np.tile(nrm, (4, 1)), np.zeros((4, 2)), np.ones((4, 4)), [[0, 1, 2], [0, 2, 3]], "Lana")
+    return b
 
 
 def sheet_items(built, reparto):
@@ -1375,6 +1647,12 @@ def render_sheet(head, built, prueba, threads, only=None):
         for pn in [q for q in pieces if q in built]:
             v = built[pn]
             b = v["bufs"][0]
+            if v["kind"] == "barba" and BEARDS[v["value"]].get("skin"):      # the skin version, not the cards
+                mats = {"Pelo": mat_skin_shadow("piel_" + pn, who["pelo"]["muestra"], OUT_DIR), "Lana": None}
+                objs.append(to_object("o_" + pn, b, mats))
+                if v["value"] == "rasurado_malo":
+                    objs.append(to_object("o_cortes", nick_objects(head), {"Lana": mat_wool("costra", "#5e3426")}))
+                continue
             mats = {"Pelo": mat_cards("pelo_" + pn, who["pelo"]["muestra"], float(who["piel"]["canas"]), OUT_DIR),
                     "Lana": mat_wool("lana_" + pn, (who.get("cinta") or {}).get("color", "#5a4030"))}
             objs.append(to_object("o_" + pn, b, mats))
@@ -1459,10 +1737,20 @@ def render_sheet(head, built, prueba, threads, only=None):
         tris = [b.tris() for b in v["bufs"]]
         label = "%s" % name.replace("SM_", "")
         dr.text((x, y), label, font=fbold, fill=(40, 30, 22))
-        sub = "%s · %d personas (sobre %s, %d años) · LOD0–2: %s triángulos" % (
-            v["value"] if v["kind"] != "cinta" else "cinta de lana", len(v["ids"]), who["id"], who["edad"],
-            " / ".join("{:,}".format(t).replace(",", " ") for t in tris))
+        skin = v["kind"] == "barba" and BEARDS[v["value"]].get("skin")
+        if skin:
+            label += "  (en la piel)"
+        what = v["value"] if v["kind"] != "cinta" else "cinta de lana %s" % (who.get("cinta") or {}).get("color", "")
+        sub = "%s · %d personas (sobre %s, %d años) · %s" % (
+            what, len(v["ids"]), who["id"], who["edad"],
+            "sombra en la piel; tarjetas de reserva: " if skin else "LOD0–2: ") + \
+            " / ".join("{:,}".format(t).replace(",", " ") for t in tris) + " triángulos"
         dr.text((x, y + (30 if not prueba else 16)), sub, font=fsmall, fill=(70, 56, 42))
+        if v["kind"] == "cinta":        # the cast's tone beside the render (Iria §2.14: the render must not saturate)
+            sw = 22 if not prueba else 12
+            dr.rectangle((x + 3 * tw - sw - 4, y + 2, x + 3 * tw - 4, y + 2 + sw),
+                         fill=tuple(int((who.get("cinta") or {}).get("color", "#6b4f37")[i:i + 2], 16) for i in (1, 3, 5)),
+                         outline=(40, 30, 22))
         for li, im in enumerate(row):
             sheet.paste(im, (x + li * tw, y + cap_h))
             dr.text((x + li * tw + 8, y + cap_h + th - (26 if not prueba else 14)), LIGHTS[li][0], font=fsmall,
