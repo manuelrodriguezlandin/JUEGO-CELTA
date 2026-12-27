@@ -12,6 +12,7 @@
 # -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
 # -Solo Suelo, only the grass at one's feet (suelo_crear.py), after terreno.ps1; -Solo Pelaje, the coats of the animals;
 # -Solo Ropa, the clothes and the hair of the people (ropa_crear.py), after maniqui.ps1.
+# Several of the scripted ones (Gestos, Arboles, Ropa, Pelaje, Suelo, Cielo, Gente) go in one run: -Solo Ropa,Arboles.
 # Runs tools/unreal/cabanas_importar.py inside the full editor with no window
 # (-ExecutePythonScript -RenderOffscreen: as a commandlet, StaticMeshEditorSubsystem has no instance in 5.9 and
 # the LODs cannot be copied; checked on the laptop, 26-12-2026), prints the verdict line of the log ("CABANAS: OK ..." or "CABANAS: ERROR ...") and exits with 0 (OK) or 1 (ERROR).

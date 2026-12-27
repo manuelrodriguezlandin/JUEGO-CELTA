@@ -16,6 +16,7 @@
   "zarza": {"dias": [70, 110, 300, 345], "queda": 0.7, "seca": [96, 74, 50]},
   "helecho": {"dias": [112, 155, 262, 292], "queda": 1.0, "seca": [124, 80, 46]},
   "tojo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [68, 78, 42], "flor": {"dia": 45, "media": 115, "parte": 0.30, "color": [206, 164, 44]}},
+  "xesta": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [92, 100, 50], "flor": {"dia": 128, "media": 48, "parte": 0.50, "color": [218, 184, 44]}},
   "brezo": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [82, 76, 50], "flor": {"dia": 185, "media": 90, "parte": 0.40, "color": [126, 82, 106]}},
   "queiroga": {"dias": [70, 110, 300, 345], "queda": 1.0, "seca": [88, 74, 50], "flor": {"dia": 235, "media": 55, "parte": 0.45, "color": [134, 96, 118]}}
  }

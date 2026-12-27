@@ -23,7 +23,8 @@ FOLDER = "/Game/Castro/Arboles"
 HEIGHT = 1000.0          # cm of every mesh; the level scales it
 SCREENS = [1.0, 0.22, 0.07]
 LEAVES = "T_Hojas"
-TWIGS = {"": (72, 61, 52), "abedul": (84, 62, 56), "aliso": (70, 56, 54), "sauce": (92, 84, 52), "avellano": (82, 68, 50)}  # bare
+RODS = "T_Varas"
+TWIGS = {"": (72, 61, 52), "abedul": (84, 62, 56), "aliso": (70, 56, 54), "sauce": (92, 84, 52), "avellano": (82, 68, 50), "xesta": (70, 84, 40)}  # bare
 SEASON = "MPC_Estacion"
 DAY = "DiaDelAno"
 
@@ -46,6 +47,8 @@ SPECIES = {
     "tojo": dict(crown=0.62, low=-0.10, stems=0, trunk=0.0, clumps=30, leaf=(66, 84, 42), bark=(90, 70, 50)),
     "brezo": dict(crown=0.52, low=-0.10, stems=0, trunk=0.0, clumps=28, leaf=(74, 82, 48), bark=(90, 66, 52)),
     "queiroga": dict(crown=0.90, low=-0.15, stems=0, trunk=0.0, clumps=20, leaf=(82, 80, 50), bark=(90, 66, 52)),
+    # The broom: a sheaf of thin green rods from the foot, that arch outwards (its own texture, RODS).
+    "xesta": dict(crown=0.46, low=0.0, stems=0, trunk=0.0, clumps=30, leaf=(74, 96, 42), bark=(90, 80, 52), rods=True),
     "roble_tocon": dict(crown=0.0, low=0.0, stems=1, trunk=0.42, clumps=0, leaf=(92, 104, 48), bark=(104, 90, 72)),
 }
 
@@ -103,6 +106,8 @@ def grow(key, lod):
         radius = spec["trunk"] * HEIGHT
         mesh.tube([(0.0, 0.0, -150.0), (0.0, 0.0, 250.0), (20.0, 0.0, HEIGHT)], [radius * 1.5, radius * 1.05, radius], (12, 8, 6)[lod], cap=True)
         return mesh
+    if spec.get("rods"):
+        return sheaf(spec, mesh, draw, lod)
     low, wide = spec["low"] * HEIGHT, spec["crown"] * HEIGHT
     high = (HEIGHT - low) / 2.0
     middle = (0.0, 0.0, low + high)
@@ -161,6 +166,33 @@ def grow(key, lod):
             square = [(0.01, 0.01), (0.99, 0.01), (0.99, 0.99), (0.01, 0.99)]
             # The whole part of U is the tone (0 the inside, 3 the top): the texture repeats, the material reads it.
             mesh.quad(1, corners, normals, [(square[(s + spin) % 4][0] + tone, square[(s + spin) % 4][1]) for s in range(4)])
+    return mesh
+
+
+def sheaf(spec, mesh, draw, lod):
+    """Upright cards fanned out from the foot, each bent once outwards; the far LOD take one of each two or four, wider."""
+    step, larger, bends = ((1, 1.0, 3), (2, 1.35, 2), (4, 1.8, 1))[lod]
+    wide, total = spec["crown"] * HEIGHT, spec["clumps"]
+    for k in range(total):
+        out = math.sqrt((k + 0.5) / total)  # 0 the middle, 1 the outermost
+        turn, long = k * 2.399963 + draw.uniform(-0.3, 0.3), HEIGHT * (1.04 - 0.30 * out * out) * draw.uniform(0.86, 1.06)
+        spin, tone = draw.uniform(-0.9, 0.9), min(3, 1 + int(3.0 * draw.random()))
+        half = 0.23 * HEIGHT * larger * draw.uniform(0.85, 1.15)
+        if k % step:
+            continue
+        way = (math.cos(turn), math.sin(turn), 0.0)
+        around = (-math.sin(turn), math.cos(turn), 0.0)
+        side = add(tuple(c * math.cos(spin) for c in around), way, math.sin(spin))
+        at, rows = add((0.0, 0.0, -20.0), way, 0.16 * wide * out), []
+        for bend in range(bends + 1):
+            share = bend / float(bends)
+            rows.append((at, share))
+            lean = math.radians(4.0 + 30.0 * out + 26.0 * out * share)
+            at = add(add(at, way, math.sin(lean) * long / bends), (0.0, 0.0, 1.0), math.cos(lean) * long / bends)
+        for (low, v0), (high, v1) in zip(rows, rows[1:]):
+            corners = [add(low, side, -half), add(low, side, half), add(high, side, half), add(high, side, -half)]
+            normals = [unit((c[0] / wide, c[1] / wide, 0.55 + 0.5 * c[2] / HEIGHT)) for c in corners]
+            mesh.quad(1, corners, normals, [(0.01 + tone, v0), (0.99 + tone, v0), (0.99 + tone, v1), (0.01 + tone, v1)])
     return mesh
 
 
@@ -263,6 +295,39 @@ def write_leaves(path, size=512):
     return [sum(1 for k in range(plane, len(pixels), 4) if pixels[k]) / float(size * size) for plane in (3, 1)]
 
 
+def write_rods(path, size=512):
+    """A sheaf of the rods of the broom, from the foot of the picture up: the planes of write_leaves. The rods are green
+    all the year (A, with B at the top so that they never turn to flower); the small leaves along them are what flowers."""
+    draw = random.Random("varas")
+    pixels = bytearray(b"\x90\x00\xa0\x00" * (size * size))
+
+    def dot(x, y, radius, grey, order):
+        for v in range(int(y - radius), int(y + radius) + 1):
+            for u in range(int(x - radius), int(x + radius) + 1):
+                if 3 <= u < size - 3 and 3 <= v < size and (u - x) ** 2 + (v - y) ** 2 <= radius * radius:
+                    at = (v * size + u) * 4
+                    pixels[at], pixels[at + 2], pixels[at + 3] = max(0, min(255, int(grey))), order, 255
+
+    def rod(x, y, turn, long, thick):
+        curl, grey = draw.uniform(-0.0016, 0.0016), draw.uniform(-16, 16)
+        for step in range(int(long)):
+            turn += curl
+            x, y = x + math.sin(turn), y - math.cos(turn)
+            share, up = step / float(long), 1.0 - y / size
+            dot(x, y, max(0.75, thick * (1.0 - 0.75 * share)), 112 + 88 * up + grey, 255)
+            if up > 0.30 and draw.random() < 0.04 + 0.11 * up:
+                away = draw.choice((-1, 1)) * draw.uniform(2.0, 5.5)
+                dot(x + away * math.cos(turn), y + away * math.sin(turn), draw.uniform(1.6, 3.3), 132 + 84 * up + draw.uniform(-24, 24), draw.randrange(8, 246))
+            if thick > 1.2 and step > 0.18 * long and draw.random() < 0.021:
+                rod(x, y, turn + draw.choice((-1, 1)) * draw.uniform(0.14, 0.34), (long - step) * draw.uniform(0.6, 0.98), thick * 0.62)
+
+    for k in range(13):
+        share = (k + 0.5) / 13 * 2.0 - 1.0
+        rod(size * (0.5 + 0.17 * share + draw.uniform(-0.02, 0.02)), size - 1, 0.36 * share + draw.uniform(-0.06, 0.06), size * draw.uniform(0.78, 0.97) * (1.0 - 0.10 * share * share), 2.1)
+    write_png(path, size, pixels)
+    return sum(1 for k in range(3, len(pixels), 4) if pixels[k]) / float(size * size)
+
+
 def seasons():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "game", "Fuentes", "Terreno", "estaciones_arboles.json")
     with open(path, encoding="utf-8") as f:
@@ -277,7 +342,7 @@ def write_all(folder):
             mesh = grow(key, lod)
             write_fbx(mesh, os.path.join(folder, "SM_Arbol_%s_LOD%d.fbx" % (key, lod)), "SM_Arbol_" + key)
             counts.setdefault(key, []).append(len(mesh.faces))
-    return counts, write_leaves(os.path.join(folder, LEAVES + ".png"))
+    return counts, write_leaves(os.path.join(folder, LEAVES + ".png")) + [write_rods(os.path.join(folder, RODS + ".png"))]
 
 
 def season_collection():
@@ -301,15 +366,17 @@ def make(kit):
     write_all(folder)
     library = unreal.EditorAssetLibrary
     library.make_directory(FOLDER)
-    texture = kit["import_texture"](os.path.join(folder, LEAVES + ".png"), FOLDER, LEAVES, True)
-    for name, value in (("do_scale_mips_for_alpha_coverage", True), ("alpha_coverage_thresholds", unreal.Vector4(0.0, 0.0, 0.0, 0.35)),
-                        ("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP), ("never_stream", False)):
-        try:
-            texture.set_editor_property(name, value)
-        except Exception as error:  # noqa: BLE001
-            kit["warn"]("T_Hojas: %s not set (%s)" % (name, error))
-    texture.set_editor_property("srgb", False)
-    library.save_loaded_asset(texture, False)
+    textures = {}
+    for sheet in (LEAVES, RODS):
+        texture = textures[sheet] = kit["import_texture"](os.path.join(folder, sheet + ".png"), FOLDER, sheet, True)
+        for name, value in (("do_scale_mips_for_alpha_coverage", True), ("alpha_coverage_thresholds", unreal.Vector4(0.0, 0.0, 0.0, 0.35)),
+                            ("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP), ("never_stream", False)):
+            try:
+                texture.set_editor_property(name, value)
+            except Exception as error:  # noqa: BLE001
+                kit["warn"]("%s: %s not set (%s)" % (sheet, name, error))
+        texture.set_editor_property("srgb", False)
+        library.save_loaded_asset(texture, False)
     season = season_collection()
     mel = unreal.MaterialEditingLibrary
     connect, parameter, expression = kit["connect"], kit["parameter"], kit["expression"]
@@ -357,8 +424,9 @@ def make(kit):
     leaves.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
     leaves.set_editor_property("opacity_mask_clip_value", 0.33)
     leaves.set_editor_property("tangent_space_normal", False)  # and so not turned over on the back of a card
-    sample = expression(leaves, unreal.MaterialExpressionTextureSample, -900, 0)
-    sample.set_editor_property("texture", texture)
+    sample = expression(leaves, unreal.MaterialExpressionTextureSampleParameter2D, -900, 0)
+    sample.set_editor_property("parameter_name", "Dibujo")
+    sample.set_editor_property("texture", textures[LEAVES])
     try:
         sample.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     except Exception as error:  # noqa: BLE001
@@ -373,6 +441,8 @@ float gone = smoothstep(Amarillea, Pelado, day);
 float leafy = max(grown * (1.0 - gone), Queda);
 float dry = max(smoothstep(Amarillea - 30.0, Amarillea + 8.0, day), 1.0 - grown);
 float leaf = Spray.a * step(Spray.b, leafy * 1.05 - 0.02);
+float speck = frac(sin(dot(floor(UV * 90.0), float2(12.9898, 78.233))) * 43758.5453);
+leaf = lerp(leaf, step(0.22 + 0.62 * speck, leaf), Varas); // far off the thin rods run together: as much let through as there is air
 """
     shade = code + """float tone = 0.78 + 0.16 * floor(UV.x);
 float grey = pow(Spray.r, 4.4);
@@ -380,12 +450,13 @@ float3 green = Verde * lerp(float3(0.86, 0.94, 0.80), float3(1.22, 1.06, 0.92), 
 float3 colour = lerp(green, Seca * lerp(0.8, 1.2, Chance), Queda > 0.9 ? dry : dry * step(0.5, grown)) * grey * 1.75;
 float away = abs(frac((Today - FlorDia) / 365.0 + 0.5) - 0.5) * 365.0;
 float open = Flores * (1.0 - smoothstep(FlorMedia * 0.55, FlorMedia, away + (Chance - 0.5) * 20.0)) * (0.35 + 0.35 * floor(UV.x));
-colour = lerp(colour, Flor * (0.5 + 0.9 * grey), step(Spray.b, open));
+colour = lerp(colour, Flor * (0.5 + 0.9 * grey), step(Spray.b + (speck - 0.5) * 0.34 * Varas, open));
 return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
-    pins = {"Spray": (sample, "RGBA"), "Chance": (expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300), ""), "Today": (today, "")}
-    for k, (name, value) in enumerate((("Brota", 100.0), ("Llena", 140.0), ("Amarillea", 295.0), ("Pelado", 335.0), ("Queda", 0.0))):
+    pins = {"Spray": (sample, "RGBA"), "Chance": (expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300), ""), "Today": (today, ""),
+            "UV": (expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), "")}
+    for k, (name, value) in enumerate((("Brota", 100.0), ("Llena", 140.0), ("Amarillea", 295.0), ("Pelado", 335.0), ("Queda", 0.0), ("Varas", 0.0))):
         pins[name] = (number(leaves, name, value, -900, 1000 + 90 * k), "")
-    colours = dict(pins, UV=(expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), ""))
+    colours = dict(pins)
     for k, (name, value) in enumerate((("FlorDia", 50.0), ("FlorMedia", 60.0), ("Flores", 0.0))):
         colours[name] = (number(leaves, name, value, -1200, 1000 + 90 * k), "")
     colours["Flor"] = (colour(leaves, "ColorFlor", -1200, 780), "")
@@ -396,7 +467,6 @@ return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
         connect(node, output, mixed, name)
     # Far away the twigs of the texture run together (some 20 % of it): a fixed pattern on the card lets as much through.
     # And before one's nose they open, a hole in the leaves instead of a wall of them.
-    pins["UV"] = colours["UV"]
     pins["P"] = (expression(leaves, unreal.MaterialExpressionWorldPosition, -900, 480), "")
     pins["Eyes"] = (expression(leaves, unreal.MaterialExpressionCameraPositionWS, -900, 560), "")
     cut = custom(leaves, code + """float chance = frac(sin(dot(floor(UV * 60.0), float2(12.9898, 78.233))) * 43758.5453);
@@ -424,6 +494,9 @@ return max(leaf, step(chance * 0.85 + 0.10, Spray.g)) * step(frac(chance * 7.31)
             for name, rgb in paints.items():
                 mel.set_material_instance_vector_parameter_value(instance, name, unreal.LinearColor(*[(c / 255.0) ** 2.2 for c in rgb], 1.0))
             if slot == "Hojas":
+                if spec.get("rods"):
+                    mel.set_material_instance_texture_parameter_value(instance, "Dibujo", textures[RODS])
+                    mel.set_material_instance_scalar_parameter_value(instance, "Varas", 1.0)
                 for name, value in list(zip(("Brota", "Llena", "Amarillea", "Pelado"), when["dias"])) + [("Queda", when["queda"])] + ([("FlorDia", flower["dia"]), ("FlorMedia", flower["media"]), ("Flores", flower["parte"])] if flower else []):
                     mel.set_material_instance_scalar_parameter_value(instance, name, float(value))
             library.save_loaded_asset(instance, False)
@@ -455,5 +528,5 @@ if __name__ == "__main__":
         for LOD in range(3):
             TOP = max(p[2] for p in grow(KEY, LOD).points)
             assert 0.8 * HEIGHT < TOP < 1.35 * HEIGHT, (KEY, LOD, TOP)
-    print("hojas: %.0f %% de la textura; ramillas: %.0f %%" % tuple(100 * c for c in COVER))
+    print("hojas: %.0f %% de la textura; ramillas: %.0f %%; varas: %.0f %%" % tuple(100 * c for c in COVER))
     assert set(seasons()) == set(k for k, v in SPECIES.items() if v["clumps"])

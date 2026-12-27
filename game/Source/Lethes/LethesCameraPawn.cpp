@@ -468,7 +468,10 @@ void ALethesCameraPawn::SetOutsideDarkness(float Darkness, bool bInside)
 	constexpr float NightBias = -2.0f;
 	FPostProcessSettings& Eye = Camera->PostProcessSettings;
 	Eye.bOverride_AutoExposureBias = !bInside; // inside, that of SetInsideExposure and the engine's
-	Eye.AutoExposureBias = FMath::Lerp(DayBias, NightBias, Darkness);
+	// From her eyes, with only dark ground before them, the engine opens the iris until her own hands go white.
+	constexpr float DownBias = -1.1f;
+	const float Down = bInHerEyes ? static_cast<float>(FMath::SmoothStep(10.0, 55.0, -Camera->GetComponentRotation().Pitch)) : 0.0f;
+	Eye.AutoExposureBias = FMath::Lerp(DayBias + DownBias * Down, NightBias, Darkness);
 	// By moonlight the eye hardly sees colours, and what it sees looks blue.
 	Eye.bOverride_ColorSaturation = Darkness > 0.0f;
 	Eye.ColorSaturation = FVector4(1.0, 1.0, 1.0, FMath::Lerp(1.0, 0.4, static_cast<double>(Darkness)));

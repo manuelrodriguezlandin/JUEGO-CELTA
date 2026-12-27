@@ -118,9 +118,16 @@ namespace LethesClothes
 		Tail,
 		Band,
 		Beard,
+		Brooch,
 		Count,
 	};
+	// In the sun and the wind all the year: taken darker in Dress, the grown more than the children.
 	constexpr uint32 Skin[] = {0xb98a68, 0xa87856, 0xc49a78};
+	// Brown eyes above all, then hazel, grey and blue (the studio's shares, with no source).
+	constexpr uint32 Eyes[] = {0x3a2416, 0x4c3220, 0x66553a, 0x6b7478, 0x5f7f93};
+	constexpr double EyeShares[] = {0.38, 0.68, 0.82, 0.92, 1.0};
+	constexpr int32 AdultAge = 14;
+	constexpr int32 BeardAge = 19;
 
 	FLinearColor Of(uint32 Rgb)
 	{
@@ -137,7 +144,7 @@ void ALethesPerson::Dress(int32 AgeYears)
 		return;
 	}
 	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
-	const bool bChild = AgeYears < 14;
+	const bool bChild = AgeYears < LethesClothes::AdultAge;
 	// Men: three in four in the three darkest; children, undyed and light; women, six in ten a worn dyed dress.
 	const double Tone = Draw(1);
 	FLinearColor Body = Of(bChild ? Wool[Tone < 0.5 ? 4 : 3] : Tone < 0.75 ? Wool[FMath::Min(static_cast<int32>(Tone / 0.25), 2)] : Wool[Tone < 0.9 ? 3 : 4]);
@@ -150,7 +157,23 @@ void ALethesPerson::Dress(int32 AgeYears)
 	const FLinearColor Over = bMale ? Of(Wool[Draw(4) < 0.6 ? 0 : 1]) : Of(Wool[1 + FMath::Min(static_cast<int32>(Draw(4) * 3.0), 2)]);
 	const double Shade = Draw(5);
 	FLinearColor Hair = Of(Shade < 0.85 ? HairDark[FMath::Min(static_cast<int32>(Shade / 0.2834), 2)] : Shade < 0.97 ? HairLight : HairRed);
-	Hair = FMath::Lerp(Hair, Of(HairGrey), static_cast<float>(FMath::Clamp((AgeYears - 38.0) / 25.0, 0.0, 0.9)));
+	Hair = FMath::Lerp(Hair, Of(HairGrey), static_cast<float>(FMath::Clamp((AgeYears - 33.0) / 28.0, 0.0, 0.9)));
+	// The face: every feature somewhere between two ends, always the same one for the same person; the children, larger
+	// eyes, thin brows and a small nose; the lines, from some thirty years (outdoors they come early).
+	const auto Between = [&Draw](uint32 Salt, double From, double To) { return static_cast<float>(FMath::Lerp(From, To, Draw(Salt))); };
+	const float Grown = FMath::Clamp(static_cast<float>(AgeYears) / 18.0f, 0.0f, 1.0f);
+	const FLinearColor EyeShape(Between(12, 0.93, 1.09), Between(13, 0.90, 1.08) * FMath::Lerp(1.18f, 1.0f, Grown), Between(14, 0.74, 1.12));
+	const FLinearColor BrowShape((bMale ? Between(15, 1.0, 1.65) : Between(15, 0.65, 1.1)) * FMath::Lerp(0.6f, 1.0f, Grown), Between(16, -0.45, 0.45), Between(17, 0.02, 0.13));
+	const FLinearColor MouthShape(Between(18, 0.82, 1.16) * FMath::Lerp(0.82f, 1.0f, Grown), Between(19, -0.35, 0.35), Between(20, 0.65, 1.25));
+	const FLinearColor NoseShape(Between(21, 0.75, 1.35) * FMath::Lerp(0.75f, 1.0f, Grown), Between(22, -0.4, 0.5) - 0.5f * (1.0f - Grown), Between(23, 0.4, 1.5));
+	bBeard = bMale && AgeYears >= BeardAge && Draw(11) < 0.65;
+	const FLinearColor Shaved(bMale && AgeYears >= 17 && !bBeard ? Between(24, 0.15, 0.45) : 0.0f, bBeard ? 1.0f : 0.0f, 0.0f); // never a moustache on shaved cheeks, that is of the Gauls (Iria)
+	const float Lines = static_cast<float>(FMath::Clamp((AgeYears - 26.0) / 34.0, 0.0, 1.0));
+	int32 EyeColour = 0;
+	for (const double Sort = Draw(26); EyeColour + 1 < static_cast<int32>(UE_ARRAY_COUNT(Eyes)) && Sort >= EyeShares[EyeColour];)
+	{
+		++EyeColour;
+	}
 	for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot)
 	{
 		UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(Slot));
@@ -159,8 +182,15 @@ void ALethesPerson::Dress(int32 AgeYears)
 			Paint = UMaterialInstanceDynamic::Create(Base, this);
 			Mesh->SetMaterial(Slot, Paint);
 		}
-		Paint->SetVectorParameterValue(TEXT("Piel"), Of(Skin[FMath::Min(static_cast<int32>(Draw(6) * 3.0), 2)]));
+		Paint->SetVectorParameterValue(TEXT("Piel"), Of(Skin[FMath::Min(static_cast<int32>(Draw(6) * 3.0), 2)]) * (bChild ? 0.82f : 0.70f));
 		Paint->SetVectorParameterValue(TEXT("Pelo"), Hair);
+		Paint->SetVectorParameterValue(TEXT("Ojos"), EyeShape);
+		Paint->SetVectorParameterValue(TEXT("Cejas"), BrowShape);
+		Paint->SetVectorParameterValue(TEXT("Boca"), MouthShape);
+		Paint->SetVectorParameterValue(TEXT("Nariz"), NoseShape);
+		Paint->SetVectorParameterValue(TEXT("Barba"), Shaved);
+		Paint->SetVectorParameterValue(TEXT("Iris3"), Of(Eyes[EyeColour]));
+		Paint->SetScalarParameterValue(TEXT("Vejez"), Lines);
 		Paint->SetVectorParameterValue(TEXT("Lana"), Body);
 		Paint->SetVectorParameterValue(TEXT("LanaEncima"), Over);
 		Paint->SetScalarParameterValue(TEXT("Bajo"), bMale || bChild ? 74.0f : 50.0f); // painted on the legs, a tunic any longer looks like breeches
@@ -173,7 +203,7 @@ void ALethesPerson::Dress(int32 AgeYears)
 
 void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinearColor& Over, const FLinearColor& Hair, const FLinearColor& Border, bool bBorder)
 {
-	const bool bChild = AgeYears < 14;
+	const bool bChild = AgeYears < LethesClothes::AdultAge;
 	const TCHAR* const Kind = bMale ? TEXT("Hombre") : bChild ? TEXT("Nina") : TEXT("Mujer");
 	USkeletalMesh* Cut = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("/Game/Castro/Ropa/SK_Ropa_%s.SK_Ropa_%s"), Kind, Kind), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Cut == nullptr)
@@ -199,7 +229,7 @@ void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinea
 		}
 	}
 	const FLinearColor Leather = FLinearColor(FColor(0x4b, 0x32, 0x21));
-	const FLinearColor Colours[] = {Wool, Leather, Over, Hair, Hair, Hair, Leather, Hair};
+	const FLinearColor Colours[] = {Wool, Leather, Over, Hair, Hair, Hair, Leather, Hair, FLinearColor(FColor(0x6e, 0x4e, 0x2c))};
 	for (int32 Slot = 0; Slot < FMath::Min<int32>(Clothes->GetNumMaterials(), LethesClothes::Count); ++Slot)
 	{
 		if (UMaterialInstanceDynamic* Paint = Cast<UMaterialInstanceDynamic>(Clothes->GetMaterial(Slot)))
@@ -208,14 +238,13 @@ void ALethesPerson::PutOn(int32 AgeYears, const FLinearColor& Wool, const FLinea
 			Paint->SetVectorParameterValue(TEXT("Cenefa"), Border);
 			Paint->SetScalarParameterValue(TEXT("Orla"), Slot == LethesClothes::Tunic && bBorder ? 1.0f : 0.0f);
 			Paint->SetScalarParameterValue(TEXT("Trama"), Slot == LethesClothes::Tunic || Slot == LethesClothes::Cloak ? 1.0f : 0.0f);
-			Paint->SetScalarParameterValue(TEXT("Hebra"), Slot >= LethesClothes::HairCap && Slot != LethesClothes::Band ? 1.0f : 0.0f);
+			Paint->SetScalarParameterValue(TEXT("Hebra"), Slot >= LethesClothes::HairCap && Slot != LethesClothes::Band && Slot != LethesClothes::Brooch ? 1.0f : 0.0f);
 		}
 	}
 	const auto Draw = [this](uint32 Salt) { return FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 200 + Salt)); };
 	bCloak = !bChild;
 	bTail = Draw(9) < 0.4;
 	bBand = !bChild && Draw(10) < 0.35;
-	bBeard = bMale && AgeYears >= 19 && Draw(11) < 0.65;
 	ShowPieces();
 }
 
@@ -227,7 +256,7 @@ void ALethesPerson::ShowPieces()
 	}
 	// Off for the basket on the back, and before her own eyes, where it would be a wall.
 	const bool bShow = bCloak && ToolName != TEXT("SM_Cesto_Espalda") && !Mesh->IsBoneHiddenByName(TEXT("head"));
-	const TPair<int32, bool> Pieces[] = {{LethesClothes::Cloak, bShow}, {LethesClothes::Braid, !bTail}, {LethesClothes::Tail, bTail},
+	const TPair<int32, bool> Pieces[] = {{LethesClothes::Cloak, bShow}, {LethesClothes::Brooch, bShow}, {LethesClothes::Braid, !bTail}, {LethesClothes::Tail, bTail},
 		{LethesClothes::Band, bBand}, {LethesClothes::Beard, bBeard}};
 	for (int32 Lod = 0; Lod < Clothes->GetNumLODs(); ++Lod)
 	{

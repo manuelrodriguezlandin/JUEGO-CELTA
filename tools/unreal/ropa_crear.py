@@ -1,7 +1,7 @@
 """The clothes and the hair of the people, by script, over Epic's mannequin (docs/arte/biblia-visual.md 2.1 and 2.2).
 
 Three skeletal meshes in /Game/Castro/Ropa on the skeleton of the mannequin, cut to its body: SK_Ropa_Hombre (short tunic,
-belt, cloak, hair, beard), SK_Ropa_Mujer (dress to the ankle, belt, cloak, hair) and SK_Ropa_Nina (tunic to the knee; the boys wear
+belt, cloak with its brooch, hair, beard), SK_Ropa_Mujer (dress to the ankle, belt, cloak, hair) and SK_Ropa_Nina (tunic to the knee; the boys wear
 the one of the men). Each with two LOD and the slots SLOTS, that ALethesPerson paints and shows: the
 hair of the skull goes with the braid or with the tail, and with the band or without it.
 Over them, until the real clothes (MetaHuman, U4): the painted mannequin is only what shows of arms, legs and face.
@@ -16,7 +16,7 @@ import sys
 
 FOLDER = "/Game/Castro/Ropa"
 BODIES = {"Hombre": "Manny", "Mujer": "Quinn", "Nina": "Quinn"}
-SLOTS = ("Tunica", "Cinto", "Manto", "Pelo", "Trenza", "Coleta", "Cinta", "Barba")  # LethesClothes::ESlot
+SLOTS = ("Tunica", "Cinto", "Manto", "Pelo", "Trenza", "Coleta", "Cinta", "Barba", "Broche")  # LethesClothes::ESlot
 # Hem of the tunic and of the cloak as a share of the way from the ankle (0) to the hip (1); how much it opens; the braid.
 CUTS = {
     "Hombre": dict(hem=0.62, cloak=0.72, flare=0.16, fold=1.3, sleeve=0.80, braid=16.0),
@@ -197,7 +197,7 @@ def garments(body, kind, lod):
     side = (belt[around // 4] + 1.4) + middle[1]
     end = [[((x, side + 0.5 + 0.04 * drop, waist - drop), (x / 100.0, -drop / 100.0), (0.0, 0.0), skirt_follow(4.0, waist - drop, waist, hip, knee, ankle)) for x in (3.2, 5.6)] for drop in (0.0, 8.0, 17.0)]
     strap.grid(end, lambda p: (0.0, 1.0, 0.0))
-    # --- the cloak: over the shoulders and down the back, open in front
+    # --- the cloak: over the shoulders and down the back, closed on the chest by its brooch and open from there down
     cloak = pieces["Manto"]
     bottom = lerp(ankle, hip, cut["cloak"])
     span = (30, 13)[lod]
@@ -206,19 +206,42 @@ def garments(body, kind, lod):
     for share in ((0.0, 0.05, 0.11, 0.18, 0.27, 0.4, 0.55, 0.7, 0.85, 1.0), (0.0, 0.1, 0.27, 0.6, 1.0))[lod]:
         z = lerp(top, bottom, share)
         row, u = [], 0.0
-        open_way = math.radians(lerp(150.0, 104.0, smooth(0.0, 0.35, share)))
+        open_way = math.radians(lerp(179.0, 104.0, smooth(0.10, 0.42, share)))
+        lap = math.radians(-14.0) * (1.0 - smooth(0.10, 0.42, share))  # the seam, towards the right shoulder
         near = [p for p in trunk + body.legs if p[2] >= z - 1.5]
         for k in range(span + 1):
-            a = -math.pi / 2.0 + lerp(-open_way, open_way, k / float(span))  # from the back (-Y) both ways
+            a = -math.pi / 2.0 - lap + lerp(-open_way, open_way, k / float(span))  # from the back (-Y) both ways
             way = (math.cos(a), math.sin(a))
             r = max(collar + 1.6, widest(near, middle, way) + 4.8 + 2.0 * share)
             wave = math.sin(6.0 * a + 0.8 * math.sin(3.0 * a)) * smooth(0.1, 0.8, share)
             r += 1.7 * wave
+            # Room at the sides for the arms that hang under it: the round of the shoulder, then the elbow and the hand.
+            r += way[0] * way[0] * (1.8 * smooth(0.05, 0.15, share) + 6.5 * smooth(0.35, 0.8, share))
             u += r * 2.0 * open_way / span if k else 0.0
             shade = (max(0.0, -wave), smooth(0.9, 1.0, share))
             row.append(((middle[0] + way[0] * r, middle[1] + way[1] * r, z), (u / 100.0, z / 100.0), shade, cloak_follow(z, shoulder[2], waist, hip)))
         rows.append(row)
     cloak.grid(rows, out_of_axis)
+    # --- its brooch: a plain bronze bow with its spring, across the seam; no type in particular (Iria, indumentaria 2.7)
+    pin = pieces["Broche"]
+    z = lerp(top, bottom, 0.10)
+    a = math.pi / 2.0 + math.radians(14.0)
+    out_way, across = (math.cos(a), math.sin(a), 0.0), (-math.sin(a), math.cos(a), 0.0)
+    r = widest([p for p in trunk + body.legs if p[2] >= z - 1.5], middle, out_way) + 5.6
+    centre = (middle[0] + out_way[0] * r, middle[1] + out_way[1] * r, z)
+    held, sides, links = cloak_follow(z, shoulder[2], waist, hip), (8, 5)[lod], (10, 4)[lod]
+
+    def rod(way, points, other):
+        """A tube along those points (along way, outwards), of those radii; other: the third axis."""
+        rows = []
+        for along, off, radius in points:
+            spot = tuple(c + w * along + o * off for c, w, o in zip(centre, way, out_way))
+            rows.append([(tuple(s + radius * (math.cos(t) * q + math.sin(t) * o) for s, q, o in zip(spot, other, out_way)), (t * 0.01, along / 100.0), (0.0, 0.0), held)
+                         for t in (2 * math.pi * k / sides for k in range(sides + 1))])
+        pin.grid(rows, lambda p, w=way: away(away(p, centre), tuple(c * dot(away(p, centre), w) for c in w)))
+    up = (0.0, 0.0, 1.0)
+    rod(across, [(lerp(-2.7, 2.7, k / float(links)), 1.5 * math.sin(math.pi * k / float(links)), lerp(0.42, 0.24, k / float(links))) for k in range(links + 1)], up)
+    rod(up, [(h, 0.15, w) for h, w in ((-1.3, 0.0), (-1.3, 0.5), (1.3, 0.5), (1.3, 0.0))], across)
     # --- the hair: a cap over the skull and, down the back, a braid or a loose tail
     hair = pieces["Pelo"]
     low, high = min(p[2] for p in body.head), max(p[2] for p in body.head)
@@ -247,12 +270,13 @@ def garments(body, kind, lod):
 
     # The band over the brow, and the short beard: from the ears down round the chin, under the mouth.
     band = []
-    for up, thick in ((2.2, 1.7), (2.0, 2.7), (-2.0, 2.7), (-2.2, 1.7)):
+    for up, thick in ((1.3, 0.0), (1.1, 0.45), (-1.1, 0.45), (-1.3, 0.0)):
         row = []
         for k in range(turns + 1):
             front = 360.0 * k / turns
             way, r = face(front, lerp(36.0, 2.0, 0.5 - 0.5 * math.cos(math.radians(front))) + up * 2.2)
-            row.append((tuple(c + w * (r + thick) for c, w in zip(skull, way)), (math.radians(front) * 0.09, up / 100.0), (0.0, 0.0), {"head": 1.0}))
+            lies = lerp(0.35, 1.75, smooth(50.0, 95.0, min(front, 360.0 - front)))  # on the skin of the brow, then over the hair
+            row.append((tuple(c + w * (r + lies + thick) for c, w in zip(skull, way)), (math.radians(front) * 0.09, up / 100.0), (0.0, 0.0), {"head": 1.0}))
         band.append(row)
     pieces["Cinta"].grid(band, lambda p: away(p, skull))
     beard, columns, levels = [], (18, 8)[lod], (5, 2)[lod]

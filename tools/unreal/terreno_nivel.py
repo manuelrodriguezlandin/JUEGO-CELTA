@@ -53,7 +53,7 @@ ALTO_DIR = "/Game/Castro/AltoDoCastro"
 CULL = os.path.join(BAKE_DIR, "corte_plantas.json")
 # The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas").
 OWN = "/Game/Castro/Arboles/SM_Arbol_%s"
-OWN_FIRST = ("tojo", "brezo")  # before the reserve mats of Xoan (/Game/Castro), after the final ones (/Game/Vegetacion)
+OWN_FIRST = ("tojo", "brezo", "xesta")  # before the reserve mats of Xoan (/Game/Castro), after the final ones (/Game/Vegetacion)
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"

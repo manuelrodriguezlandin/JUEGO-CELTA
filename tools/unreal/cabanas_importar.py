@@ -817,22 +817,46 @@ float3 Colour = Piel;
 Colour = lerp(Colour, Lana * Weave, Cloth);
 Colour = lerp(Colour, LanaEncima * Weave, Cloak);
 Colour = lerp(Colour, float3(0.03, 0.018, 0.01), Belt * Cloth * (1.0 - Cloak));
-// A plain face on the smooth one of the mannequin, until the real ones (its eyes at 168 cm, its mouth at 160.6).
+// A plain face on the smooth one of the mannequin, until the real ones (its eyes at 168 cm, its mouth at 160.6). What
+// makes each one hers: Ojos (how far apart, how large, how much lid), Cejas (thickness, height, arch), Boca (width, height,
+// lips), Nariz (width, length, cheeks), Vejez (0 to 1: the lines), Barba (shaved some days ago, moustache).
 float Face = step(4.0, B.y) * step(155.0, B.z);
-float2 Eye = float2(Side - 3.1, B.z - 168.0);
+float2 Eye = float2(Side - 3.1 * Ojos.x, B.z - 168.0) / Ojos.y;
+float Old = saturate(Vejez);
 float Socket = exp(-dot(Eye / float2(2.3, 1.5), Eye / float2(2.3, 1.5)));
-float Open = 1.0 - smoothstep(0.8, 1.05, length(Eye / float2(1.45, 0.62)));
+float Upper = 0.62 * Ojos.z * (1.0 - 0.18 * Old);
+float Open = 1.0 - smoothstep(0.8, 1.05, length(Eye / float2(1.45, Eye.y > 0.0 ? Upper : 0.60)));
 float Iris = 1.0 - smoothstep(0.50, 0.62, length(float2(Eye.x, Eye.y - 0.08)));
-float Lid = exp(-pow((Eye.y - 0.62 + 0.22 * Eye.x * Eye.x) / 0.16, 2.0)) * step(abs(Eye.x), 1.6);
-float Brow = (1.0 - smoothstep(0.28, 0.55, abs(B.z - 170.1 + 0.07 * pow(Side - 2.9, 2.0)))) * smoothstep(1.0, 1.6, Side) * (1.0 - smoothstep(4.4, 5.2, Side));
-float Nose = exp(-pow((Side - 1.25) / 0.5, 2.0)) * smoothstep(162.6, 163.6, B.z) * (1.0 - smoothstep(164.6, 168.5, B.z));
-float Lips = 1.0 - smoothstep(0.75, 1.05, length(float2(B.x / 2.35, (B.z - 160.6) / 0.72)));
-float Line = exp(-pow((B.z - 160.7) / 0.13, 2.0)) * (1.0 - smoothstep(2.0, 2.5, Side));
-float3 Skin = Piel * (1.0 - 0.42 * Socket) * (1.0 - 0.28 * Nose);
-Skin = lerp(Skin, Skin * float3(1.12, 0.82, 0.78), exp(-pow((Side - 4.4) / 1.8, 2.0) - pow((B.z - 164.0) / 1.9, 2.0)));
+float Pupil = 1.0 - smoothstep(0.18, 0.26, length(float2(Eye.x, Eye.y - 0.08)));
+float Lid = exp(-pow((Eye.y - Upper + 0.22 * Eye.x * Eye.x) / 0.16, 2.0)) * step(abs(Eye.x), 1.6);
+float Out = Side - 2.9 * Ojos.x;
+float Brow = (1.0 - smoothstep(0.55, 1.1, abs(B.z - 170.1 - Cejas.y + Cejas.z * Out * Out) / (0.5 * Cejas.x))) * smoothstep(1.0 - 0.9 * saturate(Cejas.x - 1.0), 1.6 - 0.8 * saturate(Cejas.x - 1.0), Side) * (1.0 - smoothstep(4.4, 5.2, Side));
+float Tip = 163.1 - Nariz.y;
+float Nose = exp(-pow((Side - 1.25 * Nariz.x) / 0.5, 2.0)) * smoothstep(Tip - 0.5, Tip + 0.5, B.z) * (1.0 - smoothstep(164.6, 168.5, B.z));
+float Nostril = exp(-pow((Side - 0.75 * Nariz.x) / 0.32, 2.0) - pow((B.z - Tip) / 0.24, 2.0));
+float Mouth = B.z - 160.6 - Boca.y;
+float Lips = 1.0 - smoothstep(0.75, 1.05, length(float2(B.x / (2.35 * Boca.x), Mouth / (0.72 * Boca.z * (1.0 - 0.3 * Old)))));
+float Line = exp(-pow((Mouth - 0.1 + 0.02 * B.x * B.x * (Boca.x - 0.9)) / 0.13, 2.0)) * (1.0 - smoothstep(2.0, 2.5, Side / Boca.x));
+// The lines of the age: crow's feet, brow, bags, and from the nose to the corners of the mouth.
+float2 Corner = float2(Side - 3.1 * Ojos.x - 1.7 * Ojos.y, B.z - 167.9);
+float Feet = pow(0.5 + 0.5 * cos(atan2(Corner.y, max(Corner.x, 0.01)) * 9.0), 5.0) * step(0.0, Corner.x) * smoothstep(0.15, 0.5, Corner.x) * (1.0 - smoothstep(1.1, 2.2, Corner.x)) * step(abs(Corner.y), 1.3);
+float Fore = pow(0.5 + 0.5 * cos((B.z - 172.2 + 0.05 * Side * Side + 0.12 * sin(B.x * 1.7)) * 5.4), 7.0) * smoothstep(171.2, 171.8, B.z) * (1.0 - smoothstep(174.6, 175.4, B.z)) * (1.0 - smoothstep(2.6, 4.6, Side));
+float Bag = exp(-pow((Eye.y + 1.25 - 0.18 * Eye.x * Eye.x) / 0.22, 2.0)) * (1.0 - smoothstep(1.0, 1.8, abs(Eye.x)));
+float Fold = exp(-pow((Side - 1.9 - 0.42 * (Tip + 0.6 - B.z)) / 0.24, 2.0)) * smoothstep(159.8, 160.8, B.z) * (1.0 - smoothstep(Tip - 0.2, Tip + 0.8, B.z));
+float Lines = saturate(max(max(Feet, Fore * 0.8), max(Bag * 0.6, Fold)) * smoothstep(0.12, 0.75, Old));
+float3 Skin = Piel * (1.0 - 0.42 * Socket) * (1.0 - 0.28 * Nose) * (1.0 - 0.45 * Nostril);
+Skin *= 0.95 + 0.10 * frac(sin(dot(floor(B * 2.6), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+Skin = lerp(Skin, Skin * float3(1.12, 0.82, 0.78), Nariz.z * exp(-pow((Side - 4.4) / 1.8, 2.0) - pow((B.z - 164.0) / 1.9, 2.0)));
+Skin *= 1.0 - 0.42 * Lines;
+Skin *= 1.0 - 0.22 * Old * step(0.93, frac(sin(dot(floor(B * 1.3 + 7.0), float3(39.3468, 11.135, 83.155))) * 24634.6345)); // the spots of the sun
+float Jaw = (1.0 - smoothstep(161.4, 163.0, B.z + 0.35 * max(3.0 - Side, 0.0) - 0.45 * max(Side - 4.0, 0.0))) * (1.0 - Lips);
+Skin = lerp(Skin, lerp(Piel, Pelo, 0.55), Barba.x * Jaw);
+float Moustache = (1.0 - smoothstep(0.55, 0.85, abs(B.z - (0.5 * (Tip + 161.3 + Boca.y)) + 0.10 * Side * Side - 0.1))) * (1.0 - smoothstep(2.6, 3.3, Side));
 Skin = lerp(Skin, Piel * float3(0.80, 0.50, 0.46), Lips * 0.85);
-Skin = lerp(Skin, float3(0.36, 0.32, 0.28), Open);
-Skin = lerp(Skin, float3(0.022, 0.013, 0.008), max(Open * Iris, 0.8 * max(Lid, Line)));
+Skin = lerp(Skin, Pelo * 1.15, Barba.y * Moustache * 0.92);
+Skin = lerp(Skin, lerp(float3(0.36, 0.32, 0.28), float3(0.34, 0.24, 0.20), Old), Open); // reddened by the smoke with the years
+Skin = lerp(Skin, Iris3, Open * Iris);
+Skin = lerp(Skin, float3(0.022, 0.013, 0.008), max(Open * Pupil, 0.8 * max(Lid, Line)));
 Skin = lerp(Skin, Pelo, 0.85 * Brow);
 Colour = lerp(Colour, Skin, Face);
 Colour = lerp(Colour, Pelo, Hair);
@@ -861,6 +885,9 @@ def make_people():
     for row, (cls, name, value) in enumerate((
             (vector, "Piel", colour(0.35, 0.2, 0.13, 1.0)), (vector, "Pelo", colour(0.03, 0.02, 0.012, 1.0)),
             (vector, "Lana", colour(0.07, 0.04, 0.025, 1.0)), (vector, "LanaEncima", colour(0.024, 0.018, 0.014, 1.0)),
+            (vector, "Ojos", colour(1.0, 1.0, 1.0, 1.0)), (vector, "Cejas", colour(1.0, 0.0, 0.07, 1.0)),
+            (vector, "Boca", colour(1.0, 0.0, 1.0, 1.0)), (vector, "Nariz", colour(1.0, 0.0, 1.0, 1.0)),
+            (vector, "Barba", colour(0.0, 0.0, 0.0, 1.0)), (vector, "Iris3", colour(0.045, 0.026, 0.014, 1.0)), (scalar, "Vejez", 0.0),
             (scalar, "Bajo", 48.0), (scalar, "Manto", 1.0), (scalar, "Talla", 1.0), (scalar, "LethesFundido", 1.0))):
         inputs.append((name, parameter(material, cls, name, value, -1000, 150 + 180 * row)))
     custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
@@ -1839,28 +1866,17 @@ def main():
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
-    if only == ["Gestos"]:
-        unreal.log("CABANAS: OK %d gestos en /Game/Castro/Gestos" % make_gestures())
-        return
-    if only == ["Arboles"]:
-        unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())
-        return
-    if only == ["Ropa"]:
-        unreal.log("CABANAS: OK %d ropas en /Game/Castro/Ropa" % make_clothes())
-        return
-    if only == ["Pelaje"]:
-        unreal.log("CABANAS: OK el pelaje de %d capas de animales" % refresh_coats())
-        return
-    if only == ["Suelo"]:
-        unreal.log("CABANAS: OK %d matas del suelo en /Game/Castro/Suelo" % make_turf())
-        return
-    if only == ["Cielo"]:
-        make_sky()
-        unreal.log("CABANAS: OK las nubes, la lluvia y el humo en /Game/Cielo")
-        return
-    if only == ["Gente"]:
-        make_people()
-        unreal.log("CABANAS: OK el material de la gente en /Game/Castro/Gente/M_Lethes_Gente")
+    scripted = {
+        "Gestos": lambda: "%d gestos en /Game/Castro/Gestos" % make_gestures(),
+        "Arboles": lambda: "%d arboles y arbustos en /Game/Castro/Arboles" % make_trees(),
+        "Ropa": lambda: "%d ropas en /Game/Castro/Ropa" % make_clothes(),
+        "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
+        "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),
+        "Cielo": lambda: make_sky() or "las nubes, la lluvia y el humo en /Game/Cielo",
+        "Gente": lambda: make_people() or "el material de la gente en /Game/Castro/Gente/M_Lethes_Gente",
+    }
+    if only and all(name in scripted for name in only):  # several of them in one go of the editor
+        unreal.log("CABANAS: OK " + "; ".join(scripted[name]() for name in only))
         return
     if only == ["Pintar"]:
         # Only the veil of the zones, in a minute: nothing else is touched.
