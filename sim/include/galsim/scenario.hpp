@@ -25,6 +25,7 @@
 #include "galsim/prestige.hpp"
 #include "galsim/zones.hpp"
 #include "galsim/skills.hpp"
+#include "galsim/weddings.hpp"
 #include "galsim/world.hpp"
 
 namespace galsim {
@@ -45,7 +46,8 @@ struct CastroSetup {
     ConflictSystem* conflicts = nullptr;     // Owned by the world; on only where enabled (ADR 0063 §11).
     MountainSystem* mountain = nullptr;      // Owned by the world; on only where enabled (ADR 0075).
     LarderSystem* larder = nullptr;          // Owned by the world; read-only, on only where enabled (ADR 0076).
-    ArrivalsSystem* arrivals = nullptr;      // Owned by the world; the very last, on only where enabled (ADR 0091).
+    ArrivalsSystem* arrivals = nullptr;      // Owned by the world; on only where enabled (ADR 0091).
+    WeddingsSystem* weddings = nullptr;      // Owned by the world; the very last, on only where enabled (ADR 0094).
     SettlementId settlement = kNoSettlement; // Home of the founders (none if founders == 0).
     std::string error;                       // Human-readable reason on failure.
     explicit operator bool() const noexcept { return demography != nullptr; }
@@ -178,6 +180,12 @@ struct FoundingOptions {
     // «darle sitio» (116). Off by default so that the hashes of before stay;
     // the text game and `galsim --agenda` switch it on. Needs the neighbours.
     bool arrivals = false;
+    // The weddings with the neighbours of records (CF18, ADR 0094): whoever of
+    // the castro has nobody to marry inside may marry someone of a neighbour.
+    // Off by default so that the hashes of before stay; the text game and
+    // `galsim --agenda --vecinos` switch it on (`--sin-bodas` off). Needs the
+    // neighbours.
+    bool neighbour_weddings = false;
     std::uint8_t forced_first_year = food_code::kAnyYear;
     std::uint32_t forced_first_events = 0;
     std::string mother_name = "Alto do Castro";
@@ -202,6 +210,7 @@ struct FoundingSetup {
     MountainSystem* mountain = nullptr;      // Owned by the world; on for `founded` if options.mountain.
     LarderSystem* larder = nullptr;          // Owned by the world; on for `founded` if options.larder (ADR 0076).
     ArrivalsSystem* arrivals = nullptr;      // Owned by the world; on for `founded` if options.arrivals (ADR 0091).
+    WeddingsSystem* weddings = nullptr;      // Owned by the world; on for `founded` if options.neighbour_weddings (ADR 0094).
     SettlementId mother = kNoSettlement;
     SettlementId founded = kNoSettlement;
     std::int64_t start_day = 0;   // Day of the departure: the game starts here.

@@ -23,6 +23,7 @@
 //   --conflictos with --fundacion: the neighbours, their thefts and the conflicts on (ADR 0063 stages 2 and 3a).
 //   --monte      with --fundacion: the mountain that comes back on (ADR 0075), as the text game.
 //   --llegadas   with --fundacion --conflictos: the people from outside on (ADR 0091), as the text game.
+//   --bodas      with --fundacion --conflictos: the weddings with the neighbours of records on (ADR 0094).
 //   --despensa   with --fundacion: the larder in sight on (ADR 0076, read-only), as the text game,
 //                and the barter inside the castro (E3, economia.md §17; --sin-e3 leaves it off).
 //   --texto      with --fundacion: what the commands «dia», «semana» and
@@ -145,6 +146,7 @@ int run(int argc, char** argv) {
     bool conflicts = false;
     bool mountain = false;
     bool arrivals = false;
+    bool weddings = false;  // --bodas (ADR 0094)
     bool larder = false;
     bool no_trade = false;
     bool no_outside = false;  // E4a (ADR 0092): --sin-e4
@@ -199,6 +201,10 @@ int run(int argc, char** argv) {
             mountain = true;
             continue;
         }
+        if (std::strcmp(arg, "--bodas") == 0) {
+            weddings = true;  // the weddings with the neighbours of records (ADR 0094)
+            continue;
+        }
         if (std::strcmp(arg, "--llegadas") == 0) {
             arrivals = true;  // the people from outside (ADR 0091), with the neighbours
             continue;
@@ -236,7 +242,7 @@ int run(int argc, char** argv) {
             group = std::strtoll(value, nullptr, 10);
         } else {
             std::fprintf(stderr,
-                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos [--llegadas]] [--monte] [--despensa [--sin-e3] [--sin-e4]]] [--sistemas]\n"
+                         "Uso: galsim_bench [--castro N | --fundacion [--alto N] [--grupo N] [--texto] [--sin-obras] [--sin-necesidades] [--vida] [--zonas] [--mando] [--conflictos [--llegadas] [--bodas]] [--monte] [--despensa [--sin-e3] [--sin-e4]]] [--sistemas]\n"
                          "                  [--perfil] [--years N] [--seed N] [--tope-s S] [--datos dir]\n");
             return 2;
         }
@@ -379,6 +385,7 @@ int run(int argc, char** argv) {
         options.trade = larder && !no_trade;  // as the text game (E3)
         options.outside = larder && !no_trade && !no_outside;  // E4a (ADR 0092), as the text game: with --conflictos it can give out
         options.arrivals = arrivals && conflicts;  // ADR 0091
+        options.neighbour_weddings = weddings && conflicts;  // ADR 0094
         galsim::FoundingSetup setup = galsim::create_founding(static_cast<std::uint64_t>(seed), galsim::from_bce(300),
                                                               data_dir, options);
         if (!setup) {

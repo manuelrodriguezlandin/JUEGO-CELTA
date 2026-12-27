@@ -1,6 +1,7 @@
 #include "galsim/neighbours.hpp"
 
 #include "galsim/arrivals.hpp"
+#include "galsim/weddings.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -529,6 +530,31 @@ void NeighbourSystem::on_day(World& world) {
             } else if (e.kind == event_kind::kArrivalLocal && arrival_value::kinship_of(e.value) > 0) {
                 s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + arrival_value::kinship_of(e.value));
                 kin_year_ = date.year;
+            }
+        }
+    }
+    // CF18 (ADR 0094): the weddings of today's dawn. One of ours: kinship
+    // (the fading counts from it) and the size; between two: their pair's.
+    if (weddings_ != nullptr && weddings_->enabled() && weddings_->recorded_day() == today) {
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind != event_kind::kNeighbourMarriage) continue;
+            if (wedding_value::between_of(e.value)) {
+                const std::uint8_t a = wedding_value::neighbour_of(e.value);
+                const std::uint8_t b = wedding_value::groom_of(e.value);
+                if (a >= neighbour_code::kCount || b >= neighbour_code::kCount) continue;
+                const auto k = static_cast<std::uint8_t>(std::min(100, pair_kinship_[a][b] + p.kinship_marriage));
+                pair_kinship_[a][b] = k;
+                pair_kinship_[b][a] = k;
+                continue;
+            }
+            const std::uint8_t code = wedding_value::neighbour_of(e.value);
+            if (code >= neighbour_code::kCount) continue;
+            NeighbourState& s = state_[code];
+            const Neighbour& n = data_.neighbours[code];
+            s.kinship = clamp100(static_cast<std::int64_t>(s.kinship) + p.kinship_marriage);
+            kin_year_ = date.year;
+            if (n.kind == neighbour_code::kCastro) {
+                s.size = std::clamp(s.size + (wedding_value::comes_of(e.value) ? -1 : 1), n.size_min, n.size_max);
             }
         }
     }

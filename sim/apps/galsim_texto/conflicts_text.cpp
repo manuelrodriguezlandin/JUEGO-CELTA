@@ -1800,7 +1800,9 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
             std::string rows;
             for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
                 if (nd.neighbours[n].kind == neighbour_code::kGroup || !neighbours_->exists(world_, n, world_.date().year)) continue;
-                rows += "  " + capital(people(told_speech(nd, n))) + ": " + relation_words(n, true) + ".\n";
+                const std::string kin = wedding_kin_line(n);  // CF18-b (Iria §18.12)
+                rows += "  " + capital(people(told_speech(nd, n))) + ": " + relation_words(n, true) + "." +
+                        (kin.empty() ? std::string() : " " + kin) + "\n";
             }
             if (!rows.empty()) out << "Con los vecinos:\n" << rows;
             return;

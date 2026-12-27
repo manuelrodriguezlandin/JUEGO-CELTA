@@ -1,4 +1,5 @@
 #include "galsim/conflicts.hpp"
+#include "galsim/weddings.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -1090,6 +1091,43 @@ void ConflictSystem::add_grudge(std::uint8_t a, std::uint8_t b, std::int32_t amo
     grudges_.push_back(g);
 }
 
+std::uint8_t ConflictSystem::grudge_weight(const Grudge& g) const noexcept {
+    if (g.conflict == 0 || g.conflict > conflicts_.size()) return 1;
+    const Conflict& c = conflicts_[g.conflict - 1];
+    return c.life ? std::uint8_t{4} : c.weight;
+}
+
+// CF18 (ADR 0094, §18.4, P1725): a wedding of one of ours with a neighbour
+// closes the greatest living grudge of weight <= 3 between us and it (an
+// account of a life only closes with a compensation or the wedding of an
+// alliance, Fase 5).
+void ConflictSystem::read_weddings(World& world) {
+    const std::int64_t today = world.days_elapsed();
+    if (weddings_ == nullptr || !weddings_->enabled() || weddings_->recorded_day() != today) return;
+    bool closed = false;
+    for (const Event& e : world.events().between(today, today)) {
+        if (e.kind != event_kind::kNeighbourMarriage || e.subject == 0 || wedding_value::between_of(e.value)) continue;
+        const std::uint8_t n = wedding_value::neighbour_of(e.value);
+        std::size_t best = grudges_.size();
+        std::int64_t most = 0;
+        for (std::size_t i = 0; i < grudges_.size(); ++i) {
+            const Grudge& g = grudges_[i];
+            if (g.a != conflict_value::kNoNeighbour || g.b != n || g.until <= today || grudge_weight(g) > 3) continue;
+            const std::int64_t left = std::min(g.until - today, g.until - g.from);
+            const std::int64_t part = static_cast<std::int64_t>(g.amount) * left / (g.until - g.from);
+            if (part > most) {
+                most = part;
+                best = i;
+            }
+        }
+        if (best < grudges_.size()) {
+            grudges_.erase(grudges_.begin() + static_cast<std::ptrdiff_t>(best));
+            closed = true;
+        }
+    }
+    if (closed) recompute_distrust(today);
+}
+
 void ConflictSystem::recompute_distrust(std::int64_t today) {
     std::erase_if(grudges_, [today](const Grudge& g) { return g.until <= today; });
     distrust_us_.fill(0);
@@ -1153,6 +1191,7 @@ void ConflictSystem::on_day(World& world) {
     if (neighbours_ != nullptr && neighbours_->enabled()) read_thefts(world);
     read_fires(world);
     read_debts(world);
+    read_weddings(world);
     // Stage 4a: yesterday's theft is chased today; today's deaths of a wound.
     // 0085: at dawn the trail (before the party), the clues of the day after it.
     if (defence_on()) {

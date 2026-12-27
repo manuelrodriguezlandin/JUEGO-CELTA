@@ -29,6 +29,7 @@ add_library(galsim_core STATIC
   src/mountain.cpp
   src/larder.cpp
   src/arrivals.cpp
+  src/weddings.cpp
   src/day_memory.cpp
   src/larder_memory.cpp
   src/larder_projection.cpp
@@ -93,7 +94,7 @@ endif()
 add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto/person_mode.cpp
             apps/galsim_texto/zones_text.cpp apps/galsim_texto/command_text.cpp
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
-            apps/galsim_texto/debts_text.cpp apps/galsim_texto/arrivals_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/outside_text.cpp apps/galsim_texto/table_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
+            apps/galsim_texto/debts_text.cpp apps/galsim_texto/arrivals_text.cpp apps/galsim_texto/weddings_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/outside_text.cpp apps/galsim_texto/table_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/mourning_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
             apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
@@ -149,7 +150,7 @@ if(GALSIM_BUILD_CLI)
   target_compile_definitions(galsim_herd_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
   # Criteria of the conflicts and the war (ADR 0063): galsim_conflict_criteria --comprobar.
-  add_executable(galsim_conflict_criteria apps/conflict_criteria/main.cpp)
+  add_executable(galsim_conflict_criteria apps/conflict_criteria/main.cpp apps/conflict_criteria/weddings.cpp)
   target_link_libraries(galsim_conflict_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_conflict_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
 
@@ -214,6 +215,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_theft.cpp
     tests/test_raid.cpp
     tests/test_arrivals.cpp
+    tests/test_weddings.cpp
     tests/test_demography.cpp
     tests/test_economy.cpp
     tests/test_epochs.cpp

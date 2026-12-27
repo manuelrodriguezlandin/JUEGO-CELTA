@@ -696,6 +696,7 @@ void TextGame::write_slot(std::ostream& out, ViewText& view) {
         if (const std::string line = rite_dawn_line(); !line.empty()) out << line << "\n";  // P1590
         if (const std::string line = expecting_dawn_line(); !line.empty()) out << line << "\n";  // P1285
         for (const std::string& line : arrival_dawn_lines()) out << line << "\n";  // P1682
+        for (const std::string& line : wedding_dawn_lines()) out << line << "\n";  // CF18-b (§18.5)
         for (const std::string& line : dawn_lines()) out << line << "\n";
         // P1050, P1051: the visit of this evening and a work of another house with nothing to do.
         if (const std::string line = visit_plan_line(); !line.empty()) out << line << "\n";
@@ -1133,6 +1134,7 @@ void TextGame::write_night(std::ostream& out, ViewText& view) {
     }
     night_told_day_ = copy.days_elapsed();
     for (const std::string& line : arrival_night_lines()) mine.push_back(line);  // P1682
+    for (const std::string& line : wedding_night_lines()) mine.push_back(line);  // CF18-b (§18.5)
     if (!neglected_tasks.empty()) {
         std::string line = "Hoy has dejado sin hacer: ";
         for (std::size_t k = 0; k < neglected_tasks.size(); ++k) line += (k == 0 ? "" : " · ") + neglected_tasks[k];

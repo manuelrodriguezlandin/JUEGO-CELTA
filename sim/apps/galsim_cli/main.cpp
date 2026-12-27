@@ -51,6 +51,7 @@ void print_usage() {
         "  --vecinos        con --agenda, enciende los vecinos y su persecución, como galsim_texto (ADR 0063 §16.2.4)\n"
         "  --sin-trueque    con --agenda, apaga el trueque entre las casas (E3), como galsim_texto --sin-trueque\n"
         "  --sin-llegadas   con --agenda --vecinos, apaga la gente de fuera (ADR 0091), como galsim_texto --sin-llegadas\n"
+        "  --sin-bodas      con --agenda --vecinos, sin bodas con los vecinos de registro (ADR 0094), como galsim_texto --sin-bodas\n"
         "  --sin-e4         con --agenda, el castro no da nada fuera (E4a, ADR 0092), como galsim_texto --sin-e4\n"
         "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente, como galsim_texto --sin-colocar\n"
         "  --help           muestra esta ayuda");
@@ -185,6 +186,7 @@ int main(int argc, char** argv) {
     bool trade = true;
     bool outside = true;  // E4a (ADR 0092)
     bool arrivals = true;  // the people from outside (ADR 0091), with --vecinos
+    bool weddings = true;  // CF18 (ADR 0094): off with --sin-bodas
     bool sites = true;  // colocar (P1487)
 
     for (int i = 1; i < argc; ++i) {
@@ -213,6 +215,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-llegadas") == 0) {
             arrivals = false;
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-bodas") == 0) {
+            weddings = false;
             continue;
         }
         if (std::strcmp(arg, "--sin-colocar") == 0) {
@@ -299,6 +305,7 @@ int main(int argc, char** argv) {
         founding_options.neighbours = show_agenda && neighbours;  // as galsim_texto without --sin-vecinos (ADR 0063 §16.2.4)
         founding_options.sites = sites;  // colocar (P1487), as galsim_texto without --sin-colocar
         founding_options.arrivals = show_agenda && neighbours && arrivals;  // ADR 0091, as galsim_texto without --sin-llegadas
+        founding_options.neighbour_weddings = show_agenda && neighbours && weddings;  // ADR 0094, as galsim_texto without --sin-bodas
         galsim::FoundingSetup setup = galsim::create_founding(config.seed, config.start_year, data_dir, founding_options);
         if (!setup) {
             std::fprintf(stderr, "No se puede preparar la fundación: %s\n", setup.error.c_str());
