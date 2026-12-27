@@ -70,6 +70,7 @@ ENGINE_PLUGINS = {
     "EditorScriptingUtilities": "EditorAssetLibrary and friends, tools/unreal/primera_nivel.py",
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
     "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
+    "AndroidFileServer": "off: on by default, it writes a security token in DefaultEngine.ini, and the repository is public",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
 TOOLS_UNREAL = ROOT / "tools" / "unreal"
@@ -633,6 +634,13 @@ def check_terrain() -> None:
         for shape, metres in cull.items():
             if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
                 problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
+    colours = bake_dir / "colores_juego.json"
+    shades = load_json(colours).get("capas", {}) if colours.is_file() else {}
+    if set(shades) != {layer.get("capa") for layer in doc.get("capas", [])}:
+        problem("colores_juego.json: debe tener dos tonos para cada capa de terreno.json")
+    for layer, pair in shades.items():
+        if len(pair) != 2 or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in pair):
+            problem(f"colores_juego.json: {layer} son dos tonos sRGB de 0 a 255")
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
@@ -927,6 +935,8 @@ def main() -> int:
             enabled.add(name)
         if name not in plugin_names and name not in ENGINE_PLUGINS:
             problem(f"Lethes.uproject: el plugin {name} no está en game/Plugins ni en ENGINE_PLUGINS")
+    if "AndroidFileServer" in enabled or not any(e.get("Name") == "AndroidFileServer" for e in project.get("Plugins", [])):
+        problem("Lethes.uproject: AndroidFileServer debe ir desactivado (escribe una clave en DefaultEngine.ini)")
     for name in REQUIRED_PLUGINS:
         if name not in enabled:
             problem(f"Lethes.uproject: falta activar {name} (lo necesitan los scripts de tools/unreal)")

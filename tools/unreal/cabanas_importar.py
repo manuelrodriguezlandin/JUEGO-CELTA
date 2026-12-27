@@ -968,6 +968,15 @@ def make_gestures():
     return gestos_crear.make()
 
 
+def make_trees():
+    """The trees and shrubs of the valley, by script, until Fab's (arboles_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import arboles_crear
+    return arboles_crear.make(globals())
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1688,7 +1697,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1697,6 +1706,9 @@ def main():
     with_prints = not only or os.path.basename(PRINTS[0]) in only
     if only == ["Gestos"]:
         unreal.log("CABANAS: OK %d gestos en /Game/Castro/Gestos" % make_gestures())
+        return
+    if only == ["Arboles"]:
+        unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())
         return
     if only == ["Cielo"]:
         make_sky()
@@ -1786,6 +1798,7 @@ def main():
         make_people()
         make_sky()
         make_gestures()
+        make_trees()
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

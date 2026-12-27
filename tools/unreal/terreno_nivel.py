@@ -50,6 +50,12 @@ ALTO = os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro", "manifiesto.json")
 ALTO_DIR = "/Game/Castro/AltoDoCastro"
 # Cull distance per plant shape in m (0 = none), hand-written data next to the bake.
 CULL = os.path.join(BAKE_DIR, "corte_plantas.json")
+# Two shades of each ground layer for the game, hand-written too ("color_previa" of the bake is of a map).
+COLOURS = os.path.join(BAKE_DIR, "colores_juego.json")
+# The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas"); the low heather
+# is Xoan's grazed brezo.
+OWN = "/Game/Castro/Arboles/SM_Arbol_%s"
+OWN_OTHER = {"queiroga": "/Game/Castro/Vegetacion/SM_Brezo_Pastada"}
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"
@@ -239,9 +245,52 @@ def import_texture(name, path):
     return texture
 
 
+def ground_noise():
+    """T_RuidoSuelo: three smooth noises that repeat (R, G, B), written here and imported with mips."""
+    import random
+    import struct
+    import zlib
+    size = 256
+    planes = []
+    for plane in range(3):
+        draw = random.Random("suelo%d" % plane)
+        total = [0.0] * (size * size)
+        for cells, weight in ((4, 0.40), (8, 0.28), (16, 0.18), (64, 0.14)):
+            knots = [[draw.random() for _ in range(cells)] for _ in range(cells)]
+            wide = size // cells
+            ease = [(k / float(wide)) ** 2 * (3.0 - 2.0 * k / float(wide)) for k in range(wide)]
+            for y in range(size):
+                top, low, fy = knots[y // wide], knots[(y // wide + 1) % cells], ease[y % wide]
+                for x in range(size):
+                    cx, fx = x // wide, ease[x % wide]
+                    nx = (cx + 1) % cells
+                    a = top[cx] + (top[nx] - top[cx]) * fx
+                    b = low[cx] + (low[nx] - low[cx]) * fx
+                    total[y * size + x] += weight * (a + (b - a) * fy)
+        least, most = min(total), max(total)
+        planes.append([int(255.0 * (v - least) / (most - least)) for v in total])
+    raw = b"".join(b"\0" + bytes(planes[k][y * size + x] for x in range(size) for k in range(3)) for y in range(size))
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+    path = os.path.join(GAME_DIR, "Saved", "T_RuidoSuelo.png")
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+    texture = import_texture("T_RuidoSuelo", path)
+    for prop, value in (("address_x", unreal.TextureAddress.TA_WRAP), ("address_y", unreal.TextureAddress.TA_WRAP),
+                        ("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP)):
+        texture.set_editor_property(prop, value)
+    unreal.EditorAssetLibrary.save_loaded_asset(texture, False)
+    return texture
+
+
 def layer_material(bake, textures):
-    """Base colour = the sum over the layers of weight x preview colour, the weights read from the bake
-    through the world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W)."""
+    """Base colour = the sum over the layers of weight x colour, the weights read from the bake through the
+    world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W), and the colour of each layer between its two
+    shades of colores_juego.json by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
+    edge between two layers is not that of the squares of 4 m of the bake."""
+    with open(COLOURS, encoding="utf-8") as f:
+        shades = json.load(f)["capas"]
     path = LAYER_DIR + "/" + MATERIAL
     if asset_exists(path):
         unreal.EditorAssetLibrary.delete_asset(path)
@@ -251,50 +300,58 @@ def layer_material(bake, textures):
     material.set_editor_property("two_sided", True)
     grid = bake["rejilla"]
     width_m = grid["celdas"] * grid["paso_m"]
-    pos = mel.create_material_expression(material, unreal.MaterialExpressionWorldPosition, -1800, 0)
-    mask = mel.create_material_expression(material, unreal.MaterialExpressionComponentMask, -1600, 0)
-    for channel, on in (("r", True), ("g", True), ("b", False), ("a", False)):
-        mask.set_editor_property(channel, on)
-    # (X, Y) * (1/(100 W), 1/(100 W)) + (-x0/W, ynorth/W)
-    scale = mel.create_material_expression(material, unreal.MaterialExpressionConstant2Vector, -1600, 150)
-    scale.set_editor_property("r", 1.0 / (100.0 * width_m))
-    scale.set_editor_property("g", 1.0 / (100.0 * width_m))
-    offset = mel.create_material_expression(material, unreal.MaterialExpressionConstant2Vector, -1400, 150)
-    offset.set_editor_property("r", -grid["x0_m"] / width_m)
-    offset.set_editor_property("g", grid["y_norte_m"] / width_m)
-    mul = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -1400, 0)
-    add = mel.create_material_expression(material, unreal.MaterialExpressionAdd, -1200, 0)
-    links = [mel.connect_material_expressions(pos, "", mask, ""), mel.connect_material_expressions(mask, "", mul, "A"),
-             mel.connect_material_expressions(scale, "", mul, "B"), mel.connect_material_expressions(mul, "", add, "A"),
-             mel.connect_material_expressions(offset, "", add, "B")]
-    samples = {}
-    for i, (name, texture) in enumerate(sorted(textures.items())):
-        sample = mel.create_material_expression(material, unreal.MaterialExpressionTextureSample, -1000, -300 + 400 * i)
+    pos = mel.create_material_expression(material, unreal.MaterialExpressionWorldPosition, -2000, 0)
+    three = unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    two = unreal.CustomMaterialOutputType.CMOT_FLOAT2
+
+    def custom(code, inputs, kind, x, y):
+        node = mel.create_material_expression(material, unreal.MaterialExpressionCustom, x, y)
+        node.set_editor_property("code", code)
+        node.set_editor_property("output_type", kind)
+        pins = []
+        for name in inputs:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", name)
+            pins.append(pin)
+        node.set_editor_property("inputs", pins)
+        for name, source in inputs.items():
+            links.append(mel.connect_material_expressions(source[0], source[1], node, name))
+        return node
+
+    links = []
+
+    def read(texture, uvs, x, y):
+        sample = mel.create_material_expression(material, unreal.MaterialExpressionTextureSample, x, y)
         sample.set_editor_property("texture", texture)
         try:
             sample.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
         except Exception as error:  # noqa: BLE001
-            warn("sampler type of %s (%s)" % (name, error))
-        links.append(mel.connect_material_expressions(add, "", sample, "UVs"))
-        samples[name] = sample
-    total = None
-    for i, layer in enumerate(bake["capas"]):
-        colour = mel.create_material_expression(material, unreal.MaterialExpressionConstant3Vector, -700, -600 + 120 * i)
-        r, g, b = (c / 255.0 for c in layer["color_previa"])
-        colour.set_editor_property("constant", unreal.LinearColor(r ** 2.2, g ** 2.2, b ** 2.2, 1.0))
-        weighted = mel.create_material_expression(material, unreal.MaterialExpressionMultiply, -500, -600 + 120 * i)
-        links.append(mel.connect_material_expressions(samples[layer["textura"]], layer["canal"], weighted, "A"))
-        links.append(mel.connect_material_expressions(colour, "", weighted, "B"))
-        if total is None:
-            total = weighted
-        else:
-            summed = mel.create_material_expression(material, unreal.MaterialExpressionAdd, -300, -600 + 120 * i)
-            links.append(mel.connect_material_expressions(total, "", summed, "A"))
-            links.append(mel.connect_material_expressions(weighted, "", summed, "B"))
-            total = summed
+            warn("sampler type of %s (%s)" % (texture.get_name(), error))
+        links.append(mel.connect_material_expressions(uvs, "", sample, "UVs"))
+        return sample
+
+    noise = ground_noise()
+    near = read(noise, custom("return float2(P.x * 0.83 - P.y * 0.56, P.x * 0.56 + P.y * 0.83) / 2600.0;", {"P": (pos, "")}, two, -1700, 400), -1400, 400)
+    wide = read(noise, custom("return P.yx / 9700.0;", {"P": (pos, "")}, two, -1700, 700), -1400, 700)
+    fine = read(noise, custom("return P.xy / 310.0;", {"P": (pos, "")}, two, -1700, 1000), -1400, 1000)
+    where = custom("float2 at = P.xy / 100.0 + (Near.xy - 0.5) * 9.0;\nreturn float2((at.x - %.4f) / %.4f, (%.4f + at.y) / %.4f);"
+                   % (grid["x0_m"], width_m, grid["y_norte_m"], width_m), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1150, 0)
+    samples = dict((name, read(texture, where, -900, -300 + 400 * i)) for i, (name, texture) in enumerate(sorted(textures.items())))
+    linear = lambda rgb: "float3(%s)" % ", ".join("%.5f" % ((c / 255.0) ** 2.2) for c in rgb)  # noqa: E731
+    code = ["float t = saturate(0.15 + 0.7 * (0.45 * Near.r + 0.55 * Wide.g) + 0.5 * (Near.b - 0.5));", "float clumps = saturate((Near.b * 0.7 + Wide.b * 0.3 - 0.36) * 4.0);", "float3 sum = 0;", "float all = 0.0001;", "float w;"]
+    channel = {"R": "r", "G": "g", "B": "b", "A": "a"}
+    for layer in bake["capas"]:
+        # The square of the weight: the layer that wins shows itself, without a wide blur between two.
+        code.append("w = %s.%s; w *= w; all += w; sum += w * lerp(%s, %s, %s);" % (
+            layer["textura"], channel[layer["canal"]], linear(shades[layer["capa"]][0]), linear(shades[layer["capa"]][1]),
+            "clumps" if layer["capa"] in ("brezal", "hojarasca") else "t"))  # low scrub and moss grow in patches
+    code.append("return sum / all * (0.80 + 0.40 * Wide.r) * (0.86 + 0.28 * Near.g) * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b));")
+    inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB")}
+    inputs.update((name, (sample, "RGBA")) for name, sample in samples.items())
+    total = custom("\n".join(code), inputs, three, -500, 0)
     links.append(mel.connect_material_property(total, "", unreal.MaterialProperty.MP_BASE_COLOR))
     rough = mel.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 400)
-    rough.set_editor_property("r", 0.9)
+    rough.set_editor_property("r", 0.95)
     links.append(mel.connect_material_property(rough, "", unreal.MaterialProperty.MP_ROUGHNESS))
     if not all(links):
         raise Failure("una conexion del material de capas fallo (%d de %d)" % (sum(1 for k in links if k), len(links)))
@@ -429,7 +486,7 @@ def draw_paths_line(meshes):
 def place_plants(actors, bake, cull):
     placed, stand_ins, groups = 0, [], 0
     for key, group in sorted(bake["plantas"]["especies"].items()):
-        found = [path for path in group.get("mallas", []) if asset_exists(path)]
+        found = [path for path in group.get("mallas", []) + [OWN_OTHER.get(key, OWN % key)] if asset_exists(path)]
         real = bool(found)
         if real:
             mesh_path = found[0]
