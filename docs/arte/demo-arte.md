@@ -114,6 +114,7 @@ Con otras semillas y con los años cambia: Castrolandín tiene 30–40 personas 
 - **Barba:** de cada 10 hombres adultos, entre 3 y 8 con barba, corta y desigual; algún rasurado mal, con sombra y cortes.
   - Nada de bigote galo con las mejillas rasuradas ni de barba larga trenzada (§2.12).
   - Los jóvenes, sin barba o con barba rala.
+- **Hecho en la nube el 27-12** (rama `claude/xoan-peinados`): los 11 peinados que pide el reparto (`atado_atras` y `coleta`, también con entradas; `mono_bajo`, `recogido_bajo_manto`, `trenza`, `suelto`, `suelto_revuelto`, `suelto_sin_cortar` y `flequillo`), las 4 barbas (`corta_desigual`, `rala`, `rasurado_malo` y `sombra_desigual`) y la cinta de lana, ajustada a cada uno de los 3 peinados que la llevan. Todos en **tarjetas** (no hebras), con 3 LOD y texturas propias (`tools/render/pelo_juego.py` → `game/Fuentes/Personas/Pelo`; lámina `docs/capturas/render/peinados.jpg`). Los pone `tools/unreal/pelo_poner.py` desde `metahuman_gente.py`, tras quitar los de serie, como mallas estáticas pegadas al hueso `head`. Sin probar en Unreal: la talla de la cabeza y el punto de enganche están [SIN VERIFICAR] (`tareas-pc.md` §10.6, pasos 5–8). El pelo de hebras para quien habla de cerca (plano D) queda para después.
 
 ### 2.5 La ropa: de la biblia, nunca la de serie
 

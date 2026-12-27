@@ -453,20 +453,23 @@ def _over_top(u0, u1, up, fwd, left, step):
 
 
 def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, band=None, front=False,
-         messy=False):
+         messy=False, tail=None, hairline=None):
     """Strands for a style:
     'loose'  long hair parted in the middle, falling behind the shoulders (men, Strabo);
     'tied'   pulled back to the nape and tied there, with a short tail (work);
     'plait'  pulled back to the nape and plaited down the back (over the left shoulder with front=True);
     'bun'    pulled back and wound into a knot at the nape.
     Pulled-back hair keeps its volume: it lies loose over the crown and the sides and only comes
-    close to the head where it is gathered (Strabo III 3, 7: long hair; no shaved look)."""
+    close to the head where it is gathered (Strabo III 3, 7: long hair; no shaved look).
+    `tail`: length of the tail of 'tied' (default 7 cm; the game's coleta is longer, pelo_juego.py);
+    `hairline`: keyword arguments of scalp_mask (a receding hairline, «entradas»)."""
     C, ax, radii = head_frame(fig)
     fwd, up, left = ax
-    mask = scalp_mask(fig, **({"line_front": 0.36} if fig.age < 14 else {}))
+    line_kw = dict(hairline) if hairline else ({"line_front": 0.36} if fig.age < 14 else {})
+    mask = scalp_mask(fig, **line_kw)
     roots, normals = sample_surface(fig.V, fig.body_faces, mask, n, rng)
     # A soft hairline: fewer roots in the last few millimetres (no hard, cut edge).
-    mg = hair_margin(fig, roots, **({"line_front": 0.36} if fig.age < 14 else {}))
+    mg = hair_margin(fig, roots, **line_kw)
     keep = rng.uniform(size=len(roots)) < np.clip(mg / (0.04 if style == "loose" else 0.10), 0.2, 1.0)
     roots, normals = roots[keep], normals[keep]
     n = len(roots)
@@ -640,7 +643,7 @@ def hair(fig, style, rng, n=9000, colour=(0.85, 0.45), grey=0.0, length=0.30, ba
             strands.append(np.array(pts))
             continue
         # tail
-        tl = (0.07 if style == "tied" else length) * rng.uniform(0.85, 1.05)
+        tl = ((tail if tail is not None else 0.07) if style == "tied" else length) * rng.uniform(0.85, 1.05)
         tl = min(tl, tail_len - 0.005)
         nseg = max(3, int(tl / 0.01))
         ph = rng.uniform(0, 2 * math.pi)

@@ -7,8 +7,9 @@ with their parents' faces, Iria's family likeness), the teeth (head_model_settin
 makeup at zero, the skin and the eyes. Each person goes to /Game/MetaHumans/Lethes/MH_<n.o> (never committed) and
 gets two pictures in game/Saved/Capturas (mh_<id>_cara.png, mh_<id>_cuerpo.png). No hair, clothes or grooms of
 MetaHuman's library: Iria's veto (demo-arte 2.11, 7 and 2.13); strip_stock takes the preset's off, and if it cannot,
-the pictures are named mh_<id>_<plano>_NO_JUZGAR.png and are never shown as "the people". Our own hairstyles and
-clothes come later. The struct fields of
+the pictures are named mh_<id>_<plano>_NO_JUZGAR.png and are never shown as "the people". Then our own hairstyle,
+beard and woollen band go on (pelo_poner.put_on: hair cards from game/Fuentes/Personas/Pelo, imported first with
+cabanas.ps1 -Solo Pelo; static meshes attached to the bone "head"). Our own clothes come later. The struct fields of
 skin, eyes and teeth that the page does not list are set only if they exist, and the log says which were missing
 ("MHG: sin campo ..."), so that the PC session can tell Xoan their real names.
 
@@ -30,6 +31,9 @@ import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import pelo_poner  # noqa: E402 - plain Python (its editor part imports unreal only when called)
 REPARTO = os.path.normpath(os.path.join(HERE, "..", "..", "game", "Fuentes", "Personas", "reparto.json"))
 FOLDER = "/Game/MetaHumans/Lethes"        # Content/MetaHumans/ is ignored by git (game/.gitignore)
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
@@ -341,6 +345,13 @@ def make_person(person, people, built):
     unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).open_editor_for_assets([character])
     actor = sub.spawn_meta_human_actor(character)
     actor.set_actor_location(unreal.Vector(0, 0, 0), False, False)
+    # our own hairstyle, beard and band, after the stock ones are off (Iria 2.13); attached in the rest pose
+    try:
+        hair, what = pelo_poner.put_on(actor, person, log)
+    except Exception as error:  # noqa: BLE001 - the person is still made; the log says why
+        hair, what = [], "pelo propio sin poner (%s); importalo antes con cabanas.ps1 -Solo Pelo" % error
+    STATE["hair"] = hair
+    notes.append(what)
     return character, actor, coefficients, "; ".join(notes)
 
 
@@ -425,6 +436,8 @@ def tick(_dt):
             if not shoot(person["id"], float(person["estatura_cm"])):
                 return
             unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).close_all_editors_for_asset(STATE["char"])
+            for piece in STATE.get("hair", []):
+                unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actor(piece)
             unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actor(STATE["actor"])
             log("OK %s (%s %d, %d cm): %s" % (person["id"], person["sexo"], person["edad"], person["estatura_cm"], STATE["notes"]))
             STATE["done"].append(person["id"])

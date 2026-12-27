@@ -11,6 +11,7 @@
 # -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
 # -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
 # -Solo Ropa, only the provisional clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37);
+# -Solo Pelo, only our own hairstyles, beards and bands of the people (pelo_poner.py, docs/tareas-pc.md 10.6);
 # -Solo Fab, what the director downloaded from Fab on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json,
 # docs/tareas-pc.md 10.7): Megascans meshes without Nanite and with LOD, the textured hut materials, then terreno.ps1
 # (the ground layers, plants and rocks); it prints the line "FAB: OK ... (faltan: ...)".
