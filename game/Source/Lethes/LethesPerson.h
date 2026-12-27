@@ -207,6 +207,8 @@ private:
 	// it into the palm ("agarres_convenio" of the manifest of the tools).
 	FTransform PalmGrip() const;
 	void PlaceTool();
+	void AimTool();
+	bool bToolAimed = false;
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Tool;

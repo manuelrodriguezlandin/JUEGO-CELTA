@@ -55,10 +55,15 @@ namespace LethesSceneRules
 		return (static_cast<int64>(House) << 24) | (static_cast<int64>(Species) << 16) | static_cast<int64>(Number);
 	}
 
-	// A person's seed for an area: the same corner every day she goes there.
-	uint32 SeedOf(int32 Person, FName Area)
+	// How near two people may be put, and how many other corners are tried for the second.
+	constexpr double ElbowCm = 120.0;
+	constexpr int32 SpotTries = 8;
+
+	// A person's seed for an area: the same corner every day she goes there (Try: another one, if somebody has it).
+	uint32 SeedOf(int32 Person, FName Area, int32 Try)
 	{
-		return FLethesPlaces::StableHash(FString::Printf(TEXT("persona/%d/%s"), Person, *Area.ToString()));
+		const uint32 Seed = FLethesPlaces::StableHash(FString::Printf(TEXT("persona/%d/%s"), Person, *Area.ToString()));
+		return Try == 0 ? Seed : FLethesPlaces::Mix(Seed, 100 + static_cast<uint32>(Try));
 	}
 
 	// A point round a centre at a stable angle, between two radii.
@@ -67,6 +72,17 @@ namespace LethesSceneRules
 		const double Turn = FLethesPlaces::Unit(FLethesPlaces::Mix(Seed, 11)) * 2.0 * UE_DOUBLE_PI;
 		const double Radius = Inner + (Outer - Inner) * FLethesPlaces::Unit(FLethesPlaces::Mix(Seed, 12));
 		return FVector(Centre.X + FMath::Cos(Turn) * Radius, Centre.Y + FMath::Sin(Turn) * Radius, Z);
+	}
+
+	// How far the nearest of those already placed is.
+	double RoomAt(const TArray<FVector2D>& Taken, const FVector& At)
+	{
+		double Nearest = ElbowCm;
+		for (const FVector2D& One : Taken)
+		{
+			Nearest = FMath::Min(Nearest, FVector2D::Distance(One, FVector2D(At.X, At.Y)));
+		}
+		return Nearest;
 	}
 
 	// The first asset of the registry under a path whose name is one of the wanted ones, in that order.
@@ -714,7 +730,7 @@ FVector ALethesScene::HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVecto
 }
 
 FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FGalSimSnapshot& Snapshot, bool bHome, FName Gesture,
-	TOptional<float>& OutYaw, bool& bOutBench) const
+	TOptional<float>& OutYaw, bool& bOutBench, int32 Try) const
 {
 	using namespace LethesSceneRules;
 	FVector2D Centre;
@@ -724,7 +740,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 	const ALethesHut* Hut = Found != nullptr ? Found->Get() : nullptr;
 	if (Hut == nullptr)
 	{
-		return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0));
+		return Around(Centre, At.Z, SeedOf(Person.Id, Home, Try), 95.0, FMath::Max(Diameter * 0.3, 110.0));
 	}
 	const FTransform& Plan = Hut->GetActorTransform();
 	if (Hut->WorkType != FName(TEXT("cabana_perecedera")))
@@ -735,7 +751,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 			return At;
 		}
 		const FVector Mouth = Plan.TransformPosition(FVector(Diameter * 0.5 + 180.0, 0.0, 0.0));
-		return Around(FVector2D(Mouth.X, Mouth.Y), Mouth.Z, SeedOf(Person.Id, Home), 0.0, 130.0);
+		return Around(FVector2D(Mouth.X, Mouth.Y), Mouth.Z, SeedOf(Person.Id, Home, Try), 0.0, 130.0);
 	}
 	// Who grinds, at the quern; who weaves, at the loom; who is ill, on a bed; the others by the fire and on the bench,
 	// each at her own, by turns among those of the house at home.
@@ -772,7 +788,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 	}
 	if (Order.Num() == 0)
 	{
-		return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0));
+		return Around(Centre, At.Z, SeedOf(Person.Id, Home, Try), 95.0, FMath::Max(Diameter * 0.3, 110.0));
 	}
 	const FLethesInsideSpot& Spot = *Order[Turn % Order.Num()];
 	const double Scale = Diameter / (bSmall ? 400.0 : 500.0);
@@ -790,7 +806,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 }
 
 FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
-	const FLethesPlaces& Places, FName Gesture, FName& OutArea, TOptional<float>& OutYaw, bool& bOutBench) const
+	const FLethesPlaces& Places, FName Gesture, FName& OutArea, TOptional<float>& OutYaw, bool& bOutBench, int32 Try) const
 {
 	using namespace LethesSceneRules;
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
@@ -802,7 +818,7 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		FVector2D Centre;
 		float Diameter = 0.0f;
 		const FVector At = HomeOf(Now->Work, Snapshot, Centre, Diameter);
-		const FVector Post = Around(Centre, At.Z, SeedOf(Person.Id, FName(*FString::Printf(TEXT("obra%d"), Now->Work))),
+		const FVector Post = Around(Centre, At.Z, SeedOf(Person.Id, FName(*FString::Printf(TEXT("obra%d"), Now->Work)), Try),
 			Diameter * 0.5 + 80.0, Diameter * 0.5 + 220.0);
 		OutYaw = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Centre.Y - Post.Y, Centre.X - Post.X))); // to the wall
 		return Post;
@@ -820,13 +836,13 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 					FVector2D Centre;
 					float Diameter = 0.0f;
 					const FVector At = HomeOf(Other.SleepsInWork, Snapshot, Centre, Diameter);
-					return Around(Centre, At.Z, SeedOf(Person.Id, Home), 95.0, FMath::Max(Diameter * 0.3, 110.0)); // not on the hearth
+					return Around(Centre, At.Z, SeedOf(Person.Id, Home, Try), 95.0, FMath::Max(Diameter * 0.3, 110.0)); // not on the hearth
 				}
 			}
 		}
 		if (Person.SleepsInWork != 0)
 		{
-			return HomeSpot(Person, Slot, Snapshot, bHome, Gesture, OutYaw, bOutBench);
+			return HomeSpot(Person, Slot, Snapshot, bHome, Gesture, OutYaw, bOutBench, Try);
 		}
 		if (Person.Housing == EGalSimHousing::OldCastro)
 		{
@@ -839,10 +855,10 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 					// Inside at night; by day, at the light of its door (+X of the piece), where the camera can see them.
 					const FTransform& Old = OldHouses[Person.Household % OldHouses.Num()];
 					const FVector Middle = bHome ? Old.GetLocation() : Old.TransformPosition(FVector(520.0, 0.0, 0.0));
-					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro), bHome ? 0.0 : 60.0, bHome ? 170.0 : 300.0);
+					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro, Try), bHome ? 0.0 : 60.0, bHome ? 170.0 : 300.0);
 				}
 				const FVector& End = Path->PointsCm.Last();
-				return Around(FVector2D(End.X, End.Y), End.Z, SeedOf(Person.Id, AltoDoCastro), 100.0, 1500.0);
+				return Around(FVector2D(End.X, End.Y), End.Z, SeedOf(Person.Id, AltoDoCastro, Try), 100.0, 1500.0);
 			}
 		}
 	}
@@ -854,11 +870,11 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		{
 			OutArea = Site;
 			FVector Own;
-			if (FieldLand != nullptr && FieldLand->WorkPoint(Site, Person.Household, SeedOf(Person.Id, Site), Snapshot.Date.DaysElapsed, Own))
+			if (FieldLand != nullptr && FieldLand->WorkPoint(Site, Person.Household, SeedOf(Person.Id, Site, Try), Snapshot.Date.DaysElapsed, Own))
 			{
 				return Own;
 			}
-			return Places.PointIn(*Area, SeedOf(Person.Id, Site), SiteSpreadCm);
+			return Places.PointIn(*Area, SeedOf(Person.Id, Site, Try), SiteSpreadCm);
 		}
 	}
 	// A place of the agenda with its own point or outline (croa, fuera, or a place's nearest site).
@@ -867,13 +883,13 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		if (const FLethesArea* Area = Places.Place(Now->PlaceLabel))
 		{
 			OutArea = Now->PlaceLabel;
-			return Places.PointIn(*Area, SeedOf(Person.Id, Now->PlaceLabel), SiteSpreadCm);
+			return Places.PointIn(*Area, SeedOf(Person.Id, Now->PlaceLabel, Try), SiteSpreadCm);
 		}
 	}
 	// Nothing known: somewhere on the croa.
 	if (const FLethesArea* Area = Places.Place(Croa))
 	{
-		return Places.PointIn(*Area, SeedOf(Person.Id, Croa), 2000.0);
+		return Places.PointIn(*Area, SeedOf(Person.Id, Croa, Try), 2000.0);
 	}
 	return FVector(0.0, 0.0, 24260.0);
 }
@@ -923,6 +939,7 @@ void ALethesScene::BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, c
 void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay,
 	bool bNewPhase, const FLethesPlaces& Places)
 {
+	using namespace LethesSceneRules;
 	const bool bFast = FastForward();
 	// "Until the next warning": only the sun moves (P1036); everyone is put in her place.
 	const UGalSimSubsystem* Sim = GetSim();
@@ -941,6 +958,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	}
 	TSet<int32> Seen;
 	AsleepIn.Reset();
+	TArray<FVector2D> Taken;
 	for (const FGalSimPerson& Person : Snapshot.People)
 	{
 		Seen.Add(Person.Id);
@@ -992,7 +1010,23 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		FString Object;
 		const FName Gesture = GestureFor(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object);
 		bool bBench = false;
-		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Gesture, Area, Yaw, bBench);
+		FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Gesture, Area, Yaw, bBench, 0);
+		TOptional<float> Turned = Yaw;
+		double Room = RoomAt(Taken, Target);
+		for (int32 Try = 1; Try <= SpotTries && Room < ElbowCm; ++Try)
+		{
+			// Somebody is there: another corner of the same place (at the fire and on the bed there is only hers).
+			const FVector Other = TargetOf(Person, Slot, bHome, Snapshot, Places, Gesture, Area, Yaw, bBench, Try);
+			const double OtherRoom = RoomAt(Taken, Other);
+			if (OtherRoom > Room)
+			{
+				Target = Other;
+				Room = OtherRoom;
+				Turned = Yaw;
+			}
+		}
+		Yaw = Turned;
+		Taken.Add(FVector2D(Target.X, Target.Y));
 		Actor->SetFacing(Yaw);
 		Actor->SetGesture(AnimationFor(Gesture, bBench));
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.

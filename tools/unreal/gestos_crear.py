@@ -40,18 +40,18 @@ GESTURES = {
         (0.0, dict(p=(1.5, -4, 91), pt=8, s=16, h=10, L=(13, 20, 128), R=(-13, 20, 128), Le=(0.6, 0, -1), Re=(-0.6, 0, -1))),
         (0.5, dict(p=(-1.5, -4, 90), pt=9, s=18, h=8, L=(13, 21, 126), R=(-13, 21, 126), Le=(0.6, 0, -1), Re=(-0.6, 0, -1)))]),
     "cavar": (2.1, dict(STAND, l=(17, 16, 9), r=(-17, -12, 9)), [
-        (0.0, dict(p=(0, 0, 90), pt=4, s=0, h=8, R=(-6, 34, 134), L=(6, 24, 112), Re=(-1, -0.3, -0.4), Le=(1, -0.3, -0.4), Rh=35, Lh=20)),
-        (0.3, dict(p=(0, -10, 80), pt=30, s=30, h=42, R=(-5, 60, 68), L=(7, 44, 62), Re=(-1, -0.2, 0.2), Le=(1, -0.2, 0.2), Rh=-30, Lh=-20)),
-        (0.5, dict(p=(0, -12, 80), pt=28, s=26, h=40, R=(-5, 46, 66), L=(7, 32, 62), Re=(-1, -0.2, 0.2), Le=(1, -0.2, 0.2), Rh=-15, Lh=-15))]),
+        (0.0, dict(p=(0, 0, 90), pt=4, s=0, h=8, R=(-3, 36, 134), L=(3, 22, 112), Re=(-1, -0.3, -0.4), Le=(1, -0.3, -0.4), Rh=35, Lh=20)),
+        (0.3, dict(p=(0, -10, 80), pt=30, s=30, h=42, R=(-3, 47, 63), L=(3, 31, 81), Re=(-1, -0.2, 0.2), Le=(1, -0.2, 0.2), Rh=-10, Lh=-10)),
+        (0.5, dict(p=(0, -12, 80), pt=28, s=26, h=40, R=(-3, 42, 64), L=(3, 27, 82), Re=(-1, -0.2, 0.2), Le=(1, -0.2, 0.2), Rh=-10, Lh=-10))]),
     "segar": (1.9, dict(STOOP, p=(0, -24, 74), pt=46, s=34, h=52, l=(18, 14, 9), r=(-18, -10, 9)), [
         (0.0, dict(L=(12, 48, 46), R=(-34, 40, 44), sy=-10, Lh=-10)),
         (0.45, dict(L=(12, 46, 46), R=(-4, 42, 44), sy=8, Lh=-10)),
         (0.7, dict(L=(26, 36, 56), R=(-16, 40, 52), sy=4, Lh=-10))]),
     "cortar_lena": (2.2, dict(STAND, l=(20, 10, 9), r=(-20, -4, 9)), [
-        (0.0, dict(p=(0, 2, 91), pt=-4, s=-4, h=6, R=(-6, 6, 182), L=(6, 6, 174), Re=(-1, 0.6, 0.2), Le=(1, 0.6, 0.2), Rh=50, Lh=30)),
-        (0.28, dict(p=(0, -14, 76), pt=32, s=30, h=44, R=(-4, 60, 66), L=(6, 48, 60), Re=(-1, -0.2, 0), Le=(1, -0.2, 0), Rh=-25)),
-        (0.45, dict(p=(0, -14, 77), pt=30, s=30, h=44, R=(-4, 58, 67), L=(6, 46, 61), Re=(-1, -0.2, 0), Le=(1, -0.2, 0), Rh=-25)),
-        (0.7, dict(p=(0, -6, 86), pt=12, s=10, h=20, R=(-8, 44, 108), L=(8, 36, 98), Re=(-1, -0.2, -0.3), Le=(1, -0.2, -0.3)))]),
+        (0.0, dict(p=(0, 2, 91), pt=-4, s=-4, h=6, R=(-3, 2, 180), L=(4, 16, 164), Re=(-1, 0.6, 0.2), Le=(1, 0.6, 0.2), Rh=40, Lh=30)),
+        (0.28, dict(p=(0, -14, 76), pt=32, s=30, h=44, R=(-3, 53, 63), L=(3, 37, 76), Re=(-1, -0.2, 0), Le=(1, -0.2, 0), Rh=-10)),
+        (0.45, dict(p=(0, -14, 77), pt=30, s=30, h=44, R=(-3, 51, 64), L=(3, 35, 77), Re=(-1, -0.2, 0), Le=(1, -0.2, 0), Rh=-10)),
+        (0.7, dict(p=(0, -6, 86), pt=12, s=10, h=20, R=(-4, 46, 114), L=(4, 34, 100), Re=(-1, -0.2, -0.3), Le=(1, -0.2, -0.3)))]),
     "sentarse_fuego": (6.0, SEAT, [
         (0.0, dict()),
         (0.4, dict(s=28, h=16, hy=10)),
@@ -85,6 +85,10 @@ GESTURES = {
         (0.0, dict()),
         (0.45, dict(L=(9, 17, 104), R=(-9, 18, 98), s=5))]),
 }
+
+# Those that hold a handle, and with which hands: the fingers close on it.
+HOLDING = {"cavar": "lr", "cortar_lena": "lr", "segar": "r", "cuidar_ganado": "r", "moler": "lr"}
+CLOSED = {"thumb": 22.0, "index": 48.0, "middle": 52.0, "ring": 54.0, "pinky": 54.0}
 
 PARENTS = {"pelvis": "root", "spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "spine_04": "spine_03",
            "spine_05": "spine_04", "neck_01": "spine_05", "neck_02": "neck_01", "head": "neck_02"}
@@ -241,6 +245,19 @@ def pose_at(base, keys, moment):
     return out
 
 
+def closing(chain, degrees):
+    """The axis of a finger (local place and rotation of its three bones) that takes its tip nearest the hand: it was a
+    little bent already, so that is closing it and not bending it back."""
+    def tip(axis):
+        place, turned = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0, 1.0)
+        for local_place, local_turn in chain:
+            place = add(place, rotate(turned, local_place))
+            turned = qmul(turned, qmul(local_turn, about(axis, degrees)))
+        return math.sqrt(dot(place, place))
+    axes = [tuple(sign if i == k else 0.0 for i in range(3)) for k in range(3) for sign in (1.0, -1.0)]
+    return min(axes, key=tip)
+
+
 def frames(rest, name):
     seconds, base, keys = GESTURES[name]
     count = int(round(seconds * FPS))
@@ -268,6 +285,15 @@ def make():
     fingers = ("thumb", "index", "middle", "ring", "pinky")
     others = {bone: read(ext.get_bone_pose(now, bone, spaces.LOCAL) if bone.startswith(fingers) else ext.get_ref_bone_pose(now, bone, spaces.LOCAL))
               for bone in bones if bone not in PARENTS}
+    closed = {}
+    for side in "lr":
+        for finger, degrees in CLOSED.items():
+            chain = ["%s_0%d_%s" % (finger, step, side) for step in (1, 2, 3)]
+            if all(bone in others for bone in chain):
+                axis = closing([others[bone] for bone in chain], degrees)
+                for bone in chain:
+                    closed[bone] = (others[bone][0], qmul(others[bone][1], about(axis, degrees)))
+    unreal.log("Cabanas: %d huesos de los dedos para coger" % len(closed))
     unreal.EditorAssetLibrary.make_directory(FOLDER)
     for name, (seconds, _base, _keys) in GESTURES.items():
         path = "%s/A_Gesto_%s" % (FOLDER, name)
@@ -291,8 +317,9 @@ def make():
                     places.append(rotate(qinv(base_turn), sub(frame[bone][0], base_place)))
                     turns.append(qmul(qinv(base_turn), frame[bone][1]))
             else:
-                places = [others[bone][0]] * len(every)
-                turns = [others[bone][1]] * len(every)
+                still = closed.get(bone, others[bone]) if bone[-1] in HOLDING.get(name, "") else others[bone]
+                places = [still[0]] * len(every)
+                turns = [still[1]] * len(every)
             control.set_bone_track_keys(bone, [unreal.Vector(*p) for p in places], [unreal.Quat(*q) for q in turns], ones, False)
         control.close_bracket(False)
         unreal.EditorAssetLibrary.save_loaded_asset(anim, False)

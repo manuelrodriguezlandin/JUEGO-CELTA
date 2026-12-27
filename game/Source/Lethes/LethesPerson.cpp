@@ -196,6 +196,10 @@ namespace LethesToolRules
 	const FName Index(TEXT("index_01_r"));
 	const FName Middle(TEXT("middle_01_r"));
 	const FName Little(TEXT("pinky_01_r"));
+	const FName LeftHand(TEXT("hand_l"));
+	const FName LeftMiddle(TEXT("middle_01_l"));
+	const TCHAR* const Hoe = TEXT("SM_Herr_Azada");
+	const TCHAR* const Axe = TEXT("SM_Herr_Hacha");
 	const FName GripSocket(TEXT("Agarre_D"));
 	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
 	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
@@ -243,6 +247,37 @@ void ALethesPerson::PlaceTool()
 	FTransform Held = Grip.Inverse() * PalmGrip();
 	Held.SetScale3D(FVector(1.0 / Scale));
 	Tool->SetRelativeTransform(Held);
+}
+
+void ALethesPerson::AimTool()
+{
+	// The hoe and the axe go through both palms while they work: the left hand behind, near the end of the handle
+	// (+Z of the piece along it, +X its edge). At rest they hang from the right one.
+	using namespace LethesToolRules;
+	const bool bBoth = Tool != nullptr && Tool->GetStaticMesh() != nullptr && (ToolName == Hoe || ToolName == Axe) && IsAtTask();
+	if (!bBoth)
+	{
+		if (bToolAimed)
+		{
+			bToolAimed = false;
+			PlaceTool();
+		}
+		return;
+	}
+	const auto Palm = [this](FName HandBone, FName Finger)
+	{
+		return FMath::Lerp(Mesh->GetSocketLocation(HandBone), Mesh->GetSocketLocation(Finger), 0.85);
+	};
+	const FVector Rear = Palm(LeftHand, LeftMiddle);
+	const FVector Along = (Palm(Hand, Middle) - Rear).GetSafeNormal();
+	const FVector Ahead = GetActorForwardVector();
+	const FVector Edge = Ahead * Along.Z - FVector::UpVector * (Along | Ahead); // upright, ahead; lying ahead, down
+	if (Along.IsNearlyZero() || Edge.IsNearlyZero())
+	{
+		return;
+	}
+	bToolAimed = true;
+	Tool->SetWorldLocationAndRotation(Rear, FRotationMatrix::MakeFromZX(Along, Edge).ToQuat());
 }
 
 void ALethesPerson::SetTool(const FString& Piece)
@@ -577,6 +612,10 @@ void ALethesPerson::Tick(float DeltaSeconds)
 	if (bGone != IsHidden())
 	{
 		SetActorHiddenInGame(bGone);
+	}
+	if (!bGone)
+	{
+		AimTool();
 	}
 	if (bPaused || bLed || DeltaSeconds <= 0.0f)
 	{
