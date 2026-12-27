@@ -617,7 +617,7 @@
     "publicada": "2026-02-27"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.8 (paquete, sin selector de calidad)", "carpeta": "Content/Megaplant_Library/Tree_English_Oak"}
   },
   {
    "n": 19,
