@@ -244,7 +244,23 @@ if(GALSIM_BUILD_TESTS)
     ${PROJECT_SOURCE_DIR}/third_party/doctest)
   target_link_libraries(galsim_tests PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_tests PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
-  add_test(NAME galsim_tests COMMAND galsim_tests)
+  # galsim_tests runs in ctest as GALSIM_TEST_SHARDS shards by doctest index,
+  # so that they run in parallel (ADR 0096); galsim_tests_shards checks that
+  # they cover every case exactly once. All carry the label "unidad".
+  set(GALSIM_TEST_SHARDS 48)
+  math(EXPR galsim_last_shard "${GALSIM_TEST_SHARDS} - 1")
+  foreach(shard RANGE ${galsim_last_shard})
+    add_test(NAME galsim_tests_${shard}
+             COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:galsim_tests>
+                     -DSHARD=${shard} -DSHARDS=${GALSIM_TEST_SHARDS}
+                     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/shard.cmake)
+    set_tests_properties(galsim_tests_${shard} PROPERTIES LABELS unidad)
+  endforeach()
+  add_test(NAME galsim_tests_shards
+           COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:galsim_tests>
+                   -DSHARDS=${GALSIM_TEST_SHARDS} -DCHECK=1
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/shard.cmake)
+  set_tests_properties(galsim_tests_shards PROPERTIES LABELS unidad)
 
   # The public C interface used from plain C11, as a foreign front-end would.
   # Linked as C++ so that the core's C++ runtime comes along.

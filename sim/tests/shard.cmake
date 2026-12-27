@@ -1,0 +1,85 @@
+# Runs one shard of galsim_tests (ADR 0096), or checks that the shards cover
+# every test case exactly once.
+#   cmake -DEXE=<galsim_tests> -DSHARD=<k> -DSHARDS=<n> -P shard.cmake
+#   cmake -DEXE=<galsim_tests> -DSHARDS=<n> -DCHECK=1 -P shard.cmake
+# Shard k (0-based) runs the cases with doctest index (default "file" order)
+# floor(k*T/n)+1 .. floor((k+1)*T/n), T counted at run time, so a new case
+# always lands in some shard. The last shard goes without --last.
+
+function(count_cases out)
+  execute_process(COMMAND "${EXE}" --count ${ARGN}
+                  OUTPUT_VARIABLE text RESULT_VARIABLE rc)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "galsim_tests --count failed (${rc})")
+  endif()
+  string(REGEX MATCH "current filters: ([0-9]+)" _ "${text}")
+  if(NOT CMAKE_MATCH_1)
+    if(text MATCHES "current filters: 0")
+      set(${out} 0 PARENT_SCOPE)
+      return()
+    endif()
+    message(FATAL_ERROR "cannot read the case count:\n${text}")
+  endif()
+  set(${out} ${CMAKE_MATCH_1} PARENT_SCOPE)
+endfunction()
+
+# --count ignores --first/--last, --list-test-cases does not.
+function(list_cases out)
+  execute_process(COMMAND "${EXE}" --list-test-cases ${ARGN}
+                  OUTPUT_VARIABLE text RESULT_VARIABLE rc)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "galsim_tests --list-test-cases failed (${rc})")
+  endif()
+  string(REGEX REPLACE "\\[doctest\\][^\n]*\n" "" text "${text}")
+  string(REGEX REPLACE "=+\n" "" text "${text}")
+  # Count lines, not list items: case names may hold ";".
+  string(REGEX REPLACE "\n\n+" "\n" text "\n${text}")
+  string(REGEX REPLACE "[^\n]" "" text "${text}")
+  string(LENGTH "${text}" n)
+  math(EXPR n "${n} - 1")
+  set(${out} ${n} PARENT_SCOPE)
+endfunction()
+
+function(shard_range k total out_first out_last)
+  math(EXPR first "${k} * ${total} / ${SHARDS} + 1")
+  math(EXPR last "(${k} + 1) * ${total} / ${SHARDS}")
+  set(${out_first} ${first} PARENT_SCOPE)
+  set(${out_last} ${last} PARENT_SCOPE)
+endfunction()
+
+count_cases(total)
+math(EXPR last_shard "${SHARDS} - 1")
+
+if(CHECK)
+  list_cases(listed)
+  if(NOT listed EQUAL total)
+    message(FATAL_ERROR "--list-test-cases gives ${listed}, --count ${total}")
+  endif()
+  set(sum 0)
+  foreach(k RANGE ${last_shard})
+    shard_range(${k} ${total} first last)
+    if(k EQUAL last_shard)
+      list_cases(n --first=${first})
+    else()
+      list_cases(n --first=${first} --last=${last})
+    endif()
+    math(EXPR sum "${sum} + ${n}")
+    message(STATUS "shard ${k}: cases ${first}-${last}, ${n}")
+  endforeach()
+  if(NOT sum EQUAL total)
+    message(FATAL_ERROR "shards run ${sum} cases, galsim_tests has ${total}")
+  endif()
+  message(STATUS "shards cover all ${total} cases")
+  return()
+endif()
+
+shard_range(${SHARD} ${total} first last)
+if(SHARD EQUAL last_shard)
+  set(range --first=${first})
+else()
+  set(range --first=${first} --last=${last})
+endif()
+execute_process(COMMAND "${EXE}" ${range} RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "shard ${SHARD} (cases ${first}-${last}) failed (${rc})")
+endif()
