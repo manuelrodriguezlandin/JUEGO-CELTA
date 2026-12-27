@@ -32,7 +32,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
      1. **§1**, si falta algo de la instalación: `tools\unreal\instalar_portatil.ps1` es repetible y no toca lo que ya está. Si Unreal no está instalado aún, para y díselo al director (lo instala él desde el lanzador de Epic, §1.1 paso 6).
      2. **§3.1**: núcleo con el preset `unreal` (desde *Developer PowerShell for VS 2026*), `ctest -LE lento`, `validar_unreal.py` y el coste del núcleo en este portátil (`galsim_bench`). Cambia `UE_5.8` por la versión instalada.
      3. **§3.11**: en el portátil, el modo portátil (`-Portatil`; comprueba la lógica, no mide); la medida en baja, media y alta, en el PC del hermano. Apunta la tarjeta, la línea `RHI:`, las cifras y la captura.
-     4. **§3.12 a §3.34, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
+     4. **§3.12 a §3.37, en orden**: cada una dice qué buscar. Compila el editor una vez (`primera.ps1` lo hace) y prueba lo que puedas sin el director; lo que necesite sus ojos (sonido, vistas), déjalo listo en una lista corta para enseñárselo de una vez.
      5. **§4** (las fuentes que la nube no puede abrir, para Iria) y **§7** (arte).
      6. **§10** (Megascans, Megaplants y MetaHuman; 0095): tras la escena entera de 60 a. §10.2 va antes de que el director añada las fichas (§10.1).
   3. Apunta el resultado en la tarea: qué salió, cifras y rutas de las capturas.
@@ -1239,6 +1239,31 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae `galsim_
 1. **Que compile** el plugin: `GalSimTypes.h` (`FGalSimSitePlot`, `FGalSimSitesView`), `GalSimWorker` (`PublishSites`) y `GalSimSubsystem` (`GetSites`).
 2. En el primer día, `GetSites().Houses` trae las casas de la fundación y `Plots` sus solares (28 por casa en Castrolandín); un día después, vacío. El tiempo de lectura de la foto (`GetLastReadMilliseconds`) sube solo ese día.
 3. Apunta el resultado en una rama `claude/pc-colocar`.
+
+### 3.37 ⏳ La ropa provisional sobre el maniquí: túnica y sayo, vestido y manto, túnica de niño (U2a, `arte/demo-arte.md` punto 5 y §2.11; Xoán, 27-12-2026; rama `claude/xoan-ropa-maniqui`)
+
+**Qué es:** seis prendas propias hechas en la nube (`tools/render/ropa_maniqui.py` → `game/Fuentes/Ropa/`, 6 FBX en cm y su manifiesto) para que la gente deje de ser maniquí pintado: `Tunica_H` y `Sayo_H` (ellos desde los 14), `Vestido_M` y `Manto_M` (ellas desde los 14), `Tunica_Nino` y `Tunica_Nina`. Cada persona lleva las suyas como **seguidoras del cuerpo** (`SetLeaderPoseComponent`): no tienen animación propia y se mueven con el andar, el estar y los gestos del maniquí. El color, los dibujos (bandas, cuadros o cenefa) y lo gastado no van en la malla: los pinta el material `M_Lethes_Ropa` y los elige `ALethesPerson` por sexo, edad y casa (`LethesPersonClothes.cpp`; las mujeres de una casa tejen el mismo dibujo, y lo lleva más o menos la mitad). Render de la nube: `docs/capturas/render/ropa-maniqui.jpg`; lámina para Iria: `docs/capturas/render/ropa-maniqui-lamina.jpg`.
+
+**Cómo encaja sin el maniquí en la nube:** cada prenda está hecha sobre un cuerpo sustituto (MakeHuman, CC0) de la altura del maniquí (180 cm Manny; 170 Quinn, **sin medir**) en la pose A. El manifiesto lleva las articulaciones de ese cuerpo; `tools/unreal/ropa_crear.py` lee las de verdad de `SKM_Manny_Simple` y `SKM_Quinn_Simple` y **mueve cada vértice de unas a otras** (`tools/unreal/ropa_ajuste.py`, el mismo código que se prueba en la nube con `--comprobar`). Después copia los pesos del cuerpo (Geometry Script), aplica las reglas del manifiesto (la falda no se abre entre las piernas; el sayo y el manto siguen los hombros y solo a medias el antebrazo) y crea `/Game/Castro/Ropa/SKM_Ropa_<prenda>` sobre el esqueleto del maniquí, con 3 LOD por reducción (100, 40 y 15 %) y **sin Nanite** (0090). Presupuesto (0097, unas 55 personas): ≤ 4 500 triángulos por persona en LOD0 (hoy 4 306 ellos y 4 414 ellas), unos 650 en LOD2.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, con la rama ya junta):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\maniqui.ps1            # si aún no está el maniquí
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Gente  # el material del cuerpo (ya hecho el 26-12)
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Ropa   # la ropa: unos minutos
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 120
+```
+Hay que **compilar el editor** (`primera.ps1` lo hace): cambian `LethesPerson.h/.cpp`, `LethesScene.cpp` y el archivo nuevo `LethesPersonClothes.cpp`. El `.uproject` activa ahora **GeometryScripting** (complemento del motor; lo necesita `ropa_crear.py`).
+
+**Qué mirar:**
+1. **La línea de `-Solo Ropa`:** `CABANAS: OK 6 prendas en /Game/Castro/Ropa (pesos transferidos; LOD 3,3,3,3,3,3)`. Antes, en el registro, `Ropa: SKM_Manny_Simple, N huesos; las articulaciones del sustituto difieren hasta X cm`: apunta X (si pasa de unos 8 cm, el cuerpo sustituto está lejos y conviene rehacer las prendas con las medidas de verdad). Deja también **`game/Fuentes/Ropa/esqueleto_pc.json`** (la pose de referencia de los dos maniquíes, solo números): **súbelo** en la rama, que con él afino la ropa en la nube.
+2. **Si falla:** cada llamada de Geometry Script se busca por su nombre y el registro dice cuál no existe en la 5.9 (`Geometry Script sin …`). Si es `transfer_bone_weights_from_mesh`, la ropa sale igual con pesos por distancia a los huesos («pesos por huesos» en la línea). Si es `create_new_skeletal_mesh_asset_from_mesh` u otra imprescindible, apunta el nombre exacto que tenga en la 5.9 (en el editor, `dir(unreal.GeometryScript_…)`), o deja solo `esqueleto_pc.json` subido: con él hago en la nube FBX ya pesados sobre ese esqueleto (plan B, media jornada mía).
+3. **En el juego** (`-Portatil`, y si se puede una captura en el plano B, la croa a pie): nadie en blanco ni con «pantalón» pintado; ellos con túnica a la rodilla y sayo oscuro abierto por la derecha; ellas con vestido a media pierna y manto; los niños con túnica clara. Que la ropa **no se despegue** del cuerpo al andar ni al hacer gestos (moler de rodillas y segar son los peores: la falda de ellas puede atravesar el muslo, y es lo esperable sin tela simulada); que las manos no rompan el sayo a cada paso; que **los fundidos lejanos** (P1036) funden también la ropa; que de noche, dentro de casa, no quede ropa sin persona.
+4. **El coste:** la línea `JUEGO: OK` con 27 personas vestidas frente a la del 26-12 sin ropa. Si sube más de 2 ms, apúntalo.
+5. **Qué falta:** la cara, el pelo y la ropa definitiva (MetaHuman, U2b–U4); calzado (de momento descalzos, como pide la biblia para el trabajo de verano); quitar el sayo o el manto en verano al trabajar; el manto sobre la cabeza de las mayores y con lluvia; las criaturas de pecho en un paño (hoy, túnica de niño en pequeño).
+
+**Para Antía:** `ALethesPerson::Dress` y su paleta pasan de `LethesPerson.cpp` a `LethesPersonClothes.cpp`, sin cambiar lo que pintan cuando no hay ropa importada. Dos componentes nuevos (`Under`, `Over`) colgados de `Mesh`, con `bUseBoundsFromLeaderPoseComponent`; `SetFade` los funde también, y `SetHousehold` (lo llama la escena con `Person.Household` al nacer el actor y cada día) vuelve a vestir si cambia la casa. Las firmas por comprobar van con «PC: comprobar firma».
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

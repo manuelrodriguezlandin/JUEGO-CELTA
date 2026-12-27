@@ -144,8 +144,13 @@ public:
 	static const FName FadeParameter;
 
 	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
-	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
+	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes. With the provisional
+	// clothes imported (cabanas.ps1 -Solo Ropa, docs/tareas-pc.md 3.37), she wears them (LethesPersonClothes.cpp).
 	void Dress(int32 AgeYears);
+
+	// Her house (FGalSimPerson::Household; 0 not known): the women of a house weave the same pattern. Dresses her again
+	// when it changes.
+	void SetHousehold(int32 InHousehold);
 
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
@@ -203,6 +208,17 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Mesh;
 
+	// The provisional clothes, followers of Mesh: the tunic or the dress, and the sayo or the mantle (none on children).
+	UPROPERTY(VisibleAnywhere, Category = "Lethes")
+	TObjectPtr<USkeletalMeshComponent> Under;
+
+	UPROPERTY(VisibleAnywhere, Category = "Lethes")
+	TObjectPtr<USkeletalMeshComponent> Over;
+
+	// Puts on the garments of her sex, age and house; false if they are not imported (then the body is painted). Gives
+	// the colour of the garment underneath and its hem (cm of the mannequin at rest), for the paint of the body.
+	bool PutOnClothes(int32 AgeYears, FLinearColor& OutUnder, float& OutHemCm);
+
 	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
 	// it into the palm ("agarres_convenio" of the manifest of the tools).
 	FTransform PalmGrip() const;
@@ -231,6 +247,7 @@ private:
 	TObjectPtr<UAnimSequence> Playing;
 
 	int32 DressedAge = -1;
+	int32 Household = 0;
 	int32 PersonId = 0;
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;
