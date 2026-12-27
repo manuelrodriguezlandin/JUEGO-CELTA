@@ -198,3 +198,7 @@ Antía, 27-12. `boda_fuera_anio` baja de 0,3 a **0,15** (`data/vecinos.json`, co
 **El caso «se ve» `boda`** (semilla 8) sigue dando su escena con 0,15: no cambia.
 
 **Huellas:** ninguna cambia (todas las de ctest corren sin bodas o sin vecinos); solo la comprobación del dato en `test_weddings.cpp` (0,3 → 0,15).
+
+### Castrovite a 0,2 (Breogán, 27-12; P1786)
+
+Con las bodas a 0,15, CF18b daba 0,48 % (por debajo del 0,5 %). Con `peso_boda` de Castrovite a 0,2, en 100 × 50 (`--bodas --convite 0`): CF18 0,097 al año; CF18b 16 de 3 092 = 0,52 % (Wilson 0,32–0,84 %), los cuatro cercanos 97 %; GF10 +21,7 %; crecimiento de fuera junto +40,0 %; H1.4 96, 99, 100 y 99 de 100 en los cuatro casos. Todo cumple.

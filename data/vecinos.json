@@ -234,7 +234,7 @@
       "lindes": false,
       "fuego": "no",
       "peso_mediar": 0,
-      "peso_boda": 0.15,
+      "peso_boda": 0.2,
       "certeza": "consenso",
       "fuentes": [
         "fernandez_cortizo_2004",
