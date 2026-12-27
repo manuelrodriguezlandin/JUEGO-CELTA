@@ -44,7 +44,10 @@
 //    of stage 3b (P761, until stage 4, which brings it back to <= 9 of 300),
 //    judged on >= 300 games, the four species: <= 5 % of the games < 25 %,
 //    mean >= 60 % and none < 10 %; with fewer games, only a warning above
-//    8 % below 25 % (never red). W1 and W2 are
+//    8 % below 25 % (never red). P1661: an undone castro (at the end under
+//    half the consumption units of the founding, with a house gone by a
+//    conflict) is out of «none < 10 %», listed with its seed, but counts in
+//    the mean and in «<= 9 of 300»; more than 3 of 300 warns. W1 and W2 are
 //    galsim_conflict_criteria --anios 50 --comprobar.
 //  - G8 (P694): without neighbours, heads per mouth at the end between 80 %
 //    and 130 % of the level (mean of the games).
@@ -138,6 +141,12 @@ struct Game {
     double other = 0;        // change on any other day (0 without neighbours)
     double per_mouth = 0;    // weighted heads per unit at the end / weighted level
     bool empty = false;      // nobody left at the end
+    // P1661: a castro undone, at the end under half the consumption units of the founding and at
+    // least one house gone by a conflict (out of «none < 10 %» of G7, listed with its seed).
+    double start_units = 0;
+    double end_units = 0;
+    std::int32_t conflict_exits = 0;  // days with a move out by a conflict
+    bool undone() const { return !empty && conflict_exits > 0 && end_units < 0.5 * start_units; }
     HerdLedger ledger;
     std::vector<double> by_decade;
     // G1: log of the herd factor of each species on the clean herd days, in
@@ -217,6 +226,13 @@ std::array<double, kS> to_level(const std::vector<HouseFood>& houses, const Food
     return out;
 }
 
+double units_of(const std::vector<HouseFood>& houses, const FoodSystem& food, SettlementId castro) {
+    const double unit = static_cast<double>(food.unit_kcal(castro));
+    double units = 0;
+    for (const HouseFood& h : houses) units += unit > 0 ? static_cast<double>(h.need_day) / unit : 0.0;
+    return units;
+}
+
 double weighted_to_level(const std::vector<HouseFood>& houses, const FoodSystem& food, SettlementId castro) {
     const std::array<Fixed, kS> level = food.herd_level(castro);
     const double unit = static_cast<double>(food.unit_kcal(castro));
@@ -260,6 +276,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     std::vector<HouseFood> before = food.houses(world, castro);
     double prev = weight(before);
     g.start = prev;
+    g.start_units = units_of(before, food, castro);
     g.start_species = species(before);
     g.by_decade.push_back(prev);
     const std::int64_t start_day = world.days_elapsed();
@@ -351,6 +368,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
             if (e.kind == event_kind::kMove && event_kind::move_origin(e.value) == castro &&
                 event_kind::move_reason_of(e.value) == event_kind::move_reason::kConflict) {
                 g.back_since_autumn = static_cast<std::uint8_t>((1U << kS) - 1U);
+                g.conflict_exits += conflict_left ? 0 : 1;
                 conflict_left = true;
             }
             if (e.kind == event_kind::kCompensationPaid) {
@@ -491,6 +509,7 @@ bool play(std::uint64_t seed, std::int32_t years, Mode mode, Game& g) {
     g.per_mouth = weighted_to_level(last, food, castro);
     g.species_per_mouth = to_level(last, food, castro);
     g.empty = last.empty();
+    g.end_units = units_of(last, food, castro);
     if (const HerdLedger* l = food.herd_ledger(castro); l != nullptr) g.ledger = *l;
     return true;
 }
@@ -867,8 +886,20 @@ int main(int argc, char** argv) {
         std::printf("  W1 y W2 a %d años: galsim_conflict_criteria --anios %d --comprobar\n", years, years);
         // G7 (P706): per species and per mouth, the games left empty apart.
         std::size_t empty = 0;
-        for (const Game& g : games) empty += g.empty ? 1U : 0U;
-        std::printf("  por boca, %% del nivel al final (media · la peor · partidas < 25 %%; %zu vacías aparte):", empty);
+        std::size_t undone = 0;
+        std::string undone_list;
+        for (const Game& g : games) {
+            empty += g.empty ? 1U : 0U;
+            if (g.undone()) {
+                ++undone;
+                char buf[96];
+                std::snprintf(buf, sizeof buf, " %llu (%.1f -> %.1f unidades)", static_cast<unsigned long long>(g.seed), g.start_units,
+                              g.end_units);
+                undone_list += buf;
+            }
+        }
+        std::printf("  por boca, %% del nivel al final (media · la peor sin deshechos · partidas < 25 %%; %zu vacías aparte, "
+                    "%zu deshechos fuera de «ninguna < 10 %%», P1661):", empty, undone);
         for (std::size_t k = 0; k < kS; ++k) {
             double mean = 0;
             double low = 1e9;
@@ -879,7 +910,8 @@ int main(int argc, char** argv) {
                 if (g.empty) continue;
                 const double v = g.species_per_mouth[k];
                 mean += v;
-                if (v < low) {
+                // P1661: an undone castro counts in the mean and in «<= 9 of 300», not in «none < 10 %».
+                if (v < low && !g.undone()) {
                     low = v;
                     low_seed = g.seed;
                 }
@@ -899,7 +931,7 @@ int main(int argc, char** argv) {
                 if (n >= 300) {
                     verdicts.emplace_back(std::string("G7 ") + kNames[k] +
                                               " por boca con vecinos y persecución (<= 9 de 300 partidas < 25 %, media >= 60 %, "
-                                              "ninguna < 10 %)",
+                                              "ninguna < 10 % sin los castros deshechos, P1661)",
                                           mean >= 0.60 && low >= 0.10 &&
                                               static_cast<double>(under) <= 0.03 * static_cast<double>(n));
                 } else if (static_cast<double>(under) > 0.03 * static_cast<double>(n)) {
@@ -916,6 +948,13 @@ int main(int argc, char** argv) {
             }
         }
         std::printf("\n");
+        // P1661: the undone castros with their seed; more than 3 of 300 is a matter of the conflicts.
+        std::printf("  castros deshechos (al final < 50 %% de las unidades de consumo de la fundación y alguna casa ida por un "
+                    "conflicto; semilla, unidades):%s%s\n", undone_list.empty() ? " ninguno" : "", undone_list.c_str());
+        if (!g_no_conflicts && static_cast<double>(undone) > 0.01 * static_cast<double>(games.size())) {
+            g7.push_back("AVISO G7: " + std::to_string(undone) + " castros deshechos de " + std::to_string(games.size()) +
+                         " (más de 3 de 300: es de los conflictos, no del ganado; P1661)");
+        }
         // The games below 25 % (seed, species) and what the houses that left
         // by a conflict took out (P729), to tell the thefts from the exits.
         std::printf("  partidas < 25 %% (semilla: especie y cabezas sacadas por casas que se fueron por un conflicto):");

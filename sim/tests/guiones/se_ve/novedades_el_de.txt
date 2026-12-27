@@ -1,4 +1,5 @@
-# N1 (QA mesa-fuera, segunda vuelta; semilla 8, El común, julio-agosto de 287): en una lista de casas, quien
+# N1 (QA mesa-fuera, segunda vuelta; semilla 7 desde los datos de P1632–P1638, antes la 8, El común; la lista
+# de la comida que no llega en lugar de la de la simiente, que con estos datos no sale): en una lista de casas, quien
 # lleva «el de …» va el último y con «de» repetido; el inciso se cierra con coma.
 meta 1
 zona sugerir

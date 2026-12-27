@@ -1024,10 +1024,10 @@
       "id": "parte_respiratoria_50",
       "tipo": "parametro",
       "unidad": "proporcion",
-      "valor": 0.22,
+      "valor": 0.18,
       "certeza": "equilibrio",
       "documento": "docs/diseno/necesidades-y-persona-contrato.md",
-      "nota": "De edad_madura a edad_vieja (§28.2)."
+      "nota": "De edad_madura a edad_vieja (§28.2). P1665: 0,22 → 0,18, lo medido con 40 castros con viejos y los datos de P1632–P1638 (método de P415: S7 da 18 % en el tramo; S8 estaba en −6,3 %)."
     },
     {
       "id": "parte_respiratoria_65",

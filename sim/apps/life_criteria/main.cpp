@@ -1236,6 +1236,47 @@ int main(int argc, char** argv) {
         const bool ep = ep_births > 0 && ep_yo == ep_births && ep_cut == ep_births && ep_rest == ep_births;
         std::printf("%s EP1 (100 %%)\n", ep ? "CUMPLE" : "NO CUMPLE");
         text_ok = text_ok && ep;
+        // P1662: the days of parida of every birth of the castro (6, 10 or 14 by the other adult women
+        // of her house, P1637), in the year 1 and from the year 3, the core alone (15 years: the houses grow, P1662). Shown only.
+        {
+            constexpr int kEpYears = 15;
+            std::array<std::map<std::int32_t, std::int64_t>, 3> by_year;  // year 1, year 2, from the 3rd
+            for (int seed = 1; seed <= seeds; ++seed) {
+                FoundingOptions fo;
+                fo.neighbours = played;
+                fo.conflicts = played;
+                FoundingSetup setup = create_founding(static_cast<std::uint64_t>(seed), from_bce(300), data_dir, fo);
+                if (!setup || setup.agenda == nullptr) {
+                    std::fprintf(stderr, "semilla %d: %s\n", seed, setup.error.c_str());
+                    return 1;
+                }
+                World& world = *setup.world;
+                const std::int64_t start = world.days_elapsed();
+                for (std::int64_t d = 0; d < kEpYears * kDaysPerYear; ++d) {
+                    world.step_days(1);
+                    const std::int64_t today = world.days_elapsed();
+                    for (const Event& e : world.events().between(today, today)) {
+                        if (e.kind != event_kind::kBirth || e.subject < 1) continue;
+                        const Person& baby = world.people().all()[e.subject - 1];
+                        if (baby.home != setup.founded || baby.mother == kNobody) continue;
+                        const std::int64_t year = (today - start) / kDaysPerYear;
+                        ++by_year[static_cast<std::size_t>(std::min<std::int64_t>(year, 2))][setup.agenda->lying_in_days_of(world, baby.mother)];
+                    }
+                }
+            }
+            std::printf("EP1 días de parida de cada parto del castro (P1662, %d partidas de %d años, sin juzgar):", seeds, kEpYears);
+            const char* names[3] = {"año 1", "año 2", "desde el año 3"};
+            for (std::size_t y = 0; y < 3; ++y) {
+                std::int64_t total = 0;
+                for (const auto& [days_n, n] : by_year[y]) total += n;
+                std::printf("%s %s: %lld partos", y == 0 ? "" : ";", names[y], static_cast<long long>(total));
+                for (const auto& [days_n, n] : by_year[y]) {
+                    std::printf(", %d días %lld (%.0f %%)", days_n, static_cast<long long>(n),
+                                total > 0 ? 100.0 * static_cast<double>(n) / static_cast<double>(total) : 0.0);
+                }
+            }
+            std::printf("\n");
+        }
         // NV1 (P1297-P1298): El común as galsim_texto plays it, 10 seeds x 2 years, the report of each
         // season («dia 100» stops at each eve) and of each week: the news lines out of block 1 (shown and
         // before the cut), percentile 90 <= 15 by season; none of block 1 cut.
@@ -1312,6 +1353,9 @@ int main(int argc, char** argv) {
     std::int64_t qc7_told = 0;
     std::int64_t qc7_cuts = 0;
     std::int64_t qc7_days = 0;
+    std::int64_t qc7_self = 0;                // P1666: night lines with «tu casa» on both sides
+    std::vector<std::string> qc7_self_lines;  // the first ones, with seed and day
+    std::vector<std::string> qc7_missed;      // the first events not told
     for (int seed = 1; seed <= seeds; ++seed) {
         text::GameOptions o;
         o.seed = static_cast<std::uint64_t>(seed);
@@ -1365,16 +1409,50 @@ int main(int argc, char** argv) {
                 ++qc7_events;
                 // A line in two parts («…\n…», Q16) is said in one at night: its parts with a space.
                 for (char& c : line) c = c == '\n' ? ' ' : c;
-                qc7_told += night.find(line) != std::string::npos || out.str().find(line) != std::string::npos ? 1 : 0;
+                // P1666: the night tells it in Una vida's form, «cuando fuisteis» if the led person went
+                // with the party; the line here is read after the day, without the copy («fueron»).
+                std::string ours_form = line;
+                if (const std::size_t at = ours_form.find("cuando fueron "); at != std::string::npos) {
+                    ours_form.replace(at, 14, "cuando fuisteis ");
+                }
+                const auto told = [&](const std::string& l) {
+                    return night.find(l) != std::string::npos || out.str().find(l) != std::string::npos;
+                };
+                const bool said = told(line) || (ours_form != line && told(ours_form));
+                qc7_told += said ? 1 : 0;
+                if (!said && qc7_missed.size() < 10) {
+                    qc7_missed.push_back("semilla " + std::to_string(seed) + ", día " + std::to_string(d) + ": " + line);
+                }
+            }
+            // P1666: no conflict line of the night with «tu casa» on both sides (a house never claims to itself).
+            for (std::size_t at = 0; at < night.size();) {
+                std::size_t end = night.find('\n', at);
+                if (end == std::string::npos) end = night.size();
+                const std::string l = night.substr(at, end - at);
+                at = end + 1;
+                int mine_said = 0;
+                for (std::size_t k = l.find("u casa"); k != std::string::npos; k = l.find("u casa", k + 1)) {
+                    mine_said += k > 0 && (l[k - 1] == 't' || l[k - 1] == 'T') && (k == 1 || l[k - 2] == ' ' || l[k - 2] == '\xAB') ? 1 : 0;
+                }
+                // «La casa de X y tu casa lo arreglaron…; tu casa le dio…» has another house on the other side.
+                if (mine_said < 2 || l.find("casa de ") != std::string::npos || l.find("los de ") != std::string::npos) continue;
+                ++qc7_self;
+                if (qc7_self_lines.size() < 10) {
+                    qc7_self_lines.push_back("semilla " + std::to_string(seed) + ", día " + std::to_string(d) + ": " + l);
+                }
             }
         }
     }
     const double qc7_year = qc7_days > 0 ? static_cast<double>(qc7_cuts) * kDaysPerYear / static_cast<double>(qc7_days) : 0;
-    const bool qc7_ok = qc7_told == qc7_events && qc7_year <= 3.0;
+    const bool qc7_ok = qc7_told == qc7_events && qc7_year <= 3.0 && qc7_self == 0;
     std::printf("QC7 Una vida, sucesos de conflicto de su casa contados esa noche: %lld de %lld · cortes por conflicto %.2f al año "
                 "(<= 3; %lld días) · %s\n",
                 static_cast<long long>(qc7_told), static_cast<long long>(qc7_events), qc7_year, static_cast<long long>(qc7_days),
                 qc7_ok ? "CUMPLE" : "NO CUMPLE");
+    std::printf("QC7b líneas de la noche con «tu casa» en los dos lados (P1666): %lld (0) %s\n", static_cast<long long>(qc7_self),
+                qc7_self == 0 ? "CUMPLE" : "NO CUMPLE");
+    for (const std::string& l : qc7_self_lines) std::printf("  %s\n", l.c_str());
+    for (const std::string& l : qc7_missed) std::printf("  QC7 sin contar: %s\n", l.c_str());
     std::printf("%s R1 (tope de 20; el suelo de 8 espera a los dilemas y los robos: hoy %s) · %s R2 · %s CH5 · %s CE1-CE4 · %s CH6-CH10 · %s CU1-CU2%s\n",
                 r1_ok ? "CUMPLE" : "NO CUMPLE", r1 >= 8 ? "ya llega" : "no llega", r2_ok ? "CUMPLE" : "NO CUMPLE",
                 ch5_ok ? "CUMPLE" : "NO CUMPLE", ce_ok ? "CUMPLE" : "NO CUMPLE", ch_ok ? "CUMPLE" : "NO CUMPLE",
