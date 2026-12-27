@@ -1,0 +1,5 @@
+QA regalo R3 y R13: la razón del resultado sale de la cuenta de la votación (AssemblySystem::tally); en la línea juntada solo van las casas que no dicen nada más, así que su línea y la de arriba nunca difieren.
++ Sale porque las casas que dudan se ponen de tu lado.
++ Alluquius          en contra · peso 1,0 · te escucha poco «Nos pedís más de lo que nos sobra.» «Es mucho trabajo para los brazos que tenemos.»
+- Sale porque pesan más las casas a favor que las que están en contra.
+- Tres casas (Alluquius, Burnus y Camalus)

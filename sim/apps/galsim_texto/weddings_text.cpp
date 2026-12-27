@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
@@ -40,6 +41,12 @@ std::string heads_words(std::int64_t value) {
     std::string out;
     for (std::size_t i = 0; i < parts.size(); ++i) out += (i == 0 ? "" : i + 1 == parts.size() ? " y " : ", ") + parts[i];
     return out;
+}
+
+// QA regalo B7: the decimal comma (display only).
+std::string comma(std::string text) {
+    for (char& c : text) c = c == '.' ? ',' : c;
+    return text;
 }
 
 const char* count_word(std::int64_t n) {
@@ -122,8 +129,20 @@ PersonId TextGame::wedding_house_head(const Wedding& w) const {
     }
     if (w.comes) member = w.person;
     if (member == kNobody || member > all.size() || all[member - 1].is_dead() || all[member - 1].home != castro_) return kNobody;
-    const PersonId head = house_head(member);
-    return head == w.person ? kNobody : head;
+    PersonId head = house_head(member);
+    // QA regalo B1: the house as it was before the wedding, so never named by who came
+    // (without him, as the assembly would have seen it that day).
+    if (w.comes && agenda_ != nullptr && assembly_ != nullptr) {
+        const PersonId house = agenda_->household_of(member);
+        std::vector<PersonId> members;
+        for (const PersonId id : world_.people().living()) {
+            if (id != w.partner && house != kNobody && agenda_->household_of(id) == house) members.push_back(id);
+        }
+        if (members.empty()) members.push_back(member);
+        head = assembly_->head_of(world_, members, w.day);
+        if (head == kNobody) head = member;
+    }
+    return head == w.person || head == w.partner ? kNobody : head;
 }
 
 // The news of the event 60 (Iria §18.12): block 3 one of ours, block 4 between two neighbours.
@@ -218,19 +237,22 @@ std::string TextGame::wedding_kin_line(std::uint8_t n) const {
     return line + ".";
 }
 
-// Una vida (§18.5, CF18-b): at dawn, who comes to live in her house by a wedding.
+// Una vida and «llevar» (§18.5, CF18-b): at dawn, who comes to live in her house by a wedding.
 std::vector<std::string> TextGame::wedding_dawn_lines() const {
+    if (copy_ == nullptr) return {};
+    return wedding_dawn_lines(*copy_, copy_systems_.weddings, copy_systems_.agenda, agenda_ != nullptr ? agenda_->household_of(led_) : kNobody);
+}
+
+// `before`: her house the day before (a wedding can split it: QA regalo B3).
+std::vector<std::string> TextGame::wedding_dawn_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda,
+                                                      PersonId before) const {
     std::vector<std::string> lines;
-    const WeddingsSystem* wd = copy_systems_.weddings;
-    const AgendaSystem* agenda = copy_systems_.agenda;
-    if (wd == nullptr || !wd->enabled() || agenda == nullptr || copy_ == nullptr || led_ == kNobody || neighbours_ == nullptr) {
-        return lines;
-    }
-    const World& w = *copy_;
+    if (wd == nullptr || !wd->enabled() || agenda == nullptr || led_ == kNobody || neighbours_ == nullptr) return lines;
     const PersonId mine = agenda->household_of(led_);
     for (const Wedding& x : wd->weddings()) {
         if (x.day != w.days_elapsed() || !x.comes || x.partner == kNobody || mine == kNobody) continue;
-        if (agenda->household_of(x.person) != mine && x.house != mine) continue;
+        if (x.person == led_) continue;  // the groom himself (B4, his own words: Iria)
+        if (agenda->household_of(x.person) != mine && x.house != mine && (before == kNobody || x.house != before)) continue;
         const std::string kin = herd_kin(led_, x.person);
         const std::string with = kin.empty() || kin == "pariente" || kin == "parienta" ? name_of(x.person) : "tu " + kin;
         lines.push_back("Hoy viene a vivir con vosotros " + name_of(x.partner) + ", de " +
@@ -239,15 +261,16 @@ std::vector<std::string> TextGame::wedding_dawn_lines() const {
     return lines;
 }
 
-// Una vida (§18.5, CF18-b): at night, who of her house left today by a wedding.
+// Una vida and «llevar» (§18.5, CF18-b): at night, who of her house left today by a wedding.
 std::vector<std::string> TextGame::wedding_night_lines() const {
+    if (copy_ == nullptr) return {};
+    return wedding_night_lines(*copy_, copy_systems_.weddings, copy_systems_.agenda, agenda_ != nullptr ? agenda_->household_of(led_) : kNobody);
+}
+
+std::vector<std::string> TextGame::wedding_night_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda,
+                                                       PersonId before) const {
     std::vector<std::string> lines;
-    const WeddingsSystem* wd = copy_systems_.weddings;
-    const AgendaSystem* agenda = copy_systems_.agenda;
-    if (wd == nullptr || !wd->enabled() || agenda == nullptr || copy_ == nullptr || led_ == kNobody || neighbours_ == nullptr) {
-        return lines;
-    }
-    const World& w = *copy_;
+    if (wd == nullptr || !wd->enabled() || agenda == nullptr || led_ == kNobody || neighbours_ == nullptr) return lines;
     const PersonId mine = agenda->household_of(led_);
     const std::span<const Person> all = w.people().all();
     for (const Wedding& x : wd->weddings()) {
@@ -256,7 +279,7 @@ std::vector<std::string> TextGame::wedding_night_lines() const {
         const Person& me = all[led_ - 1];
         const bool kin = p.mother == led_ || p.father == led_ || me.mother == x.person || me.father == x.person ||
                          (p.mother != kNobody && p.mother == me.mother) || (p.father != kNobody && p.father == me.father);
-        if (x.house != mine && !kin) continue;
+        if (x.house != mine && (before == kNobody || x.house != before) && !kin) continue;
         std::string line = name_of(x.person) + " se ha ido hoy con " + neighbours_->neighbours().neighbours[x.neighbour].speech +
                            ": se ha casado allí.";
         for (const Event& e : w.events().between(x.day, x.day)) {
@@ -267,6 +290,37 @@ std::vector<std::string> TextGame::wedding_night_lines() const {
         lines.push_back(line);
     }
     return lines;
+}
+
+// QA regalo B3: «dias» stops at the dawn of a wedding of her house (as a death, P1627): who comes
+// to live with her, or who of hers leaves today. Empty: no wedding of hers today. Rebuilds the copy.
+std::string TextGame::wedding_dawn_cut() {
+    if (led_ == kNobody || !rebuild_copy() || copy_ == nullptr || neighbours_ == nullptr) return {};
+    const WeddingsSystem* wd = copy_systems_.weddings;
+    const AgendaSystem* agenda = copy_systems_.agenda;
+    if (wd == nullptr || !wd->enabled() || agenda == nullptr) return {};
+    const World& w = *copy_;
+    const PersonId mine = agenda->household_of(led_);
+    const PersonId before = agenda_ != nullptr ? agenda_->household_of(led_) : kNobody;  // a wedding can split her house
+    const std::span<const Person> all = w.people().all();
+    const Person& me = all[led_ - 1];
+    const auto ours = [&](const Wedding& x) {
+        return agenda->household_of(x.person) == mine || x.house == mine || (before != kNobody && x.house == before);
+    };
+    for (const Wedding& x : wd->weddings()) {
+        if (x.day != w.days_elapsed() || x.person == led_) continue;
+        const std::string speech = neighbours_->neighbours().neighbours[x.neighbour].speech;
+        if (x.comes) {
+            if (x.partner == kNobody || mine == kNobody || !ours(x)) continue;
+            return "se casa " + name_of(x.person) + " con alguien de " + speech + ", que viene a vivir con vosotros";  // [→ IRIA]
+        }
+        const Person& p = all[x.person - 1];
+        const bool kin = p.mother == led_ || p.father == led_ || me.mother == x.person || me.father == x.person ||
+                         (p.mother != kNobody && p.mother == me.mother) || (p.father != kNobody && p.father == me.father);
+        if (!ours(x) && !kin) continue;
+        return "se casa " + name_of(x.person) + " y se va a vivir con " + speech;  // [→ IRIA]
+    }
+    return {};
 }
 
 // --pruebas «bodas» (§18.5): the weddings, who may this month and why not each single of the ages.
@@ -282,7 +336,8 @@ void TextGame::show_weddings_test(std::ostream& out) const {
     const std::vector<PersonId> houses = provisional_households(world_, agenda_->data().params, demography_, today);
     out << "Bodas con los vecinos (" << weddings_->weddings().size() << "):\n";
     for (const Wedding& w : weddings_->weddings()) {
-        const std::string date = larder_day_label(w.day) + " del año " + std::to_string((w.day - start_day_) / kDaysPerYear + 1);
+        // QA regalo B7: the date with its year (not the agricultural year).
+        const std::string date = format_date_es(date_from_days(world_.config().start_year, w.day));
         out << "  " << date << " · " << name_of(w.person) << (w.comes ? " y " + name_of(w.partner) + " (viene)" : " (se va)")
             << " · " << neighbours_->neighbours().neighbours[w.neighbour].map_name;
         if (w.overrode) out << " · " << wedding_reason_words(w, false);
@@ -295,7 +350,7 @@ void TextGame::show_weddings_test(std::ostream& out) const {
     for (std::uint8_t c = 0; c < neighbour_code::kCount; ++c) {
         const Fixed p = weddings_->weight_of(world_, c, feasts[c]);
         if (neighbours_->neighbours().neighbours[c].kind != neighbour_code::kCastro) continue;
-        out << " " << neighbours_->neighbours().neighbours[c].map_name << " " << p.to_string(2) << " (recelo "
+        out << " " << neighbours_->neighbours().neighbours[c].map_name << " " << comma(p.to_string(2)) << " (recelo "
             << weddings_->distrust_of(c) << (weddings_->life_open(c) ? ", agravio de una vida" : "") << ");";
     }
     out << "\nSolteros y viudos de la edad (este mes):\n";

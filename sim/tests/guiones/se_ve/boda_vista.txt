@@ -1,0 +1,10 @@
+# QA regalo B7 (semilla 14, --pruebas): la vista «bodas» con coma decimal y la fecha con su año.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+bodas

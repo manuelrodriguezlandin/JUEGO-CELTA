@@ -698,11 +698,17 @@ private:
     // E4a (ADR 0092, outside_text.cpp): what the castro gives out, the 115.
     bool give_out_on() const;
     std::string give_out_menu_lines() const;
+    void give_out_help(std::ostream& out) const;  // QA regalo R10
     std::string give_out_neighbour_list() const;
     std::optional<std::uint8_t> give_out_neighbour(std::string_view word) const;
     std::string give_out_speech(std::uint8_t neighbour, bool with_name) const;
     std::string give_out_amount(std::uint8_t good, std::int64_t qty, bool about) const;
     void show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostream& out) const;
+    // «faltaría una vaca», «faltarían unos 30 kg de grano»: what is missing as the difference of
+    // what is said (the target and what each house puts, rounded as they are shown; QA regalo R7, R11).
+    std::string give_out_missing(std::uint8_t good, std::int64_t target, std::span<const std::int64_t> puts) const;
+    // «Nadie puede poner una vaca: no hay de dónde.» when the plan puts nothing (QA regalo R2).
+    std::string give_out_nobody(const FoodSystem::GiveOutPlan& plan) const;
     // The words of a 115 (`words` from its id): the general ones in `rest`, the neighbour and the basket aside.
     bool parse_give_out(std::span<const std::string_view> words, std::vector<std::string_view>& rest, std::int64_t& neighbour,
                         std::int64_t& basket, std::ostream& out) const;
@@ -771,8 +777,11 @@ private:
     std::string wedding_line(const Event& e) const;  // the news of the event 60 (empty: none)
     std::string wedding_card_line(PersonId id) const;
     std::string wedding_kin_line(std::uint8_t n) const;  // «Tenemos parientes allí: …» (empty: none)
-    std::vector<std::string> wedding_dawn_lines() const;
+    std::vector<std::string> wedding_dawn_lines() const;    // of the copy (the day lived)
     std::vector<std::string> wedding_night_lines() const;
+    std::vector<std::string> wedding_dawn_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda, PersonId before) const;
+    std::vector<std::string> wedding_night_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda, PersonId before) const;
+    std::string wedding_dawn_cut();  // QA regalo B3: «dias» stops at the dawn of a wedding of her house
     void show_weddings_test(std::ostream& out) const;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]

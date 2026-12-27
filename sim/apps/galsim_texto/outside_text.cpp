@@ -17,6 +17,7 @@
 #include <string_view>
 #include <vector>
 
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
 #include "galsim/event_kinds.hpp"
@@ -104,6 +105,21 @@ std::string TextGame::give_out_menu_lines() const {
            "      Vecinos: " + give_out_neighbour_list() + ".\n";
 }
 
+// QA regalo R10 [→ IRIA]: how a gift or a feast is proposed, without the number of the proposal.
+void TextGame::give_out_help(std::ostream& out) const {
+    if (!give_out_on()) {
+        out << "En esta partida no hay vecinos, así que el castro no da nada fuera.\n";  // Iria, 26-12
+        return;
+    }
+    out << "Lo que se pone para fuera se lleva a la asamblea, como cualquier propuesta, y lo ponen las casas a las que les sobra:\n"
+           "  sondear regalo <vecino> <cantidad> <cosa>    qué pondría cada casa y qué votaría, sin cambiar nada\n"
+           "  proponer regalo <vecino> <cantidad> <cosa>   un regalo para un vecino: «proponer regalo meira 2 ovejas» o\n"
+           "                                               «proponer regalo meira 100 cebada» (el grano, en kilos)\n"
+           "  sondear convite <vecino> · proponer convite <vecino>   convidarlos a comer aquí, de septiembre a diciembre\n"
+           "  (añade «insistir» al final para empujar la propuesta, a costa de la confianza de las que no la quieren)\n"
+           "  Vecinos: " << give_out_neighbour_list() << ".\n";
+}
+
 std::string TextGame::give_out_neighbour_list() const {
     std::string out;
     if (neighbours_ == nullptr) return out;
@@ -147,16 +163,45 @@ std::string TextGame::give_out_amount(std::uint8_t good, std::int64_t qty, bool 
     return trade_amount(good == trade_good::kGrain ? trade_good::kBarley : good, qty, good == trade_good::kGrain);
 }
 
+std::string TextGame::give_out_missing(std::uint8_t good, std::int64_t target, std::span<const std::int64_t> puts) const {
+    if (trade_good::is_head(good)) {
+        std::int64_t missing = target;
+        for (const std::int64_t p : puts) missing -= std::max<std::int64_t>(0, p);
+        missing = std::max<std::int64_t>(1, missing);
+        return std::string(missing == 1 ? "faltaría " : "faltarían ") + give_out_amount(good, missing, true);
+    }
+    // The kilos as give_out_amount says them (trade_amount): under 10, «algo»; else one digit.
+    const std::uint8_t crop = good == trade_good::kGrain ? trade_good::kBarley : good;
+    const auto shown_kg = [&](std::int64_t kcal) {
+        const std::int64_t kg = larder_ != nullptr ? larder_->kg_of_class(crop, kcal) : kcal / 3380;
+        return kg < 10 ? kg : larder_rules::round_digits(kg, 1);
+    };
+    std::int64_t kg = shown_kg(target);
+    for (const std::int64_t p : puts) kg -= p > 0 ? shown_kg(p) : 0;
+    const std::string what = good == trade_good::kGrain || good > trade_good::kBean ? std::string("grano") : std::string(kCropWord[good]);
+    if (kg < 10) return "faltaría algo de " + what;
+    return "faltarían unos " + std::to_string(kg) + " kg de " + what;
+}
+
+std::string TextGame::give_out_nobody(const FoodSystem::GiveOutPlan& plan) const {
+    if (plan.reason != order_reason::kNone || plan.put_total > 0) return {};
+    // [→ IRIA] (the probe and «proponer» stop it; the same count as the table)
+    if (plan.cls == outside_code::kFeast) return "Nadie puede poner la comida del convite: no hay de dónde.";
+    return "Nadie puede poner " + give_out_amount(plan.good, plan.target, false) + ": no hay de dónde.";
+}
+
 void TextGame::show_give_out_plan(const FoodSystem::GiveOutPlan& plan, std::ostream& out) const {
     if (plan.reason != order_reason::kNone) return;
     const bool feast = plan.cls == outside_code::kFeast;
-    // The line above the table (Iria §19.16).
+    // The line above the table (Iria §19.16). QA regalo R7: what each house puts is what
+    // reaches or not (the table below), and what is missing is the difference of what is said.
     out << "  Hace falta: " << give_out_amount(plan.good, plan.target, true) << ".";
-    if (plan.can_total >= plan.target) {
+    if (plan.put_total >= plan.target) {
         out << " Con lo que sobra: llega.\n";
     } else {
-        const std::int64_t missing = plan.target - plan.can_total;
-        out << " Con lo que sobra no llega: faltarían " << give_out_amount(plan.good, missing, true) << ".\n";
+        std::vector<std::int64_t> puts;
+        for (const FoodSystem::GiveOutHouse& h : plan.houses) puts.push_back(h.puts);
+        out << " Con lo que sobra no llega: " << give_out_missing(plan.good, plan.target, puts) << ".\n";
     }
     if (feast) out << "  Vendrían a comer unos " << number_word(static_cast<std::size_t>(plan.guests), false) << " de ellos.\n";  // Iria, 26-12
     out << "  Lo que pone cada casa:\n";
@@ -212,7 +257,14 @@ bool TextGame::parse_give_out(std::span<const std::string_view> words, std::vect
         out << "Di a qué vecino: " << give_out_neighbour_list() << ".\n";
         return false;
     }
-    const std::optional<std::uint8_t> n = give_out_neighbour(words[at]);
+    std::optional<std::uint8_t> n = give_out_neighbour(words[at]);
+    // QA regalo R9: Alto do Castro («alto», «alto do castro», its id) is ours, not a neighbour to give to.
+    const std::string alto = lower(short_map_name(neighbours_->neighbours().neighbours[neighbour_code::kAltoDoCastro].map_name));
+    if ((n && *n == neighbour_code::kAltoDoCastro) || (!n && lower(words[at]).size() >= 4 && alto.rfind(lower(words[at]), 0) == 0)) {
+        out << (gift ? "A Alto do Castro no se le lleva un regalo: son de los nuestros.\n"  // [→ IRIA]
+                     : "A los de Alto do Castro no se les convida: son de los nuestros.\n");  // [→ IRIA]
+        return false;
+    }
     if (!n) {
         out << "No conozco al vecino «" << words[at] << "». Los vecinos: " << give_out_neighbour_list() << ".\n";
         return false;
@@ -267,6 +319,7 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
     std::vector<std::string> scarce;  // nothing put: «van escasos»
     std::vector<std::string> tight;   // nothing put: «van justos»
     std::vector<std::string> enough;  // nothing put: «no les sobra» (suficiente)
+    std::vector<std::string> newcomers;  // put, and nothing in the table of the vote (QA regalo R4)
     bool less = false;
     std::uint8_t good = trade_good::kNone;
     std::int64_t total = 0;
@@ -279,6 +332,7 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
         scarce.clear();
         tight.clear();
         enough.clear();
+        newcomers.clear();
         less = false;
         total = 0;
         carriers = 0;
@@ -305,6 +359,11 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 put.push_back(who + ", " + give_out_amount(good, p, false));
                 putters.push_back(who);
                 total += p;
+                if (d->give_plan) {
+                    for (const HouseVote& v : d->votes) {
+                        if (v.house == e.subject && v.gives <= 0) newcomers.push_back(who);
+                    }
+                }
             } else {
                 nothing.push_back(who);
                 if (outside_value::share_arms(e.value) > 0) {
@@ -325,8 +384,15 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
             std::string line;
             if (kind == outside_code::kShortAtVote) {
                 // Iria §18.12 («Con lo que sobra no llega: faltarían unas dos ovejas.»); Iria, 26-12: apt.
+                // QA regalo R7: the difference of what the table of the vote said (what each house put in it).
+                std::vector<std::int64_t> gives;
+                std::int64_t target = missing;
+                for (const HouseVote& v : d->votes) {
+                    gives.push_back(v.gives);
+                    target += v.gives;
+                }
                 line = "Para " + std::string(feast ? "convidar a " : "el regalo a ") + give_out_speech(neighbour, true) +
-                       ", con lo que sobra no llega: faltarían " + give_out_amount(outside_value::short_good(e.value), missing, true) + ".";
+                       ", con lo que sobra no llega: " + give_out_missing(outside_value::short_good(e.value), target, gives) + ".";
             } else if (kind == outside_code::kNoneOut) {
                 line = "No sale lo acordado para " + give_out_speech(neighbour, true) + ": nadie podía poner. Habrá que avisarles.";  // Iria §19.16
             } else {
@@ -348,6 +414,8 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 if (!putters.empty()) line += " Han puesto la comida " + names(putters);
                 if (!arms.empty()) line += std::string(putters.empty() ? " " : "; ") + names(arms) + (arms.size() == 1 ? " ha ayudado" : " han ayudado") + " a prepararla";
                 line += ".";
+                // QA regalo R4 [→ IRIA]: who puts now what was not spare on the day of the vote.
+                if (!newcomers.empty()) line += " Los de " + names(newcomers) + " ponen algo que el día de la asamblea no les sobraba.";
             } else {
                 // Iria §19.16 (the parte, §18.7).
                 line = "Para el regalo a " + give_out_speech(neighbour, true) + " han puesto: ";
@@ -359,6 +427,8 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 if (!enough.empty()) line += " Los de " + names(enough) + " no ponen: no les sobra.";
                 // Roi §19.2.1; Iria, 26-12: «grano» was wrong with beans or cattle.
                 if (!arms.empty()) line += " Los de " + names(arms) + " no ponen: llevan " + (trade_good::is_head(good) ? "el ganado." : "la carga.");
+                // QA regalo R4 [→ IRIA]: who puts now what was not spare on the day of the vote.
+                if (!newcomers.empty()) line += " Los de " + names(newcomers) + " ponen algo que el día de la asamblea no les sobraba.";
                 // Iria, 26-12 (her «los de Vecius ya no podían» needs who could at the vote, which the core does not keep)
                 if (less) line += "\n    Sale menos de lo acordado: hoy no sobraba tanto.";
                 line += "\n    Sale el regalo para " + give_out_speech(neighbour, false) + ": " + give_out_amount(good, total, false) + ". Lo llevan " +

@@ -1,0 +1,15 @@
+# QA regalo B6 (semilla 14): de noche, «seguir» es «dormir» (no repite la noche).
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+dia
+dia 69
+llevar Viriatus
+seguir
+seguir
+seguir
+seguir
+seguir

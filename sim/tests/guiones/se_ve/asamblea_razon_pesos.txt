@@ -1,0 +1,14 @@
+# QA regalo R3 y R13 (semilla 42, 22-IX-299): el convite sale con más peso en contra que a favor porque las que dudan se ponen de tu lado; la línea juntada nombra solo a quien no dice otra cosa.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+sondear convite meira
+proponer convite meira insistir
+dia
+dia
