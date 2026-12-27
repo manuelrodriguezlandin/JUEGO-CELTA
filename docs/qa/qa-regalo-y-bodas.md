@@ -194,3 +194,16 @@ _27-12-2026, rama `claude/qa-regalo-bodas-arreglos-2`, con las decisiones de Roi
 **Huellas.** Las de oro no cambian. Cambian las partidas con bodas (quién encabeza, las bodas entre vecinos con otra probabilidad) y las que tienen un regalo que no es grande (el lazo de 0,5 pasa a 0,8 o 0,6). Ninguna partida guardada cambia de formato.
 
 **Queda:** con ganado, una casa puede salir «ganado de sobra · nada: no le sobran cerdos» (el estado y lo que puede dar de esa especie se cuentan distinto: por cabezas enteras sobre la raya J). No lo he visto con ovejas ni con grano, que es lo que pide el criterio.
+
+## Remate (Antía, 27-12-2026)
+
+**1. P1800: E-M30-c y E-M30-p con Wilson.** En `galsim_economy_criteria --e4` (`e4.cpp`, `thefts_change` y `judge_change`) los robos de las dos tandas («convida» o «pequeño» frente a «nunca») se toman como binomial: el intervalo de Wilson al 95 % de la parte de la primera da el del cambio. Cumple dentro de la raya, AVISO si el intervalo la toca, NO CUMPLE solo si queda fuera entero. «Los demás» (± 10) se juzgan igual, y «menos que E-M30» de E-M30-p da AVISO si no se cumple pero los dos intervalos se tocan. Con `--semillas 60` (169 s):
+- E-M30-c: 40 frente a 55, −27 % (de −28 a −45; Wilson −51 a +9 %) → **AVISO**; los demás, +2 % (Wilson −11 a +16 %).
+- E-M30-p: 46 frente a 55, −16 % (de −5 a −30; Wilson −43 a +23 %), y E-M30 es −24 % → **cumple**.
+- E-M30: 42 frente a 55, −24 % → cumple. Con 20 × 10, los tres dan AVISO por muestra corta, como antes.
+
+**2. «ganado de sobra · nada: no le sobran cerdos».** El estado ya era el de la especie pedida. La contradicción venía de que el estado mira las cabezas con fracción frente a la raya S y lo que puede dar cuenta solo las cabezas enteras sobre la raya M (`spare_heads`). Con el grano pasa lo mismo: el estado es el de toda la comida y lo que puede dar es el de ese cultivo. No he cambiado ninguna cuenta (ninguna huella se mueve): la razón de un «nada» tiene ahora una sola definición, `outside_rules::nothing_why` (`outside.hpp`), que usan la tabla del texto y el criterio. Con «de sobra» ya no dice nunca «no le sobra …», sino:
+- [→ IRIA] «nada: le sobra menos de un cerdo» (una vaca, una oveja, una cabra), con ganado;
+- [→ IRIA] «nada: le sobra comida, pero no mijo» (cebada, escanda, panizo, habas, grano), con el grano y el convite.
+
+**Comprobación.** RT1 en `--e4`: cada víspera de otoño de «nunca» se sondea la tabla con cada grano y cada especie (de solo lectura). Con 60 × 10: 142 828 filas, 45 152 «nada», **0** «de sobra» con «no le sobra …» y 1 124 con la frase nueva (antes del arreglo, 364 de 44 772 con 20 × 10; de ellas, 340 de ganado). Caso «se ve» `regalo_cerdo` (semilla 7, víspera de otoño del año 1, un cerdo a los de abajo): «Triteus · ganado de sobra · nada: le sobra menos de un cerdo».
