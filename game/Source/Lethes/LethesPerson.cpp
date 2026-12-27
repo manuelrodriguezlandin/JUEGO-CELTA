@@ -318,6 +318,11 @@ void ALethesPerson::GoTo(const FVector& InDestination, FName Area, bool bJump, b
 	bCountedLate = false;
 	if (!bHasDestination || bJump)
 	{
+		if (Facing.IsSet())
+		{
+			FacingYaw = Facing.GetValue();
+			SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
+		}
 		Jumps += bHasDestination ? 1 : 0; // the first placement is not a jump
 		bHasDestination = true;
 		Route.Reset();

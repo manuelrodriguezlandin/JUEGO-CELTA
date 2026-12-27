@@ -255,6 +255,8 @@ private:
 	int32 SeenLedJumps = 0;
 	double LedCm = 0.0;      // walked, for the sway
 	double SwayShare = 0.0;
+	double TaskShare = 0.0;  // how much her eyes follow her head at a task
+	FVector TaskEyes = FVector::ZeroVector;
 	double EyesZ = 0.0;
 	bool bHasEyesZ = false;
 	double EyesOver = 0.0;   // her eyes over her feet, lower while she goes under a lintel

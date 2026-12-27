@@ -115,6 +115,10 @@ public:
 	FVector PlaceBeside(double Yaw, double DistanceCm) const;
 	// How high her eyes can be there (a step off, on the plan): EyesCm, or less under a lintel or a beam, where she stoops.
 	double EyesUnder(const FVector2D& Off) const;
+	// At her task (its animation playing), and where her head is then: she may be kneeling or bent.
+	bool HasTask() const { return GestureAnim != nullptr; }
+	bool IsAtTask() const;
+	FVector HeadAt() const;
 	double EyesCm() const; // over her feet
 	void SetHeadHidden(bool bHide); // seen from her own eyes
 	// A step on the plan (cm of this frame) with the body turning to BodyYaw; Rate -1 plays the walk backwards.
@@ -256,5 +260,6 @@ private:
 	bool bAsleep = false;
 	bool bLed = false;
 	int32 LedJumps = 0;
+	double LedStill = 0.0; // seconds without moving
 	TOptional<float> Facing;
 };

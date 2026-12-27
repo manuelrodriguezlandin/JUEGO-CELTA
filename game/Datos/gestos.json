@@ -10,7 +10,7 @@
   "data/construccion.json",
   "docs/decisiones/provisionales.md P1322-P1323 (Roi) y respuesta de Iria del 22-12-2026 (edades mínimas)"
  ],
- "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos cuando exista (U2b: 6 propios y «trabajar»; U3a: los 12); mientras sea null, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo. Orden de la consulta (FLethesGestures::GestureOf): en cama o de noche → «casos»; por_tarea; por_sitio (el sitio de la franja, de data/zonas.json, o si no el lugar de data/actividades.json); por_franja; el gesto de la actividad. Después, los casos de «cuidar» sin criatura a su cargo y de «comer», y al final la edad: un gesto con «edad_minima» lo hace por debajo «menor» (P1323).",
+ "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos. Desde el 27-12-2026 los hace un guion (tools/unreal/gestos_crear.py; `cabanas.ps1 -Solo Gestos`), como primera versión: los de Xoán (U2b y U3a) los sustituyen con el mismo nombre. Mientras uno sea null o no esté importado, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «sentarse_fuego» y «comer» sobre un banco usan A_Gesto_sentarse_banco (ALethesScene). «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo. Orden de la consulta (FLethesGestures::GestureOf): en cama o de noche → «casos»; por_tarea; por_sitio (el sitio de la franja, de data/zonas.json, o si no el lugar de data/actividades.json); por_franja; el gesto de la actividad. Después, los casos de «cuidar» sin criatura a su cargo y de «comer», y al final la edad: un gesto con «edad_minima» lo hace por debajo «menor» (P1323).",
  "gestos": [
   {
    "id": "estar",
@@ -23,7 +23,7 @@
   {
    "id": "trabajar",
    "nombre": "Trabajar (genérico)",
-   "animacion": null,
+   "animacion": "A_Gesto_trabajar",
    "objeto": null,
    "hito": "U2b",
    "nota": "Inclinarse y mover las manos sobre algo a la altura de la cintura; vale para lo que aún no tiene gesto propio."
@@ -31,7 +31,7 @@
   {
    "id": "moler",
    "nombre": "Moler de rodillas",
-   "animacion": null,
+   "animacion": "A_Gesto_moler",
    "objeto": "SM_Molino_Mano",
    "hito": "U2b",
    "nota": "De rodillas ante el molino de vaivén (SM_Molino_Vaiven), con la mano en las dos manos, a lo largo de X."
@@ -39,7 +39,7 @@
   {
    "id": "acarrear",
    "nombre": "Acarrear",
-   "animacion": null,
+   "animacion": "A_Gesto_acarrear",
    "objeto": "SM_Cesto_Espalda",
    "hito": "U2b",
    "nota": "Andar con carga: el cesto a la espalda o un haz al hombro."
@@ -47,7 +47,7 @@
   {
    "id": "cavar",
    "nombre": "Cavar",
-   "animacion": null,
+   "animacion": "A_Gesto_cavar",
    "objeto": "SM_Herr_Azada",
    "hito": "U2b",
    "nota": "Con laya o palo de cavar; nunca arar (R9 de Iria).",
@@ -58,7 +58,7 @@
   {
    "id": "segar",
    "nombre": "Segar con hoz",
-   "animacion": null,
+   "animacion": "A_Gesto_segar",
    "objeto": "SM_Herr_Hoz",
    "hito": "U2b",
    "nota": "Agachada, la hoz en la derecha y el manojo en la izquierda.",
@@ -69,7 +69,7 @@
   {
    "id": "cortar_lena",
    "nombre": "Cortar leña",
-   "animacion": null,
+   "animacion": "A_Gesto_cortar_lena",
    "objeto": "SM_Herr_Hacha",
    "hito": "U2b",
    "nota": "Hacha de ojo a dos manos.",
@@ -80,7 +80,7 @@
   {
    "id": "sentarse_fuego",
    "nombre": "Sentarse junto al fuego",
-   "animacion": null,
+   "animacion": "A_Gesto_sentarse_fuego",
    "objeto": null,
    "hito": "U2b",
    "nota": "Sentada en el suelo o en un banco de tierra, junto al hogar o al fuego de fuera."
@@ -88,7 +88,7 @@
   {
    "id": "cuidar_ganado",
    "nombre": "Cuidar el ganado",
-   "animacion": null,
+   "animacion": "A_Gesto_cuidar_ganado",
    "objeto": "SM_Herr_Palo",
    "hito": "U3a",
    "nota": "De pie con una vara, mirando al rebaño; a ratos lo arrea."
@@ -96,7 +96,7 @@
   {
    "id": "amasar_barro",
    "nombre": "Amasar y mantear barro",
-   "animacion": null,
+   "animacion": "A_Gesto_amasar_barro",
    "objeto": null,
    "hito": "U3a",
    "nota": "Pisar el barro o echarlo con las manos sobre el entramado."
@@ -104,7 +104,7 @@
   {
    "id": "poner_postes",
    "nombre": "Poner postes",
-   "animacion": null,
+   "animacion": "A_Gesto_poner_postes",
    "objeto": null,
    "hito": "U3a",
    "nota": "Levantar y calzar un poste; atar cabrios."
@@ -112,7 +112,7 @@
   {
    "id": "cuidar_nino",
    "nombre": "Cuidar a un niño",
-   "animacion": null,
+   "animacion": "A_Gesto_cuidar_nino",
    "objeto": null,
    "hito": "U3a",
    "nota": "Con la criatura en brazos o de la mano; solo si cuida a alguien en esa franja (P1323)."
@@ -120,7 +120,7 @@
   {
    "id": "comer",
    "nombre": "Comer",
-   "animacion": null,
+   "animacion": "A_Gesto_comer",
    "objeto": "SM_Cuenco",
    "hito": "U3a",
    "nota": "Sentada, con el cuenco: el primer 10 % de la velada, quien está en casa (P1323)."
@@ -128,7 +128,7 @@
   {
    "id": "dormir",
    "nombre": "Dormir",
-   "animacion": null,
+   "animacion": "A_Gesto_dormir",
    "objeto": "SM_Piel_Lecho",
    "hito": "U3a",
    "nota": "Tumbada sobre la piel del lecho; también quien está en cama."

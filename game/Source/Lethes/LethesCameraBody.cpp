@@ -18,6 +18,8 @@ namespace LethesBodyView
 {
 	constexpr float GestorFov = 90.0f;
 	constexpr double EyesAheadCm = 11.0;     // before the neck, or looking down would show its stump
+	constexpr double EyesOverHeadBoneCm = 7.0;
+	constexpr double TaskPitchDeg = -55.0;   // to her hands
 	constexpr double EyesNearPlaneCm = 4.0;  // her own hands and chest are nearer than the 10 cm of the engine
 	constexpr double ShoulderSideCm = 38.0;
 	constexpr double ShoulderProbeCm = 14.0;
@@ -147,7 +149,7 @@ void ALethesCameraPawn::FaceSomething()
 	bool bFound = false;
 	for (TActorIterator<ALethesPerson> It(GetWorld()); It; ++It)
 	{
-		const FVector To = It->GetActorLocation() + FVector(0.0, 0.0, It->EyesCm()) - Eyes;
+		const FVector To = It->HeadAt() - Eyes;
 		const double Distance = To.Size();
 		if (*It == Her || It->IsHidden() || Distance < 40.0 || Distance >= Best ||
 			LethesBodyView::Clearance(GetWorld(), Eyes, To / Distance, Distance, Her) < Distance - 20.0)
@@ -163,6 +165,12 @@ void ALethesCameraPawn::FaceSomething()
 		return;
 	}
 	const double Facing = Her->GetActorRotation().Yaw;
+	if (Her->HasTask())
+	{
+		YawDeg = Facing; // to what her hands do
+		PitchDeg = LethesBodyView::TaskPitchDeg;
+		return;
+	}
 	double Widest = -1.0;
 	for (int32 Turn = 0; Turn < 12; ++Turn)
 	{
@@ -201,10 +209,10 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 	if (Her->GetLedJumps() != SeenLedJumps)
 	{
 		SeenLedJumps = Her->GetLedJumps();
-		FaceSomething();
-		TurningTo = nullptr;
+		FaceSomething(); // and then to whoever comes to talk there (TurningTo)
 		BlendLeft = 0.0;
 		bHasEyesZ = false;
+		TaskShare = 0.0;
 	}
 	FVector2D Input(FMath::Clamp(MoveInput.X, -1.0, 1.0), FMath::Clamp(MoveInput.Y, -1.0, 1.0));
 	MoveInput = FVector2D::ZeroVector;
@@ -234,7 +242,7 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 
 	if (const ALethesPerson* Other = Cast<ALethesPerson>(TurningTo.Get()); IsValid(Other))
 	{
-		const FRotator Wanted = (Other->GetActorLocation() + FVector(0.0, 0.0, Other->EyesCm()) - Her->GetActorLocation() - FVector(0.0, 0.0, Her->EyesCm())).Rotation();
+		const FRotator Wanted = (Other->HeadAt() + FVector(0.0, 0.0, EyesOverHeadBoneCm) - GetActorLocation()).Rotation();
 		const FRotator Now = FMath::RInterpTo(FRotator(PitchDeg, YawDeg, 0.0), Wanted, DeltaSeconds, 5.0f);
 		TurnView(FRotator::NormalizeAxis(Now.Yaw - YawDeg), Now.Pitch - PitchDeg);
 		if (FMath::Abs(FRotator::NormalizeAxis(Wanted.Yaw - YawDeg)) + FMath::Abs(Wanted.Pitch - PitchDeg) < 1.0)
@@ -263,7 +271,7 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 		BodyYaw = static_cast<float>(YawDeg + Side * 0.5);
 		Rate = bBack ? -1.0f : 1.0f;
 	}
-	else if (FMath::Abs(FRotator::NormalizeAxis(YawDeg - BodyYaw)) > 50.0)
+	else if (!Her->IsAtTask() && FMath::Abs(FRotator::NormalizeAxis(YawDeg - BodyYaw)) > 50.0)
 	{
 		BodyYaw = static_cast<float>(YawDeg);
 	}
@@ -284,8 +292,13 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 	const double Sway = FMath::Sin(LedCm / StrideCm * 2.0 * UE_DOUBLE_PI) * SwayCm * SwayShare;
 	const FVector Neck(Feet.X, Feet.Y, EyesZ + EyesOver);
 	const FRotator Look(PitchDeg, YawDeg, 0.0);
+	// At her task her eyes go with her head: down to the quern, over the hoe.
+	const bool bTask = Her->IsAtTask() && !bShoulder;
+	TaskShare = FMath::FInterpTo(TaskShare, bTask ? 1.0 : 0.0, DeltaSeconds, 4.0);
+	const FVector HeadNow = Her->HeadAt() + FVector(0.0, 0.0, EyesOverHeadBoneCm);
+	TaskEyes = TaskShare < 0.02 ? HeadNow : FMath::VInterpTo(TaskEyes, HeadNow, DeltaSeconds, 5.0f);
 	const FVector Flat = FRotator(0.0, YawDeg, 0.0).Vector();
-	FVector Where = Neck + Flat * EyesAheadCm + FVector(0.0, 0.0, Sway);
+	FVector Where = FMath::Lerp(Neck, TaskEyes, TaskShare) + Flat * EyesAheadCm + FVector(0.0, 0.0, Sway);
 	if (bShoulder)
 	{
 		const FVector Side = FVector(-Flat.Y, Flat.X, 0.0) * ShoulderSideCm;
@@ -312,7 +325,7 @@ void ALethesCameraPawn::TickBody(float DeltaSeconds)
 	Camera->SetFieldOfView(Fov);
 	SetActorLocationAndRotation(Where, Turned);
 	PlanCm = FVector2D(Feet.X, Feet.Y);
-	LookFor(*Her, Neck, Look.Vector(), DeltaSeconds);
+	LookFor(*Her, bShoulder ? Neck : Where, Look.Vector(), DeltaSeconds);
 }
 
 void ALethesCameraPawn::LookFor(const ALethesPerson& Her, const FVector& Eyes, const FVector& Way, float DeltaSeconds)
@@ -329,7 +342,7 @@ void ALethesCameraPawn::LookFor(const ALethesPerson& Her, const FVector& Eyes, c
 		const FVector Feet = It->GetActorLocation();
 		FVector OnSight;
 		FVector OnBody;
-		FMath::SegmentDistToSegmentSafe(Eyes, Eyes + Way * LookReachCm, Feet + FVector(0.0, 0.0, 30.0), Feet + FVector(0.0, 0.0, It->EyesCm()), OnSight, OnBody);
+		FMath::SegmentDistToSegmentSafe(Eyes, Eyes + Way * LookReachCm, Feet + FVector(0.0, 0.0, 30.0), It->HeadAt() + FVector(0.0, 0.0, EyesOverHeadBoneCm), OnSight, OnBody);
 		const double Distance = FVector::Dist(Eyes, OnBody);
 		if (FVector::Dist(OnSight, OnBody) > LookRadiusCm || Distance >= Nearest ||
 			Clearance(GetWorld(), Eyes, (OnBody - Eyes).GetSafeNormal(), Distance, &Her) < Distance - 25.0)

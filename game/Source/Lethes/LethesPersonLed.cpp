@@ -25,7 +25,19 @@ namespace LethesLedRules
 	constexpr double WallNormalZ = 0.6;      // flatter than this is ground, not a wall
 	constexpr double SteepestRise = 1.2;     // 50 degrees
 	constexpr double LowStepCm = 20.0;       // a step this low is never too steep
+	constexpr double TaskAfterSeconds = 1.2;
+	constexpr double TaskNearCm = 120.0;
 	constexpr float FadeBackSeconds = 0.8f;
+}
+
+bool ALethesPerson::IsAtTask() const
+{
+	return GestureAnim != nullptr && Playing == GestureAnim;
+}
+
+FVector ALethesPerson::HeadAt() const
+{
+	return Mesh->GetSocketLocation(LethesLedRules::Head);
 }
 
 double ALethesPerson::EyesCm() const
@@ -101,6 +113,7 @@ void ALethesPerson::JumpLed()
 		SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
 	}
 	++LedJumps;
+	LedStill = 10.0; // she is at it already
 	APlayerController* Player = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
 	if (Player != nullptr && Player->PlayerCameraManager != nullptr)
 	{
@@ -171,9 +184,12 @@ void ALethesPerson::StepLed(const FVector2D& Step, float BodyYaw, float Rate, bo
 		}
 	}
 	const double Speed = DeltaSeconds > 0.0f ? Left.Size2D() / DeltaSeconds : 0.0;
+	LedStill = Speed < 5.0 ? LedStill + DeltaSeconds : 0.0;
 	if (Speed < 5.0)
 	{
-		Play(GestureAnim != nullptr ? GestureAnim.Get() : IdleAnim.Get(), 1.0f);
+		// Back at her task once still on her spot; elsewhere she only stands.
+		const bool bTask = GestureAnim != nullptr && LedStill > TaskAfterSeconds && FVector::Dist2D(GetActorLocation(), Destination) < TaskNearCm;
+		Play(bTask ? GestureAnim.Get() : IdleAnim.Get(), 1.0f);
 		return;
 	}
 	UAnimSequence* Moving = bRun && RunAnim != nullptr ? RunAnim.Get() : WalkAnim.Get();

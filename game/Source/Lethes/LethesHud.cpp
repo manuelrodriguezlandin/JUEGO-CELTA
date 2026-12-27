@@ -19,6 +19,7 @@
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
+#include "LethesGestures.h"
 #include "LethesGround.h"
 #include "LethesHudWidget.h"
 #include "LethesHut.h"
@@ -744,6 +745,36 @@ void ALethesHud::Tour(double Now)
 		}
 		UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido, %d personas con algo en la mano o a la espalda; a la vista: %s"), Carrying,
 			Bearer != nullptr ? *Bearer->GetTool() : TEXT("nadie"));
+	}
+	else if (Step == TEXT("gestos"))
+	{
+		// gestos, the grown people in a row on the croa, each at one of the gestures; gestos:7, the next seven.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		static const TCHAR* const Names[] = {TEXT("trabajar"), TEXT("moler"), TEXT("cavar"), TEXT("segar"), TEXT("cortar_lena"), TEXT("amasar_barro"),
+			TEXT("poner_postes"), TEXT("sentarse_fuego"), TEXT("comer"), TEXT("sentarse_banco"), TEXT("cuidar_ganado"), TEXT("cuidar_nino"), TEXT("acarrear"), TEXT("dormir")};
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Place = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr && Place < 7 && Id + Place < UE_ARRAY_COUNT(Names); ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 16)
+			{
+				continue;
+			}
+			const FName Gesture(Names[Id + Place]);
+			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + (Place - 3) * 170.0, Pawn->LookAtOnStart.Z);
+			It->SetFacing(static_cast<float>(-150.0));
+			It->SetGesture(Scene->AnimationFor(Gesture));
+			It->SetTool(FLethesGestures::Get().ObjectOf(Gesture, NAME_None));
+			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			++Place;
+		}
+		if (Pawn != nullptr)
+		{
+			const FVector Row(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
+			const double Ground = LethesGround::Z(GetWorld(), Row.X, Row.Y, Row.Z, this);
+			Pawn->SetTestView(FVector(Row.X - 760.0, Row.Y, Ground + 230.0), FRotator(-10.0, 0.0, 0.0));
+		}
 	}
 	else if (Step == TEXT("cerrar"))
 	{

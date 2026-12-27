@@ -26,6 +26,9 @@
 # -SinParar: the clock does not wait on the day of the huts (always so with -Recorrido, -Seguir, -Velocidad or -SinVentana).
 # In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), arriba (over the fields),
 # zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
+# In Una vida: elegir:2, tecla:W:2 (that key held two seconds), raton:30:-10 (the mouse, degrees right and up), orden:dias_60; and
+# anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
+# -SinCifras: no frame figures on the pictures (and no measure).
 # -Vida starts the founding in Una vida (block 5; the interface of docs/tareas-pc.md 3.27); -Info keeps the debug
 # lines of the first scene on screen (the interface hides them: they sit under its bar).
 # -Calidad baja|media|alta (default alta) sets the scalability of the game run with -Jugar (sg.*, Lumen,
@@ -72,6 +75,7 @@ param(
     [switch]$SinParar,
     [switch]$Vida,
     [switch]$Info,
+    [switch]$SinCifras,
     [switch]$Portatil,
     [int]$ResX = 0,
     [int]$ResY = 0,
@@ -242,7 +246,8 @@ function Invoke-Juego {
     $Start = Get-Date
     $Exec = @(Get-QualityCommands $Calidad)
     if ($Portatil) { $Exec += $LaptopCommands }
-    $Exec += @("stat fps", "stat unit", "CsvProfile Frames=1800") + $Echoed
+    if (-not $SinCifras) { $Exec += @("stat fps", "stat unit") }
+    $Exec += $(if ($SinCifras) { $Echoed } else { @("CsvProfile Frames=1800") + $Echoed })
     $Arguments = @(('"' + $Proyecto + '"'), "-game", "-windowed", ("-ResX=" + $ResX), ("-ResY=" + $ResY), "-nosplash",
         ('-abslog="' + $Log + '"'), ('-ExecCmds="' + ($Exec -join ",") + '"'), ("-csvMetadata=Calidad=" + $RunName),
         "-LethesCaptura=20", ("-LethesSalir=" + $SegundosJuego))

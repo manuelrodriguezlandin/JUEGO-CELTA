@@ -74,7 +74,8 @@ void ULethesLifeWidget::NativeOnInitialized()
 	BandPanel = BandSize;
 
 	// The answer of the last command (the text's words: «Le dices: ...», what they answer).
-	AnswerText = LethesUi::Text(*WidgetTree, FString(), EFont::Phrase, 17.0f, TEXT("texto"));
+	AnswerText = LethesUi::Text(*WidgetTree, FString(), EFont::Phrase, 17.0f, TEXT("texto"), false);
+	AnswerText->SetWrapTextAt(860.0f); // by itself it would wrap to the width of the last answer
 	USizeBox* AnswerSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 	AnswerSize->SetMaxDesiredWidth(900.0f);
 	AnswerSize->SetContent(Panel(*WidgetTree, TEXT("cristal_simple"), FMargin(16.0f, 8.0f), AnswerText));

@@ -172,8 +172,8 @@ void ALethesScene::BeginPlay()
 	}
 }
 
-UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
-	bool bMinding, const FGalSimSnapshot& Snapshot, FString& OutObject)
+FName ALethesScene::GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
+	bool bMinding, const FGalSimSnapshot& Snapshot, FString& OutObject) const
 {
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 	const FLethesGestures& Gestures = FLethesGestures::Get();
@@ -187,18 +187,40 @@ UAnimSequence* ALethesScene::GestureAnimation(const FGalSimPerson& Person, int32
 	{
 		Query.Site = Snapshot.SiteLabels[Person.Sites[Slot]];
 	}
+	// Building: the first task of the work not done yet.
+	if (Now != nullptr && Snapshot.Works.IsValidIndex(Now->Work - 1))
+	{
+		const FGalSimWork& Work = Snapshot.Works[Now->Work - 1];
+		for (int32 Task = 0; Task < Work.TaskProgress.Num() && Query.Task.IsNone(); ++Task)
+		{
+			if (Work.TaskProgress[Task] < 1.0f && Work.TaskLabels.IsValidIndex(Task))
+			{
+				Query.Task = Work.TaskLabels[Task];
+			}
+		}
+	}
 	Query.AgeYears = Person.AgeYears;
 	Query.bMinding = bMinding;
 	Query.SlotShare = SlotShare;
 	const FName Gesture = Gestures.GestureOf(Query);
 	OutObject = Gestures.ObjectOf(Gesture, Query.Activity);
+	return Gesture;
+}
+
+UAnimSequence* ALethesScene::AnimationFor(FName Wanted, bool bBench)
+{
+	static const FName Fire(TEXT("sentarse_fuego"));
+	static const FName Meal(TEXT("comer"));
+	static const FName Bench(TEXT("sentarse_banco"));
+	const FName Gesture = bBench && (Wanted == Fire || Wanted == Meal) ? Bench : Wanted;
+	const FLethesGestures& Gestures = FLethesGestures::Get();
 	if (const TObjectPtr<UAnimSequence>* Cached = GestureAnims.Find(Gesture))
 	{
 		return Cached->Get();
 	}
-	// Xoan's gestures will live in /Game/Castro/Gestos (U2b); until then every gesture stands.
+	// By script until Xoan's come (tools/unreal/gestos_crear.py, docs/tareas-pc.md 3.36).
 	UAnimSequence* Animation = nullptr;
-	const FString Name = Gestures.AnimationOf(Gesture);
+	const FString Name = Gesture == Bench ? FString(TEXT("A_Gesto_sentarse_banco")) : Gestures.AnimationOf(Gesture);
 	if (!Name.IsEmpty())
 	{
 		const FString Path = FString::Printf(TEXT("/Game/Castro/Gestos/%s.%s"), *Name, *Name);
@@ -691,7 +713,8 @@ FVector ALethesScene::HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVecto
 	return FVector(OutCentre.X, OutCentre.Y, 24260.0);
 }
 
-FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, const FGalSimSnapshot& Snapshot, bool bHome, TOptional<float>& OutYaw) const
+FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FGalSimSnapshot& Snapshot, bool bHome, FName Gesture,
+	TOptional<float>& OutYaw, bool& bOutBench) const
 {
 	using namespace LethesSceneRules;
 	FVector2D Centre;
@@ -714,23 +737,34 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, const FGalSimSnapsho
 		const FVector Mouth = Plan.TransformPosition(FVector(Diameter * 0.5 + 180.0, 0.0, 0.0));
 		return Around(FVector2D(Mouth.X, Mouth.Y), Mouth.Z, SeedOf(Person.Id, Home), 0.0, 130.0);
 	}
-	// By the fire first, then the loom, the quern and the bench (before it, standing: no sitting gesture yet).
-	int32 Turn = 0;
-	for (const FGalSimPerson& Other : Snapshot.People)
-	{
-		Turn += Other.SleepsInWork == Person.SleepsInWork && Other.Id < Person.Id ? 1 : 0;
-	}
+	// Who grinds, at the quern; who weaves, at the loom; who is ill, on a bed; the others by the fire and on the bench,
+	// each at her own, by turns among those of the house at home.
 	static const FName Bed(TEXT("dormir"));
 	static const FName Bench(TEXT("sentarse_banco"));
 	static const FName Fire(TEXT("sentarse_fuego"));
+	static const FName Loom(TEXT("tejer"));
+	static const FName Quern(TEXT("moler"));
+	static const FName Weaving(TEXT("hilar_tejer"));
+	const auto WantedOf = [Slot, bHome](const FGalSimPerson& One, FName Her) -> FName
+	{
+		const FName Activity = One.Slots.IsValidIndex(Slot) ? One.Slots[Slot].ActivityLabel : NAME_None;
+		return One.bInBed ? Bed : bHome ? NAME_None : Activity == Quern ? Quern : Activity == Weaving && Slot != 2 ? Loom : Her;
+	};
+	const FName Wanted = WantedOf(Person, NAME_None);
+	int32 Turn = 0;
+	for (const FGalSimPerson& Other : Snapshot.People)
+	{
+		Turn += Other.SleepsInWork == Person.SleepsInWork && Other.Id < Person.Id && WantedOf(Other, NAME_None) == Wanted ? 1 : 0;
+	}
 	const bool bSmall = ALethesHut::IsSmall(Diameter);
 	TArray<const FLethesInsideSpot*> Order;
 	for (const int32 Pass : {0, 1, 2})
 	{
 		for (const FLethesInsideSpot& Spot : FLethesInterior::Get().Spots(bSmall))
 		{
-			const int32 Rank = Spot.Gesture == Fire ? 0 : Spot.Gesture == Bench ? 2 : 1;
-			if (Spot.Gesture != Bed && Rank == Pass)
+			const bool bOwn = !Wanted.IsNone() && Spot.Gesture == Wanted;
+			const bool bShared = Wanted != Bed && (Spot.Gesture == Fire || Spot.Gesture == Bench);
+			if (Pass == 0 ? bOwn : bShared && Spot.Gesture == (Pass == 1 ? Fire : Bench))
 			{
 				Order.Add(&Spot);
 			}
@@ -743,8 +777,12 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, const FGalSimSnapsho
 	const FLethesInsideSpot& Spot = *Order[Turn % Order.Num()];
 	const double Scale = Diameter / (bSmall ? 400.0 : 500.0);
 	FVector Place(Spot.PlaceCm.X * Scale, Spot.PlaceCm.Y * Scale, 0.0);
-	if (Spot.Gesture == Bench)
+	bOutBench = Spot.Gesture == Bench;
+	static const FName Meal(TEXT("comer"));
+	if (bOutBench && Gesture != Fire && Gesture != Meal)
 	{
+		// Something done standing: a step before it.
+		bOutBench = false;
 		Place += FRotator(0.0, Spot.YawDeg, 0.0).Vector() * 50.0;
 	}
 	OutYaw = static_cast<float>(Plan.Rotator().Yaw + Spot.YawDeg);
@@ -752,7 +790,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, const FGalSimSnapsho
 }
 
 FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
-	const FLethesPlaces& Places, FName& OutArea, TOptional<float>& OutYaw) const
+	const FLethesPlaces& Places, FName Gesture, FName& OutArea, TOptional<float>& OutYaw, bool& bOutBench) const
 {
 	using namespace LethesSceneRules;
 	const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
@@ -764,8 +802,10 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		FVector2D Centre;
 		float Diameter = 0.0f;
 		const FVector At = HomeOf(Now->Work, Snapshot, Centre, Diameter);
-		return Around(Centre, At.Z, SeedOf(Person.Id, FName(*FString::Printf(TEXT("obra%d"), Now->Work))),
+		const FVector Post = Around(Centre, At.Z, SeedOf(Person.Id, FName(*FString::Printf(TEXT("obra%d"), Now->Work))),
 			Diameter * 0.5 + 80.0, Diameter * 0.5 + 220.0);
+		OutYaw = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Centre.Y - Post.Y, Centre.X - Post.X))); // to the wall
+		return Post;
 	}
 	// At home: inside the dwelling where her house sleeps, or back in Alto do Castro.
 	if (bHome || Now == nullptr || Now->PlaceLabel == Home)
@@ -786,7 +826,7 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 		}
 		if (Person.SleepsInWork != 0)
 		{
-			return HomeSpot(Person, Snapshot, bHome, OutYaw);
+			return HomeSpot(Person, Slot, Snapshot, bHome, Gesture, OutYaw, bOutBench);
 		}
 		if (Person.Housing == EGalSimHousing::OldCastro)
 		{
@@ -799,7 +839,7 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 					// Inside at night; by day, at the light of its door (+X of the piece), where the camera can see them.
 					const FTransform& Old = OldHouses[Person.Household % OldHouses.Num()];
 					const FVector Middle = bHome ? Old.GetLocation() : Old.TransformPosition(FVector(520.0, 0.0, 0.0));
-					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro), 0.0, bHome ? 170.0 : 130.0);
+					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro), bHome ? 0.0 : 60.0, bHome ? 170.0 : 300.0);
 				}
 				const FVector& End = Path->PointsCm.Last();
 				return Around(FVector2D(End.X, End.Y), End.Z, SeedOf(Person.Id, AltoDoCastro), 100.0, 1500.0);
@@ -870,6 +910,7 @@ void ALethesScene::BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, c
 	const double Yaw = ALethesPerson::Rhythm.CameraForward.Rotation().Yaw;
 	TalkerAt = Her->Get()->PlaceBeside(Yaw, 170.0);
 	Other->Get()->SetAsleep(false);
+	Other->Get()->SetGesture(nullptr);
 	Other->Get()->SetFacing(static_cast<float>((Her->Get()->GetActorLocation() - TalkerAt).Rotation().Yaw));
 	Other->Get()->GoTo(TalkerAt, LethesSceneRules::Croa, true, false, Places);
 	const APlayerController* Player = GetWorld()->GetFirstPlayerController();
@@ -948,13 +989,15 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		{
 			AsleepIn.Add(Person.SleepsInWork);
 		}
-		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Area, Yaw);
+		FString Object;
+		const FName Gesture = GestureFor(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object);
+		bool bBench = false;
+		const FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Gesture, Area, Yaw, bBench);
 		Actor->SetFacing(Yaw);
+		Actor->SetGesture(AnimationFor(Gesture, bBench));
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay : bFar)), bFast && bFar, Places);
-		FString Object;
-		Actor->SetGesture(GestureAnimation(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object));
 		Actor->SetTool(Object);
 	}
 	if (bLife)

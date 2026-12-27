@@ -73,6 +73,7 @@ and what is missing is written to the log rather than guessed. ASCII only in wha
 """
 import json
 import os
+import sys
 import traceback
 
 import unreal
@@ -896,6 +897,15 @@ def make_sky():
         ("Color", (0.5, 0.52, 0.55, 1.0))))
 
 
+def make_gestures():
+    """The animations of game/Datos/gestos.json, by script (gestos_crear.py, docs/tareas-pc.md 3.36)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import gestos_crear
+    return gestos_crear.make()
+
+
 def make_paint(source_dir, dest, paint):
     """M_Lethes_Pintar (manifest of Solares, "pintar"; docs/tareas-pc.md 3.30): the veil of the zones as one decal over
     the relief, so that it lies on the ground whatever its shape."""
@@ -1616,13 +1626,16 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
+    if only == ["Gestos"]:
+        unreal.log("CABANAS: OK %d gestos en /Game/Castro/Gestos" % make_gestures())
+        return
     if only == ["Cielo"]:
         make_sky()
         unreal.log("CABANAS: OK las nubes y la lluvia en /Game/Cielo")
@@ -1710,6 +1723,7 @@ def main():
     if not only:
         make_people()
         make_sky()
+        make_gestures()
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

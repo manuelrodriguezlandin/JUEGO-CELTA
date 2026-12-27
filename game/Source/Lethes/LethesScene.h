@@ -94,6 +94,9 @@ public:
 	// A hut where somebody sleeps today, or none yet.
 	ALethesHut* AnyLivedIn() const;
 
+	// The animation of a gesture (loaded once; null: stand). Seated gestures have another one on a bench.
+	UAnimSequence* AnimationFor(FName Gesture, bool bBench = false);
+
 	// The newest trail of a theft on the ground, or none (the tests look at it).
 	ALethesTracks* NewestTracks() const;
 
@@ -112,16 +115,17 @@ private:
 	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
 	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,
-		const FLethesPlaces& Places, FName& OutArea, TOptional<float>& OutYaw) const;
+		const FLethesPlaces& Places, FName Gesture, FName& OutArea, TOptional<float>& OutYaw, bool& bOutBench) const;
 	// Who speaks to the person led in this slot (an approach or a chat with answers); 0 nobody.
 	static int32 SpeakerOf(const FGalSimLife& Life);
 	void BringTalker(const FGalSimSnapshot& Snapshot, bool bNewSlot, const FLethesPlaces& Places);
 	// At home in a hut of the croa: a spot of its inside, one for each of the house; by a shelter, outside its door.
-	FVector HomeSpot(const FGalSimPerson& Person, const FGalSimSnapshot& Snapshot, bool bHome, TOptional<float>& OutYaw) const;
+	// The gesture chooses it (the quern, the loom, a bed for who is ill); bOutBench: she can sit on the bench there.
+	FVector HomeSpot(const FGalSimPerson& Person, int32 Slot, const FGalSimSnapshot& Snapshot, bool bHome, FName Gesture, TOptional<float>& OutYaw, bool& bOutBench) const;
 	FVector HomeOf(int32 Work, const FGalSimSnapshot& Snapshot, FVector2D& OutCentre, float& OutDiameter) const;
 	bool FastForward() const;
-	UAnimSequence* GestureAnimation(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare, bool bMinding,
-		const FGalSimSnapshot& Snapshot, FString& OutObject);
+	FName GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare, bool bMinding,
+		const FGalSimSnapshot& Snapshot, FString& OutObject) const;
 	void SetPaused(bool bPaused);
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
