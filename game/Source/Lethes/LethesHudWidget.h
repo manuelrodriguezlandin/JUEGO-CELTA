@@ -51,6 +51,12 @@ public:
 	void CloseSheet();
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
 	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
+	// The thefts not known yet, and what to do about them («acusar», «ver-ganado», «preguntar», «dejarlo», «ir-a-por»):
+	// a theft, what to do and to whom, with the numbers the text gives.
+	void AddThefts(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot);
+	FString PickedTheft;     // its number; empty: nothing being chosen
+	FName PickedVerb;
+	FString PickedNeighbour;
 	TArray<FString> TheftSaid; // what was answered today to a theft
 	int32 TheftSaidDay = -1;
 	void Say(const FString& Words); // a line of the interface where the answers go
@@ -63,6 +69,7 @@ public:
 
 	// A tab of the open panel by its name (the click of its button), and a command as if typed in the zones panel.
 	void ShowTab(FName Name);
+	void PickTheft(const FString& Theft, FName Verb, const FString& Neighbour); // in the tab of the thefts
 	void RunCommand(const FString& Command) { Send(Command); }
 
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and

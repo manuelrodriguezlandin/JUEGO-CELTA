@@ -532,6 +532,13 @@ void ALethesHud::Tour(double Now)
 	{
 		Select(EGalSimSheet::Herd, Id != 0 ? Id : Snapshot->Houses[0].House);
 	}
+	else if (Step == TEXT("robo"))
+	{
+		TArray<FString> Picked; // robo:1:preguntar:4, in the tab of the thefts
+		Rest.ParseIntoArray(Picked, TEXT(":"));
+		Picked.SetNum(3);
+		Gestor->PickTheft(Picked[0], FName(*Picked[1]), Picked[2]);
+	}
 	else if (Step == TEXT("pestana"))
 	{
 		Gestor->ShowTab(FName(*Rest));
@@ -1019,6 +1026,15 @@ void ALethesHud::OnWarning(int32 Cause, int32 Who)
 			return;
 		case 103:
 			OpenSites(true);
+			return;
+		case 101: // more is known of a theft
+		case 104: // a party went to their castro
+			if (Gestor != nullptr)
+			{
+				Gestor->ClosePanels();
+				Gestor->TogglePanel(FName(TEXT("zonas")));
+				Gestor->ShowTab(FName(TEXT("robos")));
+			}
 			return;
 		default:
 		{

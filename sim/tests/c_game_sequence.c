@@ -984,6 +984,10 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
             } else {
                 EXPECT((flags & GALSIM_GAME_LIFE) == 0u && galsim_game_life_world(game) == NULL);
                 check_larder(game, first, text);
+                if (strcmp(first, "robos") == 0) {
+                    EXPECT(galsim_game_sheet(game, GALSIM_PANEL_THEFTS, 0, line, TEXT_MAX) > 0);
+                    EXPECT(strncmp(line, "ROBOS SIN AVERIGUAR", strlen("ROBOS SIN AVERIGUAR")) == 0);
+                }
             }
         }
         if (goes_on != 1) break;

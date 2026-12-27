@@ -1195,6 +1195,7 @@ enum class EGalSimSheet : uint8
 	Orders = 19,
 	Plan = 20,
 	Sites = 21,
+	Thefts = 22,
 };
 
 USTRUCT(BlueprintType)

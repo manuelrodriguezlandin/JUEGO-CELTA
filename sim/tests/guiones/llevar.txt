@@ -19,3 +19,4 @@ seguir
 soltar
 dia 3
 despensa
+robos

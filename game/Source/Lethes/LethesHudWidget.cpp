@@ -41,6 +41,7 @@ namespace LethesHudLayout
 	constexpr int32 NewsPerReport = 3;     // the news of a day that also come as warnings
 	constexpr int32 ChronicleKept = 300;
 	constexpr double AnswerSeconds = 15.0; // the answer of a command stays this long at the bottom
+	constexpr int32 TheftAskAge = 14;       // whom the buttons of a theft offer to send; the text has the last word
 
 	// The causes that ask for something stay until clicked (the assembly's eve, a theft to answer).
 	bool Asks(int32 Cause)
@@ -814,7 +815,8 @@ TArray<FGalSimSheetKey> ULethesHudWidget::WatchedSheets() const
 	else if (Panel == FName(TEXT("zonas")))
 	{
 		const FName Shown_ = Tab.IsNone() ? FName(TEXT("zonas")) : Tab;
-		Watch(Shown_ == FName(TEXT("monte")) ? EGalSimSheet::Mountain : Shown_ == FName(TEXT("plan")) ? EGalSimSheet::Plan : EGalSimSheet::Zones, 0);
+		Watch(Shown_ == FName(TEXT("monte")) ? EGalSimSheet::Mountain : Shown_ == FName(TEXT("plan")) ? EGalSimSheet::Plan
+			: Shown_ == FName(TEXT("robos")) ? EGalSimSheet::Thefts : EGalSimSheet::Zones, 0);
 	}
 	return Keys;
 }
@@ -1402,7 +1404,7 @@ void ULethesHudWidget::BuildPanelHeader()
 	}
 	else if (Panel == FName(TEXT("zonas")))
 	{
-		AddTabs(*LeftHeader, {FName(TEXT("zonas")), FName(TEXT("monte")), FName(TEXT("plan"))});
+		AddTabs(*LeftHeader, {FName(TEXT("zonas")), FName(TEXT("monte")), FName(TEXT("plan")), FName(TEXT("robos"))});
 	}
 	AddV(*LeftHeader, Band(*WidgetTree), 4.0f);
 }
@@ -1519,6 +1521,160 @@ void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Sn
 	}
 }
 
+void ULethesHudWidget::PickTheft(const FString& Theft, FName Verb, const FString& Neighbour)
+{
+	PickedTheft = Theft;
+	PickedVerb = Verb;
+	PickedNeighbour = Neighbour;
+	PanelShownLines.Reset();
+	if (Shown.IsValid())
+	{
+		UpdatePanel(*Shown);
+	}
+}
+
+void ULethesHudWidget::AddThefts(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot)
+{
+	const FString Dot = FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ");
+	const auto Row = [this, &Box]()
+	{
+		UWrapBox* Made = WidgetTree->ConstructWidget<UWrapBox>(UWrapBox::StaticClass());
+		AddV(Box, Made, 5.0f)->SetPadding(FMargin(12.0f, 0.0f, 0.0f, 5.0f));
+		return Made;
+	};
+	const auto Button = [this](UWrapBox& In, const FString& Words, bool bChosen, TFunction<void()> Do)
+	{
+		ULethesButton* Made = ULethesButton::Make(*WidgetTree, bChosen ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), MoveTemp(Do));
+		Made->SetLabel(*WidgetTree, Words, nullptr, 13.0f);
+		if (UWrapBoxSlot* PieceSlot = In.AddChildToWrapBox(Made))
+		{
+			PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 5.0f, 4.0f));
+		}
+	};
+	// «  vecinos: 1 los de Alto do Castro (os habláis) · 2 los de abajo (...)»: whom the orders name, by number.
+	TArray<TPair<FString, FString>> Neighbours;
+	for (const FString& Line : Lines)
+	{
+		FString List = Line.TrimStart();
+		if (!List.RemoveFromStart(TEXT("vecinos: ")))
+		{
+			continue;
+		}
+		int32 Hint = List.Find(FString(TEXT(" (")) + FString::Chr(static_cast<TCHAR>(0x00AB)));
+		TArray<FString> Each;
+		(Hint > 0 ? List.Left(Hint) : List).ParseIntoArray(Each, *Dot);
+		for (const FString& One : Each)
+		{
+			FString Number;
+			FString Name;
+			if (One.Split(TEXT(" "), &Number, &Name) && Number.IsNumeric())
+			{
+				Neighbours.Emplace(Number, Name);
+			}
+		}
+	}
+	// The buttons of a theft: what to do; then with whom; and for asking around, who goes.
+	const auto Actions = [&](const FString& Theft)
+	{
+		UWrapBox* Verbs = Row();
+		for (const TCHAR* Key : {TEXT("robo_acusar"), TEXT("robo_ver-ganado"), TEXT("robo_preguntar")})
+		{
+			const FName Name(Key + 5); // the order: without "robo_"
+			const bool bOn = PickedTheft == Theft && PickedVerb == Name;
+			Button(*Verbs, LethesUi::LabelString(Key), bOn, [this, Theft, Name, bOn]() { PickTheft(bOn ? FString() : Theft, bOn ? FName() : Name, FString()); });
+		}
+		Button(*Verbs, LethesUi::LabelString(TEXT("robo_dejarlo")), false, [this, Theft]() { Send(TEXT("dejarlo ") + Theft); });
+		if (PickedTheft != Theft || PickedVerb.IsNone())
+		{
+			return;
+		}
+		const bool bAsk = PickedVerb == FName(TEXT("preguntar"));
+		AddV(Box, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("robo_a_quien")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+		UWrapBox* Whom = Row();
+		for (const TPair<FString, FString>& One : Neighbours)
+		{
+			const FString Number = One.Key;
+			Button(*Whom, One.Value, PickedNeighbour == Number, [this, Theft, Number, bAsk]()
+			{
+				if (bAsk)
+				{
+					PickTheft(Theft, PickedVerb, Number);
+					return;
+				}
+				const FString Command = PickedVerb.ToString() + TEXT(" ") + Theft + TEXT(" ") + Number;
+				PickTheft(FString(), FName(), FString());
+				Send(Command);
+			});
+		}
+		if (!bAsk || PickedNeighbour.IsEmpty())
+		{
+			return;
+		}
+		AddV(Box, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("robo_quien_va")), EFont::Title, 13.0f, TEXT("ocre"), true, 60), 3.0f);
+		UWrapBox* Who = Row();
+		for (const FGalSimPerson& Person : Snapshot.People)
+		{
+			if (Person.AgeYears < TheftAskAge)
+			{
+				continue; // the text says no to the others who cannot go, and why
+			}
+			const int32 Id = Person.Id;
+			Button(*Who, Person.Name, false, [this, Theft, Id]()
+			{
+				const FString Command = FString::Printf(TEXT("preguntar %d "), Id) + Theft + TEXT(" ") + PickedNeighbour;
+				PickTheft(FString(), FName(), FString());
+				Send(Command);
+			});
+		}
+	};
+	bool bUnknown = false;  // under "ROBOS SIN AVERIGUAR"
+	FString Case;           // the theft whose lines are being written, to put its buttons after them
+	TArray<FString> Plain;
+	const auto Flush = [&]()
+	{
+		AddLines(Box, Plain, 0);
+		Plain.Reset();
+		if (!Case.IsEmpty() && bUnknown)
+		{
+			Actions(Case);
+		}
+		Case.Reset();
+	};
+	for (const FString& Line : Lines)
+	{
+		const FString Trimmed = Line.TrimStart();
+		const int32 Indent = Line.Len() - Trimmed.Len();
+		FString Number;
+		FString Rest;
+		const bool bCase = Indent == 2 && Trimmed.Split(Dot, &Number, &Rest) && Number.IsNumeric();
+		if (Indent <= 2 && (bCase || !Case.IsEmpty()))
+		{
+			Flush();
+		}
+		if (Indent == 0)
+		{
+			bUnknown = Trimmed.StartsWith(TEXT("ROBOS SIN AVERIGUAR"), ESearchCase::CaseSensitive);
+		}
+		if (Trimmed.Contains(TEXT("<robo>")) || Trimmed.StartsWith(TEXT("vecinos: ")))
+		{
+			continue; // what to type: the buttons above
+		}
+		if (bCase)
+		{
+			Case = Number;
+		}
+		Plain.Add(Line);
+		const FString GoFor = TEXT("ir-a-por ") + Case;
+		if (!Case.IsEmpty() && !bUnknown && Trimmed.Contains(GoFor))
+		{
+			AddLines(Box, Plain, 0);
+			Plain.Reset();
+			Button(*Row(), LethesUi::LabelString(TEXT("robo_ir_a_por")), false, [this, GoFor]() { Send(GoFor); });
+		}
+	}
+	Flush();
+}
+
 void ULethesHudWidget::AddAnswer(UVerticalBox& Box)
 {
 	if (LastAnswer.Number == 0 || LastAnswer.Text.TrimStartAndEnd().IsEmpty())
@@ -1590,7 +1746,8 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 		{
 			Now.Append(Lines(Report.Theft));
 		}
-		Take(Which == FName(TEXT("monte")) ? EGalSimSheet::Mountain : Which == FName(TEXT("plan")) ? EGalSimSheet::Plan : EGalSimSheet::Zones);
+		Take(Which == FName(TEXT("monte")) ? EGalSimSheet::Mountain : Which == FName(TEXT("plan")) ? EGalSimSheet::Plan
+			: Which == FName(TEXT("robos")) ? EGalSimSheet::Thefts : EGalSimSheet::Zones);
 		if (!bStopFirst && !Report.Theft.IsEmpty())
 		{
 			Now.Add(FString());
@@ -1647,6 +1804,11 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 			AddV(*LeftBody, Band(*WidgetTree), 6.0f);
 			AddLines(*LeftBody, Sheet->Lines, 0);
 		}
+		AddAnswer(*LeftBody);
+	}
+	else if (Panel == FName(TEXT("zonas")) && Current == FName(TEXT("robos")))
+	{
+		AddThefts(*LeftBody, Now, Snapshot);
 		AddAnswer(*LeftBody);
 	}
 	else if (Panel == FName(TEXT("zonas")))
