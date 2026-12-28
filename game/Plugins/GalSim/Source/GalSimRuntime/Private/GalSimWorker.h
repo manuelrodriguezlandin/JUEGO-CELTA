@@ -80,6 +80,10 @@ private:
 	void PublishTexts(FGalSimSnapshot& Snapshot);
 	void PublishCommon(FGalSimSnapshot& Snapshot);
 	void RunCommands();
+	FString SaveFile() const;
+	FString SaveGame() const; // what to tell the player
+	FString LoadGame();
+	int32 GamesLoaded = 0; // worker thread only
 	void PublishSheets(FGalSimSnapshot& Snapshot);
 	void PublishLarder(FGalSimSnapshot& Snapshot);
 	void PublishSites(FGalSimSnapshot& Snapshot);

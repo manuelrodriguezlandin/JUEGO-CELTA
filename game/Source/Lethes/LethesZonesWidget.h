@@ -73,4 +73,6 @@ private:
 	int32 ShownOffering = -1;
 	int32 Days = 3; // of the errand to ask
 	int32 ShownDays = 3;
+	bool bBurning = false; // when to burn the mountain of the site
+	bool bShownBurning = false;
 };

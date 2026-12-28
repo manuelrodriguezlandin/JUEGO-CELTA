@@ -400,6 +400,32 @@ void ALethesScene::UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& O
 	}
 }
 
+void ALethesScene::ClearGame()
+{
+	const auto Empty = [](auto& Actors)
+	{
+		for (auto& Pair : Actors)
+		{
+			if (Pair.Value != nullptr)
+			{
+				Pair.Value->Destroy();
+			}
+		}
+		Actors.Reset();
+	};
+	Empty(Huts);
+	Empty(People);
+	Empty(Animals);
+	Empty(Tracks);
+	LivedSince.Reset();
+	Yesterday.Reset();
+	DayView.Reset();
+	Shown.Reset();
+	ShownDay = -1;
+	ShownPhase = -1;
+	Talker = 0;
+}
+
 void ALethesScene::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -408,6 +434,11 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if (!Snapshot.IsValid())
 	{
 		return;
+	}
+	if (Snapshot->GameNumber != ShownGame)
+	{
+		ShownGame = Snapshot->GameNumber;
+		ClearGame();
 	}
 	const FLethesPlaces& Places = FLethesPlaces::Get(Sim->GetDataDirectory());
 	const int32 Slot = Sim->GetCurrentSlot();

@@ -1819,6 +1819,7 @@ struct FGalSimSnapshot
 	TArray<FString> PlaceNames;
 	TArray<FName> PlaceIds;
 	FGalSimLife Life;                       // block 5: Una vida (People and Date are then the day lived)
+	int32 GameNumber = 0; // grows when a saved game is loaded: the scene starts again
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };

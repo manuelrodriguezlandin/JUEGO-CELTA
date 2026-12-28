@@ -190,6 +190,8 @@ private:
 	TArray<FVector> OldTops; // the tips of the roofs of Alto do Castro
 
 	FGalSimSnapshotPtr Shown;
+	int32 ShownGame = 0;
+	void ClearGame(); // a saved game was loaded: nothing of the one before stays
 	FGalSimSnapshotPtr Yesterday; // while the clock plays the days one by one (LethesDayView)
 	TSharedPtr<FGalSimSnapshot, ESPMode::ThreadSafe> DayView; // today as far as it has gone
 	int32 DayPhase = 0;        // the latest phase reached today

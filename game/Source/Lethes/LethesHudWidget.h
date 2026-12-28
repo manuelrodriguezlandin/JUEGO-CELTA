@@ -76,6 +76,7 @@ public:
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and
 	// "Que se sabe" (off until U4 and the codex). At the cursor.
 	void ShowPersonMenu(int32 PersonId);
+	void ShowGameMenu(); // save and load
 	void HideMenu();
 	bool HasMenu() const;
 
@@ -229,6 +230,8 @@ private:
 
 	ESheetShown SheetKind = ESheetShown::None;
 	int32 SheetId = 0;
+	static constexpr int32 GameMenu = -1; // MenuPerson when the menu is the game's
+	int32 ShownGame = 0;
 	bool bAskingErrand = false;  // the buttons of the sheet are what to ask her
 	bool bFooterChanged = false; // the same text with other buttons
 	int32 ErrandDays = 3;

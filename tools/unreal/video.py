@@ -10,6 +10,7 @@ frames in 3 x 2, goes beside it with the same name and "-lamina.jpg". Only the s
 import argparse
 import http.server
 import pathlib
+import struct
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,107 @@ const post=(p,b)=>fetch(p,{method:'POST',body:b});
   await post('/video?'+encodeURIComponent(type),new Blob(parts));
 }catch(e){await post('/error',String(e&&e.stack||e));}})();
 </script>"""
+
+
+def boxes(data: bytes, start: int, end: int):
+    """The MP4 boxes between two offsets: (type, start of the content, end)."""
+    while start + 8 <= end:
+        size, kind = struct.unpack(">I4s", data[start:start + 8])
+        head = 8
+        if size == 1:
+            size, head = struct.unpack(">Q", data[start + 8:start + 16])[0], 16
+        size = size or end - start
+        yield kind, start + head, start + size
+        start += size
+
+
+def inside(data: bytes, start: int, end: int, *path: bytes):
+    """The content of the first box of a path (b"moov", b"trak"...)."""
+    for kind, a, b in boxes(data, start, end):
+        if kind == path[0]:
+            return (a, b) if len(path) == 1 else inside(data, a, b, *path[1:])
+    raise ValueError(f"no box {path[0]!r}")
+
+
+def whole(data: bytes) -> bytes:
+    """The recorder's MP4 comes in fragments, with no index: many players would show only its first seconds. The same
+    pictures with one index in front (one video track, no sound)."""
+    def box(kind: bytes, *parts: bytes) -> bytes:
+        body = b"".join(parts)
+        return struct.pack(">I4s", len(body) + 8, kind) + body
+
+    top = (0, len(data))
+    media = (b"moov", b"trak", b"mdia")
+    a, _ = inside(data, *top, *media, b"mdhd")
+    scale = struct.unpack(">I", data[a + 20:a + 24] if data[a] == 1 else data[a + 12:a + 16])[0]
+    a, b = inside(data, *top, *media, b"minf", b"stbl", b"stsd")
+    description = box(b"stsd", data[a:b])
+    a, b = inside(data, *top, b"moov", b"trak", b"tkhd")
+    size = data[b - 8:b]
+    samples = []  # (offset, size, duration, key)
+    for kind, at, end in boxes(data, *top):
+        if kind != b"moof":
+            continue
+        a, b = inside(data, at, end, b"traf", b"tfhd")
+        flags = struct.unpack(">I", data[a:a + 4])[0] & 0xFFFFFF
+        cursor = a + 8
+        base = at - 8
+        common = {"duration": 0, "size": 0, "flags": 0}
+        if flags & 0x1:
+            base = struct.unpack(">Q", data[cursor:cursor + 8])[0]
+            cursor += 8
+        cursor += 4 if flags & 0x2 else 0
+        for bit, name in ((0x8, "duration"), (0x10, "size"), (0x20, "flags")):
+            if flags & bit:
+                common[name] = struct.unpack(">I", data[cursor:cursor + 4])[0]
+                cursor += 4
+        traf = inside(data, at, end, b"traf")
+        for part, a, b in boxes(data, *traf):
+            if part != b"trun":
+                continue
+            flags, count = struct.unpack(">II", data[a:a + 8])
+            cursor, offset, first = a + 8, base, None
+            if flags & 0x1:
+                offset = base + struct.unpack(">i", data[cursor:cursor + 4])[0]
+                cursor += 4
+            if flags & 0x4:
+                first = struct.unpack(">I", data[cursor:cursor + 4])[0]
+                cursor += 4
+            for index in range(count):
+                one = dict(common)
+                if index == 0 and first is not None:
+                    one["flags"] = first
+                for bit, name in ((0x100, "duration"), (0x200, "size"), (0x400, "flags")):
+                    if flags & bit:
+                        one[name] = struct.unpack(">I", data[cursor:cursor + 4])[0]
+                        cursor += 4
+                cursor += 4 if flags & 0x800 else 0
+                samples.append((offset, one["size"], one["duration"], not one["flags"] & 0x10000))
+                offset += one["size"]
+    if not samples:
+        return data  # already whole
+    total = sum(s[2] for s in samples)
+    matrix = struct.pack(">9i", 0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)
+    keys = [i + 1 for i, s in enumerate(samples) if s[3]]
+
+    def moov(first: int) -> bytes:
+        table = box(b"stbl", description,
+                    box(b"stts", struct.pack(">II", 0, len(samples)), *(struct.pack(">II", 1, s[2]) for s in samples)),
+                    box(b"stss", struct.pack(">II", 0, len(keys)), *(struct.pack(">I", k) for k in keys)),
+                    box(b"stsc", struct.pack(">IIIII", 0, 1, 1, len(samples), 1)),
+                    box(b"stsz", struct.pack(">III", 0, 0, len(samples)), *(struct.pack(">I", s[1]) for s in samples)),
+                    box(b"stco", struct.pack(">III", 0, 1, first)))
+        information = box(b"minf", box(b"vmhd", struct.pack(">I8x", 1)),
+                          box(b"dinf", box(b"dref", struct.pack(">II", 0, 1), box(b"url ", struct.pack(">I", 1)))), table)
+        track = box(b"trak", box(b"tkhd", struct.pack(">IIIIII8xHHHH", 3, 0, 0, 1, 0, total, 0, 0, 0, 0), matrix, size),
+                    box(b"mdia", box(b"mdhd", struct.pack(">IIIIIHH", 0, 0, 0, scale, total, 0x55C4, 0)),
+                        box(b"hdlr", struct.pack(">II4s12x", 0, 0, b"vide"), b"video\0"), information))
+        return box(b"moov", box(b"mvhd", struct.pack(">IIIIIIH10x", 0, 0, 0, scale, total, 0x10000, 0x100), matrix, bytes(24),
+                                struct.pack(">I", 2)), track)
+
+    head = box(b"ftyp", b"isom", struct.pack(">I", 512), b"isomiso2avc1mp41")
+    start = len(head) + len(moov(0)) + 8
+    return head + moov(start) + box(b"mdat", *(data[s[0]:s[0] + s[1]] for s in samples))
 
 
 def main() -> int:
@@ -86,6 +188,7 @@ def main() -> int:
                 sheet.write_bytes(body)
             elif self.path.startswith("/video"):
                 target = args.out if "mp4" in self.path else args.out.with_suffix(".webm")
+                body = whole(body) if "mp4" in self.path else body
                 target.write_bytes(body)
                 result.clear()
                 result["ok"] = f"{target} ({len(body) / 1e6:.1f} MB, {count / args.fps:.0f} s)"

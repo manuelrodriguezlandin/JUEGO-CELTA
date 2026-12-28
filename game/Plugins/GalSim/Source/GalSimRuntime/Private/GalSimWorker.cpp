@@ -2,6 +2,7 @@
 #include "GalSimWorker.h"
 
 #include "HAL/Event.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "HAL/RunnableThread.h"
@@ -660,6 +661,54 @@ void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
 	}
 }
 
+// One game kept for each mode, in Saved/Partidas: the bytes of «guardar» of galsim_texto.
+FString FGalSimWorker::SaveFile() const
+{
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Partidas"), bLife ? TEXT("vida.partida") : TEXT("comun.partida"));
+}
+
+FString FGalSimWorker::SaveGame() const
+{
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(static_cast<int32>(galsim_game_save(Game, nullptr, 0)));
+	const size_t Written = Bytes.Num() > 0 ? galsim_game_save(Game, Bytes.GetData(), static_cast<size_t>(Bytes.Num())) : 0;
+	// To another file first: a cut in the middle must not lose the game saved before.
+	const FString File = SaveFile();
+	const FString Draft = File + TEXT(".nueva");
+	const bool bDone = Written == static_cast<size_t>(Bytes.Num()) && Bytes.Num() > 0 && FFileHelper::SaveArrayToFile(Bytes, *Draft) &&
+		IFileManager::Get().Move(*File, *Draft, true);
+	UE_LOG(LogGalSim, Display, TEXT("galsim: partida guardada (%s): %d bytes en %s"), bDone ? TEXT("bien") : TEXT("MAL"), Bytes.Num(), *File);
+	return bDone ? TEXT("Partida guardada.") : TEXT("No se ha podido guardar la partida.");
+}
+
+FString FGalSimWorker::LoadGame()
+{
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *SaveFile(), FILEREAD_Silent) || Bytes.Num() == 0)
+	{
+		return TEXT("No hay ninguna partida guardada.");
+	}
+	char ErrorText[512] = {};
+	galsim_game* Loaded = galsim_game_load(Bytes.GetData(), static_cast<size_t>(Bytes.Num()), TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	if (Loaded == nullptr)
+	{
+		return FString(UTF8_TO_TCHAR(ErrorText)); // the core says why, and the game goes on
+	}
+	galsim_game_destroy(Game);
+	Game = Loaded;
+	World = galsim_game_world(Game);
+	Names.Reset(); // another game may have other people
+	ReadNames();
+	++GamesLoaded;
+	galsim_life Life;
+	FMemory::Memzero(&Life, sizeof(Life));
+	bLed = !bLife && galsim_game_life(Game, &Life) != 0;
+	UntilWarningLeft.store(0);
+	DaysRequested.store(DaysCompleted.load());
+	UE_LOG(LogGalSim, Display, TEXT("galsim: partida cargada, dia %lld"), static_cast<long long>(galsim_world_days_elapsed(World)));
+	return TEXT("Partida cargada.");
+}
+
 // Block 4: the commands of the game thread, in order, as a player of galsim_texto
 // types them; the time only moves with the clock (RequestDays).
 void FGalSimWorker::RunCommands()
@@ -703,6 +752,11 @@ void FGalSimWorker::RunCommands()
 			Word = Word.Left(Space);
 		}
 		Word = Word.ToLower();
+		if (Word == TEXT("guardar") || Word == TEXT("cargar"))
+		{
+			Answer.Text = Word == TEXT("guardar") ? SaveGame() : LoadGame();
+			continue;
+		}
 		// The words of galsim_texto that move the time or end or swap the game. In Una vida
 		// (block 5) the time moves slot by slot with the player's own words ("seguir",
 		// "dormir", "esperar"...), or by days («dias», which stops by itself when something happens to her),
@@ -1579,6 +1633,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishLife(*Snapshot);
 	World = RealWorld;
 
+	Snapshot->GameNumber = GamesLoaded;
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;
 

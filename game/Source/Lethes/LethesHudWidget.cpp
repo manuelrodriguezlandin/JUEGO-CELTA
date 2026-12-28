@@ -569,6 +569,13 @@ static FString WithoutOrder(const FString& Words)
 void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 {
 	const FGalSimReport& Report = Snapshot.Report;
+	if (Snapshot.GameNumber != ShownGame)
+	{
+		ShownGame = Snapshot.GameNumber; // another game: its chronicle starts again
+		Chronicle.Reset();
+		Warnings.Reset();
+		ShownReport = -1;
+	}
 	if (!Report.bValid || Report.Number == ShownReport)
 	{
 		return;
@@ -1318,6 +1325,11 @@ void ULethesHudWidget::AddErrands(UWrapBox& Row, const FGalSimSnapshot& Snapshot
 
 void ULethesHudWidget::TogglePanel(FName InPanel)
 {
+	if (InPanel == FName(TEXT("menu")))
+	{
+		ShowGameMenu();
+		return;
+	}
 	if (InPanel.IsNone() || InPanel == Panel)
 	{
 		ClosePanels();
@@ -1822,6 +1834,32 @@ void ULethesHudWidget::ShowPersonMenu(int32 PersonId)
 	{
 		// PC: comprobar firma (UWidgetLayoutLibrary::GetMousePositionOnViewport gives DPI-scaled units).
 		MenuSlot->SetPosition(UWidgetLayoutLibrary::GetMousePositionOnViewport(this) + FVector2D(8.0, 8.0));
+	}
+	MenuPanel->SetVisibility(ESlateVisibility::Visible);
+}
+
+void ULethesHudWidget::ShowGameMenu()
+{
+	if (MenuPerson == GameMenu)
+	{
+		HideMenu();
+		return;
+	}
+	MenuPerson = GameMenu;
+	MenuBody->ClearChildren();
+	for (const TCHAR* Order : {TEXT("guardar"), TEXT("cargar")})
+	{
+		ULethesButton* Made = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Order]()
+		{
+			HideMenu();
+			Send(Order);
+		});
+		Made->SetLabel(*WidgetTree, LethesUi::LabelString(Order), nullptr, 14.0f);
+		AddV(*MenuBody, Made, 4.0f);
+	}
+	if (MenuSlot != nullptr)
+	{
+		MenuSlot->SetPosition(UWidgetLayoutLibrary::GetMousePositionOnViewport(this) + FVector2D(-190.0, -120.0));
 	}
 	MenuPanel->SetVisibility(ESlateVisibility::Visible);
 }

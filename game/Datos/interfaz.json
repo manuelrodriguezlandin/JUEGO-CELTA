@@ -53,6 +53,14 @@
   "su_cabana": "Su cabaña",
   "mirar": "Mirar",
   "encargar": "Pedirle algo…",
+  "quemar_monte": "Quemar el monte…",
+  "quemar_cuando": "¿Cuándo se quema?",
+  "quemar_buen_dia": "El primer día bueno",
+  "quemar_manana": "Mañana mismo",
+  "no_quemar": "Este año, no",
+  "abrir_senda": "Abrir la senda",
+  "guardar": "Guardar la partida (F6)",
+  "cargar": "Cargar la guardada (F7)",
   "pedir_aqui": "Pedir a alguien que vaya",
   "dias_1": "Un día",
   "dias_3": "Tres días",
@@ -81,7 +89,7 @@
   "velar": "Velar",
   "seguir": "Seguir (F)",
   "e_hablar": "E · Hablar",
-  "teclas_vida": "WASD andar · Mayús correr · ratón mirar · E hablar · V verte desde atrás · M mapa · I tú · Q rueda",
+  "teclas_vida": "WASD andar · Mayús correr · ratón mirar · E hablar · V verte desde atrás · M mapa · I tú · Q rueda · Intro otra orden",
   "tecla_subir": "Tab subir y volver a organizar",
   "robo_salir": "¿Salís tras ellos?",
   "robo_si_alcanzais": "Si los alcanzáis",
@@ -163,6 +171,6 @@
   {"id": "llevar", "rotulo": "Llevar", "tecla": "Tab", "icono": "ic_llevar", "demo": true, "porque": ""},
   {"id": "codice", "rotulo": "Códice", "tecla": "L", "icono": "ic_codice", "demo": false, "porque": "El códice no entra aún en la demo"},
   {"id": "capas", "rotulo": "Capas", "tecla": "Z", "icono": "ic_capas", "demo": false, "porque": "La vista por capas es deseable en la demo (demo-unreal.md §5.4)"},
-  {"id": "menu", "rotulo": "Menú", "tecla": "Esc", "icono": "ic_pausa", "demo": false, "porque": "La pausa (S10) llega con U3"}
+  {"id": "menu", "rotulo": "Menú", "tecla": "Esc", "icono": "ic_pausa", "demo": true}
  ]
 }

@@ -1611,6 +1611,11 @@ void ALethesHud::HandleKeys()
 		GoUp();
 		return;
 	}
+	if (!Life->IsTyping() && !Gestor->IsTyping() && (Pressed(EKeys::F6) || Pressed(EKeys::F7)))
+	{
+		Sim->SendCommand(Pressed(EKeys::F6) ? TEXT("guardar") : TEXT("cargar"));
+		return;
+	}
 	if (Sim->IsLife())
 	{
 		if (Life->IsTyping())
