@@ -38,6 +38,7 @@ Antía lo confirma desde Unreal (`qa/unreal-sincronia.md`): de 43 cosas que pasa
 
 Posturas: **Roi** y **Uxía**, abajo en cada una. **Antía**: por confirmar.
 Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **Iria** y **Xoán**: abajo en cada una.
+Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **Iria** y **Xoán**: abajo en cada una (Xoán, revisadas por él el 28-12).
 
 **68 · ¿Qué acciones directas esperas en el mundo, en El común?**
 - **a)** Las de hoy, mejor ofrecidas: influyes con tarjetas (encargos, zonas, asamblea) y la gente decide. *Pro:* es lo decidido (0018 §10, 0054). *Contra:* se siente lejano, como hoy.
@@ -47,6 +48,8 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - Uxía: **b**. En mi QA los encargos y las zonas sí mueven el mundo (la leña sube, la obra sale 10 días antes), pero llegan lejos y tarde; con el clic sobre la persona y su «no» con razón se nota que actúas sin quitar la voz a las casas.
 - Iria: **b**. En los castros pequeños no hay casa de jefe ni edificio de gobierno [CONSENSO para lo excavado]; si había jefes antes de Roma se discute (códice «¿Quién mandaba…?»). Pedir, que la casa pueda decir que no e insistir con prestigio es la reconstrucción que ya usamos (0062); la **c** supone un poder de mando que nada documenta.
 - Xoán: **b**. Seleccionar con resalte suave (contorno, no círculo de RTS) y un menú corto junto a la persona; coste de arte pequeño, unos iconos del kit de interfaz.
+- Iria: **b**. Una sociedad de linajes no obedecía a un jefe: se pedía, se negociaba con la casa y se podía decir que no; mandar solo con prestigio es fiel, y la **c** sería un anacronismo de Estado.
+- Xoán: **b**. Es lo único que pone las manos en la escena; la **c** además obligaría a animar obediencia en masa que no es de la época. No es «coste pequeño»: para que se note hace falta (1) al pasar el ratón, un contorno suave sobre la persona, la cabaña, el montón o el campo (búfer de profundidad propio en el posproceso, no círculo de RTS ni colisión nueva); (2) el sitio seleccionado teñido con la calca de `ALethesZones` que ya existe; (3) un menú corto de 3–5 verbos junto a ella con iconos del kit de interfaz; (4) la respuesta en el cuerpo: asiente y va, o niega con la cabeza y sigue con lo suyo, y su razón en una línea; (5) que al día siguiente se la vea haciéndolo. Arte: 1–2 días en la nube (iconos, material del contorno, ficha de los dos gestos) y 1–2 sesiones de portátil; el resto es de Antía.
 
 **69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
 - **a)** Que lo que calcula el núcleo se vea en la escena: la gente que corta leña y la leñera que crece, los campos que verdean, el frío con la gente junto al fuego, la pelea del robo, la quema.
@@ -56,6 +59,8 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - Uxía: **b**. Con la misma semilla, lo que hago cambia el núcleo y nadie me lo dice. Además, el eco tiene que contar la causa verdadera: hoy `obras` dice «falta barro» y traer 218 cargas no adelanta nada (`qa/qa-jugable.md`).
 - Iria: **b**. Pido solo que lo que se vea pase por mí (quién corta, dónde se apila la leña, el gesto junto al fuego) y que la línea del porqué siga la guía de habla: castellano sobrio, sin palabras de otra época (0020 §5).
 - Xoán: **b**, con la **a** como base: sin la leñera que crece, el campo que verdea y la quema, ninguna línea «se nota»; es lo que ya pedía en el monte por etapas.
+- Iria: **b**. Lo que se vea debe ser fiel: quién corta, cómo se guarda la leña, el gesto junto al fuego; y la línea del porqué, con las palabras de la época.
+- Xoán: **b**, pero la **a** es la condición: una línea «por tu préstamo…» sin nada que mirar es otro panel. Lo primero en arte, por orden: el humo solo donde hay fuego (`Hearth`, hoy sale en todas), la leña que llega en la velada y no al alba (4.1 de Antía), el monte que sigue a sus etapas y el suelo negro tras la quema (punto 4 de `demo-arte.md` §1 y el monte fijo de Antía). Lo que no se pueda dibujar aún, mejor no decirlo con la cámara.
 
 **70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
 - **a) ★ Una estación de El común:** marcar la leña y los campos, encargar, la asamblea y ver el efecto en la escena y en la despensa.
@@ -65,6 +70,8 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - Uxía: **a**. La meta de leña con su zona es el único bucle que ya va entero en el texto (decides, trabajan, sube la leñera, se cumple, premio); llevarlo a la escena es lo de menos riesgo. Y suena: hachas, carga, fuego.
 - Iria: **a**. Los cultivos y el ganado del Hierro están bien documentados por la paleobotánica y la arqueozoología, y el ciclo de las estaciones ordenaba el trabajo; el calendario concreto es reconstrucción. El robo de ganado (**c**) es reconstrucción por analogía, no un hecho atestiguado aquí: mejor no estrenar el juego con él.
 - Xoán: **a**. Usa lo que ya se dibuja bien (campos, leña, gente por franja); la **c** pide animación de pelea y heridas que aún no hay.
+- Iria: **a**. El año agrícola es lo mejor documentado y lo que ordenaba la vida del castro; el robo de ganado (**c**) es fiel pero raro.
+- Xoán: **a**. Es el que menos arte nuevo pide: campos por estado, montones y gente por franja ya se dibujan, y le bastan los puntos 1–4 y 7 de mi lista (suelo, plantas, cabañas, humo y cosas a la puerta). La **c** pide pelea, heridas y noche que no tenemos, y mal hechas mienten más que no enseñarlas.
 
 **71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
 - **a) ★ Hacerlos antes que nada nuevo**, como «cerrar lo decidido»: primero mediar y zanjar los pleitos, después las cuatro propuestas. Mientras, las cuatro propuestas no se ofrecen (provisional P1819).
@@ -74,6 +81,8 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - Uxía: **a**. Lo he jugado: el parapeto sale votado, cuesta de 3 a 6 de confianza en cada casa y no aparece ninguna obra. Votar algo que luego no pasa es lo que peor sabe.
 - Iria: **a**. Cómo se arreglaban las disputas entre casas no lo dice ninguna fuente del Noroeste [RECONSTRUCCIÓN], pero sin poder mediar, el juego da a entender que nadie las arreglaba, y eso es menos creíble. Votar cosas que no hacen nada (**c**) no tiene apoyo histórico.
 - Xoán: sin opinión clara; si se hace la **a**, pide una escena mínima del pleito (las dos casas reunidas ante la de quien media).
+- Iria: **a**. Mediar y zanjar pleitos entre casas es el centro de la política de linajes; dejarlo fuera falsea cómo se gobernaba.
+- Xoán: **a**. Un pleito que solo vive en un panel es justo lo que el director llama «no hay acciones». En arte es barato si se hace con lo que hay: las dos casas reunidas a la puerta de quien media en la velada (el gesto de `reunirse` y el sitio de la puerta del duelo) y, al zanjar, algo que se vea pasar de una casa a otra (una res o un cesto). De las cuatro propuestas, la obra común y la ayuda en la siega se ven solas con gente en el sitio; la yunta pide bueyes uncidos (modelo y animación nuevos, unos 3 días).
 
 **72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
 - **a) ★ Cada 1–2 minutos de reloj, también a ×1 y a ×2:** algo que proponer, encargar o responder, sin parar el tiempo salvo lo grave (lo propone «Lo que toca»). Hoy, a ×2, pasan unos 20 minutos entre dos asambleas con 1 o 2 decisiones; solo a ×3 sale una cada 2 minutos.
@@ -83,6 +92,8 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - Uxía: **a**, con una condición: hoy, en 12 años sin una sola orden, nadie muere de hambre y el prestigio llega solo a su techo. Sin algo que pueda salir mal, más decisiones por minuto no van a importar: la presión tiene que ir con ellas.
 - Iria: **a**, sin la **c**. Cada casa se organizaba sola en lo diario [RECONSTRUCCIÓN]; lo que se proponga deben ser cosas que tocan a varias casas, no las tareas de cada una.
 - Xoán: **a**. Cada decisión debe tener algo que mirar en la escena; a ×1 hay tiempo de verlo, a la **c** no.
+- Iria: **a**, sin la **c**: la gente se gobernaba sola en lo diario; más decisiones de las que tendría un cabeza de casa sería irreal.
+- Xoán: **a**. A ×1 un día son 2 minutos: una decisión por día da tiempo a ver su efecto en la escena antes de la siguiente. La **c** no deja mirar nada, y la **b** deja la escena de fondo de pantalla.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
