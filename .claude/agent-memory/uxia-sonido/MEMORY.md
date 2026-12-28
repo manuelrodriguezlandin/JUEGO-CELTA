@@ -120,3 +120,5 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## QA jugable (28-12)
 - docs/qa/qa-jugable.md + docs/qa/qa-jugable/ (ab.sh: A/B contra un control con la misma semilla; met.py compara los partes; vida.py conduce Una vida). Método útil: cada acción contra el control, no fiarse de las frases.
 - Hallazgos que hay que volver a mirar: el castro se juega solo, normas 103/105/110/111 sin aplicar, el barro que no adelanta la obra, prestar sin parientes, la tarjeta de Ganado de la despensa fija (18·36·24·12), el regalo «han puesto: .». Postura 68b 69b 70a 71a 72a en pendientes.md.
+## Vídeo del texto (28-12)
+- `tools/video/terminal_video.py` + `sim/tests/guiones/video_texto.txt` (líneas `#@`: pantalla, desde/hasta/solo, resaltar, nota, juntar, en-variante). Rehacerlo: 2 min. Semilla 42 sin --pruebas: robo real el 13-IV-300 (vaca de Vecius), parto de Albura el 16-IV, temporal 29–30-XII, tarjeta de comida de Burnus el 12-VI-299.
