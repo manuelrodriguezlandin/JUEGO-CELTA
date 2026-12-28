@@ -37,7 +37,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Asignar casas a un puesto fijo, como en *Manor Lords*.** *Pro:* directo y rápido. *Contra:* contradice 68 a y da un castro de piezas que obedecen.
 - **c) Solo normas de la asamblea, para todo el castro a la vez.** *Pro:* simple. *Contra:* lento (cuatro asambleas al año) y sin la casa que se atreve primero, que es la historia.
 - Roi: **a**. Es el mismo verbo que los encargos y «ofrecer un campo», y la imitación hace que no tengas que ofrecer lo mismo ocho veces.
-- Iria: _por confirmar_ (si «lo mandado rinde menos» se puede decir así en el códice).
+- Iria (28-12): **a**. [RECONSTRUCCIÓN] No sabemos cómo se organizaba el trabajo entre casas de un castro; lo defendible es una sociedad de casas con autonomía [DEBATIDO cuánta jerarquía], y en ella una práctica nueva se extiende por imitación entre vecinos, no por asignación. En el códice, «lo mandado rinde menos» va como analogía (incentivo, Jaén 1904 en Lana Berasain 2000: 134), nunca como dato castreño. La b sería licencia.
 - Antía: _por confirmar_ (coste de la imitación y de lo mandado ×0,8).
 - Uxía: _por confirmar_ (si en la QA el «no» se nota lo bastante para no ser asignar con otro nombre).
 
@@ -46,7 +46,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) A tiempo completo, como licencia creativa** con su nota en el códice. *Pro:* más parecido a *Manor Lords*. *Contra:* sin base; un castro de 40 no daba de comer a un herrero sin campo.
 - **c) Sin especialistas:** cada casa arregla lo suyo. *Pro:* simple. *Contra:* pierde la calidad según quién hace la herramienta, que pide la visión.
 - Roi: **a**.
-- Iria: _por confirmar_.
+- Iria (28-12): **a**, con base: herrero y alfarero a tiempo parcial, con su campo [CONSENSO]; 0–2 por castro de unas 40 y el taller en una casa o junto a la muralla [RECONSTRUCCIÓN; el lugar, DEBATIDO] (`prosperar-en-el-castro.md`). Pago en jornadas o comida: [RECONSTRUCCIÓN] por analogía. La b, solo como licencia.
 - Antía: _por confirmar_.
 
 **80 · ¿Molino rotatorio en la partida del 300 a. C.?** Ahorra mucho: de 1,5–3 horas de moler al día por casa a 20–45 minutos (×4, de analogía). Pero hacia el 300 a. C. está solo en algunas áreas y se generaliza siglos después [DEBATIDO]. No sirve para la bellota.
@@ -54,7 +54,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Desde el año 1, para todos.** *Pro:* el gran ahorro de la casa desde el principio. *Contra:* adelanta lo que se generaliza en los ss. I a. C.–I d. C.: es licencia.
 - **c) Fuera hasta la fase final** (ss. II–I a. C.). *Pro:* lo más prudente. *Contra:* en la partida de Castrolandín no se vería.
 - Roi: **a**.
-- Iria: _por confirmar_ (si la llegada desde un vecino de Cuntis con molinos circulares es defendible sin fecha).
+- Iria (28-12): **a**, con base. El rotatorio se rastrea en la Península desde el s. IV a. C. y en algunas áreas del Noroeste en la segunda mitad del s. IV, pero se generaliza tarde [DEBATIDO] (Salido y Villa 2014: 222; Peña Santos 1992: 385). Que lo traiga alguien de fuera es [RECONSTRUCCIÓN] defendible; lo que no tengo es ningún castro de Cuntis con molino circular fechado hacia el 300 [SIN VERIFICAR]: que el vecino que lo tenga sea raro (no la norma) y que el códice diga que es reconstrucción. Sin el factor ×4 para la bellota (Oliveira et al. 2007, en la cita).
 - Antía: _por confirmar_.
 
 **81 · ¿En qué se nota prosperar a largo plazo?** Con más comida mueren menos y se casan antes, y el castro crece.
@@ -62,7 +62,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Solo en seguridad y riqueza,** con la población como dice la historia (≈ 0 % a largo plazo). *Pro:* el castro se siente más rico. *Contra:* raro, porque más comida y la misma gente no es lo que pasaba.
 - **c) Sobre todo en gente.** *Pro:* se ve crecer. *Contra:* nunca te sientes más rico, solo más grande.
 - Roi: **a**, medido por persona y no por castro (PR2).
-- Iria: _por confirmar_ (crecimiento de un castro que prospera frente a la banda de PE8).
+- Iria (28-12): **a**. A largo plazo la población del Hierro crece muy poco [RECONSTRUCCIÓN, sin cifras castreñas]; un castro que prospera puede crecer algo más un tiempo y lo frena la tierra, y los castros se amplían (recintos nuevos) o se segregan, no crecen sin techo. Pido que el crecimiento de un castro próspero se quede cerca del borde alto de la banda de PE8, no fuera, y que lo ganado se vea sobre todo en aguantar el año malo (por persona, como dice Roi).
 - Antía: _por confirmar_.
 
 **82 · ¿Las herramientas, cómo?** La visión pide herramientas que se fabrican, con calidad según quién las hace. En 0042 se diseñaron piezas con sitio para la persona (`objetos-e-inventario.md`), pero la primera persona está en pausa (0103).
@@ -70,6 +70,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Piezas con sitio ya** (O1–O2). *Pro:* lo de 0042 entero. *Contra:* caro y casi invisible desde arriba.
 - **c) Sin herramientas:** solo cuenta la habilidad. *Pro:* nada que hacer. *Contra:* deja fuera un punto de la visión.
 - Roi: **a**.
+- Iria (28-12): **a**, con base: las tres vías (material, quién la hace, cuidado: afilar, rehacer el filo, cambiar el mango) tienen base cualitativa, sin cifra castreña [RECONSTRUCCIÓN]; hacia el 300 a. C. el hierro ya está generalizado [CONSENSO], conviviendo con bronce y piedra. Ojo a los nombres: «azuela», «hoz» y «hacha», sí; nada de herramienta sin hallazgo en el Noroeste.
 - Antía: _por confirmar_ (coste del sistema agregado).
 - Xoán: _por confirmar_ (cómo se ve la herramienta mellada desde arriba).
 
@@ -83,7 +84,7 @@ Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas,
 - **b)** Que el grupo traiga de Alto do Castro una reserva común desde la fundación, que se abre con «abrir la reserva». *Pro:* no cambia 34a. *Contra:* se inventa una reserva sin base y no hace que las casas se ayuden entre ellas.
 - **c)** Dejarlo así: la única salida es votar la reserva en verano. *Pro:* nada que hacer. *Contra:* en la primera primavera la casa que no llega no tiene salida, y la tarjeta enseña una ayuda que no existe.
 - Roi: **a**. En un castro de ocho casas que se fundó junto, ayudar al vecino es lo normal, y la deuda que pesa más sin parentesco es justo lo que hace interesante el «no».
-- Iria: _por confirmar_ (si la ayuda entre casas sin parentesco tiene base en la etnografía de vecindad).
+- Iria (28-12): **a**. [RECONSTRUCCIÓN] por analogía: la ayuda entre vecinos sin parentesco (la *roga*, juntar yuntas, la obra común) está en la etnografía gallega (1909, 1948; `prosperar-en-el-castro.md`) y es lo esperable en un grupo que funda junto; que pese menos que el parentesco y que la deuda impagada acabe en pleito encaja. No hay dato castreño directo. La b inventaría una reserva sin base.
 - Antía: _por confirmar_ (qué cuesta medirlo otra vez).
 
 **76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
