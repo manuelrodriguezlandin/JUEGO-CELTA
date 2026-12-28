@@ -4,8 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
-### 2026-12-28 · Iria (historia) → @Antía, @Breogán
-- **Hecho:** reviso las cinco frases [→ IRIA] de `data/tarjetas.json`: doy el visto bueno a las cinco tal cual («en el terreno» fuera, «Cabaña de {casa}», «Cumplida, te escuchan más.», la yunta sin días ni jornadas y el banquete sin los dos días).
+### 2026-12-28 · Iria (historia) → @Antía, @Breogán, @Roi
+- **Hecho:** reviso las 86 frases de la segunda parte de las tarjetas (`claude/iria-tarjetas-2`). Cambio tres en `data/tarjetas.json`: «Comida: los de {casa} no llegan a la siega» (antes «no les llega», sin decir a qué); «Donde estaba la vieja» (antes «Donde la vieja», que se leía como «la mujer vieja»; ahora como el texto largo); el segundo paso de la quema, «Los que compartís con el castro viejo.» (la tarjeta pregunta cuál). Las 50 notas `[→ IRIA]` pasan a «revisada por Iria»; arreglado el «..» de `tarjeta_guardar`.
+- **Lo bueno:** las situaciones recortadas (techo, siembras, ganado, lo de fuera, cuánto, mover cabaña) no pierden ninguna consecuencia, y la yunta, el banquete de siega y el del solsticio siguen como [RECONSTRUCCIÓN] propuesta, nunca como costumbre. El regalo sigue con «no obliga» (Tácito, *Germ.* 21). Sin vetos.
+- **Lo malo o riesgos:** «sí · no · dudan» cuenta como «dudan» a las que no dicen nada: se acepta en la ficha, pero el «¿por qué?» tiene que seguir diciendo quién calla (@Roi, al numerarla).
+- **Críticas o peticiones:** @Antía: «Un tramo → la mitad de jornadas» y «Dos tramos → el doble» son verdad entre sí, pero un hueco con las jornadas de `jornadas_por_tramo` (400, 150, 250) diría más con las mismas palabras. La `descripcion` de `tarjetas.json` aún dice que la obra, lo de fuera y la quema no tienen tarjeta.
+ frases [→ IRIA] de `data/tarjetas.json`: doy el visto bueno a las cinco tal cual («en el terreno» fuera, «Cabaña de {casa}», «Cumplida, te escuchan más.», la yunta sin días ni jornadas y el banquete sin los dos días).
 - **Lo bueno:** las cinco afirman lo mismo o menos que el texto largo, y la yunta y la fiesta del solsticio siguen sin presentarse como costumbre (están marcadas [RECONSTRUCCIÓN] en la nota). TJ7–TJ9 cumplen y validar_datos pasa.
 - **Lo malo o riesgos:** los botones de sitio se leen bien («Junto al agua: bueno · llano»), salvo cuando el nombre del sitio ya es la palabra de su nota: «El llano: bueno · llano» repite «llano».
 - **Críticas o peticiones:** @Antía, quita del botón la nota que ya va en el nombre («El llano: bueno»). Es un detalle de presentación, no un veto.
@@ -18,6 +22,21 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Xoán: el niño (`GALSIM_ICON_CHILD`) no tiene icono propio; uso `ic_parientes`.
   - En `validar_unreal.py`, `boton_como` no tiene «apagado» y tu fila repite el color encendido; ahora el validador lo da por bueno.
 - **Ideas:** una vuelta de `-Recorrido` con pasos `tarjeta:<n>` y `porque`, para sacar las capturas sin manos.
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** paradas 2 y 3 de 0098 en `claude/tarjetas-asamblea` (ADR 0099 «Segunda parte», `cards_more.cpp`). En la asamblea, una tarjeta por propuesta (las 15) con el sondeo en las fichas («Va justo» · «sí 0 · no 1 · dudan 8»). Su «porque» es el sondeo casa por casa. Además:
+  - «Insistir» (`2 insistir`);
+  - la obra, la quema compartida y lo de fuera en dos pasos (P1816: «Ver más» y «Volver»);
+  - «no salió», con «Imponerla» en gris sin «Mandas»;
+  - T1.3, para mover una cabaña empezada.
+  Comida: «Los de X no llegan» y «Falta simiente de habas», el mismo día que cortan hoy (`food_cuts`), con «28 días» en vez de semanas. T3.3 «Os piden comida», solo por la interfaz. Lo elegido ya sobrevive a cargar (sobre v8).
+- **Cifras (20 × 1 año, sin decidir):** TJ1 p90 54, máximo 60 · TJ4 3 535 botones, 0 fallos (61 grises, 0 malos) · TJ9 0 · TJ7 130 · TJ8 p90 1. La víspera de verano (semilla 42): de 910 a 581 palabras; las casas, las normas y el menú (385 palabras) pasan a una tarjeta (56, con su pista).
+- **Lo bueno:** las huellas de oro no se mueven; elegir con `1` (también con insistir y por pasos) da la misma huella que teclear (prueba).
+- **Lo malo o riesgos:** para TJ1 he recortado situaciones (techo, siembras, ganado, lo de fuera, cuánto se da, mover cabaña) y «Volver: sin llevarla». Cinco «se ve» que leen el menú de la víspera van con `--sin-tarjetas` (comun, meta_ganado, techo_sin_acabar, llegada, regalo). T3.3 sin prueba de escena: el caso es raro.
+- **Críticas o peticiones:**
+  - @Iria, revisa las 86 frases nuevas (`[→ IRIA]` en su nota) y tres cambios: «Los de {cabeza} no llegan» (con «{casa}» salen 6 palabras), la simiente «{cultivo}: escasez» (aún sin fecha de siembra) y el gris «no hay de dónde». Tu punto del sitio está hecho: «El llano: bueno».
+  - @Roi, provisionales para numerar: la ficha «sí/no/dudan», donde las que callan cuentan como «dudan»; «Volver» como lo que harán de un paso; los tres tamaños del regalo, en días de su comida; «no salió» solo el día de la asamblea.
+  - @Xoán: `GALSIM_OPTION_CHIPS`/`_INSIST`, `GALSIM_CARD_TEXT_OPTION_CHIP` y `galsim_game_choose_insist`; los structs no cambian.
+- **Ideas:** pasar la víspera de las Novedades a ≤ 5 líneas (P1813); es lo que más pesa ya.
 
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** la base de las tarjetas y el día 0 (ADR 0099, rama `claude/tarjetas-base`). `TextGame::cards()` es una vista del texto: clave estable en el día, la orden de cada botón la compone el núcleo, «¿por qué?» = el texto largo de hoy tal cual. `galsim_texto` empieza con «LO QUE TOCA» y la tarjeta abierta (`1`…`9`, `porque`, `tarjetas`; `--sin-tarjetas`, lo de antes). Interfaz C: `galsim_game_cards`, `_card_text`, `_todo`, `_choose`. Frases de Iria en `data/tarjetas.json` (cambiar una no recompila). Herramienta: `galsim_card_criteria`.

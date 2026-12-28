@@ -1,0 +1,11 @@
+# ADR 0099, segunda parte (Iria T3.1): una casa que no llega a la siega corta el tiempo como hoy (LifeSystem::food_cuts) y sale su tarjeta,
+# con prestar (en días, no en semanas), abrir la reserva en gris con su porqué y esperar; «1» da la orden de siempre.
+# Semilla 5: el quinto «seguir hasta aviso» se corta por Medamus (abril de 299), como en comida_corte.
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+porque
+1
+fin

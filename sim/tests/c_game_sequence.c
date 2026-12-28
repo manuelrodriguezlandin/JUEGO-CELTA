@@ -88,8 +88,13 @@ typedef struct tally {
     uint32_t news_grave;
 } tally;
 
+/* The card view of galsim_texto (ADR 0099): the eve's part folds behind the cards. */
+static int card_view = 0;
+
 /* Every line of the last report is in `written` (the text of the command that
- * wrote it), in the order of the parts; the news as «  - line». */
+ * wrote it), in the order of the parts; the news as «  - line». With the card
+ * view, the eve's houses, norms and menu fold: the open card's buttons are in
+ * the text instead (ADR 0099, second part). */
 static void check_report(const galsim_game* game, const char* written, tally* t) {
     galsim_report r;
     const char* at = written;
@@ -104,6 +109,18 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
     EXPECT(r.from_day <= r.day);
     ++t->reports;
     for (part = 0; part < GALSIM_REPORT_PARTS; ++part) {
+        if (part == GALSIM_REPORT_EVE && card_view && r.lines[part] > 0u) {
+            galsim_card open;
+            char verb[256];
+            uint32_t k;
+            if (galsim_game_cards(game, &open, 1u) > 0u) {
+                for (k = 0; k < open.options; ++k) {
+                    EXPECT(galsim_game_card_text(game, open.key, GALSIM_CARD_TEXT_VERB, k, verb, sizeof verb) > 0u);
+                    EXPECT(strstr(written, verb) != NULL);
+                }
+                continue;
+            }
+        }
         for (i = 0; i < r.lines[part]; ++i) {
             galsim_line info;
             const size_t n = galsim_game_report_line(game, part, i, &info, NULL, 0);
@@ -381,11 +398,13 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
     }
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, items, line, TEXT_MAX) == 0u);
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_IF_NOT, line, TEXT_MAX) > 0u);
+    EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_INSIST_THEN, line, TEXT_MAX) > 0u);
+    EXPECT(galsim_game_choose_insist(NULL, 0u, 0u) == -1);
     for (i = 0; i < count && i < 16u; ++i) {
         uint32_t defaults = 0;
         EXPECT(cards[i].options >= 2u && cards[i].options <= GALSIM_CARD_OPTIONS && cards[i].chips <= GALSIM_CARD_CHIPS);
         EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (i < 3u));
-        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_ASSEMBLY);
+        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_LIFE_LEND);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_TITLE, 0u, line, TEXT_MAX) > 0u);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, other, TEXT_MAX) > 0u);
@@ -404,6 +423,10 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
             /* A grey button says why; one that can, nothing. */
             EXPECT((galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY_NOT, k, NULL, 0) > 0u) ==
                    ((flags & GALSIM_OPTION_POSSIBLE) == 0u));
+            /* P1804: the probe of an option in its own chips; «Insistir» only on one that can. */
+            EXPECT((galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_OPTION_CHIP, k * GALSIM_CARD_CHIPS, NULL, 0) > 0u) ==
+                   ((flags & GALSIM_OPTION_CHIPS) != 0u));
+            if ((flags & GALSIM_OPTION_INSIST) != 0u) EXPECT((flags & GALSIM_OPTION_POSSIBLE) != 0u);
         }
         EXPECT(defaults == 1u);
     }
@@ -997,6 +1020,7 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
     uint64_t last_report = 0;
     uint64_t last_view = 0;
     memset(&t, 0, sizeof t);
+    card_view = (flags & GALSIM_GAME_CARDS) != 0u && (flags & GALSIM_GAME_LIFE) == 0u;
     if (in == NULL || out == NULL) {
         fprintf(stderr, "cannot open %s or %s\n", script_path, out_path);
         if (in != NULL) fclose(in);

@@ -1,5 +1,5 @@
 ADR 0091 (gente-de-fuera.md §7.1, §15.1): la llegada, la 116 y quien es de fuera.
-opciones: --seed 19
+opciones: --seed 19 --sin-tarjetas
 F3 (QA mesa-fuera): otra Aetura y otro Clutamus viven en el castro: las líneas llevan su número.
 + Ha llegado Aetura [152], de la otra ladera (Xinzo), con sus dos hijos. Se quedó viuda y allí no tiene casa. Duerme en la casa de Clutamus [70], que pedirá sitio para ellos en la asamblea de verano. · acoger 1 si|no
 + «Darle sitio a Aetura [152] y los suyos» (lo pide la casa de Clutamus [70])

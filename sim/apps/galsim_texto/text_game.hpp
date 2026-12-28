@@ -146,6 +146,12 @@ inline constexpr std::uint8_t kSiteHouse = 2;  // the hut of one house (subject:
 inline constexpr std::uint8_t kGoal = 3;       // the goal of the year (P1349)
 inline constexpr std::uint8_t kProposal = 4;   // a proposal for tomorrow's assembly (subject: its kind)
 inline constexpr std::uint8_t kAssembly = 5;   // tomorrow's assembly, that opens its proposals (subject: how many)
+inline constexpr std::uint8_t kSiteMove = 6;   // T1.3: the chosen site displaces a begun hut (subject: the house)
+inline constexpr std::uint8_t kStep = 7;       // P1816: the second step of a proposal (subject: its kind)
+inline constexpr std::uint8_t kNotPassed = 8;  // T2.20: a proposal of yours that did not pass (subject: its order)
+inline constexpr std::uint8_t kFood = 9;       // T3.1: a house the food does not reach the harvest (subject: the house)
+inline constexpr std::uint8_t kSeed = 10;      // T3.2: a house without the seed of a crop (subject: the house | crop << 21)
+inline constexpr std::uint8_t kLifeLend = 11;  // T3.3, Una vida: they ask your house for food (subject: who asks)
 }  // namespace card_source
 namespace card_icon {
 inline constexpr std::uint8_t kNone = 0;
@@ -167,6 +173,11 @@ inline constexpr std::uint8_t kAssembly = 14;
 namespace card_reason {
 inline constexpr std::uint8_t kNone = 0;
 inline constexpr std::uint8_t kProposalsFull = 1;  // the assembly takes no more proposals of yours
+inline constexpr std::uint8_t kNoRank = 2;         // imposing needs «Mandas»
+inline constexpr std::uint8_t kNoPrestige = 3;     // not enough prestige (to impose, to open the reserve)
+inline constexpr std::uint8_t kNobodySpare = 4;    // no kin house has anything above what it needs
+inline constexpr std::uint8_t kNoReserve = 5;      // the other houses have nothing set aside
+inline constexpr std::uint8_t kNotNow = 6;         // the proposal cannot be taken to this assembly (114, 115)
 }  // namespace card_reason
 
 class TextGame {
@@ -206,6 +217,13 @@ public:
         bool opens = false;    // it opens other cards (the huts house by house)
         std::uint8_t reason = 0;  // card_reason when not possible
         std::string why_not;      // its words
+        // What it opens, when not the card itself (a step of a proposal, T1.3): its key and what it carries.
+        std::uint64_t opens_key = 0;
+        std::uint32_t opens_arg = 0;
+        // P1804: «Insistir», the small link inside the option (its command; empty: none) and the probe of
+        // the option in chips (the card's chips are those of the option shown first; Unreal swaps them).
+        std::string insist;
+        std::vector<CardChip> chips;
     };
     struct Card {
         std::uint64_t key = 0;   // stable in the day: day << 32 | source << 24 | subject
@@ -232,7 +250,8 @@ public:
     // Chooses option `option` (1-based) of card `key`: runs its command through execute (the
     // same path as typing it) or, for the default, gives no order. False, with its words in
     // `out` and nothing done, for a key that is no longer on the queue or an option that cannot.
-    bool choose_card(std::uint64_t key, std::size_t option, std::ostream& out);
+    // With `insist`, the option's «Insistir» (P1804), if it has one.
+    bool choose_card(std::uint64_t key, std::size_t option, std::ostream& out, bool insist = false);
     bool last_choice_ok() const noexcept { return last_choice_ok_; }
     // The visible words of a card (TJ1): title, situation, chips, verbs, consequences,
     // «Si no decides:» with its text and «¿Por qué?»; counted as tools/render/interfaz_kit/decidir.py.
@@ -316,7 +335,8 @@ public:
     // 6: whether colocar is on (FoundingOptions::sites, P1487).
     // 7: the last day as the text read it (DU12a): the food's groups, the
     // construction's day and the zone of each person and slot, and where the last report started and the table it compared with.
-    static constexpr std::uint32_t kSaveVersion = 7;
+    // 8: what was chosen on the cards today (ADR 0099: cards_done_, cards_open_), so that loading halfway through a day keeps it.
+    static constexpr std::uint32_t kSaveVersion = 8;
     static constexpr std::uint32_t kOldestSaveVersion = 1;
 
     const World& world() const noexcept { return world_; }
@@ -853,8 +873,29 @@ private:
     void add_site_cards(std::vector<Card>& out) const;
     void add_goal_card(std::vector<Card>& out) const;
     void add_proposal_cards(std::vector<Card>& out) const;
+    // ADR 0099, second part (cards_more.cpp): the probe in the chips, the steps of a proposal with
+    // more than words or more than 4 options (P1816), «no salió» (T2.20), the food (T3.1–T3.3).
+    struct CardProbe {
+        bool ok = false;
+        std::string outlook;  // «Saldrá», «Va justo», «Pinta mal»
+        std::size_t in_favour = 0, against = 0, doubt = 0;  // what the houses let you know (P99)
+    };
+    // The request of a proposal's option as «proponer» builds it; `extra`: the site and patch of a
+    // 114, the neighbour and basket of a 115 (params 0–1 or 1–2), empty otherwise.
+    OrderRequest card_request(const Proposal& p, const ProposalOption& o, std::span<const std::int64_t> extra, bool insist = false) const;
+    // The words a player types for a step's option («quema_compartida a braña»…), for its probe text.
+    CardProbe card_probe(const Proposal& p, const ProposalOption& o, std::span<const std::int64_t> extra) const;
+    void card_option_probe(CardOption& option, const Proposal& p, const ProposalOption& o, std::span<const std::int64_t> extra,
+                           std::string& why) const;
+    bool proposal_has_step(const Proposal& p) const;
+    void add_step_cards(std::vector<Card>& out, const Proposal& p, const CardProposal& words, std::uint64_t key, std::uint32_t arg) const;
+    void add_not_passed_cards(std::vector<Card>& out) const;
+    void add_food_cards(std::vector<Card>& out) const;
+    void add_life_lend_card(std::vector<Card>& out) const;
+    bool card_shows_after_report() const;
     std::uint64_t card_key(std::uint8_t source, std::uint32_t subject) const noexcept;
     bool card_done(std::uint64_t key) const;
+    const std::uint32_t* card_opened(std::uint64_t key) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).
     enum class Heard { kAll, kPosture, kNothing };
@@ -1603,7 +1644,11 @@ private:
     // ADR 0099: the cards chosen today (decided, or that opened others), by key; the key
     // carries the day, so yesterday's never match. Presentation only: not saved.
     std::vector<std::uint64_t> cards_done_;
-    std::vector<std::uint64_t> cards_open_;
+    struct CardOpen {
+        std::uint64_t key = 0;
+        std::uint32_t arg = 0;  // what the option that opened it carries (the group of a work, the neighbour…)
+    };
+    std::vector<CardOpen> cards_open_;
     bool last_choice_ok_ = false;
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
