@@ -1388,7 +1388,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
                 // P1535: the house's caution, never «no llega» against the larder's rule ([→ IRIA]).
-                lines.push_back(when + "en la casa de " + plain_name(e.subject) + " racionan y tiran de la bellota, por si no llegan a " +
+                lines.push_back(when + "en la casa de " + plain_name(e.subject) + " racionan y comen bellota, por si no llegan a " +
                                 harvest_words(e.day) + ".");
                 break;
             case event_kind::kSeedEaten:
@@ -1791,6 +1791,7 @@ void TextGame::report(std::ostream& final_out) {
                 break;
         }
         tag_from(std::max(lines_before, info.size()), news_info(e));  // what the case did not tag itself
+        for (std::size_t i = lines_before; i < info.size(); ++i) news_origin(e, info[i]);  // decision 0102
         if (lines.size() > lines_before || deferred_fresh) {  // P1451: the lines of a theft go together
             // P1622: a cure leaves the story (a health line); how the wounded ended, «robos» says it.
             const bool cure = e.kind == event_kind::kWound && (chase_code::wound_phase_of(e.value) == chase_code::kPhaseCured ||
@@ -1969,6 +1970,8 @@ void TextGame::report(std::ostream& final_out) {
             lines.push_back(when + line + ".");
             NewsInfo li{4, news_group::kCold, static_cast<PersonId>(e->subject)};
             li.fevers = fever(e) ? 1U : 0U;
+            if (fever(e)) li.fevered.push_back(static_cast<PersonId>(e->subject));
+            li.kind = event_kind::kCatarro;
             tag_from(lines.size() - 1, li);
         } else {
             std::string names;
@@ -1979,9 +1982,11 @@ void TextGame::report(std::ostream& final_out) {
             }
             lines.push_back(when + "en la casa de " + plain_name(key.second) + " cogen un catarro " + names + ".");
             NewsInfo li{4, news_group::kCold, static_cast<PersonId>(group.front()->subject)};
+            li.kind = event_kind::kCatarro;
             for (const Event* e : group) {
                 li.people.push_back(static_cast<PersonId>(e->subject));
                 li.fevers += fever(e) ? 1U : 0U;
+                if (fever(e)) li.fevered.push_back(static_cast<PersonId>(e->subject));
             }
             tag_from(lines.size() - 1, li);
         }
@@ -2031,7 +2036,25 @@ void TextGame::report(std::ostream& final_out) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
         news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i], child_line[i] != 0, same[i]});
-        news.back().lead = info[i].group == news_group::kWedding;  // P1798
+        NewsLine& made = news.back();
+        made.lead = info[i].group == news_group::kWedding;  // P1798
+        // Decision 0102: what the Crónica needs of the line.
+        made.group = info[i].group;
+        made.kind = info[i].kind;
+        made.yours = info[i].yours;
+        made.outside = info[i].outside || (made.story != 0 && (made.story & kInsideStory) == 0);
+        made.site = info[i].site;
+        made.first_day = made.day;
+        made.last_day = made.day;
+        const auto add_house = [&](PersonId h) {
+            if (h != kNobody && std::find(made.houses.begin(), made.houses.end(), h) == made.houses.end()) made.houses.push_back(h);
+        };
+        if (info[i].house) {
+            add_house(info[i].who);
+        } else {
+            add_house(news_house_of(info[i].who));
+        }
+        for (const PersonId p : info[i].people) add_house(news_house_of(p));
     }
     join_news(news, info);  // P1298
     // P1451: the lines of one theft go together, in the highest block of theirs, by date.

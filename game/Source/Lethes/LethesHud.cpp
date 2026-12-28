@@ -1232,6 +1232,11 @@ void ALethesHud::Tour(double Now)
 			break;
 		}
 	}
+	else if (Step == TEXT("filtro") || Step == TEXT("ir") || Step == TEXT("abrir"))
+	{
+		// The Cronica (tareas-pc.md 3.41): filtro:1 (mi casa), abrir:0 (unfold the first), ir:0 («Ir alli» of the first).
+		Gestor->ChronicleForTest(FName(*Step), Id);
+	}
 	else if (Step == TEXT("cerrar"))
 	{
 		ZoneSite = -1;
@@ -1396,6 +1401,38 @@ void ALethesHud::FocusOn(EGalSimSheet Kind, int32 Id)
 	}
 	Pawn->FollowPerson(0);
 	Pawn->LookAt(Location);
+}
+
+void ALethesHud::GoThere(int32 Who, bool bHouse, int32 Site, int32 House)
+{
+	ALethesCameraPawn* Pawn = CameraPawn();
+	const UGalSimSubsystem* Sim = GetSim();
+	const FGalSimSnapshotPtr Snapshot = Sim != nullptr ? Sim->GetSnapshot() : FGalSimSnapshotPtr();
+	if (Pawn != nullptr && Site >= 0 && Snapshot.IsValid() && Snapshot->SiteWorkPointsCm.IsValidIndex(Site))
+	{
+		// A site (a zone, a patch of the mountain): seen from above, as the zones are.
+		Pawn->FollowPerson(0);
+		Pawn->LookFrom(Snapshot->SiteWorkPointsCm[Site], 2500.0, -40.0);
+		return;
+	}
+	FVector Unused;
+	const EGalSimSheet Kind = bHouse ? EGalSimSheet::House : EGalSimSheet::Person;
+	if (Who != 0 && WhereIs(Kind, Who, Unused))
+	{
+		FocusOn(Kind, Who);
+		Select(Kind, Who);
+	}
+	else if (House != 0 && WhereIs(EGalSimSheet::House, House, Unused))
+	{
+		FocusOn(EGalSimSheet::House, House);
+		Select(EGalSimSheet::House, House);
+	}
+}
+
+int32 ALethesHud::FollowedPerson() const
+{
+	const ALethesCameraPawn* Pawn = CameraPawn();
+	return Pawn != nullptr ? Pawn->GetFollowedPersonId() : 0;
 }
 
 void ALethesHud::OnWarning(int32 Cause, int32 Who)

@@ -589,13 +589,17 @@ void FGalSimWorker::CopyWeather(const galsim_weather& In, FGalSimWeather& Out)
 }
 
 // Block 3: one line of the last report, UTF-8 from the core.
-FString FGalSimWorker::ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags)
+FString FGalSimWorker::ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags, uint32* Who)
 {
 	galsim_line Info;
 	FMemory::Memzero(&Info, sizeof(Info));
 	const size_t Length = galsim_game_report_line(Game, Part, Index, &Info, nullptr, 0);
 	Day = Info.day;
 	Flags = Info.flags;
+	if (Who != nullptr)
+	{
+		*Who = Info.who;
+	}
 	if (Length == 0)
 	{
 		return FString();
@@ -603,6 +607,57 @@ FString FGalSimWorker::ReadText(uint32 Part, uint32 Index, int64& Day, uint32& F
 	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
 	galsim_game_report_line(Game, Part, Index, &Info, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+FString FGalSimWorker::ReadNewsText(uint32 Index, uint32 What)
+{
+	const size_t Length = galsim_game_news_text(Game, Index, What, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_news_text(Game, Index, What, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The Cronica (decision 0102): the same calls as check_news of sim/tests/c_game_sequence.c.
+void FGalSimWorker::ReadNews(uint32 Index, FGalSimReportLine& Line)
+{
+	galsim_news News;
+	FMemory::Memzero(&News, sizeof(News));
+	if (galsim_game_news(Game, Index, &News) == 0)
+	{
+		return;
+	}
+	Line.FirstDay = static_cast<int32>(News.first_day);
+	Line.LastDay = static_cast<int32>(News.last_day);
+	Line.bImportant = (News.flags & GALSIM_NEWS_IMPORTANT) != 0;
+	Line.bYours = (News.flags & GALSIM_NEWS_YOURS) != 0;
+	Line.bCastro = (News.flags & GALSIM_NEWS_CASTRO) != 0;
+	Line.bOutside = (News.flags & GALSIM_NEWS_OUTSIDE) != 0;
+	Line.Kind = static_cast<int32>(News.kind);
+	Line.Story = static_cast<int32>(News.story);
+	Line.Site = News.site != 0 ? static_cast<int32>(News.site) - 1 : -1;
+	if (News.houses > 0)
+	{
+		TArray<uint32> Houses;
+		Houses.SetNumZeroed(static_cast<int32>(News.houses));
+		const uint32 Count = galsim_game_news_houses(Game, Index, Houses.GetData(), News.houses);
+		for (uint32 At = 0; At < Count && At < News.houses; ++At)
+		{
+			Line.Houses.Add(static_cast<int32>(Houses[static_cast<int32>(At)]));
+		}
+	}
+	Line.Words = ReadNewsText(Index, GALSIM_NEWS_TEXT_WORDS);
+	Line.When = ReadNewsText(Index, GALSIM_NEWS_TEXT_WHEN);
+	Line.Title = ReadNewsText(Index, GALSIM_NEWS_TEXT_TITLE);
+	Line.State = ReadNewsText(Index, GALSIM_NEWS_TEXT_STATE);
+	for (uint32 Step = 0; Step < News.steps; ++Step)
+	{
+		Line.Steps.Add(ReadNewsText(Index, GALSIM_NEWS_TEXT_STEP(Step)));
+		Line.StepWhens.Add(ReadNewsText(Index, GALSIM_NEWS_TEXT_STEP_WHEN(Step)));
+	}
 }
 
 // Block 3 (ADR 0045, P1034): the report of the day part by part and its warnings,
@@ -628,11 +683,19 @@ void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
 			{
 				int64 Day = 0;
 				uint32 Flags = 0;
+				uint32 Who = 0;
 				FGalSimReportLine& Line = Parts[Part]->AddDefaulted_GetRef();
-				Line.Text = ReadText(Part, Index, Day, Flags);
+				Line.Text = ReadText(Part, Index, Day, Flags, &Who);
 				Line.Day = static_cast<int32>(Day);
 				Line.bShown = (Flags & GALSIM_LINE_SHOWN) != 0;
 				Line.bKept = (Flags & GALSIM_LINE_KEPT) != 0;
+				if (Part == GALSIM_REPORT_NEWS)
+				{
+					Line.Who = static_cast<int32>(FMath::Min<uint32>(Who, static_cast<uint32>(MAX_int32)));
+					Line.bWhoIsHouse = (Flags & GALSIM_LINE_HOUSE) != 0;
+					Line.Block = static_cast<int32>(GALSIM_LINE_BLOCK(Flags));
+					ReadNews(Index, Line);
+				}
 			}
 		}
 	}

@@ -40,7 +40,6 @@ namespace LethesHudLayout
 	constexpr float PanelMaxHeight = 640.0f;
 	constexpr int32 WarningsShown = 5;     // menus.md 4.1: at most five in view, the newest on top
 	constexpr int32 NewsPerReport = 3;     // the news of a day that also come as warnings
-	constexpr int32 ChronicleKept = 300;
 	constexpr double AnswerSeconds = 15.0; // the answer of a command stays this long at the bottom
 	constexpr int32 TheftAskAge = 14;       // whom the buttons of a theft offer to send; the text has the last word
 
@@ -607,7 +606,6 @@ void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 		News.Add(Trimmed.StartsWith(TEXT("- ")) ? Trimmed.Mid(2) : Trimmed);
 		if (!News.Last().IsEmpty())
 		{
-			Chronicle.Insert(News.Last().Replace(TEXT("\n    "), TEXT("\n")), 0);
 			int32 Break = INDEX_NONE;
 			if (News.Last().FindChar(TEXT('\n'), Break))
 			{
@@ -651,10 +649,7 @@ void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 		Fresh.Insert(Out, 0); // in the order of the text
 	}
 	Fresh.Append(Asked); // the warnings of the text on top of the news (the list is shown from its end)
-	if (Chronicle.Num() > ChronicleKept)
-	{
-		Chronicle.SetNum(ChronicleKept);
-	}
+	Chronicle.Take(Report); // decision 0102: the Cronica keeps the news with what the core says of them
 	for (FShownWarning& Warning : Fresh)
 	{
 		Warning.Number = ++WarningsMade;
@@ -800,6 +795,73 @@ FString ULethesHudWidget::PersonName(int32 Id) const
 		}
 	}
 	return FString();
+}
+
+int32 ULethesHudWidget::ChronicleMyPerson() const
+{
+	// Xoan asked what «mi casa» is in El comun: the house of the person led; leading nobody, of the one followed.
+	if (Shown.IsValid() && Sim != nullptr && Sim->IsLife() && Shown->Life.Person != 0)
+	{
+		return Shown->Life.Person;
+	}
+	return Hud != nullptr ? Hud->FollowedPerson() : 0;
+}
+
+void ULethesHudWidget::ChronicleForTest(FName What, int32 Index)
+{
+	if (What == FName(TEXT("filtro")))
+	{
+		ChronicleFilter = static_cast<ELethesChronicleFilter>(FMath::Clamp(Index, 0, 3));
+	}
+	else
+	{
+		const FLethesChronicleView View = ChronicleView();
+		const FGalSimReportLine* Line = Chronicle.ShownForTest(Index, View, What == FName(TEXT("abrir")));
+		UE_LOG(LogTemp, Display, TEXT("Lethes CRONICA: %s %d: %s"), *What.ToString(), Index, Line != nullptr ? *Line->Words : TEXT("(ninguna)"));
+		if (Line != nullptr && What == FName(TEXT("ir")) && View.GoThere)
+		{
+			View.GoThere(*Line);
+		}
+	}
+	PanelShownLines.Reset();
+	if (Shown.IsValid())
+	{
+		UpdatePanel(*Shown);
+	}
+}
+
+FLethesChronicleView ULethesHudWidget::ChronicleView()
+{
+	FLethesChronicleView View;
+	View.Filter = ChronicleFilter;
+	const int32 Person = ChronicleMyPerson();
+	View.MyHouse = HouseOfPerson(Person);
+	View.MyHouseOf = PersonName(Person);
+	View.Choose = [this](ELethesChronicleFilter Filter)
+	{
+		ChronicleFilter = Filter;
+		PanelShownLines.Reset();
+		if (Shown.IsValid())
+		{
+			UpdatePanel(*Shown);
+		}
+	};
+	View.GoThere = [this](const FGalSimReportLine& Line)
+	{
+		if (Hud != nullptr)
+		{
+			Hud->GoThere(Line.Who, Line.bWhoIsHouse, Line.Site, Line.Houses.Num() > 0 ? Line.Houses[0] : 0);
+		}
+	};
+	View.Rebuild = [this]()
+	{
+		PanelShownLines.Reset();
+		if (Shown.IsValid())
+		{
+			UpdatePanel(*Shown);
+		}
+	};
+	return View;
 }
 
 int32 ULethesHudWidget::HouseOfPerson(int32 Id) const
@@ -1668,7 +1730,10 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	}
 	else if (Panel == FName(TEXT("cronica")))
 	{
-		Now = Chronicle;
+		// Built from the entries, not from lines: what changes it is a new report, a fold, the filter or «mi casa».
+		const int32 Person = ChronicleMyPerson();
+		Now.Add(FString::Printf(TEXT("cronica %u %d %d %d"), Chronicle.Version(), static_cast<int32>(ChronicleFilter), Person,
+			HouseOfPerson(Person)));
 	}
 	if (Now == PanelShownLines && PanelShownAnswer == LastAnswer.Number && !Now.IsEmpty())
 	{
@@ -1677,11 +1742,11 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	PanelShownLines = Now;
 	PanelShownAnswer = LastAnswer.Number;
 	LeftBody->ClearChildren();
-	if (Now.IsEmpty() && Panel == FName(TEXT("cronica")))
+	if (Panel == FName(TEXT("cronica")))
 	{
-		AddV(*LeftBody, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("cronica_vacia")), EFont::Italic, 15.0f, TEXT("texto_suave"), true));
+		Chronicle.Build(*WidgetTree, *LeftBody, ChronicleView());
 	}
-	if (Panel == FName(TEXT("castro")))
+	else if (Panel == FName(TEXT("castro")))
 	{
 		const bool bLarder = Current == FName(TEXT("despensa"));
 		if (bLarder)
