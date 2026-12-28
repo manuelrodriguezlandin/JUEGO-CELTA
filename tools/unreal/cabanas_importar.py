@@ -137,6 +137,8 @@ SLOT_LOOK = {
     # tools/render/campos_juego.py CROP_SLOTS (roughness; the colours come from "maestro_cultivo" of the manifest)
     "tierra_labor": ((0.11, 0.08, 0.055), 0.95), "maleza": ((0.05, 0.08, 0.03), 0.85),
     "flor_haba": ((0.62, 0.62, 0.58), 0.6), "flor_guisante": ((0.58, 0.52, 0.62), 0.6),
+    # tools/render/montones_juego.py (the pale end grain of the woodpile) and escenas_juego.py (the grain of the full basket)
+    "testa": ((0.58, 0.43, 0.25), 0.85), "grano": ((0.36, 0.26, 0.12), 0.8),
 }
 # The slots of the insides of the huts that need more than the master (docs/tareas-pc.md 3.32), M_Lethes_Interior:
 # "joven" is the slot with Edad 0 (the first year), SLOT_LOOK with Edad 1 (colour, roughness, share of the soot R);
