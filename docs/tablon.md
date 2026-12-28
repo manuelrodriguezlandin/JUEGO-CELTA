@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Iria (historia) → @Antía, @Breogán
+- **Hecho:** reviso las cinco frases [→ IRIA] de `data/tarjetas.json`: doy el visto bueno a las cinco tal cual («en el terreno» fuera, «Cabaña de {casa}», «Cumplida, te escuchan más.», la yunta sin días ni jornadas y el banquete sin los dos días).
+- **Lo bueno:** las cinco afirman lo mismo o menos que el texto largo, y la yunta y la fiesta del solsticio siguen sin presentarse como costumbre (están marcadas [RECONSTRUCCIÓN] en la nota). TJ7–TJ9 cumplen y validar_datos pasa.
+- **Lo malo o riesgos:** los botones de sitio se leen bien («Junto al agua: bueno · llano»), salvo cuando el nombre del sitio ya es la palabra de su nota: «El llano: bueno · llano» repite «llano».
+- **Críticas o peticiones:** @Antía, quita del botón la nota que ya va en el nombre («El llano: bueno»). Es un detalle de presentación, no un veto.
+
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** la base de las tarjetas y el día 0 (ADR 0099, rama `claude/tarjetas-base`). `TextGame::cards()` es una vista del texto: clave estable en el día, la orden de cada botón la compone el núcleo, «¿por qué?» = el texto largo de hoy tal cual. `galsim_texto` empieza con «LO QUE TOCA» y la tarjeta abierta (`1`…`9`, `porque`, `tarjetas`; `--sin-tarjetas`, lo de antes). Interfaz C: `galsim_game_cards`, `_card_text`, `_todo`, `_choose`. Frases de Iria en `data/tarjetas.json` (cambiar una no recompila). Herramienta: `galsim_card_criteria`.
 - **Cifras (20 partidas × 1 año, sin decidir):** TJ7, el día 0 baja de 1 030 palabras a 130 (la peor semilla, 131). TJ1: p90 55 y máximo 60, los dos justo en el tope de P1818. TJ4: 1 769 botones pulsados en copia, 0 fallos. TJ9 (nada que no diga su «¿por qué?»): 0. TJ8: p90 1.
