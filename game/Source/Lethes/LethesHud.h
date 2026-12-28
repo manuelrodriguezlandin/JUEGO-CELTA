@@ -91,6 +91,10 @@ public:
 
 private:
 	bool PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& OutId) const;
+	// What lies on the ground under the cursor and is of nobody: a woodpile (the larder), the stone (the works) or the trail
+	// of a theft (what is known of it). The panel and the tab that tell of it, or false. Hut: the one the cursor is on (its
+	// work; 0 none), that hides what is behind it.
+	bool PickThing(const FVector2D& Mouse, int32 Hut, FName& OutPanel, FName& OutTab) const;
 	void HandleMouse(double Now);
 	void HandleKeys();
 	void ToggleMap(); // M in Una vida, or "Ir a..." of the wheel

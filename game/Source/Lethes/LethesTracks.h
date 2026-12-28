@@ -35,6 +35,15 @@ public:
 	// Each frame: the prints of the stretches near the camera, the strips of the rest.
 	void Watch(const FVector& Camera);
 
+	// The trail, stretch by stretch, for the clicks on it.
+	void ForEachStretch(TFunctionRef<void(const FVector&)> Do) const
+	{
+		for (const FStretch& Stretch : Stretches)
+		{
+			Do(Stretch.From);
+		}
+	}
+
 	FVector GetStart() const { return Stretches.Num() > 0 ? Stretches[0].From : GetActorLocation(); }
 	FVector GetAhead() const { return Stretches.Num() > 0 ? Stretches[0].Ahead : FVector::ForwardVector; }
 

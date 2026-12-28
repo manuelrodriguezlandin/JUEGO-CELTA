@@ -27,6 +27,7 @@
 #include "LethesCameraPawn.h"
 #include "LethesGestures.h"
 #include "LethesGround.h"
+#include "LethesHeaps.h"
 #include "LethesHudWidget.h"
 #include "LethesHut.h"
 #include "LethesLifeWidget.h"
@@ -864,6 +865,42 @@ void ALethesHud::Tour(double Now)
 		Select(EGalSimSheet::Person, Id);
 		Gestor->AskErrand();
 	}
+	else if (Step == TEXT("cosas"))
+	{
+		// cosas, to the log and the screen: what a click on each heap and trail in view would open; the last one is opened.
+		const APlayerController* Player = GetOwningPlayerController();
+		TArray<FVector> Points;
+		for (TActorIterator<ALethesHeaps> It(GetWorld()); It; ++It)
+		{
+			for (const ALethesHeaps::FHeap& Heap : It->GetHeaps())
+			{
+				Points.Add(Heap.At + FVector(0.0, 0.0, 40.0));
+			}
+		}
+		for (TActorIterator<ALethesTracks> It(GetWorld()); It; ++It)
+		{
+			Points.Add(It->GetStart());
+		}
+		for (const FVector& Point : Points)
+		{
+			FVector2D Pixel;
+			FName ThingPanel;
+			FName ThingTab;
+			EGalSimSheet Kind = EGalSimSheet::Person;
+			int32 Picked = 0;
+			if (Player != nullptr && Player->ProjectWorldLocationToScreen(Point, Pixel, false))
+			{
+				const bool bCovered = PickAt(Pixel, Kind, Picked);
+				const bool bThing = (!bCovered || Kind == EGalSimSheet::Work) && PickThing(Pixel, bCovered ? Picked : 0, ThingPanel, ThingTab);
+				UE_LOG(LogTemp, Display, TEXT("Lethes: cosa en %.0f, %.0f: %s%s"), Pixel.X, Pixel.Y, bThing ? *(ThingPanel.ToString() + TEXT("/") + ThingTab.ToString()) : TEXT("nada"),
+					bCovered ? TEXT(" (hay alguien o una casa encima)") : TEXT(""));
+				if (bThing)
+				{
+					Gestor->OpenAt(ThingPanel, ThingTab);
+				}
+			}
+		}
+	}
 	else if (Step == TEXT("papel"))
 	{
 		// papel, with the sheet of a person open: her part if they come to steal.
@@ -1548,6 +1585,58 @@ bool ALethesHud::PickAt(const FVector2D& Mouse, EGalSimSheet& OutKind, int32& Ou
 	return bFound;
 }
 
+bool ALethesHud::PickThing(const FVector2D& Mouse, int32 Hut, FName& OutPanel, FName& OutTab) const
+{
+	const APlayerController* Player = GetOwningPlayerController();
+	if (Player == nullptr || Player->PlayerCameraManager == nullptr)
+	{
+		return false;
+	}
+	const FVector Right = FRotationMatrix(Player->PlayerCameraManager->GetCameraRotation()).GetScaledAxis(EAxis::Y);
+	const FVector Eyes = Player->PlayerCameraManager->GetCameraLocation();
+	double Behind = UE_DOUBLE_BIG_NUMBER;
+	for (TActorIterator<ALethesHut> It(GetWorld()); It && Hut != 0; ++It)
+	{
+		Behind = It->GetWorkId() == Hut ? FVector::Dist(Eyes, It->GetActorLocation()) : Behind;
+	}
+	double Best = 1.0;
+	bool bFound = false;
+	const auto Try = [&](const FVector& Centre, double RadiusCm, const TCHAR* Panel, const TCHAR* Tab)
+	{
+		FVector2D Screen;
+		FVector2D Edge;
+		if (!Player->ProjectWorldLocationToScreen(Centre, Screen, false) || !Player->ProjectWorldLocationToScreen(Centre + Right * RadiusCm, Edge, false))
+		{
+			return;
+		}
+		// From high up they are dots: the ground is what one clicks there.
+		const double Radius = (Edge - Screen).Size();
+		const double Away = Radius >= 4.0 ? (Screen - Mouse).Size() / FMath::Max(Radius, static_cast<double>(MinPickPixels)) : 2.0;
+		if (Away < Best && FVector::Dist(Eyes, Centre) < Behind)
+		{
+			Best = Away;
+			OutPanel = FName(Panel);
+			OutTab = FName(Tab);
+			bFound = true;
+		}
+	};
+	for (TActorIterator<ALethesHeaps> It(GetWorld()); It; ++It)
+	{
+		for (const ALethesHeaps::FHeap& Heap : It->GetHeaps())
+		{
+			Try(Heap.At + FVector(0.0, 0.0, 40.0), 110.0, TEXT("castro"), Heap.bStone ? TEXT("obras") : TEXT("despensa"));
+		}
+	}
+	for (TActorIterator<ALethesTracks> It(GetWorld()); It; ++It)
+	{
+		if (!It->IsHidden())
+		{
+			It->ForEachStretch([&Try](const FVector& From) { Try(From, 170.0, TEXT("zonas"), TEXT("robos")); });
+		}
+	}
+	return bFound;
+}
+
 void ALethesHud::HandleMouse(double Now)
 {
 	APlayerController* Player = GetOwningPlayerController();
@@ -1602,14 +1691,21 @@ void ALethesHud::HandleMouse(double Now)
 		LastClickAt = Now;
 		LastClickAtPixel = Mouse;
 		LastClickPerson = bHit && Kind == EGalSimSheet::Person ? Id : 0;
-		ZoneSite = !bHit ? ZoneAt(Mouse) : -1; // the ground too, without the panel: what can be done there
-		if (bHit)
+		FName ThingPanel;
+		FName ThingTab;
+		const bool bThing = (!bHit || Kind == EGalSimSheet::Work) && PickThing(Mouse, bHit ? Id : 0, ThingPanel, ThingTab);
+		ZoneSite = !bHit && !bThing ? ZoneAt(Mouse) : -1; // the ground too, without the panel: what can be done there
+		if (bHit && !bThing)
 		{
 			Select(Kind, Id);
 		}
 		else
 		{
 			Gestor->CloseSheet();
+			if (bThing)
+			{
+				Gestor->OpenAt(ThingPanel, ThingTab);
+			}
 		}
 		return;
 	}

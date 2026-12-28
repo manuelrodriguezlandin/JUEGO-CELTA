@@ -68,7 +68,7 @@ TArray<FString> ALethesHeaps::PiecesFor(const TArray<FStep>& Steps, double Loads
 	return Out;
 }
 
-void ALethesHeaps::Put(int32& Next, const FString& Piece, const FTransform& Where)
+void ALethesHeaps::Put(int32& Next, const FString& Piece, const FTransform& Where, bool bStone)
 {
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Castro/Montones/%s.%s"), *Piece, *Piece), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Mesh == nullptr)
@@ -97,6 +97,7 @@ void ALethesHeaps::Put(int32& Next, const FString& Piece, const FTransform& Wher
 	Component->SetVisibility(true);
 	const FVector At = Where.GetLocation();
 	Component->SetWorldLocationAndRotation(FVector(At.X, At.Y, LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this)), Where.GetRotation());
+	Heaps.Add({Component->GetComponentLocation(), bStone});
 }
 
 void ALethesHeaps::Sync(bool bValid, double WoodLoads, double StoneLoads, const TArray<TPair<FTransform, double>>& Homes, const FLethesPlaces& Places)
@@ -135,6 +136,7 @@ void ALethesHeaps::Sync(bool bValid, double WoodLoads, double StoneLoads, const 
 			Stone.Num(), Yard.X / 100.0, -Yard.Y / 100.0, Best / 100.0);
 	}
 	int32 Next = 0;
+	Heaps.Reset();
 	if (bValid)
 	{
 		// The wood: an equal part behind each hut with people; until there is one, all of it beside the stone.
@@ -150,17 +152,17 @@ void ALethesHeaps::Sync(bool bValid, double WoodLoads, double StoneLoads, const 
 				Put(Next, Names[Index], FTransform(FRotator(0.0, Out.Rotation().Yaw + 90.0, 0.0), Home.Key.GetLocation() + Out * (Home.Value + FromWallCm)));
 			}
 		}
-		const auto InYard = [this, &Next](const TArray<FString>& Names, double Side)
+		const auto InYard = [this, &Next](const TArray<FString>& Names, double Side, bool bStone)
 		{
 			for (int32 Index = 0; Index < Names.Num(); ++Index)
 			{
-				Put(Next, Names[Index], FTransform(FRotator(0.0, 25.0 * Index, 0.0), Yard + FVector(YardStepCm * (Index % 3 - 1), Side + YardStepCm * (Index / 3), 0.0)));
+				Put(Next, Names[Index], FTransform(FRotator(0.0, 25.0 * Index, 0.0), Yard + FVector(YardStepCm * (Index % 3 - 1), Side + YardStepCm * (Index / 3), 0.0)), bStone);
 			}
 		};
-		InYard(PiecesFor(Stone, StoneLoads), 0.0);
+		InYard(PiecesFor(Stone, StoneLoads), 0.0, true);
 		if (Homes.Num() == 0)
 		{
-			InYard(PiecesFor(Wood, Loads), -YardStepCm);
+			InYard(PiecesFor(Wood, Loads), -YardStepCm, false);
 		}
 	}
 	for (int32 Index = Next; Index < Pieces.Num(); ++Index)

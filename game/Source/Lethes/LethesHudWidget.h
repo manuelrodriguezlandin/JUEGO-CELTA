@@ -49,6 +49,7 @@ public:
 	// The sheet on the right: a person, a house (household id), a work or a house's herd. Sheet NAME_None closes.
 	void ShowSheet(EGalSimSheet Kind, int32 Id);
 	void CloseSheet();
+	void OpenAt(FName InPanel, FName InTab); // the panel open (not closed if it was) on that tab
 	void AskRole() { bGivingRole = true; bFooterChanged = true; } // -Recorrido papel
 	void AskErrand() { bAskingErrand = true; bFooterChanged = true; } // the tests (primera.ps1 -Recorrido encargar)
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }

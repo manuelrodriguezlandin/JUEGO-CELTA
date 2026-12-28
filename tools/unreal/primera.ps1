@@ -35,6 +35,7 @@
 # -Recorrido "@C:\...\guion.txt" reads the steps from a file (one a line, UTF-8); also espera:12, espera:aviso,
 # velocidad:0..4, nota:<words> (a caption) and salir. -Video 12: a film of the tour, every frame with a fixed step of
 # 1/12 s to game\Saved\Video\f_00001.png (tools/unreal/video.py makes the MP4).
+# papel (her part if they come to steal), cosas (what a click on each heap or trail in view opens), monte:arde:0.4 (docs/tareas-pc.md 3.40).
 # -Semilla <n>: another game (default 42).
 # -Pruebas: the commands of galsim_texto --pruebas in -Recorrido (orden:robo-forzado_Veroblius).
 # -SinCifras: no frame figures on the pictures (and no measure).

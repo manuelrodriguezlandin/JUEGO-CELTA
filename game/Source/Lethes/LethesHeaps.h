@@ -28,6 +28,14 @@ public:
 	// Where the stone is (for the tests).
 	FVector GetStoneYard() const { return Yard; }
 
+	// The heaps on the ground now, for the clicks on them.
+	struct FHeap
+	{
+		FVector At = FVector::ZeroVector;
+		bool bStone = false;
+	};
+	const TArray<FHeap>& GetHeaps() const { return Heaps; }
+
 private:
 	struct FStep
 	{
@@ -39,11 +47,12 @@ private:
 	bool Load(const TCHAR* Material, TArray<FStep>& Out) const;
 	// The pieces for so many loads: the biggest while there is more, then the one of what is left.
 	TArray<FString> PiecesFor(const TArray<FStep>& Steps, double Loads) const;
-	void Put(int32& Next, const FString& Piece, const FTransform& Where);
+	void Put(int32& Next, const FString& Piece, const FTransform& Where, bool bStone = false);
 
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Pieces; // made once and used again
 
+	TArray<FHeap> Heaps;
 	TArray<FStep> Wood;
 	TArray<FStep> Stone;
 	FVector Yard = FVector::ZeroVector;

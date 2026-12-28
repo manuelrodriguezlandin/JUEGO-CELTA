@@ -20,6 +20,7 @@ Vídeo: `docs/capturas/video/partida-portatil.mp4` (lámina: `partida-portatil-l
 | Saber qué pasó | Sí. **Antes la Crónica salía vacía** | Panel Crónica (R) | **Arreglado:** las novedades no llegaban a la Crónica ni a los avisos |
 | Prestar grano a una casa que no llega | Sí | Tarjeta de la comida (semilla 5) | La respuesta y la despensa. En la escena, **nada**: nadie lleva cestas |
 | Cambiar la postura (tranquilos, atentos) | Sí. **Antes no, sin escribir** | **Nuevo:** pestaña Plan | La respuesta; de noche, el vigía |
+| Mirar la leña o las huellas de un robo | Sí. **Antes, un clic ahí no hacía nada** | **Nuevo:** clic en el montón o en el rastro | Se abre la despensa, o lo que se sabe del robo |
 | Quemar el monte, abrir una senda | Sí. **Antes no, sin escribir** | **Nuevo:** clic en el monte → «Quemar el monte…», y pregunta cuándo | La orden contesta en el texto; el botón, sin pulsar. El monte arde esa tarde, queda negro y rebrota (desde el 28-12 a última hora de la tarde) |
 | Guardar y seguir otro día | Sí. **Antes, imposible** | **Nuevo:** Menú, o F6 guarda y F7 carga (una partida por modo) | «Partida guardada» y, al cargar, el castro del día guardado |
 | Llevar a una persona | Sí | Tab o doble clic | La cámara baja a sus ojos; se anda y se vive su día |

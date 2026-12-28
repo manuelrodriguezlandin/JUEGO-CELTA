@@ -1409,6 +1409,15 @@ void ULethesHudWidget::TogglePanel(FName InPanel)
 	}
 }
 
+void ULethesHudWidget::OpenAt(FName InPanel, FName InTab)
+{
+	if (Panel != InPanel)
+	{
+		TogglePanel(InPanel);
+	}
+	ShowTab(InTab);
+}
+
 bool ULethesHudWidget::IsOverPanel() const
 {
 	return !Panel.IsNone() && LeftPanel != nullptr && LeftPanel->IsHovered();

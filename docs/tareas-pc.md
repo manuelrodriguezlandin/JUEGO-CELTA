@@ -58,6 +58,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Para Roi:** a ×3 la tarde de la quema dura un segundo y casi no se ve. ¿Conviene que el reloj baje a ×1 mientras arde, o que el aviso lleve la cámara?
 - **Lo siguiente de esa lista:** los ladrones y la vuelta de la partida, y la asamblea reunida, esperan a Roi (qué se enseña y cambiar la agenda). 
 - ✅ **Dos acciones más con botón,** en la ficha de una persona: «Si vienen a robar…» (que encabece, salga tras ellos, vele, cure o avise a los parientes, o lo que harían solos) y «Que dirija la obra» de su casa. Vista la ficha y la respuesta del juego; el clic del ratón, sin probar. Lámina: `docs/capturas/unreal/papeles-portatil.jpg`.
+- ✅ **Clic en las cosas del suelo:** el montón de leña abre la despensa; el de piedra, las obras; las huellas de un robo, lo que se sabe de él. Comprobado con el paso `cosas` del recorrido en la leña y las huellas; el de piedra no estaba a la vista y el ratón de verdad sigue sin probar.
 - **Para Antía:** acoger, perdonar y cambiar siguen sin botón porque la foto no trae quién pide sitio ni quién debe a quién; lo natural es que lleguen como tarjeta. Los papeles «puerta», «ganado» y «refugio» no tienen botón porque aún no hacen nada.
 - **Sin juntar aún:** `claude/jugable-verdad` (Antía, en marcha en la nube); se junta cuando esté en main.
 
