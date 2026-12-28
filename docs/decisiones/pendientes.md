@@ -36,7 +36,7 @@ El núcleo sí encadena las cosas (leña → calor → descanso → trabajo → 
 
 Antía lo confirma desde Unreal (`qa/unreal-sincronia.md`): de 43 cosas que pasan en el núcleo, 17 se dibujan bien, 14 a medias y 12 nada. Además, la escena enseña cada día su final desde el alba: el montón crece antes de que salgan a por leña.
 
-Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **Iria** y **Xoán**: abajo en cada una.
+Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **Iria** y **Xoán**: abajo en cada una (Xoán, revisadas por él el 28-12).
 
 **68 · ¿Qué acciones directas esperas en el mundo, en El común?**
 - **a)** Las de hoy, mejor ofrecidas: influyes con tarjetas (encargos, zonas, asamblea) y la gente decide. *Pro:* es lo decidido (0018 §10, 0054). *Contra:* se siente lejano, como hoy.
@@ -44,7 +44,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **c)** Control directo de todos, como *Age of Empires*: mandas y van. *Pro:* lo más inmediato. *Contra:* choca con 0018 §10 y con el mando de 0054; las casas dejan de tener voz.
 - Roi: **b**. *Manor Lords* lo hace así: tú marcas y asignas, y la gente vive su vida.
 - Iria: **b**. Una sociedad de linajes no obedecía a un jefe: se pedía, se negociaba con la casa y se podía decir que no; mandar solo con prestigio es fiel, y la **c** sería un anacronismo de Estado.
-- Xoán: **b**. Seleccionar con resalte suave (contorno, no círculo de RTS) y un menú corto junto a la persona; coste de arte pequeño, unos iconos del kit de interfaz.
+- Xoán: **b**. Es lo único que pone las manos en la escena; la **c** además obligaría a animar obediencia en masa que no es de la época. No es «coste pequeño»: para que se note hace falta (1) al pasar el ratón, un contorno suave sobre la persona, la cabaña, el montón o el campo (búfer de profundidad propio en el posproceso, no círculo de RTS ni colisión nueva); (2) el sitio seleccionado teñido con la calca de `ALethesZones` que ya existe; (3) un menú corto de 3–5 verbos junto a ella con iconos del kit de interfaz; (4) la respuesta en el cuerpo: asiente y va, o niega con la cabeza y sigue con lo suyo, y su razón en una línea; (5) que al día siguiente se la vea haciéndolo. Arte: 1–2 días en la nube (iconos, material del contorno, ficha de los dos gestos) y 1–2 sesiones de portátil; el resto es de Antía.
 
 **69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
 - **a)** Que lo que calcula el núcleo se vea en la escena: la gente que corta leña y la leñera que crece, los campos que verdean, el frío con la gente junto al fuego, la pelea del robo, la quema.
@@ -52,7 +52,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **c)** Que haya más relaciones en el núcleo: más cosas que dependan de otras.
 - Roi: **b**. El núcleo ya está conectado; falta el eco. La **c** sería mecánica nueva, en pausa por 0098.
 - Iria: **b**. Lo que se vea debe ser fiel: quién corta, cómo se guarda la leña, el gesto junto al fuego; y la línea del porqué, con las palabras de la época.
-- Xoán: **b**, con la **a** como base: sin la leñera que crece, el campo que verdea y la quema, ninguna línea «se nota»; es lo que ya pedía en el monte por etapas.
+- Xoán: **b**, pero la **a** es la condición: una línea «por tu préstamo…» sin nada que mirar es otro panel. Lo primero en arte, por orden: el humo solo donde hay fuego (`Hearth`, hoy sale en todas), la leña que llega en la velada y no al alba (4.1 de Antía), el monte que sigue a sus etapas y el suelo negro tras la quema (punto 4 de `demo-arte.md` §1 y el monte fijo de Antía). Lo que no se pueda dibujar aún, mejor no decirlo con la cámara.
 
 **70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
 - **a) ★ Una estación de El común:** marcar la leña y los campos, encargar, la asamblea y ver el efecto en la escena y en la despensa.
@@ -60,7 +60,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **c)** El robo de noche entero: la tarjeta, la partida que sale, la pelea que ves y lo que queda (heridos, pleito).
 - Roi: **a**. Es el que más se repite y el que más se rompe hoy. La **c** va detrás: ya tiene tarjeta, pero le falta la escena.
 - Iria: **a**. El año agrícola es lo mejor documentado y lo que ordenaba la vida del castro; el robo de ganado (**c**) es fiel pero raro.
-- Xoán: **a**. Usa lo que ya se dibuja bien (campos, leña, gente por franja); la **c** pide animación de pelea y heridas que aún no hay.
+- Xoán: **a**. Es el que menos arte nuevo pide: campos por estado, montones y gente por franja ya se dibujan, y le bastan los puntos 1–4 y 7 de mi lista (suelo, plantas, cabañas, humo y cosas a la puerta). La **c** pide pelea, heridas y noche que no tenemos, y mal hechas mienten más que no enseñarlas.
 
 **71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
 - **a) ★ Hacerlos antes que nada nuevo**, como «cerrar lo decidido»: primero mediar y zanjar los pleitos, después las cuatro propuestas. Mientras, las cuatro propuestas no se ofrecen (provisional P1819).
@@ -68,7 +68,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **c)** Dejarlos como están: se votan y el texto avisa de que aún no hacen nada.
 - Roi: **a**. Un pleito que ves pasar sin poder tocarlo es lo que más dice «no hay acciones». La **c** es una decisión falsa.
 - Iria: **a**. Mediar y zanjar pleitos entre casas es el centro de la política de linajes; dejarlo fuera falsea cómo se gobernaba.
-- Xoán: sin opinión clara; si se hace la **a**, pide una escena mínima del pleito (las dos casas reunidas ante la de quien media).
+- Xoán: **a**. Un pleito que solo vive en un panel es justo lo que el director llama «no hay acciones». En arte es barato si se hace con lo que hay: las dos casas reunidas a la puerta de quien media en la velada (el gesto de `reunirse` y el sitio de la puerta del duelo) y, al zanjar, algo que se vea pasar de una casa a otra (una res o un cesto). De las cuatro propuestas, la obra común y la ayuda en la siega se ven solas con gente en el sitio; la yunta pide bueyes uncidos (modelo y animación nuevos, unos 3 días).
 
 **72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
 - **a) ★ Cada 1–2 minutos de reloj, también a ×1 y a ×2:** algo que proponer, encargar o responder, sin parar el tiempo salvo lo grave (lo propone «Lo que toca»). Hoy, a ×2, pasan unos 20 minutos entre dos asambleas con 1 o 2 decisiones; solo a ×3 sale una cada 2 minutos.
@@ -76,7 +76,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **c)** Cada pocos segundos, como un juego de estrategia en tiempo real.
 - Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
 - Iria: **a**, sin la **c**: la gente se gobernaba sola en lo diario; más decisiones de las que tendría un cabeza de casa sería irreal.
-- Xoán: **a**. Cada decisión debe tener algo que mirar en la escena; a ×1 hay tiempo de verlo, a la **c** no.
+- Xoán: **a**. A ×1 un día son 2 minutos: una decisión por día da tiempo a ver su efecto en la escena antes de la siguiente. La **c** no deja mirar nada, y la **b** deja la escena de fondo de pantalla.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
