@@ -28,7 +28,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 70 · respondida el 28-12 («70 a»): ver [0101](0101-dominar-el-castro-antes-de-lo-macro.md)
 
-### 78–82 · Prosperar: cómo hacer las cosas mejor (Roi, 28-12; `diseno/prosperar.md`, con la investigación de Iria `historia/04-hierro-castreno/prosperar-en-el-castro.md`) · **abiertas**
+### 78 y 81 respondidas el 28-12 («78a 81a»): ver [0105](0105-peligro-confianza-prestar-y-prosperar.md). 78–82 · Prosperar: cómo hacer las cosas mejor (Roi, 28-12; `diseno/prosperar.md`, con la investigación de Iria `historia/04-hierro-castreno/prosperar-en-el-castro.md`) · **abiertas**
 
 **Contexto.** En 0103 pediste mecánicas para prosperar, con la vista de gestor de *Manor Lords*. Lo histórico (Iria) es que lo que más rendía en un castro era **la tierra, el ganado y el estiércol**: arar con bueyes (de 1,4 a 2 veces más tierra por persona), abonar, rotar con habas (de 400 a 600 kg/ha, de modelo), sembrar mijo de seguro y guardar el grano en la espiga. Casi ninguna cifra es castreña. Mi diseño: prosperar es convencer a una casa de que pruebe una manera mejor, ver lo que gana y que las demás la copien, sin árbol de puntos. Cinco cosas cambian el rumbo o serían licencia: van aquí. Lo de detalle está en P1864–P1884.
 
@@ -79,7 +79,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Antía: _por confirmar_ (coste del sistema agregado).
 - Xoán: _por confirmar_ (cómo se ve la herramienta mellada desde arriba).
 
-### 75–77 · Para dominar el castro por dentro (Roi, 28-12; `diseno/dominar-el-castro.md`) · **abiertas**
+### 75 respondida el 28-12 («75a»): ver [0105](0105-peligro-confianza-prestar-y-prosperar.md). 75–77 · Para dominar el castro por dentro (Roi, 28-12; `diseno/dominar-el-castro.md`) · **abiertas**
 
 **Contexto.** Con 0101 vamos a cerrar las mecánicas de dentro del castro una a una, empezando por una primavera de El común en Unreal. Tres cosas que salen en ese camino no las puedo decidir yo: una cambia lo que decidiste en 34a, otra choca entre 71 a y 0101, y la tercera es cómo se entienden los 5 y los 20 minutos de la 72.
 
@@ -111,7 +111,7 @@ A ×2 (15 s por día), una estación son unos 23 minutos. La asamblea ya da «lo
 - Roi: **a**. Cambiar lo que dura el día a ×1 no es de rumbo (P1318–P1323), pero sí lo es lo que querías decir con los 5 minutos, y por eso te lo pregunto.
 - Los demás departamentos: _por confirmar_.
 
-### 73–74 · Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
+### 73–74 respondidas el 28-12 («73b 74b»): ver [0105](0105-peligro-confianza-prestar-y-prosperar.md). Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
 
 **Contexto.** Uxía ha jugado el texto contra un control con la misma semilla. En 12 años sin dar una orden (semillas 23, 42 y 7), nadie muere de hambre, la gente crece (de 25 a 32 y de 26 a 35), el prestigio llega solo a su techo en seis meses y la confianza sube sola. Su conclusión: «hay un mundo, y bastante bueno, pero todavía no hay juego, porque nada puede salir mal si no haces nada». Además, jugar castiga: «insistir» quita confianza, no hacer nada la sube, e `imponer` pide 85, que no se alcanza.
 
