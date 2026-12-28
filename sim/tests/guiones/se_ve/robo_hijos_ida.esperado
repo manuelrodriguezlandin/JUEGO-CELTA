@@ -1,11 +1,12 @@
-R6 y R7 (docs/qa/qa-duelo-y-robo.md): «por la vida» y «por los golpes» de una ida, bajo la cabecera de su robo (by_conflict sube por los padres del conflicto), y el año en la cabecera de un robo de otro año. Semilla 4 desde los datos de P1632–P1637 (antes la 7).
-opciones: --seed 4 --sin-bodas
-+ Boutius trae un corte
-+   - Lo de la vaca de la casa de Boutius, robada el 10 de enero:
-+     9 de febrero de 288 a. C.: Los de la casa de Boutius y sus parientes fueron a por ella y la trajeron.
-+   - Lo de los golpes con los del norte, por la vaca de la casa de Boutius:
-+     9 de febrero de 288 a. C.: Los del norte reclaman a la casa de Boutius por los golpes de cuando fueron a por la vaca.
-1     Los del norte reclaman a la casa de Boutius por la vida de uno de los suyos.
-~ robada el 3 de octubre de 298 a. C.:[^-]*por la vida de uno de los suyos
-~ robada el 3 de octubre de 298 a. C.:[^-]*Hubo golpes entre la casa de Boutius
-+ Lo de la vaca de la casa de Veroblius [92], robada el 3 de octubre de 298 a. C.:
+R6 y R7 (docs/qa/qa-duelo-y-robo.md): «por la vida» y «por los golpes» nacidos de un robo, bajo la cabecera de su robo (by_conflict sube por los padres del conflicto), y el año en la cabecera de un robo de otro año. Semilla 43 desde P1830 (antes la 4 y la 7).
+opciones: --seed 43 --sin-bodas
++   - Lo de las dos vacas de la casa de Triteus, robadas el 4 de marzo:
++     21 de julio de 282 a. C.: Hubo golpes entre la casa de Triteus y los del monte: la reclamación acabó en pelea.
+1     Los del monte reclaman a la casa de Triteus por la vida de uno de los suyos.
++ Boutius volvió con un golpe
++   - Lo de la vaca de la casa de Clutamus, robada el 30 de octubre de 279 a. C.:
++     2 de febrero de 278 a. C.: Los de la casa de Clutamus y sus parientes fueron a por ella y la trajeron.
++     Los de más allá de Alto do Castro reclaman a la casa de Clutamus por los golpes de cuando fueron a por la vaca.
++     13 de marzo de 278 a. C.: Hubo golpes entre la casa de Clutamus y los de más allá de Alto do Castro: la reclamación acabó en pelea.
+~ robada el 30 de octubre de 279 a. C.:[^-]*por la vida de uno de los suyos
+~ robadas el 4 de marzo:[^-]*fueron a por ella y la trajeron
