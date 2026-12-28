@@ -1708,11 +1708,68 @@ En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, Direc
 
 Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, con y sin las fichas, y una línea por tipo en esta tarea («bien» o qué falla). El aspecto se juzga en el PC del hermano (§9). Lo que haya que cambiar en las piezas es para Xoán; lo de los complementos y `terreno_nivel.py`, para Antía.
 
-**Estado (28-12-2026):** ⏳ sin empezar. `terreno_nivel.py` no usa todavía ninguna ficha de Fab: el suelo lleva los colores de `colores_juego.json` y los árboles se buscan en `/Game/Vegetacion/<especie>/SM_<clave>`. Por eso `docs/capturas/unreal/valle-fab-portatil.jpg`, hecha con las fichas ya bajadas y los mismos planos que `valle-portatil.jpg`, no las enseña; es el «antes» de este apartado. Se repite con `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 40 -Recorrido croa:60+croa:14+campo:robledal_valle:40+croa:200+campo:agra_de_abajo:30`.
+**Estado (28-12-2026):** ✅ suelos y rocas, montados con la orden de §10.7 (resultado allí). `docs/capturas/unreal/valle-fab-portatil.jpg` es el «antes» y `valle-fab-despues-portatil.jpg`, el «después», con los mismos planos. Se repite con `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 40 -Recorrido croa:60+croa:14+campo:robledal_valle:40+croa:200+campo:agra_de_abajo:30`.
 
 ### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
 
 1. En una rama `claude/pc-metahuman`, activa los complementos de MetaHuman que trae la 5.9 (**Edit → Plugins**, busca «MetaHuman»). Apunta sus nombres para `ENGINE_PLUGINS` y comprueba que el proyecto compila y abre.
-2. **Crea una persona de prueba.** Si el guion de Python de Xoán ya está, úsalo; si no, a mano: **clic derecho en el Content Browser → MetaHuman → MetaHuman Character**, con su nombre en `/Game/MetaHumans/`. Ábrela y ensambla con **UE Optimized** y texturas de 1K. Epic recomienda una gráfica de 8 GB y 32 GB de memoria: en la Iris Xe puede ir muy lento o no abrir. Si no abre, apúntalo y para: se hace en el PC del hermano.
+2. **Crea una persona de prueba con el guion de Xoán** (27-12): `powershell -ExecutionPolicy Bypass -File tools\unreal\metahuman.ps1 -Solo 1` (unos 5 minutos; `-Solo 1-6` las seis primeras; `-Ensamblar` ensambla con **UE Optimized** en calidad baja). Sale de `game/Fuentes/Personas/reparto.json` y de `tools/unreal/metahuman_gente.py`: altura de la ficha, cara por coeficientes (los hijos con la de sus padres), dientes gastados según la edad y maquillaje a cero; **ningún peinado ni ropa de MetaHuman** (veto de Iria), así que saldrá calva. Apunta aquí:
+   - la línea `METAHUMAN: OK …` y las `MHG: …`, sobre todo «medidas del cuerpo: …», «preajustes disponibles: …» y cada «sin campo …» (los nombres que Epic no publica: Xoán los corrige con ellos);
+   - las capturas `game\Saved\Capturas\mh_MH_01_cara.png` y `_cuerpo.png`;
+   - con `-Solo 14` (una niña de 2 años, 80 cm), si MetaHuman acepta esa altura o la corta: es la prueba de los niños (`arte/demo-arte.md` §2.2, plan B).
+   Epic recomienda una gráfica de 8 GB y 32 GB de memoria: en la Iris Xe puede ir muy lento o no abrir. Si no abre, apúntalo y para: se hace en el PC del hermano. A mano, si el guion falla: **clic derecho en el Content Browser → MetaHuman → MetaHuman Character**, en `/Game/MetaHumans/`.
 3. Si abre, prueba que una prenda propia (la túnica de `game/Fuentes/Personas/`, cuando esté) encaja en su cuerpo.
 4. **No se juzgan caras en el portátil** y no se sube nada de `/Game/MetaHumans/` (ignorado).
+
+### 10.7 La sesión del portátil: montar lo bajado en la escena con una sola orden (Xoán, 27-12; rama `claude/xoan-fab-montar`)
+
+Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué ficha va en cada sitio lo dice `game/Fuentes/Fab/montaje.json` (las 7 capas del suelo y el monte quemado, cada especie del horneado, los huecos `MI_<slot>` de las cabañas y las peñas de granito). El guion es `tools/unreal/fab_montar.py`. Lo que no esté bajado se queda como estaba y sale en la línea `FAB: OK … (faltan: …)`.
+
+1. **Antes de nada:** las fichas bajadas según §10.3 (por lo menos la tanda 1–17, el aliso 19 y el avellano 20), `cabanas.ps1` entero hecho alguna vez (si no, los `MI_<slot>` de las cabañas no existen) y la captura «antes» (paso 4).
+2. **Las Megaplants, si en §10.4 salió A o B:** exporta del grafo de PVE la **malla estática** de cada una a `/Game/Vegetacion/Fab/<especie>/` (`roble`, `brecina`, `helecho`, `sauco`, `fresno`, `sauce`, `abedul`, `serbal`; carpeta ignorada). El guion no toca nunca la Megaplant original: en el portátil, una malla solo Nanite y sin LOD se rechaza («solo Nanite» en la línea), y su especie sigue con la malla propia.
+3. **La orden** (unos 5–15 minutos):
+   ```
+   powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Fab
+   ```
+   Hace dos cosas seguidas:
+   - En el editor (`cabanas_importar.py` → `fab_montar.make`):
+     - a las mallas de Megascans les quita Nanite y, si traen menos de 3 LOD, les pone 4, con el LOD0 por debajo de 20 000 triángulos en rocas y matas (§10.5);
+     - crea los materiales con textura de los huecos de las cabañas (`/Game/Castro/Fab/M_Fab_<slot>`): barro (38), corteza (45), piedra (36 o 7), tierra (3) y la cubierta de brezo propia. Los `MI_<slot>` pasan a colgar de ellos, así que cambian todas las cabañas;
+     - crea el monte quemado (`MI_Fab_MonteQuemado`) y el suelo con paja (`MI_Fab_SueloPaja`), que quedan listos sin usarse todavía.
+   - Después lanza `terreno.ps1`:
+     - el suelo toma la textura de cada capa con su escala de `montaje.json`, girada y deformada para que no se repita;
+     - las plantas y las rocas toman las mallas encontradas, hasta 4 variantes por especie.
+   - Si vuelves a lanzar `cabanas.ps1` entero, el montaje de Fab se repite solo al final.
+4. **Las capturas, antes y después, del mismo plano que `docs/capturas/unreal/valle-portatil.jpg`** (la cámara de arranque):
+   - `primera.ps1 -Portatil -SoloJugar` antes de la orden: copia `game\Saved\Capturas\primera_juego.png` como `fab_antes.png`;
+   - otra vez después: `fab_despues.png`;
+   - y una tercera a ras de suelo, con el mismo plano que `robledal-portatil.jpg`.
+   - Súbelas reducidas a `docs/capturas/unreal/fab-antes-despues-portatil.jpg` (las dos juntas, con su pie) y `fab-robledal-portatil.jpg`.
+5. **Qué mirar y apuntar aquí:**
+   - **las tres líneas,** tal cual: `FAB: OK …`, `CABANAS: OK …` y `TERRENO: OK …`. En la de terreno, «Fab: capas …; especies …; rocas …» dice lo que entró, y «sin Nanite: … sin LOD (…)», lo que falta reducir;
+   - **«faltan»:** cada ficha bajada que salga como «sin bajar» es que el guion no encuentra su carpeta. Apunta en `fichas.json` → `"anadida": {"carpeta": "Content/…"}` dónde cayó y repite la orden. Los tres «Granite Rock» (12, 13 y 14) tienen el mismo título: se reparten por orden, y para fijarlos se apunta su carpeta;
+   - **«sin texturas reconocibles»:** apunta los nombres de las texturas de esa carpeta (el guion busca los finales `_D`/`_B`/`_BaseColor`, `_N` y `_ORM`/`_ORDp`/`_ARD`/`_R`);
+   - **el material del suelo:** si `TERRENO: ERROR` habla de muestreadores (*samplers*) o de un tipo de muestreador, copia el error. Si el juego baja de unos 20 fotogramas por segundo, repite con `$env:LETHES_FAB_NORMALES = "0"`, que quita las normales del suelo, y apunta los dos CSV;
+   - **lo que pide ojo según Iria:** gravilla de jabre (3), sin surcos de vertedera (8), la hoja de roble (9), el granito gris claro y sin barrenos (regla G: 7, 12–17, 36). El color se corrige con el `tinte` de su fila en `montaje.json`, no cambiando de ficha;
+   - **el tiempo de la orden y los MB** que ocupa `game\Content\Fab`.
+6. **Sin terminar a propósito (no son fallos):**
+   - la hierba suelta (25, 26, 33, 34 y 53) solo se busca, porque el horneado no tiene matas de hierba;
+   - el monte quemado y el suelo con paja no se ven hasta que el juego los pinte (Antía);
+   - el roble del portátil es el propio mientras no haya exportación del PVE.
+
+**Resultado (28-12-2026, portátil): ✅ montado.** «Después»: `docs/capturas/unreal/valle-fab-despues-portatil.jpg`; «antes»: `valle-fab-portatil.jpg`.
+
+- Las líneas, tal cual: `FAB: OK capas 7 de 7, especies con ficha 0 de 12, grupos de rocas 3 de 3, huecos de cabana con ficha o propio 3 de 8, monte quemado si, suelo con paja no, …; campos con terrones (11 materiales de cultivo); hierba suelta bajada: ninguna (faltan: roble (18 solo Nanite); roble_tocon (42); avellano y aliso (20 y 19 con hoja todo el anio: la propia); fresno (31), sauce (32), brecina (21), helecho (23, 22), zarza (24), sauco (30, 29), abedul (51), serbal (52), hueco barro (38), hueco corteza (45) e interior suelo (37), sin bajar)`. `TERRENO: OK … rocas 2404 (sustitutos: ninguno) … sin Nanite: 0 con Nanite, 0 sin LOD`.
+- La orden tarda 2 minutos; la primera vez con los árboles, 4, casi todo en los avellanos.
+- **Coste:** con la cámara de arranque, 23,1 ms de media por fotograma y 24,7 de p95 (antes, 22,1 y 23,5). No hace falta quitar las normales (`LETHES_FAB_NORMALES=0`).
+- **Lo que se cambió del guion de Xoán, y por qué:**
+  - **El suelo sigue la estación.** Con el color de la foto, el pasto, la hojarasca y el brezal eran iguales todo el año y se perdían los tonos que revisó Iria. Ahora esas tres capas toman el tono del día (`colores_juego.json`) y la foto pone solo el detalle (su color entre su color medio). El rosa de *Forest Path* (10) desaparece por lo mismo.
+  - **La foto salía en remolinos:** la deformación contra la repetición usaba un ruido demasiado fino; ahora, el ancho y con menos fuerza.
+  - **De lejos, la foto repetida dibujaba rayas en los campos,** como surcos de vertedera (vetados, ficha 8): el detalle se apaga entre 15 y 60 m.
+  - **Los campos de las casas** también llevan los terrones de la ficha 8 (`soil_detail` y `refresh_crops`, `cabanas_importar.py`), con su color de siempre.
+  - **Las rocas salían casi negras** con el material que crea la ventana de Fab: llevan uno nuestro con las mismas fotos (`M_Fab_Roca_<ficha>`), con el color medio llevado al gris del granito del cerro (`GRANITE` de `fab_montar.py`, regla G). Lámina: `docs/capturas/unreal/rocas-fab-portatil.jpg`. Y se usan todas las fichas de cada grupo, no solo la primera.
+  - `cabanas.ps1` daba por bueno un error de Python si el mensaje citaba la línea «CABANAS: OK»; ya no.
+- **El aliso (19) y el avellano (20), aparte por ahora** (`"sin_estaciones"` en `montaje.json`): llevan hoja todo el año, y el 20 de marzo salían verdes en un bosque pelado. Se ven en `docs/capturas/unreal/valle-fab-arboles-portatil.jpg`; se ponen con `$env:LETHES_FAB_ARBOLES = "1"` y `terreno.ps1`. Sin Nanite tienen de 0,1 a 1,1 millones de triángulos de cerca: se usan desde el LOD 4 (`lod_desde`).
+  - **Para Xoán y Antía:** el aliso trae textura de invierno (`TwoSided_Winter`, las ramas peladas en el mismo recorte): con un material nuestro que mezcle las dos según `MPC_Estacion` seguiría el año. El cartel lejano solo es de verano.
+- **Para Iria:** mirar en el «después» el pisado de la croa (3), el terrón (8), la hoja de roble (9) y el granito (7, 12–17).
+- **Sigue feo:** los robles pelados, de lejos, son bolas pardas opacas; y las lindes de piedra, losas repetidas.

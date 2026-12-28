@@ -363,6 +363,54 @@ def make_master():
     return material
 
 
+def soil_detail(material, soil):
+    """The colour of the soil of the fields times a photo over its own average ("SueloFoto", "SueloMedia"), by the place
+    in the world, 3 m a tile: plain white until fab_montar.py puts there the ploughed soil of Fab. It fades with the
+    distance: from afar its copies drew rows, like the furrows of a mouldboard plough (none yet; Iria). Returns the node."""
+    photo = expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -1700, -1000)
+    photo.set_editor_property("parameter_name", "SueloFoto")
+    photo.set_editor_property("texture", unreal.load_asset("/Engine/EngineResources/WhiteSquareTexture"))
+    photo.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    average = parameter(material, unreal.MaterialExpressionVectorParameter, "SueloMedia", unreal.LinearColor(1.0, 1.0, 1.0, 1.0), -1700, -800)
+    place = expression(material, unreal.MaterialExpressionWorldPosition, -2100, -1000)
+    turned, total = (expression(material, unreal.MaterialExpressionCustom, x, -1000) for x in (-1900, -1300))
+    for node, code, kind, sources in (
+            (turned, "return float2(P.x * 0.83 - P.y * 0.56, P.x * 0.56 + P.y * 0.83) / 300.0;", "CMOT_FLOAT2",
+             (("P", place, ""),)),
+            (total, "return Suelo * lerp(min(Foto / max(Media, 0.002), 2.5), 1.0, 0.85 * smoothstep(1500.0, 6000.0, distance(P, Ojos)));", "CMOT_FLOAT3",
+             (("Suelo", soil, ""), ("Foto", photo, "RGB"), ("Media", average, ""),
+              ("P", place, ""), ("Ojos", expression(material, unreal.MaterialExpressionCameraPositionWS, -1700, -650), "")))):
+        node.set_editor_property("code", code)
+        node.set_editor_property("output_type", getattr(unreal.CustomMaterialOutputType, kind))
+        pins = []
+        for pin_name, _source, _out in sources:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", pin_name)
+            pins.append(pin)
+        node.set_editor_property("inputs", pins)
+        for pin_name, source, out in sources:
+            connect(source, out, node, pin_name)
+    connect(turned, "", photo, "UVs")
+    return total
+
+
+def refresh_crops():
+    """M_Lethes_Cultivo again with its instances under it, their colours kept (the crops need no new import)."""
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    kept = []
+    for data in registry.get_assets_by_path(unreal.Name(MATERIALS), False):
+        if str(data.asset_class_path.asset_name) == "MaterialInstanceConstant":
+            instance = data.get_asset()
+            parent = instance.get_editor_property("parent")
+            if (parent is not None and parent.get_name() == CROP) or str(data.asset_name) == "MI_tierra_labor":
+                kept.append(instance)
+    master = make_crop_master()
+    for instance in kept:
+        unreal.MaterialEditingLibrary.set_material_instance_parent(instance, master)
+        unreal.EditorAssetLibrary.save_loaded_asset(instance, False)
+    return len(kept)
+
+
 def make_crop_master():
     """Two-sided, opaque: the crops of tools/render/campos_juego.py (manifest "maestro_cultivo"). Colour by Madurez
     (green, ripe, dry; the ear ripens before the stem, UV1 = (part, height)), the soil colour mixed in by Cubierta,
@@ -448,7 +496,7 @@ def make_crop_master():
     # cover = Cubierta * lerp(0.5, 1, B); colour = lerp(ColorSuelo, crop, cover)
     vary = lerp(-800, 800, None, None, (vc, "B"), const_a=0.5, const_b=1.0)
     cov = op(unreal.MaterialExpressionMultiply, -600, 700, (cover, ""), (vary, ""))
-    col = lerp(-400, -300, soil, crop, (cov, ""))
+    col = lerp(-400, -300, soil_detail(material, soil), crop, (cov, ""))
     ao = lerp(-400, 0, None, None, (vc, "R"), const_a=1.0, const_b=0.4)
     wet = lerp(-400, 150, None, None, (rain, ""), const_a=1.0, const_b=0.65)
     shade = op(unreal.MaterialExpressionMultiply, -250, 50, (ao, ""), (wet, ""))
@@ -1155,6 +1203,15 @@ def make_hair():
         sys.path.insert(0, here)
     import pelo_crear
     return pelo_crear.make(globals())
+
+
+def make_fab():
+    """What of Fab is downloaded, on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json): returns its FAB line."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import fab_montar
+    return fab_montar.make(globals())
 
 
 def make_paint(source_dir, dest, paint):
@@ -1904,7 +1961,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Copo"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Copo", "Fab"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1920,6 +1977,8 @@ def main():
         "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
         "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),
         "Cielo": lambda: make_sky() or "las nubes, la lluvia y el humo en /Game/Cielo",
+        # After the full import (the MI_<slot> of the huts must be there); cabanas.ps1 runs terreno.ps1 next.
+        "Fab": lambda: "fab montado; " + make_fab(),
         "Gente": lambda: make_people() or "el material de la gente en /Game/Castro/Gente/M_Lethes_Gente",
     }
     if only and all(name in scripted for name in only):  # several of them in one go of the editor
@@ -2007,6 +2066,10 @@ def main():
         make_gestures()
         make_trees()
         make_fleece()
+        try:     # a full import remakes MI_<slot> from the plain master: Fab goes on again, never stopping the import
+            extras.append(make_fab())
+        except Exception:  # noqa: BLE001
+            warn("Fab not mounted:\n%s" % traceback.format_exc())
     unreal.EditorAssetLibrary.save_directory(MATERIALS, True, True)
     if problems:
         raise Failure("%d de %d piezas importadas; %s" % (done, total, "; ".join(problems)))

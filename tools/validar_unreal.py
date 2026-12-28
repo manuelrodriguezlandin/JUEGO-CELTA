@@ -44,6 +44,9 @@ What the cloud can check before the first build on the PC:
 - the provisional clothes (docs/tareas-pc.md 3.37): every garment of game/Fuentes/Ropa/manifiesto.json has its FBX,
   slots with a material, three LOD shares and the joints the fit needs (tools/unreal/ropa_ajuste.py); a tunic and its
   cloak keep the budget per person; the garments and material parameters of LethesPersonClothes.cpp exist;
+- the Fab mounting (decision 0095): game/Fuentes/Fab/montaje.json against fichas.json, the bake and the hut slots
+  (tools/unreal/fab_montar.py check and self_test), and cabanas.ps1 -Solo Fab chained to terreno.ps1;
+- the cast of the 36 MetaHumans (game/Fuentes/Personas/reparto.json) against Iria's rules (metahuman_gente.check);
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -680,13 +683,16 @@ def check_terrain() -> None:
             problem(f"terreno.json: {key} tiene forma {group.get('forma')} sin sustituto en terreno_nivel.py")
         if len(group.get("instancias", [])) % 5:
             problem(f"terreno.json: las instancias de {key} no van de 5 en 5")
+    for key, group in doc.get("rocas", {}).get("grupos", {}).items():
+        if group.get("forma") != "roca" or len(group.get("instancias", [])) % 5:
+            problem(f"terreno.json: el grupo de rocas {key} debe tener forma roca e instancias de 5 en 5")
     cull_doc = load_json(bake_dir / "corte_plantas.json") if (bake_dir / "corte_plantas.json").is_file() else None
     if cull_doc is None:
         problem("falta o no se lee game/Fuentes/Terreno/corte_plantas.json")
     else:
         cull = cull_doc.get("corte_m", {})
-        if set(cull) != shapes:
-            problem(f"corte_plantas.json: las formas deben ser {sorted(shapes)}")
+        if set(cull) != shapes | {"roca"}:
+            problem(f"corte_plantas.json: las formas deben ser {sorted(shapes | {'roca'})}")
         for shape, metres in cull.items():
             if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
                 problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
@@ -711,6 +717,42 @@ def check_terrain() -> None:
         if layer not in shades or len(keys) < 2 or days != sorted(set(days)) or not all(1 <= day <= 365 for day in days) or \
                 len(tones) != 2 * len(keys) or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in tones):
             problem(f"colores_juego.json: estaciones de {layer}: dos o más [día, tono, tono], con los días del año en orden")
+
+
+FAB = GAME / "Fuentes" / "Fab"
+
+
+def check_fab() -> None:
+    """game/Fuentes/Fab/montaje.json against fichas.json, the bake and the hut slots (tools/unreal/fab_montar.py, the
+    same check as its --comprobar): every number exists and every layer, species, slot and rock group is covered."""
+    if not (FAB / "montaje.json").is_file():
+        notes.append("game/Fuentes/Fab/montaje.json no está en esta rama: el montaje de Fab no se comprueba")
+        return
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import fab_montar  # noqa: PLC0415 - plain Python, shared with the editor
+    montaje, fichas = load_json(FAB / "montaje.json"), load_json(FAB / "fichas.json").get("fichas", [])
+    bake = load_json(GAME / "Fuentes" / "Terreno" / "terreno.json")
+    huts = load_json(GAME / "Fuentes" / "Cabanas" / "manifiesto.json").get("slots", {})
+    insides = load_json(GAME / "Fuentes" / "Interiores" / "manifiesto.json").get("slots", {})
+    for text in fab_montar.check(montaje, fichas, bake, list(huts), list(insides)):
+        problem("game/Fuentes/Fab/montaje.json: " + text)
+    for text in fab_montar.self_test():
+        problem("tools/unreal/fab_montar.py, parte pura: " + text)
+    ps1 = (TOOLS_UNREAL / "cabanas.ps1").read_text(encoding="utf-8")
+    if '"Fab"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8") or "terreno.ps1" not in ps1:
+        problem("cabanas.ps1 -Solo Fab: cabanas_importar.py debe conocer «Fab» y cabanas.ps1 lanzar terreno.ps1 después")
+
+
+def check_people() -> None:
+    """game/Fuentes/Personas/reparto.json (the 36 MetaHumans, demo-arte 2.7) against Iria's rules (metahuman_gente.check)."""
+    reparto = GAME / "Fuentes" / "Personas" / "reparto.json"
+    if not reparto.is_file():
+        notes.append("game/Fuentes/Personas/reparto.json no está en esta rama: el reparto de MetaHuman no se comprueba")
+        return
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import metahuman_gente  # noqa: PLC0415 - plain Python, shared with the editor
+    for text in metahuman_gente.check(load_json(reparto)):
+        problem("game/Fuentes/Personas/reparto.json: " + text)
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
@@ -1013,6 +1055,8 @@ def main() -> int:
     check_maps()
     check_tools()
     check_terrain()
+    check_fab()
+    check_people()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):
