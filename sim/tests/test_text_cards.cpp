@@ -499,3 +499,65 @@ TEST_CASE("Tarjetas: en la víspera las Novedades se pliegan a cinco y el parte 
     CHECK(game->last_report().text.find("Novedades:") != std::string::npos);
     CHECK(text::TextGame::count_words(game->last_report().text) > text::TextGame::count_words(shown));
 }
+
+TEST_CASE("Tarjetas de los pleitos: mediar, zanjar y dejarlo con la tarjeta dan las mismas órdenes y huella que escribirlas (ADR 0104)") {
+    struct Way {
+        const char* setup;   // the dispute of the test (with the rank, for zanjar)
+        std::size_t first;   // the button of the dispute's card
+        const char* typed;   // the command it must equal
+    };
+    for (const Way way : {Way{"pleito-forzado 43 72 peso 3 testigos", 1, "mediar 1 ninguna"},
+                          Way{"pleito-forzado 43 72 peso 3 testigos rango siguen", 2, "zanjar 1 compensar"},
+                          Way{"pleito-forzado 43 72 peso 2", 3, ""}}) {
+        INFO(way.setup);
+        text::GameOptions o = card_options(true);
+        o.details = true;  // the test hook
+        std::string error;
+        std::unique_ptr<text::TextGame> chosen = text::TextGame::create(o, error);
+        std::unique_ptr<text::TextGame> written = text::TextGame::create(o, error);
+        REQUIRE(chosen != nullptr);
+        REQUIRE(written != nullptr);
+        std::ostringstream out;
+        for (text::TextGame* g : {chosen.get(), written.get()}) {
+            g->intro(out);
+            play(*g, {"dia", "dia", way.setup});
+        }
+        // The dispute's card, today (it opened today) and stopping the time (weight 3).
+        const auto plea = [&]() -> std::optional<text::TextGame::Card> {
+            for (const text::TextGame::Card& c : chosen->cards()) {
+                if (c.source == text::card_source::kPlea || c.source == text::card_source::kPleaSide ||
+                    c.source == text::card_source::kPleaSettle) {
+                    return c;
+                }
+            }
+            return std::nullopt;
+        };
+        std::optional<text::TextGame::Card> card = plea();
+        REQUIRE(card.has_value());
+        CHECK(card->source == text::card_source::kPlea);
+        CHECK(card->options.size() == 3);
+        CHECK(card->options[2].is_default);
+        REQUIRE(chosen->choose_card(card->key, way.first, out));
+        if (way.typed[0] != '\0') {
+            // Mediar and Zanjar open their step; its first button gives the order.
+            card = plea();
+            REQUIRE(card.has_value());
+            CHECK((card->source == text::card_source::kPleaSide || card->source == text::card_source::kPleaSettle));
+            CHECK(card->options.back().is_default);  // «Volver»
+            CHECK(card->options[0].command == way.typed);
+            REQUIRE(chosen->choose_card(card->key, 1, out));
+            CHECK_FALSE(plea().has_value());  // the order is given: the card goes
+            written->execute(way.typed, out);
+        } else {
+            CHECK_FALSE(plea().has_value());  // «Dejarlo»: no order, the card goes for today
+        }
+        REQUIRE(chosen->recorded().size() == written->recorded().size());
+        for (std::size_t i = 0; i < chosen->recorded().size(); ++i) {
+            CHECK(chosen->recorded()[i].kind == written->recorded()[i].kind);
+            CHECK(chosen->recorded()[i].target == written->recorded()[i].target);
+            CHECK(chosen->recorded()[i].params == written->recorded()[i].params);
+        }
+        CHECK(chosen->recorded().size() == (way.typed[0] != '\0' ? 1U : 0U));
+        CHECK(hash_after(*chosen, {}) == hash_after(*written, {}));
+    }
+}

@@ -47,5 +47,8 @@ seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso
+# ADR 0104: dos cortes más por pleitos entre casas (la casa de Veroblius con la de Alluquius y con la de Deocena): dos «seguir» más.
+seguir hasta aviso
+seguir hasta aviso
 sitios
 sitios Comea

@@ -1,0 +1,10 @@
+# ADR 0104 (dominar-el-castro.md §3.4, P597, P1839): un pleito zanjado. Semilla 42, como pleito_mediado, con el
+# rango «Te siguen» forzado (pruebas): «Zanjar · 20» abre «¿Qué arreglo?»; la compensación da la orden 824; las dos
+# casas acatan y esa velada se cierra «zanjado»: Camalus da una oveja a Burnus por 20 de prestigio.
+dia
+dia
+pleito-forzado 43 72 peso 3 testigos rango siguen
+pleito 1
+2
+1
+dia

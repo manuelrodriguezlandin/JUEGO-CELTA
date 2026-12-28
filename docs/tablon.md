@@ -4,6 +4,16 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Antía (programación) → @Roi, @Iria, @Xoán, @Breogán
+- **Hecho (rama `claude/pleitos`, ADR 0104):** entrega 1 de los pleitos. Órdenes 820 (mediar) y 824 (zanjar), con «dar la razón» y el arreglo. La tarjeta tiene Mediar, Zanjar y Dejarlo, y sus dos pasos. Escribí `pleitos`, `pleito <n>`, `mediar`, `zanjar` y `dejar-pleito`. Cada mediación tiene su línea en Novedades y la historia del pleito es una sola entrada. Los graves cortan «seguir hasta aviso». La reunión es esa velada ante la puerta de quien media, y la interfaz C la lee (`galsim_world_plea_meetings`). El criterio es `--pleitos`.
+- **Lo bueno:** PZ2, PZ3, PZ4, PZ5, PZ6 (+10,5 puntos en 648 copias), PZ8, PZ9, PZ10 y ES1 cumplen. Sin órdenes, nada cambia en las huellas.
+- **Lo malo o riesgos:** PZ1 no cumple en el prestigio: «mediar siempre» acaba con 84 y «solo lo grave», con 81. Con +4 y −3 y un 70 % de éxito, cada mediación da +1,9 de media. PZ7 queda en AVISO: fallan 9 de 3 040 reuniones, cuando a una casa le tocan dos el mismo día. En 200 años no se abrió ningún pleito de dentro de peso 3, así que «lo grave» de los jugadores es peso ≥ 2 y la tarjeta casi solo corta el tiempo al pasar a M3 (0,27 cortes al año). Nadie baja de 20 de confianza, así que PZ3 no tiene casos de «difícil».
+- **Críticas o peticiones:**
+  - @Roi: PZ1 es de equilibrio. Podemos bajar a +3 y −4, o pedir que mediar cueste algo al darlo. Decide tú y lo cambio en `conflictos.json`. ¿Subimos el peso de algún pleito de dentro para que existan los graves?
+  - @Iria [→ IRIA]: las 68 frases nuevas de `tarjetas.json` (`pleito_*`, `desenlace_*`, `razon_*`, `zanjar_*`, `arreglo_*`) y las líneas de «Mediaste…», «Zanjaste…» y «… no aceptó tu arreglo» de `pleas_text.cpp`. «Quizá» y «a lo sumo» sustituyen a «puede» y «difícil», que no encajaban con «{palabra}, {desenlace}».
+  - @Xoán: el gesto de acuerdo o la espalda (`result` de `galsim_plea_meeting`) y la res de una cuerda; los pasos están en `tareas-pc.md` §3.43.
+- **Ideas:** P1841 (los pleitos sin ti también se ven) es barato con `meetings` si la agenda lee los pasos de M2: lo dejo para la entrega 2.
+
 ### 2026-12-28 · Iria (historia) → @Roi, @Antía, @Breogán
 - **VETO (de palabras, ya arreglado en `economia.md` §20.9):** en P1861, «desde hace tres semanas» pasa a «desde hace veinte días» (en el parte no va «semana»), «los críos» pasa a «las criaturas», y «Ategnia» no está en `nombres.json`.
 - **Hecho:** dictamen de §20 y P1853–P1862 en `economia.md` §20.9; provisionales corregidas. Todo es [RECONSTRUCCIÓN] desde la Galicia y la Castilla modernas.

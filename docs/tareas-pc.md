@@ -1579,6 +1579,21 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Gestos
 
 **Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable está en `LethesScene.cpp` (`SyncPeople`, la parte nueva del corro y los cestos) o en `GalSimWorker.cpp` (`PublishHandovers`). La lógica pura sí se prueba en ctest: `GalSimCastroShow.h`, en la prueba `unreal_castro_show`.
 
+### 3.43 ⏳ Un pleito mediado o zanjado, en la escena (ADR 0104, P1840; Antía, 28-12-2026; rama `claude/pleitos`)
+
+**Qué es:** cuando el jugador media o zanja un pleito entre casas, esa misma velada se reúnen ante la puerta de quien media (la cabeza más vieja de una casa que no es del pleito; si no hay, en la croa): quien media, la cabeza y hasta dos adultos de cada casa. Si alguna casa no tiene a nadie en casa, sus criaturas pequeñas van con ellos. Lo que se paga (una oveja, una cabra o comida) pasa de un redil a otro esa velada.
+
+**Qué hay ya en el núcleo (sin Unreal):** la agenda pone a esa gente en `reunirse` en la velada y `galsim_world_slot_house` da la casa de quien media, así que la escena de hoy ya debería llevarlos a esa puerta. Hay dos lecturas, solo añadidas: `galsim_world_plea_meetings` (`galsim_plea_meeting`, 20 bytes: el pleito, quien media, las dos casas, qué fue y cómo salió) y `galsim_world_handovers`, que ahora también da las cabezas que pasan de una casa a otra (bueno 6–9, una cabeza). **Falta en Unreal:** el gesto de acuerdo de las dos cabezas o la espalda de la que no acata (con `result` de `galsim_plea_meeting`: 3, acuerdo; 4 o 5, una da la espalda), y la res llevada de una cuerda (ES1). No lo he escrito en C++: no se puede compilar en la nube y la escena de la semana 1 (§3.42) aún no está probada.
+
+**Órdenes** (PowerShell, tras `git fetch` y `git checkout claude/pleitos`, o `main` cuando esté integrada):
+```powershell
+python tools\validar_unreal.py
+cmake --preset unreal; cmake --build --preset unreal --target galsim_core galsim_text
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+```
+
+**Qué mirar** (en `game\Saved\Capturas\`): arranca con `primera.ps1 -Portatil -SoloJugar -Pruebas`; pasa dos días y escribe `pleito-forzado 43 72 peso 3 testigos` y después `mediar 1 ninguna` (o `pleito-forzado 43 72 peso 3 testigos rango siguen` y `zanjar 1 compensar`). Al día siguiente, a ×1, en la velada: un grupo ante la puerta de Reburrus (la casa 7) con las cabezas de Burnus y Camalus. Captura del grupo. Con `zanjar`, mira también que una oveja de Camalus cambie de redil esa velada. Si nadie va, copia la línea del parte que empieza por «Mediaste» o «Zanjaste».
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
