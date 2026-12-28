@@ -27,7 +27,7 @@ namespace LethesZonesLayout
 
 	FString Capital(const FString& Words)
 	{
-		return Words.Left(1).ToUpper() + Words.Mid(1);
+		return LethesUi::Upper(Words.Left(1)) + Words.Mid(1);
 	}
 }
 

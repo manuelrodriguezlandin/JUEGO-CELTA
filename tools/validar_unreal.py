@@ -773,7 +773,7 @@ def check_hair() -> None:
         problem(f"{manifest.relative_to(ROOT)}: {text}")
     if "pelo_poner.put_on(" not in (TOOLS_UNREAL / "metahuman_gente.py").read_text(encoding="utf-8"):
         problem("tools/unreal/metahuman_gente.py: debe poner el pelo propio tras quitar el de serie (pelo_poner.put_on)")
-    if '"Pelo"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
+    if '"Peinados"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
         problem("tools/unreal/cabanas_importar.py: falta -Solo Peinados (pelo_poner.make)")
 
 

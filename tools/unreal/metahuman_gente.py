@@ -247,58 +247,36 @@ STOCK_SLOTS = ("hair", "beard", "mustache", "moustache", "outfit", "clothing", "
 
 def strip_stock(sub, character):
     """Take the preset's library hair, beard and clothes off (Iria demo-arte 2.13: no stock hair or clothes in a
-    picture of 'the people'). The 5.9 Python names of the wardrobe are not on Epic's page, so every way is tried and
-    the log says which worked; returns (True, what) only if nothing of those slots is left."""
-    tried, removed, left = [], [], []
-    collection = None
-    for getter in ("get_internal_collection", "get_collection"):
-        fn = getattr(character, getter, None)
-        if fn:
-            try:
-                collection = fn()
-                tried.append(getter)
-                break
-            except Exception:  # noqa: BLE001
-                pass
-    items = []
-    if collection is not None:
-        for lister in ("get_items", "get_palette_items"):
-            fn = getattr(collection, lister, None)
-            if fn:
-                try:
-                    got = fn()
-                    items = list(got.items()) if hasattr(got, "items") else [(None, i) for i in got]
-                    tried.append(lister)
-                    break
-                except Exception:  # noqa: BLE001
-                    pass
-    for key, item in items:
-        slot = ""
-        for attr in ("slot_name", "slot"):
-            try:
-                slot = str(item.get_editor_property(attr)).lower()
-                break
-            except Exception:  # noqa: BLE001
-                pass
-        if not any(s in slot for s in STOCK_SLOTS):
-            continue
-        done = False
-        for remover in ("try_remove_item", "remove_item"):
-            fn = getattr(collection, remover, None)
-            if fn and not done:
-                try:
-                    if key is None:
-                        key = item.get_editor_property("item_key") if hasattr(item, "get_editor_property") else item
-                    fn(key)
-                    done = True
-                except Exception:  # noqa: BLE001
-                    pass
-        (removed if done else left).append(slot or "?")
-    if collection is None or not tried:
-        return False, "ropa y pelo de serie sin quitar (no se encontro la coleccion)"
+    picture of 'the people'). As Epic does in 5.9 (MetaHumanCharacter/Content/Python/test_set_character_grooms.py):
+    each of those slots of the collection's default instance gets the null item, and the preview is assembled again.
+    Returns (True, what) only if the slots, read again, are empty."""
+    unreal = _unreal()
+
+    def chosen(instance):
+        """{slot: name of what it wears}, only what is worn."""
+        worn = {}
+        for data in instance.get_slot_selection_data():
+            pick = data.selection
+            if not pick.selected_item.is_null():
+                worn[str(pick.slot_name)] = str(pick.selected_item.to_asset_name_string())
+        return worn
+
+    def stock(worn):
+        return sorted(slot for slot in worn if any(word in slot.lower() for word in STOCK_SLOTS))
+
+    try:
+        instance = character.internal_collection.default_instance
+        before = chosen(instance)
+        log("huecos del preajuste: " + (", ".join("%s=%s" % pair for pair in sorted(before.items())) or "ninguno"))
+        for slot in stock(before):
+            instance.set_single_slot_selection(slot_name=slot, item_key=unreal.MetaHumanPaletteItemKey())
+        sub.assemble_for_preview(character=character)
+        left = stock(chosen(character.internal_collection.default_instance))
+    except Exception as error:  # noqa: BLE001 - the pictures are then named NO_JUZGAR
+        return False, "ropa y pelo de serie sin quitar (%s)" % error
     if left:
         return False, "quedan de serie: " + ", ".join(left)
-    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(removed) or "nada que quitar")
+    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(stock(before)) or "nada que quitar")
 
 
 # The bad shave and the uneven shadow go in the skin, not as cards (Iria demo-arte 2.14). The 5.9 page does not give

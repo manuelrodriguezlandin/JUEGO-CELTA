@@ -1379,6 +1379,18 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
 
 **Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable, en las líneas marcadas «PC: comprobar firma» de `LethesCardWidget.cpp`: `UButton::GetStyle()` (si no existe, `Button->WidgetStyle` o quitar el fondo de «lo que harán»: la tarjeta sigue funcionando) y `UScrollBox::SetScrollbarThickness` (se puede borrar esa línea). Si `validar_unreal.py` da error, que no siga: es una pieza o un rótulo que falta.
 
+**Resultado (28-12-2026, portátil): el editor compila y las tarjetas se juegan.**
+- **Firmas:** `UButton::GetStyle()` y `UScrollBox::SetScrollbarThickness` valen en la 5.9 tal como están. Kit: `INTERFAZ: OK 228 texturas, 228 pinceles, 5 fuentes, 4 cursores, 30 retratos`.
+- **Ojo con el orden:** el editor se enlaza después de que acabe `galsim_text.lib`; si no, faltan `galsim_game_cards` y las otras tres.
+- **Arreglado tras las primeras capturas:**
+  - al decidir la última tarjeta de las cabañas se abría sola la pantalla antigua de los sitios (y paraba el tiempo);
+  - la respuesta de un botón repetía la tarjeta siguiente con lo que hay que teclear;
+  - «DóNDE», «CABAñA»: `FString::ToUpper` no toca las letras con tilde (`LethesUi::Upper`, en toda la interfaz);
+  - el texto rozaba el marco y «parado» se cortaba: la sombra de la pieza va por fuera de los 560;
+  - el aro de «Cómo» salía por dentro de los botones;
+  - las líneas del «¿Por qué?» venían partidas a 100 letras, como en la consola.
+- **Para probarlo sin nadie:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 60 -Recorrido "inicio+tarjeta:porque+tarjeta:como+tarjeta:2"`. `-Parar` deja que las tarjetas paren el tiempo también en un recorrido; `tarjeta:porque`, `tarjeta:como`, `tarjeta:siguiente` y `tarjeta:<n.º del botón>` pulsan lo mismo que el ratón.
+
 **Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)

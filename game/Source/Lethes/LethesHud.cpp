@@ -424,6 +424,10 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 	{
 		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse;
 	});
+	if (bCardsOfSites)
+	{
+		SitesOpenedDay = Snapshot->Date.DaysElapsed; // decided with the cards: the old screen does not open after the last one
+	}
 	if (SiteHouse == 0)
 	{
 		// The open card is the hut of one house: its stakes on the ground, the cursor over them, a click gives one.
@@ -888,6 +892,10 @@ void ALethesHud::Tour(double Now)
 	else if (Step == TEXT("sitios"))
 	{
 		OpenSites(true); // then sitio:5 puts the cursor on the site 5 and dar:5 gives it
+	}
+	else if (Step == TEXT("tarjeta"))
+	{
+		Cards->TourStep(Rest); // tarjeta:porque, tarjeta:como, tarjeta:siguiente, tarjeta:2 (its second button)
 	}
 	else if (Step == TEXT("sitio"))
 	{

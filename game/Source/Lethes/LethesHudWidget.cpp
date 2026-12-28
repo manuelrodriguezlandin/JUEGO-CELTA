@@ -433,7 +433,7 @@ void ULethesHudWidget::UpdateTopBar(UGalSimSubsystem& InSim, const FGalSimSnapsh
 	{
 		const TArray<FString> Head = LethesUi::Parts(LethesUi::Unframe(Report.Header[0].Text));
 		FString Date = Head.Num() > 0 ? Head[0] : FString();
-		SeasonText->SetText(FText::FromString(Head.Num() > 1 ? Head[1].ToUpper() : FString()));
+		SeasonText->SetText(FText::FromString(Head.Num() > 1 ? LethesUi::Upper(Head[1]) : FString()));
 		for (const FGalSimReportLine& Line : Report.Bar)
 		{
 			// "Tiempo de hoy: Seco. Manana viene viento." -> its first sentence, beside the date.
@@ -688,7 +688,7 @@ void ULethesHudWidget::UpdateWarnings(int32 Today)
 		IconSlot->SetVerticalAlignment(VAlign_Center);
 		AddH(*Row, Ring, 14.0f);
 		UVerticalBox* Words = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
-		AddV(*Words, LethesUi::Text(*WidgetTree, Warning.Date.ToUpper(), EFont::Title, 11.0f, TEXT("texto_suave"), false, 160), 2.0f);
+		AddV(*Words, LethesUi::Text(*WidgetTree, LethesUi::Upper(Warning.Date), EFont::Title, 11.0f, TEXT("texto_suave"), false, 160), 2.0f);
 		AddV(*Words, LethesUi::Text(*WidgetTree, Warning.Text, EFont::Phrase, Warning.bAsks ? 24.0f : 18.0f, TEXT("texto")));
 		USizeBox* Width = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 		Width->SetWidthOverride(Warning.bAsks ? 560.0f : 590.0f);
