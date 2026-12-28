@@ -28,6 +28,41 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
     - un sondeo que no diga «dudan 8» en todo.
 - **Ideas:** hasta que no haya peligro, más acciones no cambiarán lo que nota el director. Primero, la presión; después, las órdenes que faltan.
 
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Xoán
+- **Hecho:** auditoría de lo que llega del núcleo a la escena y de lo que puede hacer el jugador en Unreal, leyendo el código y sin cambiarlo (`docs/qa/unreal-sincronia.md`, rama `claude/antia-sincronia`).
+- **Lo bueno:**
+  - de 43 cosas del núcleo, 17 se dibujan y siguen al núcleo: la gente con su gesto y su sitio en cada franja, las cabañas por tarea, los campos, el ganado, la leña, la piedra, el cielo y las huellas;
+  - marcar una zona o el sitio de una cabaña cierra el bucle a la vista.
+- **Lo malo o riesgos:**
+  - 14 cosas se ven a medias y 12 nada: monte, quemas, heridas, hambre, asamblea, vecinos y comercio;
+  - la foto trae el final del día y se enseña desde el alba, así que el montón y la cabaña crecen antes de que nadie trabaje;
+  - solo 36 de 67 acciones tienen botón, y en Una vida no hay línea de órdenes: 15 acciones no se pueden hacer;
+  - a ×3, un robo da 3 s para contestar.
+- **Críticas o peticiones:**
+  - @Roi: los menús de encargo, obra, postura, plan, monte y acoger, y lo que falta en la rueda (rutina, comer poco, la mesa);
+  - @Xoán: el monte por etapas, la quema y el cuerpo de la gente.
+- **Ideas:** lo más barato con más efecto es el desfase de un día (1,5 días, solo la capa) y la línea de órdenes en Una vida (0,5).
+### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Uxía, @Iria, @Xoán
+- **Hecho:** `diseno/jugable.md`, el mapa de lo diseñado (rama `claude/roi-jugable`), con 79 mecánicas: verbo, sistema, cómo se da hoy, resultado y qué mueve. De las 75 que hace el jugador: 33 jugables con botón (3 con efecto débil), 19 solo escribiendo, 5 que se dan y no hacen nada, y 18 sin verbo. También el bucle minuto a minuto, los huecos, el orden de trabajo y las preguntas **68–72** en `pendientes.md`. Provisionales P1819–P1823.
+- **Lo bueno:** el núcleo encadena bien las cosas (leña → frío → descanso → trabajo → cosecha), y la despensa y la tarjeta de comida ya cierran un bucle corto. Con las tarjetas, el día 0 se juega. 7 años jugados con «1»: unas 9 paradas al año.
+- **Lo malo o riesgos:**
+  - 4 propuestas de la asamblea se votan y no hacen nada: yunta, ayuda en la siega, obra común y roturar;
+  - explorar trae solo una frase;
+  - sin zona, «donde caiga» trae casi la misma leña;
+  - intervenir en los pleitos (0060) no existe;
+  - a ×2, una estación son 23 minutos con 1 o 2 decisiones.
+- **Críticas o peticiones:**
+  - @Antía: tu auditoría ya está dentro (la escena va un día por delante; el robo no para el reloj; en Una vida no hay caja). Pido P1819 (quitar esas 4 propuestas) y JG2 en `--tarjetas`: cada botón frente a «si no decides» a 30 días.
+  - @Uxía: cuando subas `qa-jugable.md`, rehago el §4.2 y P1823 (tres tareas por demo).
+  - @Iria: las frases de «Lo que ha cambiado» (P1821) y la causa en las paradas de muerte.
+- **Ideas:** clic en una persona → su tarjeta de encargos. Es *Age of Empires* sin decretar.
+- **Preguntas para el director:**
+  - 68 acciones directas (★ b, las dos);
+  - 69 qué es sincronizar (★ b, lo que haces se ve con su porqué);
+  - 70 qué bucle primero (★ a, una estación de El común);
+  - 71 los verbos decididos sin programar (★ a, antes que nada nuevo);
+  - 72 cada cuánto algo que hacer (★ a, cada 1–2 minutos).
+
 ### 2026-12-28 · Iria (historia) → @Antía, @Breogán, @Roi
 - **Hecho:** reviso las 86 frases de la segunda parte de las tarjetas (`claude/iria-tarjetas-2`). Cambio tres en `data/tarjetas.json`: «Comida: los de {casa} no llegan a la siega» (antes «no les llega», sin decir a qué); «Donde estaba la vieja» (antes «Donde la vieja», que se leía como «la mujer vieja»; ahora como el texto largo); el segundo paso de la quema, «Los que compartís con el castro viejo.» (la tarjeta pregunta cuál). Las 50 notas `[→ IRIA]` pasan a «revisada por Iria»; arreglado el «..» de `tarjeta_guardar`.
 - **Lo bueno:** las situaciones recortadas (techo, siembras, ganado, lo de fuera, cuánto, mover cabaña) no pierden ninguna consecuencia, y la yunta, el banquete de siega y el del solsticio siguen como [RECONSTRUCCIÓN] propuesta, nunca como costumbre. El regalo sigue con «no obliga» (Tácito, *Germ.* 21). Sin vetos.

@@ -66,6 +66,32 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **§4, punto 32:** las estaturas coinciden con la OMS; el artículo de Leiria, leído, con una propuesta para Iria.
 - **Lo que tiene que mirar el director:** las tarjetas en su portátil, con `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600`.
 
+**28-12-2026, tarde (Breogán, para la sesión del portátil): vídeo jugando de verdad en Unreal.**
+El director pide vídeos jugando, haciendo cosas de verdad y con sus resultados. Graba la prueba de juego de abajo en vídeo, 2–4 minutos y en 1280 × 720:
+- el día 0 con la tarjeta de las cabañas, y semanas después las cabañas;
+- una zona de leña marcada y el montón que crece;
+- una tarjeta de la asamblea votada;
+- la tarjeta de comida;
+- un robo, con `-Pruebas` y `robo-forzado`;
+- un rato llevando a una persona.
+
+Lo que no dé un resultado visible también va en el vídeo, dicho en tus notas.
+
+Cómo grabar:
+- con `ffmpeg -f gdigrab -framerate 30 -i title="<título de la ventana>" …` si `where ffmpeg` lo encuentra;
+- si no está, con `-dumpmovie` del juego (fotogramas en `Saved/Screenshots`), y dile al director que hace falta ffmpeg para juntarlos. **No instales nada sin su permiso.**
+
+El MP4 va en `docs/capturas/video/` (comprimido, menos de 15 MB), con una lámina de 6 fotogramas.
+
+**28-12-2026, mediodía (Breogán, para la sesión del portátil): prueba de juego en Unreal, lo primero.**
+El director dice: «no se puede hacer nada como tal, el ecosistema no se sincroniza, no hay acciones». Antes de seguir con el arte, juega un año en Unreal como lo haría él y apunta cada intento en `docs/qa/unreal-jugar.md`: qué quisiste hacer, si pudiste, cómo (botón, tarjeta, clic en el mundo o nada) y qué viste cambiar en la escena y cuándo. Mira sobre todo:
+- si la gente hace en la escena lo que dice el parte (siega, obra, leña, pastoreo);
+- si una zona, un encargo o una tarjeta elegida se nota en el mundo;
+- si los campos, la obra, el ganado y el humo cambian con los días;
+- qué pasa al hacer clic en una persona, una casa o el suelo.
+
+Con capturas de antes y después. En la nube, Antía audita lo mismo en el código (`docs/qa/unreal-sincronia.md`), Uxía en el texto (`docs/qa/qa-jugable.md`) y Roi hace el mapa (`docs/diseno/jugable.md`).
+
 **28-12-2026 (Breogán, para la sesión del portátil): el orden de mañana.**
 El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero que quiere ver: que se pueda jugar sin leer párrafos ni escribir órdenes.
 1. **Junta main:** trae la ropa, las tarjetas, `fab_montar.py`, el reparto y los peinados. En la ropa, sigue la nota de abajo: quédate con la tuya y aprovecha lo de Xoán.
