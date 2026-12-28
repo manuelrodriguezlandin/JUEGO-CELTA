@@ -24,41 +24,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-### 64–67 · Que se pueda decidir sin leer ni escribir (Roi, 27-12; `diseno/interfaz-decidir.md`) · **bloquean** el trabajo de interfaz de U2–U3
-
-**Contexto.** Probaste el juego y dijiste: «no es intuitivo jugar […] ves textos larguísimos y parece imposible tomar una decisión». Es verdad y lo hemos medido: el día 0 salen **1 050 palabras** antes de poder hacer nada, **tres decisiones a la vez** (la meta, cinco propuestas de la asamblea, el sitio de nueve cabañas) y **11 instrucciones de qué escribir**. La causa: Unreal enseña tal cual el texto de la versión de consola, que se escribió para leer con calma y teclear órdenes. La propuesta (`interfaz-decidir.md`): cada decisión es **una tarjeta** con un título corto, la situación en una o dos líneas, de 2 a 4 botones con un verbo y lo que traerá cada uno, qué pasa si no haces nada y un «¿por qué?» que abre el texto completo. Sin dos versiones del texto: la tarjeta sale del mismo sitio que el texto de hoy, y la versión de consola también la usa.
-
-#### 64 · ¿Cómo es una decisión en Unreal?
-- **a) ★ Una tarjeta:** título, situación en 1–2 líneas, 2–4 botones con verbo y consecuencia, «si no decides» y «¿por qué?» plegado. Nunca se escribe nada. Pro: se decide en segundos y el fondo sigue a un clic. Contra: hay que escribir y revisar palabras cortas para cada decisión (Iria).
-- **b) Un panel como el de hoy, con botones:** el texto completo a la vista y botones al final. Pro: menos trabajo. Contra: sigue siendo leer 300 palabras para decidir.
-- **c) Tarjetas y, además, una consola de órdenes** para quien quiera escribir. Pro: los jugadores avanzados van más rápido. Contra: dos maneras de hacer lo mismo y más pruebas.
-- **Por qué a:** es la forma de *Crusader Kings* y *Frostpunk*: dilema claro, coste visible, detalle a demanda.
-- **Posturas:** Roi, a. Uxía, a (primero la pregunta y luego el contexto; elegir con el número o la letra que se ve). Antía, a (la orden la compone el núcleo: una sola definición de cada botón; la consola ya existe, es `galsim_texto`). Xoán, _(por escribir)_. Iria, a (la historia no se pierde si el «¿por qué?» guarda el texto entero y la tarjeta nunca afirma más de lo que dice el fondo; una certeza [DEBATIDO] o [RECONSTRUCCIÓN] no se esconde en la versión corta, y desde el «¿por qué?» se llega al códice).
-- **Posturas:** Roi, a. Uxía, _(por escribir)_. Xoán, **a**: en las maquetas (`capturas/maqueta/decidir-*.png`) la tarjeta cabe a un lado sin tapar el centro y cada botón dice lo que trae; con el kit de hoy se monta sin piezas nuevas. La consola (c) no en el juego: ya la tenemos en el texto para probar. Antía, _(por escribir)_. Iria, _(por escribir)_.
-
-#### 65 · ¿Cuánto texto se ve sin pedirlo?
-- **a) ★ Poco:** solo la tarjeta (≤ 60 palabras) y las novedades en ≤ 5 líneas cortas con icono; todo lo demás, a un clic («¿por qué?», la Crónica). Al empezar la partida, ≤ 150 palabras.
-- **b) Medio:** la tarjeta con su «¿por qué?» abierto debajo.
-- **c) Que lo elija el jugador en Opciones** (limpio, medio, completo), con el medio por defecto.
-- **Por qué a:** lo que agobia es lo que sale sin pedirlo; quien quiere el detalle lo tiene igual. La densidad completa de `menus.md` §4.1 sigue existiendo en Opciones para quien la quiera.
-- **Posturas:** Roi, a. Uxía, a (menos de 80 palabras hasta la primera opción; el parte, plegado). Antía, a (menos texto sin pedir, menos casos «se ve»; la densidad completa puede quedar en Opciones sin coste). Xoán, _(por escribir)_. Iria, a (≤ 60 palabras bastan para decidir; condición: lo que se calla en la tarjeta no puede ser lo que la hace verdad, y las frases cortas pasan por mí como las largas; unas 5–10 por tarjeta, unos 2–3 días para las cinco primeras).
-- **Posturas:** Roi, a. Uxía, _(por escribir)_. Xoán, **a**: el día 0 baja de ~1 000 palabras a ~105 en pantalla (maqueta `decidir-dia0.png`); el texto pequeño a pantalla completa es justo lo que hace que el castro no se vea. Más adelante, la densidad completa como opción (c) para quien la quiera, no por defecto. Antía, _(por escribir)_. Iria, _(por escribir)_.
-
-#### 66 · ¿Qué guía hay en el primer año?
-- **a) ★ Se elige al empezar** (0040 §2): «Sí, guíame» (ocho pasos, uno cada vez, cuando llega su estación: cabañas, asamblea, despensa, leña, bajar a una persona, otoño, invierno), «Solo consejos» o «No». Y siempre, también sin guía, un recuadro **«Lo que toca»** con como mucho tres cosas pendientes y un botón «Cómo» que señala dónde pulsar.
-- **b) Solo consejos de una línea** la primera vez que aparece algo, sin pasos.
-- **c) Nada de guía;** solo el recuadro «Lo que toca».
-- **Por qué a:** cumple 0040 (el tutorial se elige) y responde a «ves que se pueden hacer cosas pero no sé cómo». No cambia ninguna regla: la partida es la misma con o sin guía.
-- **Posturas:** Roi, a. Uxía, a (lo que se puede hacer lo ofrece el juego en su momento). Antía, a, empezando por «Lo que toca», que sale de lo que el núcleo ya sabe; los ocho pasos, después y fuera de la huella. Xoán, _(por escribir)_. Iria, a (la guía es un buen sitio para decir una vez que el juego distingue lo sabido de lo reconstruido y dónde está el códice; los ocho pasos los reviso por anacronismos de vocabulario).
-- **Posturas:** Roi, a. Uxía, _(por escribir)_. Xoán, **a**: «Lo que toca» va bajo la barra en un cristal pequeño (3 líneas, 21 palabras) y la pregunta de la guía es otra tarjeta con las mismas piezas; ni una ni otra tapan el mundo. Antía, _(por escribir)_. Iria, _(por escribir)_.
-
-#### 67 · ¿Paramos las mecánicas nuevas hasta que esto se pueda jugar?
-- **a) ★ Sí, casi todo:** Antía, Xoán e Iria se dedican a las tarjetas hasta que las cinco primeras (día 0, asamblea, comida, robo y encargos) estén en el texto y en Unreal y **una persona nueva juegue el primer año sin escribir nada y sin ayuda**. Solo se arreglan fallos; las QA de mecánicas nuevas esperan.
-- **b) A medias:** la mitad del tiempo a las tarjetas y la otra mitad a lo que estaba en marcha.
-- **c) No:** se sigue con lo previsto y las tarjetas entran poco a poco.
-- **Por qué a:** cada mecánica nueva que añadimos hoy llega con más texto y más órdenes escritas; primero hay que poder jugar lo que ya hay. Coste: retrasa unas semanas lo que estaba en cola (lo estima Antía).
-- **Posturas:** Roi, a. Uxía, a. Antía, a (cada mecánica nueva añade órdenes escritas que luego habría que pasar a tarjeta); retrasa lo que hay en cola unas 3 semanas; la CI en rojo y los fallos se siguen arreglando. **Coste (Antía):** unos 12–14 días las cinco primeras paradas en el texto y Unreal (18 las ocho) y 3–4 más la guía y «Lo que toca»; `c_game.h` solo se amplía. Xoán, _(por escribir)_. Iria, a (sin mecánicas nuevas no hay datos nuevos que documentar; dedico el tiempo a las frases cortas y a revisar las cinco tarjetas, y sigo con las revisiones de fallos que lleven texto).
-- **Posturas:** Roi, a. Uxía, _(por escribir)_. Xoán, **a** para la interfaz, sin parar la escena: lo mío en las tarjetas son unos días (iconos de las fichas de P1808, estados del botón «lo que harán» y la maqueta de las cinco de §4.3), así que la escena de 0095 puede seguir en paralelo. Antía, _(por escribir)_. Iria, _(por escribir)_.
+### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
 ### 63 · respondida el 27-12 («63 b»): ver [0097](0097-pregunta-63-bodas-con-vecinos-mas-raras.md)
 
