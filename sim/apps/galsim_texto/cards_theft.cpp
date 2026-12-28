@@ -460,7 +460,7 @@ void TextGame::add_errand_cards(std::vector<Card>& out) const {
 }
 
 bool TextGame::open_errand_card(std::uint8_t errand, std::uint8_t place, std::int64_t days, std::ostream& out) {
-    if (!options_.cards || vida() || led_ != kNobody || !card_data_ || errand >= 16 || place >= 64 || days < 1 || days >= 64) return false;
+    if (vida() || led_ != kNobody || !card_data_ || errand >= 16 || place >= 64 || days < 1 || days >= 64) return false;
     const std::uint32_t subject = errand | static_cast<std::uint32_t>(place) << 4 | static_cast<std::uint32_t>(days) << 10;
     const std::uint64_t key = card_key(card_source::kErrandAsk, subject);
     const std::uint64_t today = static_cast<std::uint64_t>(world_.days_elapsed());
@@ -473,6 +473,7 @@ bool TextGame::open_errand_card(std::uint8_t errand, std::uint8_t place, std::in
                                                                      ((o.key >> 24) & 0xFF) == card_source::kErrandList; }),
                       cards_open_.end());
     cards_open_.push_back({key, 0});
+    if (!options_.cards) return false;  // the card is in the queue for who draws it (galsim_game_cards); the text is the long one
     const std::vector<Card> queue = cards();
     for (std::size_t i = 0; i < queue.size(); ++i) {
         if (queue[i].key != key) continue;

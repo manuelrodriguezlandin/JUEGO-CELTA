@@ -551,6 +551,18 @@ static void check_zones(void) {
             asked = id;
         }
         EXPECT(asked != 0u);
+        {
+            /* Without a person: the card of whom to ask is in the queue, also without the text's card view. */
+            galsim_card cards[32];
+            uint32_t found = 0;
+            uint32_t count;
+            EXPECT(galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_COMMAND, errands[1], 0u, kind, sizeof kind) > 0);
+            snprintf(command, sizeof command, "encargo %s 3", kind);
+            EXPECT(galsim_game_execute(game, command) == 1);
+            count = galsim_game_cards(game, cards, 32u);
+            for (i = 0; i < count && i < 32u; ++i) found += cards[i].source == GALSIM_CARD_SOURCE_ERRAND_ASK ? 1u : 0u;
+            EXPECT(found == 1u);
+        }
     }
     EXPECT(galsim_fe_step_game(game) == 1);
     n = galsim_game_zones(game, zones, 64u);

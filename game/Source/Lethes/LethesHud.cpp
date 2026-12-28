@@ -604,9 +604,9 @@ void ALethesHud::Say(const FString& Words)
 	if (!Words.IsEmpty())
 	{
 		NoteWidget = SNew(SBox)
-			.HAlign(HAlign_Center)
+			.HAlign(HAlign_Right)
 			.VAlign(VAlign_Bottom)
-			.Padding(FMargin(0.0f, 0.0f, 0.0f, 96.0f))
+			.Padding(FMargin(0.0f, 0.0f, 24.0f, 80.0f))
 			.Visibility(EVisibility::HitTestInvisible)
 			[
 				SNew(SBorder)
@@ -616,9 +616,9 @@ void ALethesHud::Say(const FString& Words)
 				[
 					SNew(STextBlock)
 					.Text(FText::FromString(Words))
-					.Font(LethesUi::Font(LethesUi::EFont::BodyMedium, 17.0f))
+					.Font(LethesUi::Font(LethesUi::EFont::BodyMedium, 18.0f))
 					.ColorAndOpacity(FLinearColor::White)
-					.WrapTextAt(760.0f)
+					.WrapTextAt(440.0f)
 				]
 			];
 		Screen->AddViewportWidgetContent(NoteWidget.ToSharedRef(), 100);

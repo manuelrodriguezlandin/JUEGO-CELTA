@@ -103,6 +103,8 @@ private:
 	double HaloSince = -1.0;
 	double LastNow = 0.0;
 	bool bDirty = true;
+	EGalSimCardSource TourRest = EGalSimCardSource::None; // the tests: tarjeta:resto
+	int64 TourRestKey = 0;
 	bool bLeftShown = false;
 	bool bRightShown = false; // a sheet (a person, a hut, a site) has the place of the card
 };

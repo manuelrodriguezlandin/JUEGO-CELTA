@@ -338,6 +338,15 @@ void ULethesCardWidget::TourStep(const FString& What)
 			ShowHow(Item->Card);
 		}
 	}
+	else if (What == TEXT("resto") && Card != nullptr)
+	{
+		TourRest = Card->Source; // the cards of that kind left, as they would do: one a refresh
+		TourRestKey = 0;
+	}
+	else if (What == TEXT("meta"))
+	{
+		OpenSource(EGalSimCardSource::Goal, 0);
+	}
 	else if (What == TEXT("porque") && Card != nullptr)
 	{
 		WhyOpenFor = WhyOpenFor == Card->Key ? 0 : Card->Key;
@@ -418,6 +427,19 @@ void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 	{
 		bDirty = false;
 		Rebuild();
+	}
+	if (TourRest != EGalSimCardSource::None && Shown.IsValid())
+	{
+		const FGalSimCard* Next = Shown->Cards.Cards.FindByPredicate([this](const FGalSimCard& One) { return One.Source == TourRest; });
+		if (Next == nullptr)
+		{
+			TourRest = EGalSimCardSource::None;
+		}
+		else if (Next->Key != TourRestKey)
+		{
+			TourRestKey = Next->Key;
+			Press(*Next, FMath::Max(Next->Options.IndexOfByPredicate([](const FGalSimCardOption& One) { return One.bDefault; }), 0));
+		}
 	}
 	// P1804: the chips are the probe of the option under the cursor; with none, the card's.
 	if (const FGalSimCard* Card = ShownCard())

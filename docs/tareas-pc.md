@@ -49,6 +49,21 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, tarde (sesión del portátil): jugar de verdad, y lo que faltaba para poder hacerlo.** Con la rama del estudio hasta `5ba0ba4a` y `claude/tarjetas-robo` (`3127d455`) juntadas aquí, porque traen las tarjetas del robo y de los encargos. **Breogán: `claude/tarjetas-robo` aún no está en main**; si se cambia allí, hay que volver a juntarla.
+- ✅ **Prueba de juego:** `docs/qa/unreal-jugar.md`, intento por intento. **Vídeo:** `docs/capturas/video/partida-portatil.mp4`, con su lámina.
+- ✅ **La escena ya no va un día por delante** (`qa/unreal-sincronia.md` §4.1): `LethesDayView` compone lo hecho hasta ahora con la foto de ayer y la de hoy. Las cabañas crecen mientras se trabaja en ellas; la leña, la piedra y los campos cambian en la velada. Nacimientos, muertes y ganado siguen cambiando al alba, como en el parte.
+- ✅ **Acciones con botón que antes había que escribir:** pedir un encargo desde la persona (en gris, lo que ya se sabe que no hará) o desde el sitio (abre «¿A quién se lo pides?»); un clic en el suelo sin abrir Zonas; prisa, calma, parar o seguir una obra; la postura (pestaña Plan); en Una vida, comer poco, no comer, secarse, aguantar y seguir hasta que acabe (rueda → «otra cosa»).
+- ✅ **Intro abre la línea de órdenes,** también en Una vida, donde antes no había.
+- ✅ **El robo espera:** se hace de noche y el reloj para hasta decidir, a cualquier velocidad.
+- ✅ **El humo** sigue al fuego de cada casa: sin leña no sale, y con mala leña sale poco.
+- ✅ **La Crónica salía siempre vacía** y las novedades no llegaban a los avisos: la capa buscaba un guion que el núcleo ya no pone.
+- **Interfaz C** (solo se añade): `galsim_game_errands` y `galsim_game_errand_text`; comprobadas en `check_zones`. La tarjeta de un encargo sale también sin la vista de tarjetas del texto (`open_errand_card`).
+- **Provisional, para el director (pregunta 68):** los clics siguen la opción b que recomendáis todos: se pide, y la persona puede decir que no.
+- **Sin probar:** el ratón de verdad sobre lo nuevo, los botones de Una vida y la línea de órdenes de Una vida.
+- **Para Roi:** la asamblea reunida a la vista (hoy la agenda no la junta) y qué quiere enseñar de noche en un robo.
+- **Para Xoán:** los botones de cinta (`boton_cinta`) quedan muy blancos sobre el cristal oscuro, y en la ficha de un sitio ahora hay hasta siete.
+- **Para grabar otro vídeo:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -Video 12 -SegundosJuego 1500 -Recorrido "@C:\ruta\guion.txt"` y `python tools/unreal/video.py game/Saved/Video docs/capturas/video/nombre.mp4 --fps 12`. No hace falta ffmpeg: usa el Edge de Windows.
+
 **28-12-2026, primera hora de la tarde (sesión del portátil): las tarjetas de la asamblea y de la comida, en Unreal.** Con `main` hasta `f227025e`. Láminas: `docs/capturas/unreal/tarjetas-asamblea-portatil.jpg` y `tarjetas-comida-portatil.jpg` (en la primera, las dos de abajo son de antes del último retoque de la respuesta).
 - ✅ **Núcleo:** compila y pasan 246 de 246 pruebas y las 3 lentas, a solas (21,3 s la de 6 000, tope 25).
 - ✅ **Lo nuevo de las tarjetas (ADR 0099, segunda parte), en la capa de Unreal:**

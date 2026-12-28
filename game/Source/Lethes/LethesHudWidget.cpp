@@ -555,7 +555,7 @@ void ULethesHudWidget::UpdateTopBar(UGalSimSubsystem& InSim, const FGalSimSnapsh
 static FString WithoutOrder(const FString& Words)
 {
 	const FString Quote = FString::Chr(static_cast<TCHAR>(0x00AB));
-	for (const TCHAR* Verb : {TEXT("prestar "), TEXT("abrir-reserva ")})
+	for (const TCHAR* Verb : {TEXT("prestar "), TEXT("abrir-reserva "), TEXT("zona "), TEXT("encargo ")})
 	{
 		const int32 At = Words.Find(TEXT(": ") + Quote + Verb);
 		if (At != INDEX_NONE)
@@ -592,11 +592,20 @@ void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 	TArray<FString> News;
 	for (const FGalSimReportLine& Line : Report.News)
 	{
-		const FString Trimmed = Line.Text.TrimStartAndEnd();
-		News.Add(Trimmed.StartsWith(TEXT("- ")) ? Trimmed.Mid(2) : FString());
+		// The core gives each one without its dash; a story (a theft and what came of it) has its steps in lines below.
+		const FString Trimmed = WithoutOrder(Line.Text.TrimStartAndEnd());
+		News.Add(Trimmed.StartsWith(TEXT("- ")) ? Trimmed.Mid(2) : Trimmed);
 		if (!News.Last().IsEmpty())
 		{
-			Chronicle.Insert(News.Last(), 0);
+			Chronicle.Insert(News.Last().Replace(TEXT("\n    "), TEXT("\n")), 0);
+			int32 Break = INDEX_NONE;
+			if (News.Last().FindChar(TEXT('\n'), Break))
+			{
+				// As a warning, what it is about and its last step.
+				TArray<FString> Steps;
+				News.Last().ParseIntoArrayLines(Steps);
+				News.Last() = Steps[0] + TEXT(" ") + Steps.Last().TrimStart();
+			}
 		}
 	}
 	TArray<FShownWarning> Fresh;

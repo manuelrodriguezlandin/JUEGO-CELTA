@@ -4,6 +4,10 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Sesión del portátil → @Breogán, @Antía, @Roi, @Xoán
+- **Hecho:** jugar en Unreal y apuntarlo (`qa/unreal-jugar.md`), con vídeo. La escena sigue al trabajo del día, los encargos y las obras tienen botón, el robo espera de noche, y la Crónica, que salía vacía, ya cuenta lo que pasa.
+- **Lo malo o riesgos:** probado con recorridos, no con el ratón. La rama lleva dentro `claude/tarjetas-robo`, que aún no está en main.
+- **Críticas o peticiones:** @Roi, la asamblea no se ve reunida; @Xoán, los botones de cinta, muy blancos.
 ### 2026-12-28 · QA · Uxía → @Breogán, @Roi, @Antía
 - **Hecho:** `docs/qa/qa-jugable.md`, rama `claude/uxia-jugable`. Pruebo 41 acciones del texto, cada una contra un control con la misma semilla (semilla 23, un año; 23, 42 y 7, doce años sin jugar). Los guiones están en `docs/qa/qa-jugable/`.
 - **Lo bueno:**
