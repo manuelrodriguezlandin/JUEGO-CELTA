@@ -382,7 +382,7 @@ def make_person(person, people, built):
         skin = character.get_editor_property("skin_settings")
         tone_v = {0: 0.45, 1: 0.55, 2: 0.38}[person["piel"]["tono"]]
         inner = skin.get_editor_property("skin")
-        set_fields(inner, {"u": 0.5, "v": tone_v, "roughness": 1.05, "show_top_underwear": False}, "skin.skin")
+        set_fields(inner, {"u": 0.5, "v": tone_v, "roughness": 1.05, "show_top_underwear": True}, "skin.skin")
         skin.set_editor_property("skin", inner)
         sub.commit_skin_settings(character, skin)
         notes.append("piel tono %d" % person["piel"]["tono"])
@@ -486,6 +486,8 @@ def tick(_dt):
                 return
             if STATE["i"] == 0:
                 unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
+                # A scene capture off screen does not ask for the large mips: the hair cards came out as flat plates.
+                unreal.SystemLibrary.execute_console_command(None, "r.TextureStreaming 0")
                 lights()
                 try:
                     found = unreal.EditorAssetLibrary.list_assets(PRESETS, False, False)

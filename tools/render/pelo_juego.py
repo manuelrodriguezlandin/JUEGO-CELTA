@@ -57,7 +57,7 @@ HEAD_H = 0.232                        # crown to chin of the reference head, m
 LOD_SCREEN = (1.0, 0.3, 0.1)
 LODS = (0, 1, 2)
 BUDGET = {"peinado": (15000, 6000, 2200), "barba": (7000, 2400, 900), "cinta": (1200, 600, 300)}
-HOOK_CM = (0.0, 1.5, 7.0)             # head bone -> tragion in the skeletal mesh's space (Unreal: +Y forward, +Z up)
+HOOK_CM = (0.0, -1.0, 2.8)            # (measured on MH_01 on the laptop, 28-12-2026) head bone -> tragion in the skeletal mesh's space (Unreal: +Y forward, +Z up)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 

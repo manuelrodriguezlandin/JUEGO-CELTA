@@ -1816,7 +1816,21 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 - **Las 24 personas de 14 años o más** se pueden hacer así. Probada `MH_01` (49 años, 164 cm): estatura, dientes, piel y maquillaje a cero, bien.
 - **Los 12 niños, no:** `MH_14` (2 años, 80 cm) sale como una mujer adulta encogida. MetaHuman acepta la altura, pero solo tiene cuerpos y caras de adulto. El guion ya no hace a nadie menor de 14. Toca el plan B de `arte/demo-arte.md` §2.2 (**Xoán**).
 - **Arreglado en el guion:** (a) variar cada coeficiente de la cara por su cuenta reventaba la malla, y a veces cerraba el editor, aunque la línea decía OK: la lista lleva también posiciones y recuentos del modelo. Ahora se mezclan caras enteras (tres cuartos del preajuste y uno de otro; los hijos, con las de sus padres); (b) el maquillaje no se quitaba: los nombres eran otros (`MetaHumanCharacterMakeup.h`).
-- **Pendiente, para Xoán:** el pelo del preajuste se queda puesto (`MH_01` sale con entradas y pelo corto), y el veto de Iria pide quitarlo. Sin probar: `-Ensamblar`, la mezcla de padres e hijos (hay nueve hijos de 14 años o más) y nuestra túnica sobre su cuerpo.
+- **Sin probar:** `-Ensamblar`, la mezcla de padres e hijos (hay nueve hijos de 14 años o más) y nuestra túnica sobre su cuerpo.
+
+**Segunda vuelta (28-12-2026, portátil): sin nada de serie y con el pelo propio puesto.** Prueba técnica, no para enseñar como «la gente»: `docs/capturas/unreal/mh-prueba-tecnica-pelo.jpg`.
+- **`cabanas.ps1 -Solo Peinados`** (no `-Solo Pelo`, que es el del maniquí): `CABANAS: OK 18 piezas de pelo, barba y cinta en /Game/Castro/Peinados`. Van en carpeta propia porque los dos guiones creaban un `M_Lethes_Pelo`.
+- **El pelo y la ropa de serie se quitan de verdad.** Los huecos de la 5.9 son `Character`, `Eyebrows`, `Eyelashes`, `Hair`, `Beard`, `Mustache`, `Outfits` y `Peachfuzz`. Hay **dos** colecciones: `character.internal_collection` (la del archivo) y `sub.get_preview_collection(character)` (la que se ve). La primera versión vaciaba solo la del archivo: el registro decía «sin pelo ni ropa de serie» y la foto los enseñaba. Ahora se vacía la de la vista, se copia al archivo (`on_edit_preview_collection`) y se comprueban las dos. **Mira siempre la foto, además del registro.**
+- **El material del pelo no compilaba** (la textura de transparencia pide `SAMPLERTYPE_LINEAR_GRAYSCALE`), y `cabanas.ps1` y `terreno.ps1` no lo veían porque buscaban el aviso con otras palabras. Arreglado en los tres.
+- **Las tarjetas salían como láminas lisas:** en una foto sin ventana, Unreal no carga las texturas a tamaño completo. El guion apaga esa carga gradual solo para las fotos. En el juego hay que vigilarlo de cerca.
+- **Enganche medido en MH_01:** (0; −1,0; 2,8) cm desde el hueso `head`, ya en el manifiesto y en `HOOK_CM`. El giro es el bueno: mira hacia donde la cara. Nueva foto de perfil, `mh_<id>_perfil.png`, para medirlo.
+- **Para Xoán:**
+  - la **barba** necesita su propio desplazamiento: con el del pelo se hunde en el mentón, y con (0; 1,5; 1,5) sobresalía unos 2 cm. En una cara ancha no llega a las patillas: habría que ajustarla a cada cara;
+  - la barba sale **a trozos blancos**: las canas se sortean por hebra (`RP.g`) y en la capa corta cada trozo es de una sola;
+  - el borde de la frente queda en escalones, como tejas, y visto de perfil el mechón de delante vuela 1–2 cm;
+  - falta la sombra del pelo corto en el cuero cabelludo: entre las tarjetas se ve la calva.
+- **Para ir más deprisa:** `$env:LETHES_MH_ESPERA = "35"` deja cada persona en menos de un minuto (por defecto, 150 s).
+- **Para la textura de la cara** (punto 9): existe. Es `skin_settings.texture_material_overrides`, con `enable_texture_overrides` y `texture_overrides`; ahí pueden ir los cortes del afeitado y las zonas largas bajo la mandíbula.
 
 ### 10.7 La sesión del portátil: montar lo bajado en la escena con una sola orden (Xoán, 27-12; rama `claude/xoan-fab-montar`)
 
