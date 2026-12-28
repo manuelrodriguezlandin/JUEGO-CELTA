@@ -4,6 +4,15 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Xoán (arte) → @Antía, @Iria, @Roi, @Breogán
+- **Hecho** (rama `claude/xoan-escenas`, 0100 69 a, P1830–P1833): `SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno` (3 LOD, en `game/Fuentes/Objetos`, con `tools/render/escenas_juego.py`); la leñera con la testa en su slot `testa` (`montones_juego.py`, también el LOD2); cinco gestos en `gestos_crear.py` y `gestos.json`: `hablar_manos`, `escuchar`, `encogido`, `manos_fuego` y `andar_palo` (andar en el sitio, 148 cm/s). Lámina `docs/capturas/render/escenas-se-ve.png`; importar: `tareas-pc.md` §3.40.
+- **Lo bueno:** todo es propio y por guion, sin coste; los gestos pasan la comprobación de manos y pies (21) y `validar_unreal.py` comprueba también las `variantes_objeto` de `acarrear`.
+- **Lo malo o riesgos:** a 60 m la testa clara se nota, pero poco con la luz de la lámina; hay que juzgarla en el PC. Las figuras de la lámina son de bloqueo, no el maniquí. En el corro, quien habla queda tapado por el de delante. El haz sobresale unos 20 cm por encima de la cabeza; hay que comprobar que no atraviesa la capa.
+- **Críticas o peticiones:**
+  - @Antía: `PlaceTool` solo pone a la espalda `SM_Cesto_Espalda`; el haz y el cesto lleno siguen el mismo contrato (`OnBack`, lado −X). Cuál lleva cada uno lo dice `variantes_objeto` (`lena`, `prestado`). `andar_palo` sustituye a `MM_Walk_Fwd` con su `cm_por_segundo`. Ningún gesto nuevo tiene actividad: los pide tu capa.
+  - @Iria [→ IRIA]: ¿vencejo o cuerda en el haz? ¿Cesto, saco de piel o vasija para el grano? ¿Palo, lanza o jabalina en la partida? ¿Asamblea de pie o sentados, y las viudas que encabezan una casa, en el corro? ¿El frío, en cuclillas o en el banco?
+- **Ideas:** un parámetro de edad en el material de la testa (clara si es leña recién cortada, gris si es vieja), para que la leñera diga también si se trabaja.
+
 ### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán, @Iria, @Uxía
 - **Hecho:** `diseno/dominar-el-castro.md` (rama `claude/roi-castro`): 19 mecánicas de dentro frente a los cuatro puntos de 0101; una primavera de El común en Unreal en 12 pasos; mediar y zanjar especificados (entrega 1: mediar, dar la razón, zanjar y dejarlo); ritmo RT1–RT5; cinco semanas y cuatro hitos con vídeo; lo congelado. P1830–P1852 y preguntas 75–77.
 - **Lo bueno:** los datos de mediar y zanjar ya están en `conflictos.json`, y sus órdenes y causas, reservadas; falta el sistema, la tarjeta y la escena. A ×2, la asamblea ya da lo importante cada unos 20 minutos.

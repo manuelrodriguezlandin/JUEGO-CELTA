@@ -29,6 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cabanas_juego as cj  # noqa: E402
 
+# The end grain of the billets, pale where the axe cut it (0100, 69 a: the woodpile must read at 60 m; Xoan 28-12).
+cj.SLOTS.setdefault("testa", ("testa de la leña: la madera clara del corte de hacha (roble recién hendido)",
+                              (0.58, 0.43, 0.25), 0.85))
+
 ROOT = cj.ROOT
 OUT_DIR = os.path.join(ROOT, "game", "Fuentes", "Montones")
 PREVIEW = os.path.join(ROOT, "docs", "capturas", "render", "montones-juego.jpg")
@@ -60,11 +64,14 @@ def billet(m, rng, x, y0, y1, z, r_, lod):
     cut = rng.uniform(0.05, 0.09)
     pts = [(x + t0[0], y0, z + t0[1]), (x, y0 + cut, z), (x, y1 - cut, z), (x + t1[0], y1, z + t1[1])]
     before = len(m.f)
-    cj.tube(m, pts, [r_ * 0.4, r_, r_, r_ * 0.4], sides, "madera", col=(0.2, 0.1, rng.uniform(0.2, 0.8)), jitter=0.12,
+    cj.tube(m, pts, [r_ * 0.6, r_, r_, r_ * 0.6], sides, "madera", col=(0.2, 0.1, rng.uniform(0.2, 0.8)), jitter=0.12,
             rng=rng)
     if rng.uniform() < 0.5:
         for f in range(sides, 2 * sides, 2):
             m.slot[before + f] = "corteza"
+    # The chopped ends (first and last segments and the caps) in the pale end grain, so the pile reads from afar.
+    for f in list(range(sides)) + list(range(2 * sides, 3 * sides + 2)):
+        m.slot[before + f] = "testa"
 
 
 def woodpile(lod, rng, L, H, rows, stakes):
@@ -80,6 +87,7 @@ def woodpile(lod, rng, L, H, rows, stakes):
             c, s = math.cos(a), math.sin(a)
             p0, p1 = np.array([x - c * 0.3, y - s * 0.3, r_]), np.array([x + c * 0.3, y + s * 0.3, r_ + rng.uniform(0, 0.08)])
             cj.tube(m, [p0, p1], [r_, r_ * 0.95], (5, 3, 3)[lod], "madera", col=(0.2, 0.2, rng.uniform(0.2, 0.8)))
+            m.slot[-1] = m.slot[-2] = "testa"
         return m
     size = (0.12, 0.2, 0.3)[lod]
     for row in range(rows):
@@ -99,7 +107,9 @@ def woodpile(lod, rng, L, H, rows, stakes):
             ids = [m.vert(p, (0.3, 0.1, 0.5)) for p in box]
             for q, pick in (((0, 1, 5, 4), (0, 2)), ((1, 2, 6, 5), (1, 2)), ((2, 3, 7, 6), (0, 2)), ((3, 0, 4, 7), (1, 2)),
                             ((4, 5, 6, 7), (0, 1))):
-                m.face([ids[i] for i in q], "madera", [(box[i][pick[0]], box[i][pick[1]]) for i in q])
+                # the two faces across Y are the ends of the billets: end grain (what reads at 60 m)
+                m.face([ids[i] for i in q], "testa" if q in ((0, 1, 5, 4), (2, 3, 7, 6)) else "madera",
+                       [(box[i][pick[0]], box[i][pick[1]]) for i in q])
             continue
         nrow = max(1, int(H / size))
         n = max(1, int(L / size))

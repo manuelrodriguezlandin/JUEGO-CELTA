@@ -1512,6 +1512,17 @@ No cambia el núcleo: no hace falta recompilar `galsim_core` ni `galsim_text`. A
 
 **Lo que no se arregla aquí:** las altas y las bajas siguen saliendo al alba (quien muere por la tarde ya no está por la mañana). La casa que entra a dormir en su cabaña humea ya desde el alba. El parte y los avisos del día se leen desde el alba, aunque cuenten lo que pasa al final del día. Todo eso está en `qa/unreal-sincronia.md` §4.
 
+### 3.40 ⏳ Lo que se ve en la escena (arte de la semana 1, 0100 69 a): haz de leña, cesto lleno, testa de la leñera y cinco gestos, por importar en el portátil (Xoán, 28-12-2026; rama `claude/xoan-escenas`)
+
+**Qué es:** dos piezas nuevas en `game/Fuentes/Objetos/` (`SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno`, tres LOD, con `generador` en el manifiesto), las pilas de leña (`SM_Lena_E1`–`E5`) con la testa en su propio slot **`testa`** (madera clara del corte) y cinco gestos nuevos en `tools/unreal/gestos_crear.py` y `game/Datos/gestos.json`: `hablar_manos` y `escuchar` (la asamblea, P1830), `encogido` y `manos_fuego` (el frío, P1833) y `andar_palo` (la partida del robo). Lámina `docs/capturas/render/escenas-se-ve.png` (Blender, figuras de bloqueo; no es Unreal).
+
+**Pasos (unos 15 minutos):**
+1. `cabanas.ps1 -Solo Objetos` y `cabanas.ps1 -Solo Montones`: el importador trae las piezas y los slots nuevos `testa` y `grano` (`SLOT_LOOK` de `cabanas_importar.py`). La línea `CABANAS: OK` debe contar 15 objetos.
+2. `cabanas.ps1 -Solo Gestos`: salen `A_Gesto_hablar_manos`, `_escuchar`, `_encogido`, `_manos_fuego` y `_andar_palo` (21 gestos).
+3. Para Antía (C++, no lo toca arte): `ALethesPerson::PlaceTool` pone a la espalda solo `SM_Cesto_Espalda`; `SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno` usan el mismo contrato (pivote en el pie de la carga, el lado de quien lo lleva a −X, `OnBack`). Cuál lleva `acarrear` lo dice `variantes_objeto` (`lena`, `prestado`). `andar_palo` es una animación de andar: sustituye a `MM_Walk_Fwd` con su paso, `cm_por_segundo` 148. `escuchar` se puede reflejar (escala X −1) para variar el corro.
+
+**Qué mirar:** a 60 m, desde la cámara del gestor, que la leñera se lea como leña (la cara de las testas clara) y no como un bulto de tierra; que el haz no atraviese la cabeza ni la capa (sobresale unos 20 cm por encima); que el paño del cesto no parpadee contra el grano; en `andar_palo`, que los pies no resbalen a ×1 y que el palo quede en la mano; en `manos_fuego`, que las manos queden a un palmo del fuego (el hogar, unos 70 cm delante) y no dentro.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

@@ -581,6 +581,17 @@ def write_all(built):
         "nunca": "Ni torno, ni estampillado, ni vidriado; ni molino rotatorio, ni de agua (300 a. C.; biblia 6).",
         "piezas": [],
     }
+    # pieces written by other scripts (tools/render/escenas_juego.py: "generador") stay, with their slots
+    old_path = os.path.join(OUT_DIR, "manifiesto.json")
+    others = []
+    if os.path.exists(old_path):
+        with open(old_path, encoding="utf-8") as f:
+            old = json.load(f)
+        others = [q for q in old.get("piezas", []) if q.get("generador")]
+        for q in others:
+            for lod in q["lods"]:
+                for s in lod["slots"]:
+                    manifest["slots"].setdefault(s, old["slots"].get(s, s))
     for p, meshes in built:
         entry = {"nombre": p["name"], "obra": p["kind"], "ficha": p["ficha"], "certeza": p["certeza"],
                  "pivote": p["pivote"], "tareas": [], "capa": None, "lods": []}
@@ -600,6 +611,7 @@ def write_all(built):
                                    [round(float(hi[0]), 1), round(float(-lo[1]), 1), round(float(hi[2]), 1)]]})
             bpy.data.objects.remove(ob)
         manifest["piezas"].append(entry)
+    manifest["piezas"] += others
     with open(os.path.join(OUT_DIR, "manifiesto.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
         f.write("\n")

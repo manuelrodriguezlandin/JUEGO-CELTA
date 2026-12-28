@@ -8,7 +8,8 @@
   "docs/arte/biblia-visual.md 4.3",
   "data/actividades.json",
   "data/construccion.json",
-  "docs/decisiones/provisionales.md P1322-P1323 (Roi) y respuesta de Iria del 22-12-2026 (edades mínimas)"
+  "docs/decisiones/provisionales.md P1322-P1323 (Roi) y respuesta de Iria del 22-12-2026 (edades mínimas)",
+  "docs/decisiones/provisionales.md P1830-P1833 (0100, 69 a) y docs/diseno/dominar-el-castro.md §2.1 (Xoán, 28-12-2026: gestos de la asamblea, el frío y la partida)"
  ],
  "nota": "Provisional de detalle (Antía, 22-12-2026): el reparto de gestos lo revisan Xoán (animación) y Roi (lo que se lee en pantalla), e Iria el «cavar, no arar» (R9). «animacion» es el nombre del recurso en /Game/Castro/Gestos. Desde el 27-12-2026 los hace un guion (tools/unreal/gestos_crear.py; `cabanas.ps1 -Solo Gestos`), como primera versión: los de Xoán (U2b y U3a) los sustituyen con el mismo nombre. Mientras uno sea null o no esté importado, la persona hace el de «trabajar» y, si tampoco lo hay, el de estar del maniquí. «sentarse_fuego» y «comer» sobre un banco usan A_Gesto_sentarse_banco (ALethesScene). «objeto» es una pieza de game/Fuentes/Objetos (Xoán) para la mano o el suelo. Orden de la consulta (FLethesGestures::GestureOf): en cama o de noche → «casos»; por_tarea; por_sitio (el sitio de la franja, de data/zonas.json, o si no el lugar de data/actividades.json); por_franja; el gesto de la actividad. Después, los casos de «cuidar» sin criatura a su cargo y de «comer», y al final la edad: un gesto con «edad_minima» lo hace por debajo «menor» (P1323).",
  "gestos": [
@@ -42,7 +43,12 @@
    "animacion": "A_Gesto_acarrear",
    "objeto": "SM_Cesto_Espalda",
    "hito": "U2b",
-   "nota": "Andar con carga: el cesto a la espalda o un haz al hombro."
+   "nota": "Andar con carga: el cesto a la espalda o un haz al hombro.",
+   "variantes_objeto": {
+    "lena": "SM_Haz_Lena",
+    "prestado": "SM_Cesto_Espalda_Lleno"
+   },
+   "nota_variantes": "0100 (69 a): la vuelta de la zona de leña con SM_Haz_Lena; lo que va de casa a casa (P1832: préstamo, devolución, trueque, simiente) con SM_Cesto_Espalda_Lleno. Los dos van a la espalda como SM_Cesto_Espalda (pivote en el pie de la carga, lado de quien lo lleva a −X): ALethesPerson::PlaceTool debe tratarlos igual (Antía)."
   },
   {
    "id": "cavar",
@@ -148,6 +154,47 @@
    "objeto": "SM_Piel_Lecho",
    "hito": "U3a",
    "nota": "Tumbada sobre la piel del lecho; también quien está en cama."
+  },
+  {
+   "id": "hablar_manos",
+   "nombre": "Hablar en el corro",
+   "animacion": "A_Gesto_hablar_manos",
+   "objeto": null,
+   "hito": "0100-S1",
+   "nota": "Asamblea (P1830): quien habla, de pie, mueve las manos a la altura del pecho y mira el corro de un lado a otro. Sin actividad aún: lo pone la capa en la velada de la asamblea (Antía). De pie o sentados, pendiente de Iria."
+  },
+  {
+   "id": "escuchar",
+   "nombre": "Escuchar con el peso en una pierna",
+   "animacion": "A_Gesto_escuchar",
+   "objeto": null,
+   "hito": "0100-S1",
+   "nota": "Asamblea (P1830): los demás escuchan con el peso en la pierna derecha, la izquierda suelta y el talón alzado, las manos juntas delante; la cabeza sigue a quien habla. Para variar el corro, la capa puede reflejarlo (escala X −1)."
+  },
+  {
+   "id": "encogido",
+   "nombre": "Encogido de frío",
+   "animacion": "A_Gesto_encogido",
+   "objeto": null,
+   "hito": "0100-S1",
+   "nota": "El frío (P1833): tras una noche de frío o en la casa sin fuego entero, encogido, brazos cruzados con las manos bajo los sobacos y un temblor pequeño."
+  },
+  {
+   "id": "manos_fuego",
+   "nombre": "Las manos al fuego",
+   "animacion": "A_Gesto_manos_fuego",
+   "objeto": null,
+   "hito": "0100-S1",
+   "nota": "El frío (P1833): en cuclillas ante el hogar (a unos 70 cm, delante), las palmas al fuego y frotándolas de vez en cuando; los mojados, junto al fuego."
+  },
+  {
+   "id": "andar_palo",
+   "nombre": "Andar deprisa con el palo",
+   "animacion": "A_Gesto_andar_palo",
+   "objeto": "SM_Herr_Palo",
+   "hito": "0100-S1",
+   "cm_por_segundo": 148,
+   "nota": "La partida del robo (0100, 69 a): andar deprisa en el sitio, inclinado, el palo en la derecha; es una animación de andar, no de estar: la capa la usa en lugar de MM_Walk_Fwd con su paso (cm_por_segundo) para que los pies no resbalen. Palo, lanza o jabalina, pendiente de Iria."
   }
  ],
  "actividades": [

@@ -18,7 +18,11 @@
   "cesteria": "mimbre y varas de avellano tejidas (castaño no)",
   "cuero": "cuero curtido con corteza de roble: correas, lado de la carne de las pieles",
   "piel": "piel con el pelo: vellón de oveja o pelo de vaca",
-  "lana_tejida": "paño de lana en el telar y la urdimbre"
+  "lana_tejida": "paño de lana en el telar y la urdimbre",
+  "cuerda": "cordel retorcido de fibra vegetal o tira de cuero",
+  "varas": "varas de avellano del entramado, la puerta y la portilla",
+  "testa": "testa de la leña: la madera clara del corte de hacha (roble recién hendido)",
+  "grano": "grano de cebada o escanda limpio (el que se presta o se da)"
  },
  "lod_pantalla": [
   1.0,
@@ -1437,6 +1441,243 @@
        4.0,
        103.0,
        170.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Haz_Lena",
+   "obra": "lena",
+   "ficha": "Haz de leña para la espalda, 1 m y 24 cm de grueso (unos 20-25 kg, una carga del núcleo): ramas de 3-8 cm y algún tarugo hendido, cortados con hacha (testa clara), atados con dos vencejos y un cordel en dos lazadas en el lado de quien lo lleva (−X). Inclinado 12° hacia fuera. La vuelta de la zona de leña (0100, 69 a).",
+   "certeza": "reconstrucción: haz y atadura (vencejo o cuerda, pendiente de Iria); leña de roble y lo que dé el monte",
+   "pivote": "pie de la carga, a la espalda como SM_Cesto_Espalda (ALethesPerson::PlaceTool: OnBack, giro de 180°); el lado de quien lo lleva, −X",
+   "generador": "tools/render/escenas_juego.py",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Haz_Lena_LOD0.fbx",
+     "triangulos": 892,
+     "vertices": 504,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "testa",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -10.0,
+       -13.6,
+       -5.0
+      ],
+      [
+       35.2,
+       13.7,
+       103.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -10.0,
+       -13.7,
+       -5.0
+      ],
+      [
+       35.2,
+       13.6,
+       103.2
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Haz_Lena_LOD1.fbx",
+     "triangulos": 342,
+     "vertices": 201,
+     "slots": [
+      "madera",
+      "corteza",
+      "varas",
+      "testa",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -9.9,
+       -13.2,
+       -5.6
+      ],
+      [
+       34.8,
+       13.4,
+       101.4
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -9.9,
+       -13.4,
+       -5.6
+      ],
+      [
+       34.8,
+       13.2,
+       101.4
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Haz_Lena_LOD2.fbx",
+     "triangulos": 134,
+     "vertices": 75,
+     "slots": [
+      "corteza",
+      "varas",
+      "testa"
+     ],
+     "caja_cm": [
+      [
+       -8.4,
+       -13.8,
+       -2.4
+      ],
+      [
+       34.9,
+       14.1,
+       100.2
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -8.4,
+       -14.1,
+       -2.4
+      ],
+      [
+       34.9,
+       13.8,
+       100.2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "SM_Cesto_Espalda_Lleno",
+   "obra": "cesto",
+   "ficha": "SM_Cesto_Espalda lleno de grano, tapado con un paño de lana que cuelga 10 cm y atado bajo el borde; el paño, recogido en un lado (+X+Y) para que se vea el grano. Lo que va de casa a casa (P1832: préstamo, devolución, trueque, simiente; uno por cada 20 kg).",
+   "certeza": "reconstrucción: cesto, paño y cordel (cesto, saco o vasija, pendiente de Iria)",
+   "pivote": "pie de la carga, a la espalda como SM_Cesto_Espalda (ALethesPerson::PlaceTool: OnBack, giro de 180°); el lado de quien lo lleva, −X",
+   "generador": "tools/render/escenas_juego.py",
+   "tareas": [],
+   "capa": null,
+   "lods": [
+    {
+     "archivo": "SM_Cesto_Espalda_Lleno_LOD0.fbx",
+     "triangulos": 8832,
+     "vertices": 4617,
+     "slots": [
+      "cesteria",
+      "cuero",
+      "lana_tejida",
+      "grano",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -26.5,
+       -19.5,
+       -0.0
+      ],
+      [
+       24.2,
+       19.5,
+       64.0
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.5,
+       -19.5,
+       -0.0
+      ],
+      [
+       24.2,
+       19.5,
+       64.0
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Espalda_Lleno_LOD1.fbx",
+     "triangulos": 3759,
+     "vertices": 2005,
+     "slots": [
+      "cesteria",
+      "cuero",
+      "lana_tejida",
+      "grano",
+      "cuerda"
+     ],
+     "caja_cm": [
+      [
+       -26.7,
+       -19.4,
+       -0.0
+      ],
+      [
+       24.2,
+       19.5,
+       63.9
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.7,
+       -19.5,
+       -0.0
+      ],
+      [
+       24.2,
+       19.4,
+       63.9
+      ]
+     ]
+    },
+    {
+     "archivo": "SM_Cesto_Espalda_Lleno_LOD2.fbx",
+     "triangulos": 452,
+     "vertices": 271,
+     "slots": [
+      "cesteria",
+      "cuero",
+      "lana_tejida",
+      "grano"
+     ],
+     "caja_cm": [
+      [
+       -26.7,
+       -18.4,
+       -0.0
+      ],
+      [
+       23.1,
+       19.0,
+       63.3
+      ]
+     ],
+     "caja_unreal_cm": [
+      [
+       -26.7,
+       -19.0,
+       -0.0
+      ],
+      [
+       23.1,
+       18.4,
+       63.3
       ]
      ]
     }
