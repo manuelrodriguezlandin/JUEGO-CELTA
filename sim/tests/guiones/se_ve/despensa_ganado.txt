@@ -1,0 +1,4 @@
+# P1827 (qa-jugable.md, peor n.º 8): la tarjeta del ganado de «despensa» da las cabezas de «ganado» (semilla 23).
+dia
+despensa
+ganado

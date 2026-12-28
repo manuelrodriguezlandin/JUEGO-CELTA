@@ -1822,28 +1822,10 @@ OrderResult ConstructionSystem::on_order(World& world, const Order& order) {
             return OrderResult::applied();
         }
         case order_kind::kWorkForeman: {
-            const auto id = static_cast<PersonId>(order.params[0]);
-            if (h == kNoHouse || order.params[0] <= 0 || order.params[0] > static_cast<std::int64_t>(all.size()) ||
-                all[id - 1].is_dead() || People::age_years(all[id - 1], today) < agenda_->data().params.adult_age ||
-                std::find(houses[h].members.begin(), houses[h].members.end(), id) == houses[h].members.end()) {
-                return OrderResult::rejected(order_reason::kInvalidParams);
-            }
-            PersonId current = kNobody;
-            for (const PersonId m : houses[h].members) {
-                if (People::age_years(all[m - 1], today) < agenda_->data().params.adult_age) continue;
-                if (m == w.foreman) {
-                    current = m;
-                    break;
-                }
-                const std::int32_t a = skills_ != nullptr ? skills_->level(m, data_.building_skill) : 0;
-                const std::int32_t b = skills_ != nullptr && current != kNobody ? skills_->level(current, data_.building_skill) : -1;
-                if (current == kNobody || a > b || (a == b && all[m - 1].birth_day < all[current - 1].birth_day)) current = m;
-            }
-            if (skills_ != nullptr && current != kNobody &&
-                skills_->level(id, data_.building_skill) < skills_->level(current, data_.building_skill) - 2) {
-                return decline(ref, event_kind::work_decline::kNotSkilled);
-            }
-            w.foreman = id;
+            const ForemanCheck check = foreman_check(world, w.id, order.params[0], today);
+            if (check.reason == order_reason::kDeclined) return decline(check.ref, check.decline);
+            if (check.reason != order_reason::kNone) return OrderResult::rejected(check.reason);
+            w.foreman = static_cast<PersonId>(order.params[0]);
             return OrderResult::applied();
         }
         case order_kind::kWorkPause: {
@@ -2118,6 +2100,60 @@ bool ConstructionSystem::load(Reader& in) {
     stats_ = Stats{};
     kin_cache_.clear();
     return true;
+}
+
+ConstructionSystem::ForemanCheck ConstructionSystem::foreman_check(const World& world, WorkId work, std::int64_t person,
+                                                                 std::int64_t day) const {
+    ForemanCheck c;
+    if (work == kNoWork || work > works_.size() || agenda_ == nullptr) {
+        c.reason = order_reason::kInvalidTarget;
+        return c;
+    }
+    const Work& w = works_[work - 1];
+    const BuildWorkDef& def = data_.works[w.type];
+    if (w.status == kClosed || w.status == kFinished || def.cls == kCommon || !enabled_for(w.settlement)) {
+        c.reason = order_reason::kInvalidTarget;
+        return c;
+    }
+    const std::span<const Person> all = world.people().all();
+    const std::vector<PersonId> household = provisional_households(world, agenda_->data().params, demography_, day);
+    std::vector<House> houses;
+    std::vector<std::uint32_t> index;
+    collect_houses(world, w.settlement, household, day, houses, index);
+    const std::uint32_t h = w.owner != kNobody && w.owner < index.size() ? index[w.owner] : kNoHouse;
+    const std::int32_t adult = agenda_->data().params.adult_age;
+    if (h != kNoHouse) {
+        c.ref = houses[h].ref;
+        for (const PersonId m : houses[h].members) {
+            if (People::age_years(all[m - 1], day) < adult) continue;
+            c.adults.push_back(m);
+            if (m == w.foreman) {
+                c.current = m;
+                break;
+            }
+            const std::int32_t a = skills_ != nullptr ? skills_->level(m, data_.building_skill) : 0;
+            const std::int32_t b = skills_ != nullptr && c.current != kNobody ? skills_->level(c.current, data_.building_skill) : -1;
+            if (c.current == kNobody || a > b || (a == b && all[m - 1].birth_day < all[c.current - 1].birth_day)) c.current = m;
+        }
+        // The loop above stops at the foreman; the list of who may lead is every adult.
+        c.adults.clear();
+        for (const PersonId m : houses[h].members) {
+            if (People::age_years(all[m - 1], day) >= adult) c.adults.push_back(m);
+        }
+    }
+    const auto id = static_cast<PersonId>(person);
+    if (h == kNoHouse || person <= 0 || person > static_cast<std::int64_t>(all.size()) || all[id - 1].is_dead() ||
+        People::age_years(all[id - 1], day) < adult ||
+        std::find(houses[h].members.begin(), houses[h].members.end(), id) == houses[h].members.end()) {
+        c.reason = order_reason::kInvalidParams;
+        return c;
+    }
+    if (skills_ != nullptr && c.current != kNobody &&
+        skills_->level(id, data_.building_skill) < skills_->level(c.current, data_.building_skill) - 2) {
+        c.reason = order_reason::kDeclined;
+        c.decline = event_kind::work_decline::kNotSkilled;
+    }
+    return c;
 }
 
 Fixed ConstructionSystem::pile_loads_left(const Work& w) const noexcept {

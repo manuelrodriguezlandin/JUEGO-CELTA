@@ -1,0 +1,6 @@
+P1828: «dirige» se comprueba al escribirla con ConstructionSystem::foreman_check, la misma cuenta que al aplicarla; quien no es adulto de la casa de la obra no se envía.
+opciones: --seed 23 --sin-tarjetas
++ Nicer no puede: la obra 7 la dirige alguien adulto de la casa de Reburrus (Reburra o Reburrus).
+1 Hecho: «Quién dirige una obra»
++ orden 1 («Quién dirige una obra»): aplicada.
+- rechazada

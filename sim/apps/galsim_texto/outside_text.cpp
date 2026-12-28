@@ -477,9 +477,14 @@ std::vector<TextGame::TradeNews> TextGame::outside_report_lines(std::int64_t fro
                 line += " " + bond_said(true);
             } else {
                 // Iria §19.16 (the parte, §18.7).
-                line = "Para el regalo a " + give_out_speech(neighbour, true) + " han puesto: ";
-                for (std::size_t i = 0; i < put.size(); ++i) line += (i == 0 ? "" : "; ") + put[i];
-                line += ".";
+                // P1826: never «han puesto: .»; with nothing put, it is said.
+                if (put.empty()) {
+                    line = "Para el regalo a " + give_out_speech(neighbour, true) + " nadie ha puesto nada.";
+                } else {
+                    line = "Para el regalo a " + give_out_speech(neighbour, true) + " han puesto: ";
+                    for (std::size_t i = 0; i < put.size(); ++i) line += (i == 0 ? "" : "; ") + put[i];
+                    line += ".";
+                }
                 // Iria, 26-12: each with the word of its state, as the table.
                 if (!scarce.empty()) line += " Los de " + names(scarce) + " no ponen: van escasos.";
                 if (!tight.empty()) line += " Los de " + names(tight) + " no ponen: van justos.";

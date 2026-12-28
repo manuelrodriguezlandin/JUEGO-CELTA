@@ -799,7 +799,8 @@ static void check_larder_cards(const galsim_game* game, const char* written) {
         } else if (category == GALSIM_LARDER_WORKS) {
             snprintf(figure, sizeof figure, "piedra y barro: %lld carga", (long long)card.amount);
             EXPECT(strncmp(word, figure, strlen(figure)) == 0);
-            EXPECT(((card.flags & GALSIM_LARDER_CARD_STOPPED) != 0u) == (strstr(word, "parada") != NULL));
+            /* P1824: the pile short does not stop the work, it goes slower («va despacio»). */
+            EXPECT(((card.flags & GALSIM_LARDER_CARD_STOPPED) != 0u) == (strstr(word, "va despacio") != NULL));
         }
         if ((card.flags & GALSIM_LARDER_CARD_COUNTS) != 0u) {
             for (s = 0; s < GALSIM_LARDER_STATES; ++s) houses += card.houses[s];

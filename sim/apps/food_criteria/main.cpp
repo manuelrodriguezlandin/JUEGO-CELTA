@@ -251,7 +251,14 @@ struct OptionCase {
 
 }  // namespace
 
+namespace galsim::danger {
+int run(int argc, char** argv);  // danger.cpp: --peligro (P1829)
+}
+
 int main(int argc, char** argv) {
+    for (int i = 1; i < argc; ++i) {
+        if (std::string_view(argv[i]) == "--peligro") return galsim::danger::run(argc, argv);
+    }
     std::string data_dir = GALSIM_DATA_DIR;
     int seeds = 200;
     int pairs = 500;

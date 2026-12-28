@@ -1,4 +1,6 @@
-P1407 (calidad-0082.md §16.3): a work with the pile short today is «va despacio» in «obras», never in the report; «parada» only if it did not advance.
+P1407 (calidad-0082.md §16.3): a work with the pile short today is «va despacio» in «obras», never in the report; «parada» only if it did not advance. P1824: it says the truth (they haul it themselves; bringing it moves the work about a day, galsim_build_criteria --material).
 opciones: --seed 42
-+ La cabaña de Vecius (obra 3): va despacio · falta barro (unas 
++ La cabaña de Vecius (obra 3): va despacio · en el montón no hay bastante barro y lo acarrean ellos (unas 
++ cargas para toda la obra); traerlo la adelanta poco: lo que la hace ir deprisa es más gente en ella.
+- falta barro
 - lleva 14 días sin avanzar

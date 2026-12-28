@@ -2469,39 +2469,28 @@ TextGame::Heard TextGame::heard(const HouseVote& v, bool probe) const {
 }
 
 std::string TextGame::outlook(const AssemblyDecision& d) const {
-    // The houses that keep quiet count as undecided, give or take half their
-    // weight (P99). The core vote stays exact; this is only what the player
-    // can guess from what the houses told.
-    Fixed support = d.voice;
-    Fixed silent;
-    for (const HouseVote& v : d.votes) {
-        if (heard(v, true) == Heard::kNothing) {
-            silent += v.weight;
-        } else {
-            support += v.weight * v.posture;
-        }
-    }
-    const Fixed swing = silent / Fixed::from_int(2);
-    const Fixed low = support - swing;
-    const Fixed high = support + swing;
+    // P1828: the vote's own rule (AssemblySystem::outcome_of: the support and the count of P503),
+    // played twice with what the player cannot know: the houses that keep quiet (P99) all for and
+    // all against. «Saldrá» if it passes whole even with them against, «Pinta mal» if it is put off
+    // or turned down even with them for, «Va justo» in between (it may pass, pass reduced or wait).
+    // Before, the outlook ignored the count and said «Va justo» to every proposal where the houses
+    // did not know yet (posture inside the neutral band) and the vote passed it.
     const Proposal* p = assembly_->data().find(d.kind);
     const bool reducible = p != nullptr && d.option < p->options.size() && p->options[d.option].has_reduction;
-    // The count bounds the outcome (P503): what the houses said against, and
-    // what is surely for (the silent ones may go either way).
-    const AssemblyParams& params = assembly_->data().params;
-    Fixed total;
-    Fixed against;
-    Fixed in_favour;
-    for (const HouseVote& v : d.votes) {
-        total += v.weight;
-        if (heard(v, true) == Heard::kNothing) continue;
-        if (v.posture < -params.neutral_band) against += v.weight;
-        if (v.posture > params.neutral_band) in_favour += v.weight;
-    }
-    if (against >= params.majority * total && against > Fixed::zero()) return "Pinta mal";
-    if (low > d.threshold && in_favour >= params.majority * total) return "Saldrá";
-    if (low > d.threshold) return "Va justo";
-    if (high < -d.threshold || (high <= d.threshold && !reducible)) return "Pinta mal";
+    const auto played = [&](Fixed silent_posture) {
+        AssemblyDecision guess = d;
+        Fixed support = d.voice;
+        for (HouseVote& v : guess.votes) {
+            if (heard(v, true) == Heard::kNothing) v.posture = silent_posture;
+            support += v.weight * v.posture;
+        }
+        guess.support = support;
+        return assembly_->outcome_of(guess, reducible);
+    };
+    const std::uint8_t worst = played(-Fixed::one());
+    const std::uint8_t best = played(Fixed::one());
+    if (worst == assembly_outcome::kPassed) return "Saldrá";
+    if (best >= assembly_outcome::kPostponed) return "Pinta mal";
     return "Va justo";
 }
 
@@ -3499,11 +3488,13 @@ std::string TextGame::stall_words(const ConstructionSystem::Stall& st) const {
     switch (st.why) {
         case stall_code::kPaused: return "parada por orden";
         case stall_code::kMaterial: {
+            // P1824: a short pile does not stop a work (the builders haul it themselves, slower), and
+            // bringing it moves the work little (galsim_build_criteria --material): never «falta».
             const std::int64_t loads = st.loads.round_int();
-            std::string text = "falta material";
-            if (const std::string m = material(st.material); !m.empty()) text += ": " + m;
-            if (loads == 1) text += " (falta una carga en el montón)";
-            if (loads > 1) text += " (faltan unas " + std::to_string(loads) + " cargas en el montón)";
+            const std::string m = material(st.material);
+            std::string text = "en el montón no hay bastante " + (m.empty() ? std::string("material") : m) + " y lo acarrean ellos";
+            if (loads == 1) text += " (en el montón falta una carga)";
+            if (loads > 1) text += " (en el montón faltan unas " + std::to_string(loads) + " cargas)";
             return text;
         }
         case stall_code::kDeclined: return "la casa dijo que no a darle prisa";
@@ -3673,11 +3664,15 @@ void TextGame::show_works(std::ostream& out) const {
             std::string label = work_label(w->id);
             if (!label.empty()) label[0] = static_cast<char>(label[0] - 'a' + 'A');
             // Not advanced today: the pile gave nothing (parada); else it advanced with less.
+            // P1824, P1825 (galsim_build_criteria --material): the builders haul it themselves, and the
+            // loads the work wants, put in the pile, bring the hut under its roof about a day earlier:
+            // what holds a hut back is the people on it. Said so, not «falta barro».
             const bool stopped = st.why == stall_code::kMaterial;
-            out << "  " << label << (stopped ? ": parada · falta " : ": va despacio · falta ")
-                << (material.empty() ? std::string("material") : material);
-            if (loads == 1) out << " (una carga)";
-            if (loads > 1) out << " (unas " << larder_rules::round_digits(loads, 2) << " cargas)";  // P1315
+            out << "  " << label << (stopped ? ": parada · " : ": va despacio · ") << "en el montón no hay bastante "
+                << (material.empty() ? std::string("material") : material) << " y lo acarrean ellos";
+            if (loads == 1) out << " (una carga para toda la obra)";
+            if (loads > 1) out << " (unas " << larder_rules::round_digits(loads, 2) << " cargas para toda la obra)";  // P1315
+            out << "; traerlo la adelanta poco: lo que la hace ir deprisa es más gente en ella";
             out << ".\n";
         }
     }
@@ -3880,6 +3875,32 @@ void TextGame::build_order(const std::string& command, std::span<const std::stri
         }
         request.kind = order_kind::kWorkForeman;
         request.params[0] = who[0];
+        // P1828: checked as the core will (P686), never «Hecho» and rejected tomorrow.
+        const ConstructionSystem::ForemanCheck check =
+            construction_->foreman_check(world_, request.target, who[0], world_.days_elapsed());
+        if (check.reason != order_reason::kNone) {
+            const ConstructionSystem::Work* w = construction_->find(request.target);
+            if (check.reason == order_reason::kInvalidTarget || w == nullptr) {
+                out << "La obra " << *work << " no se puede dirigir: no está abierta, ya está acabada o es de todos. Mira «obras».\n";
+                return;
+            }
+            if (check.reason == order_reason::kInvalidParams) {
+                out << plain_name(who[0]) << " no puede: la obra " << *work << " la dirige alguien adulto de la casa de "
+                    << plain_name(w->owner);
+                std::vector<std::string> names;
+                for (const PersonId m : check.adults) names.push_back(plain_name(m));
+                if (!names.empty()) {
+                    out << " (";
+                    for (std::size_t i = 0; i < names.size(); ++i) out << (i == 0 ? "" : i + 1 == names.size() ? " o " : ", ") << names[i];
+                    out << ")";
+                }
+                out << ".\n";
+                return;
+            }
+            out << "La casa dirá que no: " << plain_name(who[0]) << " sabe de obra mucho menos que "
+                << plain_name(check.current) << ", que la lleva" << (w->foreman == check.current ? "" : "ría") << ".\n";
+            return;
+        }
     } else {
         request.kind = order_kind::kWorkPause;
         request.params[0] = command == "pausar" ? 0 : command == "seguir-obra" ? 1 : 2;
@@ -4176,10 +4197,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
                "  cambiar <casa> <casa> <cosa> por <cuánto> <cosa>   propón a la primera casa que cambie con la segunda lo que\n"
                "                 recibe (kilos o cabezas); lo que da lo ponen ellas, y si a una le parece poco, se ofende contigo\n"
                "  monte          el monte, los campos y las sendas: lo que se cierra porque nadie lo trabaja\n"
-               "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte de lo común en febrero o marzo: el primer día\n"
-               "                 bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
+               "  quemar <sitio> [trozo] [mañana]   quema un trozo del monte que es solo vuestro en febrero o marzo: el\n"
+               "                 primer día bueno, o mañana aunque sople («no-quemar <sitio>»: este año no) · abrir-senda <sitio>\n"
                "                 Cada monte se quema por trozos: un trozo es lo que una cuadrilla quema en un día.\n"
-               "                 El trozo, por su número o su nombre: «quemar collado 3», «quemar collado solana».\n"
+               "                 El monte que compartís con un vecino (la braña, el collado) se quema por acuerdo, en la\n"
+               "                 asamblea: «proponer quema_compartida a collado 3» (el trozo, por su número o su nombre).\n"
                "  encargo <persona> quemar|rozar   pide a su casa que queme su campo cerrado, o que lo roce ya\n"
                "  obras          las obras de Castrolandín: quién dirige, por dónde van y dónde duerme cada casa\n"
                "  obra <n.º>     una obra tarea a tarea: qué está hecho, quién trabajó hoy y cómo quedó\n"

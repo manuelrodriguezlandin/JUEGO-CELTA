@@ -294,7 +294,7 @@ size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32
 #define GALSIM_LARDER_CARD_APPROX 0x1u  /* the amount is said with «unos» */
 #define GALSIM_LARDER_CARD_COUNTS 0x2u  /* `houses` counts (food, seed, herd) */
 #define GALSIM_LARDER_CARD_ARROW 0x4u   /* food: `per_day` is said («baja unos 14 kg al día»; 0 «se mantiene») */
-#define GALSIM_LARDER_CARD_STOPPED 0x8u /* works: a work stopped for want of material */
+#define GALSIM_LARDER_CARD_STOPPED 0x8u /* works: a work short of the pile today (it goes slower; P1824) */
 typedef struct galsim_larder_card {
     uint32_t category; /* GALSIM_LARDER_FOOD... */
     uint32_t state;    /* the castro's (food: of the sum; seed and herd: the worst; GALSIM_LARDER_NO_STATE «—») */

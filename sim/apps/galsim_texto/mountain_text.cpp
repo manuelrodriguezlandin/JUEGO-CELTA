@@ -874,7 +874,19 @@ void TextGame::mountain_command(const std::string& command, std::span<const std:
         return;
     }
     if (z.shared_with != 0) {
-        out << "Eso se lleva a la asamblea.\n";
+        // P1828: the help said «quemar» burns any patch; a monte shared with a neighbour is burnt by
+        // agreement, through the assembly (the proposal 114), and this says with whom and how.
+        std::vector<std::string> with;
+        for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+            if ((z.shared_with >> n) & 1U) {
+                if (std::string w = give_out_speech(n, true); !w.empty()) with.push_back(std::move(w));
+            }
+        }
+        std::string who;
+        for (std::size_t i = 0; i < with.size(); ++i) who += (i == 0 ? "" : i + 1 == with.size() ? " y " : ", ") + with[i];
+        out << capital(z.name) << (who.empty() ? std::string(" es de lo común con los vecinos") : " lo compartís con " + who)
+            << ": su quema se acuerda en la asamblea, con «proponer quema_compartida a " << words[0]
+            << " [trozo]». «quemar» es para el monte que es solo vuestro.\n";
         return;
     }
     std::int64_t patch = 0;
