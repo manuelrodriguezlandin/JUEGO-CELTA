@@ -35,7 +35,7 @@ Medido en el registro a ×2 (obra: suma de lo hecho en todas las cabañas):
 | Obra a la vista | 43,4 | 45,9 | 48,5 (lo que calcula el juego al final del día) |
 | Leña a la vista | 90,0 | 90,0 | 90,5 (llega cuando vuelven) |
 
-- **Lo que ahora sigue al trabajo del día:** las cabañas, la leña, la piedra, los campos (el rastrojo sale en la velada del día de la siega), dónde duerme cada uno, las huellas de un robo y el humo de cada casa según su fuego.
+- **Lo que ahora sigue al trabajo del día** (con la versión de Antía, `tareas-pc.md` §3.39): las cabañas, la leña, la piedra, la siembra y la siega, las huellas de un robo y el humo de cada casa según su fuego.
 - **Lo que no:** los nacimientos, las muertes y las cabezas de ganado cambian al alba, como en el parte.
 
 ## Lo peor que queda, por orden

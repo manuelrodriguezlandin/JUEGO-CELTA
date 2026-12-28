@@ -22,11 +22,12 @@
 #include "Modules/ModuleManager.h"
 
 #include "GalSimClock.h"
+#include "GalSimDayShow.h"
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
-#include "LethesDayView.h"
+#include "LethesDayShow.h"
 #include "LethesFields.h"
 #include "LethesGround.h"
 #include "LethesHeaps.h"
@@ -418,11 +419,10 @@ void ALethesScene::ClearGame()
 	Empty(Animals);
 	Empty(Tracks);
 	LivedSince.Reset();
-	Yesterday.Reset();
-	DayView.Reset();
 	Shown.Reset();
 	ShownDay = -1;
 	ShownPhase = -1;
+	ShownDayStep = -1;
 	Talker = 0;
 }
 
@@ -452,38 +452,6 @@ void ALethesScene::Tick(float DeltaSeconds)
 	// The meal at the start of the evening (P1323) changes the gestures within the slot.
 	const bool bMeal = Phase == 2 && SlotShare < 0.1f;
 	const bool bMealChanged = bMeal != bShownMeal;
-	// The day as it goes (LethesDayView): yesterday is kept only while the clock plays the days one by one.
-	if (bNewDay)
-	{
-		const EGalSimSpeed Pace = Sim->GetSpeedMode();
-		const bool bPlayed = Shown.IsValid() && Snapshot->Date.DaysElapsed == ShownDay + 1 && !Sim->IsLife() && Pace != EGalSimSpeed::UntilWarning && !bWasUntilWarning;
-		Yesterday = bPlayed ? Shown : FGalSimSnapshotPtr();
-	}
-	if (Sim->IsLife())
-	{
-		Yesterday.Reset();
-	}
-	bWasUntilWarning = Sim->GetSpeedMode() == EGalSimSpeed::UntilWarning;
-	// While the core steps the next day the clock already says morning: this day does not go back.
-	DayPhase = bNewDay ? Phase : FMath::Max(DayPhase, Phase);
-	const int32 Part = Yesterday.IsValid() && DayPhase <= LethesDayView::Evening
-		? DayPhase * LethesDayView::StepsPerSlot + (DayPhase == Phase && Sim->GetSpeedMode() == EGalSimSpeed::Normal ? FMath::Clamp(FMath::FloorToInt(SlotShare * LethesDayView::StepsPerSlot), 0, LethesDayView::StepsPerSlot - 1) : 0)
-		: -1;
-	const bool bNewPart = Part != ShownPart;
-	ShownPart = Part;
-	if (bNewSnapshot || !DayView.IsValid())
-	{
-		DayView = MakeShared<FGalSimSnapshot, ESPMode::ThreadSafe>(*Snapshot);
-	}
-	if (bNewSnapshot || bNewPart)
-	{
-		LethesDayView::Compose(Yesterday.Get(), *Snapshot, DayPhase, Part >= 0 ? static_cast<double>(Part % LethesDayView::StepsPerSlot) / LethesDayView::StepsPerSlot : 1.0, *DayView);
-	}
-	const FGalSimSnapshot& View = *DayView;
-	// The evening brings the wood and the stone of the day, and shows the fields as the day left them.
-	const bool bBefore = Yesterday.IsValid() && DayPhase < LethesDayView::Evening;
-	const bool bStores = bNewDay || bBefore != bShownBefore;
-	bShownBefore = bBefore;
 	Shown = Snapshot;
 	ShownDay = Snapshot->Date.DaysElapsed;
 	ShownPhase = Phase;
@@ -494,36 +462,55 @@ void ALethesScene::Tick(float DeltaSeconds)
 		DayLight = GetWorld()->SpawnActor<ALethesSky>();
 	}
 	const bool bWaits = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
-	if (Sample == nullptr && (!bWaits || !bLit || Sim->IsLife() || Sim->IsHeldByCard())) // a theft stops it at night
+	if (Sample == nullptr && (!bWaits || !bLit || Sim->IsLife() || Sim->IsHeld())) // a theft stops it at night
 	{
 		bLit = true;
 		// A theft waits at nightfall, not in the dead of the night: a night with no moon would leave nothing to see.
-		const bool bDusk = bNight && Sim->IsHeldByCard();
-		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeldByCard(), DeltaSeconds);
+		const bool bDusk = bNight && Sim->IsHeld();
+		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
 	}
 	else if (DayLight->IsTesting())
 	{
 		DayLight->Follow(*Snapshot, Phase, SlotShare, false, DeltaSeconds);
 	}
-	if ((bNewSnapshot || bNewPart) && bShowHuts)
+	// What of the day's change is seen now (docs/qa/unreal-sincronia.md 4.1): the snapshot is the end of the day, the
+	// clock plays it from its dawn. Redrawn on a new snapshot and at each step of the slot.
+	// The share into the phase from the clock itself (also in the pause or held by a card: nothing jumps when it stops).
+	const float PhaseShare = Sim->GetPhaseShare();
+	const FLethesDayShow Show(*Snapshot, Phase, PhaseShare);
+	const int32 DayStep = Phase * 64 + GalSimDayShow::Step(PhaseShare, 32);
+	const bool bNewStep = DayStep != ShownDayStep;
+	ShownDayStep = DayStep;
+	if (bNewPhase || bNewDay)
 	{
-		SyncHuts(View, Places);
-		SyncSmoke();
-		if (bNewSnapshot)
-		{
-			SyncTurf();
-		}
+		// tareas-pc.md 3.39: what is seen at the start of each phase, beside what the day began and ends with.
+		UE_LOG(LogTemp, Log, TEXT("Lethes DIA: dia %d fase %d: lena %.1f (alba %.1f, final %.1f), piedra %.1f (alba %.1f, final %.1f), siembra de hoy %.2f, siega acabada %d"),
+			Snapshot->Date.DaysElapsed, Phase, Show.WoodLoads(), Snapshot->Dawn.bValid ? Snapshot->Dawn.WoodLoads : -1.0f, Snapshot->Castro.WoodLoads,
+			Show.StoneLoads(), Snapshot->Dawn.bValid ? Snapshot->Dawn.StoneLoads : -1.0f, Snapshot->Castro.StoneLoads, Show.SownShare(),
+			Show.ReapingDone() ? 1 : 0);
 	}
-	if (bStores && bShowFields)
+	if (bNewSnapshot && bShowHuts)
+	{
+		SyncHuts(*Snapshot, Places, Show);
+		SyncSmoke(*Snapshot);
+		SyncTurf();
+	}
+	else if (bNewStep && bShowHuts)
+	{
+		ShowWorks(*Snapshot, Places, Show);
+	}
+	if (bShowFields && (bNewDay || Show.FieldKey() != ShownFieldKey))
 	{
 		if (FieldLand == nullptr)
 		{
 			FieldLand = GetWorld()->SpawnActor<ALethesFields>();
 		}
-		FieldLand->Sync(bBefore ? *Yesterday : *Snapshot);
+		ShownFieldKey = Show.FieldKey();
+		FieldLand->Sync(*Snapshot, Show.SownShare(), Show.ReapingDone());
 	}
-	if (bStores && bShowHuts)
+	if (bShowHuts && (bNewDay || Show.HeapKey() != ShownHeapKey))
 	{
+		ShownHeapKey = Show.HeapKey();
 		if (Heaps == nullptr)
 		{
 			Heaps = GetWorld()->SpawnActor<ALethesHeaps>();
@@ -539,19 +526,19 @@ void ALethesScene::Tick(float DeltaSeconds)
 				Homes.Emplace(Hut->Get()->GetActorTransform(), Hut->Get()->GetDiameterCm() * 0.5);
 			}
 		}
-		Heaps->Sync(View, Homes, Places);
+		Heaps->Sync(Snapshot->Castro.bValid, Show.WoodLoads(), Show.StoneLoads(), Homes, Places);
 	}
 	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
 	{
-		SyncPeople(View, Slot, bNight, SlotShare, bNewDay, bNewPhase, Places);
+		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, bNewPhase, Places);
 	}
 	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
-		SyncHerds(View, Slot, Places);
+		SyncHerds(*Snapshot, Slot, Places, Show);
 	}
 	if (bNewSnapshot || bNewPhase)
 	{
-		SyncTracks(View, bNewDay, Yesterday.IsValid() && DayPhase < GalSimClock::Night, Places);
+		SyncTracks(*Snapshot, bNewDay, Places, Show);
 	}
 	for (const TPair<int32, TObjectPtr<ALethesTracks>>& Pair : Tracks)
 	{
@@ -605,7 +592,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		if (Smoke == nullptr)
 		{
 			Smoke = GetWorld()->SpawnActor<ALethesSmoke>();
-			SyncSmoke();
+			SyncSmoke(*Snapshot);
 		}
 		// The embers covered at night, the broth in the morning, little in the middle of the day and the big fire of the
 		// evening, with everybody at home. In the pause it stays in the air.
@@ -654,7 +641,19 @@ void ALethesScene::Tick(float DeltaSeconds)
 	}
 }
 
-void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
+void ALethesScene::ShowWorks(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show)
+{
+	for (const FGalSimWork& Work : Snapshot.Works)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Work.Id);
+		if (Hut != nullptr && Hut->Get() != nullptr)
+		{
+			Hut->Get()->ShowWork(Show.Work(Work), Places);
+		}
+	}
+}
+
+void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	LivedIn.Reset();
 	for (const FGalSimPerson& Person : Snapshot.People)
@@ -686,7 +685,7 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			}
 			Huts.Add(Work.Id, Hut);
 		}
-		Hut->ShowWork(Work, Places);
+		Hut->ShowWork(Show.Work(Work), Places);
 		if (LivedIn.Contains(Work.Id))
 		{
 			const int32 Since = LivedSince.FindOrAdd(Work.Id, Snapshot.Date.DaysElapsed);
@@ -734,11 +733,22 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 	}
 }
 
-void ALethesScene::SyncSmoke()
+void ALethesScene::SyncSmoke(const FGalSimSnapshot& Snapshot)
 {
 	if (Smoke == nullptr)
 	{
 		return;
+	}
+	// A house with no fire tonight (FGalSimHouse::Hearth, the core's: no wood set aside) has no smoke. The old castro
+	// smokes as it always does: its people are not in the snapshot (docs/qa/unreal-sincronia.md 4.7).
+	TSet<int32> Cold;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		const FGalSimHouse* House = Snapshot.Houses.FindByPredicate([&Person](const FGalSimHouse& One) { return One.House == Person.Household; });
+		if (Person.SleepsInWork != 0 && House != nullptr && House->Hearth == EGalSimHearth::None)
+		{
+			Cold.Add(Person.SleepsInWork);
+		}
 	}
 	TArray<ALethesSmoke::FHearth> Hearths;
 	for (int32 Index = 0; Index < OldTops.Num(); ++Index)
@@ -747,39 +757,18 @@ void ALethesScene::SyncSmoke()
 		One.Top = OldTops[Index];
 		One.Flow = 0.6 + 0.4 * ((Index * 5) % 9) / 8.0; // not all alike ("caudal" of the manifest, 0.5 to 1)
 	}
-	// The fire of who sleeps there (GALSIM_HEARTH_...): with no wood there is no smoke, and with wet wood, little fire.
-	TMap<int32, EGalSimHearth> Fires; // by work: the best of its houses
-	if (DayView.IsValid())
-	{
-		for (const FGalSimPerson& Person : DayView->People)
-		{
-			const FGalSimHouse* House = Person.SleepsInWork != 0
-				? DayView->Houses.FindByPredicate([&Person](const FGalSimHouse& One) { return One.House == Person.Household; }) : nullptr;
-			if (House != nullptr)
-			{
-				EGalSimHearth& Fire = Fires.FindOrAdd(Person.SleepsInWork, EGalSimHearth::None);
-				Fire = FMath::Min(Fire, House->Hearth);
-			}
-		}
-	}
 	TArray<int32> Ids = LivedIn.Array();
 	Ids.Sort();
 	for (const int32 Id : Ids)
 	{
-		const EGalSimHearth* Fire = Fires.Find(Id);
-		if (Fire != nullptr && *Fire == EGalSimHearth::None)
-		{
-			continue;
-		}
 		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Id);
-		if (Hut == nullptr || Hut->Get() == nullptr || Hut->Get()->WorkType != FName(TEXT("cabana_perecedera")))
+		if (Hut == nullptr || Hut->Get() == nullptr || Hut->Get()->WorkType != FName(TEXT("cabana_perecedera")) || Cold.Contains(Id))
 		{
-			continue; // a shelter has its fire outside
+			continue; // a shelter has its fire outside; a cold hearth, none
 		}
 		ALethesSmoke::FHearth& One = Hearths.AddDefaulted_GetRef();
 		const FVector At = Hut->Get()->GetActorLocation();
 		One.Top = FVector(At.X, At.Y, Hut->Get()->GetComponentsBoundingBox(true).Max.Z);
-		One.Flow = Fire != nullptr && *Fire == EGalSimHearth::Poor ? 0.45 : 1.0;
 	}
 	Smoke->SetHearths(Hearths);
 }
@@ -1288,29 +1277,6 @@ FVector ALethesScene::FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const
 	return FVector(0.0, 0.0, 24260.0);
 }
 
-void ALethesScene::LogDay() const
-{
-	if (!Shown.IsValid() || !DayView.IsValid())
-	{
-		return;
-	}
-	const auto Built = [](const FGalSimSnapshot& Day)
-	{
-		double Sum = 0.0;
-		for (const FGalSimWork& Work : Day.Works)
-		{
-			for (const float Task : Work.TaskProgress)
-			{
-				Sum += Task;
-			}
-		}
-		return Sum;
-	};
-	UE_LOG(LogTemp, Display, TEXT("Lethes: dia %d, franja %d, parte %d (%s): obra %.3f de %.3f, lena %.2f de %.2f, piedra %.2f de %.2f"), ShownDay, DayPhase,
-		ShownPart, Yesterday.IsValid() ? TEXT("sigue al dia") : TEXT("sin ayer"), Built(*DayView), Built(*Shown), static_cast<double>(DayView->Castro.WoodLoads),
-		static_cast<double>(Shown->Castro.WoodLoads), static_cast<double>(DayView->Castro.StoneLoads), static_cast<double>(Shown->Castro.StoneLoads));
-}
-
 ALethesTracks* ALethesScene::NewestTracks() const
 {
 	int32 Newest = 0;
@@ -1321,7 +1287,7 @@ ALethesTracks* ALethesScene::NewestTracks() const
 	return Newest != 0 ? Tracks[Newest].Get() : nullptr;
 }
 
-void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, bool bNotYet, const FLethesPlaces& Places)
+void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	using namespace LethesSceneRules;
 	const int32 Today = Snapshot.Date.DaysElapsed;
@@ -1336,7 +1302,8 @@ void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, boo
 		{
 			Heads += Count;
 		}
-		if (Heads == 0 || Today < Theft.Day || Today - Theft.Day > TrackDays || (bNotYet && Today == Theft.Day))
+		// From the night of the theft on (the snapshot of that day is played from its dawn: FLethesDayShow).
+		if (Heads == 0 || !Show.TheftSeen(Theft) || Today - Theft.Day > TrackDays)
 		{
 			continue;
 		}
@@ -1378,7 +1345,7 @@ void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, boo
 	}
 }
 
-void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places)
+void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	using namespace LethesSceneRules;
 	const bool bEvening = Slot == 2;
@@ -1409,7 +1376,8 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 			{
 				continue;
 			}
-			const int32 Count = FMath::Min(FMath::RoundToInt(House.Heads[Species]), MaxAnimalsPerHerd);
+			// Tonight's theft takes its beasts from the night on (FLethesDayShow::HeadsGone); the rest is the core's.
+			const int32 Count = FMath::Clamp(FMath::RoundToInt(House.Heads[Species]) - Show.HeadsGone(House.House, Species), 0, MaxAnimalsPerHerd);
 			for (int32 Number = 0; Number < Count; ++Number)
 			{
 				const int64 Key = AnimalKey(House.House, Species, Number);

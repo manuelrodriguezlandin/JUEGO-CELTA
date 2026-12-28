@@ -1610,20 +1610,21 @@ enum class EGalSimCardSource : uint8
 	Goal = 3,      // the goal of the year (P1349)
 	Proposal = 4,  // a proposal for tomorrow's assembly (Subject: its kind, 100-115)
 	Assembly = 5,  // tomorrow's assembly, that opens its proposals
-	SiteMove = 6,  // the chosen site displaces a begun hut (Subject: the household id)
-	Step = 7,      // the second step of a proposal, P1816 (Subject: its kind); it takes the place of the proposal's card
-	NotPassed = 8, // a proposal of yours that did not pass (Subject: its order)
-	Food = 9,      // a house the food does not reach the harvest (Subject: the household id)
-	Seed = 10,     // a house without the seed of a crop
-	LifeLend = 11, // Una vida: they ask your house for food (not published: LethesLifeWidget has its buttons)
-	Theft = 12,      // tonight's theft: do you go after them? (Subject: the house robbed)
-	TheftMet = 13,   // if they are caught and stand
-	TheftDrop = 14,  // if they drop the cattle
-	ErrandNo = 15,   // the «no» to an errand (Subject: the person)
-	FieldNo = 16,    // the «no» to a field (Subject: the zone)
-	ErrandAsk = 17,  // whom to ask an errand (opened by a click on a site, FGalSimErrand)
-	ErrandList = 18, // «Otra persona»: the list, in steps
+	SiteMove = 6,  // T1.3: the chosen site displaces a begun hut (Subject: the household id)
+	Step = 7,      // the second step of a proposal (Subject: its kind)
+	NotPassed = 8, // T2.20: a proposal of yours that did not pass
+	Food = 9,      // T3.1: a house the food does not reach the harvest (Subject: the household id)
+	Seed = 10,     // T3.2: a house without the seed of a crop
+	LifeLend = 11, // T3.3, Una vida: they ask your house for food
+	Theft = 12,    // T4.1: tonight's theft (the cards of the robo, ADR 0099 third part): they hold the clock at night
+	TheftMet = 13, // T4.2: if you catch them and they stand
+	TheftDrop = 14, // T4.3: if they drop the cattle
+	ErrandNo = 15, // T5.2: the «no» to an errand (Subject: the person)
+	FieldNo = 16,  // T5.3: the «no» to a field
+	ErrandAsk = 17, // T5.1: whom to ask an errand
+	ErrandList = 18, // T5.1, «Otra persona» (the last one known: FGalSimWorker::PublishCards; a newer one comes as None)
 };
+
 
 UENUM(BlueprintType)
 enum class EGalSimCardType : uint8
@@ -1781,6 +1782,18 @@ struct GALSIMRUNTIME_API FGalSimCardsView
 	}
 };
 
+// What the day of a snapshot began with: the end of the day before, as the worker published it (GalSimDayShow.h;
+// docs/qa/unreal-sincronia.md 4.1). Only what the scene shows growing through the day. bValid false on the first day
+// or after a jump (then the scene shows the end of the day, as before).
+struct FGalSimDawn
+{
+	bool bValid = false;
+	int32 Day = -1; // days elapsed of the day it is the end of
+	float WoodLoads = 0.0f;
+	float StoneLoads = 0.0f;
+	TArray<FGalSimWork> Works; // by id, as FGalSimSnapshot::Works
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -1819,6 +1832,7 @@ struct FGalSimSnapshot
 	TArray<FString> PlaceNames;
 	TArray<FName> PlaceIds;
 	FGalSimLife Life;                       // block 5: Una vida (People and Date are then the day lived)
+	FGalSimDawn Dawn;                       // the end of the day before: what this day began with (GalSimDayShow.h)
 	int32 GameNumber = 0; // grows when a saved game is loaded: the scene starts again
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot

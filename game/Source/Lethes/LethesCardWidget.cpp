@@ -88,15 +88,15 @@ namespace LethesCardLayout
 			case EGalSimCardSource::Assembly:
 			case EGalSimCardSource::Step:
 			case EGalSimCardSource::NotPassed: return TEXT("ic_asamblea");
-			case EGalSimCardSource::Food: return TEXT("ic_comida");
+			case EGalSimCardSource::Food:
+			case EGalSimCardSource::LifeLend: return TEXT("ic_comida");
 			case EGalSimCardSource::Seed: return TEXT("ob_grano");
-			case EGalSimCardSource::LifeLend: return TEXT("ic_parientes");
 			case EGalSimCardSource::Theft:
+			case EGalSimCardSource::TheftMet:
 			case EGalSimCardSource::TheftDrop: return TEXT("ic_huellas");
-			case EGalSimCardSource::TheftMet: return TEXT("ic_defensa");
 			case EGalSimCardSource::ErrandNo:
 			case EGalSimCardSource::ErrandAsk:
-			case EGalSimCardSource::ErrandList: return TEXT("ic_gente");
+			case EGalSimCardSource::ErrandList: return TEXT("ic_tarea");
 			case EGalSimCardSource::FieldNo: return TEXT("ic_zona");
 			default: return TEXT("ic_cronica");
 		}

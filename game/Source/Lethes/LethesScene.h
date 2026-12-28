@@ -21,6 +21,7 @@ class ALethesHut;
 class ALethesPerson;
 class ALethesSky;
 class ALethesTracks;
+class FLethesDayShow;
 class FLethesPlaces;
 class UAnimSequence;
 class UGalSimSubsystem;
@@ -103,24 +104,22 @@ public:
 	// The animation of a gesture (loaded once; null: stand). Seated gestures have another one on a bench.
 	UAnimSequence* AnimationFor(FName Gesture, bool bBench = false);
 
-	// To the log, for the tests: the day shown so far against the end of the day.
-	void LogDay() const;
-
 	// The newest trail of a theft on the ground, or none (the tests look at it).
 	ALethesTracks* NewestTracks() const;
 
 private:
 	void FindMannequin();
-	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
+	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show);
+	// The layers of the works as they stand at this moment of the day (FLethesDayShow), between two snapshots.
+	void ShowWorks(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show);
 	// Phase: 0-2 the slot, 3 the night (P1318: everyone home but the watch). SlotShare: how far into it.
 	void SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool bNight, float SlotShare, bool bNewDay, bool bNewPhase, const FLethesPlaces& Places);
 	// The clock and the camera for every person this frame (ALethesPerson::Rhythm), and DU3a in the middle
 	// of each slot at x1.
 	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
-	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places);
+	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places, const FLethesDayShow& Show);
 	// The footprints of the thefts of the last days (docs/tareas-pc.md 3.29).
-	// bNotYet: the theft of tonight has not happened yet.
-	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, bool bNotYet, const FLethesPlaces& Places);
+	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places, const FLethesDayShow& Show);
 	// Where the beasts of a house spend the night: by its dwelling, or a corner of the croa.
 	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
@@ -182,7 +181,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ALethesSmoke> Smoke; // of the hearths
-	void SyncSmoke();
+	void SyncSmoke(const FGalSimSnapshot& Snapshot);
 
 	UPROPERTY()
 	TObjectPtr<ALethesTurf> Turf; // the grass at one's feet
@@ -190,19 +189,16 @@ private:
 	TArray<FVector> OldTops; // the tips of the roofs of Alto do Castro
 
 	FGalSimSnapshotPtr Shown;
-	int32 ShownGame = 0;
-	void ClearGame(); // a saved game was loaded: nothing of the one before stays
-	FGalSimSnapshotPtr Yesterday; // while the clock plays the days one by one (LethesDayView)
-	TSharedPtr<FGalSimSnapshot, ESPMode::ThreadSafe> DayView; // today as far as it has gone
-	int32 DayPhase = 0;        // the latest phase reached today
-	int32 ShownPart = -1;      // of DayView
-	bool bShownBefore = false; // the stores and the fields are still yesterday's
-	bool bWasUntilWarning = false;
 	TArray<FTransform> OldHouses; // of Alto do Castro, in the level
 	bool bShownPaused = false;
 	bool bLit = false; // the sky has been set once
 	int32 ShownDay = -1;
+	int32 ShownGame = 0;
+	void ClearGame(); // a saved game was loaded: nothing of the one before stays
 	int32 ShownPhase = -1;
+	int32 ShownDayStep = -1;  // the step of the day last drawn (FLethesDayShow)
+	uint32 ShownHeapKey = 0;
+	uint32 ShownFieldKey = 0;
 	bool bShownMeal = false;
 	int32 MidPhase = -1;      // the phase whose middle is awaited (DU3a)
 	bool bMidCounted = false;

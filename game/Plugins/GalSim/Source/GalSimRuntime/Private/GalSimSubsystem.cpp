@@ -114,6 +114,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 	}
 	Accumulator = 0.0;
 	StopsSeen = 0;
+	DaysShown = 0;
 	Worker->WatchSheets(WatchedSheets);
 	Worker->WatchLarder(WatchedLarder);
 	if (SpeedMode == EGalSimSpeed::UntilWarning)
@@ -136,6 +137,13 @@ void UGalSimSubsystem::SetSpeedMode(EGalSimSpeed Mode)
 	if (Mode != EGalSimSpeed::Paused)
 	{
 		SpeedBeforePause = Mode;
+		if (bHeldByWarning && Snapshot.IsValid())
+		{
+			// The player goes on after the stop of a theft at night (UpdateHold): that day does not hold again.
+			ReleasedStopDay = Snapshot->Date.DaysElapsed;
+			bHeldByWarning = false;
+			HoldShare = -1.0;
+		}
 	}
 	const EGalSimSpeed Before = SpeedMode;
 	SpeedMode = Mode;
@@ -176,6 +184,11 @@ void UGalSimSubsystem::StopSimulation()
 	Snapshot.Reset();
 	Accumulator = 0.0;
 	bHeldByCard = false;
+	bHeldByWarning = false;
+	HoldShare = -1.0;
+	HoldCame = -1.0;
+	HoldDay = -1;
+	ReleasedStopDay = -1;
 }
 
 bool UGalSimSubsystem::IsRunning() const
@@ -196,6 +209,14 @@ void UGalSimSubsystem::SkipDays(int32 Days)
 	}
 }
 
+void UGalSimSubsystem::JumpInDayForTest(float Fraction)
+{
+	if (Worker != nullptr && !IsLife() && SpeedMode != EGalSimSpeed::UntilWarning)
+	{
+		Accumulator = FMath::Clamp(static_cast<double>(Fraction), 0.0, 0.999) * static_cast<double>(SecondsPerDay);
+	}
+}
+
 void UGalSimSubsystem::Tick(float DeltaTime)
 {
 	if (Worker == nullptr)
@@ -210,6 +231,8 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 	}
 
 	// The newest day the worker has published.
+	// The days done are read before it: a day finished in between is still on its way for what is shown now.
+	DaysShown = Worker->GetDaysCompleted();
 	FGalSimSnapshotPtr Latest = Worker->GetLatestSnapshot();
 	if (Latest.IsValid() && Latest != Snapshot)
 	{
@@ -234,13 +257,7 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			bLed = bLedNow;
 		}
 		Snapshot = Latest;
-		bHeldByCard = Snapshot->Cards.bStops && !bCardsRunAlone && !bLifeMode && !bLed;
-		// A theft is of tonight and is answered tonight: its card holds the clock with the night already down.
-		bNightCard = bHeldByCard && Snapshot->Cards.Cards.ContainsByPredicate([](const FGalSimCard& One) { return One.bStops && One.Source == EGalSimCardSource::Theft; });
-		if (bNewDay && bNightCard)
-		{
-			GoToNight();
-		}
+		UpdateHold();
 		if (bNewDay)
 		{
 			OnDayAdvanced.Broadcast(Snapshot->Date.DaysElapsed);
@@ -253,13 +270,19 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 		{
 			StopsSeen = Worker->GetUntilWarningStops();
 			StopReason = Worker->GetStopReason();
+			// It stopped for this day (a theft too): the clock does not stop for it again at its night.
+			ReleasedStopDay = Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1;
+			// The clock had no hour in that mode: the day is shown at the moment of its card (a theft, its night), or at dawn.
+			Accumulator = 0.0;
+			HoldCame = -1.0;
+			UpdateHold();
+			if (HoldShare > 0.0)
+			{
+				Accumulator = HoldShare * static_cast<double>(SecondsPerDay);
+				bHeldByCard = !bHoldIsWarning;
+			}
 			SpeedMode = EGalSimSpeed::Paused;
 			bPaused = true;
-			Accumulator = 0.0;
-			if (bNightCard)
-			{
-				GoToNight();
-			}
 			UE_LOG(LogGalSim, Log, TEXT("galsim: hasta el proximo aviso, parada el dia %d: %s"),
 				Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1, *StopReason);
 			OnStoppedAtWarning.Broadcast(Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1);
@@ -269,14 +292,37 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	// Block 5: in Una vida the player's commands move the time, not the clock.
-	if (!Snapshot.IsValid() || IsLife() || bPaused || bHeldByCard || Speed <= 0.0f || SecondsPerDay <= 0.0f)
+	if (!Snapshot.IsValid() || IsLife() || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
 	{
-		return; // a card that stops the time holds the clock where it is (ADR 0099)
+		return;
 	}
 
 	// The game clock: ask the core for whole days, never more than MaxDaysAhead
 	// ahead of what is visible; if the core falls behind, the clock waits.
 	Accumulator += static_cast<double>(DeltaTime) * static_cast<double>(Speed);
+	// A stop of the day (ADR 0099, GalSimClock::CardHold): the day plays until its moment and the clock waits there,
+	// whatever the speed, with no day asked for. A card waits to be decided; a theft without a card pauses the clock,
+	// as «hasta el proximo aviso» does, until the player goes on (SetSpeedMode).
+	const double Limit = HoldShare >= 0.0 ? HoldShare * static_cast<double>(SecondsPerDay) : -1.0;
+	if (Limit >= 0.0 && Accumulator >= Limit)
+	{
+		Accumulator = Limit;
+		if (bHoldIsWarning)
+		{
+			bHeldByWarning = true;
+			StopReason = HoldReason;
+			SpeedMode = EGalSimSpeed::Paused;
+			bPaused = true;
+			UE_LOG(LogGalSim, Log, TEXT("galsim: el reloj para al final del dia %d: %s"), Snapshot->Date.DaysElapsed, *StopReason);
+			OnStoppedAtWarning.Broadcast(Snapshot->Date.DaysElapsed);
+		}
+		else
+		{
+			bHeldByCard = true;
+		}
+		return;
+	}
+	bHeldByCard = false;
 	int64 Pending = DaysPending();
 	while (Accumulator >= SecondsPerDay && Pending < MaxDaysAhead)
 	{
@@ -290,9 +336,96 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 	}
 }
 
-void UGalSimSubsystem::GoToNight()
+// Where the stop of the day shown holds the clock (GalSimClock::CardHold, WarningStops): the earliest of its stopping
+// cards, or, without one, the end of the day for a theft the text stops «dia» for. Never in Una vida, nor when led, nor
+// with -LethesSinParar. HoldCame is where the clock was when the stops of this day came: it never goes back.
+void UGalSimSubsystem::UpdateHold()
 {
-	Accumulator = static_cast<double>(SecondsPerDay) * (1.0 - static_cast<double>(GetNightShare()) * 0.98);
+	HoldShare = -1.0;
+	bHoldIsWarning = false;
+	HoldReason.Reset();
+	if (!Snapshot.IsValid() || bLifeMode || bLed || bCardsRunAlone)
+	{
+		bHeldByCard = false;
+		bHeldByWarning = false;
+		return;
+	}
+	const int32 Day = Snapshot->Date.DaysElapsed;
+	if (Day != HoldDay)
+	{
+		HoldDay = Day;
+		HoldCame = -1.0;
+		bHeldByWarning = false;
+	}
+	double Hold = -1.0;
+	const int Minutes[3] = {Snapshot->SlotMinutes[0], Snapshot->SlotMinutes[1], Snapshot->SlotMinutes[2]};
+	double Evening = 0.0;
+	double EveningEnd = 0.0;
+	GalSimClock::PhaseWindow(Minutes, GetNightShare(), 2, Evening, EveningEnd);
+	for (const FGalSimCard& Card : Snapshot->Cards.Cards)
+	{
+		if (Card.bStops)
+		{
+			const double Own = GalSimClock::CardHold(static_cast<int>(Card.Source), CroaShare(), Evening);
+			Hold = Hold < 0.0 ? Own : FMath::Min(Hold, Own);
+			HoldReason = Card.Title;
+			if (Card.Source == EGalSimCardSource::Theft || Card.Source == EGalSimCardSource::TheftMet)
+			{
+				ReleasedStopDay = Day; // decided on its cards, the same theft does not stop the clock again
+			}
+		}
+	}
+	if (Hold < 0.0 && ReleasedStopDay != Day)
+	{
+		for (const FGalSimWarning& Warning : Snapshot->Warnings)
+		{
+			if (GalSimClock::WarningStops(Warning.Cause))
+			{
+				Hold = GalSimClock::HoldAtNight;
+				bHoldIsWarning = true;
+				HoldReason = Warning.Text;
+				break;
+			}
+		}
+	}
+	if (Hold < 0.0)
+	{
+		HoldCame = -1.0;
+		bHeldByCard = false;
+		return;
+	}
+	const double Now = SecondsPerDay > 0.0f ? FMath::Clamp(Accumulator / static_cast<double>(SecondsPerDay), 0.0, 1.0) : 0.0;
+	HoldCame = HoldCame < 0.0 ? Now : HoldCame;
+	HoldShare = GalSimClock::HeldAt(Hold, HoldCame);
+	bHeldByCard = !bHoldIsWarning && Accumulator >= HoldShare * static_cast<double>(SecondsPerDay);
+}
+
+// The start of the first slot of the day shown with half its people on the croa (place «croa» of the agenda), as a
+// share of the day; 0 if none (the huts are chosen there: GalSimClock::CardHold).
+double UGalSimSubsystem::CroaShare() const
+{
+	static const FName Croa(TEXT("croa"));
+	if (!Snapshot.IsValid() || Snapshot->People.Num() == 0)
+	{
+		return 0.0;
+	}
+	for (int32 Slot = 0; Slot < 3; ++Slot)
+	{
+		int32 There = 0;
+		for (const FGalSimPerson& Person : Snapshot->People)
+		{
+			There += Person.Slots.IsValidIndex(Slot) && Person.Slots[Slot].PlaceLabel == Croa ? 1 : 0;
+		}
+		if (There * 2 >= Snapshot->People.Num())
+		{
+			const int Minutes[3] = {Snapshot->SlotMinutes[0], Snapshot->SlotMinutes[1], Snapshot->SlotMinutes[2]};
+			double Start = 0.0;
+			double End = 0.0;
+			GalSimClock::PhaseWindow(Minutes, GetNightShare(), Slot, Start, End);
+			return Start;
+		}
+	}
+	return 0.0;
 }
 
 FGalSimDate UGalSimSubsystem::GetDate() const
@@ -306,11 +439,31 @@ float UGalSimSubsystem::GetDayFraction() const
 	{
 		return static_cast<float>(FMath::Frac(Accumulator / UntilWarningSecondsPerDay)); // only the sun moves
 	}
-	if (!Snapshot.IsValid() || SecondsPerDay <= 0.0f || DaysPending() > 0)
+	if (!Snapshot.IsValid() || SecondsPerDay <= 0.0f)
 	{
 		return 0.0f;
 	}
+	if (Worker != nullptr && Worker->GetDaysRequested() > DaysShown)
+	{
+		// The next day is on its way: the day shown stays at its end (its night), not back at its dawn (sincronia 4.1).
+		return 1.0f;
+	}
 	return FMath::Clamp(static_cast<float>(Accumulator / SecondsPerDay), 0.0f, 1.0f);
+}
+
+float UGalSimSubsystem::GetPhaseShare() const
+{
+	if (!Snapshot.IsValid() || IsLife() || SpeedMode == EGalSimSpeed::UntilWarning)
+	{
+		return 0.5f;
+	}
+	const int32 Phase = IsNight() ? GalSimClock::Night : GetCurrentSlot();
+	const int Minutes[3] = {Snapshot->SlotMinutes[0], Snapshot->SlotMinutes[1], Snapshot->SlotMinutes[2]};
+	double Start = 0.0;
+	double End = 1.0;
+	GalSimClock::PhaseWindow(Minutes, GetNightShare(), Phase, Start, End);
+	const double Fraction = GetDayFraction();
+	return End > Start ? static_cast<float>(FMath::Clamp((Fraction - Start) / (End - Start), 0.0, 1.0)) : 0.5f;
 }
 
 int32 UGalSimSubsystem::GetCurrentSlot() const

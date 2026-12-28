@@ -99,7 +99,7 @@ void ALethesHeaps::Put(int32& Next, const FString& Piece, const FTransform& Wher
 	Component->SetWorldLocationAndRotation(FVector(At.X, At.Y, LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this)), Where.GetRotation());
 }
 
-void ALethesHeaps::Sync(const FGalSimSnapshot& Snapshot, const TArray<TPair<FTransform, double>>& Homes, const FLethesPlaces& Places)
+void ALethesHeaps::Sync(bool bValid, double WoodLoads, double StoneLoads, const TArray<TPair<FTransform, double>>& Homes, const FLethesPlaces& Places)
 {
 	using namespace LethesHeapRules;
 	if (!bTried)
@@ -135,10 +135,10 @@ void ALethesHeaps::Sync(const FGalSimSnapshot& Snapshot, const TArray<TPair<FTra
 			Stone.Num(), Yard.X / 100.0, -Yard.Y / 100.0, Best / 100.0);
 	}
 	int32 Next = 0;
-	if (Snapshot.Castro.bValid)
+	if (bValid)
 	{
 		// The wood: an equal part behind each hut with people; until there is one, all of it beside the stone.
-		const double Loads = Snapshot.Castro.WoodLoads;
+		const double Loads = WoodLoads;
 		for (const TPair<FTransform, double>& Home : Homes)
 		{
 			const TArray<FString> Names = PiecesFor(Wood, Loads / Homes.Num());
@@ -157,7 +157,7 @@ void ALethesHeaps::Sync(const FGalSimSnapshot& Snapshot, const TArray<TPair<FTra
 				Put(Next, Names[Index], FTransform(FRotator(0.0, 25.0 * Index, 0.0), Yard + FVector(YardStepCm * (Index % 3 - 1), Side + YardStepCm * (Index / 3), 0.0)));
 			}
 		};
-		InYard(PiecesFor(Stone, Snapshot.Castro.StoneLoads), 0.0);
+		InYard(PiecesFor(Stone, StoneLoads), 0.0);
 		if (Homes.Num() == 0)
 		{
 			InYard(PiecesFor(Wood, Loads), -YardStepCm);

@@ -220,6 +220,7 @@ private:
 	int32 ShownReport = -1;
 	EGalSimSpeed ShownSpeed = EGalSimSpeed::Paused;
 	bool bSpeedsShown = false;
+	bool bShownHeld = false; // the clock waits for a stop of the day (UGalSimSubsystem::IsHeld): the pause is lit too
 	TArray<FShownWarning> Warnings;
 	int32 WarningsMade = 0;
 	int32 WarningsDay = -1;

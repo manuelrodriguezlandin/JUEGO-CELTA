@@ -198,9 +198,9 @@ void ALethesHud::Tick(float DeltaSeconds)
 			Pawn->Embody(0); // up again, over where she was
 			Life->Leave();
 		}
-		if (Sim->IsHeldByCard() != bWasHeld)
+		if (Sim->IsHeld() != bWasHeld)
 		{
-			bWasHeld = Sim->IsHeldByCard();
+			bWasHeld = Sim->IsHeld();
 			if (bWasHeld)
 			{
 				ZoneSite = -1; // what stops the time is seen: no sheet in its place
@@ -685,16 +685,6 @@ void ALethesHud::Tour(double Now)
 		Id = FCString::Atoi(*Rest);
 	}
 	UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido %d, %s"), TourStep + 1, *TourSteps[TourStep]);
-	if (Step == TEXT("hoy"))
-	{
-		// hoy, to the log: what the scene shows of the day against what the core has at its end (LethesDayView).
-		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene)
-		{
-			Scene->LogDay();
-		}
-		TourNextAt = Now + 0.1;
-		return;
-	}
 	if (Step == TEXT("espera"))
 	{
 		// espera:12, twelve seconds more; espera:aviso, until «hasta el proximo aviso» stops.
@@ -988,6 +978,12 @@ void ALethesHud::Tour(double Now)
 	else if (Step == TEXT("dias"))
 	{
 		GetSim()->SkipDays(Id); // dias:60, as fast as the worker goes
+	}
+	else if (Step == TEXT("momento"))
+	{
+		// momento:0.15, the clock at that share of the day shown (the morning of the heaps; momento:0.6, the afternoon):
+		// tareas-pc.md 3.39, the woodpile that grows by day.
+		GetSim()->JumpInDayForTest(FCString::Atof(*Rest));
 	}
 	else if (Step == TEXT("interior"))
 	{
