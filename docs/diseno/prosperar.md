@@ -320,6 +320,8 @@ Las cifras marcadas «equilibrio» son mías, sin fuente, y se ajustan al medir.
 
 Con más comida mueren menos críos y viejos y se aplazan menos bodas (P1853–P1855), así que el castro crece. Crecer pide más tierra: roturar (111) con la yunta, abrir el monte, y eso cierra la cadena con el monte y la obra común. El techo lo ponen la tierra y el monte. Si prosperar solo debe dar seguridad y riqueza sin más gente, o también más gente, es de rumbo: lo pregunto (81, ★ las dos).
 
+**Decidido (0105 §5, 81 a):** las dos cosas, medidas por persona. **P1906 · La condición de Iria:** el crecimiento natural del castro que prospera se queda **en el tercio alto de la banda de PE8, sin salirse** (hoy, con el fondo × 1,0 de P1863, la banda es −0,5 a −0,05 % al año: el tercio alto es −0,20 a −0,05 %). Se juzga contra la banda y no contra la cifra, así que si PE8 se mueve al entrar las epidemias, el criterio se mueve con ella. Lo que gana el castro se ve sobre todo **en aguantar el año malo** (PR3) y en la comida por persona (PR2), no en gente. Si «todo» se pasa del borde, la palanca no es quitar comida sino el techo de la tierra abierta y la espera de las bodas (P1855); lo de más va a recintos nuevos o a gente que se va (Iria: los castros se amplían o se segregan), que es de lo macro.
+
 ### 4.3 El tiempo que se ahorra tiene que ir a algún sitio (P1876)
 
 Una mejora que ahorra horas (el molino, la yunta) no se nota si esas horas se van en descanso sin más. Sin regla nueva, la agenda ya llena lo libre con lo que falta: campo, obra, leña, tejer. Lo que pido es **medirlo** (PR6): al menos el 60 % de lo ahorrado debe ir a trabajo, y el panel lo dice: «La yunta os dejó 18 jornadas: 10 en la obra, 8 en leña».
@@ -348,6 +350,8 @@ Cuatro verbos, todos sin escribir (0098):
 > Saber ✓ · Tener ✓ · Querer: lo más probable, sí.
 > [Proponérselo] · [Que la compartan con Clutamus] · [Dejarlo]
 > Si no decides: dejarlo. · ¿Por qué?
+
+**P1905 · Al principio, una de cada tres ofertas acaba en «no» (condición de Uxía, 0105 §4).** Si todo el mundo dice que sí, ofrecer es un trámite. Mientras ninguna casa del castro tenga esa mejora funcionando (nadie la ha visto dar), el sí de `yes_chance` se multiplica por `querer_novedad` **0,7** (0,6–0,8, equilibrio); cuando una casa ya la tiene con «Lo que dio» ≥ 10 %, el factor desaparece para esa mejora (es la otra cara de la imitación, P1875). Las razones del «no» van en el parte, con su porqué y sin cifras (frases para Iria): «No lo hemos visto hacer nunca», «No nos sobran brazos este año», «Los novillos son para comer», «Aún no nos fiamos». Los «no» seguros (en gris) no se ofrecen y no cuentan. Que una novedad cuesta que la acepten es una **propuesta** del estudio, sin base castreña propia.
 
 ### 5.2 Qué ve: capas y flujos (P1878)
 
@@ -460,7 +464,9 @@ Con `galsim_prosper_criteria` (propuesta para Antía): 100 partidas por tanda, l
 | PR5 | Sin jugador, despacio | A los 20 años, 1–3 mejoras en la mitad de las casas; con «todo», 4–6 en 5 años |
 | PR6 | El tiempo ahorrado se usa | ≥ 60 % de las horas liberadas va a trabajo |
 | PR7 | Ritmo | 1–3 tarjetas de prosperar por estación a ×2 (≤ 5); bajan los días sin nada que decidir de invierno (CH12) |
-| PR8 | Crecimiento | Según la 81; con la ★, «todo» crece más que «nunca» y nunca por encima del techo de la tierra abierta |
+| PR8 | Crecimiento | (81 a, P1906) «todo» crece más que «nunca»; su crecimiento natural, años 13–50, en el tercio alto de la banda de PE8 (hoy −0,20 a −0,05 %) en ≥ 80 % de las partidas, y **por encima del borde alto en 0** (AVISO hasta +0,05 sobre el borde); nunca por encima del techo de la tierra abierta |
+| PR14 | El «no» de las primeras ofertas (P1905) | Jugador «todo», años 1–3: de las ofertas hechas (sin las grises), 33–55 % acaban en «no»; cada una con su porqué en el parte (0 sin razón); desde que una casa la tiene funcionando, el «no» de esa mejora baja ≥ 10 puntos |
+| PR15 | Lo ganado es por persona (81 a) | Comida guardada por persona a la siega y muertes de hambre del año malo por persona, «todo» frente a «nunca»: mejor en ≥ 90 % de las partidas |
 | PR9 | La imitación | Una mejora que da ≥ 10 % la copia al menos una casa en 2 años en ≥ 50 % de las partidas; una que no da, ≤ 10 % |
 | PR10 | Lo mandado | El trabajo mandado rinde ×0,8 medido (×0,65–×0,93) |
 | PR11 | Tarjetas | TJ de 0098: ≤ 60 palabras y 1–2 clics |
@@ -540,6 +546,8 @@ En [`provisionales.md`](../decisiones/provisionales.md):
 | P1882 | El orden de trabajo y el hito 5 |
 | P1883 | Lo que queda fuera y lo tardío |
 | P1884 | La yunta compartida entre casas del castro es la parte de dentro de la 76 c |
+| P1905 | (0105) Al principio, una de cada tres ofertas acaba en «no»: `querer_novedad` 0,7 hasta que una casa la tenga funcionando; PR14 (§5.1) |
+| P1906 | (0105) El crecimiento de quien prospera, en el tercio alto de PE8 y no fuera; PR8 y PR15 (§4.2) |
 
 ### Detalle de las que no tienen su cifra arriba
 

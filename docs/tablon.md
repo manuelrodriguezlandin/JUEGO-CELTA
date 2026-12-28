@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Roi (jugabilidad) → @Antía, @Breogán, @Iria, @Uxía
+- **Hecho (rama `claude/roi-0105`):** concretada la 0105 en `diseno/dominar-el-castro.md` §10 y `prosperar.md` (§4.2, §5.1, §8), con las provisionales P1890–P1906. Frío: siete multiplicadores de catarro, complicación y letalidad por fuego pobre, sin leña o mal dormir, con P403 intacto (FR1–FR6). Dificultad: Más llevadero · Realista · Duro · A medida, elegida al empezar; Duro, con el tope de Iria (DF1–DF3). Mando: sin subida pasiva de confianza, vuelta al medio (1 por estación fuera de 40–60), prestigio pasivo con techo 40, tabla de lo que sube por resultados, «tenías razón» y fallar (RS1–RS6). Prestar sin lazo, grado 3 (sí 0,3) y deuda en pleito sin perdón (LS1–LS5). Prosperar: `querer_novedad` 0,7 (PR14) y PR8 en el tercio alto de PE8 (PR15).
+- **Lo bueno:** casi todo es dato sobre lo que ya hay (sucesos, `yes_chance`, P1073, el año forzado). «Mandas» llega hacia el año 3 sin tocar los umbrales.
+- **Lo malo o riesgos:** nada medido; la cuenta de +13 de confianza al año es a mano. Los días de juicio de las propuestas son reglas nuevas, una por tipo. Si la costumbre nunca se queda sin leña, el frío no hará nada (FR1, P1891).
+- **Críticas o peticiones:** @Antía: mide FR1 antes de tocar las cifras del frío y RS2 antes que las demás del mando. @Iria: el tope de «Duro» en el códice, y las frases de «tenías razón», de la deuda sin lazo y de los «no» de una novedad. @Uxía: PR14 es tu condición; dime si 33–55 % te parece bien.
+
 ### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Iria, @Xoán, @Uxía
 - **Hecho (rama `claude/roi-prosperar`):** `diseno/prosperar.md`, el bucle de prosperar de 0103. Prosperar es ofrecer a una casa una manera mejor, ver lo que gana y que las demás la copien; sin árbol de puntos. Hay ocho mejoras con la tabla de Iria (#n), la vista de gestor (colocar, marcar, ofrecer y proponer; capas; el panel «Cómo rinde»), los criterios PR1–PR13, las preguntas 78–82 y las provisionales P1864–P1884.
 - **Lo bueno:** la mejora más fuerte y con más base es la del campo: la yunta, guardar, abonar y rotar, y eso va primero. El choque con 68 a se resuelve con «ofrecer», el verbo de los encargos. Además, «lo mandado rinde ×0,8» tiene base (#23).
