@@ -33,7 +33,7 @@ public:
 
 	// Every frame in El comun (ALethesHud::Tick): rebuilds only when the snapshot or what is open here changes.
 	// bLeftPanel: a panel of the gestor is open on the left, where «Lo que toca» goes (it waits under it).
-	void Refresh(UGalSimSubsystem& Sim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel);
+	void Refresh(UGalSimSubsystem& Sim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel, bool bRightTaken);
 
 	// Shows the card of that source (and subject, if not 0) if it is on the queue; for a proposal without its own card
 	// yet, the card of tomorrow's assembly that opens them. False if there is none (then the old way).
@@ -104,4 +104,5 @@ private:
 	double LastNow = 0.0;
 	bool bDirty = true;
 	bool bLeftShown = false;
+	bool bRightShown = false; // a sheet (a person, a hut, a site) has the place of the card
 };

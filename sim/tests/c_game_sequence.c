@@ -526,6 +526,32 @@ static void check_zones(void) {
         }
         EXPECT(galsim_game_zone_text(game, GALSIM_ZONE_TEXT_SHEET, site, line, TEXT_MAX) > 0 && strstr(line, "se marcan: ") != NULL);
     }
+    {
+        /* The errands: every site has some, their command is the text's (the last one, asked to a grown person). */
+        uint32_t errands[32];
+        uint32_t some = 0;
+        const uint32_t all = galsim_game_errands(game, GALSIM_ERRAND_ANYWHERE, errands, 32u);
+        uint32_t id;
+        uint32_t asked = 0;
+        EXPECT(all > 6u && all <= 32u && galsim_game_errands(NULL, 0u, errands, 32u) == 0u);
+        for (site = 0; site < sites; ++site) some += galsim_game_errands(game, site, NULL, 0) > 0u ? 1u : 0u;
+        EXPECT(some > 0u);
+        EXPECT(galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_NAME, 0xFFFFu, 0u, NULL, 0) == 0);
+        for (i = 0; i < all && i < 32u; ++i) {
+            EXPECT(galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_NAME, errands[i], 0u, line, TEXT_MAX) > 0);
+            EXPECT(galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_COMMAND, errands[i], 0u, kind, sizeof kind) > 0);
+        }
+        for (id = 1; id <= (uint32_t)galsim_world_person_count(galsim_game_world(game)) && asked == 0u; ++id) {
+            galsim_fe_person p;
+            if (galsim_fe_read_person(galsim_game_world(game), id, GALSIM_FE_PLAYER_SETTLEMENT, &p) != 1) continue;
+            if (galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_NO, errands[0], id, NULL, 0) != 0) continue;
+            EXPECT(galsim_game_errand_text(game, GALSIM_ERRAND_TEXT_COMMAND, errands[0], id, kind, sizeof kind) > 0);
+            snprintf(command, sizeof command, "encargo %u %s 3", (unsigned)id, kind);
+            EXPECT(galsim_game_execute(game, command) == 1 && galsim_game_orders_sent(game) == 1u);
+            asked = id;
+        }
+        EXPECT(asked != 0u);
+    }
     EXPECT(galsim_fe_step_game(game) == 1);
     n = galsim_game_zones(game, zones, 64u);
     EXPECT(n > 0u && n <= marked);

@@ -103,6 +103,9 @@ public:
 	// The animation of a gesture (loaded once; null: stand). Seated gestures have another one on a bench.
 	UAnimSequence* AnimationFor(FName Gesture, bool bBench = false);
 
+	// To the log, for the tests: the day shown so far against the end of the day.
+	void LogDay() const;
+
 	// The newest trail of a theft on the ground, or none (the tests look at it).
 	ALethesTracks* NewestTracks() const;
 
@@ -116,7 +119,8 @@ private:
 	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
 	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places);
 	// The footprints of the thefts of the last days (docs/tareas-pc.md 3.29).
-	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places);
+	// bNotYet: the theft of tonight has not happened yet.
+	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, bool bNotYet, const FLethesPlaces& Places);
 	// Where the beasts of a house spend the night: by its dwelling, or a corner of the croa.
 	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
@@ -186,6 +190,12 @@ private:
 	TArray<FVector> OldTops; // the tips of the roofs of Alto do Castro
 
 	FGalSimSnapshotPtr Shown;
+	FGalSimSnapshotPtr Yesterday; // while the clock plays the days one by one (LethesDayView)
+	TSharedPtr<FGalSimSnapshot, ESPMode::ThreadSafe> DayView; // today as far as it has gone
+	int32 DayPhase = 0;        // the latest phase reached today
+	int32 ShownPart = -1;      // of DayView
+	bool bShownBefore = false; // the stores and the fields are still yesterday's
+	bool bWasUntilWarning = false;
 	TArray<FTransform> OldHouses; // of Alto do Castro, in the level
 	bool bShownPaused = false;
 	bool bLit = false; // the sky has been set once

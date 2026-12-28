@@ -5,6 +5,7 @@
 #include "Blueprint/WidgetTree.h"
 #include "Components/BackgroundBlur.h"
 #include "Components/Border.h"
+#include "Misc/App.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/EditableTextBox.h"
@@ -134,17 +135,7 @@ void ULethesHudWidget::NativeOnInitialized()
 	// The line for any order of the text (zones panel): «zona caza collado», «encargo 59 recoger monte 2»...
 	{
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-		CommandBox = WidgetTree->ConstructWidget<UEditableTextBox>(UEditableTextBox::StaticClass());
-		// The dark glass of the panels with the light words of the kit (the engine's box is white with a huge hint).
-		FEditableTextBoxStyle BoxStyle = CommandBox->GetWidgetStyle();
-		const FSlateBrush Glass = LethesUi::Brush(TEXT("cristal_simple"));
-		BoxStyle.SetBackgroundImageNormal(Glass).SetBackgroundImageHovered(Glass).SetBackgroundImageFocused(Glass).SetBackgroundImageReadOnly(Glass);
-		BoxStyle.SetFont(LethesUi::Font(EFont::Body, 15.0f));
-		BoxStyle.SetForegroundColor(LethesUi::Color(TEXT("texto")));
-		BoxStyle.SetFocusedForegroundColor(LethesUi::Color(TEXT("texto")));
-		BoxStyle.SetPadding(FMargin(10.0f, 6.0f));
-		CommandBox->SetWidgetStyle(BoxStyle);
-		CommandBox->SetHintText(LethesUi::Label(TEXT("orden_libre")));
+		CommandBox = LethesUi::CommandInput(*WidgetTree);
 		CommandBox->OnTextCommitted.AddDynamic(this, &ULethesHudWidget::OnCommandCommitted);
 		AddH(*Row, CommandBox, 8.0f, true);
 		ULethesButton* SendButton = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this]()
@@ -726,7 +717,7 @@ void ULethesHudWidget::Say(const FString& Words)
 {
 	AnswerText->SetText(FText::FromString(Words));
 	AnswerPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
-	AnswerUntil = FPlatformTime::Seconds() + AnswerSeconds;
+	AnswerUntil = FApp::GetCurrentTime() + AnswerSeconds;
 }
 
 void ULethesHudWidget::TakeAnswers(const FGalSimSnapshot& Snapshot, double Now)
@@ -739,6 +730,10 @@ void ULethesHudWidget::TakeAnswers(const FGalSimSnapshot& Snapshot, double Now)
 		}
 		AnswerSeen = Answer.Number;
 		LastAnswer = Answer;
+		if (Answer.Command.StartsWith(TEXT("encargo")) && Snapshot.Cards.Cards.ContainsByPredicate([](const FGalSimCard& One) { return One.Source == EGalSimCardSource::ErrandAsk; }))
+		{
+			continue; // «¿A quién se lo pides?»: its card says it
+		}
 		if (Answer.Text.TrimStartAndEnd().IsEmpty())
 		{
 			continue; // refused by the layer (a word that moves the time): the log says it
@@ -867,6 +862,7 @@ void ULethesHudWidget::ShowSheet(EGalSimSheet Kind, int32 Id)
 		default: CloseSheet(); return;
 	}
 	SheetId = Id;
+	bAskingErrand = false;
 	SheetShownLines.Reset();
 	SheetHeader->ClearChildren();
 	SheetBody->ClearChildren();
@@ -1054,10 +1050,11 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 			Lines.Append(Owner->Lines);
 		}
 	}
-	if (Lines == SheetShownLines)
+	if (Lines == SheetShownLines && !bFooterChanged)
 	{
 		return;
 	}
+	bFooterChanged = false;
 	SheetShownLines = Lines;
 	if (AskedAt > 0.0)
 	{
@@ -1199,6 +1196,11 @@ void ULethesHudWidget::UpdateSheet(const FGalSimSnapshot& Snapshot, double Now)
 void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Snapshot)
 {
 	const int32 Id = SheetId;
+	if (SheetKind == ESheetShown::Person && bAskingErrand)
+	{
+		AddErrands(Row, Snapshot);
+		return;
+	}
 	const auto Button = [this, &Row](const TCHAR* Family, const TCHAR* LabelKey, TFunction<void()> Do, bool bOn = true, const TCHAR* Why = nullptr)
 	{
 		ULethesButton* Made = ULethesButton::Make(*WidgetTree, Family, MoveTemp(Do));
@@ -1233,7 +1235,7 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 			const int32 House = HouseOfPerson(Id);
 			Button(TEXT("boton_principal"), TEXT("seguir_camara"), [this, Id]() { if (Hud != nullptr) { Hud->Follow(Id); } });
 			Button(TEXT("boton_secundario"), TEXT("su_casa"), [this, House]() { if (Hud != nullptr) { Hud->Select(EGalSimSheet::House, House); } }, House != 0);
-			Button(TEXT("boton_secundario"), TEXT("encargar"), [this, Id]() { BeginCommand(FString::Printf(TEXT("encargo %d "), Id)); });
+			Button(TEXT("boton_secundario"), TEXT("encargar"), [this]() { bAskingErrand = true; bFooterChanged = true; });
 			Button(TEXT("boton_secundario"), TEXT("llevar"), [this, Id]() { if (Hud != nullptr) { Hud->Lead(Id); } });
 			break;
 		}
@@ -1247,6 +1249,14 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 			Button(TEXT("boton_principal"), TEXT("mirar"), [this, Id]() { if (Hud != nullptr) { Hud->FocusOn(EGalSimSheet::Work, Id); } });
 			Button(TEXT("boton_secundario"), TEXT("su_casa"), [this, OwnerHouse]() { if (Hud != nullptr) { Hud->Select(EGalSimSheet::House, OwnerHouse); } },
 				OwnerHouse != 0);
+			if (Snapshot.Works.IsValidIndex(Id - 1) && Snapshot.Works[Id - 1].Status != EGalSimWorkStatus::Closed && Snapshot.Works[Id - 1].Status != EGalSimWorkStatus::Finished)
+			{
+				const bool bStopped = Snapshot.Works[Id - 1].bPaused;
+				Button(TEXT("boton_secundario"), TEXT("obra_prisa"), [this, Id]() { Send(FString::Printf(TEXT("prioridad %d urgente"), Id)); });
+				Button(TEXT("boton_secundario"), TEXT("obra_calma"), [this, Id]() { Send(FString::Printf(TEXT("prioridad %d calma"), Id)); });
+				Button(TEXT("boton_secundario"), bStopped ? TEXT("obra_seguir") : TEXT("obra_parar"),
+					[this, Id, bStopped]() { Send(FString::Printf(TEXT("%s %d"), bStopped ? TEXT("seguir-obra") : TEXT("pausar"), Id)); });
+			}
 			break;
 		case ESheetShown::Herd:
 			Button(TEXT("boton_principal"), TEXT("mirar"), [this, Id]() { if (Hud != nullptr) { Hud->FocusOn(EGalSimSheet::House, Id); } });
@@ -1257,6 +1267,44 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 	}
 	Button(TEXT("boton_secundario"), TEXT("que_se_sabe"), []() {}, false, TEXT("sin_codice"));
 	Button(TEXT("boton_secundario"), TEXT("cerrar"), [this]() { CloseSheet(); });
+}
+
+// What can be asked of her, each errand with its place: grey what she would surely refuse, with her own words.
+void ULethesHudWidget::AddErrands(UWrapBox& Row, const FGalSimSnapshot& Snapshot)
+{
+	const int32 Id = SheetId;
+	const FGalSimSheet* Sheet = FindSheet(Snapshot, EGalSimSheet::Person, Id);
+	const auto Add = [&Row](UWidget* Made)
+	{
+		if (UWrapBoxSlot* PieceSlot = Row.AddChildToWrapBox(Made))
+		{
+			PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 6.0f, 4.0f));
+		}
+		return Cast<UWrapBoxSlot>(Made->Slot);
+	};
+	if (UWrapBoxSlot* Whole = Add(LethesUi::DaysRow(*WidgetTree, ErrandDays, [this](int32 Days) { ErrandDays = Days; bFooterChanged = true; })))
+	{
+		Whole->SetFillEmptySpace(true);
+		Whole->SetNewLine(true);
+	}
+	for (int32 Index = 0; Index < Snapshot.Zones.Errands.Num(); ++Index)
+	{
+		const FGalSimErrand& Errand = Snapshot.Zones.Errands[Index];
+		const FString No = Sheet != nullptr && Sheet->ErrandNo.IsValidIndex(Index) ? Sheet->ErrandNo[Index] : FString();
+		const FString Asked = Errand.Command;
+		ULethesButton* Made = ULethesButton::Make(*WidgetTree, TEXT("boton_secundario"), [this, Id, Asked]()
+		{
+			Send(FString::Printf(TEXT("encargo %d %s %d"), Id, *Asked, ErrandDays));
+			bAskingErrand = false;
+			bFooterChanged = true;
+		});
+		Made->SetLabel(*WidgetTree, Errand.Name, nullptr, 14.0f);
+		Made->SetOn(No.IsEmpty(), No);
+		Add(Made);
+	}
+	ULethesButton* Back = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this]() { bAskingErrand = false; bFooterChanged = true; });
+	Back->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("volver")), nullptr, 14.0f);
+	Add(Back);
 }
 
 void ULethesHudWidget::TogglePanel(FName InPanel)
@@ -1655,6 +1703,17 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 	{
 		AddLines(*LeftBody, Now, 0); // the panel of the tab and the stop of the day, if there is one
 		UHorizontalBox* Row = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		if (Current == FName(TEXT("plan")))
+		{
+			// How watchful the castro is (order 800), before a theft and not only after it.
+			for (const TCHAR* Key : {TEXT("tranquilos"), TEXT("atentos"), TEXT("peligro")})
+			{
+				const FString Command = FString(TEXT("postura ")) + Key;
+				ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta"), [this, Command]() { Send(Command); });
+				Button->SetLabel(*WidgetTree, LethesUi::LabelString(Key), nullptr, 13.0f);
+				AddH(*Row, Button, 6.0f);
+			}
+		}
 		for (const TCHAR* Key : {TEXT("sugerir"), TEXT("sitios")})
 		{
 			const FString Command = FCString::Strcmp(Key, TEXT("sugerir")) == 0 ? FString(TEXT("zona sugerir")) : FString(TEXT("zona"));

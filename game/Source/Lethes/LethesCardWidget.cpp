@@ -70,6 +70,7 @@ namespace LethesCardLayout
 			case 12: return TEXT("ic_huellas");
 			case 13: return TEXT("ic_sitio");
 			case 14: return TEXT("ic_asamblea");
+			case 15: return TEXT("ic_zona");
 			default: return TEXT("ic_cronica");
 		}
 	}
@@ -90,6 +91,13 @@ namespace LethesCardLayout
 			case EGalSimCardSource::Food: return TEXT("ic_comida");
 			case EGalSimCardSource::Seed: return TEXT("ob_grano");
 			case EGalSimCardSource::LifeLend: return TEXT("ic_parientes");
+			case EGalSimCardSource::Theft:
+			case EGalSimCardSource::TheftDrop: return TEXT("ic_huellas");
+			case EGalSimCardSource::TheftMet: return TEXT("ic_defensa");
+			case EGalSimCardSource::ErrandNo:
+			case EGalSimCardSource::ErrandAsk:
+			case EGalSimCardSource::ErrandList: return TEXT("ic_gente");
+			case EGalSimCardSource::FieldNo: return TEXT("ic_zona");
 			default: return TEXT("ic_cronica");
 		}
 	}
@@ -299,7 +307,8 @@ void ULethesCardWidget::FollowSteps(const FGalSimSnapshotPtr& Before)
 	}
 	for (const FGalSimCard& One : Shown->Cards.Cards)
 	{
-		if ((One.Source == EGalSimCardSource::Step || One.Source == EGalSimCardSource::SiteMove) && Before->Cards.Find(One.Key) == nullptr)
+		if ((One.Source == EGalSimCardSource::Step || One.Source == EGalSimCardSource::SiteMove || One.Source == EGalSimCardSource::ErrandAsk ||
+			One.Source == EGalSimCardSource::ErrandList) && Before->Cards.Find(One.Key) == nullptr)
 		{
 			Select(One.Key); // just opened, or «Volver» from the step after it
 			return;
@@ -375,7 +384,7 @@ void ULethesCardWidget::Select(int64 Key)
 	}
 }
 
-void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel)
+void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel, bool bRightTaken)
 {
 	if (CardBody == nullptr)
 	{
@@ -388,6 +397,11 @@ void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 		const FGalSimSnapshotPtr Before = Shown;
 		Shown = Snapshot;
 		FollowSteps(Before);
+		bDirty = true;
+	}
+	if (bRightTaken != bRightShown)
+	{
+		bRightShown = bRightTaken;
 		bDirty = true;
 	}
 	if (bLeftPanel != bLeftShown)
@@ -437,7 +451,11 @@ void ULethesCardWidget::Rebuild()
 	ChipRow = nullptr;
 	OptionButtons.Reset();
 	const FGalSimCard* Card = ShownCard();
-	if (Card == nullptr)
+	if (Card != nullptr && bRightShown)
+	{
+		CardPanel->SetVisibility(ESlateVisibility::Collapsed); // a sheet is open in its place: the card waits
+	}
+	else if (Card == nullptr)
 	{
 		Selected = 0;
 		WhyOpenFor = 0;

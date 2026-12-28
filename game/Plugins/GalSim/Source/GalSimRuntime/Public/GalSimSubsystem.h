@@ -285,6 +285,8 @@ private:
 	bool bInitialized = false;
 	bool bLifeMode = false;
 	bool bLed = false;
+	bool bNightCard = false;     // it is the card of tonight's theft
+	void GoToNight();            // the clock to the start of the night
 	bool bHeldByCard = false;    // ADR 0099: set in Tick from the snapshot shown
 	bool bCardsRunAlone = false; // -LethesSinParar
 	EGalSimSpeed SpeedMode = EGalSimSpeed::Normal;

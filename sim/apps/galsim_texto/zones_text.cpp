@@ -735,6 +735,39 @@ std::uint32_t TextGame::zone_kinds_open(std::uint8_t site) const {
     return kinds;
 }
 
+std::vector<std::uint32_t> TextGame::errand_codes(std::uint32_t site) const {
+    std::vector<std::uint32_t> codes;
+    if (zones_ == nullptr || agenda_ == nullptr || !agenda_->enabled() || vida() || castro_ == kNoSettlement) return codes;
+    const ZonesData& d = zones_->data();
+    for (std::size_t e = 0; e < d.errands.size(); ++e) {
+        for (const ZonePlace& p : d.places) {
+            if (p.place >= 32 || ((d.errands[e].places >> p.place) & 1U) == 0) continue;
+            if (site < d.sites.size() && d.sites[site].place != p.place) continue;
+            codes.push_back(static_cast<std::uint32_t>(e) | static_cast<std::uint32_t>(p.place) << 8);
+        }
+    }
+    return codes;
+}
+
+std::string TextGame::errand_words(std::uint32_t what, std::uint32_t code, PersonId person) const {
+    const std::vector<std::uint32_t> codes = errand_codes(0xFFFFFFFFU);
+    if (std::find(codes.begin(), codes.end(), code) == codes.end()) return {};
+    const ZonesData& d = zones_->data();
+    const auto errand = static_cast<std::uint8_t>(code & 0xFF);
+    const auto place = static_cast<std::uint8_t>(code >> 8);
+    if (what == 0) {
+        for (const ZonePlace& p : d.places) {
+            if (p.place == place) return d.errands[errand].name + " " + p.in;
+        }
+    }
+    if (what == 1) return d.errands[errand].id + " " + agenda_->data().places[place].id;
+    if (what != 2 || person == kNobody || person > world_.people().all().size()) return {};
+    const Person& p = world_.people().all()[person - 1];
+    if (!p.alive_on(world_.days_elapsed()) || p.home != castro_) return {};
+    const std::uint8_t no = zones_->foreseen_no(world_, person, errand, place);
+    return no == kOk ? std::string() : errand_no_words(d, errand, no, p.sex == Sex::Female);
+}
+
 std::string TextGame::zone_house_words(PersonId house) const {
     if (house == kNobody || agenda_ == nullptr || house > world_.people().all().size() || agenda_->household_of(house) != house) return {};
     return "la casa de " + head_name(house_head(house));

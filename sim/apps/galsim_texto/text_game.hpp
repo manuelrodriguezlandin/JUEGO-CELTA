@@ -291,6 +291,10 @@ public:
     };
     std::vector<ZoneMark> zone_marks() const;
     std::uint32_t zone_kinds_open(std::uint8_t site) const;
+    // The errands of a site (any other number: of every place), errand | place << 8, and their words
+    // (GALSIM_ERRAND_TEXT_...): the name, the words of the command and the sure «no» of a person.
+    std::vector<std::uint32_t> errand_codes(std::uint32_t site) const;
+    std::string errand_words(std::uint32_t what, std::uint32_t code, PersonId person) const;
     std::string zone_site_sheet(std::uint8_t site) const;
     std::string zone_house_words(PersonId house) const;  // «la casa de Vecius»: whom a field can be offered to
     // The mourning in words (Iria): «por Ambatus» or «por la criatura de Clutamo»; «hasta el 15 de

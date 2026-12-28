@@ -187,6 +187,30 @@ void ULethesZonesWidget::BuildSheet(const FGalSimSnapshot& Snapshot)
 			AddButton(View.KindNames[Kind], [Order, Command]() { Order(Command); });
 		}
 	}
+	// Asking somebody to go there: the core's card asks whom (ADR 0099, T5.1).
+	bool bAsks = false;
+	for (const FGalSimErrand& Errand : View.Errands)
+	{
+		if (!Errand.Sites.Contains(Site))
+		{
+			continue;
+		}
+		if (!bAsks)
+		{
+			bAsks = true;
+			AddV(*SheetFooter, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("pedir_aqui")), EFont::BodyMedium, 15.0f, TEXT("ocre")), 4.0f);
+			AddV(*SheetFooter, LethesUi::DaysRow(*WidgetTree, Days, [this](int32 Chosen) { Days = Chosen; }), 4.0f);
+		}
+		const FString Asked = Errand.Command;
+		AddButton(Errand.Name, [this, Order, Asked]()
+		{
+			Order(FString::Printf(TEXT("encargo %s %d"), *Asked, Days));
+			if (Asks)
+			{
+				Asks();
+			}
+		});
+	}
 	for (const FGalSimZone& Zone : View.Zones)
 	{
 		if (Zone.Site != Site || Zone.Id == 0 || !View.KindNames.IsValidIndex(Zone.Kind))
@@ -226,11 +250,12 @@ void ULethesZonesWidget::Refresh(const FGalSimSnapshotPtr& Snapshot, int32 Site,
 			ShownSite = -2;
 		}
 	}
-	if (Site != ShownSite || bChosen != bShownChosen || Offering != ShownOffering)
+	if (Site != ShownSite || bChosen != bShownChosen || Offering != ShownOffering || Days != ShownDays)
 	{
 		ShownSite = Site;
 		bShownChosen = bChosen;
 		ShownOffering = Offering;
+		ShownDays = Days;
 		BuildSheet(*Snapshot);
 	}
 	const APlayerController* Player = GetOwningPlayer();

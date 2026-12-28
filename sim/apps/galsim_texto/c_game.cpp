@@ -437,6 +437,17 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
     return what == GALSIM_ZONE_TEXT_SHEET ? copy_text(game->game->zone_site_sheet(static_cast<std::uint8_t>(index)), out, capacity) : 0;
 }
 
+uint32_t galsim_game_errands(const galsim_game* game, uint32_t site, uint32_t* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<std::uint32_t> codes = game->game->errand_codes(site);
+    for (std::size_t i = 0; out != nullptr && i < codes.size() && i < capacity; ++i) out[i] = codes[i];
+    return static_cast<uint32_t>(codes.size());
+}
+
+size_t galsim_game_errand_text(const galsim_game* game, uint32_t what, uint32_t errand, uint32_t person, char* out, size_t capacity) {
+    return game != nullptr ? copy_text(game->game->errand_words(what, errand, person), out, capacity) : 0;
+}
+
 size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
     if (rank > GALSIM_RANK_COMMAND) return 0;
     return copy_text(galsim::text::rank_words(static_cast<std::uint8_t>(rank)), out, capacity);

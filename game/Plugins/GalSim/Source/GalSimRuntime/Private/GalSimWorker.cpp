@@ -949,6 +949,45 @@ FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
 	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
 }
 
+FString FGalSimWorker::ErrandText(uint32 What, uint32 Errand, uint32 Person)
+{
+	const size_t Length = galsim_game_errand_text(Game, What, Errand, Person, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_errand_text(Game, What, Errand, Person, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The errands and the sites of each: the same every day, so once.
+void FGalSimWorker::ReadErrands()
+{
+	ErrandCodes.SetNumZeroed(static_cast<int32>(galsim_game_errands(Game, GALSIM_ERRAND_ANYWHERE, nullptr, 0)));
+	galsim_game_errands(Game, GALSIM_ERRAND_ANYWHERE, ErrandCodes.GetData(), static_cast<uint32>(ErrandCodes.Num()));
+	for (const uint32 Code : ErrandCodes)
+	{
+		FGalSimErrand& Errand = Errands.AddDefaulted_GetRef();
+		Errand.Name = ErrandText(GALSIM_ERRAND_TEXT_NAME, Code, 0);
+		Errand.Command = ErrandText(GALSIM_ERRAND_TEXT_COMMAND, Code, 0);
+	}
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		TArray<uint32> Here;
+		Here.SetNumZeroed(static_cast<int32>(galsim_game_errands(Game, Site, nullptr, 0)));
+		galsim_game_errands(Game, Site, Here.GetData(), static_cast<uint32>(Here.Num()));
+		for (const uint32 Code : Here)
+		{
+			const int32 Index = ErrandCodes.IndexOfByKey(Code);
+			if (Index != INDEX_NONE)
+			{
+				Errands[Index].Sites.Add(static_cast<int32>(Site));
+			}
+		}
+	}
+}
+
 // The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
 void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 {
@@ -990,6 +1029,11 @@ void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 		Out.Houses.Add(House.House);
 		Out.HouseNames.Add(ZoneText(GALSIM_ZONE_TEXT_HOUSE, static_cast<uint32>(House.House)));
 	}
+	if (Errands.Num() == 0)
+	{
+		ReadErrands();
+	}
+	Out.Errands = Errands;
 }
 
 // The thefts as the castro knows them (galsim_world_theft_cases, the same call as c_frontend_sequence).
@@ -1025,9 +1069,16 @@ static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURC
 	static_cast<uint32>(EGalSimCardSource::Food) == GALSIM_CARD_SOURCE_FOOD &&
 	static_cast<uint32>(EGalSimCardSource::Seed) == GALSIM_CARD_SOURCE_SEED &&
 	static_cast<uint32>(EGalSimCardSource::LifeLend) == GALSIM_CARD_SOURCE_LIFE_LEND &&
+	static_cast<uint32>(EGalSimCardSource::Theft) == GALSIM_CARD_SOURCE_THEFT &&
+	static_cast<uint32>(EGalSimCardSource::TheftMet) == GALSIM_CARD_SOURCE_THEFT_MET &&
+	static_cast<uint32>(EGalSimCardSource::TheftDrop) == GALSIM_CARD_SOURCE_THEFT_DROP &&
+	static_cast<uint32>(EGalSimCardSource::ErrandNo) == GALSIM_CARD_SOURCE_ERRAND_NO &&
+	static_cast<uint32>(EGalSimCardSource::FieldNo) == GALSIM_CARD_SOURCE_FIELD_NO &&
+	static_cast<uint32>(EGalSimCardSource::ErrandAsk) == GALSIM_CARD_SOURCE_ERRAND_ASK &&
+	static_cast<uint32>(EGalSimCardSource::ErrandList) == GALSIM_CARD_SOURCE_ERRAND_LIST &&
 	static_cast<uint32>(EGalSimCardType::Choose) == GALSIM_CARD_CHOOSE && static_cast<uint32>(EGalSimCardType::Map) == GALSIM_CARD_MAP &&
 	static_cast<uint32>(EGalSimCardType::Sequence) == GALSIM_CARD_SEQUENCE && static_cast<uint32>(EGalSimCardType::Know) == GALSIM_CARD_KNOW &&
-	GALSIM_ICON_ASSEMBLY == 14u,
+	GALSIM_ICON_ASSEMBLY == 14u && GALSIM_ICON_ZONE == 15u,
 	"EGalSimCardSource, EGalSimCardType and the icons of LethesCardWidget.cpp are those of c_game.h");
 
 FString FGalSimWorker::CardText(uint64 Key, uint32 What, uint32 Index)
@@ -1056,7 +1107,7 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 		const galsim_card& In = Cards[Index];
 		FGalSimCard& Card = Out.Cards.AddDefaulted_GetRef();
 		Card.Key = static_cast<int64>(In.key);
-		Card.Source = In.source <= GALSIM_CARD_SOURCE_LIFE_LEND ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
+		Card.Source = In.source <= GALSIM_CARD_SOURCE_ERRAND_LIST ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
 		Card.Type = In.type <= GALSIM_CARD_KNOW ? static_cast<EGalSimCardType>(In.type) : EGalSimCardType::Choose;
 		Card.Subject = static_cast<int32>(In.subject);
 		Card.bStops = (In.flags & GALSIM_CARD_STOPS) != 0u;
@@ -1351,6 +1402,13 @@ void FGalSimWorker::PublishSheets(FGalSimSnapshot& Snapshot)
 		galsim_game_sheet(Game, Kind, Id, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 		FString(UTF8_TO_TCHAR(TextBuffer.GetData())).ParseIntoArrayLines(Out.Lines, false);
 		Out.bValid = true;
+		if (Key.Kind == EGalSimSheet::Person && !bLife && !bLed)
+		{
+			for (const uint32 Code : ErrandCodes)
+			{
+				Out.ErrandNo.Add(ErrandText(GALSIM_ERRAND_TEXT_NO, Code, Id));
+			}
+		}
 	}
 	Snapshot.ActivityNames = ActivityNames;
 	Snapshot.ActivityIds = ActivityIds;
@@ -1512,10 +1570,10 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishBlocks(*Snapshot);
 	PublishTexts(*Snapshot);
 	PublishCommon(*Snapshot);
+	PublishZones(*Snapshot); // before the sheets: they need its errands
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
-	PublishZones(*Snapshot);
 	PublishThefts(*Snapshot);
 	PublishCards(*Snapshot);
 	PublishLife(*Snapshot);

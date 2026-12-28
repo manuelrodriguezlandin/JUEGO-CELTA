@@ -644,6 +644,21 @@ uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site);
 size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /*
+ * The errands that can be asked (order 710), for a click on a person or on a site:
+ * each one is a code, errand | place << 8. The words, the command and the "no"
+ * already known are the text's; asking is the text's command «encargo <person>
+ * <command words> <days>», or «encargo <command words> <days>», which opens the
+ * card «¿A quién se lo pides?» (GALSIM_CARD_SOURCE_ERRAND_ASK). El comun only.
+ */
+#define GALSIM_ERRAND_ANYWHERE 0xFFFFFFFFu
+/* The errands of a site (or of every place, GALSIM_ERRAND_ANYWHERE): how many, writes up to `capacity`. */
+uint32_t galsim_game_errands(const galsim_game* game, uint32_t site, uint32_t* out, uint32_t capacity);
+#define GALSIM_ERRAND_TEXT_NAME 0u    /* «Cazar en el bosque» */
+#define GALSIM_ERRAND_TEXT_COMMAND 1u /* «cazar bosque» */
+#define GALSIM_ERRAND_TEXT_NO 2u      /* what `person` would surely answer («Soy muy joven para eso»); 0 if she may go */
+size_t galsim_game_errand_text(const galsim_game* game, uint32_t what, uint32_t errand, uint32_t person, char* out, size_t capacity);
+
+/*
  * The decision cards (decision 0098, interfaz-decidir.md §4, ADR 0099): what the
  * game asks the player now, one decision a card, in the order of the queue (the
  * first is the open one; at most 3 in sight, the rest «y N más»). A card is a

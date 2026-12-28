@@ -26,6 +26,9 @@ public:
 	// What a button orders ("zona pasto la vega del rio").
 	TFunction<void(const FString&)> Send;
 
+	// An errand was asked: its card comes in the place of this sheet.
+	TFunction<void()> Asks;
+
 	// Each frame while the zones are on the ground; Site -1 none, bChosen with its buttons.
 	void Refresh(const FGalSimSnapshotPtr& Snapshot, int32 Site, bool bChosen);
 
@@ -68,4 +71,6 @@ private:
 	bool bShownChosen = false;
 	int32 Offering = -1;
 	int32 ShownOffering = -1;
+	int32 Days = 3; // of the errand to ask
+	int32 ShownDays = 3;
 };

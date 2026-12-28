@@ -85,6 +85,8 @@ private:
 	void PublishSites(FGalSimSnapshot& Snapshot);
 	void PublishZones(FGalSimSnapshot& Snapshot);
 	FString ZoneText(uint32 What, uint32 Index);
+	FString ErrandText(uint32 What, uint32 Errand, uint32 Person);
+	void ReadErrands();
 	void PublishThefts(FGalSimSnapshot& Snapshot);
 	void PublishCards(FGalSimSnapshot& Snapshot);
 	FString CardText(uint64 Key, uint32 What, uint32 Index);
@@ -147,6 +149,8 @@ private:
 	TArray<FString> PlaceNames;
 	TArray<FName> PlaceIds;
 	TArray<FGalSimProposal> Catalogue; // worker thread only: read once
+	TArray<uint32> ErrandCodes;        // worker thread only: read once, like Errands
+	TArray<FGalSimErrand> Errands;
 	FGalSimSnapshotPtr Latest;
 	FString ErrorMessage;
 	FString StopReason; // guarded by Mutex

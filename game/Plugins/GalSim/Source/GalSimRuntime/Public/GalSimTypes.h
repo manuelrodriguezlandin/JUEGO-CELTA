@@ -1229,6 +1229,10 @@ struct GALSIMRUNTIME_API FGalSimSheet
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FString> Lines;
+
+	// A person: what she would surely answer to each errand of FGalSimZonesView::Errands (empty: she may go).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> ErrandNo;
 };
 
 // Block 5 (Una vida): a card of "Quien eres" ("elegir <n>", n = index + 1).
@@ -1513,6 +1517,23 @@ struct GALSIMRUNTIME_API FGalSimZone
 };
 
 // The zones of El comun with the text's words, to paint and mark them on the ground (in Una vida, only SiteNames).
+// An errand that can be asked (galsim_game_errands): «encargo <person> <Command> <days>» to somebody, or
+// «encargo <Command> <days>» for the card of whom to ask.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimErrand
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name; // «Cazar en el bosque»
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Command; // «cazar bosque»
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Sites; // the sites of its place
+};
+
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimZonesView
 {
@@ -1541,6 +1562,9 @@ struct GALSIMRUNTIME_API FGalSimZonesView
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FString> HouseNames;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimErrand> Errands; // the same every day
 };
 
 // A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
@@ -1592,6 +1616,13 @@ enum class EGalSimCardSource : uint8
 	Food = 9,      // a house the food does not reach the harvest (Subject: the household id)
 	Seed = 10,     // a house without the seed of a crop
 	LifeLend = 11, // Una vida: they ask your house for food (not published: LethesLifeWidget has its buttons)
+	Theft = 12,      // tonight's theft: do you go after them? (Subject: the house robbed)
+	TheftMet = 13,   // if they are caught and stand
+	TheftDrop = 14,  // if they drop the cattle
+	ErrandNo = 15,   // the «no» to an errand (Subject: the person)
+	FieldNo = 16,    // the «no» to a field (Subject: the zone)
+	ErrandAsk = 17,  // whom to ask an errand (opened by a click on a site, FGalSimErrand)
+	ErrandList = 18, // «Otra persona»: the list, in steps
 };
 
 UENUM(BlueprintType)

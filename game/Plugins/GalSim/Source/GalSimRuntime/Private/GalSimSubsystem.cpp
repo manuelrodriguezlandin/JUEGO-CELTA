@@ -235,6 +235,12 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 		}
 		Snapshot = Latest;
 		bHeldByCard = Snapshot->Cards.bStops && !bCardsRunAlone && !bLifeMode && !bLed;
+		// A theft is of tonight and is answered tonight: its card holds the clock with the night already down.
+		bNightCard = bHeldByCard && Snapshot->Cards.Cards.ContainsByPredicate([](const FGalSimCard& One) { return One.bStops && One.Source == EGalSimCardSource::Theft; });
+		if (bNewDay && bNightCard)
+		{
+			GoToNight();
+		}
 		if (bNewDay)
 		{
 			OnDayAdvanced.Broadcast(Snapshot->Date.DaysElapsed);
@@ -250,6 +256,10 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			SpeedMode = EGalSimSpeed::Paused;
 			bPaused = true;
 			Accumulator = 0.0;
+			if (bNightCard)
+			{
+				GoToNight();
+			}
 			UE_LOG(LogGalSim, Log, TEXT("galsim: hasta el proximo aviso, parada el dia %d: %s"),
 				Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1, *StopReason);
 			OnStoppedAtWarning.Broadcast(Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1);
@@ -278,6 +288,11 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 	{
 		Accumulator = SecondsPerDay;
 	}
+}
+
+void UGalSimSubsystem::GoToNight()
+{
+	Accumulator = static_cast<double>(SecondsPerDay) * (1.0 - static_cast<double>(GetNightShare()) * 0.98);
 }
 
 FGalSimDate UGalSimSubsystem::GetDate() const

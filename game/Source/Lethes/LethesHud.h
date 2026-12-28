@@ -104,6 +104,8 @@ private:
 	// The tour of the interface for the tests of the PC (-LethesRecorrido=castro+zonas+persona:18+clic:18+rueda;
 	// tools/unreal/primera.ps1 -Recorrido): a step every few seconds, each with its screenshot ui_<n>_<step>.png.
 	void Tour(double Now);
+	void Film();
+	void Say(const FString& Words);
 	ALethesCameraPawn* CameraPawn() const;
 	bool WhereIs(EGalSimSheet Kind, int32 Id, FVector& OutLocation) const;
 
@@ -148,6 +150,7 @@ private:
 	FVector2D LastClickAtPixel = FVector2D::ZeroVector;
 	int32 LastClickPerson = 0;
 	bool bWasLife = false;
+	bool bWasHeld = false; // by a card that stops the time
 	bool bMapOpen = false;
 	int32 MapView = -1; // the view it was opened in: another one closes it
 	int32 LastLed = 0;
@@ -158,5 +161,8 @@ private:
 	int32 TourStep = -1; // the step shown; -1 before the first
 	double TourNextAt = -1.0;
 	bool bTourShot = true;
+	bool bTourWaits = false;
+	int32 FilmFrame = -1; // the next one to write; 0 no film, -1 not read yet
+	TSharedPtr<class SWidget> NoteWidget;
 	TArray<FGalSimSheetKey> Watching;
 };

@@ -273,8 +273,9 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 	// The hut stands on its plot with the plot's own small shift and door (the preview huts of the editor
 	// have the same ones, terreno_horneado.py). Door: 0 is "none given" (every work the core opens itself):
 	// LethesHuts::DoorYaw; otherwise the bearing of order 400, clockwise from the north.
-	if (!bPlaced)
+	if (!bPlaced || !PlacedCm.Equals(Work.PositionCm, 1.0))
 	{
+		PlacedCm = Work.PositionCm; // order 404 moves a hut just begun to another plot
 		const FTransform Pose = PlotPose(GetWorld(), Places, Work.PositionCm, Work.DoorDegrees, GetActorLocation().Z, this);
 		const FVector Where = Pose.GetLocation();
 		SetActorLocationAndRotation(Where, Pose.GetRotation());
