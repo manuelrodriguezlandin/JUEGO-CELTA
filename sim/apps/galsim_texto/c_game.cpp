@@ -1054,7 +1054,8 @@ uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t c
         for (std::size_t k = 0; k < card.options; ++k) {
             const TextGame::CardOption& o = c.options[k];
             card.option[k].flags = static_cast<uint8_t>((o.is_default ? GALSIM_OPTION_DEFAULT : 0U) |
-                                                        (o.possible ? GALSIM_OPTION_POSSIBLE : 0U) | (o.opens ? GALSIM_OPTION_OPENS : 0U));
+                                                        (o.possible ? GALSIM_OPTION_POSSIBLE : 0U) | (o.opens ? GALSIM_OPTION_OPENS : 0U) |
+                                                        (o.insist.empty() ? 0U : GALSIM_OPTION_INSIST) | (o.chips.empty() ? 0U : GALSIM_OPTION_CHIPS));
             card.option[k].reason = o.reason;
         }
         out[i] = card;
@@ -1068,7 +1069,8 @@ size_t galsim_game_card_text(const galsim_game* game, uint64_t key, uint32_t wha
     if (what == GALSIM_CARD_TEXT_LABEL) {
         static constexpr std::uint8_t kLabels[] = {galsim::card_phrase::kIfNot, galsim::card_phrase::kDefault, galsim::card_phrase::kWhy,
                                                    galsim::card_phrase::kStops, galsim::card_phrase::kRuns,    galsim::card_phrase::kTodo,
-                                                   galsim::card_phrase::kCannot, galsim::card_phrase::kQueueMore};
+                                                   galsim::card_phrase::kCannot, galsim::card_phrase::kQueueMore,
+                                                   galsim::card_phrase::kInsist, galsim::card_phrase::kInsistThen};
         if (index >= std::size(kLabels) || t.card_data() == nullptr) return 0;
         return copy_text(t.card_data()->phrase(kLabels[index]), out, capacity);
     }
@@ -1089,6 +1091,11 @@ size_t galsim_game_card_text(const galsim_game* game, uint64_t key, uint32_t wha
         case GALSIM_CARD_TEXT_WHY_NOT: return index < c.options.size() ? copy_text(c.options[index].why_not, out, capacity) : 0;
         case GALSIM_CARD_TEXT_IF_NOT: return copy_text(c.if_not, out, capacity);
         case GALSIM_CARD_TEXT_WHY: return copy_text(without_newline(c.why), out, capacity);
+        case GALSIM_CARD_TEXT_OPTION_CHIP: {
+            const std::size_t k = index / GALSIM_CARD_CHIPS;
+            const std::size_t chip = index % GALSIM_CARD_CHIPS;
+            return k < c.options.size() && chip < c.options[k].chips.size() ? copy_text(c.options[k].chips[chip].text, out, capacity) : 0;
+        }
         default: return 0;
     }
 }
@@ -1111,6 +1118,14 @@ int galsim_game_choose(galsim_game* game, uint64_t key, uint32_t option) {
     if (option >= GALSIM_CARD_OPTIONS) return 0;
     // The text's own command for a card of the queue: the same path as typing it (galsim_game_execute).
     const std::string line = "tarjeta " + std::to_string(key) + " " + std::to_string(option + 1U);
+    galsim_game_execute(game, line.c_str());
+    return game->game->last_choice_ok() ? 1 : 0;
+}
+
+int galsim_game_choose_insist(galsim_game* game, uint64_t key, uint32_t option) {
+    if (game == nullptr) return -1;
+    if (option >= GALSIM_CARD_OPTIONS) return 0;
+    const std::string line = "tarjeta " + std::to_string(key) + " " + std::to_string(option + 1U) + " insistir";
     galsim_game_execute(game, line.c_str());
     return game->game->last_choice_ok() ? 1 : 0;
 }

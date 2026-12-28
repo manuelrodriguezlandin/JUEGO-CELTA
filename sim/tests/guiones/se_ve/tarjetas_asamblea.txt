@@ -1,0 +1,19 @@
+# ADR 0099, segunda parte (decisión 0098; P1804, P1816; Iria T2.1–T2.20): la víspera, una tarjeta por propuesta con el sondeo en las fichas,
+# «porque» con el sondeo casa por casa, «Insistir» dentro de la opción, lo que se pone para fuera en pasos (el vecino y cuánto, con «Volver»)
+# y, tras la asamblea, «no salió» con «Imponerla» en gris (sin «Mandas»).
+# Día 0: las cabañas como harían, ver propuestas, el techo «campo primero» (sale aplazado), lo demás como harían, y un regalo grande a Meira.
+1
+1
+porque
+3
+1
+1
+2
+1
+4
+1
+1
+3
+dia
+1
+porque

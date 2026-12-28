@@ -564,11 +564,606 @@
       "nota": "Un número que no es ninguna opción de la tarjeta. Antía; [→ IRIA]"
     },
     {
+      "id": "asamblea_sondeo",
+      "tipo": "frase",
+      "texto": "sí {a} · no {c} · dudan {d}",
+      "certeza": "equilibrio",
+      "nota": "P1804: el sondeo en la ficha (casas a favor, en contra y que dudan; «dudan» cuenta también las que no te dicen nada, P99). Corta por TJ1 (P1818). Antía, [→ IRIA]"
+    },
+    {
+      "id": "insistir",
+      "tipo": "frase",
+      "texto": "Insistir",
+      "certeza": "equilibrio",
+      "nota": "Iria T2 forma común"
+    },
+    {
+      "id": "insistir_que",
+      "tipo": "frase",
+      "texto": "más peso; los que se oponen te escucharán menos",
+      "certeza": "equilibrio",
+      "nota": "Iria T2 forma común"
+    },
+    {
+      "id": "insistir_pista",
+      "tipo": "frase",
+      "texto": "{verbo} ({que}): {ordenes}.",
+      "certeza": "equilibrio",
+      "nota": "Solo en galsim_texto (en Unreal, el enlace dentro del botón). Antía"
+    },
+    {
+      "id": "sin_insistir",
+      "tipo": "frase",
+      "texto": "En esa no hace falta insistir.",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "volver",
+      "tipo": "frase",
+      "texto": "Vuelves a la tarjeta de antes.",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "paso_volver",
+      "tipo": "frase",
+      "texto": "Volver",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5b"
+    },
+    {
+      "id": "paso_volver_que",
+      "tipo": "frase",
+      "texto": "sin llevarla",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5b («a la propuesta, sin vecino»), corta por TJ1. Antía, [→ IRIA]"
+    },
+    {
+      "id": "paso_si_no",
+      "tipo": "frase",
+      "texto": "no se lleva la propuesta.",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5b"
+    },
+    {
+      "id": "paso_mas",
+      "tipo": "frase",
+      "texto": "Ver más",
+      "certeza": "equilibrio",
+      "nota": "P1816 («Otra obra ▸»). Antía, [→ IRIA]"
+    },
+    {
+      "id": "paso_mas_que",
+      "tipo": "frase",
+      "texto": "los que no caben aquí",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_titulo",
+      "tipo": "frase",
+      "texto": "¿Cuántos tramos?",
+      "certeza": "equilibrio",
+      "nota": "P1816, Iria T2.13 [→ Roi]. Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_situacion",
+      "tipo": "frase",
+      "texto": "{obra}: uno o dos tramos este invierno.",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_uno",
+      "tipo": "frase",
+      "texto": "Un tramo",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_uno_que",
+      "tipo": "frase",
+      "texto": "la mitad de jornadas",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_dos",
+      "tipo": "frase",
+      "texto": "Dos tramos",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "obra_dos_que",
+      "tipo": "frase",
+      "texto": "el doble de jornadas",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "monte_titulo",
+      "tipo": "frase",
+      "texto": "¿Qué monte?",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "monte_situacion",
+      "tipo": "frase",
+      "texto": "El que compartís con el castro viejo.",
+      "certeza": "equilibrio",
+      "nota": "Antía, [→ IRIA]"
+    },
+    {
+      "id": "monte_no_toca",
+      "tipo": "frase",
+      "texto": "este año les toca a los del castro viejo",
+      "certeza": "equilibrio",
+      "nota": "«Este año les toca quemar a los del castro viejo» (texto)"
+    },
+    {
+      "id": "vecino_titulo",
+      "tipo": "frase",
+      "texto": "¿A qué vecinos?",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5b"
+    },
+    {
+      "id": "vecino_situacion",
+      "tipo": "frase",
+      "texto": "Cada vecino dice cómo andáis con ellos.",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5b (en el texto, la ficha es «postura»)"
+    },
+    {
+      "id": "fuera_ahora_no",
+      "tipo": "frase",
+      "texto": "solo después de la siega",
+      "certeza": "equilibrio",
+      "nota": "«Ahora no hay de dónde. Después de la siega, sí.» (Iria §19.16), corto por TJ1. Antía, [→ IRIA]"
+    },
+    {
+      "id": "cuanto_titulo",
+      "tipo": "frase",
+      "texto": "¿Cuánto se da?",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "cuanto_situacion",
+      "tipo": "frase",
+      "texto": "Lo pone cada casa de lo que le sobra.",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c, recortada por TJ1 (P1818: se recorta la situación)."
+    },
+    {
+      "id": "cuanto_poco",
+      "tipo": "frase",
+      "texto": "Dar poco",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "cuanto_algo",
+      "tipo": "frase",
+      "texto": "Dar algo más",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "cuanto_mucho",
+      "tipo": "frase",
+      "texto": "Dar mucho",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "cuanto_que",
+      "tipo": "frase",
+      "texto": "{kg} kilos de {cosa}",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "cuanto_mucho_que",
+      "tipo": "frase",
+      "texto": "{kg} kilos; pesa en las casas",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.5c"
+    },
+    {
+      "id": "no_salio_titulo",
+      "tipo": "frase",
+      "texto": "No salió la propuesta",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_situacion",
+      "tipo": "frase",
+      "texto": "«{propuesta}» no salió. Con «Mandas» puedes imponerla.",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_contra",
+      "tipo": "frase",
+      "texto": "en contra {n} de {m}",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_imponer",
+      "tipo": "frase",
+      "texto": "Imponerla",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_imponer_que",
+      "tipo": "frase",
+      "texto": "{n} de prestigio; te escucharán menos",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_dejar",
+      "tipo": "frase",
+      "texto": "Dejarlo",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_dejar_que",
+      "tipo": "frase",
+      "texto": "sigue lo de siempre",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_si_no",
+      "tipo": "frase",
+      "texto": "sigue lo de siempre.",
+      "certeza": "equilibrio",
+      "nota": "Iria T2.20"
+    },
+    {
+      "id": "no_salio_sin_mandas",
+      "tipo": "frase",
+      "texto": "solo con «Mandas»",
+      "certeza": "equilibrio",
+      "nota": "Breogán: en gris con su porqué. «Imponer solo con «Mandas»» (texto)"
+    },
+    {
+      "id": "no_salio_sin_prestigio",
+      "tipo": "frase",
+      "texto": "cuesta {n} y tienes {m}",
+      "certeza": "equilibrio",
+      "nota": "«Te falta prestigio: cuesta N y tienes M» (texto)"
+    },
+    {
+      "id": "no_salio_porque",
+      "tipo": "frase",
+      "texto": "Imponerla, solo con «Mandas»: cuesta {n} de prestigio y ahora tienes {m}.",
+      "certeza": "equilibrio",
+      "nota": "El «¿por qué?» de T2.20. Antía, [→ IRIA]"
+    },
+    {
+      "id": "comida_titulo",
+      "tipo": "frase",
+      "texto": "Los de {cabeza} no llegan",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1 dice «{casa} no llega» (6 palabras con «la casa de X»); este es el título de Roi, §4.3-4. Antía, [→ IRIA]"
+    },
+    {
+      "id": "comida_situacion",
+      "tipo": "frase",
+      "texto": "Está en escasez y {acaba}.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1 («se acaba {fecha}, antes de la siega»): {acaba} es la palabra de la despensa («se acaba a finales de julio», «se acaba justo antes de la siega»)"
+    },
+    {
+      "id": "comida_hambre",
+      "tipo": "frase",
+      "texto": "Ya pasan hambre, y {siega} es {fecha}.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1b"
+    },
+    {
+      "id": "comida_gente",
+      "tipo": "frase",
+      "texto": "{n} en casa",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_pedir",
+      "tipo": "frase",
+      "texto": "Pedir a {cabeza}",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_pedir_que",
+      "tipo": "frase",
+      "texto": "{n} días de comida; puede negarse",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1 (las 4 semanas de la orden × 7)"
+    },
+    {
+      "id": "comida_pedir_nadie",
+      "tipo": "frase",
+      "texto": "Pedir prestado",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1c"
+    },
+    {
+      "id": "comida_pedir_no",
+      "tipo": "frase",
+      "texto": "ninguna tiene por encima de lo justo",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1c"
+    },
+    {
+      "id": "comida_reserva",
+      "tipo": "frase",
+      "texto": "Abrir la reserva",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_reserva_que",
+      "tipo": "frase",
+      "texto": "cuesta {n} de prestigio",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_reserva_vacia",
+      "tipo": "frase",
+      "texto": "las demás no tienen nada apartado",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1d"
+    },
+    {
+      "id": "comida_reserva_falta",
+      "tipo": "frase",
+      "texto": "cuesta {n} de prestigio y no llega",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1d"
+    },
+    {
+      "id": "comida_esperar",
+      "tipo": "frase",
+      "texto": "Esperar",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_esperar_que",
+      "tipo": "frase",
+      "texto": "racionan y piden a sus parientes",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_esperar_solos",
+      "tipo": "frase",
+      "texto": "racionan y tiran de la bellota",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1e"
+    },
+    {
+      "id": "comida_si_no",
+      "tipo": "frase",
+      "texto": "racionan y piden a sus parientes.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1"
+    },
+    {
+      "id": "comida_si_no_solos",
+      "tipo": "frase",
+      "texto": "racionan y tiran de la bellota.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.1e"
+    },
+    {
+      "id": "comida_porque_pedir",
+      "tipo": "frase",
+      "texto": "Pedir a la casa de {cabeza}: «{orden}», hasta {n} días de comida. Puede decir que no.",
+      "certeza": "equilibrio",
+      "nota": "El «¿por qué?» de T3.1, en días (Iria §0.1, 4). Antía, [→ IRIA]"
+    },
+    {
+      "id": "comida_porque_reserva",
+      "tipo": "frase",
+      "texto": "Abrir lo apartado de las demás casas: «{orden}», cuesta {n} de prestigio; lo devolverá a la reserva.",
+      "certeza": "equilibrio",
+      "nota": "El «¿por qué?» de T3.1. Antía, [→ IRIA]"
+    },
+    {
+      "id": "semilla_titulo",
+      "tipo": "frase",
+      "texto": "Falta simiente de {cultivo}",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_situacion",
+      "tipo": "frase",
+      "texto": "A {casa} no le llega para sembrar. La de {cabeza} tiene de sobra.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_ficha",
+      "tipo": "frase",
+      "texto": "{cultivo}: {palabra}",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2 pedía «siembra: {fecha}»; la fecha de siembra aún no la dice el texto. Antía, [→ IRIA]"
+    },
+    {
+      "id": "semilla_pedir",
+      "tipo": "frase",
+      "texto": "Pedir a {cabeza}",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_pedir_que",
+      "tipo": "frase",
+      "texto": "simiente de {cultivo}; puede negarse",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_esperar",
+      "tipo": "frase",
+      "texto": "Esperar",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_esperar_que",
+      "tipo": "frase",
+      "texto": "piden a parientes; si no, siembran menos",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "semilla_si_no",
+      "tipo": "frase",
+      "texto": "piden a sus parientes; si no, siembran menos.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.2"
+    },
+    {
+      "id": "vida_pide_titulo",
+      "tipo": "frase",
+      "texto": "Os piden comida",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_situacion",
+      "tipo": "frase",
+      "texto": "{persona}, de {casa}: no llegan a la siega. Lo que deis, os lo deberán.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_ficha",
+      "tipo": "frase",
+      "texto": "vosotros: {palabra}",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_todo",
+      "tipo": "frase",
+      "texto": "Dárselo todo",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_todo_que",
+      "tipo": "frase",
+      "texto": "os lo deben; tenéis menos",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_mitad",
+      "tipo": "frase",
+      "texto": "Dar la mitad",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_mitad_que",
+      "tipo": "frase",
+      "texto": "os deben menos",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_no",
+      "tipo": "frase",
+      "texto": "No darle",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_no_que",
+      "tipo": "frase",
+      "texto": "se va sin nada",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "vida_pide_si_no",
+      "tipo": "frase",
+      "texto": "le dais la mitad.",
+      "certeza": "equilibrio",
+      "nota": "Iria T3.3"
+    },
+    {
+      "id": "mover_titulo",
+      "tipo": "frase",
+      "texto": "Ahí ya hay una cabaña",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
+      "id": "mover_situacion",
+      "tipo": "frase",
+      "texto": "En {sitio} empezó su cabaña {casa}. Empezaría de nuevo y aprovecharía la mitad de lo juntado.",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3, recortada por TJ1 (P1818)."
+    },
+    {
+      "id": "mover_dar",
+      "tipo": "frase",
+      "texto": "Dárselo igual",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
+      "id": "mover_dar_que",
+      "tipo": "frase",
+      "texto": "{casa} empieza en otro sitio",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
+      "id": "mover_otro",
+      "tipo": "frase",
+      "texto": "Mirar otro",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
+      "id": "mover_otro_que",
+      "tipo": "frase",
+      "texto": "nadie se mueve",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
+      "id": "mover_si_no",
+      "tipo": "frase",
+      "texto": "nadie se mueve.",
+      "certeza": "equilibrio",
+      "nota": "Iria T1.3"
+    },
+    {
       "id": "tarjeta_techo",
       "tipo": "propuesta",
       "propuesta": "techo",
       "titulo": "¿Techo o campo primero?",
-      "situacion": "Sin techo, frío para los pequeños; sin campo a tiempo, poca cosecha.",
+      "situacion": "Sin techo, frío; sin campo a tiempo, poca cosecha.",
       "si_no": "cabañas primero.",
       "opciones": [
         {
@@ -588,14 +1183,14 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.1."
+      "nota": "Iria, tarjetas-frases.md T2.1. Situación recortada por TJ1 (P1818)."
     },
     {
       "id": "tarjeta_siembra_primavera",
       "tipo": "propuesta",
       "propuesta": "siembra_primavera",
       "titulo": "Siembra de primavera",
-      "situacion": "Qué se siembra, o si se siembra menos por las cabañas.",
+      "situacion": "Qué se siembra este año.",
       "si_no": "la mezcla de siempre.",
       "opciones": [
         {
@@ -620,7 +1215,7 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.2."
+      "nota": "Iria, tarjetas-frases.md T2.2. Situación recortada por TJ1 (P1818)."
     },
     {
       "id": "tarjeta_racion",
@@ -757,7 +1352,7 @@
       "tipo": "propuesta",
       "propuesta": "siembra_invierno",
       "titulo": "Siembra de invierno",
-      "situacion": "Más campo, más trabajo y más simiente que no se come.",
+      "situacion": "Más campo es más trabajo y más simiente.",
       "si_no": "lo que pide cada casa.",
       "opciones": [
         {
@@ -782,7 +1377,7 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.10."
+      "nota": "Iria, tarjetas-frases.md T2.10. Situación recortada por TJ1 (P1818)."
     },
     {
       "id": "tarjeta_bellota",
@@ -811,7 +1406,7 @@
       "tipo": "propuesta",
       "propuesta": "ganado_invierno",
       "titulo": "Ganado que pasa el invierno",
-      "situacion": "Guardar más hace crecer los rebaños; sacrificar más da carne ahora.",
+      "situacion": "Guardar hace crecer los rebaños; sacrificar da carne ahora.",
       "si_no": "cada casa decide.",
       "opciones": [
         {
@@ -831,7 +1426,39 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.12."
+      "nota": "Iria, tarjetas-frases.md T2.12. Situación recortada por TJ1 (P1818)."
+    },
+    {
+      "id": "tarjeta_obra",
+      "tipo": "propuesta",
+      "propuesta": "obra",
+      "titulo": "La obra común del invierno",
+      "situacion": "Una obra para todos mientras el campo descansa.",
+      "si_no": "cada casa a lo suyo.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Alzar parapeto",
+          "consecuencia": "protege el recinto"
+        },
+        {
+          "id": "b",
+          "verbo": "Cavar fosas",
+          "consecuencia": "donde guardar el grano"
+        },
+        {
+          "id": "c",
+          "verbo": "Hacer cercado",
+          "consecuencia": "el ganado guardado de noche"
+        },
+        {
+          "id": "d",
+          "verbo": "Ninguna",
+          "consecuencia": "cada casa a lo suyo"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.13. Cada obra agrupa sus opciones de un tramo y dos (a1, a2…): los tramos van en el segundo paso (P1816)."
     },
     {
       "id": "tarjeta_roturar",
@@ -876,6 +1503,60 @@
       ],
       "certeza": "equilibrio",
       "nota": "Iria, tarjetas-frases.md T2.15. Una fiesta en el solsticio es [RECONSTRUCCIÓN]: la situación no dice «como es costumbre» ni le da nombre. «Celebrarlo» va sin los «dos días» de Iria: la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo. [→ IRIA]."
+    },
+    {
+      "id": "tarjeta_quema_compartida",
+      "tipo": "propuesta",
+      "propuesta": "quema_compartida",
+      "titulo": "Quemar el monte compartido",
+      "situacion": "El monte compartido con el castro viejo se cierra si no se quema.",
+      "si_no": "la costumbre.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Quemar",
+          "consecuencia": "el primer día bueno"
+        },
+        {
+          "id": "b",
+          "verbo": "No quemar",
+          "consecuencia": "este año no; se cierra"
+        },
+        {
+          "id": "c",
+          "verbo": "La costumbre",
+          "consecuencia": "el año que os toca"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.16. Con un monte compartido, el segundo paso dice cuál (P1816)."
+    },
+    {
+      "id": "tarjeta_para_fuera",
+      "tipo": "propuesta",
+      "propuesta": "para_fuera",
+      "titulo": "Algo para unos vecinos",
+      "situacion": "Un regalo o un convite pueden acercaros a unos vecinos.",
+      "si_no": "no se da nada fuera.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Hacer un regalo",
+          "consecuencia": "puede bajar su recelo; no obliga"
+        },
+        {
+          "id": "b",
+          "verbo": "Convidarlos",
+          "consecuencia": "tras la siega, para acercarlos"
+        },
+        {
+          "id": "c",
+          "verbo": "No dar nada",
+          "consecuencia": "nada sale fuera"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.5; el vecino (T2.5b) y cuánto (T2.5c), en pasos (P1816). Situación recortada por TJ1 (P1818)."
     }
   ]
 }

@@ -14,7 +14,8 @@
 //   TJ9  the card never says more than its «¿Por qué?» (Iria's condition in 0098): every name and
 //        every figure of its situation, consequences and «si no decides» are in the long text
 //
-//   galsim_card_criteria [--semillas N] [--dias D] [--comprobar]
+//   galsim_card_criteria [--semillas N] [--dias D] [--volcado] [--comprobar]
+// --volcado writes each distinct card once (its words and title, then the card as galsim_texto shows it).
 // Output in Spanish (the director reads it). Exit 1 with --comprobar if a criterion fails.
 
 #include <algorithm>
@@ -127,6 +128,8 @@ struct Tally {
     std::size_t said_more = 0;
     std::vector<std::string> examples;
     std::map<std::pair<std::uint64_t, int>, std::size_t> stops_season;  // (seed, year*4+season) -> stopping cards
+    bool dump = false;
+    std::set<std::string> dumped;
 };
 
 void note(Tally& t, std::string text) {
@@ -159,6 +162,16 @@ void check_queue(const TextGame& game, const std::vector<std::byte>& bytes, std:
         ++t.cards;
         const std::size_t words = game.card_words(c);
         t.words.push_back(words);
+        if (t.dump) std::cout << "#W " << words << " " << static_cast<int>(c.source) << " " << c.title << "\n";
+        if (t.dump && t.dumped.insert(c.title + "|" + c.situation + "|" + std::to_string(words)).second) {
+            std::cout << "## " << words << " · " << c.title << "\n" << c.situation << "\n";
+            for (const TextGame::CardChip& chip : c.chips) std::cout << "  [" << chip.text << "]";
+            std::cout << "\n";
+            for (const TextGame::CardOption& o : c.options) {
+                std::cout << "  - " << o.verb << ": " << o.then << (o.is_default ? " (·)" : "") << (o.possible ? "" : " (gris: " + o.why_not + ")") << "\n";
+            }
+            std::cout << "  Si no decides: " << c.if_not << "\n";
+        }
         if (words > 60) {
             ++t.over_60;
             note(t, "TJ1 " + std::to_string(words) + " palabras: " + where_of(seed, game, c));
@@ -236,7 +249,12 @@ int main(int argc, char** argv) {
     std::uint64_t seeds = 20;
     std::int64_t days = galsim::kDaysPerYear;
     bool judge = false;
+    bool dump = false;
     for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--volcado") == 0) {
+            dump = true;
+            continue;
+        }
         if (std::strcmp(argv[i], "--comprobar") == 0) {
             judge = true;
         } else if (std::strcmp(argv[i], "--semillas") == 0 && i + 1 < argc) {
@@ -244,11 +262,12 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--dias") == 0 && i + 1 < argc) {
             days = std::strtoll(argv[++i], nullptr, 10);
         } else {
-            std::cerr << "Uso: galsim_card_criteria [--semillas N] [--dias D] [--comprobar]\n";
+            std::cerr << "Uso: galsim_card_criteria [--semillas N] [--dias D] [--volcado] [--comprobar]\n";
             return 2;
         }
     }
     Tally t;
+    t.dump = dump;
     std::size_t intro_max = 0;
     std::size_t intro_before_min = 1u << 30;
     std::size_t intro_42 = 0;

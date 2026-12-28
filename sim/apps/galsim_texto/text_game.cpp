@@ -478,6 +478,14 @@ std::vector<std::byte> TextGame::save() const {
     out.i64(report_from_);
     out.u32(static_cast<std::uint32_t>(report_shown_before_.size()));
     for (const std::uint8_t a : report_shown_before_) out.u8(a);
+    // Version 8 (ADR 0099): what was chosen on the cards today (presentation, out of the world's save and hash).
+    out.u32(static_cast<std::uint32_t>(cards_done_.size()));
+    for (const std::uint64_t k : cards_done_) out.u64(k);
+    out.u32(static_cast<std::uint32_t>(cards_open_.size()));
+    for (const CardOpen& o : cards_open_) {
+        out.u64(o.key);
+        out.u32(o.arg);
+    }
     out.u64(checksum(out.bytes()));
     return out.take();
 }
@@ -590,6 +598,28 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         }
         for (std::uint32_t i = 0; i < shown && in.ok(); ++i) shown_before.push_back(in.u8());
     }
+    std::vector<std::uint64_t> cards_done;
+    std::vector<CardOpen> cards_open;
+    if (version >= 8) {
+        constexpr std::uint32_t kMaxChosen = 1024;
+        const std::uint32_t done = in.u32();
+        if (!in.ok() || done > kMaxChosen) {
+            error = kDamaged;
+            return nullptr;
+        }
+        for (std::uint32_t i = 0; i < done && in.ok(); ++i) cards_done.push_back(in.u64());
+        const std::uint32_t open = in.u32();
+        if (!in.ok() || open > kMaxChosen) {
+            error = kDamaged;
+            return nullptr;
+        }
+        for (std::uint32_t i = 0; i < open && in.ok(); ++i) {
+            CardOpen o;
+            o.key = in.u64();
+            o.arg = in.u32();
+            cards_open.push_back(o);
+        }
+    }
     if (!in.ok() || !in.at_end() || core.empty() || loaded.founding.group_size == 0 ||
         loaded.founding.mother_size <= loaded.founding.group_size || loaded.founding.mother_size > 100000 ||
         loaded.founding.history_years < 1 || loaded.founding.history_years > 200 || mother == castro) {
@@ -684,6 +714,8 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     // Kept as read, so that saving a loaded game gives the same bytes.
     game->report_from_ = report_from;
     game->report_shown_before_ = shown_before;
+    game->cards_done_ = std::move(cards_done);  // version 8: what was chosen on the cards today
+    game->cards_open_ = std::move(cards_open);
     if (report_from >= start_day && report_from <= game->world_.days_elapsed() && !game->vida()) {
         game->reported_until_ = report_from - 1;
         game->today_shown_ = std::move(shown_before);
@@ -2067,7 +2099,16 @@ void TextGame::report(std::ostream& final_out) {
     show_raid_stop(out);   // P1532: a party went to their castro
     mark(ReportPart::kTheft);
     parts.text = std::move(out).str();
-    final_out << parts.text;
+    // ADR 0099, second part: in the card view, the eve's houses, norms and menu fold behind
+    // «parte» and the cards («porque»), and the queue is printed after the stops of the day.
+    if (card_shows_after_report()) {
+        const std::size_t news_end = parts.ends[static_cast<std::size_t>(ReportPart::kNews)];
+        const std::size_t eve = parts.ends[static_cast<std::size_t>(ReportPart::kEve)];
+        final_out << parts.text.substr(0, news_end) << parts.text.substr(eve);
+        show_card_queue(final_out, false);
+    } else {
+        final_out << parts.text;
+    }
     last_report_ = std::move(parts);
     ++reports_;
 }
@@ -3983,6 +4024,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     const std::span<const std::string_view> rest = std::span<const std::string_view>(words).subspan(1);
 
     // Una vida: only the person's commands, or choosing who she is (ADR 0053, 0054 §18b).
+    // ADR 0099 (T3.3): a card of Una vida is chosen by its key, as galsim_game_choose writes it.
+    if (vida() && led_ != kNobody && (command == "tarjeta" || command == "tarjetas")) {
+        card_command(command, rest, out);
+        return true;
+    }
     if (vida() && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
         command != "salir") {
         if (led_ == kNobody) return execute_choose(command, rest, out);

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -200,4 +201,129 @@ TEST_CASE("Tarjetas: el cargador de data/tarjetas.json rechaza lo que el validad
     CHECK(!parse(R"({"esquema": "tarjetas", "registros": [{"id": "nueva", "tipo": "frase", "texto": "x"}]})"));
     CHECK(!parse(R"({"esquema": "tarjetas", "registros": [{"id": "pista", "tipo": "frase", "texto": ""}]})"));
     CHECK(!parse(R"({"esquema": "tarjetas", "registros": [{"id": "t", "tipo": "propuesta", "propuesta": "techo", "titulo": "a", "situacion": "b", "si_no": "c", "opciones": []}]})"));
+}
+
+namespace {
+
+// The card of the queue from `source` (and `subject`, if not 0), copied (the queue is rebuilt each time); none: nullopt.
+std::optional<text::TextGame::Card> find_card(const std::vector<text::TextGame::Card>& queue, std::uint8_t source, std::uint32_t subject = 0) {
+    for (const text::TextGame::Card& c : queue) {
+        if (c.source == source && (subject == 0 || c.subject == subject)) return c;
+    }
+    return std::nullopt;
+}
+
+}  // namespace
+
+TEST_CASE("Tarjetas de la asamblea: el sondeo en las fichas, insistir y los pasos dan la misma huella que escribir (ADR 0099)") {
+    // Day 0 of seed 42: the huts as they would do, «Ver propuestas», the roof «campo primero» insisting
+    // and the gift to the first neighbour, the largest size (two steps, P1816).
+    std::unique_ptr<text::TextGame> cards = make(true);
+    std::ostringstream out;
+    cards->intro(out);
+    REQUIRE(cards->execute("1", out));  // the huts: as they would do
+    REQUIRE(cards->execute("1", out));  // Ver propuestas
+    std::vector<text::TextGame::Card> queue = cards->cards();
+    REQUIRE(!queue.empty());
+    const text::TextGame::Card roof = queue[0];
+    REQUIRE(roof.source == text::card_source::kProposal);
+    REQUIRE(roof.options.size() == 3);
+    // P1804: the probe of each option in its chips, without asking; the card's are those of its first option.
+    CHECK(roof.chips.size() == 2);
+    CHECK(!roof.options[1].chips.empty());
+    CHECK(roof.chips.front().text == roof.options[1].chips.front().text);
+    CHECK(roof.why.find("SONDEO") != std::string::npos);
+    CHECK(roof.options[0].is_default);
+    CHECK(roof.options[0].command.empty());
+    REQUIRE(!roof.options[2].insist.empty());
+    std::vector<std::string> typed;
+    typed.push_back(roof.options[2].insist);
+    REQUIRE(cards->execute("3 insistir", out));
+    CHECK(cards->last_choice_ok());
+    // An option without «Insistir» fails cleanly.
+    std::ostringstream no;
+    CHECK(!cards->choose_card(roof.key, 1, no, true));
+    // The gift: «Hacer un regalo» opens the neighbours, a neighbour the sizes; «Volver» goes back one step.
+    queue = cards->cards();
+    const std::optional<text::TextGame::Card> give = find_card(queue, text::card_source::kProposal, order_kind::kGiveOut);
+    REQUIRE(give != std::nullopt);
+    REQUIRE(give->options[0].opens);
+    const std::uint64_t give_key = give->key;
+    REQUIRE(cards->choose_card(give_key, 1, out));
+    queue = cards->cards();
+    std::optional<text::TextGame::Card> who = find_card(queue, text::card_source::kStep, order_kind::kGiveOut);
+    REQUIRE(who != std::nullopt);
+    CHECK(find_card(queue, text::card_source::kProposal, order_kind::kGiveOut) == std::nullopt);
+    std::size_t back = 0;
+    for (std::size_t k = 0; k < who->options.size(); ++k) back = who->options[k].is_default ? k + 1 : back;
+    REQUIRE(back != 0);
+    REQUIRE(cards->choose_card(who->key, back, out));
+    queue = cards->cards();
+    CHECK(find_card(queue, text::card_source::kProposal, order_kind::kGiveOut) != std::nullopt);
+    REQUIRE(cards->choose_card(give_key, 1, out));
+    who = find_card(cards->cards(), text::card_source::kStep, order_kind::kGiveOut);
+    REQUIRE(who != std::nullopt);
+    REQUIRE(cards->choose_card(who->key, 1, out));  // the first neighbour
+    queue = cards->cards();
+    const std::optional<text::TextGame::Card> how = find_card(queue, text::card_source::kStep, order_kind::kGiveOut);
+    REQUIRE(how != std::nullopt);
+    REQUIRE(how->key != who->key);
+    REQUIRE(how->options.size() == 4);
+    REQUIRE(how->options[2].possible);
+    typed.push_back(how->options[2].command);
+    REQUIRE(cards->choose_card(how->key, 3, out));
+    CHECK(find_card(cards->cards(), text::card_source::kStep, order_kind::kGiveOut) == std::nullopt);
+    REQUIRE(cards->recorded().size() == 2);
+
+    std::unique_ptr<text::TextGame> written = make(false);
+    std::ostringstream sink;
+    written->intro(sink);
+    for (const std::string& line : typed) written->execute(line, sink);
+    REQUIRE(written->recorded().size() == 2);
+    for (std::size_t i = 0; i < 2; ++i) {
+        CHECK(cards->recorded()[i].kind == written->recorded()[i].kind);
+        CHECK(cards->recorded()[i].params == written->recorded()[i].params);
+    }
+    CHECK(cards->recorded()[0].params[kOrderParams - 1] == 1);  // insisting
+    CHECK(hash_after(*cards, {}) == hash_after(*written, {}));
+}
+
+TEST_CASE("Tarjetas: «no salió» con «Imponerla» en gris sin «Mandas» (T2.20)") {
+    std::unique_ptr<text::TextGame> game = make(true);
+    std::ostringstream out;
+    game->intro(out);
+    play(*game, {"1", "1", "proponer techo c", "dia"});
+    const std::vector<text::TextGame::Card> queue = game->cards();
+    const std::optional<text::TextGame::Card> lost = find_card(queue, text::card_source::kNotPassed);
+    REQUIRE(lost != std::nullopt);
+    REQUIRE(lost->options.size() == 2);
+    CHECK(!lost->options[0].possible);
+    CHECK(lost->options[0].reason == text::card_reason::kNoRank);
+    CHECK(lost->options[0].command.rfind("imponer ", 0) == 0);
+    CHECK(lost->options[1].is_default);
+    CHECK(lost->why.find("Mandas") != std::string::npos);
+    const std::size_t orders = game->recorded().size();
+    std::ostringstream grey;
+    CHECK(!game->choose_card(lost->key, 1, grey));
+    CHECK(game->recorded().size() == orders);
+    CHECK(game->choose_card(lost->key, 2, grey));
+    CHECK(find_card(game->cards(), text::card_source::kNotPassed, lost->subject) == std::nullopt);
+}
+
+TEST_CASE("Tarjetas: lo elegido hoy sigue tras guardar y cargar a mitad del día (sobre versión 8)") {
+    std::unique_ptr<text::TextGame> game = make(true);
+    std::ostringstream out;
+    game->intro(out);
+    play(*game, {"1", "1"});  // the huts left to the houses; the assembly's proposals open
+    const std::vector<text::TextGame::Card> before = game->cards();
+    REQUIRE(!before.empty());
+    REQUIRE(before[0].source == text::card_source::kProposal);
+    std::string error;
+    std::unique_ptr<text::TextGame> loaded = text::TextGame::load(card_options(true), game->save(), error);
+    REQUIRE_MESSAGE(loaded != nullptr, error);
+    const std::vector<text::TextGame::Card> after = loaded->cards();
+    REQUIRE(after.size() == before.size());
+    for (std::size_t i = 0; i < after.size(); ++i) CHECK(after[i].key == before[i].key);
+    CHECK(find_card(after, text::card_source::kSites) == std::nullopt);
+    CHECK(loaded->world().state_hash() == game->world().state_hash());
 }

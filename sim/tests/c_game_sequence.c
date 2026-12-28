@@ -381,11 +381,13 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
     }
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, items, line, TEXT_MAX) == 0u);
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_IF_NOT, line, TEXT_MAX) > 0u);
+    EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_INSIST_THEN, line, TEXT_MAX) > 0u);
+    EXPECT(galsim_game_choose_insist(NULL, 0u, 0u) == -1);
     for (i = 0; i < count && i < 16u; ++i) {
         uint32_t defaults = 0;
         EXPECT(cards[i].options >= 2u && cards[i].options <= GALSIM_CARD_OPTIONS && cards[i].chips <= GALSIM_CARD_CHIPS);
         EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (i < 3u));
-        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_ASSEMBLY);
+        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_LIFE_LEND);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_TITLE, 0u, line, TEXT_MAX) > 0u);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, other, TEXT_MAX) > 0u);
@@ -404,6 +406,10 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
             /* A grey button says why; one that can, nothing. */
             EXPECT((galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY_NOT, k, NULL, 0) > 0u) ==
                    ((flags & GALSIM_OPTION_POSSIBLE) == 0u));
+            /* P1804: the probe of an option in its own chips; «Insistir» only on one that can. */
+            EXPECT((galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_OPTION_CHIP, k * GALSIM_CARD_CHIPS, NULL, 0) > 0u) ==
+                   ((flags & GALSIM_OPTION_CHIPS) != 0u));
+            if ((flags & GALSIM_OPTION_INSIST) != 0u) EXPECT((flags & GALSIM_OPTION_POSSIBLE) != 0u);
         }
         EXPECT(defaults == 1u);
     }
