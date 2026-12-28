@@ -490,6 +490,12 @@ inline constexpr std::uint32_t kOrphanArrives = 164;
 // host, value = arrival_value::provision (number, days of food, seed, full).
 inline constexpr std::uint32_t kArrivalProvision = 165;
 inline constexpr std::uint32_t kLastArrivalEvent = 169;
+// 180-189: the command by its results (decision 0105 74 b, ADR 0062; recorded
+// by the prestige). kResultJudged: subject = settlement, object = the
+// proposal's order (result_code::kProposal), the houses (kReserveSaved) or the
+// head of the house (kShareHard); value = result_value::pack (prestige.hpp).
+inline constexpr std::uint32_t kResultJudged = 180;
+inline constexpr std::uint32_t kLastResultEvent = 189;
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;
@@ -587,6 +593,18 @@ inline constexpr std::uint32_t kRaidFailed = 19;   // P1598: your 804 came back 
 // The people from outside (ADR 0091; recorded by the prestige system).
 inline constexpr std::uint32_t kTookIn = 20;      // the assembly gave a place with your word for: the house that took them in
 inline constexpr std::uint32_t kTurnedAway = 21;  // you spoke against and the kin house that brought them is blamed
+// Decision 0105 74 b (P1896-P1899; recorded by the prestige system). 30-39,
+// apart from the 22-29 that other lines may take.
+inline constexpr std::uint32_t kRight = 30;          // a proposal of yours went well: the houses that voted yes
+inline constexpr std::uint32_t kWrong = 31;          // it went badly: the houses that voted yes
+inline constexpr std::uint32_t kRightAfterAll = 32;  // «Tenías razón»: you insisted and it went well, the «no» houses at the next close
+inline constexpr std::uint32_t kIgnored = 33;        // you insisted and it went badly: the «no» houses (they were right)
+inline constexpr std::uint32_t kReserveSaved = 34;   // the hard year, fed by a reserve you proposed (106) or opened (901)
+inline constexpr std::uint32_t kShareHard = 35;      // your 900 kept the house out of hunger in the hard year
+inline constexpr std::uint32_t kTowardMiddle = 36;   // each close, 1 towards 50 from outside 40-60 (P1896)
+inline constexpr std::uint32_t kImprovement = 37;    // hook: a betterment you offered worked (prosperar)
+inline constexpr std::uint32_t kCopied = 38;         // hook: the house copied it
+inline constexpr std::uint32_t kMediatedPeace = 39;  // hook: a dispute you mediated ended in peace (the pleas)
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

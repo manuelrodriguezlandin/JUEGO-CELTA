@@ -344,6 +344,17 @@ std::string TextGame::debt_event_text(const Event& e) const {
             const std::optional<std::int64_t> day = loan_day(e.object, e.subject);
             const std::string what = day ? "lo de " + season_with_article(start_year, *day) + (season_of(date_from_days(start_year, *day).day_of_year) == Season::Spring ? " pasada" : " pasado")
                                          : std::string("lo que le prestó");
+            // Decision 0105 75 a (P1903, → Iria): without a bond the debt is claimed, could it pay or not.
+            bool no_bond = false;
+            for (const Debt& d : food_->debts()) {
+                const auto has = [](const std::vector<PersonId>& m, std::uint32_t id) { return std::find(m.begin(), m.end(), static_cast<PersonId>(id)) != m.end(); };
+                if (d.overdue && d.grade == 3 && has(d.borrower, e.subject) && has(d.lender, e.object)) no_bond = true;
+            }
+            if (no_bond) {
+                const std::string grain = day ? "el grano que le prestó " + season_with_article(start_year, *day) + (season_of(date_from_days(start_year, *day).day_of_year) == Season::Spring ? " pasada" : " pasado")
+                                              : std::string("el grano que le prestó");
+                return capital(casa(e.object)) + " reclama a " + de_la(e.subject) + " " + grain + ": no son parientes, y lo llevará a pleito.";
+            }
             return capital(casa(e.subject)) + " no ha devuelto a " + de_la(e.object) + " " + what + ", y tenía con qué.";
         }
         case event_kind::kDebtForgiven: {
@@ -524,8 +535,8 @@ void TextGame::debt_command(std::string_view command, std::span<const std::strin
     }
     const std::string name_a = larder_house_name(*a);
     const std::string name_b = larder_house_name(*b);
-    // P1281 (ADR 0080): only between kin houses (grade 1 or 2); the others trade.
-    if (lend && food_->house_bond(world_, a->members, b->members) == 0) {
+    // P1281 (ADR 0080): between kin houses; decision 0105 75 a: any house while lending without a bond is on.
+    if (lend && food_->lend_grade(world_, a->members, b->members) == 0) {
         out << "La casa de " << name_a << " y la de " << name_b << " no son parientes: entre ellas no se presta, se cambia.\n";
         return;
     }
@@ -898,8 +909,8 @@ void TextGame::life_debt_command(std::string_view command, std::span<const std::
         if (!list.empty()) out << tidy_commas(said_name(other_head) + ":") << " «" << lend_fill(list[turn % list.size()], "grano", 0, day) << "»\n";
     };
     if (ask) {
-        // P1281 (ADR 0080): only between kin; the others trade.
-        if (food_->house_bond(world_, mine->members, other->members) == 0) {
+        // P1281 (ADR 0080): between kin; decision 0105 75 a: any house while lending without a bond is on.
+        if (food_->lend_grade(world_, mine->members, other->members) == 0) {
             out << "La casa de " << name << " no es pariente de la tuya: entre vosotros no se presta, se cambia.\n";
             return;
         }

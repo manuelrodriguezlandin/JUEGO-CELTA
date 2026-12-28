@@ -59,7 +59,8 @@ bool FoodSystem::reaches_harvest(const World& world, SettlementId sid, const Hou
 }
 
 std::int64_t FoodSystem::lend_can(const World& world, SettlementId sid, const HouseFood& a, const HouseFood& b, std::size_t crop) const {
-    if (&a == &b || a.house == b.house || house_bond(world, a.members, b.members) == 0) return 0;  // P1281: only between kin
+    // P1281, decision 0105 75 a (P1902): kin, or any house while lending without a bond is on.
+    if (&a == &b || a.house == b.house || lend_grade(world, a.members, b.members) == 0) return 0;
     const std::int64_t above = a.food + a.acorns - just_kcal(world, sid, a, world.days_elapsed());
     if (crop < kCrops) {
         // P1538: the grain of that crop above its own seed and margin (P1067), never below its lo justo.
@@ -195,12 +196,15 @@ Fixed FoodSystem::errand_trust(const World& world, std::span<const PersonId> mem
 }
 
 // Prestige cause 12: +2 if the house has food for 4 weeks or more after it,
-// +1 if not; at most prestigio_repartir_tope a season (counted from the log).
+// +1 if not, twice in a hard year (decision 0105); at most
+// prestigio_repartir_tope a season (counted from the log).
 void FoodSystem::share_prestige(World& world, SettlementId sid, const HouseFood& to, std::int64_t given) {
     const FoodParams& p = data_.params;
     const std::int64_t today = world.days_elapsed();
     const std::int64_t after = to.food + to.acorns + given;
     std::int32_t gain = after >= 28 * to.need_day ? p.share_prestige : p.share_prestige_short;
+    // Decision 0105 (P1898): sharing in a hard year weighs as being right: twice, with the same cap.
+    if (prestige_ != nullptr && prestige_->hard_year(world, sid, today)) gain *= 2;
     const std::int32_t start_year = world.config().start_year;
     const Season season = season_of(world.date().day_of_year);
     std::int64_t from = today;
@@ -439,8 +443,8 @@ OrderResult FoodSystem::life_order(World& world, const Order& order) {
     if (!decides && !seed && mine->food + mine->acorns >= just_kcal(world, sid, *mine, today)) {
         return OrderResult::rejected(order_reason::kDeclined);  // the head sees no need
     }
-    // P1281 (ADR 0080): only between kin; the others trade (E3).
-    const std::uint8_t grade = house_bond(world, mine->members, other->members);
+    // P1281 (ADR 0080): between kin; decision 0105 75 a (P1902): any house, grade 3.
+    const std::uint8_t grade = lend_grade(world, mine->members, other->members);
     if (grade == 0) return OrderResult::rejected(order_reason::kNoBond);
     const auto refuse = [&](std::uint8_t why) {
         waits_.push_back(AskWait{mine->house, other->house, today});
@@ -475,11 +479,10 @@ OrderResult FoodSystem::life_order(World& world, const Order& order) {
         spare = std::min(other->food - line, store_of(*other));
     }
     if (spare <= 0) return refuse(loan_value::kNoSpare);
-    Fixed yes = grade == 1 ? p.yes_grade1 : p.yes_grade2;
-    if (assembly_ != nullptr) {
-        const Fixed generosity = assembly_->generosity_of(world, assembly_->head_of(world, other->members, today));
-        yes = yes * (generosity >= Fixed::zero() ? p.generous_factor : p.jealous_factor);
-    }
+    if (grade == 3 && !seed) spare = std::min(spare, static_cast<std::int64_t>(p.loan_weeks_no_bond) * 7 * mine->need_day);
+    const Fixed generosity =
+        assembly_ != nullptr ? assembly_->generosity_of(world, assembly_->head_of(world, other->members, today)) : Fixed::zero();
+    Fixed yes = lend_yes(grade, generosity);
     if (overdue_any) yes = yes * p.yes_overdue;
     if (!world.stream(order_key(order.id, static_cast<std::uint64_t>(today))).chance(std::min(yes, Fixed::one()))) {
         return refuse(loan_value::kSaidNo);
@@ -568,14 +571,16 @@ OrderResult FoodSystem::economy_order(World& world, const Order& order) {
     }
     const bool seed = crop_p > 0;
     const std::size_t crop = seed ? static_cast<std::size_t>(crop_p - 1) : kCrops;
-    // P1281 (ADR 0080): only between kin; the others trade (E3).
-    const std::uint8_t grade = house_bond(world, a->members, b->members);
+    // P1281 (ADR 0080): between kin; decision 0105 75 a (P1902): any house, grade 3.
+    const std::uint8_t grade = lend_grade(world, a->members, b->members);
     if (grade == 0) return OrderResult::rejected(order_reason::kNoBond);
     const std::int64_t can = lend_can(world, sid, *a, *b, crop);
     if (can <= 0) return OrderResult::rejected(order_reason::kNotPossible);  // the sure «no» (§16.5)
-    const std::int64_t want = seed ? can : weeks * 7 * b->need_day;
+    std::int64_t want = seed ? can : weeks * 7 * b->need_day;
+    if (grade == 3 && !seed) want = std::min(want, static_cast<std::int64_t>(p.loan_weeks_no_bond) * 7 * b->need_day);
     if (want <= 0) return OrderResult::rejected(order_reason::kNotPossible);
-    const Fixed base = grade == 1 ? p.yes_grade1 : p.yes_grade2;
+    // P1068 (no change of formula): the yes of its grade x the trust of the errand.
+    const Fixed base = grade == 1 ? p.yes_grade1 : grade == 2 ? p.yes_grade2 : p.yes_no_bond;
     const Fixed yes = std::min(base * errand_trust(world, a->members, today), Fixed::one());
     if (!rng.chance(yes)) {
         world.record_event(event_kind::kLoanRefused, a->house, b->house, loan_value::pack(want, loan_value::kErrandNo));

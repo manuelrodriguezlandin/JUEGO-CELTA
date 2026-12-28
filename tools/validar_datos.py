@@ -1173,6 +1173,9 @@ FOOD_PARAMETERS = {
     "confianza_perdon_pedido": ("confianza", 0, 20, "int"), "coste_abrir_reserva": ("prestigio", 0, 50, "int"), "consejo_si": ("factor", 1, 3, "num"),
     "consejo_no": ("factor", 0, 1, "num"), "reciprocidad_dias": ("dias", 0, 3650, "int"),
     "espera_pedir_vida_dias": ("dias", 0, 365, "int"), "si_grado2": ("proporcion", 0, 1, "num"),
+    "si_sin_lazo": ("proporcion", 0, 1, "num"), "factor_generosa_sin_lazo": ("proporcion", 0, 2, "num"),
+    "factor_celosa_sin_lazo": ("proporcion", 0, 2, "num"), "prestamo_semanas_sin_lazo": ("semanas", 1, 52, "int"),
+    "deuda_sin_lazo_peso": ("peso", 0, 2, "int"),
     "si_con_deuda_vencida": ("proporcion", 0, 1, "num"), "factor_generosa": ("proporcion", 0, 2, "num"),
     "factor_celosa": ("proporcion", 0, 2, "num"), "no_devuelve_celosa": ("proporcion", 0, 1, "num"),
     "plazo_dias": ("dias", 1, 3650, "int"), "perdon_anios": ("anios", 0, 20, "int"),
@@ -2799,6 +2802,17 @@ PRESTIGE_PARAMETERS = {
     "concordia_confianza_baja": ("confianza", 0, 100, "int"), "concordia_puntos_baja": ("puntos", 0, 20, "int"),
     "concordia_confianza_muy_baja": ("confianza", 0, 100, "int"), "concordia_puntos_muy_baja": ("puntos", 0, 20, "int"),
     "concordia_tensa": ("puntos", 1, 50, "int"), "concordia_mala": ("puntos", 1, 50, "int"),
+    # Decision 0105 74 b (P1896-P1899)
+    "confianza_medio": ("confianza", 0, 100, "int"), "confianza_banda_medio": ("confianza", 0, 50, "int"),
+    "confianza_vuelve": ("confianza", 0, 10, "int"), "confianza_reserva_salva": ("confianza", 0, 20, "int"),
+    "prestigio_reserva_salva": ("prestigio", 0, 30, "int"), "confianza_reparto_malo": ("confianza", 0, 20, "int"),
+    "prestigio_acierto": ("prestigio", 0, 20, "int"), "prestigio_fallo": ("prestigio", 0, 20, "int"),
+    "prestigio_razon": ("prestigio", 0, 20, "int"), "razon_extra": ("confianza", 0, 10, "int"),
+    "fallo_insistida_confianza": ("confianza", 0, 20, "int"), "prestigio_fallo_insistida": ("prestigio", 0, 20, "int"),
+    "confianza_mejora": ("confianza", 0, 20, "int"), "prestigio_mejora": ("prestigio", 0, 20, "int"),
+    "prestigio_mejora_tope": ("prestigio", 0, 100, "int"), "confianza_copia": ("confianza", 0, 20, "int"),
+    "prestigio_copia": ("prestigio", 0, 20, "int"), "prestigio_copia_tope": ("prestigio", 0, 100, "int"),
+    "confianza_mediar": ("confianza", 0, 20, "int"),
 }
 
 
@@ -2829,6 +2843,8 @@ def check_prestige(rel, records: list, errors: list[str]) -> None:
             errors.append(f"{rel}: concordia_tensa debe ser menor que concordia_mala")
         if not seen["rango_te_escuchan"] < seen["rango_te_siguen"] < seen["rango_mandas"]:
             errors.append(f"{rel}: los umbrales de rango deben subir (te_escuchan < te_siguen < mandas)")
+        if seen["confianza_medio"] - seen["confianza_banda_medio"] < 0 or seen["confianza_medio"] + seen["confianza_banda_medio"] > 100:
+            errors.append(f"{rel}: confianza_medio ± confianza_banda_medio debe quedar en 0–100")
 
 ARRIVAL_PARAMETERS = {
     # id: (unidad, mínimo, máximo, tipo) — twin of kArrivalParameters in sim/src/arrivals.cpp (ADR 0091)

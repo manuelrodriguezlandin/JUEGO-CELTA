@@ -82,6 +82,7 @@ void TextGame::news_origin(const Event& e, NewsInfo& info) const {
         case event_kind::kRaidAnswer:
         case event_kind::kRaid: info.yours = theft_code::raid_ordered_of(e.value); break;
         case event_kind::kStanceChange: info.yours = ((e.value >> 8) & 0xFF) == stance_reason::kOrder; break;
+        case event_kind::kResultJudged: info.yours = result_value::what_of(e.value) != result_code::kReserveSaved; break;
         default: break;
     }
     switch (e.kind) {

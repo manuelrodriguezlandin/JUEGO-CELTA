@@ -756,3 +756,121 @@ TEST_CASE("Prestige 0082 e: the concord adds its causes and its level follows th
     for (const ConcordCause& x : k.causes) inside += x.kind == concord_code::kDispute || x.kind == concord_code::kLeaving ? 1 : 0;
     CHECK(a.prestige->goal_progress(*a.world, a.founded, goal_code::kPeace).now == inside);
 }
+
+TEST_CASE("Prestige 0105: a reserve you proposed is judged at the harvest, the trust goes back to the middle; saved pending") {
+    // Decision 0105 74 b (P1896-P1899): seed 2, the 106 at the first summer assembly, insisting.
+    FoundingSetup a = founding(2);
+    World& world = *a.world;
+    const SettlementId castro = a.founded;
+    for (const OrderRequest& o : a.zones->suggested(world, castro, world.days_elapsed() + 1)) world.submit_order(o);
+    const AssemblyParams& ap = a.assembly->data().params;
+    const PrestigeParams& p = a.prestige->data().params;
+    // To the eve of the summer assembly.
+    for (int guard = 0; guard < 400; ++guard) {
+        const std::int64_t next = a.assembly->next_assembly_day(world, world.days_elapsed());
+        REQUIRE(next > world.days_elapsed());
+        if (season_of(date_from_days(world.config().start_year, next).day_of_year) == Season::Summer) {
+            world.step_days(next - world.days_elapsed() - 1);
+            break;
+        }
+        world.step_days(next - world.days_elapsed());
+    }
+    const Proposal* store = a.assembly->data().find(order_kind::kHarvestStore);
+    REQUIRE(store != nullptr);
+    OrderRequest o;
+    o.day = world.days_elapsed() + 1;
+    o.kind = order_kind::kHarvestStore;
+    o.target = castro;
+    for (const ProposalOption& opt : store->options) {
+        if (opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+        for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+        break;
+    }
+    o.params[kOrderParams - 1] = 1;  // insisting
+    const OrderId order = world.submit_order(o);
+    REQUIRE(order != kNoOrder);
+    world.step_days(1);
+    const Order* voted = world.orders().find(order);
+    REQUIRE(voted != nullptr);
+    if (voted->status != OrderStatus::kApplied) {
+        MESSAGE("the 106 did not pass with seed 2: nothing to judge");
+        return;
+    }
+    REQUIRE(a.prestige->pending().size() == 1);
+    CHECK(a.prestige->pending()[0].order == order);
+    CHECK(a.prestige->pending()[0].what == result_code::kPendingProposal);
+    const std::int64_t judge = a.prestige->pending()[0].judge;
+    CHECK(judge > world.days_elapsed() + 180);
+    CHECK(date_from_days(world.config().start_year, judge).day_of_year == 181);  // the 1st of July (meta_mes_siega 7)
+
+    // Saved with it pending, loaded in a world that already ran: the same, and it goes on alike.
+    const std::vector<std::byte> save = world.save();
+    WorldConfig config;
+    config.seed = 999;
+    config.start_year = from_bce(250);
+    World loaded(config);
+    const CastroSetup systems = setup_castro(loaded, 0, kDataDir);
+    REQUIRE_MESSAGE(systems, systems.error);
+    loaded.step_days(3);
+    REQUIRE(loaded.load(save));
+    CHECK(loaded.state_hash() == world.state_hash());
+    REQUIRE(systems.prestige->pending().size() == 1);
+    CHECK(systems.prestige->pending()[0] == a.prestige->pending()[0]);
+
+    bool judged = false;
+    std::int32_t middle = 0;
+    while (world.days_elapsed() <= judge) {
+        const std::int32_t before = a.prestige->castro(castro)->prestige;
+        world.step_days(1);
+        loaded.step_days(1);
+        for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+            if (e.kind == event_kind::kResultJudged && result_value::what_of(e.value) == result_code::kProposal) {
+                judged = true;
+                CHECK(e.object == order);
+                CHECK(result_value::kind_of(e.value) == order_kind::kHarvestStore);
+                CHECK(result_value::insisted_of(e.value));
+                const bool went = result_value::outcome_of(e.value) == result_code::kWent;
+                CHECK(result_value::prestige_of(e.value) == (went ? p.prestige_right_insisted : -p.prestige_wrong_insisted));
+                (void)before;
+            }
+            if (e.kind != event_kind::kTrustChange) continue;
+            const std::uint32_t cause = event_kind::trust_cause_of(e.value);
+            const std::int32_t delta = event_kind::trust_delta(e.value);
+            if (cause == event_kind::trust_cause::kRight) CHECK(delta <= ap.trust_success);
+            if (cause == event_kind::trust_cause::kWrong) CHECK(delta >= ap.trust_failure);
+            if (cause == event_kind::trust_cause::kHouseWell) CHECK(false);  // P1896: «casa bien» no longer raises it
+            if (cause == event_kind::trust_cause::kTowardMiddle) {
+                ++middle;
+                CHECK(std::abs(delta) <= p.trust_back);
+            }
+        }
+    }
+    CHECK(judged);
+    CHECK(middle > 0);  // some house outside 40-60 in a year
+    CHECK(loaded.state_hash() == world.state_hash());
+    CHECK(*systems.prestige->castro(castro) == *a.prestige->castro(castro));
+}
+
+TEST_CASE("Prestige 0105: a hard year is the harvest that feeds the day, by the 1st of meta_mes_siega") {
+    FoundingSetup a = founding(5);
+    World& world = *a.world;
+    const CastroPrestige* c = a.prestige->castro(a.founded);
+    REQUIRE(c != nullptr);
+    CHECK(c->weather_year == a.food->weather().year);
+    // The class seen is the food's; before the year has been seen, nothing is hard.
+    world.step_days(2 * kDaysPerYear);
+    c = a.prestige->castro(a.founded);
+    CHECK(c->weather_year == a.food->weather().year);
+    CHECK(c->year_class == a.food->weather().year_class);
+    // From 1 January to 30 June the harvest that feeds is that of last summer, whose agricultural year began
+    // two Octobers ago: the class of the year before the current one (the current began last October).
+    const std::int32_t doy = world.date().day_of_year;
+    if (doy < 181) {
+        const bool hard = c->last_class == food_code::kScarceYear || c->last_class == food_code::kBadYear;
+        CHECK(a.prestige->hard_year(world, a.founded, world.days_elapsed()) == hard);
+    } else if (doy < 273) {
+        // From 1 July to 30 September, this summer's: the current year.
+        const bool hard = c->year_class == food_code::kScarceYear || c->year_class == food_code::kBadYear;
+        CHECK(a.prestige->hard_year(world, a.founded, world.days_elapsed()) == hard);
+    }
+}

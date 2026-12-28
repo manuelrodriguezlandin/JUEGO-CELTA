@@ -173,7 +173,7 @@ TEST_CASE("Without the needs the founding keeps the golden hash of before them (
     // 0x81583BE3F2E12F8F until P1629-P1630 (the day of a death in the agenda).
     // 0xAD358A9C3764E040 until the data of the PC sources (0x9E51B1DF92985375 on their branch, before P1629-P1630; the meat and milk by species, the hardness of carrying and herding, P1632-P1633; the shelter to the SSW, P1635; the lying-in by the women of the house, P1637).
     // 0x457698B31B579437 until P1830 (the castro gathered in the croa the evening of each assembly; dominar-el-castro.md §2.1).
-    CHECK(setup.world->state_hash() == 0x67B03FA1B06CE5D3ULL);
+    CHECK(setup.world->state_hash() == 0x1ACBD1D9F2A69C56ULL);  // 0x67B03FA1B06CE5D3 until decision 0105 75 a (lending to any house, P1902)
 }
 
 TEST_CASE("The needs are deterministic and survive save, load and continue (N11)") {

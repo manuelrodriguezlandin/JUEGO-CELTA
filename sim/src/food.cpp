@@ -171,6 +171,11 @@ constexpr Slot<FP> kFoodParameters[] = {
     islot<FP>("espera_pedir_vida_dias", "dias", &FP::life_ask_wait_days, 0, 365),
     fslot<FP>("si_grado1", "proporcion", &FP::yes_grade1, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("si_grado2", "proporcion", &FP::yes_grade2, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("si_sin_lazo", "proporcion", &FP::yes_no_bond, Fixed::lit(0), Fixed::lit(1)),
+    fslot<FP>("factor_generosa_sin_lazo", "proporcion", &FP::generous_no_bond, Fixed::lit(0), Fixed::lit(2)),
+    fslot<FP>("factor_celosa_sin_lazo", "proporcion", &FP::jealous_no_bond, Fixed::lit(0), Fixed::lit(2)),
+    islot<FP>("prestamo_semanas_sin_lazo", "semanas", &FP::loan_weeks_no_bond, 1, 52),
+    islot<FP>("deuda_sin_lazo_peso", "peso", &FP::debt_no_bond_weight, 0, 2),
     fslot<FP>("si_con_deuda_vencida", "proporcion", &FP::yes_overdue, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("factor_generosa", "proporcion", &FP::generous_factor, Fixed::lit(0), Fixed::lit(2)),
     fslot<FP>("factor_celosa", "proporcion", &FP::jealous_factor, Fixed::lit(0), Fixed::lit(2)),
@@ -3635,7 +3640,7 @@ bool FoodSystem::load(Reader& in) {
                     d.could = in.boolean();
                     d.overdue = in.boolean();
                     if (!in.ok() || d.given <= 0 || d.given > kMaxAmount || d.left <= 0 || d.left > d.given || d.day < 0 ||
-                        d.day > (std::int64_t{1} << 40) || d.grade > 2 || d.food_class >= kClasses) {  // grade 0: an errand 900 without bond of the branch before P1281 (P1282: it loads)
+                        d.day > (std::int64_t{1} << 40) || d.grade > 3 || d.food_class >= kClasses) {  // grade 0: an errand 900 without bond of the branch before P1281 (P1282: it loads); 3: no bond (decision 0105)
                         return false;
                     }
                 }

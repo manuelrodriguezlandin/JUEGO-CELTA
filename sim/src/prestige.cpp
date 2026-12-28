@@ -18,6 +18,7 @@
 #include "galsim/food.hpp"
 #include "galsim/larder.hpp"
 #include "galsim/mountain.hpp"
+#include "galsim/outside.hpp"
 #include "galsim/skills.hpp"
 #include "galsim/trade.hpp"
 #include "galsim/zones.hpp"
@@ -106,6 +107,26 @@ constexpr ParamSlot kPrestigeParameters[] = {
     {"concordia_puntos_muy_baja", "puntos", &PP::concord_trust_very_low_points, 0, 20},
     {"concordia_tensa", "puntos", &PP::concord_tense, 1, 50},
     {"concordia_mala", "puntos", &PP::concord_bad, 1, 50},
+    // Decision 0105 74 b (P1896-P1899).
+    {"confianza_medio", "confianza", &PP::trust_middle, 0, 100},
+    {"confianza_banda_medio", "confianza", &PP::trust_middle_band, 0, 50},
+    {"confianza_vuelve", "confianza", &PP::trust_back, 0, 10},
+    {"confianza_reserva_salva", "confianza", &PP::trust_reserve_saved, 0, 20},
+    {"prestigio_reserva_salva", "prestigio", &PP::prestige_reserve_saved, 0, 30},
+    {"confianza_reparto_malo", "confianza", &PP::trust_share_hard, 0, 20},
+    {"prestigio_acierto", "prestigio", &PP::prestige_right, 0, 20},
+    {"prestigio_fallo", "prestigio", &PP::prestige_wrong, 0, 20},
+    {"prestigio_razon", "prestigio", &PP::prestige_right_insisted, 0, 20},
+    {"razon_extra", "confianza", &PP::right_extra, 0, 10},
+    {"fallo_insistida_confianza", "confianza", &PP::wrong_insisted_trust, 0, 20},
+    {"prestigio_fallo_insistida", "prestigio", &PP::prestige_wrong_insisted, 0, 20},
+    {"confianza_mejora", "confianza", &PP::trust_improvement, 0, 20},
+    {"prestigio_mejora", "prestigio", &PP::prestige_improvement, 0, 20},
+    {"prestigio_mejora_tope", "prestigio", &PP::prestige_improvement_cap, 0, 100},
+    {"confianza_copia", "confianza", &PP::trust_copy, 0, 20},
+    {"prestigio_copia", "prestigio", &PP::prestige_copy, 0, 20},
+    {"prestigio_copia_tope", "prestigio", &PP::prestige_copy_cap, 0, 100},
+    {"confianza_mediar", "confianza", &PP::trust_mediate, 0, 20},
 };
 
 std::int32_t clamp100(std::int64_t v) { return static_cast<std::int32_t>(std::clamp<std::int64_t>(v, 0, 100)); }
@@ -180,6 +201,9 @@ PrestigeLoadResult prestige_from_json(const json::Value& document) {
         return fail("mando: concordia_confianza_muy_baja must be <= concordia_confianza_baja");
     }
     if (p.concord_tense >= p.concord_bad) return fail("mando: concordia_tensa must be < concordia_mala");
+    if (p.trust_middle - p.trust_middle_band < 0 || p.trust_middle + p.trust_middle_band > 100) {
+        return fail("mando: confianza_medio +- confianza_banda_medio must stay within 0-100");
+    }
     data.fingerprint = h;
     PrestigeLoadResult result;
     result.data = std::move(data);
@@ -276,6 +300,7 @@ bool PrestigeSystem::enable(World& world, SettlementId settlement) {
     const auto it = std::lower_bound(castros_.begin(), castros_.end(), settlement,
                                      [](const CastroPrestige& x, SettlementId s) { return x.id < s; });
     CastroPrestige& added = *castros_.insert(it, c);
+    see_year(added);
     // P1349: the goals of the year are offered on the eve of the first assembly too.
     if (assembly_ != nullptr && assembly_->player_settlement() == settlement &&
         assembly_->is_assembly_day(world, settlement, world.days_elapsed() + 1)) {
@@ -427,7 +452,10 @@ void PrestigeSystem::apply_today(World& world) {
         // ADR 0091: the house that took them in with your word for, or the kin house blamed.
         const bool arrival_trust = (cause == prestige_code::kHosted || cause == prestige_code::kTurnedAway) &&
                                    e.object != kNobody && arrivals_ != nullptr;
+        // Decision 0105 (P1898), the hooks of prosperar: the house the betterment was offered to, or the one that copied.
+        const bool result_trust = (cause == prestige_code::kImprovement || cause == prestige_code::kCopied) && e.object != kNobody;
         if (cause != prestige_code::kCommanded && cause != prestige_code::kImposed && !economy_trust && !raid_trust && !arrival_trust &&
+            !result_trust &&
             !(cause == prestige_code::kBurnEscaped && e.object != kNobody && mountain_ != nullptr)) {
             continue;
         }
@@ -442,7 +470,14 @@ void PrestigeSystem::apply_today(World& world) {
             }
             return nullptr;
         };
-        if (arrival_trust) {
+        if (result_trust) {
+            if (const AssemblyHouse* h = house_of(e.object)) {
+                const bool copied = cause == prestige_code::kCopied;
+                change_house_trust(world, houses, h->house, h->head, h->base_trust,
+                                   copied ? data_.params.trust_copy : data_.params.trust_improvement,
+                                   copied ? event_kind::trust_cause::kCopied : event_kind::trust_cause::kImprovement);
+            }
+        } else if (arrival_trust) {
             if (const AssemblyHouse* h = house_of(e.object)) {
                 const ArrivalParams& ap = arrivals_->data().params;
                 const bool hosted = cause == prestige_code::kHosted;
@@ -721,6 +756,19 @@ void PrestigeSystem::close_season(World& world, CastroPrestige& c, std::int32_t 
                 if (houses[i] == house.house) offsets_[i] = offset;
             }
         }
+        // Decision 0105 (P1899, P1896): «tenías razón» of the judgements before
+        // today, then each house a step towards the middle; the resentment with both.
+        right_after_all(world, c, houses);
+        toward_middle(world, closes, houses);
+        resentful = kNobody;
+        heaviest = Fixed{};
+        for (HouseSeasonView& house : closes) {
+            house.trust = clamp100(std::int64_t{house.base_trust} + trust_offset(house.head));
+            if (house.trust < p.rival_resentment && (resentful == kNobody || house.weight > heaviest)) {
+                resentful = house.head;
+                heaviest = house.weight;
+            }
+        }
     }
     // P1303 (calidad-0082 §5): what comes alone (houses well) raises it only up to techo_pasivo;
     // above it, only what the player does (propuestas, mediar, defensa, metas).
@@ -828,9 +876,16 @@ void PrestigeSystem::on_day(World& world) {
     // Who went hungry this season: a weekly look (P650).
     if (food_ != nullptr && today % 7 == 0) {
         const std::int32_t low = food_->data().params.hunger_low_days;
+        const std::int32_t mid = food_->data().params.hunger_mid_days;
         for (const PersonId id : world.people().living()) {
             if (castro(all[id - 1].home) == nullptr) continue;
-            if (food_->hunger_of(id) >= low) person(id).hungry = 1;
+            const std::int32_t hunger = food_->hunger_of(id);
+            if (hunger >= low) person(id).hungry = 1;
+            if (hunger >= mid) {
+                // Decision 0105 (P1898): «nadie llegó a hambre media», per person.
+                if (mid_hunger_.size() < id) mid_hunger_.resize(id, 0);
+                mid_hunger_[id - 1] = static_cast<std::int32_t>(today + 1);
+            }
         }
         // E2e (cause 15): the houses below lo justo that the castro could
         // have covered this week (the reserve of the others and what they
@@ -849,6 +904,21 @@ void PrestigeSystem::on_day(World& world) {
     }
     const PrestigeParams& p = data_.params;
     const std::int32_t doy = world.date().day_of_year;
+    {
+        // Decision 0105 (P1898): what can be judged by its results, from today's events (copied: judging records).
+        const std::span<const Event> logged = world.events().between(today, today);
+        const std::vector<Event> todays(logged.begin(), logged.end());
+        read_results(world, todays);
+    }
+    for (CastroPrestige& c : castros_) {
+        see_year(c);
+        judge_results(world, c);
+    }
+    // Out: what was judged (an insisted one that went well waits for the next close).
+    std::erase_if(pending_, [&](const Pending& q) {
+        if ((q.state & result_code::kStateRight) != 0) return false;
+        return q.what == result_code::kPendingProposal ? q.judge >= 0 && q.judge <= today : q.judge <= today;
+    });
     for (CastroPrestige& c : castros_) {
         // P1349: the goals judged on their date, every year, chosen or not.
         if (c.offer_day >= 0) {
@@ -876,6 +946,318 @@ void PrestigeSystem::on_day(World& world) {
         // P1350: the concord's level looked at once a week (with the hunger's look; 0041: the food's
         // part costs ~60 ns a person-day if read every day). The header reads it every day.
         if (today % 7 == 0) look_concord(world, c);
+    }
+}
+
+
+// ------------------------------------------------------------------ decision 0105 (74 b)
+// The trust and the prestige by results (P1896-P1899, dominar-el-castro.md
+// §10.3): what goes well (or badly) of yours is judged on its day; what comes
+// alone moves the trust only back towards the middle.
+
+void PrestigeSystem::see_year(CastroPrestige& c) {
+    if (food_ == nullptr || !food_->enabled_for(c.id)) return;
+    const YearWeather& w = food_->weather();
+    if (w.year == c.weather_year) return;
+    c.last_class = c.weather_year != CastroPrestige::kNoYear && w.year == c.weather_year + 1 ? c.year_class : food_code::kNormalYear;
+    c.year_class = w.year_class;
+    c.weather_year = w.year;
+}
+
+std::uint8_t PrestigeSystem::feeding_class(const World& world, const CastroPrestige& c, std::int64_t day) const noexcept {
+    if (c.weather_year == CastroPrestige::kNoYear) return food_code::kNormalYear;
+    // The harvest that feeds `day`: from the 1st of meta_mes_siega, that of this
+    // summer (its agricultural year began the 1 October of last year).
+    const Date date = date_from_days(world.config().start_year, day);
+    const std::int32_t fed_by = date.year - (date.day_of_year >= first_of_month(data_.params.goal_harvest_month) ? 1 : 2);
+    if (fed_by == c.weather_year) return c.year_class;
+    if (fed_by == c.weather_year - 1) return c.last_class;
+    return food_code::kNormalYear;
+}
+
+bool PrestigeSystem::hard_year(const World& world, SettlementId settlement, std::int64_t day) const noexcept {
+    const CastroPrestige* c = castro(settlement);
+    if (c == nullptr) return false;
+    const std::uint8_t k = feeding_class(world, *c, day);
+    return k == food_code::kScarceYear || k == food_code::kBadYear;
+}
+
+bool PrestigeSystem::house_hungry_since(const World& world, std::span<const PersonId> houses, PersonId member,
+                                        std::int64_t since) const {
+    if (member == kNobody || member > houses.size()) return false;
+    const PersonId house = houses[member - 1];
+    if (house == kNobody) return false;
+    for (std::size_t i = 0; i < houses.size() && i < mid_hunger_.size(); ++i) {
+        if (houses[i] == house && mid_hunger_[i] > since) return true;  // day + 1 > since: a look on `since` or later
+    }
+    (void)world;
+    return false;
+}
+
+void PrestigeSystem::read_results(World& world, std::span<const Event> todays) {
+    if (assembly_ == nullptr) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::int32_t harvest = first_of_month(data_.params.goal_harvest_month);
+    const std::span<const Person> all = world.people().all();
+    for (const Event& e : todays) {
+        if (e.kind == event_kind::kProposalResult) {
+            const auto settlement = static_cast<SettlementId>(e.object);
+            const std::uint32_t kind = event_kind::proposal_kind_of(e.value);
+            const std::uint32_t outcome = event_kind::proposal_outcome_of(e.value);
+            if (e.subject == kNoOrder || castro(settlement) == nullptr || settlement != assembly_->player_settlement() ||
+                (outcome != assembly_outcome::kPassed && outcome != assembly_outcome::kReduced)) {
+                continue;
+            }
+            // P1898: only what can be judged; 110, 111 and the rotation of prosperar wait for their systems.
+            std::int64_t judge = 0;
+            if (kind == order_kind::kHarvestStore) {
+                judge = next_day_of_year(world, today + 180, harvest);  // the harvest the reserve went through
+            } else if (kind == order_kind::kGiveOut) {
+                judge = today + kDaysPerYear;
+            } else if (kind == order_kind::kBurnShared) {
+                judge = -1;  // the afternoon it burns (the mountain's event, read the next morning)
+            } else {
+                continue;
+            }
+            pending_.push_back(Pending{static_cast<OrderId>(e.subject), result_code::kPendingProposal, 0, today, judge, kNobody});
+        } else if (e.kind == event_kind::kDelivery || e.kind == event_kind::kNeighbourGives) {
+            // A 115: the distrust it took off, or what came back.
+            const bool good = e.kind == event_kind::kDelivery ? outside_value::delivery_of(e.value).distrust > 0
+                                                              : outside_value::gives_qty(e.value) > 0;
+            if (!good) continue;
+            for (Pending& q : pending_) {
+                if (q.what == result_code::kPendingProposal && q.order == static_cast<OrderId>(e.object)) q.state |= result_code::kStateSeen;
+            }
+        } else if (e.kind == event_kind::kLoan) {
+            // A 900 or 901 of yours in a hard year: the house it went to, judged at the next harvest.
+            const std::uint8_t cause = loan_value::field(e.value, 2);
+            if (cause != loan_value::kOrdered && cause != loan_value::kReserve) continue;
+            if (e.object == kNobody || e.object > all.size()) continue;
+            const SettlementId settlement = all[e.object - 1].home;
+            if (castro(settlement) == nullptr || !hard_year(world, settlement, today)) continue;
+            pending_.push_back(Pending{kNoOrder, cause == loan_value::kOrdered ? result_code::kPendingShare : result_code::kPendingReserve, 0,
+                                       today, next_day_of_year(world, today, harvest), static_cast<PersonId>(e.object)});
+        }
+    }
+}
+
+void PrestigeSystem::judge_proposal(World& world, CastroPrestige& c, Pending& pending, bool went) {
+    const AssemblyDecision* decision = nullptr;
+    for (const AssemblyDecision& d : assembly_->decisions()) {
+        if (d.order == pending.order) decision = &d;
+    }
+    pending.judge = world.days_elapsed();
+    if (decision == nullptr) return;
+    const PrestigeParams& p = data_.params;
+    const AssemblyParams& ap = assembly_->data().params;
+    const bool insisted = decision->insisted;
+    const std::int32_t before = c.prestige;
+    const std::int32_t change = went ? (insisted ? p.prestige_right_insisted : p.prestige_right)
+                                     : -(insisted ? p.prestige_wrong_insisted : p.prestige_wrong);
+    c.prestige = clamp100(std::int64_t{c.prestige} + change);
+    if (went && insisted) pending.state |= result_code::kStateRight;
+    world.record_event(event_kind::kResultJudged, c.id, pending.order,
+                       result_value::pack(result_code::kProposal, went ? result_code::kWent : result_code::kFailed, insisted,
+                                          decision->kind, c.prestige - before));
+    if (agenda_ == nullptr) return;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<PersonId> houses = provisional_households(world, agenda_->data().params, demography_, today);
+    const std::vector<HouseVote> votes = decision->votes;  // a copy: the decisions do not move, but stay safe
+    const Fixed band = ap.neutral_band;
+    std::vector<PersonId> done;
+    for (const HouseVote& v : votes) {
+        const bool yes = v.posture > band;
+        const bool no = v.posture < -band;
+        std::int32_t delta = 0;
+        std::uint32_t cause = 0;
+        if (yes) {
+            delta = went ? ap.trust_success : ap.trust_failure;
+            cause = went ? event_kind::trust_cause::kRight : event_kind::trust_cause::kWrong;
+        } else if (no && !went && insisted) {
+            delta = -p.wrong_insisted_trust;
+            cause = event_kind::trust_cause::kIgnored;
+        }
+        if (delta == 0 || v.head == kNobody || v.head > houses.size()) continue;
+        const std::span<const Person> all = world.people().all();
+        if (all[v.head - 1].is_dead() || all[v.head - 1].home != c.id) continue;
+        for (const AssemblyHouse& h : assembly_->houses(world, today)) {
+            if (h.house != houses[v.head - 1] || std::find(done.begin(), done.end(), h.house) != done.end()) continue;
+            done.push_back(h.house);
+            change_house_trust(world, houses, h.house, h.head, h.base_trust, delta, cause);
+            break;
+        }
+    }
+}
+
+void PrestigeSystem::judge_results(World& world, CastroPrestige& c) {
+    if (pending_.empty() || assembly_ == nullptr) return;
+    const PrestigeParams& p = data_.params;
+    const std::int64_t today = world.days_elapsed();
+    const std::span<const Person> all = world.people().all();
+    std::vector<PersonId> houses;
+    const auto households = [&]() -> const std::vector<PersonId>& {
+        if (houses.empty() && agenda_ != nullptr) houses = provisional_households(world, agenda_->data().params, demography_, today);
+        return houses;
+    };
+    const auto of_castro = [&](OrderId order) {
+        const Order* o = world.orders().find(order);
+        return o != nullptr && static_cast<SettlementId>(o->target) == c.id;
+    };
+    // The 114: yesterday's burns of the mountain (recorded after the prestige's day).
+    bool burns = false;
+    for (const Pending& q : pending_) burns = burns || (q.what == result_code::kPendingProposal && q.judge < 0 && of_castro(q.order));
+    if (burns) {
+        const std::span<const Event> logged = world.events().between(today - 1, today - 1);
+        const std::vector<Event> yesterday(logged.begin(), logged.end());
+        bool escaped = false;
+        for (const Event& e : yesterday) {
+            escaped = escaped || (e.kind == event_kind::kFireEscape && mountain_value::fire_origin(e.value) == mountain_code::kOriginAssembly);
+        }
+        for (Pending& q : pending_) {
+            if (q.what != result_code::kPendingProposal || q.judge >= 0 || !of_castro(q.order)) continue;
+            const AssemblyDecision* d = nullptr;
+            for (const AssemblyDecision& x : assembly_->decisions()) {
+                if (x.order == q.order) d = &x;
+            }
+            if (d == nullptr || today - q.day > kDaysPerYear / 2) {
+                q.judge = today;  // nothing to judge: out without a word
+                continue;
+            }
+            for (const Event& e : yesterday) {
+                if (e.kind != event_kind::kBurn || static_cast<SettlementId>(e.subject) != c.id ||
+                    mountain_value::origin_of(e.value) != mountain_code::kOriginAssembly ||
+                    mountain_value::site_of(e.value) != static_cast<std::uint8_t>(d->approved[0])) {
+                    continue;
+                }
+                const std::uint8_t result = mountain_value::stage_of(e.value);
+                if (result == mountain_code::kBurnt) {
+                    judge_proposal(world, c, q, !escaped);
+                } else if (result == mountain_code::kWindowOver) {
+                    judge_proposal(world, c, q, false);
+                }
+                break;
+            }
+        }
+    }
+    // The 115 at 365 days.
+    for (Pending& q : pending_) {
+        if (q.what == result_code::kPendingProposal && q.judge == today && of_castro(q.order) && (q.state & result_code::kStateRight) == 0) {
+            const Order* o = world.orders().find(q.order);
+            if (o != nullptr && o->kind == order_kind::kGiveOut) judge_proposal(world, c, q, (q.state & result_code::kStateSeen) != 0);
+        }
+    }
+    // The harvest (the 1st of meta_mes_siega): the 106, and the hard year's reserve and shares.
+    if (world.date().day_of_year == first_of_month(p.goal_harvest_month)) {
+        const bool hard = hard_year(world, c.id, today - 1);
+        std::vector<PersonId> saved;  // houses fed by a reserve of yours (today's household ids)
+        const auto save_house = [&](PersonId house) {
+            if (house != kNobody && std::find(saved.begin(), saved.end(), house) == saved.end()) saved.push_back(house);
+        };
+        std::vector<PersonId> shared;
+        for (Pending& q : pending_) {
+            if (q.judge != today) continue;
+            if (q.what == result_code::kPendingProposal) {
+                const Order* o = world.orders().find(q.order);
+                if (o == nullptr || o->kind != order_kind::kHarvestStore || static_cast<SettlementId>(o->target) != c.id ||
+                    (q.state & result_code::kStateRight) != 0) {
+                    continue;
+                }
+                bool hungry = false;
+                for (const PersonId id : world.people().living()) {
+                    hungry = hungry || (all[id - 1].home == c.id && id <= mid_hunger_.size() && mid_hunger_[id - 1] > q.day);
+                }
+                judge_proposal(world, c, q, !hungry);
+                q.judge = today;
+                if (hard) {
+                    const std::vector<PersonId>& hs = households();
+                    for (const PersonId id : world.people().living()) {
+                        if (all[id - 1].home != c.id || id > hs.size()) continue;
+                        if (!house_hungry_since(world, hs, id, q.day)) save_house(hs[id - 1]);
+                    }
+                }
+                continue;
+            }
+            const std::vector<PersonId>& hs = households();
+            const PersonId member = q.house;
+            if (member == kNobody || member > all.size() || all[member - 1].is_dead() || all[member - 1].home != c.id ||
+                member > hs.size() || house_hungry_since(world, hs, member, q.day)) {
+                continue;
+            }
+            if (q.what == result_code::kPendingReserve) {
+                save_house(hs[member - 1]);
+            } else if (std::find(shared.begin(), shared.end(), hs[member - 1]) == shared.end()) {
+                shared.push_back(hs[member - 1]);
+            }
+        }
+        if ((!saved.empty() || !shared.empty()) && agenda_ != nullptr) {
+            const std::vector<PersonId>& hs = households();
+            const std::vector<AssemblyHouse> votes = assembly_->houses(world, today);
+            for (const AssemblyHouse& h : votes) {
+                if (std::find(saved.begin(), saved.end(), h.house) != saved.end()) {
+                    change_house_trust(world, hs, h.house, h.head, h.base_trust, p.trust_reserve_saved, event_kind::trust_cause::kReserveSaved);
+                } else if (std::find(shared.begin(), shared.end(), h.house) != shared.end()) {
+                    // P1898: one line a house (its head).
+                    change_house_trust(world, hs, h.house, h.head, h.base_trust, p.trust_share_hard, event_kind::trust_cause::kShareHard);
+                    world.record_event(event_kind::kResultJudged, c.id, h.head,
+                                       result_value::pack(result_code::kShareHard, result_code::kWent, false, 0, 0));
+                }
+            }
+            if (!saved.empty()) {
+                const std::int32_t before = c.prestige;
+                c.prestige = clamp100(std::int64_t{c.prestige} + p.prestige_reserve_saved);
+                world.record_event(event_kind::kResultJudged, c.id, static_cast<std::uint32_t>(saved.size()),
+                                   result_value::pack(result_code::kReserveSaved, result_code::kWent, false, order_kind::kHarvestStore,
+                                                      c.prestige - before));
+            }
+        }
+    }
+}
+
+void PrestigeSystem::right_after_all(World& world, CastroPrestige& c, const std::vector<PersonId>& houses) {
+    // P1899: «Tenías razón»: what each «no» house lost by your insisting, back, and razon_extra more.
+    if (assembly_ == nullptr) return;
+    const std::int64_t today = world.days_elapsed();
+    const Fixed band = assembly_->data().params.neutral_band;
+    const std::span<const Person> all = world.people().all();
+    for (Pending& q : pending_) {
+        if ((q.state & result_code::kStateRight) == 0 || q.judge >= today) continue;
+        const Order* o = world.orders().find(q.order);
+        if (o == nullptr || static_cast<SettlementId>(o->target) != c.id) continue;
+        q.state = 0;  // done: out below
+        const AssemblyDecision* decision = nullptr;
+        for (const AssemblyDecision& d : assembly_->decisions()) {
+            if (d.order == q.order) decision = &d;
+        }
+        if (decision == nullptr) continue;
+        const std::vector<HouseVote> votes = decision->votes;
+        std::vector<PersonId> done;
+        for (const HouseVote& v : votes) {
+            if (v.posture >= -band || v.head == kNobody || v.head > houses.size() || all[v.head - 1].is_dead() ||
+                all[v.head - 1].home != c.id) {
+                continue;
+            }
+            for (const AssemblyHouse& h : assembly_->houses(world, today)) {
+                if (h.house != houses[v.head - 1] || std::find(done.begin(), done.end(), h.house) != done.end()) continue;
+                done.push_back(h.house);
+                change_house_trust(world, houses, h.house, h.head, h.base_trust, v.trust_lost + data_.params.right_extra,
+                                   event_kind::trust_cause::kRightAfterAll);
+                break;
+            }
+        }
+    }
+    std::erase_if(pending_, [&](const Pending& q) { return q.what == result_code::kPendingProposal && q.state == 0 && q.judge >= 0 && q.judge < today; });
+}
+
+void PrestigeSystem::toward_middle(World& world, const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses) {
+    // P1896: outside the band, a step towards the middle; inside, nothing.
+    const PrestigeParams& p = data_.params;
+    if (p.trust_back == 0) return;
+    for (const HouseSeasonView& h : closes) {
+        const std::int32_t seen = clamp100(std::int64_t{h.base_trust} + trust_offset(h.head));
+        std::int32_t delta = 0;
+        if (seen > p.trust_middle + p.trust_middle_band) delta = -std::min(p.trust_back, seen - p.trust_middle - p.trust_middle_band);
+        if (seen < p.trust_middle - p.trust_middle_band) delta = std::min(p.trust_back, p.trust_middle - p.trust_middle_band - seen);
+        change_house_trust(world, houses, h.house, h.head, h.base_trust, delta, event_kind::trust_cause::kTowardMiddle);
     }
 }
 
@@ -1225,6 +1607,25 @@ std::uint64_t PrestigeSystem::state_hash() const noexcept {
             h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.herd_base)));
             h = hash_mix(h, c.concord);
         }
+        // Decision 0105: the years seen, once seen.
+        if (c.weather_year != CastroPrestige::kNoYear) {
+            h = hash_mix(h, static_cast<std::uint64_t>(static_cast<std::int64_t>(c.weather_year)));
+            h = hash_mix(h, c.year_class);
+            h = hash_mix(h, c.last_class);
+        }
+    }
+    for (const Pending& q : pending_) {
+        h = hash_mix(h, q.order);
+        h = hash_mix(h, q.what);
+        h = hash_mix(h, q.state);
+        h = hash_mix(h, static_cast<std::uint64_t>(q.day));
+        h = hash_mix(h, static_cast<std::uint64_t>(q.judge));
+        h = hash_mix(h, q.house);
+    }
+    for (std::size_t i = 0; i < mid_hunger_.size(); ++i) {
+        if (mid_hunger_[i] == 0) continue;
+        h = hash_mix(h, 0x4D00000000ULL | i);
+        h = hash_mix(h, static_cast<std::uint64_t>(mid_hunger_[i]));
     }
     for (std::size_t i = 0; i < offsets_.size(); ++i) {
         if (offsets_[i] == 0) continue;
@@ -1319,6 +1720,31 @@ void PrestigeSystem::save(Writer& out) const {
         out.i32(c.herd_base);
         out.u8(c.concord);
     }
+    // Sixth part (decision 0105): the years seen, what is pending a judgement
+    // and the last look in hunger media of each person. A block of before ends
+    // above and loads with nothing pending.
+    for (const CastroPrestige& c : castros_) {
+        out.i32(c.weather_year);
+        out.u8(c.year_class);
+        out.u8(c.last_class);
+    }
+    out.u32(static_cast<std::uint32_t>(pending_.size()));
+    for (const Pending& q : pending_) {
+        out.u32(q.order);
+        out.u8(q.what);
+        out.u8(q.state);
+        out.i64(q.day);
+        out.i64(q.judge);
+        out.u32(q.house);
+    }
+    std::uint32_t looks = 0;
+    for (const std::int32_t d : mid_hunger_) looks += d != 0 ? 1U : 0U;
+    out.u32(looks);
+    for (std::size_t i = 0; i < mid_hunger_.size(); ++i) {
+        if (mid_hunger_[i] == 0) continue;
+        out.u32(static_cast<std::uint32_t>(i + 1));
+        out.i32(mid_hunger_[i]);
+    }
 }
 
 bool PrestigeSystem::load(Reader& in) {
@@ -1326,6 +1752,8 @@ bool PrestigeSystem::load(Reader& in) {
         castros_.clear();
         offsets_.clear();
         season_.clear();
+        pending_.clear();
+        mid_hunger_.clear();
         return true;
     }
     if (in.u64() != data_.fingerprint) return false;
@@ -1467,10 +1895,51 @@ bool PrestigeSystem::load(Reader& in) {
             }
         }
     }
+    std::vector<Pending> pending;
+    std::vector<std::int32_t> mid;
+    if (in.ok() && !in.at_end()) {
+        // Sixth part (decision 0105).
+        for (CastroPrestige& c : castros) {
+            c.weather_year = in.i32();
+            c.year_class = in.u8();
+            c.last_class = in.u8();
+            if (!in.ok() || c.year_class > food_code::kBadYear || c.last_class > food_code::kBadYear) return false;
+        }
+        const std::uint32_t n = in.u32();
+        if (!in.ok() || n > in.remaining() / 26) return false;
+        for (std::uint32_t i = 0; i < n; ++i) {
+            Pending q;
+            q.order = in.u32();
+            q.what = in.u8();
+            q.state = in.u8();
+            q.day = in.i64();
+            q.judge = in.i64();
+            q.house = in.u32();
+            if (!in.ok() || q.what < result_code::kPendingProposal || q.what > result_code::kPendingReserve || q.state > 3 || q.day < 0 ||
+                q.judge < -1 || (q.what == result_code::kPendingProposal) != (q.order != kNoOrder) ||
+                (q.what == result_code::kPendingProposal) == (q.house != kNobody) || q.house > (1U << 24)) {
+                return false;
+            }
+            pending.push_back(q);
+        }
+        const std::uint32_t looks = in.u32();
+        if (!in.ok() || looks > in.remaining() / 8) return false;
+        last = 0;
+        for (std::uint32_t i = 0; i < looks; ++i) {
+            const std::uint32_t id = in.u32();
+            const std::int32_t day = in.i32();
+            if (!in.ok() || id <= last || id > (1U << 24) || day <= 0) return false;
+            last = id;
+            if (mid.size() < id) mid.resize(id, 0);
+            mid[id - 1] = day;
+        }
+    }
     if (!in.ok() || !in.at_end()) return false;
     castros_ = std::move(castros);
     offsets_ = std::move(offset_of);
     season_ = std::move(seasons);
+    pending_ = std::move(pending);
+    mid_hunger_ = std::move(mid);
     return true;
 }
 

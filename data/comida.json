@@ -849,6 +849,51 @@
       "nota": "E2c-2 (P1069): de grado 2 (primos, tíos, consuegros, o un préstamo devuelto en lazo_ayuda_anios). Palanca de E-M4a."
     },
     {
+      "id": "si_sin_lazo",
+      "tipo": "parametro",
+      "valor": 0.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Decisión 0105 75 a (P1902, horquilla 0,2–0,4): una casa sin lazo (grado 3: sin parentesco hasta parentesco_lazo2 ni préstamo devuelto en lazo_ayuda_anios) dice que sí con esto; se le pide después de los parientes."
+    },
+    {
+      "id": "factor_generosa_sin_lazo",
+      "tipo": "parametro",
+      "valor": 1.3,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1902: × esto el sí sin lazo si el carácter de su cabeza es de dar (el signo de la generosidad de la asamblea)."
+    },
+    {
+      "id": "factor_celosa_sin_lazo",
+      "tipo": "parametro",
+      "valor": 0.7,
+      "unidad": "proporcion",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1902: × esto el sí sin lazo si es de guardar."
+    },
+    {
+      "id": "prestamo_semanas_sin_lazo",
+      "tipo": "parametro",
+      "valor": 2,
+      "unidad": "semanas",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1902 (horquilla 1–3): lo más que da de una vez una casa sin lazo, en semanas de la necesidad de quien pide (los parientes, prestamo_semanas)."
+    },
+    {
+      "id": "deuda_sin_lazo_peso",
+      "tipo": "parametro",
+      "valor": 1,
+      "unidad": "peso",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1903: la deuda sin lazo que vence abre su pleito con este peso de más (2, o 3 por encima de deuda_conflicto_dias), siempre, y no se perdona sola a los perdon_anios: se cierra pagando, con la 902 o con el pleito."
+    },
+    {
       "id": "si_con_deuda_vencida",
       "tipo": "parametro",
       "valor": 0.3,

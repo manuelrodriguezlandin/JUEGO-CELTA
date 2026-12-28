@@ -415,6 +415,9 @@ public:
     ConflictSystem* conflicts_for_test() const noexcept { return conflicts_; }
     // Tests only: the needs of the real world, to give sequels (add_sequel_for_test).
     NeedsSystem* needs_for_test() noexcept { return const_cast<NeedsSystem*>(needs_); }
+    // Tests only: the command of the real world (PrestigeSystem::set_test_rank).
+    PrestigeSystem* prestige_for_test() noexcept { return const_cast<PrestigeSystem*>(prestige_); }
+    SettlementId castro_for_test() const noexcept { return castro_; }
     // Tests only: the line of the parte for an event of the real world.
     std::string conflict_line_for_test(const Event& event) const { return conflict_event_line(event); }
     // Tests only: the gaps of a chat's phrase filled as the player reads them (QA 1 of M2, Q3),
@@ -1244,6 +1247,7 @@ private:
     // P703: the threshold below as well when the mean falls or is kNearThreshold near it.
     std::string rank_progress(std::uint8_t rank, std::int32_t mean, bool falling) const;
     const Event* last_close() const;  // the last kSeasonClose of the player's castro (≤ 100 days)
+    std::string result_line(const Event& e) const;  // decision 0105: a kResultJudged of the player's castro
     // P688: «; resentida» below voz_rival_rencor (and the number in --pruebas),
     // the command's lines of «ayuda», and the test view's numbers.
     std::string trust_note(const AssemblyHouse& house) const;

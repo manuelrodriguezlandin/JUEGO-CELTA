@@ -209,7 +209,13 @@ TEST_CASE("E2d: Una vida's 903 asks, 904 gives back now (trust, cause 8) and 906
             order(s, order_kind::kLifeAskLoan, h.house, 8);
             s.world->step_days(1);
             ++tried;
-            if (today_events(*s.world, event_kind::kLoan, 2, loan_value::kLife) == 1) lender = h.house;
+            // A debt still there (a loan on a review day is paid back that same day by a house that can).
+            bool owes = false;
+            for (const Debt& d : s.food->debts()) {
+                owes = owes || (std::find(d.lender.begin(), d.lender.end(), h.house) != d.lender.end() &&
+                                std::find(d.borrower.begin(), d.borrower.end(), c.led) != d.borrower.end());
+            }
+            if (today_events(*s.world, event_kind::kLoan, 2, loan_value::kLife) == 1 && owes) lender = h.house;
         }
         if (lender == kNobody) s.world->step_days(7);
     }

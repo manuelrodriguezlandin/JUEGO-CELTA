@@ -1530,6 +1530,7 @@ void TextGame::report(std::ostream& final_out) {
                 if (const std::string line = concord_event_line(e); !line.empty()) lines.push_back(when + line);
                 break;
             case event_kind::kPrestigeSeason:
+            case event_kind::kResultJudged:
             case event_kind::kRankChange:
             case event_kind::kRivalVoice:
             case event_kind::kPrestigeSpent:

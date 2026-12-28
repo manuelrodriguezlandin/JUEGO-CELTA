@@ -157,7 +157,8 @@ if(GALSIM_BUILD_CLI)
 
   # Criteria of the economy, E1 the larder in sight (ADR 0076): galsim_economy_criteria --e1 --comprobar.
   add_executable(galsim_economy_criteria apps/economy_criteria/main.cpp apps/economy_criteria/e3.cpp
-                 apps/economy_criteria/e3c.cpp apps/economy_criteria/e4.cpp apps/economy_criteria/despensa2.cpp)
+                 apps/economy_criteria/e3c.cpp apps/economy_criteria/e4.cpp apps/economy_criteria/despensa2.cpp
+                 apps/economy_criteria/no_bond.cpp)
   target_link_libraries(galsim_economy_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
   target_compile_definitions(galsim_economy_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the mountain that comes back (ADR 0075): galsim_monte_criteria --comprobar.

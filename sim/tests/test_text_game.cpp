@@ -238,7 +238,8 @@ TEST_CASE("Calidad 0082: the news in four blocks, joined and with who they are a
             if (n.shown) CHECK(out.str().find("  - " + n.text + "\n") != std::string::npos);
             if (n.joined >= 3) {
                 ++joined;
-                CHECK((n.block == 3 || n.block == 4));
+                // P1643: block 2 joins the larder's, the trade's and the loans' lines of 3 or more houses too.
+                CHECK((n.block == 3 || n.block == 4 || (n.block == 2 && n.group >= text::news_group::kConcord && n.group <= text::news_group::kKinRefused)));
             }
             if (n.who == kNobody) continue;
             ++with_who;
@@ -742,7 +743,21 @@ TEST_CASE("The command after its QA 2: the rival's own words, every close while 
     }
     std::ostringstream out;
     game->intro(out);
-    for (const std::string& line : script) REQUIRE(game->execute(line, out));
+    // Decision 0105 (P1897): what comes alone is +1 a house and stops at 40, too little for this
+    // tyrant; 30 of prestige is given each week of commanding, so that the houses still grow
+    // resentful and the words of N1-N5 can be read.
+    PrestigeSystem* command = game->prestige_for_test();
+    REQUIRE(command != nullptr);
+    std::size_t week_lines = 0;
+    for (const std::string& line : script) {
+        REQUIRE(game->execute(line, out));
+        if (line == "dia 6" && ++week_lines <= 56) {
+            const SettlementId castro = game->castro_for_test();
+            const CastroPrestige* c = command->castro(castro);
+            REQUIRE(c != nullptr);
+            command->set_test_rank(castro, c->rank, std::max(c->prestige, 30));
+        }
+    }
     const std::string text = out.str();
     const PrestigeLoadResult loaded = load_prestige(std::string(GALSIM_DATA_DIR) + "/mando.json");
     REQUIRE(loaded);
@@ -784,7 +799,9 @@ TEST_CASE("The command after its QA 2: the rival's own words, every close while 
     CHECK(goes_on > 0);
     CHECK(count_of(text, " sigue siendo la voz rival (") == goes_on);
     CHECK(count_of(text, "se calla tras " + std::to_string(p.rival_seasons) + " estaciones seguidas") == goes_on);
-    CHECK(count_of(text, "ya no habla contra ti en la asamblea.") == 1);
+    // Decision 0105 (P1896): caring no longer raises the trust; a house sunk below 30 comes back
+    // one point a season (towards the middle), so the rival may still speak when the script ends.
+    CHECK(count_of(text, "ya no habla contra ti en la asamblea.") <= 1);
     // Point 6, N3 and N4: the rule's words and every commanded house, also when badly off for another reason.
     CHECK(count_of(text, "más que las otras") == 0);
     CHECK(count_of(text, "la mandaste") == 0);
@@ -809,11 +826,12 @@ TEST_CASE("The command after its QA 2: the rival's own words, every close while 
     for (const std::string& close : lines_with(text, "Confianza media ")) {
         INFO(close);
         const bool fell = close.find(" (−") != std::string::npos;
-        if (close.find("«Te escuchan»") != std::string::npos && !fell) {
+        // The rank is the one after «: » (with «Te oyen», «Te escuchan» is the next one, P688).
+        if (close.find(": «Te escuchan»;") != std::string::npos && !fell) {
             const std::int32_t mean = std::stoi(close.substr(close.find("Confianza media ") + 16));
             CHECK((close.find("por debajo de ") != std::string::npos) == (mean - p.rank_listened <= text::TextGame::kNearThreshold));
         }
-        if (fell && close.find("«Te escuchan»") != std::string::npos) CHECK(close.find("por debajo de " + std::to_string(p.rank_listened) + ", «Te oyen»") != std::string::npos);
+        if (fell && close.find(": «Te escuchan»;") != std::string::npos) CHECK(close.find("por debajo de " + std::to_string(p.rank_listened) + ", «Te oyen»") != std::string::npos);
     }
     MESSAGE("bars near «Te oyen»: " << near << "; resentful house lines " << resentful << "; rival goes on " << goes_on);
 }

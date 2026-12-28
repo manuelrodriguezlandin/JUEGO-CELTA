@@ -16,19 +16,19 @@
       "id": "prestigio_casa_bien",
       "tipo": "parametro",
       "unidad": "prestigio",
-      "valor": 2,
+      "valor": 1,
       "certeza": "equilibrio",
-      "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Por cada casa bien al cerrar la estación: come sin hambre, duerme bajo techo y no carga con más encargos que la media (P444)."
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Por cada casa bien al cerrar la estación: come sin hambre, duerme bajo techo y no carga con más encargos que la media (P444). 2 → 1 (P1897, decisión 0105: el prestigio que llega solo, poco)."
     },
     {
       "id": "techo_pasivo",
       "tipo": "parametro",
       "unidad": "prestigio",
-      "valor": 60,
+      "valor": 40,
       "certeza": "equilibrio",
-      "documento": "docs/diseno/calidad-0082.md",
-      "nota": "Lo que llega solo (las casas bien al cerrar la estación) sube el prestigio solo hasta aquí; por encima, solo lo que hace el jugador (P1303, calidad 0082 §5)."
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Lo que llega solo (las casas bien al cerrar la estación) sube el prestigio solo hasta aquí; por encima, solo lo que hace el jugador (P1303, calidad 0082 §5). 60 → 40 (P1897, horquilla 30–45): da para mandar 2–3 veces y no para zanjar mucho."
     },
     {
       "id": "prestigio_casa_mal",
@@ -115,10 +115,10 @@
       "id": "confianza_casa_bien",
       "tipo": "parametro",
       "unidad": "confianza",
-      "valor": 1,
+      "valor": 0,
       "certeza": "equilibrio",
-      "documento": "docs/diseno/modos-de-juego.md",
-      "nota": "Lo que sube la confianza de una casa bien al cerrar la estación. Provisional de Antía (P650): sin ella el rango no se mueve nunca."
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Lo que sube la confianza de una casa bien al cerrar la estación. 1 → 0 (P1896, decisión 0105 74 b): la confianza ya no sube sola porque a la casa le vaya bien; vuelve despacio al medio (confianza_vuelve) y sube por resultados."
     },
     {
       "id": "confianza_casa_mal",
@@ -277,10 +277,10 @@
       "id": "meta_confianza",
       "tipo": "parametro",
       "unidad": "confianza",
-      "valor": 3,
+      "valor": 5,
       "certeza": "equilibrio",
-      "documento": "docs/diseno/calidad-0082.md",
-      "nota": "Confianza para cada casa al cumplir la meta del año elegida, por encima de techo_pasivo_confianza (P1349). 3 y no 2 (P1399, calidad-0082 §16.9; rango 2–4): desde 60, dos metas llevan casi a «Te siguen»; con 4, quien juega llega en el 2.º año."
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Confianza para cada casa al cumplir la meta del año elegida (P1349). 3 → 5 (P1898, horquilla 4–6): con la confianza solo por resultados, la meta es la subida que más pesa."
     },
     {
       "id": "metas_ofrecidas",
@@ -452,6 +452,177 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/calidad-0082.md",
       "nota": "Concordia «mala» desde estos puntos (P1350)."
+    },
+    {
+      "id": "confianza_medio",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 50,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1896: el medio al que vuelve la confianza de cada casa al cerrar la estación."
+    },
+    {
+      "id": "confianza_banda_medio",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 10,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1896: entre confianza_medio − esto y + esto, la confianza no se mueve sola."
+    },
+    {
+      "id": "confianza_vuelve",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1896 (horquilla 0–2): lo que se mueve hacia el medio al cerrar cada estación la confianza de una casa fuera de la banda; sube a quien se quedó abajo (Iria) y baja despacio lo ganado."
+    },
+    {
+      "id": "confianza_reserva_salva",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 6,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (horquilla 4–8): a la siega siguiente a un año de escasez o malo, a cada casa que comió de una reserva que propusiste (tu 106 aprobada o tu 901) sin llegar a hambre media."
+    },
+    {
+      "id": "prestigio_reserva_salva",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (horquilla 6–10): lo mismo, una vez, al castro."
+    },
+    {
+      "id": "confianza_reparto_malo",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (Iria: pesa como acertar): tu 900 a una casa en el año malo que la deja fuera de hambre media hasta la siega; el prestigio de la causa 12 se dobla ese año (mismo tope)."
+    },
+    {
+      "id": "prestigio_acierto",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898: una propuesta tuya que sale bien el día de su juicio (las casas del sí suben confianza_acierto de asamblea.json)."
+    },
+    {
+      "id": "prestigio_fallo",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1899: una propuesta tuya que sale mal (las casas del sí pierden confianza_error de asamblea.json)."
+    },
+    {
+      "id": "prestigio_razon",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1899: una propuesta en la que insististe y sale bien (en lugar de prestigio_acierto)."
+    },
+    {
+      "id": "razon_extra",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1899 (horquilla 1–3): «Tenías razón»: al cerrar la estación siguiente al juicio, cada casa que votó que no recupera lo que perdió al insistir y esto más."
+    },
+    {
+      "id": "fallo_insistida_confianza",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1899: una propuesta insistida que sale mal: las casas que votaron que no pierden esto más (no les hiciste caso y tenían razón)."
+    },
+    {
+      "id": "prestigio_fallo_insistida",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1899: una propuesta insistida que sale mal (en lugar de prestigio_fallo)."
+    },
+    {
+      "id": "confianza_mejora",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (horquilla 3–6; gancho de prosperar.md, que aún no existe): la casa a la que ofreciste una mejora que funciona («Lo que dio» ≥ 10 % en su primera siega)."
+    },
+    {
+      "id": "prestigio_mejora",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (gancho de prosperar): por cada mejora que funciona."
+    },
+    {
+      "id": "prestigio_mejora_tope",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 9,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898: lo más que dan las mejoras en 365 días."
+    },
+    {
+      "id": "confianza_copia",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (gancho de prosperar, P1875): la casa que copia una mejora que funciona."
+    },
+    {
+      "id": "prestigio_copia",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 1,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898: por cada casa que copia."
+    },
+    {
+      "id": "prestigio_copia_tope",
+      "tipo": "parametro",
+      "unidad": "prestigio",
+      "valor": 4,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898: lo más que dan las copias en 365 días."
+    },
+    {
+      "id": "confianza_mediar",
+      "tipo": "parametro",
+      "unidad": "confianza",
+      "valor": 3,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "P1898 (horquilla 2–4; gancho de los pleitos, P1837): a las dos casas de un pleito mediado en paz, esa velada."
     }
   ]
 }

@@ -254,6 +254,12 @@ struct FoodParams {
     std::int32_t life_ask_wait_days = 61;   // espera_pedir_vida_dias (E-M21): the same house asks hers again after this
     Fixed yes_grade1;                  // si_grado1
     Fixed yes_grade2;                  // si_grado2
+    // Decision 0105 75 a (P1902-P1903): a house without a bond (grade 3).
+    Fixed yes_no_bond;                 // si_sin_lazo
+    Fixed generous_no_bond;            // factor_generosa_sin_lazo
+    Fixed jealous_no_bond;             // factor_celosa_sin_lazo
+    std::int32_t loan_weeks_no_bond = 2;  // prestamo_semanas_sin_lazo
+    std::int32_t debt_no_bond_weight = 1; // deuda_sin_lazo_peso: added to the weight of the dispute it opens
     Fixed yes_overdue;                 // si_con_deuda_vencida
     Fixed generous_factor;             // factor_generosa
     Fixed jealous_factor;              // factor_celosa
@@ -1075,6 +1081,12 @@ public:
     // 2 kin up to parentesco_lazo2, consuegros (a child of one head partnered
     // with a child of the other) or a loan paid back in lazo_ayuda_anios; 0 none.
     std::uint8_t house_bond(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
+    // Decision 0105 75 a (P1902): the grade a loan between two houses goes by:
+    // house_bond, or 3 (no bond) for any other house of the castro while
+    // no_bond_lending() (0 for a house without members).
+    std::uint8_t lend_grade(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const;
+    // The yes of a house of `grade` (1-3) asked to lend, by the character of its head (as the lending's draw).
+    Fixed lend_yes(std::uint8_t grade, Fixed generosity) const noexcept;
     // QA 4 (calidad-0082 §17.2, §17.6; P1531, P1538): what house `a` could
     // lend house `b` by the order 900 as the core checks it before its draw
     // (kcal; 0: the sure «no»: not kin, nothing above its lo justo or, for
@@ -1141,6 +1153,10 @@ public:
         debts_.push_back(std::move(debt));
     }
     void set_lending(bool on) noexcept { lending_ = on; }
+    // Decision 0105 75 a: whether a house may ask a house without a bond (grade
+    // 3). Not state: only the criteria turn it off to measure the before (LS2).
+    void set_no_bond_lending(bool on) noexcept { no_bond_lending_ = on; }
+    bool no_bond_lending() const noexcept { return no_bond_lending_; }
     // Derived counters for the criteria (P1232, P1236; never saved): requests
     // where some kin had something above its line, those that got something,
     // the said-no, and the houses whose kin had nothing («nadie de los suyos tenía»).
@@ -1153,6 +1169,8 @@ public:
         std::int64_t seed_kin_grain = 0; // ... with a kin that had grain of it above its own seed (P1067 diagnosis)
         std::int64_t seed_requests = 0;  // ... that asked (some kin had grain of it to spare)
         std::int64_t seed_loans = 0;     // ... and was lent some
+        std::int64_t no_bond_asked = 0;  // decision 0105 (LS1): asks to a house without a bond
+        std::int64_t no_bond_yes = 0;    // ... that lent
     };
     const LendingStats& lending_stats() const noexcept { return lending_stats_; }
     bool lending() const noexcept { return lending_; }
@@ -1612,6 +1630,7 @@ private:
     std::uint32_t next_debt_ = 1;
     LendingStats lending_stats_{};
     bool lending_ = true;              // not state: the criteria's switch (on since P1258, ADR 0079)
+    bool no_bond_lending_ = true;      // not state: the criteria's switch (decision 0105 75 a)
     bool trade_ = false;               // E3: state (section 5 of the block, only if on)
     bool outside_ = false;             // E4a: state (section 6 of the block, only if on)
     std::uint32_t give_outs_ = 0;      // E4a: 115 carried out (state; the hash marks the E4 from the first)

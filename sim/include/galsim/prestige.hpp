@@ -60,6 +60,7 @@
 // Determinism: no draws; houses and people in id order; integers only.
 
 #include <array>
+#include <climits>
 #include <cstdint>
 #include <optional>
 #include <span>
@@ -168,6 +169,15 @@ inline constexpr std::uint32_t kAvoidableHunger = 16;
 // The goal of the year you chose, met (P1349): a gain above techo_pasivo
 // (slot 17 of the account, unused before).
 inline constexpr std::uint32_t kGoalMet = 17;
+// Decision 0105 74 b (P1898): the hooks of what goes well that other systems
+// will record as kPrestigeSpent (a gain: the amount is negative; object = a
+// member of the house it was offered to). The recorder caps the amount
+// (prestigio_mejora_tope, prestigio_copia_tope in 365 days, as kShare does);
+// the prestige applies it the same day with confianza_mejora / confianza_copia
+// to the object's house (trust causes kImprovement, kCopied). Prosperar does
+// not exist yet: nobody records them.
+inline constexpr std::uint32_t kImprovement = 28;  // a betterment you offered that worked («Lo que dio» >= 10 %)
+inline constexpr std::uint32_t kCopied = 29;       // ...and another house copied it
 // Causes with a slot in the first part of the saved account (a block of
 // before carries these six only).
 inline constexpr std::uint32_t kCauses = 6;
@@ -208,6 +218,40 @@ inline constexpr std::uint8_t kChosen = 1;
 inline constexpr std::uint8_t kMet = 2;
 inline constexpr std::uint8_t kExpired = 3;
 }  // namespace goal_code
+
+// What the prestige judges by its results (decision 0105 74 b, P1898-P1899;
+// event kResultJudged). Fixed: only append.
+namespace result_code {
+inline constexpr std::uint8_t kProposal = 1;     // a proposal of yours judged on its day (object = its order)
+inline constexpr std::uint8_t kReserveSaved = 2; // the harvest after a hard year: the reserve you proposed fed (object = houses)
+inline constexpr std::uint8_t kShareHard = 3;    // your 900 kept a house out of hunger in the hard year (object = its head)
+// Outcomes.
+inline constexpr std::uint8_t kWent = 1;  // it went well
+inline constexpr std::uint8_t kFailed = 2;
+// What is pending a judgement (PrestigeSystem::Pending::what).
+inline constexpr std::uint8_t kPendingProposal = 1;
+inline constexpr std::uint8_t kPendingShare = 2;    // a 900 in the hard year: the house it went to
+inline constexpr std::uint8_t kPendingReserve = 3;  // a 901 in the hard year: the house it went to
+// Pending::state bits.
+inline constexpr std::uint8_t kStateSeen = 1;   // a 115: its return or the distrust it took off came
+inline constexpr std::uint8_t kStateRight = 2;  // an insisted proposal went well: the «no» houses at the next close
+}  // namespace result_code
+
+// kResultJudged value: what | outcome << 8 | insisted << 16 | proposal kind << 24 (32 bits) | prestige change (signed 16) << 40.
+namespace result_value {
+constexpr std::int64_t pack(std::uint8_t what, std::uint8_t outcome, bool insisted, std::uint32_t kind, std::int32_t prestige) noexcept {
+    return static_cast<std::int64_t>(std::uint64_t{what} | (std::uint64_t{outcome} << 8) | (std::uint64_t{insisted ? 1U : 0U} << 16) |
+                                     (std::uint64_t{kind & 0xFFFFU} << 24) |
+                                     (std::uint64_t{static_cast<std::uint16_t>(static_cast<std::int16_t>(prestige))} << 40));
+}
+constexpr std::uint8_t what_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(static_cast<std::uint64_t>(v) & 0xFF); }
+constexpr std::uint8_t outcome_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((static_cast<std::uint64_t>(v) >> 8) & 0xFF); }
+constexpr bool insisted_of(std::int64_t v) noexcept { return ((static_cast<std::uint64_t>(v) >> 16) & 1U) != 0; }
+constexpr std::uint32_t kind_of(std::int64_t v) noexcept { return static_cast<std::uint32_t>((static_cast<std::uint64_t>(v) >> 24) & 0xFFFFU); }
+constexpr std::int32_t prestige_of(std::int64_t v) noexcept {
+    return static_cast<std::int16_t>(static_cast<std::uint16_t>((static_cast<std::uint64_t>(v) >> 40) & 0xFFFFU));
+}
+}  // namespace result_value
 
 namespace goal_value {
 // progress and target in the goal's unit (days, houses, % x 10...), each 0..2^24-1.
@@ -310,6 +354,26 @@ struct PrestigeParams {
     std::int32_t concord_trust_very_low_points = 3;
     std::int32_t concord_tense = 2;       // concordia_tensa: from these points
     std::int32_t concord_bad = 4;         // concordia_mala
+    // Decision 0105 74 b (P1896-P1899): the trust by results.
+    std::int32_t trust_middle = 50;           // confianza_medio
+    std::int32_t trust_middle_band = 10;      // confianza_banda_medio
+    std::int32_t trust_back = 1;              // confianza_vuelve: each close, towards the middle from outside the band
+    std::int32_t trust_reserve_saved = 6;     // confianza_reserva_salva
+    std::int32_t prestige_reserve_saved = 8;  // prestigio_reserva_salva
+    std::int32_t trust_share_hard = 5;        // confianza_reparto_malo
+    std::int32_t prestige_right = 2;          // prestigio_acierto
+    std::int32_t prestige_wrong = 2;          // prestigio_fallo
+    std::int32_t prestige_right_insisted = 4; // prestigio_razon
+    std::int32_t right_extra = 2;             // razon_extra
+    std::int32_t wrong_insisted_trust = 2;    // fallo_insistida_confianza
+    std::int32_t prestige_wrong_insisted = 4; // prestigio_fallo_insistida
+    std::int32_t trust_improvement = 4;       // confianza_mejora (hook)
+    std::int32_t prestige_improvement = 3;    // prestigio_mejora (hook)
+    std::int32_t prestige_improvement_cap = 9;// prestigio_mejora_tope
+    std::int32_t trust_copy = 1;              // confianza_copia (hook)
+    std::int32_t prestige_copy = 1;           // prestigio_copia
+    std::int32_t prestige_copy_cap = 4;       // prestigio_copia_tope
+    std::int32_t trust_mediate = 3;           // confianza_mediar (hook of the pleas)
 };
 
 struct PrestigeData {
@@ -364,6 +428,13 @@ struct CastroPrestige {
     std::int32_t herd_autumn = -1;     // heads a mouth x 1000 at the last autumn close
     std::int32_t herd_base = -1;       // the same, when offered (the goal «más ganado»)
     std::uint8_t concord = concord_code::kGood;  // the level at the last look (P1350)
+    // Decision 0105 (the block's sixth part): the class of the agricultural year
+    // seen last (food_code::kNormalYear...) and of the one before, by the year of
+    // its 1 October (kNoYear: not seen yet).
+    static constexpr std::int32_t kNoYear = INT32_MIN;
+    std::int32_t weather_year = kNoYear;
+    std::uint8_t year_class = 0;
+    std::uint8_t last_class = 0;
     friend bool operator==(const CastroPrestige&, const CastroPrestige&) = default;
 };
 
@@ -464,6 +535,31 @@ public:
         return c != nullptr ? c->season : -1;
     }
 
+    // Decision 0105 74 b: what is judged by its results, pending (sixth part
+    // of the block). A proposal of yours (passed or reduced, of a kind that can
+    // be judged: 106 at the harvest, 114 the afternoon it burns, 115 at 365
+    // days; P1898), or a house you lent to (900) or opened the reserve to (901)
+    // in a hard year, judged at the next harvest (the 1st of meta_mes_siega).
+    struct Pending {
+        OrderId order = kNoOrder;   // the proposal's order (0 for a share)
+        std::uint8_t what = 0;      // result_code::kPending...
+        std::uint8_t state = 0;     // result_code::kState... bits
+        std::int64_t day = 0;       // decided or lent
+        std::int64_t judge = -1;    // the day it is judged (-1: by its event, the 114)
+        PersonId house = kNobody;   // a share: a member of the house it went to (its lowest that day)
+        friend bool operator==(const Pending&, const Pending&) = default;
+    };
+    std::span<const Pending> pending() const noexcept { return pending_; }
+    // Whether the harvest that feeds `day` (the agricultural year whose
+    // harvest last passed the 1st of meta_mes_siega) was a year of scarcity or
+    // a bad one (P1898): the food doubles the prestige of cause 12 then, with
+    // the same cap. False without command or before the year was seen.
+    bool hard_year(const World& world, SettlementId settlement, std::int64_t day) const noexcept;
+    // The hook of the pleas (P1898, «mediar en paz»): the trust each of the two
+    // houses of a dispute mediated in peace gains that evening, given through
+    // ConflictSystem::plea_trust() with trust_cause::kMediatedPeace.
+    std::int32_t mediate_trust() const noexcept { return data_.params.trust_mediate; }
+
     // The rank of a mean trust (the thresholds of data).
     std::uint8_t rank_of(std::int32_t mean_trust) const noexcept;
     const PrestigeData& data() const noexcept { return data_; }
@@ -502,6 +598,17 @@ private:
     void judge_goal_at(World& world, CastroPrestige& c, std::uint8_t goal, bool final);
     void look_concord(World& world, CastroPrestige& c);
     std::int32_t herd_per_mouth(const World& world, SettlementId settlement) const;  // x 1000, -1 unknown
+    // Decision 0105.
+    void see_year(CastroPrestige& c);
+    std::uint8_t feeding_class(const World& world, const CastroPrestige& c, std::int64_t day) const noexcept;
+    void read_results(World& world, std::span<const Event> todays);
+    void judge_results(World& world, CastroPrestige& c);
+    void judge_proposal(World& world, CastroPrestige& c, Pending& pending, bool went);
+    void toward_middle(World& world, const std::vector<HouseSeasonView>& closes, const std::vector<PersonId>& houses);
+    void right_after_all(World& world, CastroPrestige& c, const std::vector<PersonId>& houses);
+    // Whether a member of the house of `member` (today's households) was in
+    // hunger media at a weekly look from `since` on.
+    bool house_hungry_since(const World& world, std::span<const PersonId> houses, PersonId member, std::int64_t since) const;
 
     PrestigeData data_;
     const AgendaSystem* agenda_ = nullptr;
@@ -517,6 +624,8 @@ private:
     std::vector<CastroPrestige> castros_;  // sorted by id
     std::vector<std::int32_t> offsets_;    // index = PersonId - 1 (trust offset)
     std::vector<PersonSeason> season_;     // index = PersonId - 1
+    std::vector<Pending> pending_;         // in the order they came
+    std::vector<std::int32_t> mid_hunger_; // index = PersonId - 1: the last weekly look in hunger media, day + 1 (0: never)
 };
 
 }  // namespace galsim

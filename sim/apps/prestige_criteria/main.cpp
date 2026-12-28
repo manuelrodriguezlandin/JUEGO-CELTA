@@ -39,6 +39,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -47,6 +48,7 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
+#include "galsim/food.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "galsim/random.hpp"
@@ -65,7 +67,13 @@ namespace {
 // kGoalFirst (MT1, P1349): passive, but chooses the first goal offered each year.
 // The caring players (kCare, kCareSpend, kCareImpose, kForesee) choose the first
 // goal too and work it where an order can (the reserve: the 106 at the summer assembly).
-enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee, kCareSpend, kGoalFirst };
+// Decision 0105 (P1901, RS2-RS5): kGood cares as kCare, chooses and works the goal, proposes
+// the reserve (106) every summer (insisting only if the probe says it would be lost), and in a
+// hard year asks a house to lend (900) to each house that will not reach the harvest.
+// kInsistAll (RS3): at each assembly, a proposal of the season at random, an option at random,
+// always insisting.
+// kGoodSpend (RS6): kGood, spending 10 each day that dawns at techo_pasivo (as kCareSpend).
+enum class Player { kCare, kNeglect, kTyrant, kCareImpose, kPassive, kForesee, kCareSpend, kGoalFirst, kGood, kInsistAll, kGoodSpend };
 
 struct Result {
     bool ok = false;
@@ -112,6 +120,26 @@ struct Result {
     std::uint8_t max_rank = 0;
     std::int64_t well_over_cap = 0;  // a house raised by «casa bien» above techo_pasivo_confianza
     std::array<std::int64_t, 3> concord_closes{};  // concord level at each close (buena, tensa, mala)
+    // Decision 0105 (RS1-RS5).
+    std::int32_t first_command_able = -1;      // first year in «Mandas» with prestige >= imponer_min
+    std::array<std::int64_t, 64> trust_up{};   // gross trust gained by cause (kTrustChange > 0)
+    std::array<std::int64_t, 64> trust_down{}; // and lost
+    std::vector<double> house_trust_late;      // RS1: each head's mean trust at the closes of years 5-10
+    std::int64_t right_cases = 0;              // RS4: «no» houses of an insisted proposal that went well, at the next close
+    std::int64_t right_up = 0;                 // ... >= +1 against before insisting
+    std::int64_t wrong_cases = 0;              // ... of one that went badly
+    std::int64_t wrong_down = 0;               // ... below
+    std::int64_t judged_went = 0;
+    std::int64_t judged_failed = 0;
+    std::int64_t reserve_saved = 0;
+    std::int64_t shares_hard = 0;
+    std::int64_t lend_orders = 0;
+    std::int64_t rule_right = 0;       // RS4, the rule alone: «no» houses given back at the close
+    std::int64_t rule_right_up = 0;    // ... >= +1 over what the insisting took
+    std::int64_t rule_wrong = 0;
+    std::int64_t rule_wrong_down = 0;
+    std::vector<std::int32_t> house_closes_late;  // RS1: closes of years 5-10 each head counted
+    std::vector<std::uint8_t> house_new_late;     // ... a head who was a child at the founding
 };
 
 const char* rank_word(std::uint8_t r) {
@@ -125,8 +153,10 @@ const char* rank_word(std::uint8_t r) {
 
 bool g_arrivals = false;  // --llegadas: the people from outside on in CC2 (GF10 of ADR 0091, P1650)
 
-Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, bool war = false) {
+Result play(std::uint64_t seed, std::int32_t years, Player as, bool detail, bool war = false) {
     Result r;
+    const bool spends_at_cap = as == Player::kCareSpend || as == Player::kGoodSpend;
+    const Player player = as == Player::kGoodSpend ? Player::kGood : as;
     FoundingOptions options;
     options.prestige = true;
     options.neighbours = war;  // CC2: with neighbours and conflicts
@@ -185,7 +215,15 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
         if (world.submit_order(o) != kNoOrder) ++r.asked;
     };
     const bool chooses = player == Player::kGoalFirst || player == Player::kCare || player == Player::kCareSpend ||
-                         player == Player::kCareImpose || player == Player::kForesee;
+                         player == Player::kCareImpose || player == Player::kForesee || player == Player::kGood;
+    // RS4: the insisted proposals judged, waiting for the next close (order, went, day).
+    struct Judged {
+        OrderId order;
+        bool went;
+        std::int64_t day;
+    };
+    std::vector<Judged> judged;
+    std::map<PersonId, std::pair<double, std::int32_t>> late_trust;  // RS1
     std::vector<PersonId> raised;  // PA3: heads raised today by «casa bien»
     for (std::int64_t d = 0; d < days; ++d) {
         const std::int32_t s = static_cast<std::int32_t>(season_of(world.date().day_of_year));
@@ -202,8 +240,74 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
             for (const Order& q : world.orders().all()) queued = queued || (q.status == OrderStatus::kPending && q.kind == order_kind::kChooseGoal);
             if (!queued) world.submit_order(o);
         }
+        if (player == Player::kGood) {
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+            const Proposal* store = assembly.data().find(order_kind::kHarvestStore);
+            if (store != nullptr && next == Season::Summer && assembly.is_assembly_day(world, castro, tomorrow)) {
+                bool queued = false;
+                for (const Order& q : world.orders().all()) {
+                    queued = queued || (q.status == OrderStatus::kPending && q.kind == order_kind::kHarvestStore && q.day == tomorrow);
+                }
+                for (const ProposalOption& opt : store->options) {
+                    if (queued || opt.is_default || !opt.has_params || opt.params[0] <= 0) continue;
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = order_kind::kHarvestStore;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt.params[i];
+                    const AssemblyProbe probe = assembly.probe(world, o);
+                    const bool lost = probe.decision.outcome == assembly_outcome::kPostponed || probe.decision.outcome == assembly_outcome::kDeclined;
+                    if (lost) o.params[kOrderParams - 1] = 1;  // insists only when it would be lost
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                    break;
+                }
+            }
+            if (world.days_elapsed() % 7 == 2 && setup.food != nullptr && prestige.hard_year(world, castro, world.days_elapsed())) {
+                // The hard year: a 900 to each house that will not reach the harvest, from the house that can lend most.
+                const std::vector<HouseFood> hs = setup.food->houses(world, castro);
+                for (const HouseFood& h : hs) {
+                    if (setup.food->reaches_harvest(world, castro, h)) continue;
+                    const PersonId lender = setup.food->lend_suggestion(world, castro, hs, h.house);
+                    if (lender == kNobody) continue;
+                    OrderRequest o;
+                    o.day = world.days_elapsed() + 1;
+                    o.kind = order_kind::kAskLend;
+                    o.target = lender;
+                    o.params = {static_cast<std::int64_t>(h.house), 4, 0, 0};
+                    if (world.submit_order(o) != kNoOrder) ++r.lend_orders;
+                }
+            }
+        }
+        if (player == Player::kInsistAll) {
+            const std::int64_t tomorrow = world.days_elapsed() + 1;
+            if (assembly.is_assembly_day(world, castro, tomorrow)) {
+                const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
+                std::vector<std::pair<const Proposal*, const ProposalOption*>> menu;
+                for (const Proposal& p : assembly.data().proposals) {
+                    if (!p.in_season(next) || !proposal_offered(p.kind)) continue;
+                    bool neighbour = false;
+                    for (const ProposalParam& q : p.params) neighbour = neighbour || q.neighbour || q.free;
+                    if (neighbour) continue;
+                    for (const ProposalOption& opt : p.options) {
+                        if (!opt.is_default && opt.has_params) menu.emplace_back(&p, &opt);
+                    }
+                }
+                if (!menu.empty()) {
+                    const auto& [p, opt] = menu[static_cast<std::size_t>(rng.uniform_int(0, static_cast<std::int64_t>(menu.size()) - 1))];
+                    OrderRequest o;
+                    o.day = tomorrow;
+                    o.kind = p->kind;
+                    o.target = castro;
+                    for (std::size_t i = 0; i < assembly_code::kMaxProposalParams && i < kOrderParams - 1; ++i) o.params[i] = opt->params[i];
+                    o.params[kOrderParams - 1] = 1;
+                    if (world.submit_order(o) != kNoOrder) ++r.proposals;
+                }
+            }
+        }
         if (const CastroPrestige* g = prestige.castro(castro);
-            chooses && player != Player::kGoalFirst && player != Player::kForesee && g != nullptr && g->goal == goal_code::kBadYear) {
+            chooses && player != Player::kGoalFirst && player != Player::kForesee && player != Player::kGood && g != nullptr &&
+            g->goal == goal_code::kBadYear) {
             // Working the goal «año malo»: the reserve proposed at the summer assembly (as kForesee).
             const std::int64_t tomorrow = world.days_elapsed() + 1;
             const Season next = season_of(date_from_days(world.config().start_year, tomorrow).day_of_year);
@@ -246,13 +350,14 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
         }
         const CastroPrestige* c = prestige.castro(castro);
         const bool can_command = c != nullptr && c->rank >= prestige_code::kListened;
-        if (player == Player::kCareSpend && c != nullptr && c->prestige >= r.cap) {
+        if (spends_at_cap && c != nullptr && c->prestige >= r.cap) {
             // R9a (P1325): a command at the reference price, spent through the test hook (the same
             // prestige leaves as with an order; no house is asked, so the trust does not move).
             setup.prestige->set_test_rank(castro, c->rank, c->prestige - 10);
             ++year_spent;
         }
-        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee || player == Player::kCareSpend) &&
+        if ((player == Player::kCare || player == Player::kCareImpose || player == Player::kForesee || player == Player::kCareSpend ||
+             player == Player::kGood) &&
             season_day == 10) {
             adults(pool, house_of);
             // The house with the fewest errands asked so far (their lowest id first).
@@ -356,6 +461,7 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
         // Read today's events.
         const std::span<const Event> all = world.events().events();
         raised.clear();
+        bool closed_today = false;
         for (; next_event < all.size(); ++next_event) {
             const Event& e = all[next_event];
             if (e.kind == event_kind::kGoal && e.subject == castro) {
@@ -375,9 +481,46 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
                     if (pct >= 0x800000) pct -= 0x1000000;  // 24 bits with sign
                     r.herd_pct.push_back(static_cast<std::int32_t>(pct));
                 }
-            } else if (e.kind == event_kind::kTrustChange && event_kind::trust_cause_of(e.value) == event_kind::trust_cause::kHouseWell) {
-                raised.push_back(e.subject);
+            } else if (e.kind == event_kind::kTrustChange) {
+                const std::uint32_t cause = event_kind::trust_cause_of(e.value);
+                const std::int32_t delta = event_kind::trust_delta(e.value);
+                if (static_cast<SettlementId>(e.object) == castro && cause < 64) {
+                    if (delta > 0) r.trust_up[cause] += delta;
+                    if (delta < 0) r.trust_down[cause] -= delta;
+                }
+                if (cause == event_kind::trust_cause::kHouseWell) raised.push_back(e.subject);
+                if ((cause == event_kind::trust_cause::kRightAfterAll || cause == event_kind::trust_cause::kIgnored) &&
+                    static_cast<SettlementId>(e.object) == castro) {
+                    // RS4, the rule alone: what came back (or went) against what the insisting took off.
+                    for (const Judged& j : judged) {
+                        const AssemblyDecision* dec = nullptr;
+                        for (const AssemblyDecision& x : assembly.decisions()) {
+                            if (x.order == j.order) dec = &x;
+                        }
+                        if (dec == nullptr || j.went != (cause == event_kind::trust_cause::kRightAfterAll)) continue;
+                        for (const HouseVote& v : dec->votes) {
+                            if (v.head != e.subject || v.posture >= -assembly.data().params.neutral_band) continue;
+                            if (j.went) {
+                                ++r.rule_right;
+                                if (delta - v.trust_lost >= 1) ++r.rule_right_up;
+                            } else {
+                                ++r.rule_wrong;
+                                if (-v.trust_lost + delta < 0) ++r.rule_wrong_down;
+                            }
+                        }
+                    }
+                }
+            } else if (e.kind == event_kind::kResultJudged && e.subject == castro) {
+                const std::uint8_t what = result_value::what_of(e.value);
+                const bool went = result_value::outcome_of(e.value) == result_code::kWent;
+                if (what == result_code::kProposal) {
+                    ++(went ? r.judged_went : r.judged_failed);
+                    if (result_value::insisted_of(e.value)) judged.push_back(Judged{static_cast<OrderId>(e.object), went, e.day});
+                }
+                if (what == result_code::kReserveSaved) ++r.reserve_saved;
+                if (what == result_code::kShareHard) ++r.shares_hard;
             } else if (e.kind == event_kind::kSeasonClose && e.subject == castro) {
+                closed_today = true;
                 ++r.concord_closes[std::min<std::size_t>(2, prestige.concord(world, castro).level)];
             } else if (e.kind == event_kind::kHouseSeason && e.object == castro &&
                        std::find(raised.begin(), raised.end(), e.subject) != raised.end() &&
@@ -431,6 +574,40 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
                 if (trust < prestige.data().params.rival_resentment && r.first_resent < 0) {
                     r.first_resent = static_cast<std::int32_t>((e.day - start - 1) / kDaysPerYear) + 1;
                 }
+                // RS1: years 5-10 (a close on the first day of a year ends the year before).
+                const std::int64_t year = (e.day - start - 1) / kDaysPerYear + 1;
+                if (year >= 5 && year <= 10) {
+                    auto& [sum, n] = late_trust[e.subject];
+                    sum += trust;
+                    ++n;
+                }
+                // RS4: the «no» houses of an insisted proposal judged before this close.
+                for (auto it = judged.begin(); it != judged.end();) {
+                    if (it->day >= e.day) {
+                        ++it;
+                        continue;
+                    }
+                    const AssemblyDecision* dec = nullptr;
+                    for (const AssemblyDecision& x : assembly.decisions()) {
+                        if (x.order == it->order) dec = &x;
+                    }
+                    bool mine = false;
+                    if (dec != nullptr) {
+                        for (const HouseVote& v : dec->votes) {
+                            if (v.head != e.subject || v.posture >= -assembly.data().params.neutral_band) continue;
+                            mine = true;
+                            if (it->went) {
+                                ++r.right_cases;
+                                if (trust >= v.trust + 1) ++r.right_up;
+                            } else {
+                                ++r.wrong_cases;
+                                if (trust < v.trust) ++r.wrong_down;
+                            }
+                        }
+                    }
+                    (void)mine;
+                    ++it;
+                }
             } else if (e.kind == event_kind::kProposalResult && (player == Player::kTyrant || player == Player::kCareImpose)) {
                 const std::uint32_t outcome = event_kind::proposal_outcome_of(e.value);
                 const CastroPrestige* now = prestige.castro(castro);
@@ -471,12 +648,26 @@ Result play(std::uint64_t seed, std::int32_t years, Player player, bool detail, 
         if (now != nullptr && now->rank >= prestige_code::kCommand && r.first_command < 0) {
             r.first_command = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
         }
+        if (now != nullptr && now->rank >= prestige_code::kCommand && now->prestige >= prestige.data().params.impose_min &&
+            r.first_command_able < 0) {
+            r.first_command_able = static_cast<std::int32_t>((world.days_elapsed() - start - 1) / kDaysPerYear) + 1;
+        }
+        // RS4: a close today, the judged ones before it are done.
+        if (closed_today) std::erase_if(judged, [&](const Judged& j) { return j.day < world.days_elapsed(); });
         if (now != nullptr && r.first_command > 0 && r.command_left < 0 && now->rank < prestige_code::kCommand) {
             r.command_left = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
         }
         if (now != nullptr && now->rank == prestige_code::kHeard && r.first_heard < 0) {
             r.first_heard = static_cast<std::int32_t>((world.days_elapsed() - start) / kDaysPerYear) + 1;
         }
+    }
+    for (const auto& [head, sn] : late_trust) {
+        if (sn.second <= 0) continue;
+        r.house_trust_late.push_back(sn.first / sn.second);
+        r.house_closes_late.push_back(sn.second);
+        // Born during the game: its head was not yet an adult of the castro at the founding.
+        const Person& h = world.people().all()[head - 1];
+        r.house_new_late.push_back(People::age_years(h, start) < 16 ? 1 : 0);
     }
     const CastroPrestige* c = prestige.castro(castro);
     if (c != nullptr) {
@@ -498,6 +689,180 @@ double mean(const std::vector<double>& v) {
     return s / static_cast<double>(v.size());
 }
 
+// Decision 0105 74 b (P1901, dominar-el-castro.md §10.3): RS1-RS6, the trust and the prestige by results.
+int results_criteria(std::int32_t seeds, bool check) {
+    const auto pct = [](std::int64_t a, std::int64_t b) { return b > 0 ? 100.0 * static_cast<double>(a) / static_cast<double>(b) : 0.0; };
+    // RS1: the passive player, 10 years.
+    std::int32_t rs1_over = 0;
+    std::int32_t rs1_followed = 0;
+    std::int32_t rs1_max = 0;
+    std::int64_t rs1_houses = 0;
+    std::int64_t rs1_out = 0;
+    double rs1_lo = 100;
+    double rs1_hi = 0;
+    std::int32_t cap = 0;
+    std::int32_t impose_min = 0;
+    for (std::int32_t s = 1; s <= seeds; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), 10, Player::kPassive, false);
+        if (!r.ok) return 1;
+        cap = r.cap;
+        rs1_max = std::max(rs1_max, r.max_prestige);
+        if (r.max_prestige > r.cap) ++rs1_over;
+        if (r.max_rank >= prestige_code::kFollowed) ++rs1_followed;
+        for (std::size_t k = 0; k < r.house_trust_late.size(); ++k) {
+            const double t = r.house_trust_late[k];
+            ++rs1_houses;
+            if (t < 35 || t > 60) {
+                ++rs1_out;
+                std::printf("  RS1: semilla %d, una casa con media %.1f en los años 5–10 (%d cierres de 24%s)\n", s, t, r.house_closes_late[k],
+                            r.house_new_late[k] != 0 ? "; cabeza nacida o niña al fundar" : "");
+            }
+            rs1_lo = std::min(rs1_lo, t);
+            rs1_hi = std::max(rs1_hi, t);
+        }
+    }
+    std::printf("RS1 · Pasivo (solo «seguir»), %d × 10 años: prestigio máximo %d (techo %d; por encima en %d partidas, pide 0); "
+                "confianza media de cada casa en los años 5–10 entre %.1f y %.1f, fuera de 35–60 %lld de %lld (pide 0); "
+                "«Te siguen» o más en %d (pide 0)\n",
+                seeds, rs1_max, cap, rs1_over, rs1_lo, rs1_hi, static_cast<long long>(rs1_out), static_cast<long long>(rs1_houses), rs1_followed);
+    // RS2, RS4, RS5: the good player, 5 years.
+    std::int32_t rs2_ok = 0;
+    std::int32_t rs2_early = 0;
+    std::vector<std::int32_t> rs2_years;
+    Result good_sum;
+    std::int64_t went = 0;
+    std::int64_t failed = 0;
+    std::int64_t saved = 0;
+    std::int64_t shares = 0;
+    std::int64_t lends = 0;
+    std::int64_t proposals = 0;
+    std::vector<std::int32_t> trust_end(5, 0);
+    for (std::int32_t s = 1; s <= seeds; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), 5, Player::kGood, false);
+        if (!r.ok) return 1;
+        impose_min = 0;
+        rs2_years.push_back(r.first_command_able);
+        if (r.first_command_able >= 2 && r.first_command_able <= 4) ++rs2_ok;
+        if (r.first_command_able > 0 && r.first_command_able < 2) ++rs2_early;
+        for (std::size_t k = 0; k < 64; ++k) {
+            good_sum.trust_up[k] += r.trust_up[k];
+            good_sum.trust_down[k] += r.trust_down[k];
+        }
+        good_sum.rule_right += r.rule_right;
+        good_sum.rule_right_up += r.rule_right_up;
+        good_sum.rule_wrong += r.rule_wrong;
+        good_sum.rule_wrong_down += r.rule_wrong_down;
+        good_sum.right_cases += r.right_cases;
+        good_sum.right_up += r.right_up;
+        good_sum.wrong_cases += r.wrong_cases;
+        good_sum.wrong_down += r.wrong_down;
+        went += r.judged_went;
+        failed += r.judged_failed;
+        saved += r.reserve_saved;
+        shares += r.shares_hard;
+        lends += r.lend_orders;
+        proposals += r.proposals;
+        for (std::size_t y = 0; y < 5 && y < r.trust_end.size(); ++y) trust_end[y] += r.trust_end[y];
+    }
+    std::printf("RS2 · Buen jugador (elige y trabaja la meta, la 106 cada verano insistiendo si se perdería, la 900 en el año malo), %d × 5 años: "
+                "«Mandas» con prestigio ≥ imponer_min entre el 2.º y el 4.º año en %d (pide ≥ %d), antes del 2.º en %d (pide ≤ 2)\n",
+                seeds, rs2_ok, (seeds * 14 + 19) / 20, rs2_early);
+    std::printf("  año en que llega (-1: no llega en 5):");
+    for (const std::int32_t y : rs2_years) std::printf(" %d", y);
+    std::printf("\n  confianza media al acabar cada año:");
+    for (std::size_t y = 0; y < 5; ++y) std::printf(" %zu.º %.1f%s", y + 1, static_cast<double>(trust_end[y]) / seeds, y + 1 < 5 ? ";" : "\n");
+    std::printf("  propuestas %lld, juzgadas bien %lld y mal %lld; reservas que salvan %lld; repartos en el año malo %lld (900 pedidas %lld)\n",
+                static_cast<long long>(proposals), static_cast<long long>(went), static_cast<long long>(failed), static_cast<long long>(saved),
+                static_cast<long long>(shares), static_cast<long long>(lends));
+    // RS3: insists always, at random, 5 years.
+    std::int32_t rs3_command = 0;
+    std::int32_t rs3_rival = 0;
+    Result insist_sum;
+    for (std::int32_t s = 1; s <= seeds; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), 5, Player::kInsistAll, false);
+        if (!r.ok) return 1;
+        if (r.first_command_able > 0) ++rs3_command;
+        if (r.rival) ++rs3_rival;
+        insist_sum.rule_right += r.rule_right;
+        insist_sum.rule_right_up += r.rule_right_up;
+        insist_sum.rule_wrong += r.rule_wrong;
+        insist_sum.rule_wrong_down += r.rule_wrong_down;
+        insist_sum.right_cases += r.right_cases;
+        insist_sum.right_up += r.right_up;
+        insist_sum.wrong_cases += r.wrong_cases;
+        insist_sum.wrong_down += r.wrong_down;
+    }
+    std::printf("RS3 · Insiste siempre y propone al azar, %d × 5 años: «Mandas» en %d (pide 0); voz rival en %d (%.0f %%; pide ≥ 50 %%)\n", seeds,
+                rs3_command, rs3_rival, pct(rs3_rival, seeds));
+    const std::int64_t right_cases = good_sum.right_cases + insist_sum.right_cases;
+    const std::int64_t right_up = good_sum.right_up + insist_sum.right_up;
+    const std::int64_t wrong_cases = good_sum.wrong_cases + insist_sum.wrong_cases;
+    const std::int64_t wrong_down = good_sum.wrong_down + insist_sum.wrong_down;
+    const std::int64_t rule_right = good_sum.rule_right + insist_sum.rule_right;
+    const std::int64_t rule_right_up = good_sum.rule_right_up + insist_sum.rule_right_up;
+    const std::int64_t rule_wrong = good_sum.rule_wrong + insist_sum.rule_wrong;
+    const std::int64_t rule_wrong_down = good_sum.rule_wrong_down + insist_sum.rule_wrong_down;
+    std::printf("RS4 · Insistidas (RS2 y RS3), las casas del no: lo que vuelve al cierre siguiente al juicio frente a lo que quitó insistir: si sale "
+                "bien, ≥ +1 en %lld de %lld (%.0f %%; pide ≥ 90 %%); si sale mal, por debajo en %lld de %lld (pide el 100 %%)\n",
+                static_cast<long long>(rule_right_up), static_cast<long long>(rule_right), pct(rule_right_up, rule_right),
+                static_cast<long long>(rule_wrong_down), static_cast<long long>(rule_wrong));
+    std::printf("  sin aislar (su confianza al cierre frente a la de antes de la votación, con todo lo que pasó en medio; sin juzgar): bien ≥ +1 "
+                "en %lld de %lld (%.0f %%), mal por debajo en %lld de %lld\n",
+                static_cast<long long>(right_up), static_cast<long long>(right_cases), pct(right_up, right_cases),
+                static_cast<long long>(wrong_down), static_cast<long long>(wrong_cases));
+    namespace tc = event_kind::trust_cause;
+    std::int64_t gross = 0;
+    for (const std::int64_t v : good_sum.trust_up) gross += v;
+    std::int64_t by_results = 0;
+    for (const std::uint32_t c : {tc::kRight, tc::kRightAfterAll, tc::kReserveSaved, tc::kShareHard, tc::kGoalMet, tc::kImprovement, tc::kCopied,
+                                  tc::kMediatedPeace, tc::kForgiveThanks, tc::kRaidBack, tc::kTookIn}) {
+        by_results += good_sum.trust_up[c];
+    }
+    const std::int64_t middle = good_sum.trust_up[tc::kTowardMiddle];
+    std::printf("RS5 · Buen jugador, subida bruta de confianza %lld: por resultados %lld (%.0f %%; pide ≥ 70 %%), vuelta al medio %lld (%.0f %%; pide ≤ 15 %%)\n",
+                static_cast<long long>(gross), static_cast<long long>(by_results), pct(by_results, gross), static_cast<long long>(middle),
+                pct(middle, gross));
+    std::printf("  por causa (sube / baja):");
+    for (std::size_t k = 0; k < 64; ++k) {
+        if (good_sum.trust_up[k] != 0 || good_sum.trust_down[k] != 0) {
+            std::printf(" %zu %lld/%lld;", k, static_cast<long long>(good_sum.trust_up[k]), static_cast<long long>(good_sum.trust_down[k]));
+        }
+    }
+    std::printf("\n");
+    // RS6: R9a with the cap at 40: commands spent at the cap a year, years 2-5.
+    std::vector<double> spent;
+    for (std::int32_t s = 1; s <= seeds; ++s) {
+        const Result r = play(static_cast<std::uint64_t>(s), 6, Player::kGoodSpend, false);
+        if (!r.ok) return 1;
+        double sum = 0;
+        double n = 0;
+        for (std::size_t y = 1; y < r.spent_at_cap.size() && y <= 4; ++y) {
+            sum += r.spent_at_cap[y];
+            ++n;
+        }
+        spent.push_back(n > 0 ? sum / n : 0.0);
+    }
+    const double rs6 = mean(spent);
+    std::printf("RS6 · El buen jugador de RS2 con el techo %d, gastando 10 cada día que amanece en él (R9a): %.1f mandatos al año, años 2–5 (pide 3–5)\n", cap, rs6);
+    (void)impose_min;
+    if (!check) return 0;
+    bool ok = true;
+    const auto verdict = [&](const char* name, bool pass) {
+        std::printf("  %s: %s\n", name, pass ? "cumple" : "NO cumple");
+        ok = ok && pass;
+    };
+    std::printf("Comprobación:\n");
+    verdict("RS1 (pasivo: prestigio ≤ techo, confianza de cada casa 35–60 en los años 5–10, nunca «Te siguen»)",
+            rs1_over == 0 && rs1_out == 0 && rs1_followed == 0);
+    verdict("RS2 (buen jugador: «Mandas» del 2.º al 4.º año en ≥ 14 de 20, antes del 2.º en ≤ 2)", rs2_ok * 20 >= seeds * 14 && rs2_early * 10 <= seeds);
+    verdict("RS3 (insiste siempre: «Mandas» en 0, voz rival en ≥ 50 %)", rs3_command == 0 && rs3_rival * 2 >= seeds);
+    verdict("RS4 (tenías razón ≥ +1 en ≥ 90 %; fallar, por debajo en el 100 %)",
+            rule_right > 0 && rule_right_up * 10 >= rule_right * 9 && rule_wrong_down == rule_wrong);
+    verdict("RS5 (buen jugador: ≥ 70 % por resultados, la vuelta ≤ 15 %)", gross > 0 && by_results * 10 >= gross * 7 && middle * 100 <= gross * 15);
+    verdict("RS6 (R9a con el techo 40: 3–5 mandatos al año)", rs6 >= 3 && rs6 <= 5);
+    return ok ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -510,6 +875,7 @@ int main(int argc, char** argv) {
     std::int32_t r17 = 40;
     std::int32_t cc2 = 0;  // --concordia N: CC2 with N games of 10 years with neighbours and conflicts
     bool check = false;
+    bool results = false;  // --resultados: RS1-RS6 of decision 0105 (P1901)
     long long detail = -1;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
@@ -532,6 +898,8 @@ int main(int argc, char** argv) {
             g_arrivals = true;
         } else if (a == "--concordia") {
             cc2 = static_cast<std::int32_t>(next());
+        } else if (a == "--resultados") {
+            results = true;
         } else if (a == "--largo") {
             tyrants = 100;
             tyrant_years = 20;
@@ -542,7 +910,7 @@ int main(int argc, char** argv) {
         } else {
             std::fprintf(stderr,
                          "Uso: galsim_prestige_criteria [--semillas N] [--anios Y] [--tiranos M] [--anios-tirano Z] [--impone K]\n"
-                         "                              [--anios-impone W] [--r17 N] [--concordia N] [--largo] [--comprobar]\n"
+                         "                              [--anios-impone W] [--r17 N] [--concordia N] [--resultados] [--largo] [--comprobar]\n"
                          "                              [--detalle SEMILLA]\n");
             return 2;
         }
@@ -561,6 +929,8 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+
+    if (results) return results_criteria(seeds, check);
 
     // ---- R9
     std::vector<double> care_cmds;
@@ -642,7 +1012,7 @@ int main(int argc, char** argv) {
     std::printf("  Prestigio ganado con las casas al año (del 2.º al último): cuida %.1f, descuida %.1f\n", mean(care_cmds),
                 mean(neglect_cmds));
     std::printf("  Mandatos que permite al año: cuida %.1f, gastando 10 cada día que amanece en el techo (%d), años 2–5 "
-                "(R9a, P1325: pide 5–8; lo que dan las casas sin techo, %.1f), descuida %.1f (pide 0–2)\n",
+                "(R9a, RS6 de P1901: pide 3–5; lo que dan las casas sin techo, %.1f), descuida %.1f (pide 0–2)\n",
                 care_y, r9_cap, care_gain_y, neglect_y);
     std::printf("  Casas bien / mal por estación: cuida %.1f / %.1f, descuida %.1f / %.1f\n", care_well / closes,
                 care_bad / closes, neglect_well / closes, neglect_bad / closes);
@@ -910,7 +1280,7 @@ int main(int argc, char** argv) {
                     cc2_closes[1] * 100 <= cc2_total * 40 && cc2_closes[2] * 100 <= cc2_total * 10);
     }
     verdict("PE11 (causa 11: quien prevé +8 a +10 al año, el pasivo 0)", pe11_act >= 8 && pe11_act <= 10 && pe11_passive == 0);
-    verdict("R9a (cuida: 5–8 mandatos al año)", care_y >= 5 && care_y <= 8);
+    verdict("R9a (cuida: 3–5 mandatos al año con el techo 40; RS6, P1901)", care_y >= 3 && care_y <= 5);
     verdict("R9b (descuida: 0–2)", neglect_y <= 2);
     verdict("R9c («Te siguen» nunca en el 1.º año)", care_followed_y1 == 0);
     // P1399: 16 of 20 (P656, calidad 0082 §16.2), not a bare majority.

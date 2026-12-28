@@ -60,6 +60,7 @@ using namespace galsim::larder_code;
 int run_e3(std::int64_t seeds, std::int64_t years, std::int64_t bad_seeds, std::int64_t pairs, bool check);
 int run_e3c(std::int64_t seeds, bool check);  // E3c: E-M5 (e3c.cpp)
 int run_e4(std::int64_t seeds, std::int64_t years, std::int64_t pairs, bool check);  // E4a (e4.cpp)
+int run_no_bond(std::int64_t seeds, std::int64_t years, bool check);  // decision 0105 75 a: LS1-LS5 (no_bond.cpp)
 int run_tm(std::int64_t seeds, std::int64_t years, bool check);  // E3c: TM1, TM2 (P1680; e3c.cpp)
 int run_paste(std::int64_t seeds, std::int64_t years, bool check);  // E3c: MP1, the mesa pasted (e3c.cpp)
 // Despensa v2 (despensa2.cpp): DV2-DV5 of despensa-v2.md §8.
@@ -1007,6 +1008,7 @@ int main(int argc, char** argv) {
     std::int32_t seed_up_days = 0;
     bool seeds_given = false;
     bool years_given = false;
+    bool no_bond = false;
     bool bad_given = false;
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i];
@@ -1031,14 +1033,17 @@ int main(int argc, char** argv) {
         else if (a == "--detalle") detail = std::atoll(value());
         else if (a == "--sin-e1c") g_without_e1c = true;
         else if (a == "--sin-e2") g_without_e2 = true;
+        else if (a == "--sin-lazo") no_bond = true;
         else if (a == "--ds") ds = true;
         else {
             std::fprintf(stderr,
-                         "Uso: galsim_economy_criteria --e1|--e2|--e3|--e3c|--e4 [--tm N] [--semillas N] [--anios Y] [--malos N] [--pares N] "
+                         "Uso: galsim_economy_criteria --e1|--e2|--e3|--e3c|--e4 [--sin-lazo] [--tm N] [--semillas N] [--anios Y] [--malos N] [--pares N] "
                          "[--solo corta|malos] [--detalle SEMILLA] [--sin-e1c] [--comprobar]\n       galsim_economy_criteria --despensa2 [--semillas N] [--anios Y] [--largas N] [--anios-largas Y] [--malos N] [--corto DIAS] [--subir DIAS] [--permanencia DIAS] [--solo corta|larga|malos] [--comprobar]\n       galsim_economy_criteria --ds [--semillas N] [--anios Y] [--detalle SEMILLA] [--comprobar]\n");
             return 2;
         }
     }
+    // LS1-LS5 (decision 0105 75 a, P1904): 100 x 10 by default.
+    if (no_bond) return run_no_bond(seeds_given ? seeds : 100, years_given ? years : 10, check);
     if (dv) {
         // DV2-DV5: 100 x 2, 20 x 20 and 50 x 3 of bad years by default (despensa-v2.md §8).
         return run_despensa2(seeds_given ? seeds : 100, years_given ? years : 2, long_seeds, long_years, bad_given ? bad_seeds : 50,

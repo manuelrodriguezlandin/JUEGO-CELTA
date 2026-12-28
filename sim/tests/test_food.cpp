@@ -518,7 +518,7 @@ TEST_CASE("E2c-2: loans between kin are deterministic and survive save and load"
         ++loans;
         CHECK(loan_value::kcal_of(e.value) > 0);
         CHECK(loan_value::field(e.value, 1) >= 1);
-        CHECK(loan_value::field(e.value, 1) <= 2);
+        CHECK(loan_value::field(e.value, 1) <= 3);  // 3: no bond (decision 0105 75 a)
         CHECK(e.subject != e.object);
     }
     MESSAGE("loans " << loans << ", debts alive " << a.food->debts().size());
@@ -646,12 +646,19 @@ TEST_CASE("E2d: the errands 900 and 902 lend and forgive on your word, determini
         }
     }
     std::int64_t no_bond = 0;
+    std::int64_t grade3 = 0;
     for (const Event& e : a.world->events().between(40, a.world->days_elapsed())) {
         if (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNoBond) ++no_bond;
-        if (e.kind == event_kind::kLoan && loan_value::field(e.value, 2) == loan_value::kOrdered) CHECK(loan_value::field(e.value, 1) >= 1);
+        if (e.kind == event_kind::kLoan && loan_value::field(e.value, 2) == loan_value::kOrdered) {
+            CHECK(loan_value::field(e.value, 1) >= 1);
+            grade3 += loan_value::field(e.value, 1) == 3 ? 1 : 0;
+        }
     }
-    MESSAGE("asked " << asked << ", lent " << lent << ", said no " << said_no << ", without bond " << no_bond << ", prestige " << share);
-    CHECK(no_bond > 0);  // P1281: only between kin
+    MESSAGE("asked " << asked << ", lent " << lent << ", said no " << said_no << ", without bond " << no_bond << " (lent without bond "
+                     << grade3 << "), prestige " << share);
+    // Decision 0105 75 a (P1902): the 900 goes to any house; without a bond, grade 3.
+    CHECK(no_bond == 0);
+    CHECK(grade3 > 0);
     REQUIRE(lent > 0);  // P1283 (seeds 1-20, kin only): 82 % say yes
     CHECK(share <= 2 * a.food->data().params.share_prestige_cap);  // at most two seasons' caps in these days
     // Saved with the debts of your errand, loaded and continued: the same.
@@ -789,4 +796,55 @@ TEST_CASE("E2d: 901 opens the castro's reserve to a house; the debt goes back to
         refused = refused || (e.kind == event_kind::kOrderRejected && event_kind::order_reason_of(e.value) == order_reason::kNotPossible);
     }
     CHECK(refused);
+}
+
+TEST_CASE("Decision 0105 75 a: a debt without a bond falls due with one weight more and is not forgiven alone (P1903)") {
+    FoundingOptions o;
+    FoundingSetup s = create_founding(7, from_bce(300), kDataDir, o);
+    REQUIRE_MESSAGE(s, s.error);
+    World& world = *s.world;
+    world.step_days(40);
+    const std::vector<HouseFood> hs = s.food->houses(world, s.founded);
+    const HouseFood* lender = nullptr;
+    const HouseFood* borrower = nullptr;
+    for (const HouseFood& x : hs) {
+        for (const HouseFood& y : hs) {
+            if (lender == nullptr && x.house != y.house && s.food->house_bond(world, x.members, y.members) == 0) {
+                lender = &x;
+                borrower = &y;
+            }
+        }
+    }
+    REQUIRE(lender != nullptr);
+    CHECK(s.food->lend_grade(world, lender->members, borrower->members) == 3);
+    s.food->set_no_bond_lending(false);
+    CHECK(s.food->lend_grade(world, lender->members, borrower->members) == 0);
+    s.food->set_no_bond_lending(true);
+    Debt d;
+    d.settlement = s.founded;
+    d.lender = lender->members;
+    d.borrower = borrower->members;
+    d.given = d.left = 1'000'000'000;  // more than it will ever have: «could» stays false
+    d.day = world.days_elapsed() - 400;
+    d.grade = 3;
+    s.food->add_debt_for_test(d);
+    const PersonId owes = borrower->house;
+    const PersonId owed = lender->house;
+    bool overdue = false;
+    bool forgiven = false;
+    for (int day = 0; day < 3 * kDaysPerYear; ++day) {
+        world.step_days(1);
+        for (const Event& e : world.events().between(world.days_elapsed(), world.days_elapsed())) {
+            if (e.kind == event_kind::kDebtOverdue && e.subject == owes && e.object == owed) {
+                overdue = true;
+                CHECK(loan_value::field(e.value, 0) == 2 + s.food->data().params.debt_no_bond_weight);  // above deuda_conflicto_dias
+            }
+            if (e.kind == event_kind::kDebtForgiven && e.subject == owed && e.object == owes &&
+                loan_value::field(e.value, 0) == loan_value::kCouldNot) {
+                forgiven = true;
+            }
+        }
+    }
+    CHECK(overdue);      // without a bond it is claimed, could it pay or not
+    CHECK_FALSE(forgiven);  // and not forgiven at perdon_anios
 }

@@ -117,6 +117,18 @@ std::uint8_t FoodSystem::house_bond(const World& world, std::span<const PersonId
     return 0;
 }
 
+std::uint8_t FoodSystem::lend_grade(const World& world, std::span<const PersonId> a, std::span<const PersonId> b) const {
+    if (a.empty() || b.empty()) return 0;
+    const std::uint8_t g = house_bond(world, a, b);
+    return g != 0 || !no_bond_lending_ ? g : std::uint8_t{3};
+}
+
+Fixed FoodSystem::lend_yes(std::uint8_t grade, Fixed generosity) const noexcept {
+    const FoodParams& p = data_.params;
+    if (grade == 3) return p.yes_no_bond * (generosity >= Fixed::zero() ? p.generous_no_bond : p.jealous_no_bond);
+    return (grade == 1 ? p.yes_grade1 : p.yes_grade2) * (generosity >= Fixed::zero() ? p.generous_factor : p.jealous_factor);
+}
+
 void FoodSystem::refresh_children(const World& world) const {
     const std::span<const Person> all = world.people().all();
     if (children_seen_ > all.size()) {  // a smaller world than the one indexed: start again
@@ -510,17 +522,20 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             }
         }
         if (today - d.day >= term && d.left > 0) {
-            if (d.could && !d.overdue) {
+            // P1903: without a bond the debt always reclaims (no kin to soften it), one weight more.
+            const bool no_bond = d.grade == 3;
+            if ((d.could || no_bond) && !d.overdue) {
                 d.overdue = true;
                 // P1073: the weight of the conflict it opens (E-M20; the
                 // conflicts read it from yesterday's log).
-                const std::uint8_t weight = d.left > static_cast<std::int64_t>(p.debt_conflict_days) * house[b].need_day ? 2 : 1;
+                const std::uint8_t weight = static_cast<std::uint8_t>(
+                    (d.left > static_cast<std::int64_t>(p.debt_conflict_days) * house[b].need_day ? 2 : 1) + (no_bond ? p.debt_no_bond_weight : 0));
                 world.record_event(event_kind::kDebtOverdue, ids[b], reserve_debt ? 0U : ids[l], loan_value::pack(d.left, weight));
                 // E2d: a loan of your errand (900) that did not come back: the house that lent loses trust in you.
                 if (std::find(ordered_.begin(), ordered_.end(), d.id) != ordered_.end()) {
                     world.record_event(event_kind::kPrestigeSpent, sid, ids[l], event_kind::prestige_value(0, prestige_code::kLoanUnpaid));
                 }
-            } else if (!d.could && today - d.day >= static_cast<std::int64_t>(p.forgive_years) * kDaysPerYear) {
+            } else if (!d.could && !no_bond && today - d.day >= static_cast<std::int64_t>(p.forgive_years) * kDaysPerYear) {
                 world.record_event(event_kind::kDebtForgiven, reserve_debt ? 0U : ids[l], ids[b], loan_value::pack(d.left, loan_value::kCouldNot));
                 continue;
             }
@@ -592,7 +607,8 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                                                  : margin[d];
             return std::min(house[d].food - line, store_of(d));
         };
-        // The kin, grade 1 first and, within each grade, the one with most to spare.
+        // The kin, grade 1 first and, within each grade, the one with most to
+        // spare; then (decision 0105 75 a, P1902) any other house, grade 3.
         struct Candidate {
             std::size_t g;
             std::uint8_t grade;
@@ -602,7 +618,8 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
         bool any_kin = false;
         for (std::size_t d = 0; d < n; ++d) {
             if (d == g) continue;
-            const std::uint8_t grade = bonds.grade(g, d);
+            std::uint8_t grade = bonds.grade(g, d);
+            if (grade == 0 && no_bond_lending_ && !groups[d].empty()) grade = 3;
             if (grade == 0 || waiting(ids[g], ids[d]) || life_waiting(g, d)) continue;
             // P1236: only the kin with something above their line is asked.
             const std::int64_t spare = spare_of(d, grade);
@@ -650,13 +667,14 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 world.record_event(event_kind::kLoanRefused, ids[c.g], ids[g], loan_value::pack(want, loan_value::kNoSpare));
                 continue;
             }
-            Fixed yes = c.grade == 1 ? p.yes_grade1 : p.yes_grade2;
-            if (assembly_ != nullptr) {
-                const Fixed generosity = assembly_->generosity_of(world, assembly_->head_of(world, groups[c.g], today));
-                yes = yes * (generosity >= Fixed::zero() ? p.generous_factor : p.jealous_factor);
-            }
+            const Fixed generosity =
+                assembly_ != nullptr ? assembly_->generosity_of(world, assembly_->head_of(world, groups[c.g], today)) : Fixed::zero();
+            Fixed yes = lend_yes(c.grade, generosity);
             if (overdue_any) yes = yes * p.yes_overdue;
+            // P1902: a house without a bond lends less at once.
             std::int64_t amount = std::min(spare, want);
+            if (c.grade == 3) amount = std::min(amount, static_cast<std::int64_t>(p.loan_weeks_no_bond) * 7 * need);
+            if (c.grade == 3) ++lending_stats_.no_bond_asked;
             std::uint8_t refusal = loan_value::kSaidNo;
             if (!life_turn(g, c.g, want, 0xFF, yes, rng, amount, refusal)) {
                 ++lending_stats_.said_no;
@@ -669,6 +687,7 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
                 life_ask_.given = given;
             }
             if (given <= 0) continue;
+            if (c.grade == 3) ++lending_stats_.no_bond_yes;
             want -= given;
             waits_.push_back(AskWait{ids[g], ids[c.g], today});
             const std::uint8_t cause = works ? loan_value::kAsked : loan_value::kNoReturn;

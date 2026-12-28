@@ -260,6 +260,27 @@ std::string TextGame::season_close_text(const Event& e) const {
             (mean == old_mean ? std::string("igual que") : signed_text(mean - old_mean) + " desde") +
             " la estación pasada" + watch_cost_note(e.day) + "): «" + rank_words(rank) + "»; " +
             rank_progress(rank, mean, mean < old_mean) + ".";
+    // Decision 0105 (P1899, P1896; → Iria): «tenías razón» and the step towards the middle, from the close's trust changes.
+    {
+        std::vector<std::string> right;
+        std::vector<std::string> middle;
+        for (const Event& h : world_.events().between(e.day, e.day)) {
+            if (h.kind != event_kind::kTrustChange || static_cast<SettlementId>(h.object) != castro_) continue;
+            const std::uint32_t cause = event_kind::trust_cause_of(h.value);
+            const std::int32_t delta = event_kind::trust_delta(h.value);
+            if (cause == event_kind::trust_cause::kRightAfterAll) {
+                right.push_back("Los de " + plain_name(h.subject) + ": «Tenías razón» (" + signed_text(delta) + " de confianza).");
+            } else if (cause == event_kind::trust_cause::kTowardMiddle) {
+                middle.push_back(plain_name(h.subject) + " " + signed_text(delta));
+            }
+        }
+        for (const std::string& line : right) text += indent + line;
+        if (!middle.empty()) {
+            std::string list;
+            for (std::size_t i = 0; i < middle.size(); ++i) list += (i == 0 ? "" : ", ") + middle[i];
+            text += indent + "La confianza vuelve despacio hacia el medio (" + std::to_string(p.trust_middle) + "), sin nada que la mueva: " + list + ".";
+        }
+    }
     // Every close, each resentful house and what it still lacks (P702).
     for (const Event& h : world_.events().between(e.day, e.day)) {
         if (h.kind != event_kind::kHouseSeason || static_cast<SettlementId>(h.object) != castro_) continue;
@@ -269,10 +290,49 @@ std::string TextGame::season_close_text(const Event& e) const {
                 "; se le pasa en " + std::to_string(p.rival_resentment) +
                 (p.rival_resentment - trust == 1 ? std::string(", le falta 1")
                                                  : ", le faltan " + std::to_string(p.rival_resentment - trust)) +
-                "): sube " + std::to_string(p.trust_well) +
-                " por cada estación que acaba bien (come, duerme bajo techo, sin cargarla ni mandarla).";
+                "): sube " + std::to_string(p.trust_back) +
+                " cada estación hacia el medio, y más con lo que te salga bien (la meta, tus propuestas, repartir en el año malo).";
     }
     return text;
+}
+
+std::string TextGame::result_line(const Event& e) const {
+    // Decision 0105 74 b (P1898-P1899; → Iria): what of yours was judged by its results, and what it moved.
+    const PrestigeParams& p = prestige_->data().params;
+    const std::uint8_t what = result_value::what_of(e.value);
+    const bool went = result_value::outcome_of(e.value) == result_code::kWent;
+    const std::int32_t prestige = result_value::prestige_of(e.value);
+    const std::string points = prestige != 0 ? "; " + signed_text(prestige) + " de prestigio" : std::string();
+    if (what == result_code::kReserveSaved) {
+        const auto houses = static_cast<std::int64_t>(e.object);
+        return "el año malo llega a la siega con lo que apartasteis: " +
+               (houses == 1 ? std::string("1 casa comió") : std::to_string(houses) + " casas comieron") +
+               " de lo apartado sin pasar hambre: " + signed_text(p.trust_reserve_saved) + " de confianza cada una" + points + ".";
+    }
+    if (what == result_code::kShareHard) {
+        return "la casa de " + plain_name(e.object) + " llega a la siega sin pasar hambre en el año malo, con lo que le hiciste prestar: " +
+               signed_text(p.trust_share_hard) + " de confianza.";
+    }
+    if (what != result_code::kProposal || assembly_ == nullptr) return {};
+    const std::uint32_t kind = result_value::kind_of(e.value);
+    const bool insisted = result_value::insisted_of(e.value);
+    std::string why;
+    switch (kind) {
+        case order_kind::kHarvestStore: why = went ? "nadie ha pasado hambre hasta la siega" : "ha habido hambre antes de la siega"; break;
+        case order_kind::kBurnShared: why = went ? "el monte prendió y el fuego no se escapó" : "el fuego no salió como se quería"; break;
+        case order_kind::kGiveOut: why = went ? "en un año, el vecino respondió o se fía más de vosotros" : "en un año, ni vuelta ni menos recelo"; break;
+        default: break;
+    }
+    const AssemblyParams& ap = assembly_->data().params;
+    const Proposal* proposal = assembly_->data().find(kind);
+    std::string line = "lo que propusiste (orden " + std::to_string(e.object) + (proposal != nullptr ? ", «" + proposal->name + "»" : std::string()) +
+                       ") " + (went ? "salió bien" : "salió mal") + (why.empty() ? std::string() : ": " + why) + ". Las casas que votaron que sí, " +
+                       signed_text(went ? ap.trust_success : ap.trust_failure) + " de confianza" + points;
+    if (insisted) {
+        line += went ? "; las que votaron que no te darán la razón al cerrar la estación"
+                     : "; las que votaron que no, " + signed_text(-p.wrong_insisted_trust) + " más: no les hiciste caso y tenían razón";
+    }
+    return line + ".";
 }
 
 std::string TextGame::trust_note(const AssemblyHouse& house) const {
@@ -292,7 +352,8 @@ std::string TextGame::command_help() const {
            n(p.impose_min) + "–" + n(p.impose_max) + "), y más adelante al zanjar, mediar o convidar.\n"
            "  El rango sale de la confianza media de las casas (" + n(p.rank_listened) + " «Te escuchan», " +
            n(p.rank_followed) + " «Te siguen», " + n(p.rank_command) +
-           " «Mandas»): sube cuidándolas y baja al mandarlas, a ellas y a sus parientes.\n"
+           " «Mandas»): sube con lo que te sale bien (la meta del año, tus propuestas el día que se juzgan, la reserva y el reparto en el año malo),\n"
+           "  baja con lo que sale mal y al mandarlas, a ellas y a sus parientes; sin nada que la mueva, vuelve despacio al medio (" + n(p.trust_middle) + ").\n"
            "  Con prestigio y sin rango no puedes mandar, y al revés; una casa por debajo de " + n(p.rival_resentment) +
            " está resentida y, si sigue así, habla contra ti.\n";
 }
@@ -347,6 +408,9 @@ std::string TextGame::command_event_line(const Event& e) const {
         case event_kind::kSeasonClose:
             if (static_cast<SettlementId>(e.subject) != castro_) return {};
             return season_close_text(e);
+        case event_kind::kResultJudged:
+            if (static_cast<SettlementId>(e.subject) != castro_) return {};
+            return result_line(e);
         case event_kind::kCommandFailed: {
             // A command that could not be carried out (P685): not a new "no".
             if (e.subject == kNobody || e.subject > world_.people().size()) return {};

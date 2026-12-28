@@ -219,13 +219,15 @@ TEST_CASE("Talk: after the first cut, a chat cuts only if it is grave or its top
 // saves once, on a day without either, so it never saw it. Here she says yes to
 // everything and the game is saved and loaded every day.
 TEST_CASE("Talk: saving and loading every day with every kind of promise and long lists goes on identical") {
-    FoundingSetup a = life_game(7);
+    // Seed 3 since decision 0105 (seed 7 no longer had a promise to bring a load in two years).
+    FoundingSetup a = life_game(3);
     FoundingSetup b = life_game(77);
     std::array<std::size_t, promise_kind::kLast + 1> kinds{};
     std::size_t most_facts = 0;
     std::size_t most_known = 0;
     std::size_t warned = 0;
-    for (int d = 0; d < 300; ++d) {
+    // 300 days, or on until both kinds of promise were seen (decision 0105 moved this world: P1902).
+    for (int d = 0; d < 300 || ((kinds[promise_kind::kLoad] == 0 || kinds[promise_kind::kMind] == 0) && d < 2 * kDaysPerYear); ++d) {
         for (int n = 0; n < 3; ++n) {
             OrderRequest r;
             r.day = a.world->days_elapsed() + 1;

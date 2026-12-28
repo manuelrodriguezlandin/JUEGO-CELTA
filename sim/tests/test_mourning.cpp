@@ -400,7 +400,7 @@ TEST_CASE("Mourning: with dias_duelo 0 the founding is the one of before (the go
     // 0x72EA8A21E6046FA2 before colocar's QA 6, P1614 and P1618; 0x6EE243F82A7FF877 before the data
     // of the PC sources, P1632-P1637).
     // 0x68C9E301EB576D16 until P1830 (the castro gathered in the croa the evening of each assembly; dominar-el-castro.md §2.1).
-    CHECK(setup.world->state_hash() == 0xD01A1F7A10D5092DULL);
+    CHECK(setup.world->state_hash() == 0x2C33CFBA54F1C02AULL);  // 0xD01A1F7A10D5092D until decision 0105 75 a (lending to any house, P1902)
     std::filesystem::remove_all(dir);
 }
 
