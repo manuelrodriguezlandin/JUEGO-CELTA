@@ -32,7 +32,7 @@ $LogDir = Join-Path $Raiz "game\Saved\Logs"
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir "MetaHuman.log"
 if (Test-Path $Log) { Remove-Item $Log -Force }
-$Py = "py " + $Script + " --solo " + $Solo
+$Py = "py " + $Script + " --solo " + ($Solo -replace "[,\s]+", "+")   # -ExecCmds cuts at every comma
 if ($Ensamblar) { $Py = $Py + " --ensamblar" }
 $Arguments = @(('"' + $Proyecto + '"'), "-EnablePlugins=MetaHumanCharacter", "-RenderOffscreen", "-nosound",
                "-unattended", "-nosplash", "-nop4", ('"-ExecCmds=' + $Py + '"'), ('-abslog="' + $Log + '"'))

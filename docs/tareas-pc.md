@@ -49,6 +49,14 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, mañana (sesión del portátil): el orden de Breogán, hecho.** Todo en `claude/pc-portatil`, con main junto (`8582d94d`).
+- ✅ **Núcleo:** 244 de 244 pruebas (todas menos las lentas) en 2 min 57 s. Para compilar más deprisa: `cmake --build --preset unreal -- -m:2 -nr:false -p:UseMultiToolTask=true -p:EnforceProcessCountAcrossBuilds=true -p:MultiProcMaxCount=6` (casi 6 minutos todo; sin ello, las pruebas se compilan de una en una).
+- ✅ **Tarjetas (§3.38):** compilan y se juega el día 0 con ellas. Seis fallos arreglados; tres capturas.
+- ✅ **Fab (§10.7):** ya estaba montado desde la noche.
+- ✅ **MetaHuman (§10.6):** nada de serie y con el pelo propio. **Bloqueado por una decisión de arte:** qué caras de partida se usan.
+- ✅ **§4, punto 32:** las estaturas coinciden con la OMS; el artículo de Leiria, leído, con una propuesta para Iria.
+- **Lo que tiene que mirar el director:** las tarjetas en su portátil, con `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600`.
+
 **28-12-2026 (Breogán, para la sesión del portátil): el orden de mañana.**
 El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero que quiere ver: que se pueda jugar sin leer párrafos ni escribir órdenes.
 1. **Junta main:** trae la ropa, las tarjetas, `fab_montar.py`, el reparto y los peinados. En la ropa, sigue la nota de abajo: quédate con la tuya y aprovecha lo de Xoán.
@@ -1822,13 +1830,17 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 - **`cabanas.ps1 -Solo Peinados`** (no `-Solo Pelo`, que es el del maniquí): `CABANAS: OK 18 piezas de pelo, barba y cinta en /Game/Castro/Peinados`. Van en carpeta propia porque los dos guiones creaban un `M_Lethes_Pelo`.
 - **El pelo y la ropa de serie se quitan de verdad.** Los huecos de la 5.9 son `Character`, `Eyebrows`, `Eyelashes`, `Hair`, `Beard`, `Mustache`, `Outfits` y `Peachfuzz`. Hay **dos** colecciones: `character.internal_collection` (la del archivo) y `sub.get_preview_collection(character)` (la que se ve). La primera versión vaciaba solo la del archivo: el registro decía «sin pelo ni ropa de serie» y la foto los enseñaba. Ahora se vacía la de la vista, se copia al archivo (`on_edit_preview_collection`) y se comprueban las dos. **Mira siempre la foto, además del registro.**
 - **El material del pelo no compilaba** (la textura de transparencia pide `SAMPLERTYPE_LINEAR_GRAYSCALE`), y `cabanas.ps1` y `terreno.ps1` no lo veían porque buscaban el aviso con otras palabras. Arreglado en los tres.
-- **Las tarjetas salían como láminas lisas:** en una foto sin ventana, Unreal no carga las texturas a tamaño completo. El guion apaga esa carga gradual solo para las fotos. En el juego hay que vigilarlo de cerca.
+- **Las tarjetas salían como láminas lisas:** en una foto sin ventana, Unreal no carga las texturas a tamaño completo. Apagarla con `r.TextureStreaming 0` no basta; las tres texturas del pelo van ahora marcadas para cargarse siempre enteras (`never_stream`), también en el juego (unos 15 MB, estimados).
 - **Enganche medido en MH_01:** (0; −1,0; 2,8) cm desde el hueso `head`, ya en el manifiesto y en `HOOK_CM`. El giro es el bueno: mira hacia donde la cara. Nueva foto de perfil, `mh_<id>_perfil.png`, para medirlo.
 - **Para Xoán:**
   - la **barba** necesita su propio desplazamiento: con el del pelo se hunde en el mentón, y con (0; 1,5; 1,5) sobresalía unos 2 cm. En una cara ancha no llega a las patillas: habría que ajustarla a cada cara;
   - la barba sale **a trozos blancos**: las canas se sortean por hebra (`RP.g`) y en la capa corta cada trozo es de una sola;
   - el borde de la frente queda en escalones, como tejas, y visto de perfil el mechón de delante vuela 1–2 cm;
   - falta la sombra del pelo corto en el cuero cabelludo: entre las tarjetas se ve la calva.
+- **Todos tienen la misma cara (Xoán e Iria, lo primero que hay que decidir).** `MH_01`, `MH_09` y `MH_33` salen idénticos: `preajustes` de `reparto.json` lleva una sola cara de partida por sexo, Jelena y Jorge, y mezclar una cara consigo misma no cambia nada. La 5.9 trae 29: lámina en `docs/capturas/unreal/mh-preajustes.jpg` (miniaturas de Epic). Propuesta del portátil para empezar, sin aplicar: Bruce, Lorenzo, Orlando, Victor y Walter con Jorge; Celeste y Vivian con Jelena. Se cambia en `tools/render/reparto_personas.py` y el guion ya mezcla las que haya.
+- **Sombra de barba en la piel (punto 9):** los campos existen (`skin.accents.chin`, `cheeks` y `lips`, con `lightness`) y el registro la da por puesta en `MH_09` y `MH_33`, pero en la foto casi no se nota: hay que subirla o pintarla en la textura.
+- **Canas, sin resolver (Xoán):** en `MH_02` salen en franjas blancas y negras, demasiadas y demasiado blancas, como una cebra. Se probó a no contar en el casquete el número de tarjeta, que cambia de vértice a vértice (`Card` en `HAIR_CODE`), y no basta. Queda por mirar el corte seco de `step(Strand, Canas)` sobre `RP.g`, que se filtra entre hebras vecinas: quizá un paso suave y un blanco más apagado. `cabanas.ps1 -Solo PeinadosMaterial` rehace solo los materiales, en un minuto.
+- **`-Solo 2,9,33`** solo hacía la primera, porque Unreal corta la orden en cada coma. Arreglado.
 - **Para ir más deprisa:** `$env:LETHES_MH_ESPERA = "35"` deja cada persona en menos de un minuto (por defecto, 150 s).
 - **Para la textura de la cara** (punto 9): existe. Es `skin_settings.texture_material_overrides`, con `enable_texture_overrides` y `texture_overrides`; ahí pueden ir los cortes del afeitado y las zonas largas bajo la mandíbula.
 

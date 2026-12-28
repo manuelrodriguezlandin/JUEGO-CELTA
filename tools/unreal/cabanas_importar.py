@@ -1205,13 +1205,13 @@ def make_hair():
     return pelo_crear.make(globals())
 
 
-def make_hairstyles():
+def make_hairstyles(pieces=True):
     """Our own hairstyles, beards and bands (pelo_poner.py; game/Fuentes/Personas/Pelo, tareas-pc 10.6)."""
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
     import pelo_poner
-    return pelo_poner.make(globals())
+    return pelo_poner.make(globals(), pieces)
 
 
 def make_fab():
@@ -1970,7 +1970,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Peinados", "Copo", "Fab"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Peinados", "PeinadosMaterial", "Copo", "Fab"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1983,6 +1983,7 @@ def main():
         "Ropa": make_clothes,
         "Pelo": lambda: "%d cortes de pelo en /Game/Castro/Pelo" % make_hair(),
         "Peinados": make_hairstyles,
+        "PeinadosMaterial": lambda: make_hairstyles(False),
         "Copo": make_fleece,
         "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
         "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),

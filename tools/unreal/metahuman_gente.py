@@ -46,11 +46,11 @@ TOOTH_FIELDS = {"worn_down": "desgaste", "receding_gums": "encias", "variation":
 
 # ----------------------------------------------------------------------------------------- pure part
 def parse_only(text, count):
-    """ "3" -> [3]; "1-6" -> [1..6]; "2,5" -> [2, 5]; "" -> all."""
+    """ "3" -> [3]; "1-6" -> [1..6]; "2,5" or "2+5" (metahuman.ps1: -ExecCmds cuts at commas) -> [2, 5]; "" -> all."""
     if not text:
         return list(range(1, count + 1))
     out = []
-    for part in str(text).split(","):
+    for part in str(text).replace("+", ",").split(","):
         if "-" in part:
             a, b = part.split("-", 1)
             out += list(range(int(a), int(b) + 1))

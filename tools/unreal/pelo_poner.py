@@ -183,8 +183,11 @@ def srgb(hexrgb):
 # Pw (camera-relative world position) and V (camera vector) fade out a card seen edge-on, with its true normal from
 # the screen derivatives (demo-arte 2.9: the dark lines on the crown's outline; pelo_juego.EDGE_FADE). [SIN VERIFICAR]
 # until it compiles on the PC.
+# Card: G is one number per card, but on the shell it changes from vertex to vertex and drew the grey hairs in bands
+# (laptop, 28-12-2026): there it does not count.
 HAIR_CODE = """
-float Strand = frac(RP.g + VC.g * 7.31);
+float Card = fwidth(VC.g) < 0.0001 ? VC.g : 0.0;
+float Strand = frac(RP.g + Card * 7.31);
 float3 Base = ColorPelo * (0.6 + 1.0 * Col.r);
 float3 C = lerp(Base, ColorCanas * (0.75 + 0.4 * Col.r), step(Strand, Canas));
 C *= lerp(1.0 - Raiz, 1.0, saturate(VC.b * 3.0));
@@ -216,6 +219,8 @@ def import_texture(path, name, kind):
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     tex = unreal.load_asset(FOLDER + "/" + name)
     tex.set_editor_property("srgb", kind == "color")
+    # always whole: at the small mips the strands melt into flat plates (pictures of the laptop, 28-12-2026)
+    tex.set_editor_property("never_stream", True)
     tex.set_editor_property("compression_settings", {      # the colour is one grey channel: the material tints it
         "color": unreal.TextureCompressionSettings.TC_GRAYSCALE,
         "alfa": unreal.TextureCompressionSettings.TC_GRAYSCALE,
@@ -287,7 +292,7 @@ def custom_material(kit, name, code, textures, params, masked):
     return material
 
 
-def make(kit):
+def make(kit, pieces=True):
     """cabanas.ps1 -Solo Peinados: textures, the two materials and every piece with its LODs. Returns the verdict text."""
     unreal = _unreal()
     manifest = load(MANIFEST)
@@ -304,11 +309,13 @@ def make(kit):
     wool = custom_material(kit, "M_Lethes_PeloLana", WOOL_CODE, {}, {"Lana": "#6b4f37", "LethesFundido": 1.0}, False)
     instances = {"Pelo": hair, "Lana": wool}
     problems = []
-    for piece in manifest["piezas"]:
+    for piece in manifest["piezas"] if pieces else []:
         problems += kit["import_piece"](piece, instances, manifest["lod_pantalla"], PELO_DIR, FOLDER)
     unreal.EditorAssetLibrary.save_directory(FOLDER, True, True)
     if problems:
         raise kit["Failure"]("pelo: " + "; ".join(problems))
+    if not pieces:
+        return "los materiales del pelo en %s, sin tocar las piezas" % FOLDER
     return "%d piezas de pelo, barba y cinta en %s (M_Lethes_Pelo, M_Lethes_PeloLana)" % (len(manifest["piezas"]), FOLDER)
 
 
