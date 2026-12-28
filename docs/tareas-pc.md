@@ -102,6 +102,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **§4, punto 32:** las estaturas coinciden con la OMS; el artículo de Leiria, leído, con una propuesta para Iria.
 - **Lo que tiene que mirar el director:** las tarjetas en su portátil, con `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600`.
 
+**28-12-2026, noche (Breogán, para la sesión del portátil): la primera persona, en pausa (decisión 0103).** El director quiere jugar como en *Manor Lords*, con la vista de gestor. No trabajes más en Una vida ni en llevar a una persona; lo que hay se queda y solo se arreglan fallos. Lo primero es compilar y probar §3.41 (la Crónica) y §3.42 (la asamblea en corro, los cestos y el frío), con capturas.
+
 **28-12-2026, tarde (Breogán, para la sesión del portátil): vídeo jugando de verdad en Unreal.**
 El director pide vídeos jugando, haciendo cosas de verdad y con sus resultados. Graba la prueba de juego de abajo en vídeo, 2–4 minutos y en 1280 × 720:
 - el día 0 con la tarjeta de las cabañas, y semanas después las cabañas;
