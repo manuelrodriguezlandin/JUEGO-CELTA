@@ -133,12 +133,12 @@ std::size_t TextGame::card_words(const Card& card) const {
     for (const CardChip& chip : card.chips) n += count_words(chip.text);
     for (const CardOption& o : card.options) {
         n += count_words(o.verb) + count_words(o.then);
-        if (!o.possible) n += count_words(o.why_not);
+        if (!o.possible && o.why_not != o.then) n += count_words(o.why_not);  // a grey whose consequence is its why, once
     }
     return n;
 }
 
-std::string TextGame::card_phrase(std::uint8_t id) const {
+std::string TextGame::card_phrase(std::uint16_t id) const {
     return card_data_ && id < card_phrase::kCount ? card_data_->phrase(id) : std::string();
 }
 
@@ -548,17 +548,34 @@ std::vector<TextGame::Card> TextGame::cards() const {
     std::vector<Card> out;
     if (!card_data_ || led_ != kNobody) return out;
     if (vida()) {
-        add_life_lend_card(out);  // T3.3: the only card of Una vida so far
+        add_life_lend_card(out);  // T3.3
+        add_lead_cards(out);      // T4 in the first person: the theft she leads (P1100)
         return out;
     }
+    add_theft_cards(out);  // tonight's theft first: it ends tonight
     add_site_cards(out);
     add_food_cards(out);
     add_proposal_cards(out);
     add_not_passed_cards(out);
+    add_errand_ask_cards(out);  // opened by the player, before what waits
+    add_errand_cards(out);
     add_goal_card(out);
     // P1803: what stops the time first (the huts, then tomorrow's assembly, which ends today), then the rest.
-    std::stable_sort(out.begin(), out.end(), [](const Card& a, const Card& b) { return a.stops && !b.stops; });
-    return out;
+    // P1815: a folded card goes right after the card it is folded in.
+    const auto stops = [&](const Card& c) {
+        if (!c.folded) return c.stops;
+        const auto parent = std::find_if(out.begin(), out.end(), [&](const Card& p) { return p.key == c.parent; });
+        return parent != out.end() && parent->stops;
+    };
+    std::vector<bool> stop(out.size());
+    for (std::size_t i = 0; i < out.size(); ++i) stop[i] = stops(out[i]);
+    std::vector<std::size_t> order(out.size());
+    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+    std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return stop[a] && !stop[b]; });
+    std::vector<Card> sorted;
+    sorted.reserve(out.size());
+    for (const std::size_t i : order) sorted.push_back(std::move(out[i]));
+    return sorted;
 }
 
 std::vector<TextGame::TodoItem> TextGame::todo() const {
@@ -617,21 +634,7 @@ std::vector<TextGame::TodoItem> TextGame::todo() const {
     return items;
 }
 
-void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
-    const std::vector<Card> queue = cards();
-    if (with_todo) {
-        const std::vector<TodoItem> items = todo();
-        if (!items.empty()) {
-            out << card_phrase(card_phrase::kTodo) << ": ";
-            for (std::size_t i = 0; i < items.size(); ++i) out << (i == 0 ? "" : " · ") << items[i].text;
-            out << "\n";
-        }
-    }
-    if (queue.empty()) {
-        out << card_phrase(card_phrase::kNone) << "\n";
-        return;
-    }
-    const Card& c = queue.front();
+void TextGame::show_one_card(const Card& c, const Card* fold, std::ostream& out) const {
     out << "\n" << upper(c.title) << " · " << card_phrase(c.stops ? card_phrase::kStops : card_phrase::kRuns) << "\n";
     if (!c.situation.empty()) out << c.situation << "\n";
     if (!c.chips.empty()) {
@@ -649,9 +652,9 @@ void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
     }
     for (std::size_t i = 0; i < c.options.size(); ++i) {
         const CardOption& o = c.options[i];
-        out << "  " << i + 1 << ") " << o.verb << ": " << o.then;
+        out << "  " << i + 1 << ") " << o.verb << ": " << (o.possible || o.why_not != o.then ? o.then : card_phrase(card_phrase::kCannot));
         if (o.is_default) out << " (" << card_phrase(card_phrase::kDefault) << ")";
-        if (!o.possible) out << " (" << card_phrase(card_phrase::kCannot) << ": " << o.why_not << ")";
+        if (!o.possible) out << (o.why_not != o.then ? " (" + card_phrase(card_phrase::kCannot) + ": " : std::string(" (")) << o.why_not << ")";
         out << "\n";
     }
     // P1804: «Insistir», the small link inside an option (in Unreal, on hover; not counted in TJ1).
@@ -659,17 +662,50 @@ void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
     for (std::size_t i = 0; i < c.options.size(); ++i) {
         if (!c.options[i].insist.empty()) insist += std::string(insist.empty() ? "" : ", ") + "«" + std::to_string(i + 1) + " insistir»";
     }
-    out << card_phrase(card_phrase::kIfNot) << " " << c.if_not << "\n";
+    // P1815: the folded card in one line, its buttons numbered after these (P1814: T4.2 has no «lo que harán»).
+    if (fold != nullptr) {
+        out << "  " << fold->title << ":";
+        for (std::size_t i = 0; i < fold->options.size(); ++i) {
+            const CardOption& o = fold->options[i];
+            out << (i == 0 ? " " : " · ") << c.options.size() + i + 1 << ") " << o.verb << ": " << o.then;
+            if (o.is_default) out << " (" << card_phrase(card_phrase::kDefault) << ")";
+        }
+        out << "\n";
+    }
+    if (!c.if_not.empty()) out << card_phrase(card_phrase::kIfNot) << " " << c.if_not << "\n";
     if (!insist.empty()) {
         out << fill(card_phrase(card_phrase::kInsistHint),
                     {{"verbo", card_phrase(card_phrase::kInsist)}, {"que", card_phrase(card_phrase::kInsistThen)}, {"ordenes", insist}})
             << "\n";
     }
-    if (queue.size() > 1) {
-        // P1803: at most 3 in sight, the open one and two waiting; the rest, «y N más».
+}
+
+void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
+    const std::vector<Card> queue = cards();
+    if (with_todo) {
+        const std::vector<TodoItem> items = todo();
+        if (!items.empty()) {
+            out << card_phrase(card_phrase::kTodo) << ": ";
+            for (std::size_t i = 0; i < items.size(); ++i) out << (i == 0 ? "" : " · ") << items[i].text;
+            out << "\n";
+        }
+    }
+    if (queue.empty()) {
+        out << card_phrase(card_phrase::kNone) << "\n";
+        return;
+    }
+    const Card& c = queue.front();
+    const Card* fold = queue.size() > 1 && queue[1].folded && queue[1].parent == c.key ? &queue[1] : nullptr;
+    show_one_card(c, fold, out);
+    // P1803: at most 3 in sight, the open one and two waiting; the rest, «y N más». A folded card is inside its own.
+    std::vector<const Card*> waiting;
+    for (std::size_t i = 1; i < queue.size(); ++i) {
+        if (!(queue[i].folded && i >= 1 && queue[i - 1].key == queue[i].parent)) waiting.push_back(&queue[i]);
+    }
+    if (!waiting.empty()) {
         std::string list;
-        for (std::size_t i = 1; i < queue.size() && i < 3; ++i) list += (i == 1 ? "" : " · ") + queue[i].title;
-        if (queue.size() > 3) list += " · " + fill(card_phrase(card_phrase::kQueueMore), {{"n", std::to_string(queue.size() - 3)}});
+        for (std::size_t i = 0; i < waiting.size() && i < 2; ++i) list += (i == 0 ? "" : " · ") + waiting[i]->title;
+        if (waiting.size() > 2) list += " · " + fill(card_phrase(card_phrase::kQueueMore), {{"n", std::to_string(waiting.size() - 2)}});
         out << fill(card_phrase(card_phrase::kQueue), {{"lista", list}}) << "\n";
     }
     out << card_phrase(card_phrase::kHint) << "\n";
@@ -688,6 +724,15 @@ bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& 
         out << card_phrase(card_phrase::kGone) << "\n";
         return false;
     }
+    if (option > card->options.size() && option >= 1) {
+        // P1815: the buttons of the card folded inside this one come after its own.
+        const auto fold = std::next(card);
+        if (fold != queue.end() && fold->folded && fold->parent == key && option <= card->options.size() + fold->options.size()) {
+            const std::uint64_t inner = fold->key;
+            const std::size_t at = option - card->options.size();
+            return choose_card(inner, at, out, insist);
+        }
+    }
     if (option < 1 || option > card->options.size()) {
         out << fill(card_phrase(card_phrase::kOption), {{"n", std::to_string(card->options.size())}}) << "\n";
         return false;
@@ -702,7 +747,7 @@ bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& 
         return false;
     }
     // A step (P1816) or the move of a hut (T1.3) is closed by its default: back to the card it came from.
-    const bool closes = card->source == card_source::kStep || card->source == card_source::kSiteMove;
+    const bool closes = card->source == card_source::kStep || card->source == card_source::kSiteMove || card->source == card_source::kErrandList;
     if (!o.command.empty()) {
         // Una vida answers by its decisions of the day, El común by orders.
         const auto mark = [&]() {

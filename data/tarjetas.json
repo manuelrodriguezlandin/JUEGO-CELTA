@@ -1166,6 +1166,776 @@
       "nota": "T2.5c en gris: «Nadie puede poner … : no hay de dónde» (outside_text.cpp), corto por TJ1; la frase entera va en su «¿por qué?». Antía, [→ IRIA]"
     },
     {
+      "id": "robo_titulo",
+      "tipo": "frase",
+      "texto": "Robo de esta noche",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1"
+    },
+    {
+      "id": "robo_otro_titulo",
+      "tipo": "frase",
+      "texto": "Otro robo esta noche",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1g: el segundo robo de la noche"
+    },
+    {
+      "id": "robo_anoche_titulo",
+      "tipo": "frase",
+      "texto": "Robo de anoche",
+      "certeza": "equilibrio",
+      "nota": "Una vida, al alba (el título de show_lead_stop). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_situacion",
+      "tipo": "frase",
+      "texto": "Se llevan {lo} de {casa}; nadie lo oye. {huellas}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1, T4.1b; {huellas}: una de las cuatro frases robo_huellas_*"
+    },
+    {
+      "id": "robo_oido",
+      "tipo": "frase",
+      "texto": "Se oye a los ladrones: se llevan {lo} de {casa}. Aún podéis salir esta noche.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1c"
+    },
+    {
+      "id": "robo_anoche_situacion",
+      "tipo": "frase",
+      "texto": "Anoche se llevaron {lo} de {casa}; nadie lo oyó. {huellas}",
+      "certeza": "equilibrio",
+      "nota": "Una vida, al alba. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_anoche_oido",
+      "tipo": "frase",
+      "texto": "Anoche se oyó a los ladrones: se llevaron {lo} de {casa}.",
+      "certeza": "equilibrio",
+      "nota": "Una vida, al alba de un robo oído cuya noche no se vio. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_huellas_lluvia",
+      "tipo": "frase",
+      "texto": "La lluvia borra las huellas.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1 (stop_trail_words)"
+    },
+    {
+      "id": "robo_huellas_hacia",
+      "tipo": "frase",
+      "texto": "Las huellas van hacia {vecino}.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1b"
+    },
+    {
+      "id": "robo_huellas_rio",
+      "tipo": "frase",
+      "texto": "Las huellas se pierden en el río.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1b"
+    },
+    {
+      "id": "robo_huellas_nadie",
+      "tipo": "frase",
+      "texto": "Nadie ha seguido las huellas.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1b"
+    },
+    {
+      "id": "robo_encabeza",
+      "tipo": "frase",
+      "texto": "encabeza {persona}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1, ficha [ic_defensa]"
+    },
+    {
+      "id": "robo_encabeza_no",
+      "tipo": "frase",
+      "texto": "encabeza {persona}, no {otra}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1h"
+    },
+    {
+      "id": "robo_encabezas",
+      "tipo": "frase",
+      "texto": "encabezas tú",
+      "certeza": "equilibrio",
+      "nota": "Una vida (P1100). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_ya",
+      "tipo": "frase",
+      "texto": "Ir ya",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1"
+    },
+    {
+      "id": "robo_juntar",
+      "tipo": "frase",
+      "texto": "Juntar a {n}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1"
+    },
+    {
+      "id": "dejarlo",
+      "tipo": "frase",
+      "texto": "Dejarlo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1, T5.2, T5.3 (una sola palabra para los tres)"
+    },
+    {
+      "id": "robo_dejar_que",
+      "tipo": "frase",
+      "texto": "nadie sale; su casa lo reclamará",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1, T4.1f"
+    },
+    {
+      "id": "robo_dejar_vos_que",
+      "tipo": "frase",
+      "texto": "no salís; su casa lo reclamará",
+      "certeza": "equilibrio",
+      "nota": "Una vida («dejar: no salís», stop_risk_lines). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_no_van",
+      "tipo": "frase",
+      "texto": "no hay dos que puedan ir",
+      "certeza": "equilibrio",
+      "nota": "En gris: «ya» o «juntar» sin dos que puedan ir (stop_risk_lines no la ofrece). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_alcance_0",
+      "tipo": "frase",
+      "texto": "casi seguro, los alcanzan",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_alcance_1",
+      "tipo": "frase",
+      "texto": "probablemente los alcanzan",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_alcance_2",
+      "tipo": "frase",
+      "texto": "quizá los alcancen",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_alcance_3",
+      "tipo": "frase",
+      "texto": "probablemente tarde",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_alcance_4",
+      "tipo": "frase",
+      "texto": "casi seguro, tarde",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_alcance_vos_0",
+      "tipo": "frase",
+      "texto": "casi seguro, los alcanzáis",
+      "certeza": "equilibrio",
+      "nota": "Una vida (reach_words con «we», P1541). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_alcance_vos_1",
+      "tipo": "frase",
+      "texto": "probablemente los alcanzáis",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_alcance_vos_2",
+      "tipo": "frase",
+      "texto": "quizá los alcancéis",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_fuerza_0",
+      "tipo": "frase",
+      "texto": "más fuertes",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_fuerza_1",
+      "tipo": "frase",
+      "texto": "igualados",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_fuerza_2",
+      "tipo": "frase",
+      "texto": "más débiles",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0"
+    },
+    {
+      "id": "robo_seguramente",
+      "tipo": "frase",
+      "texto": "seguramente {fuerza}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md §4.0: cuando nadie lo oyó"
+    },
+    {
+      "id": "robo_si_no_sale",
+      "tipo": "frase",
+      "texto": "{persona} sale {cuando} con {n} más.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1"
+    },
+    {
+      "id": "robo_si_no_junta",
+      "tipo": "frase",
+      "texto": "{persona} junta a {n} y sale {cuando}.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1d"
+    },
+    {
+      "id": "robo_si_no_nadie",
+      "tipo": "frase",
+      "texto": "nadie sale: {persona} no arriesga a nadie.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1e"
+    },
+    {
+      "id": "robo_si_no_sales",
+      "tipo": "frase",
+      "texto": "sales {cuando} con {n} más.",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_si_no_juntas",
+      "tipo": "frase",
+      "texto": "juntas a {n} y salís {cuando}.",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_si_no_no_sales",
+      "tipo": "frase",
+      "texto": "no sales; su casa lo reclamará.",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_nadie_situacion",
+      "tipo": "frase",
+      "texto": "Se llevan {lo} de {casa}, y no hay dos que puedan ir tras ellos.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1f"
+    },
+    {
+      "id": "robo_entendido",
+      "tipo": "frase",
+      "texto": "Entendido",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.1f"
+    },
+    {
+      "id": "robo_alcanzais_titulo",
+      "tipo": "frase",
+      "texto": "Si los alcanzáis",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_alcanzais_situacion",
+      "tipo": "frase",
+      "texto": "Si se plantan. Si resultan ser parientes, se hablará: ni golpes ni carreras.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_lejos_situacion",
+      "tipo": "frase",
+      "texto": "Si se plantan. Con {vecino} no se habla: son de lejos.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2b"
+    },
+    {
+      "id": "robo_irian",
+      "tipo": "frase",
+      "texto": "irían {n}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2, ficha [ic_gente]"
+    },
+    {
+      "id": "robo_iriais",
+      "tipo": "frase",
+      "texto": "iríais {n}",
+      "certeza": "equilibrio",
+      "nota": "Una vida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_caracter",
+      "tipo": "frase",
+      "texto": "{persona}: {palabra}",
+      "certeza": "equilibrio",
+      "nota": "P1814: la ficha del carácter de quien encabeza (ConflictSystem::character, el mismo de la parada). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_atrevido",
+      "tipo": "frase",
+      "texto": "atrevido",
+      "certeza": "equilibrio",
+      "nota": "P1814. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_atrevida",
+      "tipo": "frase",
+      "texto": "atrevida",
+      "certeza": "equilibrio",
+      "nota": "P1814. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_prudente",
+      "tipo": "frase",
+      "texto": "prudente",
+      "certeza": "equilibrio",
+      "nota": "P1814. Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_pelear",
+      "tipo": "frase",
+      "texto": "Pelear",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_pelear_que",
+      "tipo": "frase",
+      "texto": "a por el ganado aunque haya golpes",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_hablar",
+      "tipo": "frase",
+      "texto": "Hablar",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_hablar_que",
+      "tipo": "frase",
+      "texto": "devolverán al menos la mitad",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_hablar_lejos",
+      "tipo": "frase",
+      "texto": "son de lejos: no se habla",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2b, en gris"
+    },
+    {
+      "id": "robo_asustar",
+      "tipo": "frase",
+      "texto": "Asustarlos",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_asustar_que",
+      "tipo": "frase",
+      "texto": "si sois muchos más; pueden plantarse",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_volverse",
+      "tipo": "frase",
+      "texto": "Volverse",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_volverse_que",
+      "tipo": "frase",
+      "texto": "sin pelear; su casa lo reclamará",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2"
+    },
+    {
+      "id": "robo_alcanzais_si_no",
+      "tipo": "frase",
+      "texto": "lo decide {persona} al verlos.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.2; sin «lo que harán» (P1814)"
+    },
+    {
+      "id": "robo_alcanzais_si_no_tu",
+      "tipo": "frase",
+      "texto": "lo decide tu carácter al verlos.",
+      "certeza": "equilibrio",
+      "nota": "Una vida («lo decide tu carácter», show_lead_stop). Antía; [→ IRIA]"
+    },
+    {
+      "id": "robo_sueltan_titulo",
+      "tipo": "frase",
+      "texto": "Si sueltan el ganado",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3 (plegada dentro de T4.2, P1815)"
+    },
+    {
+      "id": "robo_sueltan_situacion",
+      "tipo": "frase",
+      "texto": "Si al veros sueltan el ganado y echan a correr.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "robo_dejarlos",
+      "tipo": "frase",
+      "texto": "Dejarlos ir",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "robo_dejarlos_que",
+      "tipo": "frase",
+      "texto": "el ganado vuelve a casa",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "robo_tras",
+      "tipo": "frase",
+      "texto": "Ir tras ellos",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "robo_tras_que",
+      "tipo": "frase",
+      "texto": "para ver quiénes son; puede haber golpes",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "robo_sueltan_si_no",
+      "tipo": "frase",
+      "texto": "los dejáis ir; el ganado vuelve a casa.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T4.3"
+    },
+    {
+      "id": "encargo_titulo",
+      "tipo": "frase",
+      "texto": "¿A quién se lo pides?",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_situacion",
+      "tipo": "frase",
+      "texto": "{tarea}, {n} días. Puede decir que no.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_pedir",
+      "tipo": "frase",
+      "texto": "Pedírselo a {persona}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_pedir_que",
+      "tipo": "frase",
+      "texto": "su casa te escucha {palabra}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_otra",
+      "tipo": "frase",
+      "texto": "Otra persona",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_otra_que",
+      "tipo": "frase",
+      "texto": "la lista, con los «no» en gris",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_no_pedir",
+      "tipo": "frase",
+      "texto": "No pedirlo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_no_pedir_que",
+      "tipo": "frase",
+      "texto": "nadie va",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_si_no",
+      "tipo": "frase",
+      "texto": "no se pide a nadie.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.1"
+    },
+    {
+      "id": "encargo_lista_titulo",
+      "tipo": "frase",
+      "texto": "¿A quién más?",
+      "certeza": "equilibrio",
+      "nota": "T5.1, «Otra persona»: la lista en pasos (P1816). Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_lista_situacion",
+      "tipo": "frase",
+      "texto": "{tarea}, {n} días. En gris, quien ya sabes que dirá que no.",
+      "certeza": "equilibrio",
+      "nota": "T5.1, la lista. Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_volver_que",
+      "tipo": "frase",
+      "texto": "sin pedírselo a nadie",
+      "certeza": "equilibrio",
+      "nota": "T5.1, la lista: «Volver». Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_no_titulo",
+      "tipo": "frase",
+      "texto": "{persona} dice que no",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_no_situacion",
+      "tipo": "frase",
+      "texto": "No va a {tarea}: «{razon}».",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2, T5.2b"
+    },
+    {
+      "id": "encargo_fia_nada",
+      "tipo": "frase",
+      "texto": "Aún no sabe si fiarse de ti.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2 (la confianza de «No lo veo», zones_text.cpp)"
+    },
+    {
+      "id": "encargo_fia_mucho",
+      "tipo": "frase",
+      "texto": "Se fía de ti, pero esta vez no lo ve claro.",
+      "certeza": "equilibrio",
+      "nota": "T5.2, de «No lo veo» (zones_text.cpp). Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_fia_bastante",
+      "tipo": "frase",
+      "texto": "Se fía de ti, pero no del todo.",
+      "certeza": "equilibrio",
+      "nota": "T5.2. Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_fia_poco",
+      "tipo": "frase",
+      "texto": "Te escucha poco y no se fía.",
+      "certeza": "equilibrio",
+      "nota": "T5.2. Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_fia_no",
+      "tipo": "frase",
+      "texto": "No se fía de ti.",
+      "certeza": "equilibrio",
+      "nota": "T5.2. Antía; [→ IRIA]"
+    },
+    {
+      "id": "encargo_prestigio",
+      "tipo": "frase",
+      "texto": "prestigio: {n}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2, ficha [ic_prestigio]"
+    },
+    {
+      "id": "encargo_dejar_que",
+      "tipo": "frase",
+      "texto": "nadie va; no cuesta nada",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_otra_casa",
+      "tipo": "frase",
+      "texto": "Pedírselo a {otra}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_otra_casa_que",
+      "tipo": "frase",
+      "texto": "la casa que más te escucha",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_nadie_mas",
+      "tipo": "frase",
+      "texto": "nadie más puede ir ahora",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2f, en gris"
+    },
+    {
+      "id": "encargo_mandarlo",
+      "tipo": "frase",
+      "texto": "Mandarlo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_mandarla",
+      "tipo": "frase",
+      "texto": "Mandarla",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_mandar_que",
+      "tipo": "frase",
+      "texto": "{n} de prestigio; su casa te escuchará menos",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "encargo_te_oyen",
+      "tipo": "frase",
+      "texto": "con «Te oyen» no te escuchan",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2c, en gris"
+    },
+    {
+      "id": "encargo_sin_prestigio",
+      "tipo": "frase",
+      "texto": "te falta prestigio: tienes {n}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2d, en gris"
+    },
+    {
+      "id": "encargo_no_se_manda",
+      "tipo": "frase",
+      "texto": "con esa razón no se manda",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2e, en gris (P1817)"
+    },
+    {
+      "id": "encargo_no_si_no",
+      "tipo": "frase",
+      "texto": "nadie va.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.2"
+    },
+    {
+      "id": "campo_titulo",
+      "tipo": "frase",
+      "texto": "{cabeza} no quiere el campo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_situacion",
+      "tipo": "frase",
+      "texto": "No lo quiere: {razon}. Sin campo propio, su gente trabaja donde caiga, con más camino.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_lejos",
+      "tipo": "frase",
+      "texto": "le queda lejos",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3 (zones_text.cpp)"
+    },
+    {
+      "id": "campo_ficha",
+      "tipo": "frase",
+      "texto": "el campo {sitio}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3, ficha [ic_zona]; {sitio}: «de la vega del río»"
+    },
+    {
+      "id": "campo_dejar_que",
+      "tipo": "frase",
+      "texto": "donde caiga, con más camino",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_ofrecer",
+      "tipo": "frase",
+      "texto": "Ofrecérselo a {otra}",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_ofrecer_que",
+      "tipo": "frase",
+      "texto": "puede decir que no",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_nadie",
+      "tipo": "frase",
+      "texto": "nadie más quiere ese campo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3b, en gris"
+    },
+    {
+      "id": "campo_quitar",
+      "tipo": "frase",
+      "texto": "Quitar el campo",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_quitar_que",
+      "tipo": "frase",
+      "texto": "deja de estar marcado",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "campo_si_no",
+      "tipo": "frase",
+      "texto": "el campo queda sin dueño.",
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T5.3"
+    },
+    {
+      "id": "novedades_mas",
+      "tipo": "frase",
+      "texto": "… y {n} más («novedades» las da todas).",
+      "certeza": "equilibrio",
+      "nota": "Las Novedades plegadas a cinco en la víspera y en las paradas (0098, 65 a). Antía; [→ IRIA]"
+    },
+    {
       "id": "tarjeta_techo",
       "tipo": "propuesta",
       "propuesta": "techo",
