@@ -870,7 +870,7 @@ void TextGame::larder_commons(std::ostream& out, bool food) const {
         const std::int64_t next = (c.stone_margin - c.stone_just).floor_int();
         if (next > 0) out << " y la siguiente, unas " << larder_rules::round_digits(next, 2);
         out << "  " << state_word(c.stone_state);
-        if (c.stone_stopped) out << " (hay obra parada por falta de material)";
+        if (c.stone_stopped) out << " (hay obra que va despacio: acarrean ellos el material)";  // P1824: it is not stopped
         // Iria (D1): «justo por ahora» with an empty pile and nothing stopped:
         // what the works do now does not take stone yet (the raya C of P1366).
         else if (loads == 0 && c.stone_state == kTight) out << " (lo que hacen ahora aún no pide piedra)";
@@ -1539,13 +1539,16 @@ std::vector<TextGame::LarderCardView> TextGame::larder_card_views() const {
         v.counts = true;
         v.unit = kUnitHeads;
         for (const LarderHouse& house : houses) ++v.houses[category_state(house.state, kCatHerd)];
-        std::array<Fixed, food_code::kSpecies> heads{};
+        // P1827: the sum of each house's whole heads, as «ganado» (B8, seen_heads of herd_text.cpp)
+        // and the houses' rows of the table; before, the fractions summed (18 vacas where the
+        // houses showed 19).
+        std::array<std::int64_t, food_code::kSpecies> heads{};
         for (const LarderHouse& house : houses) {
-            for (std::size_t k = 0; k < food_code::kSpecies; ++k) heads[k] += house.heads[k];
+            for (std::size_t k = 0; k < food_code::kSpecies; ++k) heads[k] += house.heads[k].round_int();
         }
         std::string text;
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
-            const std::int64_t n = heads[k].round_int();
+            const std::int64_t n = heads[k];
             if (n <= 0) continue;
             v.amount += n;
             text += std::string(text.empty() ? "" : " · ") + std::to_string(n) + " " + (n == 1 ? kOne[k] : kMany[k]);
@@ -1575,7 +1578,7 @@ std::vector<TextGame::LarderCardView> TextGame::larder_card_views() const {
         v.word = c.stone_state == kNoState ? "—" : state_word(c.stone_state);
         v.text = "piedra y barro: " + std::to_string(loads) + (loads == 1 ? " carga" : " cargas");
         if (c.stone_state == kNoState) v.text += " · ninguna obra pide piedra";
-        else if (c.stone_stopped) v.text += " · hay obra parada por falta de material";
+        else if (c.stone_stopped) v.text += " · hay obra que va despacio: acarrean ellos el material";  // P1824
     }
     return cards;
 }
@@ -1714,8 +1717,11 @@ std::vector<TextGame::LarderItemView> TextGame::larder_items(std::uint8_t cat) c
         // The heads of the castro by species, as the card says them.
         for (std::size_t k = 0; k < food_code::kSpecies; ++k) {
             Fixed heads{};
-            for (const LarderHouse& house : houses) heads += house.heads[k];
-            const std::int64_t n = heads.round_int();
+            std::int64_t n = 0;  // P1827: the houses' whole heads, as the card and «ganado» (B8)
+            for (const LarderHouse& house : houses) {
+                heads += house.heads[k];
+                n += house.heads[k].round_int();
+            }
             if (n <= 0) continue;
             LarderItemView& it = items.emplace_back();
             it.item = static_cast<std::uint8_t>(kItemSpecies + k);

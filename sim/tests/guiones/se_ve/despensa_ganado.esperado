@@ -1,0 +1,5 @@
+P1827: la tarjeta del ganado suma las cabezas enteras de cada casa, como «ganado» (B8); antes, 18 vacas · 36 ovejas · 24 cabras · 12 cerdos en todas las semillas.
+opciones: --seed 23
++ 19 vacas · 36 ovejas · 22 cabras · 14 cerdos
++   Vacas: 19
+- 18 vacas · 36 ovejas · 24 cabras · 12 cerdos

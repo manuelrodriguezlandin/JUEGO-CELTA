@@ -1,0 +1,6 @@
+P1826: el regalo de cabezas cuenta lo que pone cada casa (FoodSystem::give_out_run apuntaba 0 a todas y salía «han puesto: .»).
+opciones: --seed 23
++ han puesto: Vecius, una oveja
++ Sale el regalo para los de abajo: dos ovejas.
+~ han puesto: \.
+~ los de abajo: \.

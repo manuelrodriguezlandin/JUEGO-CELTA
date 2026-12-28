@@ -1,0 +1,3 @@
+# P1828 (qa-jugable.md n.º 35): «quemar» en un monte compartido dice con quién y cómo, y la ayuda lo dice igual (semilla 23).
+quemar collado 3
+ayuda

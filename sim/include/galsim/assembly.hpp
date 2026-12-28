@@ -374,6 +374,9 @@ public:
         Fixed majority;
     };
     Tally tally(const AssemblyDecision& d) const;
+    // The outcome of a vote that is not the custom's (P1828): the support against the threshold,
+    // capped by the count of P503 (tally). The one rule of the vote and of the text's outlook.
+    std::uint8_t outcome_of(const AssemblyDecision& d, bool reducible) const;
     // The houses of the player's settlement as the assembly of `day` would see
     // them (with today's state). Read-only.
     std::vector<AssemblyHouse> houses(const World& world, std::int64_t day) const;
