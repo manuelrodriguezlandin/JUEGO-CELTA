@@ -1175,6 +1175,10 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			{
 				RingIndex.Add(Vote.Head, RingHeads++);
 				HeadVote.Add(Vote.Head, Vote.Vote);
+				if (Step == 4)
+				{
+					UE_LOG(LogTemp, Display, TEXT("Lethes: voto en el corro, persona %d: %d (1 de acuerdo, 2 duda, 3 en contra)"), Vote.Head, static_cast<int32>(Vote.Vote));
+				}
 			}
 		}
 		Crowd.Sort();

@@ -56,7 +56,9 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - la escena usaba el frío de la noche siguiente, no de la que acaba (`FGalSimDawn::SleptCold`);
   - el gesto coincidía con el camino al trabajo. Ahora quien pasó frío se queda encogido ante su puerta el primer quinto de la mañana (unos 7 s a ×1), con el manto puesto, y luego sale.
 - **Comprobado:** semilla 42, 31 de diciembre del año 1: las cinco personas que durmieron con frío salen con el gesto. Orden: `primera.ps1 -Portatil -SoloJugar -SinVentana -Pruebas -Recorrido "dias:286+momento:0.0+gesto:3:encogido+salir"`; el registro dice cuántos hay (`con el gesto`, `durmieron con frio`).
-- ❌ **Sin comprobar:** los votos del corro (con `proponer racion b` el día 0, el texto da a Alluquius en contra, pero en la captura nadie está de espaldas; no sé si la toma llegó al momento del voto: mirarlo con el registro); `manos_fuego` y `andar_palo`; si a ×1 los que viven lejos de su tarea llegan a mitad de la mañana tras ese rato en la puerta (línea `Lethes DU3:`).
+- ✅ **Los votos del corro, vistos** (con `proponer racion b` el día 0): Alluquius, en contra, da la espalda; las otras siete casas dudan y miran de lado. Lámina: `docs/capturas/unreal/votos-corro-portatil.jpg`. El registro apunta cada voto (`voto en el corro`). Duran unos 5 s a ×1 y de lejos cuestan de leer: faltan los gestos propios (Xoán).
+- ✅ **Tras el rato en la puerta llegan a tiempo:** 28 de 28 en su sitio a media mañana del 31 de diciembre (`Lethes DU3:`), sin apariciones a la vista.
+- ❌ **Sin ver aún:** `manos_fuego` (hace falta alguien mojado o con frío que duerma en el abrigo en invierno) y `andar_palo`, que todavía no lo usa nadie.
 - **Provisional, para Roi e Iria:** los 7 segundos ante la puerta y el manto a esa hora.
 
 **28-12-2026, noche (sesión del portátil): lo de dentro del castro ya se ve, y la Crónica nueva.** Juntadas aquí, antes de que estén en main, `claude/castro-semana1` (`9b8a52d0`) y `claude/cronica-unreal` (`061af21d`). Las dos compilan en Unreal a la primera. Lámina: `docs/capturas/unreal/castro-dentro-portatil.jpg` (corro, haz de leña, hogar en invierno, «Ir allí»).
