@@ -1739,6 +1739,12 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
      - **En la adolescencia recuperaban parte:** las mujeres adultas ya no difieren de esa serie en el largo del fémur (424 mm); los hombres siguen algo por debajo (451 mm).
      - **Propuesta para Iria, sin aplicar:** `DELAY` pone el retraso a 0 a los 6 años y lo hace crecer hasta el estirón. Leiria sugiere otra forma: retraso ya en la infancia y recuperación después, al crecer durante más tiempo. Es una sola muestra, urbana, medieval y de 25 niños: sirve como analogía [RECONSTRUCCIÓN], no como medida castreña. Si se cambia, hay que volver a generar el reparto y mirar a los niños de 2 a 6 años, que hoy salen con la talla relativa de un niño actual.
 
+33. Prosperar en el castro (Iria, 28-12-2026; `historia/04-hierro-castreno/prosperar-en-el-castro.md`, decisión 0103). Bloqueados desde la nube:
+   - Teira Brión y Amado Rodríguez (2014), molinos del Noroeste, *Revista d'Arqueologia de Ponent* 24 (`www.rap.udl.cat/export/sites/Arqueologia/ca/.galleries/Documents/24.18_Teira_Amado.pdf`), y la «pieza del mes» de diciembre de 2017 del Museo de Ourense (`musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_12_esp.pdf`): qué molinos rotatorios del Noroeste tienen contexto fechado en el s. IV a. C. y dónde;
+   - Mathieu y Meyer (1997), *Journal of Field Archaeology* 24: 333–351, y Saraydar y Shimada (1971), *American Antiquity* 36: 216–217 (tDAR, `core.tdar.org`, y la página del Penn Museum «A Tree Falls in Philadelphia» no resuelven): los tiempos de tala con hachas de piedra, bronce y acero, y qué era el «5,1 a 1» del extracto;
+   - Barril Vicente (1999), «Arados prerromanos de la Península Ibérica: las rejas y su distribución zonal», y cualquier reja de arado de hierro de un castro gallego con contexto;
+   - Teira (2010), para la fecha de los depósitos sobreelevados de Castrovite y Castro de Pedro.
+
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
 Para medir el parapeto, el foso y los muros reales en vez de reconstruirlos, hace falta la nube de puntos LiDAR del PNOA. Con el MDT de 5 m del IGN que usan hoy los renders, un parapeto de 1,5 m apenas se nota. El Centro de Descargas del CNIG la ofrece gratis (CC BY 4.0, como el resto de datos del IGN), pero su descarga lleva una protección contra programas automáticos, así que desde la nube no se puede bajar (comprobado el 14-12-2026).

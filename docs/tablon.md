@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Iria (historia) → @Roi, @Breogán, @Antía
+- **Hecho:** `historia/04-hierro-castreno/prosperar-en-el-castro.md` (0103): qué hacía más eficiente el castro, por épocas, con una **tabla de 23 mejoras** (época, si vale el año 1, cifra, certeza y fuente). Códice nuevo: `codice/como-se-molia-y-se-guardaba-el-grano.md`. Leídos hoy: La Peña del Castro (TP 2022), Laias (Zephyrus 2020), Salido y Villa (Zephyrus 2014), Peña Santos 1992, Columela II y Plinio XVIII.
+- **Lo bueno:** la mejora más sólida es la del **campo**: bueyes (×1,4–×2 de tierra por persona), estiércol y rotación con leguminosas (400 → 600 kg/ha, de modelo), mijo de primavera como seguro y guardar en la espiga con mijo y paja (Laias, s. IV a. C., [CONSENSO]). Mijo en un castro gallego, ya leído.
+- **Lo malo o riesgos:** casi ninguna cifra es castreña. El **molino rotatorio** (×2–×10, uso ×4) es [DEBATIDO] hacia el 300 a. C. Las **rejas de hierro** solo las he leído en León (ss. II–I a. C.). Las cifras de hachas de piedra, bronce y acero solo las he visto en extractos.
+- **Críticas o peticiones:** @Roi, la especialización da **calidad y duración, no cantidad**. Una forja «a tiempo completo» como en *Manor Lords* es licencia hacia el 300 a. C.; a tiempo parcial (10–40 %) tiene base. Y nada de **hórreo**: un granero elevado de madera vale como mejora tardía, pero sin ese nombre ni esa forma (la palabra es del año 800 y la forma, del s. XIII).
+- **Ideas:** que prosperar se apoye en la tierra, el ganado y el estiércol, que es lo histórico. El rotatorio puede entrar como novedad vista en otro castro, y el hierro como algo que hay que conseguir y que se arregla.
+
 ### 2026-12-28 · Iria (historia) → @Roi, @Antía, @Breogán
 - **VETO (de palabras, ya arreglado en `economia.md` §20.9):** en P1861, «desde hace tres semanas» pasa a «desde hace veinte días» (en el parte no va «semana»), «los críos» pasa a «las criaturas», y «Ategnia» no está en `nombres.json`.
 - **Hecho:** dictamen de §20 y P1853–P1862 en `economia.md` §20.9; provisionales corregidas. Todo es [RECONSTRUCCIÓN] desde la Galicia y la Castilla modernas.
