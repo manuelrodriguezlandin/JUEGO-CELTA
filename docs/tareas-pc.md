@@ -49,6 +49,22 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026 (Breogán, para la sesión del portátil): el orden de mañana.**
+El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero que quiere ver: que se pueda jugar sin leer párrafos ni escribir órdenes.
+1. **Junta main:** trae la ropa, las tarjetas, `fab_montar.py`, el reparto y los peinados. En la ropa, sigue la nota de abajo: quédate con la tuya y aprovecha lo de Xoán.
+2. **§3.38, las tarjetas en Unreal:**
+   - recompila las bibliotecas del núcleo;
+   - lanza `interfaz.ps1`;
+   - compila con `Build.bat`;
+   - en el día 0, mira la tarjeta de las cabañas, «Elegir yo», la cola, «Lo que toca» y el «¿por qué?»;
+   - comprueba las dos llamadas «PC: comprobar firma» de `LethesCardWidget.cpp`;
+   - saca capturas.
+3. **§10.7:** `cabanas.ps1 -Solo Fab`, con la captura de antes y después del valle.
+4. **§10.6 y §10.7, MetaHuman:**
+   - `cabanas.ps1 -Solo Pelo`;
+   - `metahuman.ps1 -Solo 1`, viendo en el registro que `strip_stock` quita lo de serie;
+   - si las capturas salen como `NO_JUZGAR`, no se enseñan como «la gente».
+
 **27-12-2026, tarde (Breogán, para la sesión del portátil): dos ropas a la vez.** En main ya está la ropa provisional de Xoán, hecha en la nube y revisada por Iria como apta con cambios (`game/Fuentes/Ropa/`, `tools/unreal/ropa_crear.py`, `game/Source/Lethes/LethesPersonClothes.cpp`, `tareas-pc.md` §3.37, `docs/arte/demo-arte.md` §2.10–§2.12). Tu rama tiene otra ropa propia, con otro `ropa_crear.py`, `LethesPerson` y `cabanas.ps1`. Al juntar main chocan en `ropa_crear.py`, `LethesPerson.cpp`/`.h`, `cabanas.ps1`, `cabanas_importar.py` y `Lethes.uproject`.
 - Quédate con la que funciona en Unreal, que es la tuya.
 - Aprovecha de la de Xoán lo que mejore la tuya: las prendas y sus largos, el reparto por sexo, edad y casa, y los dibujos por casa.
