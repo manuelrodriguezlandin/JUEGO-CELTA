@@ -730,6 +730,9 @@ ICON_SETS = {
                          "ic-capas"],
     "rueda": ["ic-tarea", "ic-hablar", "ic-otra", "ic-subir", "ic-llevas", "ic-dormir", "ic-ir"],
     "ayuda al colocar": ["ic-ayuda-llano", "ic-ayuda-abrigo", "ic-ayuda-agua", "ic-ayuda-piedra"],
+    # decision 0098: the chips and folds of the card (the others it uses are above: gente, comida, ob-grano...)
+    "tarjeta": ["ic-huellas", "ic-sin-huellas", "ic-encabeza", "ic-lluvia", "ic-plazo", "ic-parientes", "ic-a-favor",
+                "ic-sitio", "ic-no-se-puede", "ic-plegado", "ic-abierto", "ic-herida", "ic-vigia", "ic-concordia"],
 }
 ICON_WHAT = {"ic-estacion": "estación", "ic-tiempo": "tiempo del día", "ic-comida": "comida (cuenco con grano)",
              "ic-gente": "gente", "ic-prestigio": "prestigio", "ic-confianza": "confianza (te escuchan)",
@@ -754,6 +757,7 @@ def icon_bodies():
     found = {m.group(1): m.group(2) for m in re.finditer(r'<symbol id="([^"]+)" viewBox="0 0 48 48">(.*?)</symbol>',
                                                           text, re.S)}
     found.update(NEW_ICONS)
+    found.update(CARD_ICONS)
     return found
 
 
@@ -764,13 +768,17 @@ def icons():
             if sid not in bodies:
                 raise SystemExit(f"falta el icono {sid} en iconos.svg")
             name = sid.replace("-", "_")
+            what = CARD_ICON_WHAT.get(sid) or ICON_WHAT.get(sid, sid)
+            card = group == "tarjeta"
             for size in (48, 24):
                 inner = f'<svg x="0" y="0" width="{size}" height="{size}" viewBox="0 0 48 48" color="#ffffff">{bodies[sid]}</svg>'
                 nm = name if size == 48 else f"{name}_24"
-                piece(nm, size, size, svg(size, size, f'<g style="color:#fff">{inner}</g>'), "imagen",
-                      f"Icono ({group}): {ICON_WHAT.get(sid, sid)}.", tint=True,
-                      extra={"grupo": group, "icono": sid,
-                             "origen": "nuevo (interfaz_kit.py)" if sid in NEW_ICONS else "iconos.svg de la maqueta"})
+                (card_piece if card else piece)(
+                    nm, size, size, svg(size, size, f'<g style="color:#fff">{inner}</g>'), "imagen",
+                    f"Icono ({group}): {what}.", tint=True,
+                    extra={"grupo": group, "icono": sid,
+                           "origen": "nuevo (interfaz_kit.py)" if sid in NEW_ICONS or sid in CARD_ICONS
+                           else "iconos.svg de la maqueta"})
 
 
 # --- cursor -------------------------------------------------------------------------------------------------------------
@@ -838,6 +846,7 @@ def build_all():
     light()
     larder_states()
     larder_charts()
+    decision_cards()
     icons()
     cursors()
 
@@ -900,6 +909,8 @@ def manifest():
                         "claves_del_volcado": LARDER_STATE_KEYS, "graficas": CHART_SPEC,
                         "nota": "despensa-v2.md §2, §4 y §5.2 (X1, X3). Unreal no calcula estados ni frases: los "
                                 "dibuja (las palabras, del texto)."},
+        "tarjeta": "Las piezas con «tarjeta»: true son las de decidir con tarjetas (decisión 0098): cómo se montan, "
+                   "medidas, colores y las filas de LethesUi.cpp, en docs/arte/tarjetas-unreal.md.",
         "nunca": "Nudos entrelazados insulares, esvásticas, tetrasqueles, letras unciales (0072, biblia §1.5).",
         "piezas": PIECES,
     }
@@ -1098,6 +1109,227 @@ def phrases(galsim, scratch):
 
 
 # ------------------------------------------------------------------ plates
+# --- the decision card (decision 0098; interfaz-decidir.md §4; docs/arte/tarjetas-unreal.md) ------------------------------
+CARD_PENDING = "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7"
+
+
+def card_piece(name, w, h, body, draw, use, **kw):
+    """A piece of the decision card: same as piece(), marked as not yet in the C++ tables (validar_unreal.py says it
+    as an AVISO until Antía adds the rows; then CARD_PENDING goes to None)."""
+    extra = dict(kw.pop("extra", None) or {})
+    if CARD_PENDING:
+        extra["pendiente_cpp"] = CARD_PENDING
+    extra["tarjeta"] = True
+    piece(name, w, h, body, draw, use, extra=extra, **kw)
+
+
+def decision_cards():
+    # 1) The frame of the card: the manager's glass, a little roomier, with an amber edge on top when it asks for
+    #    something («tarjeta_marco») and without it when it only tells («tarjeta_marco_saber», 0078: what is grave).
+    W = 112
+    for name, ask in (("tarjeta_marco", True), ("tarjeta_marco_saber", False)):
+        defs = blur("sh", 4) + ('<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
+                                '<stop offset="0" stop-color="#21180f" stop-opacity=".86"/>'
+                                '<stop offset="1" stop-color="#110b07" stop-opacity=".90"/></linearGradient>'
+                                f'<linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{P["ambar"]}" stop-opacity="0"/>'
+                                f'<stop offset=".14" stop-color="{P["ambar"]}"/><stop offset=".86" stop-color="{P["ambar"]}"/>'
+                                f'<stop offset="1" stop-color="{P["ambar"]}" stop-opacity="0"/></linearGradient>')
+        body = (f'<rect x="8" y="11" width="96" height="96" rx="8" fill="#000" opacity=".5" filter="url(#sh)"/>'
+                f'<rect x="8" y="8" width="96" height="96" rx="8" fill="url(#g)"/>'
+                f'<rect x="8.5" y="8.5" width="95" height="95" rx="7.5" fill="none" stroke="{LINE}" stroke-opacity=".32"/>'
+                f'<rect x="13.5" y="13.5" width="85" height="85" rx="4" fill="none" stroke="{LINE}" stroke-opacity=".10"/>')
+        if ask:
+            body += '<rect x="10" y="8.6" width="92" height="2.4" rx="1.2" fill="url(#a)"/>'
+        for cx in (13.5, 98.5):
+            for cy in (13.5, 98.5):
+                body += f'<circle cx="{cx}" cy="{cy}" r="5.8" fill="#140e09" opacity=".92"/>' + rosette(cx, cy, 5.2, LINE, .7, .6)
+        card_piece(name, W, W, svg(W, W, body, defs), "caja",
+                   ("Marco de la tarjeta que pide decidir (interfaz-decidir.md §4.1): cristal con filo ámbar arriba. "
+                    if ask else "Marco de la tarjeta de «saber» (algo grave que no pide nada; 1 botón): sin filo. ")
+                   + "Debajo, un BackgroundBlur de 10. Ancho fijo 560 (docs/arte/tarjetas-unreal.md §2).",
+                   margin=(28, 28, 28, 28), padding=20, shadow=8, motif=[MOTIF_ROS])
+
+    # 2) The option button: two lines (verb, consequence) in a rounded slab. Five states: normal, encima, pulsado,
+    #    «haran» (what they will do if you do not decide: ocre edge and a rosette in the top-right corner, and still
+    #    clickable) and apagado (cannot: faint edge; the why replaces the consequence).
+    W, H = 160, 88
+    opt = {"normal": (.38, LINE, .42, 1.1, ""), "encima": (.50, P["ambar"], .85, 1.4, "glow"),
+           "pulsado": (.62, LINE, .50, 1.1, "inset"), "haran": (.42, P["ocre"], .95, 1.6, "mark"),
+           "apagado": (.16, LINE, .16, 1.0, "")}
+    for st, (fill, edge, eo, ew, extra) in opt.items():
+        defs = blur("b", 2.2)
+        body = ""
+        if st not in ("pulsado", "apagado"):
+            body += '<rect x="5" y="7" width="150" height="80" rx="10" fill="#000" opacity=".35" filter="url(#b)"/>'
+        if extra == "glow":
+            body += f'<rect x="2.4" y="2.4" width="155.2" height="83.2" rx="12.5" fill="none" stroke="{P["ambar"]}" stroke-width="1.6" opacity=".5"/>'
+        body += f'<rect x="4" y="4" width="152" height="80" rx="10" fill="#120c08" fill-opacity="{fill}"/>'
+        if st == "haran":
+            body += f'<rect x="4" y="4" width="152" height="80" rx="10" fill="{P["ocre"]}" fill-opacity=".07"/>'
+        body += (f'<rect x="{4 + ew / 2}" y="{4 + ew / 2}" width="{152 - ew}" height="{80 - ew}" rx="{10 - ew / 2}" fill="none" '
+                 f'stroke="{edge}" stroke-opacity="{eo}" stroke-width="{ew}"/>')
+        if extra == "inset":
+            body += '<rect x="5" y="5" width="150" height="12" rx="6" fill="#000" opacity=".38" filter="url(#b)"/>'
+        if extra == "mark":
+            body += f'<circle cx="148" cy="12" r="5" fill="#140e09"/>' + rosette(148, 12, 4.4, P["ocre"], .8, 1)
+        verb = {"apagado": "#8f826e", "encima": "#fffaf0"}.get(st, "#f6ecd8")
+        then = {"apagado": P["texto_apagado"], "haran": "#e4d3b0"}.get(st, P["texto_suave"])
+        card_piece(f"boton_opcion_{st}", W, H, svg(W, H, body, defs), "caja",
+                   "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; "
+                   "hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve "
+                   "«encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+                   margin=(18, 18, 18, 18), padding=14, shadow=4, states=st,
+                   extra={"color_texto": verb if st != "encima" else "#f6ecd8", "color_consecuencia": then,
+                          "estilo_consecuencia": "cursiva" if st == "apagado" else "normal",
+                          "desplazar_texto": [0, 1] if st == "pulsado" else [0, 0]})
+
+    # 3) The chips (fichas): icon + one word or number, in a pill. «encima» if the chip names a house, person or place
+    #    (click: the camera goes there, D8); «aviso» when what it says is bad (escasez, sin huellas…).
+    W, H = 64, 28
+    for st, (fc, fo, ec, eo) in {"normal": ("#fff2dc", .08, P["ocre"], .45), "encima": ("#fff2dc", .15, P["ambar"], .90),
+                                 "aviso": (P["brasa"], .14, P["brasa"], .85)}.items():
+        body = (f'<rect x="1" y="1" width="62" height="26" rx="13" fill="{fc}" fill-opacity="{fo}"/>'
+                f'<rect x="1.5" y="1.5" width="61" height="25" rx="12.5" fill="none" stroke="{ec}" stroke-opacity="{eo}"/>')
+        card_piece(f"ficha_icono_{st}", W, H, svg(W, H, body), "caja",
+                   "Ficha de la tarjeta (D5): icono de 18 a la izquierda y una palabra o un número (Alegreya Sans 14,5). "
+                   "«encima» solo si lleva la cámara a algo (D8); «aviso» si lo que dice es malo.",
+                   margin=(14, 13, 14, 13), padding=8, states=st,
+                   extra={"color_texto": P["texto"], "color_icono": P["brasa"] if st == "aviso" else P["ocre"]})
+
+    # 4) The queue: tabs at the left edge of the card (icon + title), and the small «1 de 2» of the header.
+    W, H = 64, 40
+    for st in ("normal", "encima", "para"):
+        edge, eo = (P["ambar"], .7) if st == "encima" else (LINE, .2)
+        body = (f'<path d="M10 1 H64 V39 H10 A9 9 0 0 1 1 30 V10 A9 9 0 0 1 10 1 Z" fill="#120c08" fill-opacity=".78"/>'
+                f'<path d="M64 1.5 H10 A8.5 8.5 0 0 0 1.5 10 V30 A8.5 8.5 0 0 0 10 38.5 H64" fill="none" stroke="{edge}" stroke-opacity="{eo}"/>')
+        if st == "para":
+            body += f'<rect x="1" y="9" width="2.4" height="22" rx="1.2" fill="{P["brasa"]}"/>'
+        card_piece(f"cola_pestana_{st}", W, H, svg(W, H, body), "caja",
+                   "Pestaña de una tarjeta que espera (interfaz-decidir.md §4.4), pegada al borde izquierdo de la abierta: "
+                   "icono de 18 y título (Alegreya Sans 14,5). «para»: la que para el tiempo (filo brasa); como mucho 3, "
+                   "luego «y N más» en la misma pieza.", margin=(16, 12, 6, 12), padding=10, states=st,
+                   extra={"color_texto": P["texto_suave"] if st == "normal" else P["texto"]})
+    W, H = 48, 22
+    body = (f'<rect x="1" y="1" width="46" height="20" rx="10" fill="{P["ocre"]}" fill-opacity=".14"/>'
+            f'<rect x="1.5" y="1.5" width="45" height="19" rx="9.5" fill="none" stroke="{P["ocre"]}" stroke-opacity=".6"/>')
+    card_piece("cola_paso", W, H, svg(W, H, body), "caja",
+               "La cuenta de la cola en la cabecera de la tarjeta («1 de 2», «1 de 6 · asamblea de mañana»): Alegreya Sans "
+               "Medium 11,5 en versalitas, ocre.", margin=(11, 10, 11, 10), padding=8, extra={"color_texto": P["ocre"]})
+
+    # 5) «Lo que toca» (§7.2): a glass box under the bar with an ocre rule on the left, its «Cómo» button, and the halo
+    #    that lights the button to press.
+    W, H = 96, 64
+    body = (f'<rect x="1" y="1" width="94" height="62" rx="8" fill="#120c08" fill-opacity=".74"/>'
+            f'<rect x="1.5" y="1.5" width="93" height="61" rx="7.5" fill="none" stroke="{LINE}" stroke-opacity=".18"/>'
+            f'<rect x="1" y="12" width="2.6" height="40" rx="1.3" fill="{P["ocre"]}" opacity=".9"/>')
+    card_piece("toca_marco", W, H, svg(W, H, body), "caja",
+               "Recuadro «Lo que toca» bajo la barra (hasta 3 filas: icono 20, texto 15 y «Cómo»). Ancho 420.",
+               margin=(16, 16, 12, 16), padding=12)
+    W, H = 64, 26
+    for st, (fo, ec, eo) in {"normal": (.30, LINE, .40), "encima": (.45, P["ambar"], .9), "pulsado": (.6, P["ambar"], .6)}.items():
+        body = (f'<rect x="1" y="1" width="62" height="24" rx="12" fill="#000" fill-opacity="{fo}"/>'
+                f'<rect x="1.5" y="1.5" width="61" height="23" rx="11.5" fill="none" stroke="{ec}" stroke-opacity="{eo}" stroke-width="1.1"/>')
+        if st == "pulsado":
+            body += '<rect x="2" y="2" width="60" height="6" rx="3" fill="#000" opacity=".3"/>'
+        card_piece(f"boton_como_{st}", W, H, svg(W, H, body), "caja",
+                   "Botón «Cómo» de cada fila de «Lo que toca»: enciende «resalta_aro» sobre el botón que hay que pulsar.",
+                   margin=(12, 11, 12, 11), padding=8, states=st,
+                   extra={"color_texto": P["ambar"] if st == "encima" else P["texto"],
+                          "desplazar_texto": [0, 1] if st == "pulsado" else [0, 0]})
+    W = 96
+    defs = blur("g", 4)
+    body = (f'<rect x="16" y="16" width="64" height="64" rx="14" fill="none" stroke="{P["ambar"]}" stroke-width="5" opacity=".55" filter="url(#g)"/>'
+            f'<rect x="16" y="16" width="64" height="64" rx="14" fill="none" stroke="{P["ambar"]}" stroke-width="2"/>')
+    card_piece("resalta_aro", W, W, svg(W, W, body, defs), "borde",
+               "Halo que enciende «Cómo» alrededor del botón que hay que pulsar (16 más grande por cada lado que el "
+               "botón). Late: opacidad de 1 a 0,45 y vuelta en 1,2 s, hasta que se pulsa o pasan 8 s.",
+               margin=(32, 32, 32, 32), shadow=16)
+
+    # 6) «¿Por qué?» folded and open: the row lights on hover; open, the text of today in a darker well.
+    W, H = 64, 30
+    body = f'<rect x="1" y="1" width="62" height="28" rx="6" fill="{LINE}" fill-opacity=".07"/>'
+    card_piece("porque_encima", W, H, svg(W, H, body), "caja",
+               "Fila «¿Por qué? ▸» con el ratón encima (sin pieza en reposo). «ic_plegado» / «ic_abierto» a la izquierda.",
+               margin=(8, 8, 8, 8), padding=6)
+    W, H = 96, 64
+    defs = blur("b", 2.4)
+    body = (f'<rect x="1" y="1" width="94" height="62" rx="6" fill="#080504" fill-opacity=".55"/>'
+            f'<rect x="2" y="2" width="92" height="8" rx="4" fill="#000" opacity=".35" filter="url(#b)"/>'
+            f'<rect x="1.5" y="1.5" width="93" height="61" rx="5.5" fill="none" stroke="{LINE}" stroke-opacity=".10"/>')
+    card_piece("porque_fondo", W, H, svg(W, H, body, defs), "caja",
+               "El «¿por qué?» abierto: el texto de hoy de esa parada, tal cual (LethesUi::AddLines), en un pozo más "
+               "oscuro bajo los botones; alto máximo 260 y se desplaza.", margin=(16, 16, 16, 16), padding=14)
+
+
+CARD_ICONS = {
+    # Cattle tracks (cloven hoofprints) along a trail: «the trail is clear».
+    "ic-huellas": "".join(
+        f'<g transform="translate({x} {y}) rotate(40)" fill="currentColor"><path d="M-1 -5.6 C-4.6 -5.6 -5.2 1 -4.4 4.2 '
+        f'C-3.8 6 -1 6 -1 4 Z"/><path d="M1 -5.6 C4.6 -5.6 5.2 1 4.4 4.2 C3.8 6 1 6 1 4 Z"/></g>'
+        for x, y in ((12, 37), (24.5, 24.5), (37, 12))),
+    # The same prints, broken and faint, under slanting rain: «no tracks left».
+    "ic-sin-huellas": "".join(
+        f'<g transform="translate({x} {y}) rotate(40)" fill="none" stroke="currentColor" stroke-width="1.5" '
+        f'stroke-dasharray="2 2.2" opacity=".7"><path d="M-1 -5.6 C-4.6 -5.6 -5.2 1 -4.4 4.2 C-3.8 6 -1 6 -1 4 Z"/>'
+        f'<path d="M1 -5.6 C4.6 -5.6 5.2 1 4.4 4.2 C3.8 6 1 6 1 4 Z"/></g>'
+        for x, y in ((12, 37), (24.5, 24.5), (37, 12)))
+        + '<path d="M8 6 L4 15 M20 4 L16 13 M44 22 L40 31 M34 36 L30 45" fill="none" stroke="currentColor" '
+          'stroke-width="2.4" stroke-linecap="round"/>',
+    # Who leads: a figure in front with a staff, two behind.
+    "ic-encabeza": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                    '<circle cx="14" cy="10.5" r="4.2"/><path d="M7.5 42 L9.5 19.5 H18.5 L20.5 42"/><path d="M23.5 5 V43"/>'
+                    '<g opacity=".72" stroke-width="2.2"><circle cx="32" cy="16" r="3.2"/><path d="M28 42 L29.4 24 H34.6 L36 42"/>'
+                    '<circle cx="41.5" cy="18.5" r="2.8"/><path d="M38.6 42 L39.6 26.5 H43.4 L44.4 42"/></g></g>'),
+    # Rain: a cloud and long slanting strokes (ic-tiempo is the weather of the day, with short drops).
+    "ic-lluvia": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                  '<path d="M12 24 C6 24 5 16 11 14.5 C11.5 7 21 4.5 25 10 C28 5.5 37 7 37 14 C43 14.5 43 24 37 24 Z"/>'
+                  '<path d="M14 29 L9.5 43 M22 29 L17.5 43 M30 29 L25.5 43 M38 29 L33.5 43" stroke-width="2.2"/></g>'),
+    # The time left: the sun low on the horizon and the dotted arc of the days it still has to go.
+    "ic-plazo": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                 '<path d="M3 36 H45"/><path d="M29 36 A7 7 0 0 1 43 36"/>'
+                 '<path d="M36 25.5 V22.5 M28.6 28.6 L26.5 26.5 M43.4 28.6 L45.5 26.5" stroke-width="2"/>'
+                 '<path d="M5 36 C7 18 20 9 33 14" stroke-width="2" stroke-dasharray="1 4.6"/>'
+                 '<path d="M5 41 H11" stroke-width="2"/></g>'),
+    # Kin: two grown-ups and a child, joined by the line under them.
+    "ic-parientes": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                     '<circle cx="11" cy="11" r="4"/><path d="M5 37 L6.8 18.5 H15.2 L17 37"/>'
+                     '<circle cx="37" cy="11" r="4"/><path d="M31 37 L32.8 18.5 H41.2 L43 37"/>'
+                     '<circle cx="24" cy="21" r="3"/><path d="M20.4 37 L21.6 27 H26.4 L27.6 37" stroke-width="2.2"/>'
+                     '<path d="M11 41 V44 H37 V41" stroke-width="2"/></g>'),
+    # For: a raised open hand (the vote foreseen in the assembly).
+    "ic-a-favor": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                   '<path d="M19 25 V9 M24.2 24 V6 M29.4 25 V8 M34 27 V13"/>'
+                   '<path d="M15 31 C12 27 9.5 24.5 11.5 22.5 C13 21 15 22.5 15 24.5"/>'
+                   '<path d="M15 24.5 V36 C15 41 19 44 24.5 44 C30.5 44 34 40 34 34.5 V27"/></g>'),
+    # A site for a hut: the dashed ring of the footprint and the marking stake.
+    "ic-sitio": ('<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'
+                 '<ellipse cx="24" cy="34" rx="18" ry="7.5" stroke-dasharray="4 3.4"/>'
+                 '<path d="M24 35 V9"/><path d="M24 9.5 L33 13 L24 16.5" stroke-width="2.2"/></g>'),
+    # It cannot be done (the grey option, before its why).
+    "ic-no-se-puede": ('<g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">'
+                       '<circle cx="24" cy="24" r="16"/><path d="M12.7 35.3 L35.3 12.7"/></g>'),
+    # «¿Por qué?» folded / open.
+    "ic-plegado": ('<path d="M18 11 L31 24 L18 37" fill="none" stroke="currentColor" stroke-width="3.4" '
+                   'stroke-linecap="round" stroke-linejoin="round"/>'),
+    "ic-abierto": ('<path d="M11 18 L24 31 L37 18" fill="none" stroke="currentColor" stroke-width="3.4" '
+                   'stroke-linecap="round" stroke-linejoin="round"/>'),
+}
+CARD_ICON_WHAT = {
+    "ic-huellas": "tarjeta: rastro claro (huellas hendidas de vaca en fila)",
+    "ic-sin-huellas": "tarjeta: sin huellas (las huellas rotas bajo la lluvia)",
+    "ic-encabeza": "tarjeta: quien encabeza (delante, con la vara)",
+    "ic-lluvia": "tarjeta: lluvia (nube y trazos largos; «ic_tiempo» es el tiempo del día en la barra)",
+    "ic-plazo": "tarjeta: lo que queda (sol bajo y el arco de los días), «hasta noviembre», «caduca hoy»",
+    "ic-parientes": "tarjeta: parientes (dos mayores y una criatura unidos por la raya)",
+    "ic-a-favor": "tarjeta: a favor en la asamblea (mano alzada)",
+    "ic-sitio": "tarjeta: sitio de cabaña (la huella punteada y la estaca)",
+    "ic-no-se-puede": "tarjeta: no se puede (delante del porqué de un botón en gris)",
+    "ic-plegado": "tarjeta: «¿Por qué?» plegado",
+    "ic-abierto": "tarjeta: «¿Por qué?» abierto",
+    "ic-herida": "tarjeta: heridos", "ic-vigia": "tarjeta: vigía de noche", "ic-concordia": "tarjeta: concordia",
+}
+
+
 def plates(galsim, scratch):
     from PIL import Image
     data = phrases(galsim, scratch)

@@ -891,7 +891,7 @@ UI_COLOR_ROW = re.compile(r'\{TEXT\("(\w+)"\), 0x([0-9a-f]{6})\},')
 UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-f]{6}), (\d+), (-?\d+), (-?\d+)\},')
 UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
-                     "casilla_")
+                     "casilla_", "tarjeta_", "cola_", "toca_", "resalta_", "porque_")
 UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
               "LethesSitesWidget.cpp", "LethesZonesWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
@@ -915,10 +915,14 @@ def check_ui_code() -> None:
     for name, w, h, draw, left, top, right, bottom in UI_PIECE_ROW.findall(text):
         table[name] = (int(w), int(h), draw, [int(left), int(top), int(right), int(bottom)])
     want_draw = {"imagen": "Image", "caja": "Box", "borde": "Border"}
+    pending = []  # pieces of the kit marked «pendiente_cpp» (the decision card, 0098) not yet in the tables
     for name, piece in pieces.items():
         row = table.get(name)
         if row is None:
-            problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
+            if piece.get("pendiente_cpp"):
+                pending.append(name)
+            else:
+                problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
             continue
         draw = piece.get("dibujo")
         expect = ("TileBoth" if name == "papel_grano" or piece.get("mosaico") == "ambos" else "TileX") if draw == "mosaico" else want_draw.get(draw)
@@ -943,8 +947,14 @@ def check_ui_code() -> None:
         off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#")
         shift = pressed.get("desplazar_texto") or [0, 0]
         want = (on_color, off_color, str(normal.get("relleno") or 0), str(shift[0]), str(shift[1]))
+        if family not in rows and all(p.get("pendiente_cpp") for p in states.values()):
+            pending.append(family)
+            continue
         if rows.get(family) != want:
             problem(f"LethesUi.cpp: la familia {family} de ButtonFamilies no es la del manifiesto {want}")
+    if pending:
+        notes.append(f"LethesUi.cpp: {len(pending)} piezas o familias del kit aún sin fila (pendiente_cpp, tarjetas 0098; "
+                     f"filas en docs/arte/tarjetas-unreal.md §7): {', '.join(sorted(pending)[:6])}…")
     importer = (TOOLS_UNREAL / "interfaz_importar.py").read_text(encoding="utf-8")
     font_files = re.search(r"FONT_FILES = \(([^)]*)\)", importer)
     faces = re.search(r"FontFaces\[\] = \{([^}]*)\}", text)
