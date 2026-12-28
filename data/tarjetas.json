@@ -1,28 +1,28 @@
 {
   "esquema": "tarjetas",
   "version": 1,
-  "descripcion": "Las palabras cortas de las tarjetas de decisión (decisión 0098 del director, preguntas 64–67; diseño docs/diseno/interfaz-decidir.md §4, P1801–P1811; ADR 0099). No son simulación: solo las lee el texto (TextGame::cards), que es también lo que pinta Unreal. Las cifras, los nombres y el «¿por qué?» salen del núcleo; aquí solo van las palabras fijas, con huecos entre llaves ({n}: un número; {N}: el número en letra con mayúscula; {casa}, {sitio}, {otro}, {dia}, {fecha}, {plazo}, {palabra}, {lista}, {hechas}, {casas}). Las frases son las de Iria (docs/diseno/tarjetas-frases.md, T1.1–T1.5 y §2); las que no están allí llevan «Antía; [→ IRIA]» en la nota. Las propuestas con más de cuatro opciones o que piden más que una letra (la obra común, lo que se pone para fuera, la quema compartida) aún no tienen tarjeta. Lista cerrada de frases: card_phrase en sim/include/galsim/card_data.hpp y CARD_PHRASES en tools/validar_datos.py.",
+  "descripcion": "Las palabras cortas de las tarjetas de decisión (decisión 0098 del director, preguntas 64–67; diseño docs/diseno/interfaz-decidir.md §4, P1801–P1811; ADR 0099). No son simulación: solo las lee el texto (TextGame::cards), que es también lo que pinta Unreal. Las cifras, los nombres y el «¿por qué?» salen del núcleo; aquí solo van las palabras fijas, con huecos entre llaves ({n}: un número; {N}: el número en letra con mayúscula; {casa}, {sitio}, {otro}, {dia}, {fecha}, {plazo}, {palabra}, {lista}, {hechas}, {casas}). Las frases son las de Iria (docs/diseno/tarjetas-frases.md, T1.1–T1.5 y §2); las que no están allí llevan «Antía» en la nota (revisadas por Iria). Las propuestas con más de cuatro opciones o que piden más que una letra (la obra común, lo que se pone para fuera, la quema compartida) aún no tienen tarjeta. Lista cerrada de frases: card_phrase en sim/include/galsim/card_data.hpp y CARD_PHRASES en tools/validar_datos.py.",
   "registros": [
     {
       "id": "pista",
       "tipo": "frase",
       "texto": "«1», «2»… eligen · «porque» explica · «parte» · «ayuda»",
       "certeza": "equilibrio",
-      "nota": "La línea bajo la tarjeta en galsim_texto (en Unreal son botones). Antía; [→ IRIA]"
+      "nota": "La línea bajo la tarjeta en galsim_texto (en Unreal son botones). Antía; revisada por Iria"
     },
     {
       "id": "cola",
       "tipo": "frase",
       "texto": "Esperan: {lista}.",
       "certeza": "equilibrio",
-      "nota": "Las tarjetas que esperan, por su título (dos a la vista además de la abierta, P1803). Antía; [→ IRIA]"
+      "nota": "Las tarjetas que esperan, por su título (dos a la vista además de la abierta, P1803). Antía; revisada por Iria"
     },
     {
       "id": "cola_mas",
       "tipo": "frase",
       "texto": "y {n} más",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "toca",
@@ -34,9 +34,9 @@
     {
       "id": "toca_comida",
       "tipo": "frase",
-      "texto": "Comida: a los de {casa} no les llega",
+      "texto": "Comida: los de {casa} no llegan a la siega",
       "certeza": "equilibrio",
-      "nota": "Una casa que no llega a la siega (LarderHouse::reaches_harvest, la misma cuenta que la cabecera). Antía; [→ IRIA]"
+      "nota": "Una casa que no llega a la siega (LarderHouse::reaches_harvest, la misma cuenta que la cabecera). Antía; revisada por Iria Iria: «no les llega» no decía a qué; ahora «no llegan a la siega», como la cabecera."
     },
     {
       "id": "toca_techo",
@@ -57,7 +57,7 @@
       "tipo": "frase",
       "texto": "Asamblea: el {dia}",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "toca_cosas",
@@ -71,14 +71,14 @@
       "tipo": "frase",
       "texto": "para el tiempo",
       "certeza": "equilibrio",
-      "nota": "La tarjeta para el tiempo (0078). Antía; [→ IRIA]"
+      "nota": "La tarjeta para el tiempo (0078). Antía; revisada por Iria"
     },
     {
       "id": "corre",
       "tipo": "frase",
       "texto": "el tiempo corre",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "si_no",
@@ -106,28 +106,28 @@
       "tipo": "frase",
       "texto": "no se puede",
       "certeza": "equilibrio",
-      "nota": "Un botón en gris lleva esto y su porqué (D7, P1807). Antía; [→ IRIA]"
+      "nota": "Un botón en gris lleva esto y su porqué (D7, P1807). Antía; revisada por Iria"
     },
     {
       "id": "ya_no",
       "tipo": "frase",
       "texto": "Esa tarjeta ya no está: «tarjetas» enseña las que quedan.",
       "certeza": "equilibrio",
-      "nota": "Una clave de otro día o de una tarjeta ya decidida. Antía; [→ IRIA]"
+      "nota": "Una clave de otro día o de una tarjeta ya decidida. Antía; revisada por Iria"
     },
     {
       "id": "nada",
       "tipo": "frase",
       "texto": "No hay nada que decidir ahora: «seguir» o «dia» siguen.",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "dejado",
       "tipo": "frase",
       "texto": "Lo dejas como harían sin ti.",
       "certeza": "equilibrio",
-      "nota": "Al elegir «lo que harán»: no se da ninguna orden. Antía; [→ IRIA]"
+      "nota": "Al elegir «lo que harán»: no se da ninguna orden. Antía; revisada por Iria"
     },
     {
       "id": "sitios_titulo",
@@ -197,7 +197,7 @@
       "tipo": "frase",
       "texto": "casa por casa",
       "certeza": "equilibrio",
-      "nota": "T1.1 dice «casa por casa, en el terreno»; en el texto no hay terreno (una tarjeta por casa) y una sola voz para los dos: «en el terreno» se queda para cuando Unreal lo encienda. [→ IRIA]"
+      "nota": "T1.1 dice «casa por casa, en el terreno»; en el texto no hay terreno (una tarjeta por casa) y una sola voz para los dos: «en el terreno» se queda para cuando Unreal lo encienda. revisada por Iria"
     },
     {
       "id": "sitios_si_no",
@@ -211,35 +211,35 @@
       "tipo": "frase",
       "texto": "Cabaña de {casa}",
       "certeza": "equilibrio",
-      "nota": "T1.2 de Iria, con {casa} = quien la encabeza («Cabaña de Vecius»): «la casa de Vecius» son cuatro palabras y el título pasaba de cinco. [→ IRIA]"
+      "nota": "T1.2 de Iria, con {casa} = quien la encabeza («Cabaña de Vecius»): «la casa de Vecius» son cuatro palabras y el título pasaba de cinco. revisada por Iria"
     },
     {
       "id": "sitio_situacion",
       "tipo": "frase",
       "texto": "Prefiere {sitio}; si no, {otro}.",
       "certeza": "equilibrio",
-      "nota": "T1.2 sin «Pulsa un sitio encendido» (en el texto los sitios son botones; en Unreal se añadirá con el terreno). [→ IRIA]"
+      "nota": "T1.2 sin «Pulsa un sitio encendido» (en el texto los sitios son botones; en Unreal se añadirá con el terreno). revisada por Iria"
     },
     {
       "id": "sitio_situacion_uno",
       "tipo": "frase",
       "texto": "Prefiere {sitio}.",
       "certeza": "equilibrio",
-      "nota": "T1.2 con un solo sitio marcado. Antía; [→ IRIA]"
+      "nota": "T1.2 con un solo sitio marcado. Antía; revisada por Iria"
     },
     {
       "id": "sitio_disputa",
       "tipo": "frase",
       "texto": "lo quieren {n} casas más",
       "certeza": "equilibrio",
-      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. [→ IRIA]"
+      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. revisada por Iria"
     },
     {
       "id": "sitio_disputa_una",
       "tipo": "frase",
       "texto": "lo quiere otra casa",
       "certeza": "equilibrio",
-      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. [→ IRIA]"
+      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. revisada por Iria"
     },
     {
       "id": "sitio_desplaza",
@@ -267,7 +267,7 @@
       "tipo": "frase",
       "texto": "1 criatura",
       "certeza": "equilibrio",
-      "nota": "T1.2, ficha (una). Antía; [→ IRIA]"
+      "nota": "T1.2, ficha (una). Antía; revisada por Iria"
     },
     {
       "id": "sitio_dejar",
@@ -295,42 +295,42 @@
       "tipo": "frase",
       "texto": "El llano",
       "certeza": "equilibrio",
-      "nota": "El botón dice el nombre del sitio, no su número (QA de Uxía, punto 4), el de la tarjeta larga (C10). Antía; [→ IRIA]"
+      "nota": "El botón dice el nombre del sitio, no su número (QA de Uxía, punto 4), el de la tarjeta larga (C10). Antía; revisada por Iria"
     },
     {
       "id": "sitio_abrigo",
       "tipo": "frase",
       "texto": "El del abrigo",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "sitio_agua",
       "tipo": "frase",
       "texto": "Junto al agua",
       "certeza": "equilibrio",
-      "nota": "Antía; [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "sitio_piedra",
       "tipo": "frase",
       "texto": "Junto a la piedra",
       "certeza": "equilibrio",
-      "nota": "Cuatro palabras. Antía; [→ IRIA]"
+      "nota": "Cuatro palabras. Antía; revisada por Iria"
     },
     {
       "id": "sitio_numero",
       "tipo": "frase",
       "texto": "El sitio {n}",
       "certeza": "equilibrio",
-      "nota": "Un sitio sin palabra propia en la tarjeta larga (C10) se llama por su número también allí. Antía; [→ IRIA]"
+      "nota": "Un sitio sin palabra propia en la tarjeta larga (C10) se llama por su número también allí. Antía; revisada por Iria"
     },
     {
       "id": "sitio_vieja",
       "tipo": "frase",
-      "texto": "Donde la vieja",
+      "texto": "Donde estaba la vieja",
       "certeza": "equilibrio",
-      "nota": "Su sitio viejo (P1618). Antía; [→ IRIA]"
+      "nota": "Su sitio viejo (P1618). Antía; revisada por Iria Iria: «Donde la vieja» se leía como «la mujer vieja»; ahora como el texto largo («donde estaba la vieja»)."
     },
     {
       "id": "meta_titulo",
@@ -351,7 +351,7 @@
       "tipo": "frase",
       "texto": "Cumplida, te escuchan más.",
       "certeza": "equilibrio",
-      "nota": "T1.5 con tres metas ofrecidas (el segundo año): con la situación entera son 65 palabras y el tope es 60; P1818 recorta la situación, nunca la consecuencia. Antía; [→ IRIA]"
+      "nota": "T1.5 con tres metas ofrecidas (el segundo año): con la situación entera son 65 palabras y el tope es 60; P1818 recorta la situación, nunca la consecuencia. Antía; revisada por Iria"
     },
     {
       "id": "meta_prestigio",
@@ -554,21 +554,21 @@
       "tipo": "frase",
       "texto": "ya llevas {n} propuestas",
       "certeza": "equilibrio",
-      "nota": "El porqué de un botón en gris: el tope de propuestas por asamblea. Antía; [→ IRIA]"
+      "nota": "El porqué de un botón en gris: el tope de propuestas por asamblea. Antía; revisada por Iria"
     },
     {
       "id": "opcion",
       "tipo": "frase",
       "texto": "Elige del 1 al {n}.",
       "certeza": "equilibrio",
-      "nota": "Un número que no es ninguna opción de la tarjeta. Antía; [→ IRIA]"
+      "nota": "Un número que no es ninguna opción de la tarjeta. Antía; revisada por Iria"
     },
     {
       "id": "asamblea_sondeo",
       "tipo": "frase",
       "texto": "sí {a} · no {c} · dudan {d}",
       "certeza": "equilibrio",
-      "nota": "P1804: el sondeo en la ficha (casas a favor, en contra y que dudan; «dudan» cuenta también las que no te dicen nada, P99). Corta por TJ1 (P1818). Antía, [→ IRIA]"
+      "nota": "P1804: el sondeo en la ficha (casas a favor, en contra y que dudan; «dudan» cuenta también las que no te dicen nada, P99). Corta por TJ1 (P1818). Antía; revisada por Iria"
     },
     {
       "id": "insistir",
@@ -596,14 +596,14 @@
       "tipo": "frase",
       "texto": "En esa no hace falta insistir.",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "volver",
       "tipo": "frase",
       "texto": "Vuelves a la tarjeta de antes.",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "paso_volver",
@@ -617,7 +617,7 @@
       "tipo": "frase",
       "texto": "sin llevarla",
       "certeza": "equilibrio",
-      "nota": "Iria T2.5b («a la propuesta, sin vecino»), corta por TJ1. Antía, [→ IRIA]"
+      "nota": "Iria T2.5b («a la propuesta, sin vecino»), corta por TJ1. Antía; revisada por Iria"
     },
     {
       "id": "paso_si_no",
@@ -631,70 +631,70 @@
       "tipo": "frase",
       "texto": "Ver más",
       "certeza": "equilibrio",
-      "nota": "P1816 («Otra obra ▸»). Antía, [→ IRIA]"
+      "nota": "P1816 («Otra obra ▸»). Antía; revisada por Iria"
     },
     {
       "id": "paso_mas_que",
       "tipo": "frase",
       "texto": "los que no caben aquí",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "obra_titulo",
       "tipo": "frase",
       "texto": "¿Cuántos tramos?",
       "certeza": "equilibrio",
-      "nota": "P1816, Iria T2.13 [→ Roi]. Antía, [→ IRIA]"
+      "nota": "P1816, Iria T2.13 [→ Roi]. Antía; revisada por Iria"
     },
     {
       "id": "obra_situacion",
       "tipo": "frase",
       "texto": "{obra}: uno o dos tramos este invierno.",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "obra_uno",
       "tipo": "frase",
       "texto": "Un tramo",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "obra_uno_que",
       "tipo": "frase",
       "texto": "la mitad de jornadas",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "obra_dos",
       "tipo": "frase",
       "texto": "Dos tramos",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "obra_dos_que",
       "tipo": "frase",
       "texto": "el doble de jornadas",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "monte_titulo",
       "tipo": "frase",
       "texto": "¿Qué monte?",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria"
     },
     {
       "id": "monte_situacion",
       "tipo": "frase",
-      "texto": "El que compartís con el castro viejo.",
+      "texto": "Los que compartís con el castro viejo.",
       "certeza": "equilibrio",
-      "nota": "Antía, [→ IRIA]"
+      "nota": "Antía; revisada por Iria Iria: en plural, porque la tarjeta pregunta cuál de ellos."
     },
     {
       "id": "monte_no_toca",
@@ -722,7 +722,7 @@
       "tipo": "frase",
       "texto": "solo después de la siega",
       "certeza": "equilibrio",
-      "nota": "«Ahora no hay de dónde. Después de la siega, sí.» (Iria §19.16), corto por TJ1. Antía, [→ IRIA]"
+      "nota": "«Ahora no hay de dónde. Después de la siega, sí.» (Iria §19.16), corto por TJ1. Antía; revisada por Iria"
     },
     {
       "id": "cuanto_titulo",
@@ -848,14 +848,14 @@
       "tipo": "frase",
       "texto": "Imponerla, solo con «Mandas»: cuesta {n} de prestigio y ahora tienes {m}.",
       "certeza": "equilibrio",
-      "nota": "El «¿por qué?» de T2.20. Antía, [→ IRIA]"
+      "nota": "El «¿por qué?» de T2.20. Antía; revisada por Iria"
     },
     {
       "id": "comida_titulo",
       "tipo": "frase",
       "texto": "Los de {cabeza} no llegan",
       "certeza": "equilibrio",
-      "nota": "Iria T3.1 dice «{casa} no llega» (6 palabras con «la casa de X»); este es el título de Roi, §4.3-4. Antía, [→ IRIA]"
+      "nota": "Iria T3.1 dice «{casa} no llega» (6 palabras con «la casa de X»); este es el título de Roi, §4.3-4. Antía; revisada por Iria"
     },
     {
       "id": "comida_situacion",
@@ -974,14 +974,14 @@
       "tipo": "frase",
       "texto": "Pedir a la casa de {cabeza}: «{orden}», hasta {n} días de comida. Puede decir que no.",
       "certeza": "equilibrio",
-      "nota": "El «¿por qué?» de T3.1, en días (Iria §0.1, 4). Antía, [→ IRIA]"
+      "nota": "El «¿por qué?» de T3.1, en días (Iria §0.1, 4). Antía; revisada por Iria"
     },
     {
       "id": "comida_porque_reserva",
       "tipo": "frase",
       "texto": "Abrir lo apartado de las demás casas: «{orden}», cuesta {n} de prestigio; lo devolverá a la reserva.",
       "certeza": "equilibrio",
-      "nota": "El «¿por qué?» de T3.1. Antía, [→ IRIA]"
+      "nota": "El «¿por qué?» de T3.1. Antía; revisada por Iria"
     },
     {
       "id": "semilla_titulo",
@@ -1002,7 +1002,7 @@
       "tipo": "frase",
       "texto": "{cultivo}: {palabra}",
       "certeza": "equilibrio",
-      "nota": "Iria T3.2 pedía «siembra: {fecha}»; la fecha de siembra aún no la dice el texto. Antía, [→ IRIA]"
+      "nota": "Iria T3.2 pedía «siembra: {fecha}»; la fecha de siembra aún no la dice el texto. Antía; revisada por Iria"
     },
     {
       "id": "semilla_pedir",
@@ -1163,7 +1163,7 @@
       "tipo": "frase",
       "texto": "no hay de dónde",
       "certeza": "equilibrio",
-      "nota": "T2.5c en gris: «Nadie puede poner … : no hay de dónde» (outside_text.cpp), corto por TJ1; la frase entera va en su «¿por qué?». Antía, [→ IRIA]"
+      "nota": "T2.5c en gris: «Nadie puede poner … : no hay de dónde» (outside_text.cpp), corto por TJ1; la frase entera va en su «¿por qué?». Antía; revisada por Iria"
     },
     {
       "id": "robo_titulo",
@@ -2041,7 +2041,7 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.4, sin los días ni las jornadas de la situación de Iria («{n} días por {m} jornadas»): la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo en el «¿por qué?» (etapa de la asamblea). Labrar con yunta es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica. [→ IRIA]."
+      "nota": "Iria, tarjetas-frases.md T2.4, sin los días ni las jornadas de la situación de Iria («{n} días por {m} jornadas»): la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo en el «¿por qué?» (etapa de la asamblea). Labrar con yunta es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica. Revisada por Iria."
     },
     {
       "id": "tarjeta_esfuerzo_siega",
@@ -2122,7 +2122,7 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.8. El banquete de fin de siega es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica.."
+      "nota": "Iria, tarjetas-frases.md T2.8. El banquete de fin de siega es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica."
     },
     {
       "id": "tarjeta_siembra_invierno",
@@ -2279,7 +2279,7 @@
         }
       ],
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T2.15. Una fiesta en el solsticio es [RECONSTRUCCIÓN]: la situación no dice «como es costumbre» ni le da nombre. «Celebrarlo» va sin los «dos días» de Iria: la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo. [→ IRIA]."
+      "nota": "Iria, tarjetas-frases.md T2.15. Una fiesta en el solsticio es [RECONSTRUCCIÓN]: la situación no dice «como es costumbre» ni le da nombre. «Celebrarlo» va sin los «dos días» de Iria: la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo. Revisada por Iria."
     },
     {
       "id": "tarjeta_quema_compartida",
