@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
 #include <ostream>
 #include <sstream>
 #include <span>
@@ -20,7 +21,11 @@
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/construction.hpp"
+#include "galsim/food.hpp"
 #include "galsim/larder.hpp"
+#include "galsim/mountain.hpp"
+#include "galsim/outside.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/orders.hpp"
 #include "galsim/prestige.hpp"
 #include "text_game.hpp"
@@ -146,6 +151,13 @@ bool TextGame::card_done(std::uint64_t key) const {
     return std::find(cards_done_.begin(), cards_done_.end(), key) != cards_done_.end();
 }
 
+const std::uint32_t* TextGame::card_opened(std::uint64_t key) const {
+    for (auto it = cards_open_.rbegin(); it != cards_open_.rend(); ++it) {
+        if (it->key == key) return &it->arg;
+    }
+    return nullptr;
+}
+
 // The huts to place (P1480): one card for all, «Elegir yo» opens one per house (P1805; in
 // Unreal, the terrain). A single house goes straight to its own card.
 void TextGame::add_site_cards(std::vector<Card>& out) const {
@@ -159,7 +171,7 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
     show_site_card(long_card);
     const bool many = site_card_founding() || card.size() >= 2;
     const std::uint64_t parent = card_key(card_source::kSites, 0);
-    const bool expanded = !many || std::find(cards_open_.begin(), cards_open_.end(), parent) != cards_open_.end();
+    const bool expanded = !many || card_opened(parent) != nullptr;
     if (!expanded) {
         if (card_done(parent)) return;
         Card c;
@@ -208,6 +220,49 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
         if (line.chosen != solar_code::kNoSite) continue;
         const std::uint64_t key = card_key(card_source::kSiteHouse, line.house);
         if (card_done(key)) continue;
+        // T1.3: the site chosen on its card displaces the begun hut of another house (P1612).
+        const std::uint64_t move = card_key(card_source::kSiteMove, line.house);
+        if (const std::uint32_t* site = card_opened(move); site != nullptr && *site >= 1 && !card_done(move)) {
+            const std::size_t where = *site - 1;
+            const PersonId other = site_begun_by(line.house, where);
+            Card m;
+            m.key = move;
+            m.source = card_source::kSiteMove;
+            m.type = card_type::kChoose;
+            m.stops = true;
+            m.subject = line.house;
+            m.title = card_phrase(card_phrase::kMoveTitle);
+            const std::string other_words = other != kNobody ? "la casa de " + unique_name(house_head(other) != kNobody ? house_head(other) : other)
+                                                             : std::string("otra casa");
+            m.situation = fill(card_phrase(card_phrase::kMoveSituation),
+                               {{"sitio", card_site_name(card, line.house, where, false)}, {"casa", other_words}});
+            CardOption give;
+            give.verb = card_phrase(card_phrase::kMoveGive);
+            give.then = fill(card_phrase(card_phrase::kMoveGiveThen), {{"casa", capital(other_words)}});
+            give.command = "sitio " + std::to_string(line.house) + " " + std::to_string(where + 1);
+            CardOption other_site;
+            other_site.verb = card_phrase(card_phrase::kMoveOther);
+            other_site.then = card_phrase(card_phrase::kMoveOtherThen);
+            other_site.is_default = true;
+            m.options = {give, other_site};
+            m.if_not = card_phrase(card_phrase::kMoveIfNot);
+            // Its «¿Por qué?»: the long card of today, the house's sites and the sheet of that site («sitios <casa> <n.º>»),
+            // which says whose hut is begun there.
+            std::ostringstream why;
+            why << long_card.str() << "\n";
+            {
+                const std::string hw = std::to_string(line.house);
+                const std::string_view house_only[1] = {hw};
+                show_sites(std::span<const std::string_view>(house_only), why);
+            }
+            const std::string house_word = std::to_string(line.house);
+            const std::string site_word = std::to_string(where + 1);
+            const std::string_view words[2] = {house_word, site_word};
+            show_sites(std::span<const std::string_view>(words), why);
+            m.why = std::move(why).str();
+            out.push_back(std::move(m));
+            continue;
+        }
         Card c;
         c.key = key;
         c.source = card_source::kSiteHouse;
@@ -249,8 +304,18 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
             o.verb = card_site_name(card, line.house, site, true);
             // T1.2, the sheet of a site: its state and its mark as «sitios <casa>» says them. «Lo quieren
             // {n} casas más» is the sheet on hover in Unreal, outside the card's words (and the cap).
-            o.then = site_state_word(v->state) + " · " + site_reason_word(v->reason);
-            o.command = "sitio " + std::to_string(line.house) + " " + std::to_string(site + 1);
+            // Iria (28-12): when the name already is the mark («El llano: bueno · llano»), the mark is not said twice.
+            const std::string mark = site_reason_word(v->reason);
+            std::string lowered = o.verb;
+            if (!lowered.empty() && lowered[0] >= 'A' && lowered[0] <= 'Z') lowered[0] = static_cast<char>(lowered[0] - 'A' + 'a');
+            o.then = site_state_word(v->state) + (mark.empty() || lowered.find(mark) != std::string::npos ? std::string() : " · " + mark);
+            if (site_begun_by(line.house, site) != kNobody) {
+                o.opens = true;  // T1.3: first, «Ahí ya hay una cabaña»
+                o.opens_key = move;
+                o.opens_arg = static_cast<std::uint32_t>(site + 1);
+            } else {
+                o.command = "sitio " + std::to_string(line.house) + " " + std::to_string(site + 1);
+            }
             c.options.push_back(std::move(o));
         }
         CardOption let;
@@ -320,7 +385,10 @@ void TextGame::add_goal_card(std::vector<Card>& out) const {
 
 // Tomorrow's assembly (T1.4 and §2): a card that opens the proposals with their words in
 // tarjetas.json, one card each (P1811: the others stay folded, as the houses would do
-// without you). In each, the default is not carrying it.
+// without you). In each, the default is not carrying it; P1804: the probe of each option in
+// its chips (the card's are those of its first option that can be carried), «Insistir» inside
+// the option, and the probe of every option, house by house, in its «¿Por qué?». A proposal
+// with more than a letter (114, 115) or more than 4 options (110) goes in two steps (P1816).
 void TextGame::add_proposal_cards(std::vector<Card>& out) const {
     const std::int64_t tomorrow = world_.days_elapsed() + 1;
     if (assembly_ == nullptr || assembly_->next_assembly_day(world_, world_.days_elapsed()) != tomorrow) return;
@@ -331,11 +399,48 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
         if (o.status == OrderStatus::kPending && o.day == tomorrow && order_kind::is_proposal(o.kind)) queued.push_back(o.kind);
     }
     const auto max = static_cast<std::size_t>(std::max(0, data.params.proposals_per_assembly));
+    const bool full = queued.size() >= max;
+    const auto grey_full = [&](CardOption& o) {
+        if (!full) return;
+        o.possible = false;
+        o.reason = card_reason::kProposalsFull;
+        o.why_not = fill(card_phrase(card_phrase::kProposalFull), {{"n", number_word(static_cast<std::int64_t>(max))}});
+        o.insist.clear();
+    };
     std::vector<Card> proposals;
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season) || (p.kind == order_kind::kGiveOut && !give_out_on())) continue;
         const CardProposal* words = card_data_->proposal(p.id);
-        if (words == nullptr || words->options.size() != p.options.size() || p.options.size() < 2 || p.options.size() > 4) continue;
+        if (words == nullptr || words->options.size() < 2 || words->options.size() > 4) continue;
+        // Each option of the card is one of the proposal, or a group of them («a» for a1 and a2, P1816).
+        std::vector<std::vector<std::size_t>> groups;
+        bool fits = true;
+        for (const CardProposalOption& w : words->options) {
+            std::vector<std::size_t> members;
+            for (std::size_t i = 0; i < p.options.size(); ++i) {
+                const std::string& id = p.options[i].id;
+                const bool digits = id.size() > w.id.size() && id.compare(0, w.id.size(), w.id) == 0 &&
+                                    std::all_of(id.begin() + static_cast<std::ptrdiff_t>(w.id.size()), id.end(),
+                                                [](char ch) { return ch >= '0' && ch <= '9'; });
+                if (id == w.id || digits) members.push_back(i);
+            }
+            fits = fits && !members.empty();
+            groups.push_back(std::move(members));
+        }
+        std::size_t covered = 0;
+        for (const std::vector<std::size_t>& g : groups) covered += g.size();
+        if (!fits || covered != p.options.size()) continue;
+        if (std::find(queued.begin(), queued.end(), p.kind) != queued.end()) continue;
+        // P1816: an open step of this proposal takes its place (the deepest one).
+        const std::uint64_t base = card_key(card_source::kStep, p.kind);
+        const CardOpen* step = nullptr;
+        for (const CardOpen& o : cards_open_) {
+            if ((o.key & ~std::uint64_t{0xFFF000}) == base && !card_done(o.key)) step = &o;
+        }
+        if (step != nullptr) {
+            add_step_cards(proposals, p, *words, step->key, step->arg);
+            continue;
+        }
         Card c;
         c.key = card_key(card_source::kProposal, p.kind);
         c.source = card_source::kProposal;
@@ -344,34 +449,68 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
         c.subject = p.kind;
         c.title = words->title;
         c.situation = words->situation;
-        bool ids_match = true;
-        for (std::size_t i = 0; i < p.options.size(); ++i) {
-            const ProposalOption& po = p.options[i];
-            ids_match = ids_match && words->options[i].id == po.id;
+        std::string why = proposal_menu_text(p, tomorrow);
+        const bool steps = proposal_has_step(p);
+        for (std::size_t k = 0; k < words->options.size(); ++k) {
+            const CardProposalOption& w = words->options[k];
+            const ProposalOption& po = p.options[groups[k].front()];
             CardOption o;
-            o.verb = words->options[i].verb;
-            o.then = words->options[i].then;
-            o.is_default = po.is_default;
-            if (!po.is_default) {
-                o.command = "proponer " + p.id + " " + po.id;
-                if (queued.size() >= max) {
-                    o.possible = false;
-                    o.reason = card_reason::kProposalsFull;
-                    o.why_not = fill(card_phrase(card_phrase::kProposalFull), {{"n", number_word(static_cast<std::int64_t>(max))}});
+            o.verb = w.verb;
+            o.then = w.then;
+            o.is_default = groups[k].size() == 1 && po.is_default;
+            if (!o.is_default) {
+                if (groups[k].size() > 1 || steps) {
+                    // The second step: the stretches of a work, the mountain, the neighbour (P1816).
+                    o.opens = true;
+                    o.opens_key = card_key(card_source::kStep, p.kind | (1U << 12));
+                    o.opens_arg = static_cast<std::uint32_t>(k);
+                    if (p.kind == order_kind::kGiveOut || p.kind == order_kind::kBurnShared) {
+                        // Whether it can go to this assembly at all: the feast only after the harvest, the
+                        // shared burn only in the years it is ours (the same answers as «proponer»).
+                        bool now = true;
+                        if (p.kind == order_kind::kGiveOut && food_ != nullptr) {
+                            now = food_->give_out_reason(world_, castro_, tomorrow, static_cast<std::uint8_t>(po.params[0]), 1,
+                                                         po.params[0] == outside_code::kGift ? outside_value::basket(trade_good::kBarley, 10) : 0) !=
+                                  order_reason::kNotPossible;
+                        } else if (p.kind == order_kind::kBurnShared && mountain_ != nullptr && mountain_->enabled_for(castro_)) {
+                            // A shared mountain this assembly can burn (the same probe as its step).
+                            const ZonesData& zd = mountain_->zones()->data();
+                            now = false;
+                            for (std::size_t z = 0; z < zd.sites.size() && !now; ++z) {
+                                if (zd.sites[z].shared_with == 0) continue;
+                                const std::int64_t extra[2] = {static_cast<std::int64_t>(z), 0};
+                                now = card_probe(p, po, extra).ok;
+                            }
+                        }
+                        if (!now) {
+                            o.possible = false;
+                            o.reason = card_reason::kNotNow;
+                            o.why_not = card_phrase(p.kind == order_kind::kGiveOut ? card_phrase::kGiveNotNow : card_phrase::kBurnNotOurs);
+                        }
+                    }
+                } else {
+                    o.command = "proponer " + p.id + " " + po.id;
+                    card_option_probe(o, p, po, {}, why);
                 }
+                if (o.possible) grey_full(o);
             }
             c.options.push_back(std::move(o));
         }
-        if (!ids_match) continue;
+        for (const CardOption& o : c.options) {
+            if (o.possible && !o.chips.empty()) {
+                c.chips = o.chips;
+                break;
+            }
+        }
         c.if_not = words->if_not;
-        c.why = proposal_menu_text(p, tomorrow);
+        c.why = std::move(why);
         proposals.push_back(std::move(c));
     }
     if (proposals.empty()) return;
     const std::uint64_t head = card_key(card_source::kAssembly, 0);
-    if (std::find(cards_open_.begin(), cards_open_.end(), head) != cards_open_.end()) {
+    if (card_opened(head) != nullptr) {
         for (Card& c : proposals) {
-            if (std::find(queued.begin(), queued.end(), c.subject) == queued.end() && !card_done(c.key)) out.push_back(std::move(c));
+            if (!card_done(c.key)) out.push_back(std::move(c));
         }
         return;
     }
@@ -407,9 +546,15 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
 
 std::vector<TextGame::Card> TextGame::cards() const {
     std::vector<Card> out;
-    if (!card_data_ || vida() || led_ != kNobody) return out;
+    if (!card_data_ || led_ != kNobody) return out;
+    if (vida()) {
+        add_life_lend_card(out);  // T3.3: the only card of Una vida so far
+        return out;
+    }
     add_site_cards(out);
+    add_food_cards(out);
     add_proposal_cards(out);
+    add_not_passed_cards(out);
     add_goal_card(out);
     // P1803: what stops the time first (the huts, then tomorrow's assembly, which ends today), then the rest.
     std::stable_sort(out.begin(), out.end(), [](const Card& a, const Card& b) { return a.stops && !b.stops; });
@@ -491,6 +636,14 @@ void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
     if (!c.situation.empty()) out << c.situation << "\n";
     if (!c.chips.empty()) {
         out << " ";
+        // P1804: the chips of a proposal are the probe of one option; the text says which (its number).
+        for (std::size_t i = 0; i < c.options.size(); ++i) {
+            if (!c.options[i].chips.empty() && c.options[i].chips.size() == c.chips.size() &&
+                c.options[i].chips.front().text == c.chips.front().text && c.options[i].chips.back().text == c.chips.back().text) {
+                out << " para " << i + 1 << "):";
+                break;
+            }
+        }
         for (const CardChip& chip : c.chips) out << " [" << chip.text << "]";
         out << "\n";
     }
@@ -501,7 +654,17 @@ void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
         if (!o.possible) out << " (" << card_phrase(card_phrase::kCannot) << ": " << o.why_not << ")";
         out << "\n";
     }
+    // P1804: «Insistir», the small link inside an option (in Unreal, on hover; not counted in TJ1).
+    std::string insist;
+    for (std::size_t i = 0; i < c.options.size(); ++i) {
+        if (!c.options[i].insist.empty()) insist += std::string(insist.empty() ? "" : ", ") + "«" + std::to_string(i + 1) + " insistir»";
+    }
     out << card_phrase(card_phrase::kIfNot) << " " << c.if_not << "\n";
+    if (!insist.empty()) {
+        out << fill(card_phrase(card_phrase::kInsistHint),
+                    {{"verbo", card_phrase(card_phrase::kInsist)}, {"que", card_phrase(card_phrase::kInsistThen)}, {"ordenes", insist}})
+            << "\n";
+    }
     if (queue.size() > 1) {
         // P1803: at most 3 in sight, the open one and two waiting; the rest, «y N más».
         std::string list;
@@ -512,12 +675,13 @@ void TextGame::show_card_queue(std::ostream& out, bool with_todo) const {
     out << card_phrase(card_phrase::kHint) << "\n";
 }
 
-bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& out) {
+bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& out, bool insist) {
     last_choice_ok_ = false;
     const std::uint64_t today = static_cast<std::uint64_t>(world_.days_elapsed());
-    const auto stale = [&](std::uint64_t k) { return (k >> 32) != today; };
-    cards_done_.erase(std::remove_if(cards_done_.begin(), cards_done_.end(), stale), cards_done_.end());
-    cards_open_.erase(std::remove_if(cards_open_.begin(), cards_open_.end(), stale), cards_open_.end());
+    cards_done_.erase(std::remove_if(cards_done_.begin(), cards_done_.end(), [&](std::uint64_t k) { return (k >> 32) != today; }),
+                      cards_done_.end());
+    cards_open_.erase(std::remove_if(cards_open_.begin(), cards_open_.end(), [&](const CardOpen& o) { return (o.key >> 32) != today; }),
+                      cards_open_.end());
     const std::vector<Card> queue = cards();
     const auto card = std::find_if(queue.begin(), queue.end(), [&](const Card& c) { return c.key == key; });
     if (card == queue.end()) {
@@ -533,14 +697,37 @@ bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& 
         out << capital(card_phrase(card_phrase::kCannot)) << ": " << o.why_not << ".\n";
         return false;
     }
+    if (insist && o.insist.empty()) {
+        out << card_phrase(card_phrase::kNoInsist) << "\n";
+        return false;
+    }
+    // A step (P1816) or the move of a hut (T1.3) is closed by its default: back to the card it came from.
+    const bool closes = card->source == card_source::kStep || card->source == card_source::kSiteMove;
     if (!o.command.empty()) {
-        const std::size_t before = recorded_.size();
-        const std::string command = o.command;  // the queue is rebuilt by execute
+        // Una vida answers by its decisions of the day, El común by orders.
+        const auto mark = [&]() {
+            std::uint64_t h = recorded_.size();
+            for (const OrderRequest& r : decisions_) {
+                h = h * 1000003U + r.kind;
+                for (const std::int64_t q : r.params) h = h * 1000003U + static_cast<std::uint64_t>(q);
+            }
+            return h * 31U + decisions_.size();
+        };
+        const std::uint64_t before = mark();
+        const std::string command = insist ? o.insist : o.command;  // the queue is rebuilt by execute
         execute(command, out);
-        if (recorded_.size() == before) return false;  // the command said why (P686)
+        if (mark() == before) return false;  // the command said why (P686)
         cards_done_.push_back(key);
     } else if (o.opens) {
-        cards_open_.push_back(key);
+        cards_open_.push_back({o.opens_key != 0 ? o.opens_key : key, o.opens_arg});
+    } else if (closes && card_opened(key) != nullptr) {
+        out << card_phrase(card_phrase::kBack) << "\n";
+        for (auto it = cards_open_.rbegin(); it != cards_open_.rend(); ++it) {
+            if (it->key == key) {
+                cards_open_.erase(std::next(it).base());
+                break;
+            }
+        }
     } else {
         out << card_phrase(card_phrase::kLeft) << "\n";
         cards_done_.push_back(key);
@@ -559,7 +746,8 @@ void TextGame::card_command(std::string_view command, std::span<const std::strin
     if (command == "tarjeta") {
         std::uint64_t key = 0;
         std::size_t option = 0;
-        bool ok = rest.size() == 2 && !rest[0].empty() && !rest[1].empty();
+        const bool insist = rest.size() == 3 && rest[2] == "insistir";
+        bool ok = (rest.size() == 2 || insist) && !rest[0].empty() && !rest[1].empty();
         for (std::size_t w = 0; ok && w < 2; ++w) {
             for (const char ch : rest[w]) {
                 if (ch < '0' || ch > '9') ok = false;
@@ -576,7 +764,7 @@ void TextGame::card_command(std::string_view command, std::span<const std::strin
             last_choice_ok_ = false;
             return;
         }
-        if (choose_card(key, option, out)) show_card_queue(out, false);
+        if (choose_card(key, option, out, insist)) show_card_queue(out, false);
         return;
     }
     const std::vector<Card> queue = cards();
@@ -590,7 +778,13 @@ void TextGame::card_command(std::string_view command, std::span<const std::strin
         return;
     }
     const auto option = static_cast<std::size_t>(command[0] - '0');
-    if (choose_card(queue.front().key, option, out)) show_card_queue(out, false);
+    const bool insist = rest.size() == 1 && rest[0] == "insistir";
+    if (!rest.empty() && !insist) {
+        out << fill(card_phrase(card_phrase::kOption), {{"n", std::to_string(queue.front().options.size())}}) << "\n";
+        last_choice_ok_ = false;
+        return;
+    }
+    if (choose_card(queue.front().key, option, out, insist)) show_card_queue(out, false);
 }
 
 }  // namespace galsim::text

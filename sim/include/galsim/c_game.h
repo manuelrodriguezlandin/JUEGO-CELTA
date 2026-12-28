@@ -664,6 +664,12 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_CARD_SOURCE_GOAL 3u       /* the goal of the year (P1349) */
 #define GALSIM_CARD_SOURCE_PROPOSAL 4u   /* a proposal for tomorrow's assembly (subject: its kind, 100-115) */
 #define GALSIM_CARD_SOURCE_ASSEMBLY 5u   /* tomorrow's assembly, that opens its proposals (subject: how many) */
+#define GALSIM_CARD_SOURCE_SITE_MOVE 6u  /* T1.3: the chosen site displaces a begun hut (subject: the household id) */
+#define GALSIM_CARD_SOURCE_STEP 7u       /* the second step of a proposal, P1816 (subject: its kind) */
+#define GALSIM_CARD_SOURCE_NOT_PASSED 8u /* T2.20: a proposal of yours that did not pass (subject: its order) */
+#define GALSIM_CARD_SOURCE_FOOD 9u       /* T3.1: a house the food does not reach the harvest (subject: the household id) */
+#define GALSIM_CARD_SOURCE_SEED 10u      /* T3.2: a house without the seed of a crop (subject: house | crop << 21) */
+#define GALSIM_CARD_SOURCE_LIFE_LEND 11u /* T3.3, Una vida: they ask your house for food (subject: who asks) */
 #define GALSIM_CARD_STOPS 0x1u  /* the card stops the time (0078) */
 #define GALSIM_CARD_SHOWN 0x2u  /* one of the at most 3 in sight */
 /* The icons of the chips (P1808), a closed list: only add. */
@@ -686,9 +692,16 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_CARD_CHIPS 3u
 #define GALSIM_OPTION_DEFAULT 0x1u  /* «lo que harán»: what happens if the player does not decide */
 #define GALSIM_OPTION_POSSIBLE 0x2u /* else grey, with its reason (GALSIM_CARD_TEXT_WHY_NOT) */
-#define GALSIM_OPTION_OPENS 0x4u    /* it opens other cards (the huts house by house) */
+#define GALSIM_OPTION_OPENS 0x4u    /* it opens other cards (the huts house by house, a step of a proposal) */
+#define GALSIM_OPTION_INSIST 0x8u   /* P1804: it can be insisted (galsim_game_choose_insist; its words GALSIM_CARD_LABEL_INSIST, _THEN) */
+#define GALSIM_OPTION_CHIPS 0x10u   /* it has its own chips (its probe: GALSIM_CARD_TEXT_OPTION_CHIP), shown while it is selected */
 #define GALSIM_CARD_REASON_NONE 0u
 #define GALSIM_CARD_REASON_PROPOSALS_FULL 1u /* the assembly takes no more proposals of yours */
+#define GALSIM_CARD_REASON_NO_RANK 2u        /* imposing needs «Mandas» */
+#define GALSIM_CARD_REASON_NO_PRESTIGE 3u    /* not enough prestige (to impose, to open the reserve) */
+#define GALSIM_CARD_REASON_NOBODY_SPARE 4u   /* no house has anything above what it needs */
+#define GALSIM_CARD_REASON_NO_RESERVE 5u     /* the other houses have nothing set aside */
+#define GALSIM_CARD_REASON_NOT_NOW 6u        /* the proposal cannot go to this assembly */
 typedef struct galsim_card_option {
     uint8_t flags;    /* GALSIM_OPTION_... */
     uint8_t reserved;
@@ -718,6 +731,7 @@ uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t c
 #define GALSIM_CARD_TEXT_WHY 7u       /* «¿Por qué?»: the long text of today, as the text writes it */
 #define GALSIM_CARD_TEXT_LABEL 8u     /* key ignored; index: a fixed word of the card (GALSIM_CARD_LABEL_...) */
 #define GALSIM_CARD_TEXT_TODO 9u      /* key ignored; index: the item of «Lo que toca» */
+#define GALSIM_CARD_TEXT_OPTION_CHIP 10u /* index: option * GALSIM_CARD_CHIPS + chip; the option's own chips (its probe) */
 #define GALSIM_CARD_LABEL_IF_NOT 0u   /* «Si no decides:» */
 #define GALSIM_CARD_LABEL_DEFAULT 1u  /* «lo que harán» */
 #define GALSIM_CARD_LABEL_WHY 2u      /* «¿Por qué?» */
@@ -726,6 +740,8 @@ uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t c
 #define GALSIM_CARD_LABEL_TODO 5u     /* «LO QUE TOCA» */
 #define GALSIM_CARD_LABEL_CANNOT 6u   /* «no se puede» */
 #define GALSIM_CARD_LABEL_MORE 7u     /* «y {n} más» (the hole as written) */
+#define GALSIM_CARD_LABEL_INSIST 8u   /* «Insistir» */
+#define GALSIM_CARD_LABEL_INSIST_THEN 9u /* what insisting brings («más peso; los que se oponen te escucharán menos») */
 size_t galsim_game_card_text(const galsim_game* game, uint64_t key, uint32_t what, uint32_t index, char* out,
                              size_t capacity);
 /* «Lo que toca» (P1810): at most 3 things the castro has pending now, each with
@@ -743,6 +759,8 @@ uint32_t galsim_game_todo(const galsim_game* game, galsim_todo* out, uint32_t ca
  * key is no longer on the queue, the option does not exist or cannot (grey), or
  * its command was refused (galsim_game_text says why); -1 no game. */
 int galsim_game_choose(galsim_game* game, uint64_t key, uint32_t option);
+/* The same, with the option's «Insistir» (P1804; GALSIM_OPTION_INSIST): writes «tarjeta <clave> <n> insistir». */
+int galsim_game_choose_insist(galsim_game* game, uint64_t key, uint32_t option);
 
 #ifdef __cplusplus
 }
