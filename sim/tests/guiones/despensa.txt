@@ -13,7 +13,6 @@ sondear techo c insistir
 proponer techo c insistir
 sondear racion b
 proponer racion b
-proponer yunta a
 # La asamblea de primavera se celebra al empezar el día 1.
 dia
 semana 2
@@ -52,7 +51,6 @@ grafica castro simiente estacion
 grafica castro ganado
 seguir
 # Víspera del invierno.
-proponer obra b1
 proponer banquete a
 despensa
 despensa tabla

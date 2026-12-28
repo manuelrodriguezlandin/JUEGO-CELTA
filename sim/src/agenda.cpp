@@ -2462,6 +2462,31 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    // ---- P1830 (dominar-el-castro.md §2.1): the evening of an assembly day the
+    // player's castro gathers in the croa. Every adult of it with a free evening
+    // (no watch, no wake, no mourning, no errand), save who is in bed and who
+    // cares for someone in bed of its house (they stay home). The children go with
+    // whoever minds them (P505: kFitsHomeCroa). The evening stays free (free_)
+    // for what comes after it (the door of a death, a child to mind).
+    if (gather_activity_ != kNone && croa_place_ != kNone && mourning_castro != kNoSettlement &&
+        assembly_->is_assembly_day(world, mourning_castro, today)) {
+        std::vector<std::uint8_t> caring(all.size() + 1, 0);
+        for (const PersonId c : carer_) {
+            if (c != kNobody && c <= all.size()) caring[c] = 1;
+        }
+        for (const PersonId id : people.living()) {
+            const Facts& f = facts[id];
+            if (!f.planned || all[id - 1].home != mourning_castro || f.age < params.adult_age ||
+                !has_slot(free_[id - 1], kEvening) || caring[id] != 0 || (with_needs(id) && in_bed(id))) {
+                continue;
+            }
+            SlotPlan& evening = plans_[id - 1][kEvening];
+            evening.activity = gather_activity_;
+            evening.place = croa_place_;
+            evening.secondary = kRest;
+        }
+    }
+
     // ---- P1286: the day of a birth, a woman stays with the mother in the
     // afternoon (when the pains come): of her house, her own mother first and
     // then the eldest; without one, her mother or an elder sister from another

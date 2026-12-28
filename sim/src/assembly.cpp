@@ -406,6 +406,11 @@ std::string parse_phrase(const json::Value& record, const std::string& where, As
 
 // ---------------------------------------------------------------- data
 
+bool proposal_offered(std::uint32_t kind) noexcept {
+    return order_kind::is_proposal(kind) && (FoodSystem::executes(kind) || ConstructionSystem::executes(kind) ||
+                                             kind == order_kind::kBurnShared || kind == order_kind::kGiveOut);
+}
+
 const Proposal* AssemblyData::find(std::uint32_t kind) const noexcept {
     for (const Proposal& p : proposals) {
         if (p.kind == kind) return &p;

@@ -2400,7 +2400,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         if (const std::string more = herd_more_question(); !more.empty()) out << "  " << more << "\n";  // P1302
     }
     for (const Proposal& p : data.proposals) {
-        if (!p.in_season(season)) continue;
+        if (!p.in_season(season) || !proposal_offered(p.kind)) continue;  // P1819: nothing voted that does nothing
         if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
         out << proposal_menu_text(p, day);
     }
@@ -2788,6 +2788,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     }
     if (proposal == nullptr) {
         out << "No conozco la propuesta «" << words[0] << "». Escribe «asamblea» para ver el menú.\n";
+        return;
+    }
+    if (!proposal_offered(proposal->kind)) {  // P1819
+        out << "«" << proposal->name << "» no se lleva a la asamblea en esta versión: aún no tiene efecto.\n";
         return;
     }
     const std::string letter = lower_ascii(words[1]);

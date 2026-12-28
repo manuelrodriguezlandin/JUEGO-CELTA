@@ -216,6 +216,14 @@ struct AssemblyPhrase {
     std::string text;
 };
 
+// P1819 (dominar-el-castro.md §2): whether a proposal of `kind` is offered to the
+// player (the assembly's menu and cards of the text, the interface's catalogue).
+// The single flag of each proposal: true when a system carries it out
+// (FoodSystem::executes, ConstructionSystem::executes, the mountain's 114, the
+// E4's 115), so 103, 105, 110 and 111 come back on their own the day their
+// system claims them. The core still votes one sent by hand (old replays, tools).
+bool proposal_offered(std::uint32_t kind) noexcept;
+
 class AssemblyData {
 public:
     AssemblyParams params;
