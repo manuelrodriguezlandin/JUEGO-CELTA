@@ -284,6 +284,8 @@ El realismo no impide nada de eso. Una casa puede decir «no» igual de rápido.
 
 ## 6. Orden de trabajo propuesto
 
+> **28-12, tras 0100 y 0101:** este orden queda sustituido por el de [`dominar-el-castro.md`](dominar-el-castro.md) §5, que deja solo lo de dentro del castro. Se conserva como contexto: sus puntos 1–3, 5, 7–9 y 12 siguen dentro de ese plan.
+
 **Regla:** respeta 0098. No hay mecánicas nuevas, y las tarjetas son la forma de decidir. Se trata de que **lo que ya existe se pueda hacer y se note**. Lo que pide sacar algo de la pausa va a la pregunta 71.
 
 | Orden | Qué | Por qué primero | Quién | Criterio |
