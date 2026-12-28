@@ -100,7 +100,11 @@ Lo hiperrealista no es que el castro se hunda si no lo tocas. Una sociedad de ve
 - Roi: **b**. Los tres bucles que ya funcionan (la leña con su meta, la reserva y la postura) responden justo a estos tres peligros: solo falta que el peligro exista. La **c** es un castigo de juego, no un mundo. Añado una dificultad más dura que «Realista» que no inventa nada: usa la parte alta de las horquillas de la biblia (P188 dice «nunca más duro que la historia», y se cumple).
 - Uxía (de su informe, «Qué falta», punto 1): años malos que de verdad maten si no se prepara la comida, y frío que enferme cuando la leñera está baja, con la consecuencia dicha en el parte con su causa. «Hasta que no esté esto, añadir acciones no va a cambiar la sensación del director.»
 - Antía: _por confirmar_ (qué cuesta medir y calibrar).
-- Iria: _por confirmar_ (si las horquillas de `crisis-demograficas.md` dan una parte alta defendible para la dificultad dura, y el crecimiento de un grupo que funda).
+- Iria (28-12): **b**, porque lo histórico es que la costumbre aguanta los años normales y los malos matan (Garnsey 1988: «shortage was common, but famine rare»; solo el resumen). Tres correcciones a cómo se cita mi biblia (`crisis-demograficas.md` §2):
+  - **Las cifras de 0016 mezclan dos cosas.** La escasez llega en torno a uno de cada 5 años (rango de 1 de cada 3 a 1 de cada 10; Monfero sale a 1 de cada 7) y casi no mata, +5 % (0–15 %). El +30 a +150 % (×1,3 a ×2,5, centro ×1,75) es de la **mala cosecha grave**, de 1 cada 10 a 25 años (centro, 15). Todo es [RECONSTRUCCIÓN] por analogía con la Galicia y la Castilla modernas. Lo sigo defendiendo así; lo que no defiendo es que la escasez mate un 30 %.
+  - **«Aguanta uno normal y no dos malos»** es realista si se entiende bien. [RECONSTRUCCIÓN] Las peores crisis vienen de dos cosechas malas seguidas (Garnsey, resumen; Galicia 1768–69). Pero «no aguanta» quiere decir que mueren de más los críos y los viejos, nacen menos y alguna casa se va, no que el castro se hunda. La costumbre ya guardaba reserva, así que el castro sin jugador debe pasar una escasez sin muertes notables. Lo que no puede prever es la mala cosecha grave ni dos seguidas.
+  - **Para la dificultad dura** se puede usar la parte alta: escasez 0,30, mala grave 0,10 y ×2,5. Es defendible como tope, pero todo es [RECONSTRUCCIÓN] débil. Con todo arriba, el crecimiento sale negativo a largo plazo (ver la sensibilidad del §6), y eso es una partida dura, no imposible.
+  - **El grupo que funda.** El fondo sin crisis da +0,35 % al año. Un grupo joven crece más al principio por su pirámide de edades, y +1 a +2 % unos años es plausible [RECONSTRUCCIÓN, sin medir]. Pero más del 2 % durante 12 años, sin ningún año malo, indica que faltan las crisis, no que el grupo sea joven. Pido medirlo con la pirámide de la fundación y las crisis encendidas.
 - Xoán: _por confirmar_ (cómo se ve el frío, el hambre y el año malo en la escena).
 
 **74 · ¿Cómo se gana la confianza y el prestigio?**
@@ -110,7 +114,9 @@ Lo hiperrealista no es que el castro se hunda si no lo tocas. Una sociedad de ve
 - Roi: **b**. Hoy el sistema premia no jugar, y eso es lo peor que puede hacer una regla. Con la **b**, insistir es una apuesta con coste y con premio, que es un dilema de verdad.
 - Uxía (de su informe, «Qué falta», punto 4): quitar la subida pasiva o ponerle un techo bajo; que una propuesta que sale bien devuelva lo que costó insistir; y que el prestigio compre algo antes de «Mandas».
 - Antía: _por confirmar_.
-- Iria: _por confirmar_ (si «tenías razón» encaja en cómo se ganaba autoridad en una comunidad de casas).
+- Iria (28-12): **b**. [RECONSTRUCCIÓN] No hay fuentes directas sobre cómo se ganaba la autoridad en un castro. Lo que se discute es una sociedad de casas sin un jefe fuerte, con cierta jerarquía o sin ella [DEBATIDO], y en esas sociedades, por analogía etnográfica, la autoridad se gana con resultados vistos y con generosidad (dar en el año malo, convidar), y se pierde al fallar. «Tenías razón» encaja: es la memoria de quién acertó. Dos matices:
+  - que no baje a cero sin más, porque la edad y la casa dan una posición de partida (encaja con «vuelve despacio hacia el medio»);
+  - que repartir en el año malo pese tanto como acertar, porque es lo que más memoria deja.
 - Xoán: _por confirmar_.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
