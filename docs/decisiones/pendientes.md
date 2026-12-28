@@ -43,7 +43,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Uxía: _por confirmar_ (si en la QA el «no» se nota lo bastante para no ser asignar con otro nombre).
 - Xoán (arte, 28-12): **a**. En escena se lee mejor una casa que prueba primero y las demás que la imitan (un campo abonado distinto entre los otros, la yunta que pasa de una casa a la vecina) que piezas asignadas a un puesto; no cuesta arte aparte de lo de la 81, solo que cada mejora se vea por casa y no por castro.
 
-**79 · ¿Forja a tiempo completo?** Iria: el herrero trabajaba a tiempo parcial y seguía con su campo [CONSENSO]; a tiempo completo hacia el 300 a. C. sería licencia.
+**[79 aplicada como provisional P1887, ★ a; se enseña al director en la demo]** **79 · ¿Forja a tiempo completo?** Iria: el herrero trabajaba a tiempo parcial y seguía con su campo [CONSENSO]; a tiempo completo hacia el 300 a. C. sería licencia.
 - **a) ★ A tiempo parcial:** una persona dedica el 10–40 % de su tiempo a la fragua y las otras casas le pagan con jornadas en su campo o con comida. Da calidad y duración, no más cantidad. *Pro:* tiene base; el dilema de quién aprende y a cambio de qué. *Contra:* menos «industria» que *Manor Lords*.
 - **b) A tiempo completo, como licencia creativa** con su nota en el códice. *Pro:* más parecido a *Manor Lords*. *Contra:* sin base; un castro de 40 no daba de comer a un herrero sin campo.
 - **c) Sin especialistas:** cada casa arregla lo suyo. *Pro:* simple. *Contra:* pierde la calidad según quién hace la herramienta, que pide la visión.
@@ -51,7 +51,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Iria (28-12): **a**, con base: herrero y alfarero a tiempo parcial, con su campo [CONSENSO]; 0–2 por castro de unas 40 y el taller en una casa o junto a la muralla [RECONSTRUCCIÓN; el lugar, DEBATIDO] (`prosperar-en-el-castro.md`). Pago en jornadas o comida: [RECONSTRUCCIÓN] por analogía. La b, solo como licencia.
 - Antía: _por confirmar_.
 
-**80 · ¿Molino rotatorio en la partida del 300 a. C.?** Ahorra mucho: de 1,5–3 horas de moler al día por casa a 20–45 minutos (×4, de analogía). Pero hacia el 300 a. C. está solo en algunas áreas y se generaliza siglos después [DEBATIDO]. No sirve para la bellota.
+**[80 aplicada como provisional P1888, ★ a; se enseña al director en la demo]** **80 · ¿Molino rotatorio en la partida del 300 a. C.?** Ahorra mucho: de 1,5–3 horas de moler al día por casa a 20–45 minutos (×4, de analogía). Pero hacia el 300 a. C. está solo en algunas áreas y se generaliza siglos después [DEBATIDO]. No sirve para la bellota.
 - **a) ★ Como novedad rara:** no está al empezar; lo trae alguien que lo ha visto (quien llega de fuera, o un vecino que lo tiene) y alguien hábil en la piedra lo talla. Va marcado [DEBATIDO] en el códice. *Pro:* respeta las dos posturas y es una buena historia. *Contra:* algunas partidas no lo verán.
 - **b) Desde el año 1, para todos.** *Pro:* el gran ahorro de la casa desde el principio. *Contra:* adelanta lo que se generaliza en los ss. I a. C.–I d. C.: es licencia.
 - **c) Fuera hasta la fase final** (ss. II–I a. C.). *Pro:* lo más prudente. *Contra:* en la partida de Castrolandín no se vería.
@@ -70,7 +70,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Iria (28-12): **a**. A largo plazo la población del Hierro crece muy poco [RECONSTRUCCIÓN, sin cifras castreñas]; un castro que prospera puede crecer algo más un tiempo y lo frena la tierra, y los castros se amplían (recintos nuevos) o se segregan, no crecen sin techo. Pido que el crecimiento de un castro próspero se quede cerca del borde alto de la banda de PE8, no fuera, y que lo ganado se vea sobre todo en aguantar el año malo (por persona, como dice Roi).
 - Antía: _por confirmar_.
 
-**82 · ¿Las herramientas, cómo?** La visión pide herramientas que se fabrican, con calidad según quién las hace. En 0042 se diseñaron piezas con sitio para la persona (`objetos-e-inventario.md`), pero la primera persona está en pausa (0103).
+**[82 aplicada como provisional P1889, ★ a; se enseña al director en la demo]** **82 · ¿Las herramientas, cómo?** La visión pide herramientas que se fabrican, con calidad según quién las hace. En 0042 se diseñaron piezas con sitio para la persona (`objetos-e-inventario.md`), pero la primera persona está en pausa (0103).
 - **a) ★ Por casa y en palabras:** «un hacha buena, una hoz mellada, sin azuela», con calidad, desgaste y arreglo, y el hierro del castro como un montón que se gasta. Sin piezas sueltas hasta que vuelva la persona. *Pro:* cumple la visión en la vista de gestor y es barato. *Contra:* no se coge la herramienta con la mano.
 - **b) Piezas con sitio ya** (O1–O2). *Pro:* lo de 0042 entero. *Contra:* caro y casi invisible desde arriba.
 - **c) Sin herramientas:** solo cuenta la habilidad. *Pro:* nada que hacer. *Contra:* deja fuera un punto de la visión.
@@ -94,7 +94,7 @@ Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas,
 - Uxía (jugadora): **a**. En mis partidas la tarjeta «no llegan» ofrecía una ayuda que no existía: es lo que más rompe la confianza del jugador. El «no» de quien no es pariente le da tensión.
 - Xoán (arte, 28-12): **a**. Es la escena corta que mejor se ve: alguien de una casa cruza con un cesto o un saco a la puerta de otra en la primavera de la fundación; con la c la tarjeta enseña una ayuda que no pasa. Arte pequeño: el gesto de dar y recibir en la puerta (`gestos.json`) y el saco o cesto en la mano, **½ semana**, reutilizable para la devolución y el pleito.
 
-**76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
+**[76 aplicada como provisional P1885, ★ a; se enseña al director en la demo]** **76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
 En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy no hacen nada: la yunta (103), la ayuda en la siega (105), la obra común (110) y roturar (111). Pero dos de ellas son tratos con Alto do Castro, que es otro castro, y en 0101 dijiste que lo de entre castros espera. La obra común y roturar son de dentro y van en el plan.
 - **a) ★ Esperan a lo macro**, y mientras tanto no se ofrecen (P1819). *Pro:* respeta 0101; el plan se queda solo con lo de dentro. *Contra:* la asamblea tiene dos propuestas menos durante un tiempo.
 - **b) Se hacen ya, como excepción**, porque las nombraste en 71 a. *Pro:* la asamblea queda entera. *Contra:* es trabajo de entre castros antes de acabar lo de dentro.
@@ -103,7 +103,7 @@ En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy
 - Roi (28-12, tras 0103): sigo con la **a** para Alto do Castro. La parte de la **c** que no toca la siega, prestarse la yunta entre casas del castro jornada por jornada, entra en prosperar (`prosperar.md` §3.1 y §3.9, P1884). La ayuda en la siega sigue esperando, porque la siega va por calendario.
 - Los demás departamentos: _por confirmar_.
 
-**77 · ¿A qué velocidad cuentan los 5 y los 20 minutos de la 72?**
+**[77 aplicada como provisional P1886, ★ a; se enseña al director en la demo]** **77 · ¿A qué velocidad cuentan los 5 y los 20 minutos de la 72?**
 A ×2 (15 s por día), una estación son unos 23 minutos. La asamblea ya da «lo importante» cada unos 20 minutos, y para tener algo cada 5 minutos basta con una decisión cada 20 días. A ×1 (2 minutos por día), 5 minutos son dos días y medio. Una decisión de verdad cada dos días y medio sería microgestión: un juzgado de guardia.
 - **a) ★ A ×2, la velocidad de jugar El común.** A ×1 se mira la vida o se baja a una persona, y lo que se pide ahí es que siempre haya algo a mano en «Lo que toca». *Pro:* las cuentas cuadran con lo que ya hay; ×1 sigue siendo la velocidad de mirar. *Contra:* quien juegue siempre a ×1 tendrá las decisiones más espaciadas.
 - **b) También a ×1, haciendo el día más corto a ×1** (por ejemplo, 40 s en lugar de 120). *Pro:* el ritmo es igual a cualquier velocidad. *Contra:* la gente anda y trabaja más deprisa de lo que se ve natural, y se pierde la velocidad de mirar.
