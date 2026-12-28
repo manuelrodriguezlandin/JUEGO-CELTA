@@ -40,6 +40,8 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Iria: _por confirmar_ (si «lo mandado rinde menos» se puede decir así en el códice).
 - Antía: _por confirmar_ (coste de la imitación y de lo mandado ×0,8).
 - Uxía (jugadora): **a**. Elegir a quién convencer primero es una jugada; asignar es rellenar casillas. Condición de QA: que una casa diga «no» con su porqué en el parte al menos una vez de cada tres ofertas al principio, o será asignar con otro nombre.
+- Uxía: _por confirmar_ (si en la QA el «no» se nota lo bastante para no ser asignar con otro nombre).
+- Xoán (arte, 28-12): **a**. En escena se lee mejor una casa que prueba primero y las demás que la imitan (un campo abonado distinto entre los otros, la yunta que pasa de una casa a la vecina) que piezas asignadas a un puesto; no cuesta arte aparte de lo de la 81, solo que cada mejora se vea por casa y no por castro.
 
 **79 · ¿Forja a tiempo completo?** Iria: el herrero trabajaba a tiempo parcial y seguía con su campo [CONSENSO]; a tiempo completo hacia el 300 a. C. sería licencia.
 - **a) ★ A tiempo parcial:** una persona dedica el 10–40 % de su tiempo a la fragua y las otras casas le pagan con jornadas en su campo o con comida. Da calidad y duración, no más cantidad. *Pro:* tiene base; el dilema de quién aprende y a cambio de qué. *Contra:* menos «industria» que *Manor Lords*.
@@ -64,6 +66,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Roi: **a**, medido por persona y no por castro (PR2).
 - Uxía (jugadora): **a**. Jugando, prosperar tiene que verse en el parte (el año malo que se aguanta, la despensa que sobra) y no solo en más bocas; con la b el castro parece congelado.
 - Iria: _por confirmar_ (crecimiento de un castro que prospera frente a la banda de PE8).
+- Xoán (arte, 28-12): **a**. Lo que se ve desde arriba es la riqueza, no el número de gente (de 40 a 46 personas no se nota): por eso quiero las dos, con la riqueza visible por casa. Haría falta, sobre lo que ya hay: 1) la yunta arando (bueyes, yugo y arado de madera según Iria, animación de arar y surco en `campos.json`), **1,5–2 semanas**; 2) campos abonados y rotados que se distinguen (cereal más denso, parcela de habas, estiércol amontonado junto al cercado), **½ semana**; 3) el granero: estructura elevada de madera solo con la planta que confirme Iria (nada de hórreos modernos) y espigas colgadas o en cestos, **1 semana**; 4) la casa mejor: zócalo de piedra más cuidado, cubierta de paja nueva y vestíbulo, por estados de la misma cabaña, **1–1,5 semanas**; 5) más ganado en el cercado y ropa y adornos algo más ricos en la gente, **½–1 semana**. Total, **unas 5 semanas de arte**, sin nada de pago; prioridad 1 y 2 (las que más dicen), luego 4, 3 y 5. Lo reconstruido (granero, arado) irá en el pie de cada imagen.
 - Antía: _por confirmar_.
 
 **82 · ¿Las herramientas, cómo?** La visión pide herramientas que se fabrican, con calidad según quién las hace. En 0042 se diseñaron piezas con sitio para la persona (`objetos-e-inventario.md`), pero la primera persona está en pausa (0103).
@@ -87,6 +90,7 @@ Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas,
 - Iria: _por confirmar_ (si la ayuda entre casas sin parentesco tiene base en la etnografía de vecindad).
 - Antía: _por confirmar_ (qué cuesta medirlo otra vez).
 - Uxía (jugadora): **a**. En mis partidas la tarjeta «no llegan» ofrecía una ayuda que no existía: es lo que más rompe la confianza del jugador. El «no» de quien no es pariente le da tensión.
+- Xoán (arte, 28-12): **a**. Es la escena corta que mejor se ve: alguien de una casa cruza con un cesto o un saco a la puerta de otra en la primavera de la fundación; con la c la tarjeta enseña una ayuda que no pasa. Arte pequeño: el gesto de dar y recibir en la puerta (`gestos.json`) y el saco o cesto en la mano, **½ semana**, reutilizable para la devolución y el pleito.
 
 **76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
 En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy no hacen nada: la yunta (103), la ayuda en la siega (105), la obra común (110) y roturar (111). Pero dos de ellas son tratos con Alto do Castro, que es otro castro, y en 0101 dijiste que lo de entre castros espera. La obra común y roturar son de dentro y van en el plan.
