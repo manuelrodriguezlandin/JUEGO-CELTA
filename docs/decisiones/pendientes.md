@@ -26,11 +26,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 68, 69, 71 y 72 · respondidas el 28-12: ver [0100](0100-preguntas-68-72-influir-ver-y-ritmo.md)
 
-### 70 bis · ¿Qué parte del juego dejamos completa primero en Unreal, de principio a fin? (la 70, dicha más clara)
-- **a) ★ Una estación como gestor:** marcar la leña y los campos, pedir encargos, la asamblea y ver en la escena lo que cambia.
-- **b) Un día viviendo como una persona:** tu tarea con tus manos, quién se te acerca y lo que dejas sin hacer.
-- **c) Un robo de noche entero:** la tarjeta, la partida que sale, el encuentro que ves y lo que queda.
-- Posturas (de la 70): Roi, Uxía, Antía, Iria y Xoán, **a**.
+### 70 · respondida el 28-12 («70 a»): ver [0101](0101-dominar-el-castro-antes-de-lo-macro.md)
 
 ### 73–74 · Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
 
