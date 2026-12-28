@@ -514,6 +514,44 @@ typedef struct galsim_house {
 /* The houses of a castro with the food, in house-id order. */
 uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity);
 
+/* P1832 (dominar-el-castro.md §2.1): what passed from one house of the
+ * player's castro to another on the last day simulated (loans, the seed among
+ * them, paid back, trades one way each and a compensation inside), for the
+ * scene: someone of `from`'s house carries it to `to`'s house in the evening.
+ * `from` and `to` are members of each house (the person the core's event
+ * names; find its house in the people). A pure read: no state, no hash. */
+#define GALSIM_HANDOVER_LOAN 1u
+#define GALSIM_HANDOVER_REPAID 2u
+#define GALSIM_HANDOVER_COMPENSATION 3u
+#define GALSIM_HANDOVER_TRADE 4u
+#define GALSIM_HANDOVER_SEED 5u
+#define GALSIM_GOOD_GRAIN 14u /* food of several kinds; 0-5 a food class (0-4 crops, 5 meat), 6-9 a species (cattle...) */
+typedef struct galsim_handover {
+    uint32_t from;
+    uint32_t to;
+    uint32_t amount;   /* kg of food, or whole heads (good 6-9) */
+    uint8_t kind;      /* GALSIM_HANDOVER_... */
+    uint8_t good;
+    uint8_t reserved[2];
+} galsim_handover; /* 16 bytes */
+/* Returns how many; writes up to `capacity`. */
+uint32_t galsim_world_handovers(const galsim_world* world, galsim_handover* out, uint32_t capacity);
+
+/* P1830: the assembly gathered in the croa the evening of its day. Returns 1 if
+ * the last day simulated is an assembly day of the player's castro (0 if not),
+ * and writes up to `capacity` heads with the gesture of their votes of that
+ * day (none if nothing was voted). `count` (may be NULL) gets how many houses voted. */
+#define GALSIM_VOTE_AGREE 1u
+#define GALSIM_VOTE_DOUBT 2u
+#define GALSIM_VOTE_REFUSE 3u
+typedef struct galsim_head_vote {
+    uint32_t house;   /* household id (its lowest member) */
+    uint32_t head;    /* who heads it and votes */
+    uint8_t gesture;  /* GALSIM_VOTE_... */
+    uint8_t reserved[3];
+} galsim_head_vote; /* 12 bytes */
+int galsim_world_assembly_day(const galsim_world* world, galsim_head_vote* out, uint32_t capacity, uint32_t* count);
+
 /* A crop of the food: the day of the year (0..364) it is sown and reaped, for
  * the state of the fields (docs/tareas-pc.md 3.24). Returns 1 and fills `out`;
  * 0 without the food or for an unknown crop. Its identifier (data/cultivos.json)

@@ -351,7 +351,9 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     // On 6-XI-300 he leads after the cow of Clutamus's house and they are more (he sends back); on
     // 16-I-298, after the two cows of Corollea's house, he goes with Caturo [29] and Viriatus,
     // reaches those from below, talks with them and they give back one of two.
-    text::GameOptions o = lead_options(14, true);
+    // 14 until P1830 (the castro gathered in the croa the evening of each assembly moved the castro): 50,
+    // found by playing the seeds from 1 (none of 1-49 reaches and talks).
+    text::GameOptions o = lead_options(50, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});

@@ -1,6 +1,8 @@
 # QA 3 del robo, punto 2: en la noche de Una vida, desde otra casa, la persecución antes que la
 # reclamación, como en El común (NewsLine::step). Semilla 9: el robo a la casa de Veroblius del 22.
-llevar Caturo
+# Con Reburrus desde P1830 (la asamblea reunida en la croa movió el castro: llevando a Caturo, la
+# partida alcanza a los ladrones y no hay reclamación).
+llevar Reburrus
 seguir
 seguir
 seguir

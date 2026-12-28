@@ -92,6 +92,7 @@ private:
 	FString ErrandText(uint32 What, uint32 Errand, uint32 Person);
 	void ReadErrands();
 	void PublishThefts(FGalSimSnapshot& Snapshot);
+	void PublishHandovers(FGalSimSnapshot& Snapshot); // P1830, P1832
 	void PublishCards(FGalSimSnapshot& Snapshot);
 	FString CardText(uint64 Key, uint32 What, uint32 Index);
 	FString LarderText(uint32 What, uint32 Category, uint32 Index);

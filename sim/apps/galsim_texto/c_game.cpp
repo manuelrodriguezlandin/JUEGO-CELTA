@@ -538,15 +538,32 @@ const galsim::AssemblySystem* assembly_of(const galsim_game* game) {
 }
 }  // namespace
 
+namespace {
+// P1819: the catalogue holds only the proposals offered (galsim::proposal_offered),
+// in file order; `index` counts those.
+const galsim::Proposal* offered_proposal(const galsim::AssemblySystem* a, uint32_t index) {
+    if (a == nullptr) return nullptr;
+    for (const galsim::Proposal& p : a->data().proposals) {
+        if (!galsim::proposal_offered(p.kind)) continue;
+        if (index-- == 0) return &p;
+    }
+    return nullptr;
+}
+}  // namespace
+
 uint32_t galsim_game_proposal_count(const galsim_game* game) {
     const galsim::AssemblySystem* a = assembly_of(game);
-    return a != nullptr ? static_cast<uint32_t>(a->data().proposals.size()) : 0U;
+    if (a == nullptr) return 0U;
+    uint32_t n = 0;
+    for (const galsim::Proposal& p : a->data().proposals) n += galsim::proposal_offered(p.kind) ? 1U : 0U;
+    return n;
 }
 
 int galsim_game_proposal(const galsim_game* game, uint32_t index, galsim_proposal* out) {
     const galsim::AssemblySystem* a = assembly_of(game);
-    if (a == nullptr || out == nullptr || index >= a->data().proposals.size()) return 0;
-    const galsim::Proposal& p = a->data().proposals[index];
+    const galsim::Proposal* offered = offered_proposal(a, index);
+    if (offered == nullptr || out == nullptr) return 0;
+    const galsim::Proposal& p = *offered;
     const galsim::World& w = game->game->world();
     galsim_proposal r{};
     r.kind = p.kind;
@@ -563,9 +580,9 @@ int galsim_game_proposal(const galsim_game* game, uint32_t index, galsim_proposa
 }
 
 size_t galsim_game_proposal_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity) {
-    const galsim::AssemblySystem* a = assembly_of(game);
-    if (a == nullptr || index >= a->data().proposals.size()) return 0;
-    const galsim::Proposal& p = a->data().proposals[index];
+    const galsim::Proposal* offered = offered_proposal(assembly_of(game), index);
+    if (offered == nullptr) return 0;
+    const galsim::Proposal& p = *offered;
     if (what == GALSIM_PROPOSAL_KEY) return copy_text(p.id, out, capacity);
     if (what == GALSIM_PROPOSAL_NAME) return copy_text(p.name, out, capacity);
     const uint32_t option = what & 0xFFU;

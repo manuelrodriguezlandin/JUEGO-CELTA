@@ -1174,6 +1174,35 @@ void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
 	}
 }
 
+// P1832 and P1830: what passes between houses today and the assembly gathered (galsim_fe_read_handovers and
+// galsim_fe_read_assembly, the same calls as c_frontend_sequence).
+static_assert(static_cast<uint32>(EGalSimHandover::Seed) == GALSIM_HANDOVER_SEED && static_cast<uint32>(EGalSimVote::Refuse) == GALSIM_VOTE_REFUSE,
+	"EGalSimHandover and EGalSimVote follow c_api.h");
+void FGalSimWorker::PublishHandovers(FGalSimSnapshot& Snapshot)
+{
+	galsim_handover Moves[GALSIM_FE_MAX_HANDOVERS];
+	const uint32 Count = galsim_fe_read_handovers(World, Moves);
+	for (uint32 Index = 0; Index < Count; ++Index)
+	{
+		FGalSimHandover& Out = Snapshot.Handovers.AddDefaulted_GetRef();
+		Out.FromMember = static_cast<int32>(Moves[Index].from);
+		Out.ToMember = static_cast<int32>(Moves[Index].to);
+		Out.Kind = Moves[Index].kind <= GALSIM_HANDOVER_SEED ? static_cast<EGalSimHandover>(Moves[Index].kind) : EGalSimHandover::None;
+		Out.Good = Moves[Index].good;
+		Out.Amount = static_cast<int32>(FMath::Min<uint32>(Moves[Index].amount, static_cast<uint32>(MAX_int32)));
+	}
+	galsim_head_vote Votes[GALSIM_FE_MAX_HOUSES];
+	uint32 Heads = 0;
+	Snapshot.bAssemblyDay = galsim_fe_read_assembly(World, Votes, &Heads) != 0;
+	for (uint32 Index = 0; Index < Heads; ++Index)
+	{
+		FGalSimHeadVote& Out = Snapshot.HeadVotes.AddDefaulted_GetRef();
+		Out.Household = static_cast<int32>(Votes[Index].house);
+		Out.Head = static_cast<int32>(Votes[Index].head);
+		Out.Vote = Votes[Index].gesture <= GALSIM_VOTE_REFUSE ? static_cast<EGalSimVote>(Votes[Index].gesture) : EGalSimVote::None;
+	}
+}
+
 // Despensa v2, D5: a word of the larder (galsim_game_larder_text), as the text writes it.
 static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURCE_SITES &&
 	static_cast<uint32>(EGalSimCardSource::SiteHouse) == GALSIM_CARD_SOURCE_SITE_HOUSE &&
@@ -1693,6 +1722,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
 	PublishThefts(*Snapshot);
+	PublishHandovers(*Snapshot);
 	PublishCards(*Snapshot);
 	PublishLife(*Snapshot);
 	KeepDawn(*Snapshot);

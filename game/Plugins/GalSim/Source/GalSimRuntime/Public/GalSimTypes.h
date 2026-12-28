@@ -1637,6 +1637,64 @@ struct GALSIMRUNTIME_API FGalSimZonesView
 	TArray<FGalSimErrand> Errands; // the same every day
 };
 
+// P1832: what passed from one house to another today (galsim_handover), carried in the evening.
+UENUM(BlueprintType)
+enum class EGalSimHandover : uint8
+{
+	None = 0,
+	Loan = 1,
+	Repaid = 2,
+	Compensation = 3,
+	Trade = 4,
+	Seed = 5,
+};
+
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimHandover
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 FromMember = 0; // someone of the house that gives
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 ToMember = 0; // someone of the house that receives
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimHandover Kind = EGalSimHandover::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Good = 14; // 0-5 a food class, 6-9 a species (cattle, sheep, goats, pigs), 14 food of several kinds
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Amount = 0; // kg of food, or whole heads
+};
+
+// P1830: the gesture of a head at the end of the assembly's gathering (galsim_head_vote).
+UENUM(BlueprintType)
+enum class EGalSimVote : uint8
+{
+	None = 0,
+	Agree = 1,
+	Doubt = 2,
+	Refuse = 3,
+};
+
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimHeadVote
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Household = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Head = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimVote Vote = EGalSimVote::None;
+};
+
 // A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
 // robbed: the text says it when the castro knows it.
 USTRUCT(BlueprintType)
@@ -1891,6 +1949,9 @@ struct FGalSimSnapshot
 	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
 	FGalSimZonesView Zones;                 // the zones open or marked for tomorrow and the words of each site
 	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
+	TArray<FGalSimHandover> Handovers;      // P1832: what passes from one house to another today
+	bool bAssemblyDay = false;              // P1830: today the assembly meets (in the croa, in the evening)
+	TArray<FGalSimHeadVote> HeadVotes;      // P1830: the gesture of each head at the end of it
 	FGalSimCardsView Cards;                 // ADR 0099: the decision cards of now and «Lo que toca»
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last

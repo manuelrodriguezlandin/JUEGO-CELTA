@@ -296,6 +296,30 @@ static void read_blocks(const galsim_world* world, blocks_tally* tally) {
     }
     if (taken > tally->fields_taken) tally->fields_taken = taken;
 
+    /* P1832 and P1830: what passes between houses, and the heads on an assembly day. */
+    {
+        galsim_handover moves[GALSIM_FE_MAX_HANDOVERS];
+        galsim_head_vote votes[GALSIM_FE_MAX_HOUSES];
+        uint32_t move_count = galsim_fe_read_handovers(world, moves);
+        uint32_t head_count = 0u;
+        for (i = 0u; i < move_count; ++i) {
+            EXPECT(moves[i].from != 0u && moves[i].to != 0u && moves[i].from != moves[i].to);
+            EXPECT(moves[i].kind >= GALSIM_HANDOVER_LOAN && moves[i].kind <= GALSIM_HANDOVER_SEED && moves[i].amount > 0u);
+            EXPECT(moves[i].reserved[0] == 0u && moves[i].reserved[1] == 0u);
+        }
+        if (galsim_fe_read_assembly(world, votes, &head_count) != 0) {
+            for (i = 0u; i < head_count; ++i) {
+                uint32_t k;
+                int found = 0;
+                EXPECT(votes[i].gesture >= GALSIM_VOTE_AGREE && votes[i].gesture <= GALSIM_VOTE_REFUSE && votes[i].head != 0u);
+                for (k = 0u; k < house_count; ++k) found = found || houses_now[k].house == votes[i].house;
+                EXPECT(found);
+            }
+        } else {
+            EXPECT(head_count == 0u);
+        }
+    }
+
     EXPECT(members == blocks.living);
 }
 

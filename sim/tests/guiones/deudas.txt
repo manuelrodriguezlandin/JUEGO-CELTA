@@ -15,7 +15,6 @@ sondear techo c insistir
 proponer techo c insistir
 sondear racion b
 proponer racion b
-proponer yunta a
 # La asamblea de primavera se celebra al empezar el día 1.
 dia
 semana 2
@@ -27,7 +26,13 @@ deudas
 despensa Camalus
 perdonar Burnus Camalus
 dia
-# Si dice que no, se le puede volver a pedir.
+# Si dice que no, se le puede volver a pedir (desde P1819 y P1830, sin la yunta y con la asamblea reunida, dice que sí a la quinta).
+perdonar Burnus Camalus
+dia
+perdonar Burnus Camalus
+dia
+perdonar Burnus Camalus
+dia
 perdonar Burnus Camalus
 dia
 deudas
@@ -48,7 +53,6 @@ despensa Veroblius
 proponer bellota b
 seguir
 # Víspera del invierno.
-proponer obra b1
 proponer banquete a
 deudas
 seguir

@@ -409,7 +409,7 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
     };
     std::vector<Card> proposals;
     for (const Proposal& p : data.proposals) {
-        if (!p.in_season(season) || (p.kind == order_kind::kGiveOut && !give_out_on())) continue;
+        if (!p.in_season(season) || !proposal_offered(p.kind) || (p.kind == order_kind::kGiveOut && !give_out_on())) continue;
         const CardProposal* words = card_data_->proposal(p.id);
         if (words == nullptr || words->options.size() < 2 || words->options.size() > 4) continue;
         // Each option of the card is one of the proposal, or a group of them («a» for a1 and a2, P1816).

@@ -1553,6 +1553,31 @@ El recorrido llega al **15 de abril** (la misma fecha del vídeo `partida-portat
 **Si no compila** (no se ha podido compilar en la nube; el núcleo sí, con `c_game_sequence` y `c_api_smoke`): copia el primer `error C…` con su archivo. Lo nuevo está en `LethesChronicle.h/.cpp`, `LethesHudWidget.h/.cpp` (el panel), `LethesHud.h/.cpp` (`GoThere`, `FollowedPerson` y los pasos `filtro`, `abrir` e `ir`), `GalSimTypes.h` y `GalSimWorker.h/.cpp` (`ReadNews`).
 
 **Lo que falta:** la hora de cada paso de un robo («13 · noche», «14 · alba» en la maqueta): el texto solo da el día. El aro sobre el sitio en la escena (`resalta_aro`) tampoco está: «Ir allí» mueve la cámara y abre la ficha.
+### 3.41 ⏳ Lo de dentro del castro, en la escena: la asamblea en corro, el cesto que va de casa a casa y el frío junto al fuego (semana 1 de `diseno/dominar-el-castro.md`; P1830, P1832, P1833; Antía, 28-12-2026; rama `claude/castro-semana1`)
+
+**Qué es:** tres cosas que el núcleo ya calcula y que ahora se ven.
+- **La asamblea reunida (P1830).** La velada de cada día de asamblea (el siguiente a la fundación y el primero de cada estación), todos los adultos que no tienen una tarea fija se juntan en la croa. Quien está en cama, quien lo cuida, la vigía y la casa de duelo se quedan. Las cabezas de casa forman el corro de dentro y los demás quedan detrás. Habla una cabeza cada vez: da un paso dentro del corro (`hablar_manos`) y vuelve a su sitio, y los demás escuchan (`escuchar`). En el último quinto de la velada, cada cabeza enseña su voto: de acuerdo, mira al centro; si duda, mira de lado; si está en contra, da la espalda al corro. Los gestos propios de acuerdo, duda y rechazo aún no existen (Xoán).
+- **Lo que pasa de una casa a otra (P1832):** préstamo, devolución, trueque, simiente y la compensación de un pleito. La velada de ese día, alguien de la casa lleva un cesto por cada 20 kg, hasta tres personas. El préstamo y la simiente los va a buscar la casa que pide (Iria, `arte/demo-arte.md` §2.15): va con el cesto vacío y vuelve con `SM_Cesto_Espalda_Lleno`. Lo demás lo lleva la casa que da: va con el cesto lleno y vuelve con el vacío. Primero va de puerta a puerta (`acarrear`), después lo deja ante la puerta y por último vuelve. **La res de una cuerda aún no se ve:** con ganado, va la persona sin cesto, y las cabezas cambian de redil con la foto del día.
+- **El frío (P1833):** quien pasó frío anoche va encogido (`encogido`) el primer cuarto de la mañana. En las veladas de noviembre a marzo, la casa sin fuego entero se sienta más apretada alrededor del hogar, dentro de la cabaña. Fuera de una cabaña (en el abrigo), los mojados y los que pasaron frío se ponen en cuclillas con las manos al fuego (`manos_fuego`), y la casa sin fuego entero, encogida. Dentro siguen sentados de cara al hogar, como pide Iria. **Falta:** el manto oscuro del mojado, la escarcha y el aliento.
+- Además, a la espalda ya se colocan `SM_Cesto_Espalda_Lleno` y `SM_Haz_Lena`, como el cesto (`ALethesPerson::PlaceTool`). El haz todavía no lo lleva nadie: falta la vuelta de la zona de leña.
+
+**Cambia el núcleo:** hay que recompilar `galsim_core` y `galsim_text` (preset `unreal`) antes que el editor. Hay dos lecturas nuevas en la interfaz C, solo añadidas: `galsim_world_handovers` y `galsim_world_assembly_day`. La agenda pone a todo el castro en la croa la velada de asamblea, así que las huellas cambian a propósito.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/castro-semana1`, o `main` cuando esté integrada):
+```powershell
+python tools\validar_unreal.py
+cmake --preset unreal; cmake --build --preset unreal --target galsim_core galsim_text
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Objetos
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Gestos
+```
+
+**Qué mirar y qué capturas sacar** (en `game\Saved\Capturas\`):
+1. **La asamblea de primavera en la velada.** `primera.ps1 -Portatil -SoloJugar -SinVentana -SegundosJuego 90 -Recorrido "dias:1+momento:0.5+croa:25+momento:0.7+croa:25+momento:0.92+croa:25"`. El día 1 es la primera asamblea. Captura de la velada a 0,5: un corro en la croa con las cabezas delante y una de ellas un paso dentro, con las manos a la altura del pecho. Captura a 0,92: alguna cabeza de espaldas si hubo votos en contra. Mira también que ninguna criatura quede sola en casa: van con quien las cuida. Repite con `dias:93` (la asamblea de verano) y comprueba que también se reúnen. Antes solo pasaba en primavera.
+2. **Un préstamo.** Arranca con `primera.ps1 -Portatil -SoloJugar -Pruebas`, decide las tarjetas del día 0 y, en la línea de órdenes, escribe `prestar <casa que da> <casa que recibe>` con dos casas de «gente». El día siguiente, pulsa ×1 en la velada. Alguien de la casa que recibe va con el cesto vacío a la puerta de la que da, lo deja allí un momento y vuelve con el cesto lleno y tapado. Captura de la ida y de la vuelta. El registro no dice nada nuevo; si no sale nadie, copia la línea del parte con el préstamo y mira en «gente» si esa casa tenía a alguien libre en la velada.
+3. **Una noche fría.** `-Recorrido "dias:250+momento:0.1+croa:20+momento:0.6+interior:4"` (finales de noviembre). Captura de la mañana temprano: los que pasaron frío, encogidos. Captura del interior en la velada: sentados de cara al hogar; si esa casa tiene el fuego a medias, más juntos. Si no hay ninguna noche fría ese día, prueba `dias:280`.
+
+**Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable está en `LethesScene.cpp` (`SyncPeople`, la parte nueva del corro y los cestos) o en `GalSimWorker.cpp` (`PublishHandovers`). La lógica pura sí se prueba en ctest: `GalSimCastroShow.h`, en la prueba `unreal_castro_show`.
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

@@ -237,7 +237,8 @@ typedef struct galsim_larder_house {
 /* Houses of the player's castro: returns how many, writes up to `capacity`. */
 uint32_t galsim_game_larder(const galsim_game* game, galsim_larder_house* out, uint32_t capacity);
 
-/* The catalogue of the assembly (asamblea.json): one entry per proposal. The
+/* The catalogue of the assembly (asamblea.json): one entry per proposal offered
+ * (P1819: none that no system carries out yet, galsim::proposal_offered). The
  * player's command is «proponer <key> <letter>» (or «sondear», read only). */
 typedef struct galsim_proposal {
     uint32_t kind;           /* order kind (100-114) */
