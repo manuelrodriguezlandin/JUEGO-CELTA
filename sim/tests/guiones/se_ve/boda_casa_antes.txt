@@ -1,6 +1,8 @@
 # QA regalo B1 (semilla 18, 1-II-289): cuando viene él, la casa de ella se nombra con quien la encabezaba antes de la boda (unos 11 años de partida).
+# El peligro de 0016 (P1853-P1856): la misma boda llega un «seguir» más tarde (68).
 meta 1
 zona sugerir
+seguir
 seguir
 seguir
 seguir

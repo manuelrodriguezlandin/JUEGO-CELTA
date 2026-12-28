@@ -1605,6 +1605,8 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = 
         REQUIRE(!setup.conflicts->raids().empty());
     }
     REQUIRE(setup.conflicts->has_state());
+    // The danger of 0016 (P1853-P1856) moved the scene: on until a conflict is open again (three years at most).
+    for (int d = 0; d < 3 * 365 && !open(); ++d) original.step_days(1);
     CHECK(open());
     if (!neighbours) CHECK(!setup.conflicts->leave_warnings().empty());  // the fifth part in the save
     const std::vector<std::byte> save = original.save();

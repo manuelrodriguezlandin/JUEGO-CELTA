@@ -2,6 +2,8 @@
 # con su tarjeta («La casa de … va a levantar su cabaña: ¿dónde?»); semilla 42 sin vecinos, el 1 de septiembre
 # de 294 a. C. (la cabaña de Comea). Después, «sitios» la enseña y «sitio» le da otro sitio.
 # Integración 26: con las ramas juntadas hay menos cortes antes y la tarjeta llega en el «seguir» 46.
+# El peligro de 0016 (P1853-P1856): un corte más antes (una muerte), la misma tarjeta en el «seguir» 46.
+seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso

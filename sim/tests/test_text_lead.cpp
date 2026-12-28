@@ -353,7 +353,9 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     // reaches those from below, talks with them and they give back one of two.
     // 14 until P1830 (the castro gathered in the croa the evening of each assembly moved the castro): 50,
     // found by playing the seeds from 1 (none of 1-49 reaches and talks).
-    text::GameOptions o = lead_options(50, true);
+    // 50 until the danger of 0016 (economia.md §20, P1853-P1856: the hunger by stretches, the conception and
+    // the wedding put off, the events 181-182 move the log and the thefts): 19, found by playing the seeds from 1.
+    text::GameOptions o = lead_options(19, true);
     const std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
     REQUIRE_MESSAGE(game != nullptr, error);
     (void)run(*game, {"elegir 1"});

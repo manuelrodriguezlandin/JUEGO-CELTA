@@ -1,3 +1,4 @@
 # P1828 (qa-jugable.md n.º 41): el «resultado probable» del sondeo usa la regla de la votación (P503, AssemblySystem::outcome_of), no «Va justo» para todo (semilla 23).
-sondear yunta a
+# P1819 sacó la yunta (103) del menú: el caso de todas indecisas y nadie en contra es ahora «techo b».
+sondear techo b
 sondear techo c

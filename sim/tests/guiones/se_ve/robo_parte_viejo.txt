@@ -1,8 +1,15 @@
 # P1621 y P1622 (ADR 0063 §21.37, §21.39): la historia que sigue en otro parte empieza por la
 # cabecera de su robo (frase de Iria, §21.38), y el rumor dicho tres veces sale una sola, con la
-# coletilla. Semilla 41 sin --pruebas: el robo del 21-III-300 y lo que se dice de la vaca.
+# coletilla. El peligro de 0016 (P1853-P1856) movió la escena de la semilla 41: ahora la semilla 46
+# sin --pruebas, el robo del 8-XI-299 (seguir 7) y lo que se dice de la vaca (seguir 8).
 meta 1
 zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
 seguir
 seguir
 fin

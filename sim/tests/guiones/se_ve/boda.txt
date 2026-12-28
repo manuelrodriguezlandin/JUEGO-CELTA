@@ -1,5 +1,6 @@
 # CF18-b (ADR 0094; semilla 8, El común): una boda con un vecino de registro en el parte (1-III-296),
 # la ficha de quien vino y «Tenemos parientes allí» en postura (Iria, conflictos.md §18.12).
+# El peligro de 0016 (P1853-P1856) cambió el nombre de quien viene: Tridia (antes Comea), la misma boda.
 meta 1
 zona sugerir
 seguir
@@ -23,5 +24,5 @@ seguir
 seguir
 seguir
 seguir
-oficios Comea
+oficios Tridia
 postura
