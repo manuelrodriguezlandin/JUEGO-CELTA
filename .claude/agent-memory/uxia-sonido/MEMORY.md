@@ -116,3 +116,7 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## QA regalo y bodas (27-12)
 - docs/qa/qa-regalo-y-bodas.md; guiones en docs/qa/guiones-regalo-bodas/. Revisar: R1 (lazo invisible), B3 (boda sin corte en «dias»), R2–R4, B1 (casa del que llega).
 - Trucos: «bodas» solo con --pruebas y en El común (peso por vecino y recelo). Una vida franja a franja = «seguir ×3 + dormir» por día (~3 min por 10 años en debug); «dias N» no enseña nada del mundo. Bodas en semillas 8 (1-III-296), 14 (se va, 1-III-299; llevar Viriatus el 28-II) y 18 (Nicer [190]).
+
+## QA jugable (28-12)
+- docs/qa/qa-jugable.md + docs/qa/qa-jugable/ (ab.sh: A/B contra un control con la misma semilla; met.py compara los partes; vida.py conduce Una vida). Método útil: cada acción contra el control, no fiarse de las frases.
+- Hallazgos que hay que volver a mirar: el castro se juega solo, normas 103/105/110/111 sin aplicar, el barro que no adelanta la obra, prestar sin parientes, la tarjeta de Ganado de la despensa fija (18·36·24·12), el regalo «han puesto: .». Postura 68b 69b 70a 71a 72a en pendientes.md.
