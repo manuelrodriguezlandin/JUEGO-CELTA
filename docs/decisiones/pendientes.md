@@ -73,6 +73,36 @@ Posturas: **Roi** y **Uxía**, abajo en cada una. **Antía**: por confirmar.
 - Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
 - Uxía: **a**, con una condición: hoy, en 12 años sin una sola orden, nadie muere de hambre y el prestigio llega solo a su techo. Sin algo que pueda salir mal, más decisiones por minuto no van a importar: la presión tiene que ir con ellas.
 
+### 73–74 · Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
+
+**Contexto.** Uxía ha jugado el texto contra un control con la misma semilla. En 12 años sin dar una orden (semillas 23, 42 y 7), nadie muere de hambre, la gente crece (de 25 a 32 y de 26 a 35), el prestigio llega solo a su techo en seis meses y la confianza sube sola. Su conclusión: «hay un mundo, y bastante bueno, pero todavía no hay juego, porque nada puede salir mal si no haces nada». Además, jugar castiga: «insistir» quita confianza, no hacer nada la sube, e `imponer` pide 85, que no se alcanza.
+
+Lo que ya está decidido y no se cumple:
+- en 0016 decidiste que hubiera una escasez cada 5–7 años y una mala cosecha grave cada 10–25, y que en el año malo las muertes subieran entre un 30 % y un 150 %;
+- la biblia (`crisis-demograficas.md`) da un crecimiento a largo plazo de ≈ 0 % con las crisis. Lo medido es de más del 2 % al año. Un grupo joven que funda crece al principio, pero no tanto ni durante 12 años: está sin medir con cuidado.
+
+Lo hiperrealista no es que el castro se hunda si no lo tocas. Una sociedad de verdad se sostiene sola en los años normales, con su costumbre, pero los años malos matan. Ahí tiene que estar tu papel: prever lo que la costumbre no prevé.
+
+**73 · ¿Qué pone en juego el castro si no haces nada?**
+- **a)** Solo lo decidido en 0016, bien calibrado: los años malos y su hambre con la frecuencia de la historia. *Pro:* no hay que decidir nada más. *Contra:* el peligro llega una vez cada 10–25 años; puedes pasar diez años sin notarlo.
+- **b) ★ Lo de 0016 y además lo que ya existe, con daño de verdad:** los años malos matan a quien no se preparó; el frío y la lluvia, con la leñera baja o durmiendo mal, enferman y a veces matan (el mal de pecho ya existe); los vecinos roban más a quien no se defiende. El castro solo hace lo de costumbre, que basta en un año normal y no en uno malo ni en dos seguidos. La **dificultad** que eliges al empezar decide cuánto aprieta, siempre dentro de lo que da la historia: «Más llevadero», los años malos la mitad de frecuentes (P188); «Realista», el centro de las horquillas; y uno más duro, la parte alta de esas horquillas, sin pasar de lo que da la biblia. *Pro:* hay algo que hacer cada estación (la leña, la reserva, la postura) y cada acción evita un daño que se ve. *Contra:* hay que medirlo todo otra vez; los primeros años pueden ser duros de verdad, y hará falta avisar antes (la despensa y la previsión ya lo hacen).
+- **c)** Que el castro empeore poco a poco si no das órdenes (las casas se van, las obras se caen). *Pro:* el peligro es constante. *Contra:* no es realista, porque una comunidad no se deshace por no tener jugador, y contradice 0018 §10 (la gente vive su vida).
+- Roi: **b**. Los tres bucles que ya funcionan (la leña con su meta, la reserva y la postura) responden justo a estos tres peligros: solo falta que el peligro exista. La **c** es un castigo de juego, no un mundo. Añado una dificultad más dura que «Realista» que no inventa nada: usa la parte alta de las horquillas de la biblia (P188 dice «nunca más duro que la historia», y se cumple).
+- Uxía (de su informe, «Qué falta», punto 1): años malos que de verdad maten si no se prepara la comida, y frío que enferme cuando la leñera está baja, con la consecuencia dicha en el parte con su causa. «Hasta que no esté esto, añadir acciones no va a cambiar la sensación del director.»
+- Antía: _por confirmar_ (qué cuesta medir y calibrar).
+- Iria: _por confirmar_ (si las horquillas de `crisis-demograficas.md` dan una parte alta defendible para la dificultad dura, y el crecimiento de un grupo que funda).
+- Xoán: _por confirmar_ (cómo se ve el frío, el hambre y el año malo en la escena).
+
+**74 · ¿Cómo se gana la confianza y el prestigio?**
+- **a)** Como hoy, pero más barato insistir: la confianza sigue subiendo sola hasta 60 (P1348) y el castigo por insistir baja a la mitad. *Pro:* poco trabajo. *Contra:* no jugar sigue ganando; `imponer` sigue fuera de alcance.
+- **b) ★ Que solo suban por lo que sale bien:** la confianza no sube sola, se queda donde está (si acaso, vuelve despacio hacia el medio); sube cuando a las casas les va bien por algo que propusiste (una meta cumplida, comer en el año malo gracias a la reserva, la vaca que vuelve) y, si insististe y salió bien, al cabo de una estación las casas que votaron que no te devuelven lo que perdieron y un poco más («tenías razón»); si salió mal, lo pierdes. El prestigio igual: lo que llega solo, poco; lo que llega de resultados, mucho, y se puede gastar en algo antes de «Mandas» (`imponer`, al alcance de quien juega bien en 2–4 años). *Pro:* jugar bien es lo que más paga; el castro sin jugador sigue en pie, pero no gana mando. *Contra:* hay que medir de nuevo el mando (R9–R17, PA2) y las metas; sin la 73 b hay pocos resultados que premiar.
+- **c)** Quitar la confianza como recurso del jugador: las casas votan por su interés, sin memoria de lo que hiciste. *Pro:* más simple. *Contra:* rompe el mando de 0054 y 0058 y lo que hace que el jugador sea un líder.
+- Roi: **b**. Hoy el sistema premia no jugar, y eso es lo peor que puede hacer una regla. Con la **b**, insistir es una apuesta con coste y con premio, que es un dilema de verdad.
+- Uxía (de su informe, «Qué falta», punto 4): quitar la subida pasiva o ponerle un techo bajo; que una propuesta que sale bien devuelva lo que costó insistir; y que el prestigio compre algo antes de «Mandas».
+- Antía: _por confirmar_.
+- Iria: _por confirmar_ (si «tenías razón» encaja en cómo se ganaba autoridad en una comunidad de casas).
+- Xoán: _por confirmar_.
+
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
 ### 63 · respondida el 27-12 («63 b»): ver [0097](0097-pregunta-63-bodas-con-vecinos-mas-raras.md)
