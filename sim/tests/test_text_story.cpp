@@ -136,12 +136,14 @@ TEST_CASE("RH1-RH3, RH5: the story of a theft goes cause before effect, without 
     // houses that went for their cow (18 September 292 BC). Since the data of P1632-P1637 those
     // deaths no longer happen: seed 4 (63 «seguir», robo_hijos_ida.txt) has one of theirs dead of
     // the fight of the claim for the blows (1 March 288 BC), in the part of the children.
+    // Since P1830 (the castro in the croa the evening of each assembly) seed 4 has none: seed 24
+    // (26 «seguir») has one, found by playing the seeds from 11.
     struct Run {
         std::uint64_t seed;
         int follows;
     };
     StoryCount count;
-    for (const Run run : {Run{5, 41}, Run{41, 3}, Run{19, 55}, Run{7, 55}, Run{4, 63}}) {
+    for (const Run run : {Run{5, 41}, Run{41, 3}, Run{19, 55}, Run{7, 55}, Run{24, 26}}) {
         std::string error;
         const std::unique_ptr<text::TextGame> game = text::TextGame::create(story_options(run.seed), error);
         REQUIRE_MESSAGE(game != nullptr, error);
