@@ -79,10 +79,23 @@ namespace LethesCardLayout
 		switch (Source)
 		{
 			case EGalSimCardSource::Sites:
-			case EGalSimCardSource::SiteHouse: return TEXT("ic_sitio");
+			case EGalSimCardSource::SiteHouse:
+			case EGalSimCardSource::SiteMove: return TEXT("ic_sitio");
 			case EGalSimCardSource::Goal: return TEXT("ic_concordia");
 			case EGalSimCardSource::Proposal:
-			case EGalSimCardSource::Assembly: return TEXT("ic_asamblea");
+			case EGalSimCardSource::Assembly:
+			case EGalSimCardSource::Step:
+			case EGalSimCardSource::NotPassed: return TEXT("ic_asamblea");
+			case EGalSimCardSource::Food:
+			case EGalSimCardSource::LifeLend: return TEXT("ic_comida");
+			case EGalSimCardSource::Seed: return TEXT("ob_grano");
+			case EGalSimCardSource::Theft:
+			case EGalSimCardSource::TheftMet:
+			case EGalSimCardSource::TheftDrop: return TEXT("ic_huellas");
+			case EGalSimCardSource::ErrandNo:
+			case EGalSimCardSource::ErrandAsk:
+			case EGalSimCardSource::ErrandList: return TEXT("ic_tarea");
+			case EGalSimCardSource::FieldNo: return TEXT("ic_zona");
 			default: return TEXT("ic_cronica");
 		}
 	}

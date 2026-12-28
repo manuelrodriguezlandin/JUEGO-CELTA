@@ -22,10 +22,12 @@
 #include "Modules/ModuleManager.h"
 
 #include "GalSimClock.h"
+#include "GalSimDayShow.h"
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
+#include "LethesDayShow.h"
 #include "LethesFields.h"
 #include "LethesGround.h"
 #include "LethesHeaps.h"
@@ -439,22 +441,44 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		DayLight->Follow(*Snapshot, Phase, SlotShare, false, DeltaSeconds);
 	}
+	// What of the day's change is seen now (docs/qa/unreal-sincronia.md 4.1): the snapshot is the end of the day, the
+	// clock plays it from its dawn. Redrawn on a new snapshot and at each step of the slot.
+	// The share into the phase from the clock itself (also in the pause or held by a card: nothing jumps when it stops).
+	const float PhaseShare = Sim->GetPhaseShare();
+	const FLethesDayShow Show(*Snapshot, Phase, PhaseShare);
+	const int32 DayStep = Phase * 64 + GalSimDayShow::Step(PhaseShare, 32);
+	const bool bNewStep = DayStep != ShownDayStep;
+	ShownDayStep = DayStep;
+	if (bNewPhase || bNewDay)
+	{
+		// tareas-pc.md 3.39: what is seen at the start of each phase, beside what the day began and ends with.
+		UE_LOG(LogTemp, Log, TEXT("Lethes DIA: dia %d fase %d: lena %.1f (alba %.1f, final %.1f), piedra %.1f (alba %.1f, final %.1f), siembra de hoy %.2f, siega acabada %d"),
+			Snapshot->Date.DaysElapsed, Phase, Show.WoodLoads(), Snapshot->Dawn.bValid ? Snapshot->Dawn.WoodLoads : -1.0f, Snapshot->Castro.WoodLoads,
+			Show.StoneLoads(), Snapshot->Dawn.bValid ? Snapshot->Dawn.StoneLoads : -1.0f, Snapshot->Castro.StoneLoads, Show.SownShare(),
+			Show.ReapingDone() ? 1 : 0);
+	}
 	if (bNewSnapshot && bShowHuts)
 	{
-		SyncHuts(*Snapshot, Places);
-		SyncSmoke();
+		SyncHuts(*Snapshot, Places, Show);
+		SyncSmoke(*Snapshot);
 		SyncTurf();
 	}
-	if (bNewDay && bShowFields)
+	else if (bNewStep && bShowHuts)
+	{
+		ShowWorks(*Snapshot, Places, Show);
+	}
+	if (bShowFields && (bNewDay || Show.FieldKey() != ShownFieldKey))
 	{
 		if (FieldLand == nullptr)
 		{
 			FieldLand = GetWorld()->SpawnActor<ALethesFields>();
 		}
-		FieldLand->Sync(*Snapshot);
+		ShownFieldKey = Show.FieldKey();
+		FieldLand->Sync(*Snapshot, Show.SownShare(), Show.ReapingDone());
 	}
-	if (bNewDay && bShowHuts)
+	if (bShowHuts && (bNewDay || Show.HeapKey() != ShownHeapKey))
 	{
+		ShownHeapKey = Show.HeapKey();
 		if (Heaps == nullptr)
 		{
 			Heaps = GetWorld()->SpawnActor<ALethesHeaps>();
@@ -470,7 +494,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 				Homes.Emplace(Hut->Get()->GetActorTransform(), Hut->Get()->GetDiameterCm() * 0.5);
 			}
 		}
-		Heaps->Sync(*Snapshot, Homes, Places);
+		Heaps->Sync(Snapshot->Castro.bValid, Show.WoodLoads(), Show.StoneLoads(), Homes, Places);
 	}
 	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
 	{
@@ -478,11 +502,11 @@ void ALethesScene::Tick(float DeltaSeconds)
 	}
 	if ((bNewSnapshot || bNewPhase) && bShowHerds)
 	{
-		SyncHerds(*Snapshot, Slot, Places);
+		SyncHerds(*Snapshot, Slot, Places, Show);
 	}
-	if (bNewSnapshot)
+	if (bNewSnapshot || bNewPhase)
 	{
-		SyncTracks(*Snapshot, bNewDay, Places);
+		SyncTracks(*Snapshot, bNewDay, Places, Show);
 	}
 	for (const TPair<int32, TObjectPtr<ALethesTracks>>& Pair : Tracks)
 	{
@@ -536,7 +560,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		if (Smoke == nullptr)
 		{
 			Smoke = GetWorld()->SpawnActor<ALethesSmoke>();
-			SyncSmoke();
+			SyncSmoke(*Snapshot);
 		}
 		// The embers covered at night, the broth in the morning, little in the middle of the day and the big fire of the
 		// evening, with everybody at home. In the pause it stays in the air.
@@ -585,7 +609,19 @@ void ALethesScene::Tick(float DeltaSeconds)
 	}
 }
 
-void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
+void ALethesScene::ShowWorks(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show)
+{
+	for (const FGalSimWork& Work : Snapshot.Works)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Work.Id);
+		if (Hut != nullptr && Hut->Get() != nullptr)
+		{
+			Hut->Get()->ShowWork(Show.Work(Work), Places);
+		}
+	}
+}
+
+void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	LivedIn.Reset();
 	for (const FGalSimPerson& Person : Snapshot.People)
@@ -617,7 +653,7 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			}
 			Huts.Add(Work.Id, Hut);
 		}
-		Hut->ShowWork(Work, Places);
+		Hut->ShowWork(Show.Work(Work), Places);
 		if (LivedIn.Contains(Work.Id))
 		{
 			const int32 Since = LivedSince.FindOrAdd(Work.Id, Snapshot.Date.DaysElapsed);
@@ -665,11 +701,22 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 	}
 }
 
-void ALethesScene::SyncSmoke()
+void ALethesScene::SyncSmoke(const FGalSimSnapshot& Snapshot)
 {
 	if (Smoke == nullptr)
 	{
 		return;
+	}
+	// A house with no fire tonight (FGalSimHouse::Hearth, the core's: no wood set aside) has no smoke. The old castro
+	// smokes as it always does: its people are not in the snapshot (docs/qa/unreal-sincronia.md 4.7).
+	TSet<int32> Cold;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		const FGalSimHouse* House = Snapshot.Houses.FindByPredicate([&Person](const FGalSimHouse& One) { return One.House == Person.Household; });
+		if (Person.SleepsInWork != 0 && House != nullptr && House->Hearth == EGalSimHearth::None)
+		{
+			Cold.Add(Person.SleepsInWork);
+		}
 	}
 	TArray<ALethesSmoke::FHearth> Hearths;
 	for (int32 Index = 0; Index < OldTops.Num(); ++Index)
@@ -683,9 +730,9 @@ void ALethesScene::SyncSmoke()
 	for (const int32 Id : Ids)
 	{
 		const TObjectPtr<ALethesHut>* Hut = Huts.Find(Id);
-		if (Hut == nullptr || Hut->Get() == nullptr || Hut->Get()->WorkType != FName(TEXT("cabana_perecedera")))
+		if (Hut == nullptr || Hut->Get() == nullptr || Hut->Get()->WorkType != FName(TEXT("cabana_perecedera")) || Cold.Contains(Id))
 		{
-			continue; // a shelter has its fire outside
+			continue; // a shelter has its fire outside; a cold hearth, none
 		}
 		ALethesSmoke::FHearth& One = Hearths.AddDefaulted_GetRef();
 		const FVector At = Hut->Get()->GetActorLocation();
@@ -1208,7 +1255,7 @@ ALethesTracks* ALethesScene::NewestTracks() const
 	return Newest != 0 ? Tracks[Newest].Get() : nullptr;
 }
 
-void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places)
+void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	using namespace LethesSceneRules;
 	const int32 Today = Snapshot.Date.DaysElapsed;
@@ -1223,7 +1270,8 @@ void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, con
 		{
 			Heads += Count;
 		}
-		if (Heads == 0 || Today < Theft.Day || Today - Theft.Day > TrackDays)
+		// From the night of the theft on (the snapshot of that day is played from its dawn: FLethesDayShow).
+		if (Heads == 0 || !Show.TheftSeen(Theft) || Today - Theft.Day > TrackDays)
 		{
 			continue;
 		}
@@ -1265,7 +1313,7 @@ void ALethesScene::SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, con
 	}
 }
 
-void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places)
+void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places, const FLethesDayShow& Show)
 {
 	using namespace LethesSceneRules;
 	const bool bEvening = Slot == 2;
@@ -1296,7 +1344,8 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 			{
 				continue;
 			}
-			const int32 Count = FMath::Min(FMath::RoundToInt(House.Heads[Species]), MaxAnimalsPerHerd);
+			// Tonight's theft takes its beasts from the night on (FLethesDayShow::HeadsGone); the rest is the core's.
+			const int32 Count = FMath::Clamp(FMath::RoundToInt(House.Heads[Species]) - Show.HeadsGone(House.House, Species), 0, MaxAnimalsPerHerd);
 			for (int32 Number = 0; Number < Count; ++Number)
 			{
 				const int64 Key = AnimalKey(House.House, Species, Number);

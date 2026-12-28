@@ -1047,7 +1047,8 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 		const galsim_card& In = Cards[Index];
 		FGalSimCard& Card = Out.Cards.AddDefaulted_GetRef();
 		Card.Key = static_cast<int64>(In.key);
-		Card.Source = In.source <= GALSIM_CARD_SOURCE_ASSEMBLY ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
+		// The sources up to 18 (EGalSimCardSource; 12-18 are the robo and the errands of ADR 0099 third part): a newer one, None.
+		Card.Source = In.source <= static_cast<uint8>(EGalSimCardSource::ErrandList) ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
 		Card.Type = In.type <= GALSIM_CARD_KNOW ? static_cast<EGalSimCardType>(In.type) : EGalSimCardType::Choose;
 		Card.Subject = static_cast<int32>(In.subject);
 		Card.bStops = (In.flags & GALSIM_CARD_STOPS) != 0u;
@@ -1500,6 +1501,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishThefts(*Snapshot);
 	PublishCards(*Snapshot);
 	PublishLife(*Snapshot);
+	KeepDawn(*Snapshot);
 	World = RealWorld;
 
 	Snapshot->StepMilliseconds = StepMilliseconds;
@@ -1507,6 +1509,28 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 
 	FScopeLock Lock(&Mutex);
 	Latest = Snapshot;
+}
+
+// What the day of this snapshot began with (docs/qa/unreal-sincronia.md 4.1): the end of the day before, if the day
+// before was the last one published; every snapshot of the same day (the answers to a command, a sheet just opened)
+// keeps the same dawn. In Una vida the snapshot is the day lived and the dawn the end of the last day lived.
+void FGalSimWorker::KeepDawn(FGalSimSnapshot& Snapshot)
+{
+	const int32 Day = Snapshot.Date.DaysElapsed;
+	if (Day != DawnOfDay.Day + 1 || !DawnOfDay.bValid)
+	{
+		DawnOfDay = EndOfDay.bValid && EndOfDay.Day == Day - 1 ? EndOfDay : FGalSimDawn();
+		if (!DawnOfDay.bValid)
+		{
+			DawnOfDay.Day = Day - 1;
+		}
+	}
+	Snapshot.Dawn = DawnOfDay;
+	EndOfDay.bValid = Snapshot.Castro.bValid;
+	EndOfDay.Day = Day;
+	EndOfDay.WoodLoads = Snapshot.Castro.WoodLoads;
+	EndOfDay.StoneLoads = Snapshot.Castro.StoneLoads;
+	EndOfDay.Works = Snapshot.Works;
 }
 
 // Block 5: a text of Una vida (galsim_game_life_text), as the text writes it.

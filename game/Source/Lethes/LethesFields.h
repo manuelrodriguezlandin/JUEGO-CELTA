@@ -49,8 +49,9 @@ class LETHES_API ALethesFields : public AActor
 public:
 	ALethesFields();
 
-	// The fields as they are on the day of the snapshot (each new day).
-	void Sync(const FGalSimSnapshot& Snapshot);
+	// The fields as they are on the day of the snapshot at this moment of it (FLethesDayShow): what is sown today laid
+	// as far as SownShare (0..1), today's reaping shown once bReapingDone. Each new day and when either changes.
+	void Sync(const FGalSimSnapshot& Snapshot, double SownShare = 1.0, bool bReapingDone = true);
 
 	// Where someone of a house works in its own field on that site: the house together, on another stretch each week.
 	// False if it has no field there.
@@ -105,7 +106,7 @@ private:
 	bool Load(const FGalSimSnapshot& Snapshot);
 	void LayTiles();
 	void ClearPlants(const TArray<int32>& Taken); // the shrubs and young trees of the level on the fields just taken
-	EStage StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, double& OutRipeness) const;
+	EStage StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, bool bReapingDone, double& OutRipeness) const;
 	bool SowStrips(FField& Field, const FGalSimSnapshot& Snapshot, int32 Members, const TArray<int32>& SownM2);
 	UHierarchicalInstancedStaticMeshComponent* Make(const TCHAR* Name, double CullCm);
 	void Dress(UHierarchicalInstancedStaticMeshComponent& Component, const FString& Piece, double Ripeness, double Wet);
@@ -132,6 +133,7 @@ private:
 	TArray<int32> HousesShown;
 	bool bTried = false;
 	bool bReady = false;
+	int32 ShownSown = -1; // the tiles of today's sowing laid last (FieldSteps of a share)
 
 	// game/Datos/campos.json
 	double HaPerPerson = 0.44;

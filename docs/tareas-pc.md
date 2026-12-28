@@ -1423,6 +1423,42 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
 
 **Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
 
+### 3.39 ⏳ Que la escena vaya con su hora: el montón y la cabaña crecen de día, el robo para de noche (`qa/unreal-sincronia.md` §4; Antía, 28-12-2026; rama `claude/unreal-sincronia`)
+
+**Qué es:** la foto de cada día trae el estado del **final** de ese día, pero el reloj lo juega desde el alba. Antes, la leña y la capa de la cabaña salían al amanecer, antes de que nadie trabajara. Ahora la escena enseña lo que corresponde a cada momento:
+- **la leña y la piedra** crecen a lo largo de las franjas, según la gente que hay en cada una en un sitio con zona de leña o de piedra. La piedra que gastan las obras baja con los que construyen. La leña que baja (la de la noche) baja de noche;
+- **cada capa de una obra** crece según la gente que trabaja en ella en cada franja;
+- **la siembra del día** se va poniendo losa a losa mientras siembran. **La siega** se ve al acabar los que siegan; antes, el campo seguía maduro todo el día y salía segado al alba siguiente;
+- **las huellas de un robo** y **las reses que se llevan** se ven desde la noche del robo; antes salían por la mañana.
+
+Si el núcleo no nombra a nadie en ese trabajo, el cambio se reparte entre la mañana y la tarde. **Todo esto es interpolado**: el núcleo da el día entero, no franja a franja. El **ganado** no se toca. El núcleo apunta por la mañana lo de la noche anterior (el robo, lo que trajo la partida), así que ya iba bien desde el alba.
+
+**Las paradas, a su hora:**
+- la tarjeta de las cabañas del día 0 espera **cuando la gente está en la croa** (la tarde, «Reunirse»), donde mira la cámara: la mañana corre;
+- las de la asamblea esperan **a la velada**;
+- las del robo de esta noche (cuando lleguen de `claude/tarjetas-robo`), **al final del día**;
+- sin tarjeta, un robo, un caso que avanza, una pelea o la partida a su castro **ponen el reloj en pausa al final del día**, también a ×3, como «hasta el próximo aviso». Pulsar una velocidad sigue.
+
+Mientras una parada espera, se enciende también el botón de pausa. Además: sin leña para la noche, una casa no echa humo, y las tarjetas nuevas (comida, simiente, robo, encargos) ya tienen su icono.
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/unreal-sincronia`, o `main` cuando esté integrada):
+```powershell
+python tools\validar_unreal.py
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 90 -Recorrido "dias:2+momento:0.1+croa:30+momento:0.45+croa:30+momento:0.8+croa:30"
+```
+No cambia el núcleo: no hace falta recompilar `galsim_core` ni `galsim_text`. Archivos de C++: `GalSimClock.h`, el nuevo `GalSimDayShow.h`, `GalSimTypes.h`, `GalSimWorker.h/.cpp`, `GalSimSubsystem.h/.cpp`, los nuevos `LethesDayShow.h/.cpp`, `LethesScene.h/.cpp`, `LethesHeaps.h/.cpp`, `LethesFields.h/.cpp`, `LethesHud.cpp`, `LethesHudWidget.h/.cpp` y `LethesCardWidget.cpp`. El paso nuevo del recorrido, `momento:<0-1>`, pone el reloj en ese punto del día que se ve: 0,1 es la mañana temprano, 0,45 la tarde y 0,8 la velada.
+
+**Qué mirar:**
+1. **Las capturas `ui_02_momento_0.1.png`… del recorrido** (en `game\Saved\Capturas\`): la mañana, la tarde y la velada **del mismo día**, desde la croa. Las cabañas deben tener menos capa por la mañana que por la tarde. Si ese día se trae leña, el montón de detrás de cada cabaña debe ser más pequeño por la mañana. Si no se ve diferencia, repite con `dias:4`.
+2. **En el registro**, la línea `Lethes DIA: dia N fase F: lena X (alba A, final B), piedra …` al empezar cada franja: X debe ir de A (fase 0, mañana temprano) a B (fase 3, la noche). Si en la fase 0 sale ya B, no funciona: copia las cuatro líneas de ese día.
+3. **El día 0, jugando a ×1** (`primera.ps1 -Portatil -SoloJugar`, sin recorrido): con la tarjeta de las cabañas abierta, el sol y la gente se mueven por la mañana. Al empezar la tarde la gente llega a la croa y el reloj espera: el sol se para, pero la gente sigue con sus gestos, sale humo y la pausa se enciende junto a ×1. Al decidir la última cabaña, el día sigue.
+4. **Un robo a ×3.** Arranca con `primera.ps1 -Portatil -SoloJugar -Pruebas`, sin recorrido: con `-Recorrido` el reloj no para por nada. Decide las tarjetas del día 0 («Dejarles elegir» y lo que proponga «lo que harán»). Después, en la línea de órdenes del panel Zonas (N), escribe `robo-forzado 7` y pulsa ×3. Qué mirar: las huellas salen de noche, no por la mañana. Al final de ese día el reloj se pone en pausa con el robo en el registro (`galsim: el reloj para al final del dia …`). Pulsar ×3 sigue, y ese día no vuelve a parar.
+
+**Si no compila** (no se ha podido compilar en la nube; la lógica pura sí se prueba, en la prueba `unreal_reloj_dia` de ctest): copia el primer `error C…` y el archivo. Lo más probable está en `LethesDayShow.cpp` (es nuevo) o en `TArray::Append(puntero, n)` de `LethesFields.cpp`.
+
+**Lo que no se arregla aquí:** las altas y las bajas siguen saliendo al alba (quien muere por la tarde ya no está por la mañana). La casa que entra a dormir en su cabaña humea ya desde el alba. El parte y los avisos del día se leen desde el alba, aunque cuenten lo que pasa al final del día. Todo eso está en `qa/unreal-sincronia.md` §4.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
