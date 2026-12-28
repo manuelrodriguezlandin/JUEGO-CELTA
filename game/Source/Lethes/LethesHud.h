@@ -21,6 +21,7 @@
 
 #include "LethesHud.generated.h"
 
+class ULethesCardWidget;
 class ULethesHudWidget;
 class ULethesLifeWidget;
 class ULethesMapWidget;
@@ -67,6 +68,10 @@ public:
 	void CloseSites(bool bGoOn);
 	bool HasSites() const;
 
+	// ADR 0099: the decision card of that source (and subject) on the right, if the core has one; false: none (then
+	// the old way). The panels of the gestor open the card where they used to compose a command that has one.
+	bool OpenCard(EGalSimCardSource Source, int32 Subject = 0);
+
 	// The zones on the ground while the panel of zones is open: the camera up to see them all, and the site chosen.
 	void LookAtZones();
 	void ChooseZone(int32 Site) { ZoneSite = Site; }
@@ -91,6 +96,8 @@ private:
 	void ToggleMap(); // M in Una vida, or "Ir a..." of the wheel
 	void TickSites(const FGalSimSnapshotPtr& Snapshot);
 	int32 SiteAt(const FVector2D& Mouse) const;
+	int32 ActiveSiteHouse() const { return SiteHouse != 0 ? SiteHouse : CardSiteHouse; }
+	void LookOverSites();
 	void TickZones(const FGalSimSnapshotPtr& Snapshot);
 	int32 ZoneAt(const FVector2D& Mouse) const;
 	void GiveSite(int32 Site);
@@ -105,6 +112,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ULethesLifeWidget> Life;
+
+	// ADR 0099: the decision cards and «Lo que toca» (El comun).
+	UPROPERTY()
+	TObjectPtr<ULethesCardWidget> Cards;
 
 	UPROPERTY()
 	TObjectPtr<ULethesMapWidget> Map;
@@ -125,6 +136,8 @@ private:
 	int32 ZoneSite = -1;         // the site chosen on the ground, by code
 
 	int32 SiteHouse = 0;         // the house whose site is being chosen; 0 the screen is closed
+	int32 CardSiteHouse = 0;     // ADR 0099: the house of the open card of a hut: its stakes lit, a click gives one
+	int32 CardSitesLooked = -1;  // the day the camera went up over the stakes of a card (once a day)
 	int32 HoverSite = 0;
 	int32 TourSite = 0;          // the site under the cursor in a tour
 	int32 SitesOpenedDay = -1;   // the day it opened by itself: once a day

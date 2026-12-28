@@ -233,6 +233,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	FGalSimSitesView GetSites() const;
 
+	// ADR 0099: the decision cards of the day shown (the queue in the core's order, the open one first) and «Lo que
+	// toca», with the text's words. Empty in Una vida.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	FGalSimCardsView GetCards() const;
+
+	// Chooses option Option (0-based) of the card Key: the worker runs it with galsim_game_choose, the core's own
+	// command for that button (the same path as SendCommand); the answer comes in GetAnswers and the queue changes in
+	// the next snapshot. A key no longer on the queue, a grey button or a refused command do nothing and say why.
+	UFUNCTION(BlueprintCallable, Category = "GalSim")
+	void ChooseCard(int64 Key, int32 Option);
+
+	// A card of the day shown stops the time (0078, ADR 0099): the clock waits, whatever the speed, until it is
+	// decided. Never in Una vida, nor with -LethesSinParar (primera.ps1 -Recorrido and the measures run alone).
+	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
+	bool IsHeldByCard() const { return bHeldByCard; }
+
 	// The sheet of the snapshot shown; false while it has not come yet (or it is not watched).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
 	bool GetSheet(EGalSimSheet Kind, int32 Id, FGalSimSheet& OutSheet) const;
@@ -269,6 +285,8 @@ private:
 	bool bInitialized = false;
 	bool bLifeMode = false;
 	bool bLed = false;
+	bool bHeldByCard = false;    // ADR 0099: set in Tick from the snapshot shown
+	bool bCardsRunAlone = false; // -LethesSinParar
 	EGalSimSpeed SpeedMode = EGalSimSpeed::Normal;
 	EGalSimSpeed SpeedBeforePause = EGalSimSpeed::Normal;
 	int32 StopsSeen = 0;

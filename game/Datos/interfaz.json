@@ -123,6 +123,8 @@
   "tarjeta_corre": "corre",
   "siguiente": "Siguiente",
   "y_mas": "y {0} más",
+  "tarjeta_paso": "{0} de {1}",
+  "decidir": "Decidir",
   "ir_alli": "Ir allí",
   "entendido": "Entendido"
  },

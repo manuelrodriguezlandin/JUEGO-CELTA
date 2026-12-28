@@ -893,7 +893,7 @@ UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", 
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
                      "casilla_", "tarjeta_", "cola_", "toca_", "resalta_", "porque_")
 UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
-              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp")
+              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp", "LethesCardWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
 
@@ -944,7 +944,8 @@ def check_ui_code() -> None:
     for family, states in families.items():
         normal, off, pressed = states.get("normal", {}), states.get("apagado", {}), states.get("pulsado", {})
         on_color = (normal.get("color_texto") or normal.get("color_icono") or "").lstrip("#")
-        off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#")
+        # A family without «apagado» (boton_como) is never off: its row gives the colour on twice.
+        off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#") or on_color
         shift = pressed.get("desplazar_texto") or [0, 0]
         want = (on_color, off_color, str(normal.get("relleno") or 0), str(shift[0]), str(shift[1]))
         if family not in rows and all(p.get("pendiente_cpp") for p in states.values()):
@@ -976,7 +977,7 @@ def check_ui_code() -> None:
         source = path.read_text(encoding="utf-8")
         for literal in re.findall(r'TEXT\("([\w-]+)"\)', source):
             if literal.startswith(UI_PIECE_PREFIXES) and literal not in table and literal not in families and \
-                    literal not in doc.get("paleta", {}):
+                    literal not in doc.get("paleta", {}) and literal not in labels:  # «tarjeta_parado» is a label
                 problem(f"{name}: la pieza {literal} no está en el kit (LethesUi.cpp, manifiesto de la interfaz)")
         asked.update(re.findall(r'Label(?:String)?\(TEXT\("([\w-]+)"\)\)', source))
         # Labels named through a helper: Button(<family>, <label>...), Item(<label>...), and the lists of keys.

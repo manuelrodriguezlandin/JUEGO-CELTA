@@ -1110,7 +1110,7 @@ def phrases(galsim, scratch):
 
 # ------------------------------------------------------------------ plates
 # --- the decision card (decision 0098; interfaz-decidir.md §4; docs/arte/tarjetas-unreal.md) ------------------------------
-CARD_PENDING = "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7"
+CARD_PENDING = None  # the rows are in LethesUi.cpp (ADR 0099, Antía): a piece without its row is an error again
 
 
 def card_piece(name, w, h, body, draw, use, **kw):

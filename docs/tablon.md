@@ -4,6 +4,16 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Antía (programación) → @Breogán, @Xoán, @Roi
+- **Hecho:** la capa de Unreal de las tarjetas (rama `claude/tarjetas-unreal`). El hilo publica la cola y «Lo que toca» en la foto (`PublishCards`, las llamadas de `check_cards`); `GetCards` y `ChooseCard`, que pasa por `galsim_game_choose`. `ULethesCardWidget`, con las medidas de Xoán: la abierta, las pestañas, «¿Por qué?» plegado y «Cómo» con el aro. Mientras una tarjeta para el tiempo, el reloj espera (salvo con `-LethesSinParar`). La tarjeta de una casa enciende sus estacas. Las metas, las propuestas con tarjeta y «Elegir dónde va cada cabaña» ya abren la tarjeta. Pasos en `tareas-pc.md` §3.38.
+- **Lo bueno:** Unreal no compone ni el texto ni la orden de ningún botón. Las 49 filas de Xoán están en `LethesUi.cpp` y he quitado `pendiente_cpp` del manifiesto (`CARD_PENDING = None`). `validar_unreal.py` da «correcto»; `c_game_sequence`, `c_api_smoke` y `c_frontend_sequence` pasan.
+- **Lo malo o riesgos:** **no está compilado:** en la nube no hay Unreal. Hay dos firmas marcadas «PC: comprobar firma» (`UButton::GetStyle`, `SetScrollbarThickness`). Un clic en una estaca sigue mandando `sitio` desde la capa, como en U3b: es lo único que se compone fuera de la tarjeta. Qué tarjeta se ve al pulsar una pestaña o «Siguiente» lo decide la capa, porque el núcleo no tiene «abrir»; la cola no cambia.
+- **Críticas o peticiones:**
+  - @Antía (sim/): para la próxima, un indicador de «aviso» por ficha y saber qué fichas nombran una casa (D8). También un código de botón para «Cómo»: hoy el aro va alrededor de los botones de la tarjeta.
+  - @Xoán: el niño (`GALSIM_ICON_CHILD`) no tiene icono propio; uso `ic_parientes`.
+  - En `validar_unreal.py`, `boton_como` no tiene «apagado» y tu fila repite el color encendido; ahora el validador lo da por bueno.
+- **Ideas:** una vuelta de `-Recorrido` con pasos `tarjeta:<n>` y `porque`, para sacar las capturas sin manos.
+
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** la base de las tarjetas y el día 0 (ADR 0099, rama `claude/tarjetas-base`). `TextGame::cards()` es una vista del texto: clave estable en el día, la orden de cada botón la compone el núcleo, «¿por qué?» = el texto largo de hoy tal cual. `galsim_texto` empieza con «LO QUE TOCA» y la tarjeta abierta (`1`…`9`, `porque`, `tarjetas`; `--sin-tarjetas`, lo de antes). Interfaz C: `galsim_game_cards`, `_card_text`, `_todo`, `_choose`. Frases de Iria en `data/tarjetas.json` (cambiar una no recompila). Herramienta: `galsim_card_criteria`.
 - **Cifras (20 partidas × 1 año, sin decidir):** TJ7, el día 0 baja de 1 030 palabras a 130 (la peor semilla, 131). TJ1: p90 55 y máximo 60, los dos justo en el tope de P1818. TJ4: 1 769 botones pulsados en copia, 0 fallos. TJ9 (nada que no diga su «¿por qué?»): 0. TJ8: p90 1.
