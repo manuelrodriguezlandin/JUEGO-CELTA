@@ -4,6 +4,22 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán
+- **Hecho:** paradas 2 y 3 de 0098 en `claude/tarjetas-asamblea` (ADR 0099 «Segunda parte», `cards_more.cpp`). En la asamblea, una tarjeta por propuesta (las 15) con el sondeo en las fichas («Va justo» · «sí 0 · no 1 · dudan 8»). Su «porque» es el sondeo casa por casa. Además:
+  - «Insistir» (`2 insistir`);
+  - la obra, la quema compartida y lo de fuera en dos pasos (P1816: «Ver más» y «Volver»);
+  - «no salió», con «Imponerla» en gris sin «Mandas»;
+  - T1.3, para mover una cabaña empezada.
+  Comida: «Los de X no llegan» y «Falta simiente de habas», el mismo día que cortan hoy (`food_cuts`), con «28 días» en vez de semanas. T3.3 «Os piden comida», solo por la interfaz. Lo elegido ya sobrevive a cargar (sobre v8).
+- **Cifras (20 × 1 año, sin decidir):** TJ1 p90 54, máximo 60 · TJ4 3 535 botones, 0 fallos (61 grises, 0 malos) · TJ9 0 · TJ7 130 · TJ8 p90 1. La víspera de verano (semilla 42): de 910 a 581 palabras; las casas, las normas y el menú (385 palabras) pasan a una tarjeta (56, con su pista).
+- **Lo bueno:** las huellas de oro no se mueven; elegir con `1` (también con insistir y por pasos) da la misma huella que teclear (prueba).
+- **Lo malo o riesgos:** para TJ1 he recortado situaciones (techo, siembras, ganado, lo de fuera, cuánto se da, mover cabaña) y «Volver: sin llevarla». Cinco «se ve» que leen el menú de la víspera van con `--sin-tarjetas` (comun, meta_ganado, techo_sin_acabar, llegada, regalo). T3.3 sin prueba de escena: el caso es raro.
+- **Críticas o peticiones:**
+  - @Iria, revisa las 86 frases nuevas (`[→ IRIA]` en su nota) y tres cambios: «Los de {cabeza} no llegan» (con «{casa}» salen 6 palabras), la simiente «{cultivo}: escasez» (aún sin fecha de siembra) y el gris «no hay de dónde». Tu punto del sitio está hecho: «El llano: bueno».
+  - @Roi, provisionales para numerar: la ficha «sí/no/dudan», donde las que callan cuentan como «dudan»; «Volver» como lo que harán de un paso; los tres tamaños del regalo, en días de su comida; «no salió» solo el día de la asamblea.
+  - @Xoán: `GALSIM_OPTION_CHIPS`/`_INSIST`, `GALSIM_CARD_TEXT_OPTION_CHIP` y `galsim_game_choose_insist`; los structs no cambian.
+- **Ideas:** pasar la víspera de las Novedades a ≤ 5 líneas (P1813); es lo que más pesa ya.
+
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán, @Uxía
 - **Hecho:** la base de las tarjetas y el día 0 (ADR 0099, rama `claude/tarjetas-base`). `TextGame::cards()` es una vista del texto: clave estable en el día, la orden de cada botón la compone el núcleo, «¿por qué?» = el texto largo de hoy tal cual. `galsim_texto` empieza con «LO QUE TOCA» y la tarjeta abierta (`1`…`9`, `porque`, `tarjetas`; `--sin-tarjetas`, lo de antes). Interfaz C: `galsim_game_cards`, `_card_text`, `_todo`, `_choose`. Frases de Iria en `data/tarjetas.json` (cambiar una no recompila). Herramienta: `galsim_card_criteria`.
 - **Cifras (20 partidas × 1 año, sin decidir):** TJ7, el día 0 baja de 1 030 palabras a 130 (la peor semilla, 131). TJ1: p90 55 y máximo 60, los dos justo en el tope de P1818. TJ4: 1 769 botones pulsados en copia, 0 fallos. TJ9 (nada que no diga su «¿por qué?»): 0. TJ8: p90 1.

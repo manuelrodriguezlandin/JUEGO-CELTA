@@ -272,10 +272,12 @@ void TextGame::add_step_cards(std::vector<Card>& out, const Proposal& p, const C
             const FoodSystem::GiveOutPlan plan =
                 food_->give_out_plan(world_, castro_, outside_code::kGift, neighbour, outside_value::basket(good, kg), tomorrow);
             if (const std::string nobody = give_out_nobody(plan); !nobody.empty()) {
+                // In grey, short (TJ1); the sentence of the probe, with its kilos, goes to its «¿Por qué?» (TJ9).
                 ch.option.possible = false;
                 ch.option.reason = card_reason::kNobodySpare;
-                ch.option.why_not = nobody;
-                if (!ch.option.why_not.empty() && ch.option.why_not.back() == '.') ch.option.why_not.pop_back();
+                ch.option.why_not = card_phrase(card_phrase::kGiftNobody);
+                ch.option.command.clear();
+                why += "\n" + ch.option.verb + ": " + nobody + "\n";
                 c.options.push_back(std::move(ch.option));
                 continue;
             }

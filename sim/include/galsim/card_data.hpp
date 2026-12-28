@@ -189,6 +189,7 @@ enum : std::uint8_t {
     kMoveOther,
     kMoveOtherThen,
     kMoveIfNot,
+    kGiftNobody,
     kCount
 };
 }  // namespace card_phrase
@@ -359,6 +360,7 @@ inline constexpr std::array<std::string_view, card_phrase::kCount> kCardPhraseId
     "mover_otro",
     "mover_otro_que",
     "mover_si_no",
+    "cuanto_nadie",
 };
 
 struct CardProposalOption {

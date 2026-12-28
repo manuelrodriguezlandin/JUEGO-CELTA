@@ -1159,6 +1159,13 @@
       "nota": "Iria T1.3"
     },
     {
+      "id": "cuanto_nadie",
+      "tipo": "frase",
+      "texto": "no hay de dónde",
+      "certeza": "equilibrio",
+      "nota": "T2.5c en gris: «Nadie puede poner … : no hay de dónde» (outside_text.cpp), corto por TJ1; la frase entera va en su «¿por qué?». Antía, [→ IRIA]"
+    },
+    {
       "id": "tarjeta_techo",
       "tipo": "propuesta",
       "propuesta": "techo",

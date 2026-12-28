@@ -4217,6 +4217,7 @@ CARD_PHRASES = (  # twin of kCardPhraseIds in sim/include/galsim/card_data.hpp (
     "mover_otro",
     "mover_otro_que",
     "mover_si_no",
+    "cuanto_nadie",
 )
 CARD_WORD = re.compile(r"[\wÀ-ÿ\d][\wÀ-ÿ\d'’\-–]*")  # as tools/render/interfaz_kit/decidir.py
 
