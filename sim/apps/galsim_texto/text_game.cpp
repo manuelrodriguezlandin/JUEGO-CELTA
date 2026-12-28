@@ -1308,6 +1308,11 @@ void TextGame::report(std::ostream& final_out) {
                     keep_last();
                     break;
                 }
+                if (e.value == death_cause::kHunger && p.home == castro_) {
+                    lines.push_back(when + hunger_death_line(e, age));  // P1861: with its chain of causes
+                    keep_last();
+                    break;
+                }
                 std::string line = when + "muere " + name_of(e.subject) + ", " + age + ", en " + settlement_name(p.home);
                 if (e.value == death_cause::kChildbirth) {
                     line += ", al dar a luz";
@@ -1382,9 +1387,26 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kHarvest: {
                 // One line per harvest day and group of crops, without kilos (§3.7).
                 const std::string line = when + crop_group(e.object) + " en " + settlement_name(castro_) + ".";
-                if (std::find(lines.begin(), lines.end(), line) == lines.end()) lines.push_back(line);
+                if (std::find(lines.begin(), lines.end(), line) == lines.end()) {
+                    lines.push_back(line);
+                    // P1862: the winter harvest after a bad year closes it in «Lo importante» (block 1).
+                    if (e.object == food_code::kSpelt || e.object == food_code::kBarley) {
+                        if (const std::string year = year_end_line(e.day); !year.empty()) {
+                            tag_from(lines_before, news_info(e));
+                            lines.push_back(when + year);
+                            tag_from(lines.size() - 1, NewsInfo{1});
+                            keep_last();
+                        }
+                    }
+                }
                 break;
             }
+            case event_kind::kHungerHouse:  // P1861
+                if (const std::string line = hunger_house_line(e); !line.empty()) lines.push_back(when + line);
+                break;
+            case event_kind::kWeddingPostponed:  // P1861
+                if (const std::string line = wedding_put_off_line(e); !line.empty()) lines.push_back(when + line);
+                break;
             case event_kind::kFoodShortage:
                 if (static_cast<SettlementId>(e.object) != castro_) break;
                 // P1535: the house's caution, never «no llega» against the larder's rule ([→ IRIA]).
@@ -2342,6 +2364,8 @@ void TextGame::show_food(std::ostream& out) const {
     // P1200: the days of the food without the acorns (they have their own line).
     const auto days = [](const HouseFood* h) { return h->need_day > 0 ? (h->food + h->reserve) / h->need_day : 0; };
     std::stable_sort(order.begin(), order.end(), [&](const HouseFood* a, const HouseFood* b) { return days(a) < days(b); });
+    // P1860 (economia.md §20.4): from the harvest of a poor or bad year to the next, its cause.
+    if (const std::string year = bad_year_line(); !year.empty()) out << year << "\n";
     // Calidad 0082 (P1292): with the larder on, the header says what the
     // larder says, «hasta cuándo llega»; the days in a range only without it.
     if (!larder_header(out)) {

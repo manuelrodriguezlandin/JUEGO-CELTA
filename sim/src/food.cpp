@@ -128,6 +128,8 @@ constexpr Slot<FP> kFoodParameters[] = {
     fslot<FP>("trabajo_racion_corta", "factor", &FP::work_short_ration, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("racion_corta", "proporcion", &FP::short_ration, Fixed::lit(0), Fixed::lit(1)),
     fslot<FP>("mortalidad_hambre_k", "factor", &FP::hunger_mortality_k, Fixed::lit(0), Fixed::lit(20)),
+    fslot<FP>("mortalidad_hambre_baja_k", "factor", &FP::hunger_mortality_low_k, Fixed::lit(0), Fixed::lit(20)),
+    fslot<FP>("mortalidad_hambre_media_k", "factor", &FP::hunger_mortality_mid_k, Fixed::lit(0), Fixed::lit(20)),
     islot<FP>("edad_hambre_nino", "anios", &FP::hunger_child_age, 0, 18),
     islot<FP>("edad_hambre_mayor", "anios", &FP::hunger_elder_age, 30, 120),
     fslot<FP>("racion_propia", "proporcion", &FP::own_ration, Fixed::lit(0.5), Fixed::lit(1)),
@@ -267,6 +269,7 @@ constexpr Slot<CP> kClimateParameters[] = {
     dslot<CP>("fecha_inicio_anio", &CP::year_start_day),
     fslot<CP>("umbral_escasez", "proporcion", &CP::scarce_threshold, Fixed::lit(0), Fixed::lit(1)),
     fslot<CP>("umbral_anio_malo", "proporcion", &CP::bad_threshold, Fixed::lit(0), Fixed::lit(1)),
+    fslot<CP>("anio_terrible_prob", "probabilidad", &CP::terrible_prob, Fixed::lit(0), Fixed::lit(0.1)),
     fslot<CP>("persistencia_lluvia", "probabilidad", &CP::rain_persistence, Fixed::lit(0), Fixed::lit(0.95)),
     fslot<CP>("lluvia_anio_lluvioso", "factor", &CP::rain_wet_year, Fixed::lit(0), Fixed::lit(3)),
     fslot<CP>("lluvia_suceso_humedo", "factor", &CP::rain_wet_event, Fixed::lit(0), Fixed::lit(3)),
@@ -413,6 +416,9 @@ std::string parse_food(const json::Value& document, FoodData& data) {
     }
     if (!(p.hunger_low_days <= p.hunger_mid_days && p.hunger_mid_days <= p.hunger_long_days)) {
         return "comida: hambre_baja_dias <= hambre_media_dias <= hambre_larga_dias";
+    }
+    if (!(p.hunger_mortality_low_k <= p.hunger_mortality_mid_k && p.hunger_mortality_mid_k <= p.hunger_mortality_k)) {
+        return "comida: mortalidad_hambre_baja_k <= mortalidad_hambre_media_k <= mortalidad_hambre_k";
     }
     if (p.own_ration_min > p.own_ration) return "comida: racion_propia_minima > racion_propia";
     if (!(p.need_spare <= p.need_green && p.need_green <= p.need_amber && p.need_amber <= p.need_red)) {
@@ -691,6 +697,7 @@ constexpr std::uint64_t kPurposeStormHouse = 3;  // (house, year)
 constexpr std::uint64_t kPurposeNoise = 4;     // (house, year * kCrops + crop)
 constexpr std::uint64_t kPurposeInitial = 5;   // (house, 0)
 constexpr std::uint64_t kPurposeHunger = 6;    // (person, day)
+constexpr std::uint64_t kPurposeTerrible = 7;  // (year, 0): P1856, the cold and rainy year
 
 std::uint64_t stream_key(std::uint64_t purpose, std::uint64_t a, std::uint64_t b) {
     return hash_mix(hash_mix(hash_mix(kHashSeed, kFoodStreamTag | purpose), a), b);
@@ -1150,6 +1157,12 @@ void FoodSystem::draw_year(World& world, std::int32_t year) {
     Fixed total;
     for (const Fixed w : weight) total += w;
 
+    // P1856 (0016 §2): a rare cold and rainy year, drawn apart (its own stream, so that no other
+    // year changes), by the way of the forced year: late frost and rain in the harvest, under
+    // umbral_anio_malo. Never on a year a test forces.
+    const bool terrible = forced_year_ == kAnyYear && forced_events_ == 0 && terrible_draw(world, year);
+    const std::uint32_t terrible_events = terrible ? (1U << kLateFrost) | (1U << kHarvestRain) : 0U;
+    const std::uint8_t wanted = terrible ? kBadYear : forced_year_;
     YearWeather w;
     for (std::uint32_t attempt = 0; attempt < 4096; ++attempt) {
         Rng rng = world.stream(stream_key(kPurposeWeather, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)),
@@ -1168,7 +1181,7 @@ void FoodSystem::draw_year(World& world, std::int32_t year) {
         set(kHarvestRain, wet_event);
         set(kDrySummer, w.wet ? c.p_dry_wet : c.p_dry_normal);
         set(kLateRain, wet_event);
-        w.events |= forced_events_ & ~(1U << kStorm);
+        w.events |= (forced_events_ | terrible_events) & ~(1U << kStorm);
         Fixed joint;
         for (std::size_t crop = 0; crop < kCrops; ++crop) {
             Fixed m = Fixed::one();
@@ -1179,12 +1192,66 @@ void FoodSystem::draw_year(World& world, std::int32_t year) {
         }
         w.joint = total > Fixed::zero() ? joint / total : Fixed::one();
         w.year_class = w.joint < c.bad_threshold ? kBadYear : w.joint < c.scarce_threshold ? kScarceYear : kNormalYear;
-        if (forced_year_ == kAnyYear || w.year_class == forced_year_) break;
+        if (wanted == kAnyYear || w.year_class == wanted) break;
     }
     weather_ = w;
     has_weather_ = true;
+    if (w.year_class != kNormalYear) {
+        world.record_event(event_kind::kYearClass, 0, w.year_class, event_kind::year_class_value(year, w.events, terrible));
+    }
     forced_year_ = kAnyYear;
     forced_events_ = 0;
+}
+
+bool FoodSystem::terrible_draw(const World& world, std::int32_t year) const {
+    const Fixed prob = data_.climate.terrible_prob;
+    if (prob <= Fixed::zero()) return false;
+    return world.stream(stream_key(kPurposeTerrible, static_cast<std::uint64_t>(static_cast<std::int64_t>(year)), 0)).chance(prob);
+}
+
+bool FoodSystem::terrible_year(const World& world) const {
+    return has_weather_ && weather_.year_class == kBadYear && weather_.has(kLateFrost) && weather_.has(kHarvestRain) &&
+           terrible_draw(world, weather_.year);
+}
+
+FoodSystem::YearLoss FoodSystem::year_loss(std::uint32_t events) const {
+    const FoodParams& p = data_.params;
+    // The default mix of draw_year without the assembly (60 % spelt, 76 % millets, 24 % beans).
+    std::array<Fixed, kCrops> weight{};
+    weight[kSpelt] = p.winter_area_per_person * Fixed::lit(0.6);
+    weight[kBarley] = p.winter_area_per_person * Fixed::lit(0.4);
+    weight[kMillet] = p.spring_area_per_person * Fixed::lit(0.76) * p.millet_share;
+    weight[kFoxtail] = p.spring_area_per_person * Fixed::lit(0.76) * (Fixed::one() - p.millet_share);
+    weight[kBean] = p.spring_area_per_person * Fixed::lit(0.24);
+    YearLoss out;
+    Fixed most;
+    for (std::size_t crop = 0; crop < kCrops; ++crop) {
+        Fixed m = Fixed::one();
+        Fixed worst = Fixed::one();
+        std::size_t worst_event = kEvents;
+        for (std::size_t e = 0; e < kStorm; ++e) {
+            if (((events >> e) & 1U) == 0) continue;
+            m = m * data_.response[crop][e];
+            if (data_.response[crop][e] < worst) {
+                worst = data_.response[crop][e];
+                worst_event = e;
+            }
+        }
+        const Fixed lost = weight[crop] * (Fixed::one() - m);
+        if (lost > most) {
+            most = lost;
+            out = YearLoss{crop, m, worst_event};
+        }
+    }
+    return out;
+}
+
+Fixed FoodSystem::hunger_k(std::int32_t counter) const noexcept {
+    const FoodParams& p = data_.params;
+    if (counter >= p.hunger_long_days) return p.hunger_mortality_k;
+    if (counter >= p.hunger_mid_days) return p.hunger_mortality_mid_k;
+    if (counter >= p.hunger_low_days) return p.hunger_mortality_low_k;
+    return Fixed::zero();
 }
 
 std::int64_t FoodSystem::units_x100(const World& world, PersonId id, std::int64_t day) const {
@@ -3153,6 +3220,7 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
         // Hunger and its deaths (P106, with the ration of each one, P374), then
         // the split of the totals by units.
         if (ate_.size() < all.size()) ate_.resize(all.size(), 100);
+        std::int32_t hunger_after = 0;
         for (std::size_t i = 0; i < members.size(); ++i) {
             const PersonId id = members[i];
             const Fixed e = eats[i];
@@ -3165,18 +3233,26 @@ void FoodSystem::process(World& world, CastroFood& castro, std::vector<PersonId>
             const Fixed own = r * e;
             Share& s = share(id);
             s.hunger = hungry ? s.hunger + 1 : std::max(0, s.hunger - 1);
+            hunger_after = std::max(hunger_after, s.hunger);
             s.ration_pct = static_cast<std::int32_t>(mul(100, own + Fixed::from_raw(1)));
             ate_[id - 1] = static_cast<std::uint8_t>(std::clamp<std::int64_t>(mul(100, own + Fixed::from_raw(1)), 0, 100));
             s.last_shortage = last_shortage;
             s.last_short_meal = last_short_meal;
             s.house = house;
-            if (s.hunger < p.hunger_long_days || demography_ == nullptr) continue;
+            // P1853 (economia.md §20.2): the background mortality x (1 + k x weight of the age), k by the
+            // stretch of the counter (low, middle, long); this adds the k x weight part.
+            const Fixed k = hunger_k(s.hunger);
+            if (k <= Fixed::zero() || demography_ == nullptr) continue;
             const std::int64_t age = People::age_years(all[id - 1], today);
             const Fixed q = demography_->params().annual_q(age);
-            const Fixed chance = q * p.hunger_mortality_k * data_.hunger_weight(age) / Fixed::from_int(kDaysPerYear);
+            const Fixed chance = q * k * data_.hunger_weight(age) / Fixed::from_int(kDaysPerYear);
             if (world.stream(stream_key(kPurposeHunger, id, static_cast<std::uint64_t>(today))).chance(chance)) {
                 deaths.push_back(id);
             }
+        }
+        // P1861: the house reaches the middle or the long hunger (nobody of it was there before).
+        for (const auto& [days, stretch] : {std::pair{p.hunger_mid_days, 2}, std::pair{p.hunger_long_days, 3}}) {
+            if (hunger_after >= days && max_hunger < days) world.record_event(event_kind::kHungerHouse, house, sid, stretch);
         }
         const auto put = [&](auto field_of) {
             const std::int64_t total = field_of(t);

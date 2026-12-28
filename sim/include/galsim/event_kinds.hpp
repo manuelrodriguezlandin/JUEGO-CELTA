@@ -490,6 +490,33 @@ inline constexpr std::uint32_t kOrphanArrives = 164;
 // host, value = arrival_value::provision (number, days of food, seed, full).
 inline constexpr std::uint32_t kArrivalProvision = 165;
 inline constexpr std::uint32_t kLastArrivalEvent = 169;
+// 180-184: the danger of 0016 (economia.md §20, P1853-P1862; 170-179 left free).
+// kWeddingPostponed (P1855): the demography puts off a union because a house
+// does not reach the harvest: subject = the woman, object = the man, value =
+// the house that has nothing (its id, FoodSystem::house_short).
+inline constexpr std::uint32_t kWeddingPostponed = 180;
+// kYearClass (P1860): an agricultural year drawn scarce or bad (the food, on its
+// 1 October or when it is switched on; a normal one leaves no event): subject = 0,
+// object = food_code::kScarceYear or kBadYear, value = year_class_value (the
+// astronomical year of its 1 October, the weather events, «terrible», P1856).
+inline constexpr std::uint32_t kYearClass = 181;
+// kHungerHouse (P1861): someone of a house reaches the middle (21 days) or the
+// long hunger (42) and nobody of it was there before (the food, after the day's
+// meal): subject = the house (household id), object = the settlement, value =
+// 2 (middle) or 3 (long).
+inline constexpr std::uint32_t kHungerHouse = 182;
+inline constexpr std::uint32_t kLastDangerEvent = 184;
+
+// The value of kYearClass: bits 0-31 the year (two's complement), 32-39 the events, 40 terrible.
+constexpr std::int64_t year_class_value(std::int32_t year, std::uint32_t events, bool terrible) noexcept {
+    return static_cast<std::int64_t>(static_cast<std::uint32_t>(year)) | (static_cast<std::int64_t>(events & 0xFFU) << 32) |
+           (terrible ? std::int64_t{1} << 40 : 0);
+}
+constexpr std::int32_t year_class_year(std::int64_t v) noexcept {
+    return static_cast<std::int32_t>(static_cast<std::uint32_t>(v & 0xFFFFFFFF));
+}
+constexpr std::uint32_t year_class_events(std::int64_t v) noexcept { return static_cast<std::uint32_t>((v >> 32) & 0xFF); }
+constexpr bool year_class_terrible(std::int64_t v) noexcept { return ((v >> 40) & 1) != 0; }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.
 inline constexpr std::uint32_t kTestFirst = 0xFFFF0000U;

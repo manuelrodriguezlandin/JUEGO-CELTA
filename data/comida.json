@@ -444,13 +444,41 @@
       "nota": "Ración desde la que se rinde menos (P107)."
     },
     {
+      "id": "mortalidad_hambre_baja_k",
+      "tipo": "parametro",
+      "valor": 0.2,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "fuentes": [
+        "garnsey_1988"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1853: hambre baja (desde hambre_baja_dias), la mortalidad de fondo × (1 + k × peso_hambre). Horquilla 0–0,4 (Iria §20.9: una semana comiendo algo menos es escasez, no hambre mortal). PE3 no deja que la escasez pase de +15 %."
+    },
+    {
+      "id": "mortalidad_hambre_media_k",
+      "tipo": "parametro",
+      "valor": 1.5,
+      "unidad": "factor",
+      "certeza": "equilibrio",
+      "fuentes": [
+        "martin_garcia_2001"
+      ],
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1853: hambre media (desde hambre_media_dias), la mortalidad de fondo × (1 + k × peso_hambre). Horquilla 1–3; para PE4."
+    },
+    {
       "id": "mortalidad_hambre_k",
       "tipo": "parametro",
-      "valor": 1.6,
+      "valor": 4,
       "unidad": "factor",
       "certeza": "equilibrio",
       "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
-      "nota": "Con hambre larga, la mortalidad de fondo de cada persona se multiplica por 1 + k × el peso de su edad (registros peso_hambre). P106 revisada por Iria; k se ajusta hasta cumplir C2 y C3."
+      "nota": "Hambre larga (desde hambre_larga_dias): la mortalidad de fondo de cada persona se multiplica por 1 + k × el peso de su edad (registros peso_hambre). P1853 (economia.md §20): 1,6 → 4; horquilla 2,5–6 (Iria §20.9: más allá de 6, antes umbral_hambre a 0,85; hasta 8 solo con AVISO). Con las epidemias habrá que bajarlo (P1858). Se calibra con galsim_food_criteria --peligro (PE4).",
+      "fuentes": [
+        "martin_garcia_2001",
+        "garnsey_1988"
+      ]
     },
     {
       "id": "edad_hambre_nino",

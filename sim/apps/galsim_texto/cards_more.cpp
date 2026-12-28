@@ -481,7 +481,9 @@ void TextGame::add_food_cards(std::vector<Card>& out) const {
             } else {
                 c.situation = fill(card_phrase(card_phrase::kFoodSituation), {{"acaba", food_verdict_words(v)}});
             }
-            c.chips.push_back({card_icon::kFood, larder_state_lower(h->state[larder_code::kFood])});
+            // P1860: «por el año malo» beside the state when it comes of the harvest of a bad year.
+            c.chips.push_back({card_icon::kFood, larder_state_lower(h->state[larder_code::kFood]) +
+                                                     (bad_year_now() ? ", " + card_phrase(card_phrase::kFoodBadYear) : std::string())});
             c.chips.push_back({card_icon::kPeople, fill(card_phrase(card_phrase::kFoodPeople), {{"n", std::to_string(h->members.size())}})});
             const PersonId lender = food_->lend_suggestion(world_, castro_, hs, house);
             const std::int64_t days = kLendWeeks * 7;

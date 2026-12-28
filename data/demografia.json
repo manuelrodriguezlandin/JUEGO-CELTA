@@ -364,6 +364,46 @@
       "documento": "docs/historia/04-hierro-castreno/parentesco-y-parejas.md",
       "fuentes": ["decision_parentesco"],
       "nota": "Decisión del director (0018, punto 2): los hermanastros (un progenitor de ella y uno de él fueron pareja alguna vez, sin ser hermanos de sangre) pueden emparejarse, pero con menos probabilidad: se suman estos años a la diferencia de edad con la ideal, como con un hombre de otro asentamiento (penalizacion_pareja_otro_asentamiento). Valor de equilibrio sin fuente: en la partida de la fundación a 100 años las parejas de hermanastros bajan del 0,5 % al 0,1–0,2 %."
+    },
+    {
+      "id": "concepcion_hambre_falla",
+      "tipo": "parametro",
+      "valor": 0.5,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/economia.md",
+      "fuentes": ["martin_garcia_2001", "meuvret_1946"],
+      "nota": "P1854 (0016 §3, economia.md §20.2): el día en que una mujer quedaría embarazada, si su contador de hambre llega a hambre_baja_dias (comida.json), falla con esta probabilidad y se vuelve a intentar a los concepcion_hambre_espera días. Horquilla 0,3–0,8. Concepciones −15 % (−5 a −30 %) en la crisis; Ferrol 1769, nacimientos −10,5 %. El mecanismo (fisiología o conducta) es [DEBATIDO]: el fallo con reintento no elige (Iria §20.9)."
+    },
+    {
+      "id": "concepcion_hambre_espera",
+      "tipo": "parametro",
+      "valor": 30,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "fuentes": ["meuvret_1946"],
+      "nota": "P1854: días hasta el siguiente intento tras una concepción que no llega por el hambre (horquilla 15–60). El rebote sale solo: lo aplazado no se pierde."
+    },
+    {
+      "id": "boda_hambre_aplaza",
+      "tipo": "parametro",
+      "valor": 0.6,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "documento": "docs/diseno/economia.md",
+      "fuentes": ["martin_garcia_2001"],
+      "nota": "P1855 (0016 §3): el día en que la demografía casaría a dos personas, si la casa de cualquiera de los dos no llega a la siega (FoodSystem::reaches_harvest), la boda se aplaza con esta probabilidad boda_hambre_espera días; también las bodas con los vecinos. Horquilla 0,3–0,8. Bodas −25 % (−10 a −40 %); Ferrol 1769, −24 %. Que fuera por no tener con qué hacer la boda es [RECONSTRUCCIÓN] (Iria §20.9)."
+    },
+    {
+      "id": "boda_hambre_espera",
+      "tipo": "parametro",
+      "valor": 60,
+      "unidad": "dias",
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "fuentes": ["martin_garcia_2001"],
+      "nota": "P1855: días que se aplaza la boda (horquilla 30–120); el texto dice «para más adelante» (Iria §20.9)."
     }
   ]
 }

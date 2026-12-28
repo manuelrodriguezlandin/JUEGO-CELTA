@@ -212,7 +212,8 @@ TEST_CASE("Without the construction the founding keeps the hash it had before it
     // 0x46E1AFBDC5B80CE8 until P1629-P1630 (the day of a death: nothing «meanwhile», «cuidar» only with a child in charge).
     // 0x618CF2D3604144D6 until the data of the PC sources (0xC1CDA91CA532D779 on their branch, before P1629-P1630; the meat and milk by species, the hardness of carrying and herding, P1632-P1633; the shelter to the SSW, P1635; the lying-in by the women of the house, P1637).
     // 0x361C8D20CF57A809 until P1830 (the castro gathered in the croa the evening of each assembly; dominar-el-castro.md §2.1).
-    CHECK(setup.world->state_hash() == 0x2A5CFDFAFCE8B156ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
+    // 0x2A5CFDFAFCE8B156 until the danger of 0016 (economia.md §20, P1853-P1856: the hunger by stretches, the conception and the wedding put off, the «terrible» years, the events 181-182).
+    CHECK(setup.world->state_hash() == 0x61509F1AFA3DAE29ULL);  // 0x1F1BA01A80D36786 until calidad 0082 e (event 77, P1302)
 }
 
 TEST_CASE("Build orders 400-403 are applied, rejected or declined with a reason") {

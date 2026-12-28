@@ -162,6 +162,18 @@
       "nota": "Año malo por debajo de esto (P8, P105)."
     },
     {
+      "id": "anio_terrible_prob",
+      "tipo": "parametro",
+      "valor": 0.02,
+      "unidad": "probabilidad",
+      "certeza": "reconstruccion",
+      "fuentes": [
+        "martin_garcia_2001"
+      ],
+      "documento": "docs/historia/04-hierro-castreno/crisis-demograficas.md",
+      "nota": "P1856 (0016 §2): cada año agrícola, con esta probabilidad, un año frío y de lluvias (helada tardía y lluvia en la siega a la vez) y la cosecha conjunta bajo umbral_anio_malo. Una gran crisis o dos por siglo en la Galicia del s. XVIII (§2.3); horquilla 0,01–0,02 (Iria §20.9; hasta 0,03 solo si PE2 se queda corto, con AVISO). Sin fecha: los años fríos con fecha son del director de eventos."
+    },
+    {
       "id": "persistencia_lluvia",
       "tipo": "parametro",
       "unidad": "probabilidad",

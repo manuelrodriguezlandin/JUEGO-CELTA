@@ -134,8 +134,11 @@ DEMOGRAPHY_PARAMETERS = {
     "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
     "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia",
     "limite_diferencia_edad", "limite_diferencia_edad_viudos", "penalizacion_pareja_hermanastros",
+    # P1854, P1855 (economia.md §20.2): the conception and the wedding put off by hunger.
+    "concepcion_hambre_falla", "concepcion_hambre_espera", "boda_hambre_aplaza", "boda_hambre_espera",
 }
-PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias", "residencia_con_la_mujer"}
+PROBABILITY_PARAMETERS = {"muerte_por_parto", "segundas_nupcias", "residencia_con_la_mujer",
+                          "concepcion_hambre_falla", "boda_hambre_aplaza"}
 # Project content rule (CLAUDE.md): couples and reproduction only between adults.
 ADULT_AGE = 18
 ADULT_ONLY_PARAMETERS = {"edad_minima_union_mujer", "edad_minima_union_hombre"}
@@ -1144,7 +1147,8 @@ FOOD_PARAMETERS = {
     "hambre_media_dias": ("dias", 1, 365, "int"), "hambre_larga_dias": ("dias", 1, 365, "int"),
     "trabajo_hambre_baja": ("factor", 0, 1, "num"), "trabajo_hambre_media": ("factor", 0, 1, "num"),
     "trabajo_racion_corta": ("factor", 0, 1, "num"), "racion_corta": ("proporcion", 0, 1, "num"),
-    "mortalidad_hambre_k": ("factor", 0, 20, "num"), "edad_hambre_nino": ("anios", 0, 18, "int"),
+    "mortalidad_hambre_k": ("factor", 0, 20, "num"), "mortalidad_hambre_baja_k": ("factor", 0, 20, "num"),
+    "mortalidad_hambre_media_k": ("factor", 0, 20, "num"), "edad_hambre_nino": ("anios", 0, 18, "int"),
     "edad_hambre_mayor": ("anios", 30, 120, "int"), "racion_propia": ("proporcion", 0.5, 1, "num"),
     "racion_propia_minima": ("proporcion", 0.5, 1, "num"),
     "margen_escasez_semanas": ("semanas", 0, 26, "int"), "dias_entre_escaseces": ("dias", 1, 365, "int"),
@@ -1224,6 +1228,7 @@ CLIMATE_PARAMETERS = {
     "p_tormenta": ("probabilidad", 0, 1, "num"), "parte_parcelas_tormenta": ("probabilidad", 0, 1, "num"),
     "ruido_cultivo": ("desviacion", 0, 0.5, "num"), "fecha_inicio_anio": ("fecha", 0, 0, "fecha"),
     "umbral_escasez": ("proporcion", 0, 1, "num"), "umbral_anio_malo": ("proporcion", 0, 1, "num"),
+    "anio_terrible_prob": ("probabilidad", 0, 0.1, "num"),
     # The weather of each day (weather.hpp; contract §23).
     "persistencia_lluvia": ("probabilidad", 0, 0.95, "num"), "lluvia_anio_lluvioso": ("factor", 0, 3, "num"),
     "lluvia_suceso_humedo": ("factor", 0, 3, "num"), "lluvia_verano_seco": ("factor", 0, 1, "num"),
@@ -1328,6 +1333,9 @@ def check_food(rel, records: list, errors: list[str]) -> None:
     for low, high in (("bellota_inicial_minima", "bellota_inicial_maxima"),
                       ("ganado_inicial_minimo", "ganado_inicial_maximo"),
                       ("hambre_baja_dias", "hambre_media_dias"), ("hambre_media_dias", "hambre_larga_dias"),
+                      # P1853: the hunger kills more the longer it lasts.
+                      ("mortalidad_hambre_baja_k", "mortalidad_hambre_media_k"),
+                      ("mortalidad_hambre_media_k", "mortalidad_hambre_k"),
                       ("racion_propia_minima", "racion_propia"), ("fecha_leche_desde", "fecha_leche_hasta"),
                       ("fecha_escasez_desde", "fecha_escasez_hasta"),
                       # E3 (P1123): the need never rises with what a house has (E-M5).
@@ -4326,6 +4334,9 @@ CARD_PHRASES = (  # twin of kCardPhraseIds in sim/include/galsim/card_data.hpp (
     "campo_quitar_que",
     "campo_si_no",
     "novedades_mas",
+    "toca_anio_malo",
+    "toca_anio_malo_una",
+    "comida_anio_malo",
 )
 CARD_WORD = re.compile(r"[\wÀ-ÿ\d][\wÀ-ÿ\d'’\-–]*")  # as tools/render/interfaz_kit/decidir.py
 

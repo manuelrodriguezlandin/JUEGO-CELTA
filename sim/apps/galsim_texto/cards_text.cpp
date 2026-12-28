@@ -591,8 +591,24 @@ std::vector<TextGame::TodoItem> TextGame::todo() const {
         }
         return 0;
     };
-    // 1. A house the food does not reach the harvest (the same count as the header, P1535).
-    if (larder_ != nullptr && larder_->enabled_for(castro_)) {
+    // 1. A house the food does not reach the harvest (the same count as the header, P1535). P1860: in the
+    // year of a bad harvest, «Año malo: N casas no llegan a la siega», its «Cómo» the food card.
+    if (larder_ != nullptr && larder_->enabled_for(castro_) && bad_year_now()) {
+        std::size_t n = 0;
+        PersonId one = kNobody;
+        for (const LarderHouse& h : larder_->houses(castro_)) {
+            if (h.reaches_harvest() || h.members.empty()) continue;
+            ++n;
+            if (one == kNobody) one = house_head(h.members.front()) != kNobody ? house_head(h.members.front()) : h.house;
+        }
+        if (n == 1) {
+            items.push_back({card_icon::kFood, fill(card_phrase(card_phrase::kTodoBadYearOne), {{"casa", plain_name(one)}}),
+                             first_of(card_source::kFood, 0, true)});
+        } else if (n > 1) {
+            items.push_back({card_icon::kFood, fill(card_phrase(card_phrase::kTodoBadYear), {{"n", std::to_string(n)}}),
+                             first_of(card_source::kFood, 0, true)});
+        }
+    } else if (larder_ != nullptr && larder_->enabled_for(castro_)) {
         for (const LarderHouse& h : larder_->houses(castro_)) {
             if (h.reaches_harvest() || h.members.empty()) continue;
             const PersonId head = house_head(h.members.front());

@@ -86,7 +86,8 @@ inline constexpr std::uint8_t kWhyBed = 6;         // in bed or wounded
 inline constexpr std::uint8_t kWhyMourning = 7;    // in mourning (P854)
 inline constexpr std::uint8_t kWhyHouseLost = 8;   // someone of their house left by a wedding in the last year
 inline constexpr std::uint8_t kWhyLed = 9;         // the person led in Una vida (CF18-d)
-inline constexpr std::uint8_t kWhyCount = 10;
+inline constexpr std::uint8_t kWhyNoFood = 10;     // P1855: their house does not reach the harvest and it is put off
+inline constexpr std::uint8_t kWhyCount = 11;
 }  // namespace wedding_code
 
 // Packs of the event 60 value.

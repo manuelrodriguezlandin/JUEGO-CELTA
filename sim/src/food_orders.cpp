@@ -14,6 +14,7 @@
 #include <span>
 #include <vector>
 
+#include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/event_kinds.hpp"
@@ -56,6 +57,25 @@ bool FoodSystem::reaches_harvest(const World& world, SettlementId sid, const Hou
     const std::int64_t to_harvest = house.need_day * days - floor.kcal - floor.milk - floor.meat;
     const std::int64_t reach = days < min_days ? std::max<std::int64_t>(0, to_harvest) : std::max(to_harvest, house.need_day * min_days);
     return house.food + house.acorns >= reach;
+}
+
+bool FoodSystem::house_short(const World& world, PersonId person, PersonId* house) const {
+    const std::span<const Person> all = world.people().all();
+    if (person == kNobody || person > all.size() || agenda_ == nullptr) return false;
+    const SettlementId sid = all[person - 1].home;
+    if (!enabled_for(sid)) return false;
+    const std::int64_t today = world.days_elapsed();
+    const std::vector<PersonId> house_of = provisional_households(world, agenda_->data().params, demography_, today);
+    const PersonId h = person <= house_of.size() ? house_of[person - 1] : kNobody;
+    if (h == kNobody) return false;
+    std::vector<PersonId> members;
+    for (const PersonId id : world.people().living()) {
+        if (id <= house_of.size() && house_of[id - 1] == h && all[id - 1].home == sid) members.push_back(id);
+    }
+    if (members.empty()) return false;
+    const HouseFood food = group(world, members, today);
+    if (house != nullptr) *house = h;
+    return !reaches_harvest(world, sid, food);
 }
 
 std::int64_t FoodSystem::lend_can(const World& world, SettlementId sid, const HouseFood& a, const HouseFood& b, std::size_t crop) const {

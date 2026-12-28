@@ -2122,6 +2122,7 @@ std::string TextGame::cut_words(const TimeCut& c) const {
         case cut_code::kFoodLow: {
             // P1536, P1531 ([→ IRIA]): in «escasez» and it does not reach the harvest, with the order beside it.
             const auto house = static_cast<PersonId>(c.who);
+            if (c.detail == 3) return tidy_commas(hunger_cut_words(house));  // P1861: the long hunger
             const std::string hint = food_hint(house);
             return tidy_commas("la casa de " + head_name_mid(house_head(house)) + " está en escasez y no le llega la comida hasta " +
                                harvest_words(world_.days_elapsed()) + (hint.empty() ? std::string() : ": " + hint));

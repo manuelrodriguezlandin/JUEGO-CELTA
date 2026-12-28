@@ -1922,6 +1922,27 @@
       "nota": "Las Novedades plegadas a cinco en la víspera y en las paradas (0098, 65 a). Antía; [→ IRIA]"
     },
     {
+      "id": "toca_anio_malo",
+      "tipo": "frase",
+      "texto": "Año malo: {n} casas no llegan a la siega",
+      "certeza": "equilibrio",
+      "nota": "P1860 (economia.md §20.4, Iria §20.9): en «Lo que toca», desde la siega de un año malo hasta la siguiente, las casas que no llegan a la siega (LarderHouse::reaches_harvest). Su «Cómo» abre la tarjeta de comida."
+    },
+    {
+      "id": "toca_anio_malo_una",
+      "tipo": "frase",
+      "texto": "Año malo: los de {casa} no llegan a la siega",
+      "certeza": "equilibrio",
+      "nota": "P1860: lo mismo con una sola casa (como toca_comida). [→ IRIA]"
+    },
+    {
+      "id": "comida_anio_malo",
+      "tipo": "frase",
+      "texto": "por el año malo",
+      "certeza": "equilibrio",
+      "nota": "P1860 (Iria §20.9): junto al estado de la casa en la tarjeta de comida, si es por la siega del año malo."
+    },
+    {
       "id": "tarjeta_techo",
       "tipo": "propuesta",
       "propuesta": "techo",

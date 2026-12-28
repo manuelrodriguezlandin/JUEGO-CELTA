@@ -217,6 +217,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
             // The deaths of the castro are kept (block 1); of other castros, what changes.
             return valid(e.subject) && all[e.subject - 1].home == castro_ ? person(e.subject, 1) : person(e.subject, 3, news_group::kDeathAway);
         case event_kind::kUnion: return person(e.subject, 3, news_group::kUnion);
+        case event_kind::kWeddingPostponed: return person(e.subject, 4);  // P1861: what changes by itself, without cutting
+        case event_kind::kHungerHouse: return house(e.subject, 2);        // P1861: block 2, without cutting
         case event_kind::kMourning: return house(e.object, 1);  // P1549: with the death, never joined
         // ADR 0091 (P1569): who asks to stay is a decision with its order beside it (block 2,
         // never cutting the time); the orphan, the departures and the changes of house, the castro's news.

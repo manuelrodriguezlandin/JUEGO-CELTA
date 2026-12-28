@@ -205,7 +205,9 @@ struct FoodParams {
     Fixed work_short_ration;
     Fixed short_ration;
     // With long hunger, background mortality x (1 + k x the weight of the age).
-    Fixed hunger_mortality_k;
+    Fixed hunger_mortality_k;      // long hunger (mortalidad_hambre_k)
+    Fixed hunger_mortality_low_k;  // P1853: low hunger (mortalidad_hambre_baja_k)
+    Fixed hunger_mortality_mid_k;  // P1853: middle hunger (mortalidad_hambre_media_k)
     std::int32_t hunger_child_age = 5;
     std::int32_t hunger_elder_age = 60;
     Fixed own_ration;
@@ -360,6 +362,7 @@ struct ClimateParams {
     std::int32_t year_start_day = 273;  // 1 October
     Fixed scarce_threshold;
     Fixed bad_threshold;
+    Fixed terrible_prob;  // P1856: anio_terrible_prob, a cold and rainy year (0016 §2)
     // The weather of each day (contract §23, P394; weather.hpp). Not used by
     // the food: the harvests come only from the weather of the year.
     Fixed rain_persistence;    // persistencia_lluvia: p11 = max(this, p)
@@ -894,6 +897,11 @@ public:
     // of its own day.
     HouseFood group(const World& world, std::span<const PersonId> members, std::int64_t day) const;
     std::int32_t hunger_of(PersonId id) const noexcept;
+    // P1853: the k of a hunger counter (0 below hambre_baja_dias; the low, middle or long k).
+    Fixed hunger_k(std::int32_t counter) const noexcept;
+    // P1855: the house of `person` (in a castro with the food) does not reach the harvest by
+    // reaches_harvest; `house` gets its head. False without the food there. A pass over the world.
+    bool house_short(const World& world, PersonId person, PersonId* house = nullptr) const;
     // Work factor of a person from hunger and ration (1, 0.9, 0.75...).
     Fixed work_factor(PersonId id) const noexcept;
     // The skills (owned by the same world, may be null): in the reaping under
@@ -1443,6 +1451,18 @@ public:
     // Kcal of one consumption unit a day in `settlement` (0 if off).
     std::int64_t unit_kcal(SettlementId settlement) const noexcept;
     const YearWeather& weather() const noexcept { return weather_; }
+    // P1856: this agricultural year is a «terrible» one (cold and rainy, 0016 §2): a pure function
+    // of the seed and the year, without state (its draw, the bad year and its two events).
+    bool terrible_year(const World& world) const;
+    // P1860: what took most of a year with these weather events (bit e = event e): the crop that
+    // lost most of the default mix (its share of the joint harvest), what is left of it and the
+    // event that took most of it. A pure function of the data, for the text.
+    struct YearLoss {
+        std::size_t crop = food_code::kCrops;  // kCrops: nothing lost
+        Fixed left = Fixed::one();             // what is left of that crop (0.5: «a la mitad»)
+        std::size_t event = food_code::kEvents;
+    };
+    YearLoss year_loss(std::uint32_t events) const;
     const FoodData& data() const noexcept { return data_; }
 
     std::uint64_t state_hash() const noexcept override;
@@ -1507,6 +1527,7 @@ private:
                                                       std::uint8_t crops, const Norm& n101, const Norm& n106,
                                                       const Norm& n107) const;
     void draw_year(World& world, std::int32_t year);
+    bool terrible_draw(const World& world, std::int32_t year) const;
     void process(World& world, CastroFood& castro, std::vector<PersonId>& hungry_deaths);
     // Hands the shares of today's dead and departed to an heir; returns the
     // number of today's events read. Deaths and moves are settled on the day

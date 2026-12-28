@@ -4,6 +4,7 @@
 #include "galsim/weddings.hpp"
 #include "galsim/needs.hpp"
 #include "galsim/conflicts.hpp"
+#include "galsim/food.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -84,6 +85,10 @@ constexpr ParameterSlot kParameters[] = {
     {"limite_diferencia_edad", &DemographyParams::age_gap_limit, false},
     {"limite_diferencia_edad_viudos", &DemographyParams::age_gap_limit_widowed, false},
     {"penalizacion_pareja_hermanastros", &DemographyParams::step_sibling_penalty, false},
+    {"concepcion_hambre_falla", &DemographyParams::conception_hunger_fail, true},
+    {"concepcion_hambre_espera", &DemographyParams::conception_hunger_wait, false},
+    {"boda_hambre_aplaza", &DemographyParams::wedding_hunger_delay, true},
+    {"boda_hambre_espera", &DemographyParams::wedding_hunger_wait, false},
 };
 
 }  // namespace
@@ -188,6 +193,8 @@ constexpr std::uint64_t kTagInfant = 7;      // interval after an infant death
 constexpr std::uint64_t kTagResidence = 8;   // where a couple from two settlements lives
 constexpr std::uint64_t kTagRespiratory = 9; // P403: a background death let off (ADR 0049)
 constexpr std::uint64_t kTagViolence = 10;   // stage 4a of C1: a background death let off (P770)
+constexpr std::uint64_t kTagConception = 11; // P1854: a conception that fails with hunger
+constexpr std::uint64_t kTagWedding = 12;    // P1855: a union put off for want of food
 
 constexpr std::int64_t kYear = kDaysPerYear;
 constexpr std::int64_t kPregnancyDays = 270;
@@ -484,6 +491,9 @@ std::int64_t DemographySystem::due_day(const Track& track, Due kind) noexcept {
         case kDueDeath: return track.death_day;
         case kDueBirth: return track.next_birth_day;
         case kDueUnion: return track.union_day;
+        case kDueConception:
+            return track.next_birth_day == kNever || track.expected_father == kNobody ? kNever
+                                                                                      : track.next_birth_day - kPregnancyDays;
         case kDueKinds: break;
     }
     return kNever;
@@ -501,6 +511,8 @@ void DemographySystem::set_single(const Person& person, bool single) {
 void DemographySystem::schedule(PersonId id, Due kind) {
     const std::int64_t day = due_day(tracks_[id - 1], kind);
     if (day != kNever) due_[kind].push(DueEntry{day, id});
+    // P1854: every new birth day brings its day of conception (only with the food).
+    if (kind == kDueBirth && food_ != nullptr) schedule(id, kDueConception);
 }
 
 // Pops every entry due by today and returns the people it names, ascending and
@@ -553,6 +565,7 @@ void DemographySystem::on_day(World& world) {
         // ADR 0091: gone back to a castro of records, out of the simulated world.
         if (gone(id)) return false;
         const Track& track = tracks_[id - 1];
+        if (kind == kDueConception) return food_ != nullptr && due_day(track, kind) == today;
         return due_day(track, kind) <= today && (kind != kDueUnion || track.partner == kNobody);
     };
     // The people due today of a kind: those of the agenda that pass the same
@@ -618,6 +631,12 @@ void DemographySystem::on_day(World& world) {
         if (world.record_death(id, death_cause::kBackground)) on_death(world, id);
     }
     rearm(popped, kDueDeath);
+
+    // P1854: the conceptions of today (exactly on their day: never re-armed).
+    if (food_ != nullptr) {
+        popped = take_due(world, kDueConception);
+        for (const PersonId id : due_of(popped, kDueConception)) conceive(world, id);
+    }
 
     popped = take_due(world, kDueBirth);
     for (const PersonId id : due_of(popped, kDueBirth)) {
@@ -745,6 +764,29 @@ void DemographySystem::give_birth(World& world, PersonId mother_id) {
     }
 }
 
+// P1854 (0016 §3): with hunger she conceives less; what is put off is not lost.
+void DemographySystem::conceive(World& world, PersonId woman_id) {
+    const std::int64_t today = world.days_elapsed();
+    Track& track = tracks_[woman_id - 1];
+    if (food_->hunger_of(woman_id) < food_->data().params.hunger_low_days) return;
+    Rng rng = world.stream(stream_key(kTagConception, woman_id, static_cast<std::uint64_t>(today)));
+    if (!rng.chance(params_.conception_hunger_fail)) return;
+    track.next_birth_day += std::max<std::int64_t>(1, params_.conception_hunger_wait.floor_int());
+    schedule(woman_id, kDueBirth);
+}
+
+bool DemographySystem::wedding_put_off(const World& world, PersonId a, PersonId b, PersonId* house) const {
+    if (food_ == nullptr || params_.wedding_hunger_delay <= Fixed::zero()) return false;
+    PersonId short_house = kNobody;
+    if (!food_->house_short(world, a, &short_house) && !food_->house_short(world, b, &short_house)) return false;
+    const std::span<const Person> all = world.people().all();
+    const PersonId woman = all[a - 1].sex == Sex::Female ? a : b;
+    Rng rng = world.stream(stream_key(kTagWedding, woman, static_cast<std::uint64_t>(world.days_elapsed())));
+    if (!rng.chance(params_.wedding_hunger_delay)) return false;
+    if (house != nullptr) *house = short_house;
+    return true;
+}
+
 void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     const std::int64_t today = world.days_elapsed();
     const People& people = world.people();
@@ -840,6 +882,13 @@ void DemographySystem::seek_partner(World& world, PersonId woman_id) {
     if (best == kNobody) {
         track.union_day = today + kYear;  // Nobody suitable: try again next year.
         schedule(woman_id, kDueUnion);
+        return;
+    }
+    // P1855: a house without enough to reach the harvest puts the wedding off.
+    if (PersonId short_house = kNobody; wedding_put_off(world, woman_id, best, &short_house)) {
+        track.union_day = today + std::max<std::int64_t>(1, params_.wedding_hunger_wait.floor_int());
+        schedule(woman_id, kDueUnion);
+        world.record_event(event_kind::kWeddingPostponed, woman_id, best, static_cast<std::int64_t>(short_house));
         return;
     }
     track.partner = best;

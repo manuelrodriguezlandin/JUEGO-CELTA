@@ -298,6 +298,9 @@ enum : std::uint16_t {
     kFieldRemoveThen,
     kFieldIfNot,
     kNewsMore,
+    kTodoBadYear,     // P1860
+    kTodoBadYearOne,
+    kFoodBadYear,
     kCount
 };
 }  // namespace card_phrase
@@ -577,6 +580,9 @@ inline constexpr std::array<std::string_view, card_phrase::kCount> kCardPhraseId
     "campo_quitar_que",
     "campo_si_no",
     "novedades_mas",
+    "toca_anio_malo",
+    "toca_anio_malo_una",
+    "comida_anio_malo",
 };
 
 struct CardProposalOption {

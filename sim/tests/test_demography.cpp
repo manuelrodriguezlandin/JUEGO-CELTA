@@ -58,7 +58,8 @@ std::string with_records(const std::string& extra, int min_union_age = kAdultAge
                            "segundas_nupcias", "espera_segundas_nupcias", "varones_por_100_mujeres_al_nacer",
                            "penalizacion_pareja_otro_asentamiento", "residencia_con_la_mujer", "edad_dependencia",
                            "limite_diferencia_edad", "limite_diferencia_edad_viudos",
-                           "penalizacion_pareja_hermanastros"}) {
+                           "penalizacion_pareja_hermanastros", "concepcion_hambre_falla",
+                           "concepcion_hambre_espera", "boda_hambre_aplaza", "boda_hambre_espera"}) {
         doc += std::string(R"(,{"id":")") + id + R"(","tipo":"parametro","valor":1})";
     }
     return doc + extra + "]}";

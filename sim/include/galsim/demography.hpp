@@ -93,6 +93,14 @@ struct DemographyParams {
     Fixed age_gap_limit;              // years; larger age differences wait (first unions)
     Fixed age_gap_limit_widowed;      // years; the same when she or he has had a partner before
     Fixed step_sibling_penalty;       // years added to the age gap of a step-sibling
+    // P1854 (0016 §3): on the day she would conceive, with her hunger counter at hambre_baja_dias
+    // (comida.json), it fails with this chance and she tries again `conception_hunger_wait` days later.
+    Fixed conception_hunger_fail;     // probability
+    Fixed conception_hunger_wait;     // days
+    // P1855: on the day of a union, if the house of either does not reach the harvest
+    // (FoodSystem::house_short), it is put off with this chance `wedding_hunger_wait` days.
+    Fixed wedding_hunger_delay;       // probability
+    Fixed wedding_hunger_wait;        // days
 
     // Annual probability of death at a given age; 1 beyond the end of the table.
     Fixed annual_q(std::int64_t age_years) const noexcept;
@@ -133,6 +141,7 @@ class ConflictSystem;
 class ArrivalsSystem;
 class NeedsSystem;
 class WeddingsSystem;
+class FoodSystem;
 
 class DemographySystem final : public System {
 public:
@@ -183,6 +192,13 @@ public:
     // null): who came by a wedding is paired with a union event when first
     // tracked (WeddingsSystem::wedding_partner); who left by one is let be.
     void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
+    // The food (may be null; P1854, P1855, economia.md §20.2): a conception fails with hunger and a
+    // union is put off when a house does not reach the harvest. Read only, the state of yesterday.
+    void set_food(const FoodSystem* food) noexcept { food_ = food; }
+    // P1855: the union of `a` and `b` would be put off today (a house that does not reach the
+    // harvest and the draw of boda_hambre_aplaza; flujo of the woman and the day). `house` gets
+    // the house that has nothing. For the weddings with the neighbours too (CF18, P1728).
+    bool wedding_put_off(const World& world, PersonId a, PersonId b, PersonId* house = nullptr) const;
 
     // CF18 (conflictos.md §18.2, P1720): `id` has no ordinary partner in the
     // simulated castros (read only, the filters of seek_partner). For her:
@@ -235,6 +251,8 @@ private:
     // Out of the simulated world (ADR 0091, CF18): neither seek, nor die, nor give birth.
     bool gone(PersonId id) const noexcept;
     const WeddingsSystem* weddings_ = nullptr;
+    const FoodSystem* food_ = nullptr;
+    void conceive(World& world, PersonId woman);
 
     struct Union {
         PersonId woman = kNobody;
@@ -253,7 +271,9 @@ private:
     // not kNever has an entry (day, id) of that kind; stale entries are allowed and
     // filtered when popped, so on_day() finds exactly the people a full scan of
     // the living would find, in the same (ascending id) order.
-    enum Due : std::size_t { kDueDeath, kDueBirth, kDueUnion, kDueKinds };
+    // kDueConception (P1854): the day next_birth_day - the pregnancy, exactly (a day already past
+    // when the birth was set is a pregnancy under way: no check).
+    enum Due : std::size_t { kDueDeath, kDueBirth, kDueUnion, kDueConception, kDueKinds };
     struct DueEntry {
         std::int64_t day;
         PersonId id;

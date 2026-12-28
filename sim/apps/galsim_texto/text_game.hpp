@@ -1020,6 +1020,22 @@ private:
     std::string wedding_heads(const Wedding& w) const;
     PersonId wedding_house_head(const Wedding& w) const;
     std::string wedding_line(const Event& e) const;  // the news of the event 60 (empty: none)
+    // The danger of 0016 in the text (economia.md §20.4, P1860-P1862, Iria §20.9; danger_text.cpp).
+    struct HarvestYear {
+        std::int64_t harvest = -1;      // the winter harvest that opens it (-1: none since the founding)
+        std::uint8_t cls = 0;           // food_code::kNormalYear, kScarceYear, kBadYear
+        std::uint32_t events = 0;       // the weather events of its agricultural year
+        bool terrible = false;          // P1856
+    };
+    HarvestYear harvest_year(std::int64_t day) const;  // the castro's year (harvest to harvest) of `day`
+    std::string bad_year_cause(const HarvestYear& y, bool article) const;  // «la cebada a la mitad, por la lluvia en la siega»
+    std::string bad_year_line() const;                 // the header: «Año malo: ….» / «Año flojo.»; empty: neither
+    bool bad_year_now() const;                         // P1860: this is the year of a bad harvest
+    std::string hunger_house_line(const Event& e) const;    // P1861: the event 182 (empty: none)
+    std::string hunger_cut_words(PersonId house) const;     // P1861: the cut of the long hunger
+    std::string wedding_put_off_line(const Event& e) const; // P1861: the event 180 (empty: none)
+    std::string hunger_death_line(const Event& e, const std::string& age) const;  // P1861: «murió …»
+    std::string year_end_line(std::int64_t day) const;      // P1862: «De siega a siega: el año malo: …» (empty: none)
     std::string wedding_card_line(PersonId id) const;
     std::string wedding_kin_line(std::uint8_t n) const;  // «Tenemos parientes allí: …» (empty: none)
     std::vector<std::string> wedding_dawn_lines() const;    // of the copy (the day lived)

@@ -609,6 +609,27 @@
       "url": "https://copernicus-dem-90m.s3.amazonaws.com/",
       "verificada": true,
       "nota": "Relieve entre Castrolandín y Castrovite (perfil, cálculo propio, 17-12-2026). Licencia en docs/licencias.md (texto completo por cotejar, tareas-pc §7.7)."
+    },
+    {
+      "id": "martin_garcia_2001",
+      "cita": "Martín García, A. (2001). «Mortalidad ordinaria y mortalidad extraordinaria en el Ferrol de finales del Antiguo Régimen». Studia Historica. Historia Moderna 23: 249–273.",
+      "url": "https://revistas.usal.es/index.php/Studia_Historica/article/download/4880/4918/",
+      "verificada": true,
+      "nota": "Leído en PDF, pp. 249–255 y 259–269 (crisis-demograficas.md): Ferrol 1769, defunciones +146 %, nacimientos −10,5 %, matrimonios −24 %."
+    },
+    {
+      "id": "meuvret_1946",
+      "cita": "Meuvret, J. (1946). «Les crises de subsistances et la démographie de la France d'Ancien Régime». Population 1(4): 643–650.",
+      "url": "https://www.persee.fr/doc/pop_0032-4663_1946_num_1_4_1708",
+      "verificada": false,
+      "nota": "Primera página y un fragmento de Persée: más defunciones y menos concepciones en la crisis de subsistencia."
+    },
+    {
+      "id": "garnsey_1988",
+      "cita": "Garnsey, P. (1988). Famine and Food Supply in the Graeco-Roman World: Responses to Risk and Crisis. Cambridge University Press. «Conclusion», pp. 271–277.",
+      "url": "https://doi.org/10.1017/CBO9780511583827.018",
+      "verificada": false,
+      "nota": "Solo el resumen de la conclusión: «shortage was common, but famine rare»."
     }
   ]
 }

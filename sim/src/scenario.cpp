@@ -197,6 +197,7 @@ CastroSetup add_castro_systems(World& world, const CastroData& data) {
     setup.construction->set_needs(setup.needs);
     setup.needs->set_skills(setup.skills);
     setup.demography->set_needs(setup.needs);
+    setup.demography->set_food(setup.food);  // P1854, P1855: read only
     // The way of playing (ADR 0053), the last: no state in El común.
     setup.life = static_cast<LifeSystem*>(world.add_system(std::make_unique<LifeSystem>(
         *data.life, setup.agenda, setup.assembly, setup.food, setup.needs, setup.construction)));

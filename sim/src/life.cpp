@@ -1331,6 +1331,18 @@ void LifeSystem::food_cuts(const World& world, SettlementId castro, std::vector<
                 }
             }
         }
+        // P1861 (economia.md §20.4): a house reaches the long hunger today (event 182, once an episode),
+        // only with an order that passes (P1530).
+        for (const Event& e : world.events().between(today, today)) {
+            if (e.kind != event_kind::kHungerHouse || e.value != 3 || static_cast<PersonId>(e.subject) != h.house ||
+                static_cast<SettlementId>(e.object) != castro) {
+                continue;
+            }
+            const std::span<const HouseFood> hs = food_houses();
+            if (food_->lend_suggestion(world, castro, hs, h.house) != kNobody || food_->reserve_possible(world, castro, hs, h.house)) {
+                cuts.push_back(TimeCut{0, cut_code::kFoodLow, static_cast<std::uint8_t>(3), h.house});
+            }
+        }
         if (today % 7 != 0) continue;  // the seed: after the kin's weekly round (lend_week)
         for (std::size_t crop = 0; crop < food_code::kCrops; ++crop) {
             if (((static_cast<unsigned>(h.seed_window) >> crop) & 1U) == 0 || h.state[larder_code::kSeedFirst + crop] != larder_code::kScarce ||

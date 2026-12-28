@@ -604,7 +604,8 @@ int run_weddings(int argc, char** argv, bool /*check_given*/) {
     {
         const double months = static_cast<double>(std::max<std::int64_t>(1, total.stats.months));
         static constexpr const char* kWhy[wedding_code::kWhyCount] = {"puede", "edad", "pareja", "no busca", "candidato dentro", "de fuera",
-                                                                     "cama o herida", "duelo", "su casa perdió a alguien", "tu persona"};
+                                                                     "cama o herida", "duelo", "su casa perdió a alguien", "tu persona",
+                                                                     "no hay con qué"};
         std::printf("      quién puede cada mes (media): %.2f personas; solteros y viudos de la edad que no, por qué (media al mes):",
                     static_cast<double>(total.stats.may) / months);
         for (std::size_t i = 2; i < wedding_code::kWhyCount; ++i) {

@@ -380,7 +380,7 @@ void TextGame::show_weddings_test(std::ostream& out) const {
     }
     static constexpr const char* kWhy[kWhyCount] = {"puede",        "edad",          "tiene pareja",       "no busca pareja",
                                                     "tiene con quién dentro", "es de fuera", "en cama o con heridas", "de duelo",
-                                                    "su casa ya perdió a alguien", "es tu persona"};
+                                                    "su casa ya perdió a alguien", "es tu persona", "en su casa no hay con qué"};
     const std::int64_t today = world_.days_elapsed();
     const std::vector<PersonId> houses = provisional_households(world_, agenda_->data().params, demography_, today);
     out << "Bodas con los vecinos (" << weddings_->weddings().size() << "):\n";

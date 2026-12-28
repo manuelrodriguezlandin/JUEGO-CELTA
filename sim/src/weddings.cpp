@@ -199,6 +199,8 @@ std::uint8_t WeddingsSystem::why_not(const World& world, PersonId id, std::span<
     // No one of their house (or their first degree) gone by a wedding in the last year. Last: the
     // houses cost a pass over the world, so the draw asks for them only for whoever is left (empty: not yet).
     if (!houses.empty() && house_lost(world, id, houses)) return kWhyHouseLost;
+    // P1855 (economia.md §20.2): the same rule as the unions of the demography, with the same count.
+    if (!houses.empty() && demography_->wedding_put_off(world, id, id)) return kWhyNoFood;
     return kMay;
 }
 
