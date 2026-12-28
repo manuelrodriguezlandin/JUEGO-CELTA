@@ -397,6 +397,14 @@ Lámina `docs/capturas/render/escenas-se-ve.png` (0100, 69 a). **Vale con cambio
 
 **Para el códice:** «Cómo se reunían, se prestaban el grano o salían tras un robo no lo sabemos: lo que ves es una reconstrucción con lo que dejó la arqueología (hogares, bancos, puntas de lanza, grano guardado).»
 
+**Hecho por Xoán (28-12, rama `claude/xoan-escenas-2`):** `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de 1–9 cm de cinco gruesos, roble con algo de abedul (slot nuevo `abedul`, corteza clara), puntas torcidas en las finas y dos vencejos de dos vueltas con nudo retorcido; la correa de cargar se queda. El hogar de la escena del frío y el de los interiores (`SM_Int_Lar_Dia`, `SM_Int_Lar_Noche`) son ahora una placa de barro a ras con borde de lajas planas, sin anillo de piedras redondas. Lámina rehecha.
+
+**Para Antía y el portátil (gestos y figurantes de estas escenas):**
+- **La partida del robo:** la mayoría con lanza en la mano (`andar_palo` sirve igual), alguno con palo de pastor y uno o dos con jabalinas. Nada de espadas ni escudos grandes.
+- **La asamblea:** de pie, en corro; quien habla da un paso dentro y vuelve a su sitio (no hay sitio fijo en medio). Una o dos mujeres entre los cabezas (viudas que encabezan casa, 0030), sin destacar. Los brazos de `hablar_manos` no pasan de los hombros.
+- **El frío:** dentro, sentados en el banco corrido o en el suelo, de cara al hogar; fuera, en cuclillas con las palmas al fuego (`manos_fuego`) o encogidos (`encogido`).
+- **Códice:** la frase de Iria de arriba, tal cual.
+
 ## 3. Iria, el arte del portátil (27-12)
 
 **Para la sesión del portátil.** He revisado la rama `claude/pc-portatil` hasta `b8bb67e`: las seis láminas de `docs/capturas/unreal/` (`caras`, `ropa`, `xesta`, `hilar-y-recoger`, `monte-y-suelo` y `arboles-estaciones`), las notas de `tareas-pc.md`, `LethesPerson.cpp` (`Dress`, `PutOn`, `WearKnife`), `ropa_crear.py`, `gestos.json`, `estaciones_arboles.json` y `colores_juego.json`.

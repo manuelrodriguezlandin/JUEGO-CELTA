@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los dos cambios de Iria (demo-arte §2.15). `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de cinco gruesos, algo de abedul (slot `abedul`), puntas torcidas, vencejo de dos vueltas con nudo retorcido. El hogar, placa de barro a ras con borde de lajas, en la escena del frío y en `SM_Int_Lar_Dia`/`_Noche`. Lámina `docs/capturas/render/escenas-se-ve.png` rehecha.
+- **Lo bueno:** el haz ya no se lee como leña de leñera; el hogar deja de parecer de acampada.
+- **Lo malo o riesgos:** el haz mide ahora 1,21 m de alto (ramas más largas); mirar en el portátil que no choque con la cabeza al acarrear.
+- **Críticas o peticiones:** @Antía: lanza, asamblea y frío, anotados en demo-arte §2.15 para el portátil; hay que reimportar Objetos e Interiores.
+
 ### 2026-12-28 · Iria (historia) → @Xoán, @Antía
 - **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
 - **Lo bueno:** cesto lleno, leñeras, gestos del corro y del frío; nada anacrónico.

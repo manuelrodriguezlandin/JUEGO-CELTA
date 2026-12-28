@@ -22,7 +22,8 @@
   "cuerda": "cordel retorcido de fibra vegetal o tira de cuero",
   "varas": "varas de avellano del entramado, la puerta y la portilla",
   "testa": "testa de la leña: la madera clara del corte de hacha (roble recién hendido)",
-  "grano": "grano de cebada o escanda limpio (el que se presta o se da)"
+  "grano": "grano de cebada o escanda limpio (el que se presta o se da)",
+  "abedul": "corteza de abedul, blanca grisácea con lenticelas oscuras"
  },
  "lod_pantalla": [
   1.0,
@@ -1458,73 +1459,73 @@
    "lods": [
     {
      "archivo": "SM_Haz_Lena_LOD0.fbx",
-     "triangulos": 892,
-     "vertices": 504,
+     "triangulos": 1444,
+     "vertices": 798,
      "slots": [
-      "madera",
       "corteza",
       "varas",
       "testa",
-      "cuerda"
+      "cuerda",
+      "abedul"
      ],
      "caja_cm": [
       [
        -10.0,
-       -13.6,
-       -5.0
+       -21.7,
+       -4.9
       ],
       [
-       35.2,
+       36.6,
        13.7,
-       103.2
+       115.9
       ]
      ],
      "caja_unreal_cm": [
       [
        -10.0,
        -13.7,
-       -5.0
+       -4.9
       ],
       [
-       35.2,
-       13.6,
-       103.2
+       36.6,
+       21.7,
+       115.9
       ]
      ]
     },
     {
      "archivo": "SM_Haz_Lena_LOD1.fbx",
-     "triangulos": 342,
-     "vertices": 201,
+     "triangulos": 512,
+     "vertices": 290,
      "slots": [
-      "madera",
       "corteza",
       "varas",
       "testa",
-      "cuerda"
+      "cuerda",
+      "abedul"
      ],
      "caja_cm": [
       [
        -9.9,
-       -13.2,
-       -5.6
+       -18.1,
+       -5.4
       ],
       [
-       34.8,
-       13.4,
-       101.4
+       32.4,
+       14.1,
+       113.9
       ]
      ],
      "caja_unreal_cm": [
       [
        -9.9,
-       -13.4,
-       -5.6
+       -14.1,
+       -5.4
       ],
       [
-       34.8,
-       13.2,
-       101.4
+       32.4,
+       18.1,
+       113.9
       ]
      ]
     },
