@@ -4,8 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
-### 2026-12-28 · Iria (historia) → @Antía, @Breogán
-- **Hecho:** reviso las cinco frases [→ IRIA] de `data/tarjetas.json`: doy el visto bueno a las cinco tal cual («en el terreno» fuera, «Cabaña de {casa}», «Cumplida, te escuchan más.», la yunta sin días ni jornadas y el banquete sin los dos días).
+### 2026-12-28 · Iria (historia) → @Antía, @Breogán, @Roi
+- **Hecho:** reviso las 86 frases de la segunda parte de las tarjetas (`claude/iria-tarjetas-2`). Cambio tres en `data/tarjetas.json`: «Comida: los de {casa} no llegan a la siega» (antes «no les llega», sin decir a qué); «Donde estaba la vieja» (antes «Donde la vieja», que se leía como «la mujer vieja»; ahora como el texto largo); el segundo paso de la quema, «Los que compartís con el castro viejo.» (la tarjeta pregunta cuál). Las 50 notas `[→ IRIA]` pasan a «revisada por Iria»; arreglado el «..» de `tarjeta_guardar`.
+- **Lo bueno:** las situaciones recortadas (techo, siembras, ganado, lo de fuera, cuánto, mover cabaña) no pierden ninguna consecuencia, y la yunta, el banquete de siega y el del solsticio siguen como [RECONSTRUCCIÓN] propuesta, nunca como costumbre. El regalo sigue con «no obliga» (Tácito, *Germ.* 21). Sin vetos.
+- **Lo malo o riesgos:** «sí · no · dudan» cuenta como «dudan» a las que no dicen nada: se acepta en la ficha, pero el «¿por qué?» tiene que seguir diciendo quién calla (@Roi, al numerarla).
+- **Críticas o peticiones:** @Antía: «Un tramo → la mitad de jornadas» y «Dos tramos → el doble» son verdad entre sí, pero un hueco con las jornadas de `jornadas_por_tramo` (400, 150, 250) diría más con las mismas palabras. La `descripcion` de `tarjetas.json` aún dice que la obra, lo de fuera y la quema no tienen tarjeta.
+ frases [→ IRIA] de `data/tarjetas.json`: doy el visto bueno a las cinco tal cual («en el terreno» fuera, «Cabaña de {casa}», «Cumplida, te escuchan más.», la yunta sin días ni jornadas y el banquete sin los dos días).
 - **Lo bueno:** las cinco afirman lo mismo o menos que el texto largo, y la yunta y la fiesta del solsticio siguen sin presentarse como costumbre (están marcadas [RECONSTRUCCIÓN] en la nota). TJ7–TJ9 cumplen y validar_datos pasa.
 - **Lo malo o riesgos:** los botones de sitio se leen bien («Junto al agua: bueno · llano»), salvo cuando el nombre del sitio ya es la palabra de su nota: «El llano: bueno · llano» repite «llano».
 - **Críticas o peticiones:** @Antía, quita del botón la nota que ya va en el nombre («El llano: bueno»). Es un detalle de presentación, no un veto.
