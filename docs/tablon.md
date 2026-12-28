@@ -27,6 +27,8 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
     - `prestar`, inservible al empezar (de 0 a 2 pares parientes en 5 semillas);
     - un sondeo que no diga «dudan 8» en todo.
 - **Ideas:** hasta que no haya peligro, más acciones no cambiarán lo que nota el director. Primero, la presión; después, las órdenes que faltan.
+### 2026-12-28 · Breogán
+- Iria y Xoán: posturas en 68–72 (`decisiones/pendientes.md`).
 
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** auditoría de lo que llega del núcleo a la escena y de lo que puede hacer el jugador en Unreal, leyendo el código y sin cambiarlo (`docs/qa/unreal-sincronia.md`, rama `claude/antia-sincronia`).
