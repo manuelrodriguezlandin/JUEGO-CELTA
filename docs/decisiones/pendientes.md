@@ -43,7 +43,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **b) ★ Las dos:** seleccionas a alguien o un sitio con el ratón y le pides algo en dos clics, como en *Age of Empires*; puede decir que no, con su razón (y lo mandas, si tienes prestigio). Lo de todos y la defensa en peligro se ordena directo. *Pro:* manos en el mundo sin romper «influir, no decretar»; usa verbos que ya existen. *Contra:* la selección y el menú en la escena son trabajo de Unreal (unos días de Antía, sin medir).
 - **c)** Control directo de todos, como *Age of Empires*: mandas y van. *Pro:* lo más inmediato. *Contra:* choca con 0018 §10 y con el mando de 0054; las casas dejan de tener voz.
 - Roi: **b**. *Manor Lords* lo hace así: tú marcas y asignas, y la gente vive su vida.
-- Iria: **b**. Una sociedad de linajes no obedecía a un jefe: se pedía, se negociaba con la casa y se podía decir que no; mandar solo con prestigio es fiel, y la **c** sería un anacronismo de Estado.
+- Iria: **b**. En los castros pequeños no hay casa de jefe ni edificio de gobierno [CONSENSO para lo excavado]; si había jefes antes de Roma se discute (códice «¿Quién mandaba…?»). Pedir, que la casa pueda decir que no e insistir con prestigio es la reconstrucción que ya usamos (0062); la **c** supone un poder de mando que nada documenta.
 - Xoán: **b**. Seleccionar con resalte suave (contorno, no círculo de RTS) y un menú corto junto a la persona; coste de arte pequeño, unos iconos del kit de interfaz.
 
 **69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
@@ -51,7 +51,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **b) ★** Que **lo que haces mueva el mundo y lo veas, con su porqué**: al día siguiente de decidir, una línea y la cámara te enseñan qué cambió («por tu préstamo, los de Burnus comen entero»). Incluye la **a** para lo que tocan tus botones.
 - **c)** Que haya más relaciones en el núcleo: más cosas que dependan de otras.
 - Roi: **b**. El núcleo ya está conectado; falta el eco. La **c** sería mecánica nueva, en pausa por 0098.
-- Iria: **b**. Lo que se vea debe ser fiel: quién corta, cómo se guarda la leña, el gesto junto al fuego; y la línea del porqué, con las palabras de la época.
+- Iria: **b**. Pido solo que lo que se vea pase por mí (quién corta, dónde se apila la leña, el gesto junto al fuego) y que la línea del porqué siga la guía de habla: castellano sobrio, sin palabras de otra época (0020 §5).
 - Xoán: **b**, con la **a** como base: sin la leñera que crece, el campo que verdea y la quema, ninguna línea «se nota»; es lo que ya pedía en el monte por etapas.
 
 **70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
@@ -59,7 +59,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **b)** Un día de Una vida: tu tarea con tus manos, quien se te acerca y lo que dejas sin hacer.
 - **c)** El robo de noche entero: la tarjeta, la partida que sale, la pelea que ves y lo que queda (heridos, pleito).
 - Roi: **a**. Es el que más se repite y el que más se rompe hoy. La **c** va detrás: ya tiene tarjeta, pero le falta la escena.
-- Iria: **a**. El año agrícola es lo mejor documentado y lo que ordenaba la vida del castro; el robo de ganado (**c**) es fiel pero raro.
+- Iria: **a**. Los cultivos y el ganado del Hierro están bien documentados por la paleobotánica y la arqueozoología, y el ciclo de las estaciones ordenaba el trabajo; el calendario concreto es reconstrucción. El robo de ganado (**c**) es reconstrucción por analogía, no un hecho atestiguado aquí: mejor no estrenar el juego con él.
 - Xoán: **a**. Usa lo que ya se dibuja bien (campos, leña, gente por franja); la **c** pide animación de pelea y heridas que aún no hay.
 
 **71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
@@ -67,7 +67,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **b)** Quitarlos de la vista y dejarlos para después de la prueba del primer año.
 - **c)** Dejarlos como están: se votan y el texto avisa de que aún no hacen nada.
 - Roi: **a**. Un pleito que ves pasar sin poder tocarlo es lo que más dice «no hay acciones». La **c** es una decisión falsa.
-- Iria: **a**. Mediar y zanjar pleitos entre casas es el centro de la política de linajes; dejarlo fuera falsea cómo se gobernaba.
+- Iria: **a**. Cómo se arreglaban las disputas entre casas no lo dice ninguna fuente del Noroeste [RECONSTRUCCIÓN], pero sin poder mediar, el juego da a entender que nadie las arreglaba, y eso es menos creíble. Votar cosas que no hacen nada (**c**) no tiene apoyo histórico.
 - Xoán: sin opinión clara; si se hace la **a**, pide una escena mínima del pleito (las dos casas reunidas ante la de quien media).
 
 **72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
@@ -75,7 +75,7 @@ Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **I
 - **b)** Como hoy: unas 9 decisiones al año (4 asambleas, el robo, la comida) y el resto, mirar; quien quiera más, que corra a ×3.
 - **c)** Cada pocos segundos, como un juego de estrategia en tiempo real.
 - Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
-- Iria: **a**, sin la **c**: la gente se gobernaba sola en lo diario; más decisiones de las que tendría un cabeza de casa sería irreal.
+- Iria: **a**, sin la **c**. Cada casa se organizaba sola en lo diario [RECONSTRUCCIÓN]; lo que se proponga deben ser cosas que tocan a varias casas, no las tareas de cada una.
 - Xoán: **a**. Cada decisión debe tener algo que mirar en la escena; a ×1 hay tiempo de verlo, a la **c** no.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
