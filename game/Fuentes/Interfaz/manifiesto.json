@@ -2799,7 +2799,6 @@
    "motivo": [
     "roseta"
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -2833,7 +2832,6 @@
    "motivo": [
     "roseta"
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -2872,7 +2870,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -2911,7 +2908,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -2950,7 +2946,6 @@
     0,
     1
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -2989,7 +2984,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3028,7 +3022,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3061,7 +3054,6 @@
    "estado": "normal",
    "color_texto": "#f1e7d3",
    "color_icono": "#e6b46e",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3094,7 +3086,6 @@
    "estado": "encima",
    "color_texto": "#f1e7d3",
    "color_icono": "#e6b46e",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3127,7 +3118,6 @@
    "estado": "aviso",
    "color_texto": "#f1e7d3",
    "color_icono": "#e0742c",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3159,7 +3149,6 @@
    "relleno": 10,
    "estado": "normal",
    "color_texto": "#cbbb9e",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3191,7 +3180,6 @@
    "relleno": 10,
    "estado": "encima",
    "color_texto": "#f1e7d3",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3223,7 +3211,6 @@
    "relleno": 10,
    "estado": "para",
    "color_texto": "#f1e7d3",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3254,7 +3241,6 @@
    ],
    "relleno": 8,
    "color_texto": "#e6b46e",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3284,7 +3270,6 @@
     0.25
    ],
    "relleno": 12,
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3320,7 +3305,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3356,7 +3340,6 @@
     0,
     0
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3392,7 +3375,6 @@
     0,
     1
    ],
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3422,7 +3404,6 @@
     0.3333
    ],
    "sombra": 16,
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3452,7 +3433,6 @@
     0.2667
    ],
    "relleno": 6,
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -3482,7 +3462,6 @@
     0.25
    ],
    "relleno": 14,
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -4909,7 +4888,6 @@
    "grupo": "tarjeta",
    "icono": "ic-huellas",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -4930,7 +4908,6 @@
    "grupo": "tarjeta",
    "icono": "ic-huellas",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -4951,7 +4928,6 @@
    "grupo": "tarjeta",
    "icono": "ic-sin-huellas",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -4972,7 +4948,6 @@
    "grupo": "tarjeta",
    "icono": "ic-sin-huellas",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -4993,7 +4968,6 @@
    "grupo": "tarjeta",
    "icono": "ic-encabeza",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5014,7 +4988,6 @@
    "grupo": "tarjeta",
    "icono": "ic-encabeza",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5035,7 +5008,6 @@
    "grupo": "tarjeta",
    "icono": "ic-lluvia",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5056,7 +5028,6 @@
    "grupo": "tarjeta",
    "icono": "ic-lluvia",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5077,7 +5048,6 @@
    "grupo": "tarjeta",
    "icono": "ic-plazo",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5098,7 +5068,6 @@
    "grupo": "tarjeta",
    "icono": "ic-plazo",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5119,7 +5088,6 @@
    "grupo": "tarjeta",
    "icono": "ic-parientes",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5140,7 +5108,6 @@
    "grupo": "tarjeta",
    "icono": "ic-parientes",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5161,7 +5128,6 @@
    "grupo": "tarjeta",
    "icono": "ic-a-favor",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5182,7 +5148,6 @@
    "grupo": "tarjeta",
    "icono": "ic-a-favor",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5203,7 +5168,6 @@
    "grupo": "tarjeta",
    "icono": "ic-sitio",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5224,7 +5188,6 @@
    "grupo": "tarjeta",
    "icono": "ic-sitio",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5245,7 +5208,6 @@
    "grupo": "tarjeta",
    "icono": "ic-no-se-puede",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5266,7 +5228,6 @@
    "grupo": "tarjeta",
    "icono": "ic-no-se-puede",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5287,7 +5248,6 @@
    "grupo": "tarjeta",
    "icono": "ic-plegado",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5308,7 +5268,6 @@
    "grupo": "tarjeta",
    "icono": "ic-plegado",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5329,7 +5288,6 @@
    "grupo": "tarjeta",
    "icono": "ic-abierto",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5350,7 +5308,6 @@
    "grupo": "tarjeta",
    "icono": "ic-abierto",
    "origen": "nuevo (interfaz_kit.py)",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5371,7 +5328,6 @@
    "grupo": "tarjeta",
    "icono": "ic-herida",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5392,7 +5348,6 @@
    "grupo": "tarjeta",
    "icono": "ic-herida",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5413,7 +5368,6 @@
    "grupo": "tarjeta",
    "icono": "ic-vigia",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5434,7 +5388,6 @@
    "grupo": "tarjeta",
    "icono": "ic-vigia",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5455,7 +5408,6 @@
    "grupo": "tarjeta",
    "icono": "ic-concordia",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {
@@ -5476,7 +5428,6 @@
    "grupo": "tarjeta",
    "icono": "ic-concordia",
    "origen": "iconos.svg de la maqueta",
-   "pendiente_cpp": "tarjetas (0098): aún sin fila en LethesUi.cpp; las filas, en docs/arte/tarjetas-unreal.md §7",
    "tarjeta": true
   },
   {

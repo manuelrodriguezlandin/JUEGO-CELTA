@@ -30,6 +30,7 @@
 #include "LethesScene.h"
 #include "LethesSites.h"
 #include "LethesSitesWidget.h"
+#include "LethesCardWidget.h"
 #include "LethesSky.h"
 #include "LethesTracks.h"
 #include "LethesUi.h"
@@ -56,6 +57,13 @@ void ALethesHud::BeginPlay()
 	{
 		Gestor->SetHud(this);
 		Gestor->AddToViewport(10);
+	}
+	Cards = CreateWidget<ULethesCardWidget>(Player, ULethesCardWidget::StaticClass());
+	if (Cards != nullptr)
+	{
+		Cards->SetHud(this);
+		Cards->AddToViewport(11); // over the gestor, with the sites of the old screen
+		Cards->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	SitesPanel = CreateWidget<ULethesSitesWidget>(Player, ULethesSitesWidget::StaticClass());
 	if (SitesPanel != nullptr)
@@ -116,7 +124,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UGalSimSubsystem* Sim = GetSim();
-	if (Sim == nullptr || Gestor == nullptr || Life == nullptr)
+	if (Sim == nullptr || Gestor == nullptr || Life == nullptr || Cards == nullptr)
 	{
 		return;
 	}
@@ -149,6 +157,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 		}
 		bWasLife = bLife;
 		Gestor->SetVisibility(bLife ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+		Cards->SetVisibility(bLife ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
 		Life->SetVisibility(bLife ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 	}
 	const FGalSimSnapshotPtr Snapshot = Sim->GetSnapshot();
@@ -183,6 +192,9 @@ void ALethesHud::Tick(float DeltaSeconds)
 			Life->Leave();
 		}
 		Gestor->Refresh(*Sim, Snapshot, Now);
+		// The cards wait while the old screen of the sites is open (U3b, without cards from the core).
+		Cards->SetVisibility(SiteHouse == 0 ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+		Cards->Refresh(*Sim, Snapshot, Now, !Gestor->OpenPanel().IsNone());
 		TickSites(Snapshot);
 		TickZones(Snapshot);
 	}
@@ -275,7 +287,15 @@ void ALethesHud::OpenSites(bool bLook)
 			bSitesPaused = true;
 		}
 	}
-	if (ALethesCameraPawn* Pawn = bLook ? CameraPawn() : nullptr)
+	if (bLook)
+	{
+		LookOverSites();
+	}
+}
+
+void ALethesHud::LookOverSites()
+{
+	if (ALethesCameraPawn* Pawn = CameraPawn())
 	{
 		// From above and near enough to read the stakes: the first enclosure is some 50 m across. The card covers the
 		// left of the screen, so the camera looks a little to the left of the middle of the croa.
@@ -283,6 +303,21 @@ void ALethesHud::OpenSites(bool bLook)
 		const FVector Aside = Pawn->GetActorRotation().Vector().GetSafeNormal2D().RotateAngleAxis(-90.0, FVector::UpVector);
 		Pawn->LookFrom(Pawn->LookAtOnStart + Aside * 900.0, 3000.0, -45.0);
 	}
+}
+
+bool ALethesHud::OpenCard(EGalSimCardSource Source, int32 Subject)
+{
+	const UGalSimSubsystem* Sim = GetSim();
+	if (Cards == nullptr || Sim == nullptr || Sim->IsLife() || !Cards->OpenSource(Source, Subject))
+	{
+		return false;
+	}
+	if (Gestor != nullptr)
+	{
+		Gestor->HideMenu();
+		Gestor->ClosePanels(); // the card is on the right and «Lo que toca» on the left: the panel would cover it
+	}
+	return true;
 }
 
 void ALethesHud::ChooseSiteFor(int32 House)
@@ -330,7 +365,7 @@ int32 ALethesHud::SiteAt(const FVector2D& Mouse) const
 		FVector Top;
 		FVector2D Centre;
 		FVector2D Edge;
-		if (Plot.House != SiteHouse || !SitesOnGround->TopOf(Plot.Site, Top) || !Player->ProjectWorldLocationToScreen(Top, Centre) ||
+		if (Plot.House != ActiveSiteHouse() || !SitesOnGround->TopOf(Plot.Site, Top) || !Player->ProjectWorldLocationToScreen(Top, Centre) ||
 			!Player->ProjectWorldLocationToScreen(Top + Right * SitesOnGround->GetRadiusCm(), Edge))
 		{
 			continue;
@@ -383,7 +418,47 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 		return;
 	}
 	const bool bAny = Snapshot->Sites.Houses.Num() > 0;
-	if (bAny && SitesOpenedDay != Snapshot->Date.DaysElapsed)
+	// ADR 0099: with the cards of the core the card of the huts is the stop (it holds the clock itself); the old screen
+	// only opens by itself without them.
+	const bool bCardsOfSites = Snapshot->Cards.Cards.ContainsByPredicate([](const FGalSimCard& One)
+	{
+		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse;
+	});
+	if (SiteHouse == 0)
+	{
+		// The open card is the hut of one house: its stakes on the ground, the cursor over them, a click gives one.
+		const int32 Wanted = Cards != nullptr && Snapshot->Sites.Houses.Contains(Cards->SiteHouse()) ? Cards->SiteHouse() : 0;
+		if (Wanted != CardSiteHouse)
+		{
+			CardSiteHouse = Wanted;
+			SitesShown.Reset();
+			if (Wanted == 0)
+			{
+				HoverSite = 0;
+				SitesOnGround->ShowHouse(*Snapshot, 0, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+			}
+			else if (CardSitesLooked != Snapshot->Date.DaysElapsed && !FParse::Param(FCommandLine::Get(), TEXT("LethesSinParar")))
+			{
+				CardSitesLooked = Snapshot->Date.DaysElapsed;
+				LookOverSites();
+			}
+		}
+		if (CardSiteHouse != 0)
+		{
+			if (Snapshot != SitesShown)
+			{
+				SitesShown = Snapshot;
+				SitesOnGround->ShowHouse(*Snapshot, CardSiteHouse, FLethesPlaces::Get(GetSim()->GetDataDirectory()));
+			}
+			float MouseX = 0.0f;
+			float MouseY = 0.0f;
+			const APlayerController* Player = GetOwningPlayerController();
+			HoverSite = TourSite != 0 ? TourSite : Player != nullptr && !Cards->IsOver() && Player->GetMousePosition(MouseX, MouseY) ? SiteAt(FVector2D(MouseX, MouseY)) : 0;
+			SitesOnGround->SetHover(HoverSite);
+			return;
+		}
+	}
+	if (bAny && !bCardsOfSites && SitesOpenedDay != Snapshot->Date.DaysElapsed)
 	{
 		// Once a day, by itself (P1480: it stops the time once); not in the measures (primera.ps1), which run alone.
 		SitesOpenedDay = Snapshot->Date.DaysElapsed;
@@ -1131,7 +1206,10 @@ void ALethesHud::OnWarning(int32 Cause, int32 Who)
 			Select(EGalSimSheet::House, Who);
 			return;
 		case 103:
-			OpenSites(true);
+			if (!OpenCard(EGalSimCardSource::Sites))
+			{
+				OpenSites(true);
+			}
 			return;
 		case 101: // more is known of a theft
 		case 104: // a party went to their castro
@@ -1246,6 +1324,17 @@ void ALethesHud::HandleMouse(double Now)
 			GiveSite(SiteAt(Mouse));
 		}
 		return;
+	}
+	if (CardSiteHouse != 0 && bLeft)
+	{
+		// ADR 0099: the card of a hut chooses on the ground too (the stake under the cursor; the text checks it and its
+		// card goes from the queue, as with the card's own button). Elsewhere, the click selects as always.
+		const int32 Site = SiteAt(Mouse);
+		if (Site != 0)
+		{
+			Sim->SendCommand(FString::Printf(TEXT("sitio %d %d"), CardSiteHouse, Site));
+			return;
+		}
 	}
 	EGalSimSheet Kind = EGalSimSheet::Person;
 	int32 Id = 0;

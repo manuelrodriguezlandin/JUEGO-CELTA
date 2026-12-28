@@ -24,6 +24,7 @@ FGalSimWorker::FGalSimWorker(uint64 InSeed, const FString& InDataDirectory, bool
 	: Seed(InSeed)
 	, DataDirectory(InDataDirectory)
 	, bLife(bInLife)
+	, bCardsRunAlone(FParse::Param(FCommandLine::Get(), TEXT("LethesSinParar")))
 {
 	WakeEvent = FPlatformProcess::GetSynchEventFromPool(false);
 }
@@ -71,7 +72,26 @@ void FGalSimWorker::QueueCommand(const FString& Command)
 {
 	{
 		FScopeLock Lock(&Mutex);
-		Commands.Add(Command);
+		FQueued& Queued = Commands.AddDefaulted_GetRef();
+		Queued.Command = Command;
+	}
+	WakeEvent->Trigger();
+}
+
+void FGalSimWorker::QueueChoice(int64 Key, int32 Option)
+{
+	if (Key <= 0 || Option < 0)
+	{
+		return;
+	}
+	{
+		FScopeLock Lock(&Mutex);
+		FQueued& Queued = Commands.AddDefaulted_GetRef();
+		Queued.bCard = true;
+		Queued.Key = Key;
+		Queued.Option = Option;
+		// What the answer says it was: the text's own command for a card (galsim_game_choose writes the same).
+		Queued.Command = FString::Printf(TEXT("tarjeta %lld %d"), static_cast<long long>(Key), Option + 1);
 	}
 	WakeEvent->Trigger();
 }
@@ -201,6 +221,11 @@ uint32 FGalSimWorker::Run()
 		{
 			StepUntilWarning();
 		}
+		else if (!bLife && !bLed && bCardHolds && DaysCompleted.load() < DaysRequested.load())
+		{
+			// ADR 0099: a card stops the time; the days the clock asked for go (it does not ask while it holds).
+			DaysRequested.store(DaysCompleted.load());
+		}
 		else if (!bLife && !bLed && DaysCompleted.load() < DaysRequested.load())
 		{
 			const double StepStart = FPlatformTime::Seconds();
@@ -328,6 +353,18 @@ void FGalSimWorker::ReadLabels()
 // the eve of an assembly or a theft to answer (the parts of the report), or a day that did not advance.
 void FGalSimWorker::StepUntilWarning()
 {
+	if (bCardHolds)
+	{
+		// ADR 0099: a card of today stops the time; it is decided before any day goes.
+		{
+			FScopeLock Lock(&Mutex);
+			StopReason = TEXT("una tarjeta que para el tiempo");
+		}
+		DaysRequested.store(DaysCompleted.load());
+		UntilWarningLeft.store(0);
+		UntilWarningStops.fetch_add(1);
+		return;
+	}
 	if (!bUntilWarningStarted.exchange(true))
 	{
 		// The days the clock asked for before go: the stop day must be the last one stepped. The clock does
@@ -350,6 +387,11 @@ void FGalSimWorker::StepUntilWarning()
 	else if (Day.IsValid() && Day->Warnings.Num() > 0)
 	{
 		Why = Day->Warnings[0].Text;
+	}
+	else if (Day.IsValid() && Day->Cards.bStops && !bCardsRunAlone)
+	{
+		const FGalSimCard* Stops = Day->Cards.Cards.FindByPredicate([](const FGalSimCard& One) { return One.bStops; });
+		Why = Stops != nullptr ? Stops->Title : FString(TEXT("una tarjeta"));
 	}
 	else if (Day.IsValid() && Day->Report.Theft.Num() > 0)
 	{
@@ -621,17 +663,33 @@ void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
 // types them; the time only moves with the clock (RequestDays).
 void FGalSimWorker::RunCommands()
 {
-	TArray<FString> Pending;
+	TArray<FQueued> Pending;
 	{
 		FScopeLock Lock(&Mutex);
 		Pending = MoveTemp(Commands);
 		Commands.Reset();
 	}
-	for (const FString& Command : Pending)
+	for (const FQueued& Queued : Pending)
 	{
+		const FString& Command = Queued.Command;
 		FGalSimAnswer& Answer = Answers.AddDefaulted_GetRef();
 		Answer.Number = ++AnswersGiven;
 		Answer.Command = Command;
+		if (Queued.bCard)
+		{
+			// ADR 0099: the button of a card runs the core's own command for it (galsim_game_choose, through
+			// galsim_game_execute): its checks, its answer and the next card are the text's. It never moves the time.
+			if (galsim_game_choose(Game, static_cast<uint64>(Queued.Key), static_cast<uint32>(Queued.Option)) < 0)
+			{
+				UE_LOG(LogGalSim, Warning, TEXT("galsim: no game for the card %lld"), static_cast<long long>(Queued.Key));
+			}
+			Answer.OrdersSent = static_cast<int32>(galsim_game_orders_sent(Game));
+			const size_t Said = galsim_game_text(Game, nullptr, 0);
+			TextBuffer.SetNumZeroed(static_cast<int32>(Said) + 1);
+			galsim_game_text(Game, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+			Answer.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+			continue;
+		}
 		FString Word = Command.TrimStartAndEnd();
 		int32 Space = INDEX_NONE;
 		if (Word.FindChar(TEXT(' '), Space))
@@ -950,6 +1008,84 @@ void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
 }
 
 // Despensa v2, D5: a word of the larder (galsim_game_larder_text), as the text writes it.
+static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURCE_SITES &&
+	static_cast<uint32>(EGalSimCardSource::SiteHouse) == GALSIM_CARD_SOURCE_SITE_HOUSE &&
+	static_cast<uint32>(EGalSimCardSource::Goal) == GALSIM_CARD_SOURCE_GOAL &&
+	static_cast<uint32>(EGalSimCardSource::Proposal) == GALSIM_CARD_SOURCE_PROPOSAL &&
+	static_cast<uint32>(EGalSimCardSource::Assembly) == GALSIM_CARD_SOURCE_ASSEMBLY &&
+	static_cast<uint32>(EGalSimCardType::Choose) == GALSIM_CARD_CHOOSE && static_cast<uint32>(EGalSimCardType::Map) == GALSIM_CARD_MAP &&
+	static_cast<uint32>(EGalSimCardType::Sequence) == GALSIM_CARD_SEQUENCE && static_cast<uint32>(EGalSimCardType::Know) == GALSIM_CARD_KNOW &&
+	GALSIM_ICON_ASSEMBLY == 14u,
+	"EGalSimCardSource, EGalSimCardType and the icons of LethesCardWidget.cpp are those of c_game.h");
+
+FString FGalSimWorker::CardText(uint64 Key, uint32 What, uint32 Index)
+{
+	const size_t Length = galsim_game_card_text(Game, Key, What, Index, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_card_text(Game, Key, What, Index, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// ADR 0099: the decision cards of now (the queue, the open one first) and «Lo que toca», with the words the text
+// writes: the same calls as check_cards of c_game_sequence.c. Every day and after every command or choice (a
+// choice changes the queue: «Elegir yo» opens a card per house).
+void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
+{
+	FGalSimCardsView& Out = Snapshot.Cards;
+	TArray<galsim_card> Cards;
+	Cards.SetNumZeroed(static_cast<int32>(galsim_game_cards(Game, nullptr, 0)));
+	const uint32 Count = galsim_game_cards(Game, Cards.GetData(), static_cast<uint32>(Cards.Num()));
+	for (int32 Index = 0; Index < Cards.Num() && Index < static_cast<int32>(Count); ++Index)
+	{
+		const galsim_card& In = Cards[Index];
+		FGalSimCard& Card = Out.Cards.AddDefaulted_GetRef();
+		Card.Key = static_cast<int64>(In.key);
+		Card.Source = In.source <= GALSIM_CARD_SOURCE_ASSEMBLY ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
+		Card.Type = In.type <= GALSIM_CARD_KNOW ? static_cast<EGalSimCardType>(In.type) : EGalSimCardType::Choose;
+		Card.Subject = static_cast<int32>(In.subject);
+		Card.bStops = (In.flags & GALSIM_CARD_STOPS) != 0u;
+		Card.bShown = (In.flags & GALSIM_CARD_SHOWN) != 0u;
+		Card.Title = CardText(In.key, GALSIM_CARD_TEXT_TITLE, 0u);
+		Card.Situation = CardText(In.key, GALSIM_CARD_TEXT_SITUATION, 0u);
+		for (uint32 Chip = 0; Chip < In.chips && Chip < GALSIM_CARD_CHIPS; ++Chip)
+		{
+			FGalSimCardChip& Made = Card.Chips.AddDefaulted_GetRef();
+			Made.Icon = In.chip_icon[Chip];
+			Made.Text = CardText(In.key, GALSIM_CARD_TEXT_CHIP, Chip);
+		}
+		for (uint32 Option = 0; Option < In.options && Option < GALSIM_CARD_OPTIONS; ++Option)
+		{
+			const galsim_card_option& O = In.option[Option];
+			FGalSimCardOption& Made = Card.Options.AddDefaulted_GetRef();
+			Made.Verb = CardText(In.key, GALSIM_CARD_TEXT_VERB, Option);
+			Made.Then = CardText(In.key, GALSIM_CARD_TEXT_THEN, Option);
+			Made.WhyNot = CardText(In.key, GALSIM_CARD_TEXT_WHY_NOT, Option);
+			Made.bDefault = (O.flags & GALSIM_OPTION_DEFAULT) != 0u;
+			Made.bPossible = (O.flags & GALSIM_OPTION_POSSIBLE) != 0u;
+			Made.bOpens = (O.flags & GALSIM_OPTION_OPENS) != 0u;
+			Made.Reason = static_cast<int32>(O.reason);
+		}
+		Card.IfNot = CardText(In.key, GALSIM_CARD_TEXT_IF_NOT, 0u);
+		Card.Why = CardText(In.key, GALSIM_CARD_TEXT_WHY, 0u);
+		Out.bStops = Out.bStops || Card.bStops;
+	}
+	galsim_todo Todo[4];
+	FMemory::Memzero(Todo, sizeof(Todo));
+	const uint32 Items = galsim_game_todo(Game, Todo, 4u);
+	for (uint32 Index = 0; Index < Items && Index < 4u; ++Index)
+	{
+		FGalSimTodo& Made = Out.Todo.AddDefaulted_GetRef();
+		Made.Card = static_cast<int64>(Todo[Index].card);
+		Made.Icon = Todo[Index].icon;
+		Made.Text = CardText(0u, GALSIM_CARD_TEXT_TODO, Index);
+	}
+	bCardHolds = Out.bStops && !bCardsRunAlone && !bLife && !bLed;
+}
+
 FString FGalSimWorker::LarderText(uint32 What, uint32 Category, uint32 Index)
 {
 	const size_t Length = galsim_game_larder_text(Game, What, Category, Index, nullptr, 0);
@@ -1359,6 +1495,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishSites(*Snapshot);
 	PublishZones(*Snapshot);
 	PublishThefts(*Snapshot);
+	PublishCards(*Snapshot);
 	PublishLife(*Snapshot);
 	World = RealWorld;
 

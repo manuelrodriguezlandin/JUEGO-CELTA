@@ -1343,6 +1343,10 @@ void ULethesHudWidget::AddTabs(UVerticalBox& Box, const TArray<FName>& Tabs)
 void ULethesHudWidget::AddAssembly(UVerticalBox& Box, const TArray<FString>& Lines, const FGalSimSnapshot& Snapshot)
 {
 	const FString Dot = FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ");
+	// ADR 0099: with the card of the goal on the queue its lines are only read here, and one button opens the card (the
+	// core composes «meta <n>»); without it, a button for each goal as before.
+	const bool bGoalCard = Snapshot.Cards.Cards.ContainsByPredicate([](const FGalSimCard& One) { return One.Source == EGalSimCardSource::Goal; });
+	bool bGoalButton = false;
 	bool bGoals = false;     // under "META DEL ANO ...": "      1) techo para todas las casas ..."
 	bool bProposal = false;  // under "  techo . ?Techo o campo primero?": its options
 	TArray<FString> Plain;   // together, so that the tables keep their columns
@@ -1365,8 +1369,19 @@ void ULethesHudWidget::AddAssembly(UVerticalBox& Box, const TArray<FString>& Lin
 		{
 			continue;
 		}
+		if (bGoals && bGoalCard && Indent <= 2 && !bGoalButton) // its heading, then the button
+		{
+			bGoalButton = true;
+			Plain.Add(Line);
+			AddLines(Box, Plain, 0);
+			Plain.Reset();
+			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this]() { if (Hud != nullptr) { Hud->OpenCard(EGalSimCardSource::Goal); } });
+			Button->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("decidir")), TEXT("ic_concordia"), 13.0f);
+			AddV(Box, Button, 4.0f)->SetHorizontalAlignment(HAlign_Left);
+			continue;
+		}
 		int32 Close = INDEX_NONE;
-		if (!bGoals || Indent <= 2 || !Trimmed.FindChar(TEXT(')'), Close) || Close > 8)
+		if (!bGoals || bGoalCard || Indent <= 2 || !Trimmed.FindChar(TEXT(')'), Close) || Close > 8)
 		{
 			Plain.Add(Line);
 			continue;
@@ -1396,6 +1411,21 @@ void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Sn
 			continue;
 		}
 		AddV(Box, LethesUi::Text(*WidgetTree, Proposal.Name, EFont::Title, 15.0f, TEXT("ocre"), true, 60), 4.0f);
+		// ADR 0099: a proposal whose card is on the queue is proposed from the card (the core composes «proponer <clave>
+		// <letra>»). Without its card (not opened from tomorrow's assembly yet, or one the cards do not have: the common
+		// work, what goes out, the shared burn) it is proposed here as before. Probing and insisting have no card yet
+		// (P1804): their buttons stay.
+		const int32 Kind = Proposal.Kind;
+		const bool bCard = Snapshot.Cards.Cards.ContainsByPredicate([Kind](const FGalSimCard& One)
+		{
+			return One.Source == EGalSimCardSource::Proposal && One.Subject == Kind;
+		});
+		if (bCard)
+		{
+			ULethesButton* Open = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this, Kind]() { if (Hud != nullptr) { Hud->OpenCard(EGalSimCardSource::Proposal, Kind); } });
+			Open->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("decidir")), TEXT("ic_asamblea"), 13.0f);
+			AddV(Box, Open, 4.0f)->SetHorizontalAlignment(HAlign_Left);
+		}
 		for (int32 Option = 0; Option < Proposal.Letters.Num() && Option < Proposal.OptionTexts.Num(); ++Option)
 		{
 			const FString Words = Proposal.Key + TEXT(" ") + Proposal.Letters[Option];
@@ -1406,6 +1436,10 @@ void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Sn
 			for (const TCHAR* Verb : {TEXT("sondear"), TEXT("proponer"), TEXT("insistir")})
 			{
 				const bool bInsist = FCString::Strcmp(Verb, TEXT("insistir")) == 0;
+				if (bCard && FCString::Strcmp(Verb, TEXT("proponer")) == 0)
+				{
+					continue; // the card proposes it (one button above, for the whole proposal)
+				}
 				const FString Command = bInsist ? TEXT("proponer ") + Words + TEXT(" insistir") : FString(Verb) + TEXT(" ") + Words;
 				ULethesButton* Button = ULethesButton::Make(*WidgetTree, FCString::Strcmp(Verb, TEXT("proponer")) == 0 ? TEXT("boton_cinta_principal")
 					: TEXT("boton_cinta"), [this, Command]() { Send(Command); });
@@ -1602,7 +1636,14 @@ void ULethesHudWidget::UpdatePanel(const FGalSimSnapshot& Snapshot)
 		}
 		if (Hud != nullptr && Hud->HasSites())
 		{
-			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this]() { Hud->OpenSites(true); });
+			// ADR 0099: the card of the huts when the core has it (nothing to compose here); the old screen otherwise.
+			ULethesButton* Button = ULethesButton::Make(*WidgetTree, TEXT("boton_cinta_principal"), [this]()
+			{
+				if (!Hud->OpenCard(EGalSimCardSource::Sites))
+				{
+					Hud->OpenSites(true);
+				}
+			});
 			Button->SetLabel(*WidgetTree, LethesUi::LabelString(TEXT("elegir_sitios")), nullptr, 13.0f);
 			AddH(*Row, Button, 6.0f);
 		}

@@ -1287,6 +1287,37 @@ Hay que **compilar el editor** (`primera.ps1` lo hace): cambian `LethesPerson.h/
 
 **Para Antía:** `ALethesPerson::Dress` y su paleta pasan de `LethesPerson.cpp` a `LethesPersonClothes.cpp`, sin cambiar lo que pintan cuando no hay ropa importada. Dos componentes nuevos (`Under`, `Over`) colgados de `Mesh`, con `bUseBoundsFromLeaderPoseComponent`; `SetFade` los funde también, y `SetHousehold` (lo llama la escena con `Person.Household` al nacer el actor y cada día) vuelve a vestir si cambia la casa. Las firmas por comprobar van con «PC: comprobar firma».
 
+### 3.38 ⏳ Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
+
+**Qué es:** cada decisión del día sale como una **tarjeta** a la derecha (título, lo que pasa, fichas, de 2 a 4 botones con su verbo y lo que traerá, «lo que harán», «Si no decides» y «¿Por qué?» plegado), las que esperan como **pestañas** a su izquierda y **«Lo que toca»** arriba a la izquierda, con «Cómo». Las palabras son del núcleo (las mismas que imprime `galsim_texto`); cada botón llama a `galsim_game_choose`, que da la orden del texto: **en Unreal no se escribe ninguna orden**. Mientras haya una tarjeta que para el tiempo, **el reloj espera** (también en «hasta el próximo aviso»); con `-SinParar`, `-Recorrido`, `-Seguir`, `-Velocidad` o `-SinVentana`, no. Medidas, piezas y colores: `docs/arte/tarjetas-unreal.md` (Xoán).
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/tarjetas-unreal`, o `main` cuando esté integrada):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\interfaz.ps1   # importa las piezas nuevas del kit
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600
+```
+Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_game_cards`, `galsim_game_card_text`, `galsim_game_todo` y `galsim_game_choose`), **volver a importar el kit de la interfaz** (49 piezas nuevas de Xoán: `tarjeta_marco`, `boton_opcion_*`, `cola_pestana_*`, `toca_marco`, `resalta_aro`, `porque_*` y 14 iconos; `interfaz.ps1` lee el manifiesto entero) y **compilar el editor** (`-SoloJugar` no compila: por eso va antes `Build.bat`; si el motor está en `C:\Program Files\Epic Games\UE_5.9`, cambia la ruta). Archivos de C++ que cambian: `GalSimTypes.h`, `GalSimWorker.h/.cpp`, `GalSimSubsystem.h/.cpp`, `LethesHud.h/.cpp`, `LethesHudWidget.cpp`, `LethesUi.cpp` y los nuevos `LethesCardWidget.h/.cpp`.
+
+**Qué mirar en el día 0** (semilla 42, El común; el reloj está parado desde el principio):
+1. **«Lo que toca»** arriba a la izquierda, bajo la barra: tres filas («Asamblea: mañana, 5 cosas por decidir», «Techo: 0 de 9 casas, hasta el 1 de noviembre», «Leña: para unos 10 días»), cada una con su icono; «Cómo» solo en las que abren una tarjeta. Pulsar «Cómo» abre esa tarjeta y hace latir un aro alrededor de sus botones unos 8 s. Se esconde si abres un panel de la izquierda (C, J, N, R).
+2. **La tarjeta de las cabañas** a la derecha: «DÓNDE VA CADA CABAÑA», «parado» con el icono de pausa, la situación («Ocho quieren el llano; solo una puede tenerlo»), dos fichas («13 sitios libres», «9 empezadas») y dos botones: «Dejarles elegir» (con el fondo de «lo que harán» y el rótulo debajo) y «Elegir yo». Abajo, «Si no decides: cada casa va al mejor sitio libre.» y «¿Por qué?».
+3. **«¿Por qué?»**: al pulsarlo se abre debajo el texto largo de hoy, el de `porque` en `galsim_texto` (las casas, lo que prefiere cada una, quién tiene empezada su cabaña en el sitio de otra), sin la línea de «sitios <casa>…» que manda escribir; con una barra si pasa de 260 px. Se pliega al pulsar otra vez o al cambiar de tarjeta.
+4. **«Elegir yo»**: sale una tarjeta **por casa** («CABAÑA DE REBURRUS», «Prefiere el llano; si no, el de junto al agua.», «3 en casa») con los sitios por su nombre («El llano», «Junto al agua») y «Dejarle elegir». **La cámara sube sobre el cerro y se ven las estacas de esa casa**; con el ratón encima se resalta una y un clic en una estaca también la elige. Al pulsar un sitio, abajo sale la respuesta del texto («Hecho: «sitio 5 para la casa de Reburrus…»») y la tarjeta pasa a la casa siguiente. Ve casa por casa hasta el final; prueba también «Dejarle elegir» en alguna.
+5. **La cola**: a la izquierda de la tarjeta, como mucho tres pestañas que asoman bajo el marco (las que paran el tiempo con el filo rojizo) y, si hay más, «y N más». Pulsar una abre esa tarjeta; arriba de la tarjeta, «2 de 12» (o los que sean). Cuando ya no quede ninguna de las cabañas, salen «Asamblea de mañana» y «Meta del año».
+6. **El tiempo**: con una tarjeta que para, ni ×1 ni ×3 ni «hasta el próximo aviso» mueven el día (la línea del registro `galsim: hasta el proximo aviso, parada …: una tarjeta que para el tiempo`). Cuando no queda ninguna que pare, el reloj sigue solo, a la velocidad que tuviera.
+7. **Botones en gris**: si alguno sale apagado (p. ej. una propuesta cuando la asamblea ya no admite más tuyas), lleva el porqué en cursiva con el icono de «no se puede», y no hace nada al pulsarlo.
+8. **En el panel de la asamblea (J)**: donde había un botón por meta, ahora uno solo, «Decidir», que abre la tarjeta de la meta; las propuestas que ya tienen su tarjeta en la cola llevan «Decidir» en lugar de «proponer» (sondear e insistir siguen igual). En el panel de las zonas (N), «Elegir dónde va cada cabaña» abre la tarjeta.
+
+**Capturas** (las guarda `primera.ps1` en `game\Saved\Capturas\`; si hace falta otra, `F9` o `HighResShot 1` en la consola): la del día 0 a los 20 s (`primera_juego_portatil.png`, con «Lo que toca» y la tarjeta de las cabañas), **una con «¿Por qué?» abierto** y **una de la tarjeta de una casa con sus estacas en el suelo**. Súbelas a `docs/capturas/unreal/tarjetas-*.png` en una rama `claude/pc-tarjetas`.
+
+**Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable, en las líneas marcadas «PC: comprobar firma» de `LethesCardWidget.cpp`: `UButton::GetStyle()` (si no existe, `Button->WidgetStyle` o quitar el fondo de «lo que harán»: la tarjeta sigue funcionando) y `UScrollBox::SetScrollbarThickness` (se puede borrar esa línea). Si `validar_unreal.py` da error, que no siga: es una pieza o un rótulo que falta.
+
+**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
