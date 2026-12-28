@@ -1205,8 +1205,15 @@ std::string TextGame::wood_bar() const {
     return line;
 }
 
-std::vector<std::string> TextGame::cold_lines() const {
-    std::vector<std::string> out;
+std::vector<TextGame::ColdLine> TextGame::cold_lines() const {
+    std::vector<ColdLine> out;
+    std::vector<std::string> frosty;
+    std::vector<std::string> chilly;
+    const auto names = [](const std::vector<std::string>& v) {
+        std::string text;
+        for (std::size_t i = 0; i < v.size(); ++i) text += (i == 0 ? "" : i + 1 == v.size() ? " y " : ", ") + v[i];
+        return text;
+    };
     if (needs_ == nullptr || food_ == nullptr || !needs_->enabled_for(castro_) || !food_->enabled_for(castro_)) return out;
     const NeedsParams& p = needs_->data().params;
     const std::int32_t month = month_of(world_.date().day_of_year);
@@ -1229,12 +1236,21 @@ std::vector<std::string> TextGame::cold_lines() const {
         } else if (hearth != zone_code::kFireFull) {
             const std::int64_t days = zones_->wood_days(castro_, month);
             line += std::string(hearth == zone_code::kFireNone ? "sin fuego" : "el fuego no calienta (leña mojada o tojo)") +
-                    "; la leñera da para " + (days <= 0 ? std::string("nada") : days == 1 ? std::string("1 día") : std::to_string(days) + " días") +
+                    (days <= 0 ? std::string("; la leñera está vacía") : "; la leñera da para " + (days == 1 ? std::string("1 día") : std::to_string(days) + " días")) +
                     " · Marcar leña";
         } else {
-            line += frost ? "noche de helada, aun con fuego entero" : "noche fría, aun con fuego entero";
+            (frost ? frosty : chilly).push_back(house_label(h));  // nothing to do: one line for all, below
+            continue;
         }
-        out.push_back(line + ".");
+        out.push_back({line + ".", true});
+    }
+    // With a whole fire there is nothing to decide: one line for every house, in what is usual (block 4).
+    if (!frosty.empty() || !chilly.empty()) {
+        std::vector<std::string> all = frosty;
+        all.insert(all.end(), chilly.begin(), chilly.end());
+        out.push_back({std::string(frosty.empty() ? "Noche fría" : "Noche de helada") + ": pasa" + (all.size() == 1 ? " frío la casa de " : "n frío las casas de ") +
+                           names(all) + ", aun con fuego entero.",
+                       false});
     }
     return out;
 }

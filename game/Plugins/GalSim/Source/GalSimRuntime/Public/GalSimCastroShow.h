@@ -35,6 +35,16 @@ namespace GalSimCastroShow
 		return SlotShare < MealShare ? 0 : SlotShare < ArriveShare ? 1 : SlotShare < BackShare ? 2 : SlotShare < VoteShare ? 3 : 4;
 	}
 
+	// P1832: who carries. A loan and the seed lent are fetched by the house that asked (it goes to the giver's door and
+	// comes back with the basket; Iria, demo-arte.md 2.15); what is paid back, traded or given in compensation is
+	// brought by the house that gives. Kinds are GALSIM_HANDOVER_... (1 loan, 5 seed).
+	inline bool FetchedByReceiver(int Kind)
+	{
+		return Kind == 1 || Kind == 5;
+	}
+	// The speaker of the ring steps this far into it, and back to her place when she is done.
+	constexpr double SpeakerStepCm = 70.0;
+
 	// P1832: how many carry food: one basket per 20 kg, at least one and at most three. Heads: one per beast, at most three.
 	constexpr int KgPerBasket = 20;
 	constexpr int MaxCarriers = 3;
@@ -100,9 +110,12 @@ namespace GalSimCastroShow
 	}
 	// What the cold does to someone's gesture: 0 nothing, 1 huddled ("encogido"), 2 hands to the fire ("manos_fuego").
 	//  - the first quarter of the morning after a night of cold, huddled (if not in bed);
-	//  - the evening at home in a cold month: the wet and who slept cold put their hands to the fire; in a house without a
-	//    whole fire (Hearth 1 poor or 2 none), everybody huddles.
-	inline int ColdGesture(int Phase, double SlotShare, int Month, bool bColdLastNight, bool bWet, int Hearth, bool bAtHome, bool bInBed)
+	//  - the evening at home in a cold month, out of a hut (the shelter, a house with no hut yet): the wet and who slept
+	//    cold squat with their hands to the fire; in a house without a whole fire (Hearth 1 poor or 2 none), everybody
+	//    huddles. Inside a hut they stay seated on the bench or the floor facing the hearth (Iria, demo-arte.md 2.15):
+	//    the gesture of the evening, closer together when the fire is not whole (HuddleSpread).
+	inline int ColdGesture(int Phase, double SlotShare, int Month, bool bColdLastNight, bool bWet, int Hearth, bool bAtHome,
+		bool bInBed, bool bInsideHut)
 	{
 		if (bInBed)
 		{
@@ -112,7 +125,7 @@ namespace GalSimCastroShow
 		{
 			return 1;
 		}
-		if (Phase == Evening && bAtHome && SlotShare >= MealShare && ColdMonth(Month))
+		if (Phase == Evening && bAtHome && !bInsideHut && SlotShare >= MealShare && ColdMonth(Month))
 		{
 			if (Hearth != 0)
 			{

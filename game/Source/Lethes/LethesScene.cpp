@@ -1132,11 +1132,10 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	}
 	// ---- The life inside the castro that the core computes (0100, 69 a; GalSimCastroShow.h). Only in the evening
 	// and the first quarter of the morning, never at night nor in Una vida's talk.
-	using namespace GalSimCastroShow;
 	static const FName Gather(TEXT("reunirse"));
 	static const FName Rest(TEXT("descansar"));
-	const bool bEvening = Slot == Evening && !bNight;
-	const int32 Beat = GalSimCastroShow::Beat(bNight ? 3 : Slot, SlotShare);
+	const bool bEvening = Slot == GalSimCastroShow::Evening && !bNight;
+	const int32 Step = GalSimCastroShow::Beat(bNight ? 3 : Slot, SlotShare);
 	// P1830: the ring of the assembly, the evening of its day: the heads that voted first, in house order, then the rest.
 	TMap<int32, int32> RingIndex;
 	TMap<int32, EGalSimVote> HeadVote;
@@ -1172,15 +1171,17 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			RingIndex.Add(Crowd[Index], RingHeads + Index);
 		}
 	}
-	// P1832: who carries what to which house this evening: grown people of the giving house free at home in the evening,
-	// one basket per 20 kg (or a beast each), three at most; without one, its eldest grown person.
+	// P1832: who carries what to which house this evening: grown people free at home in the evening of the house that
+	// fetches it (a loan, the seed lent) or brings it (the rest; FetchedByReceiver), one basket per 20 kg (or a beast
+	// each), three at most; without one, its eldest grown person.
 	struct FCarry
 	{
-		int32 ToHousehold = 0;
+		int32 DoorHousehold = 0; // the house whose door she goes to
 		bool bHeads = false;
+		bool bFetch = false;     // she goes empty and comes back loaded (a loan, the seed lent)
 	};
 	TMap<int32, FCarry> Carrying;
-	if (bEvening && Beat >= 1 && Beat <= 3)
+	if (bEvening && Step >= 1 && Step <= 3)
 	{
 		TMap<int32, int32> HouseholdOf;
 		for (const FGalSimPerson& Person : Snapshot.People)
@@ -1196,11 +1197,14 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 				continue;
 			}
 			const bool bHeads = Move.Good >= 6 && Move.Good <= 9;
-			int32 Wanted = Carriers(Move.Amount, bHeads);
+			const bool bFetch = GalSimCastroShow::FetchedByReceiver(static_cast<int>(Move.Kind));
+			const int32 Goes = bFetch ? *To : *From;
+			const int32 Door = bFetch ? *From : *To;
+			int32 Wanted = GalSimCastroShow::Carriers(Move.Amount, bHeads);
 			const FGalSimPerson* Eldest = nullptr;
 			for (const FGalSimPerson& Person : Snapshot.People)
 			{
-				if (Person.Household != *From || Person.AgeYears < 16 || Carrying.Contains(Person.Id) || Person.bInBed)
+				if (Person.Household != Goes || Person.AgeYears < 16 || Carrying.Contains(Person.Id) || Person.bInBed)
 				{
 					continue;
 				}
@@ -1208,13 +1212,13 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 				const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 				if (Wanted > 0 && Now != nullptr && Now->ActivityLabel == Rest && Now->PlaceLabel == Home)
 				{
-					Carrying.Add(Person.Id, {*To, bHeads});
+					Carrying.Add(Person.Id, {Door, bHeads, bFetch});
 					--Wanted;
 				}
 			}
-			if (Wanted == Carriers(Move.Amount, bHeads) && Eldest != nullptr)
+			if (Wanted == GalSimCastroShow::Carriers(Move.Amount, bHeads) && Eldest != nullptr)
 			{
-				Carrying.Add(Eldest->Id, {*To, bHeads});
+				Carrying.Add(Eldest->Id, {Door, bHeads, bFetch});
 			}
 		}
 	}
@@ -1306,8 +1310,8 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FGalSimSlot* NowSlot = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 		const int32* Fire = FireOf.Find(Person.Household);
 		const bool bAtHome = NowSlot != nullptr && NowSlot->PlaceLabel == Home && NowSlot->ActivityLabel == Rest;
-		const int32 Cold = bNight ? 0 : ColdGesture(Slot, SlotShare, Snapshot.Date.Month, Person.Cold != EGalSimCold::None,
-			Person.Wet != EGalSimWet::Dry, Fire != nullptr ? *Fire : 0, bAtHome, Person.bInBed);
+		const int32 Cold = bNight ? 0 : GalSimCastroShow::ColdGesture(Slot, SlotShare, Snapshot.Date.Month, Person.Cold != EGalSimCold::None,
+			Person.Wet != EGalSimWet::Dry, Fire != nullptr ? *Fire : 0, bAtHome, Person.bInBed, Person.SleepsInWork != 0);
 		if (Cold != 0)
 		{
 			Gesture = Cold == 1 ? FName(TEXT("encogido")) : FName(TEXT("manos_fuego"));
@@ -1324,43 +1328,51 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			const bool bHead = *Ring < RingHeads;
 			const int32 InRing = bHead ? *Ring : *Ring - RingHeads;
 			double X = 0.0, Y = 0.0, RingYaw = 0.0;
-			RingSpot(InRing, bHead ? RingHeads : RingCount, bHead, X, Y, RingYaw);
+			GalSimCastroShow::RingSpot(InRing, bHead ? RingHeads : RingCount, bHead, X, Y, RingYaw);
 			Target = FVector(RingMiddle.X + X, RingMiddle.Y + Y, RingMiddle.Z);
 			Area = Croa;
 			bBench = false;
 			Object.Reset();
 			const EGalSimVote* Vote = HeadVote.Find(Person.Id);
-			if (bHead && Beat == 4 && Vote != nullptr)
+			if (bHead && Step == 4 && Vote != nullptr)
 			{
-				RingYaw += VoteTurnDeg(static_cast<int>(*Vote));
+				RingYaw += GalSimCastroShow::VoteTurnDeg(static_cast<int>(*Vote));
 				Gesture = *Vote == EGalSimVote::Refuse ? FName(TEXT("estar")) : FName(TEXT("escuchar"));
 			}
-			else if (Beat >= 1)
+			else if (Step >= 1)
 			{
-				Gesture = bHead && Speaker(SlotShare, RingHeads) == *Ring ? FName(TEXT("hablar_manos")) : FName(TEXT("escuchar"));
+				// Who speaks steps into the ring and goes back to her place (Iria, demo-arte.md 2.15).
+				const bool bSpeaks = bHead && GalSimCastroShow::Speaker(SlotShare, RingHeads) == *Ring;
+				Gesture = bSpeaks ? FName(TEXT("hablar_manos")) : FName(TEXT("escuchar"));
+				if (bSpeaks)
+				{
+					const FVector Inward = (RingMiddle - Target).GetSafeNormal2D();
+					Target += Inward * GalSimCastroShow::SpeakerStepCm;
+				}
 			}
 			Yaw = static_cast<float>(RingYaw);
 			bPlaced = true;
 		}
-		else if (!bHome && Carry != nullptr && Beat <= 2)
+		else if (!bHome && Carry != nullptr && Step <= 2)
 		{
-			// P1832: to the door of the other house with the full basket (or a beast: the rope, later); at the door, put down.
-			if (const TOptional<FVector> Door = DoorOf(Carry->ToHousehold, static_cast<uint32>(Person.Id)))
+			// P1832: to the door of the other house, with the full basket (or, fetching, the empty one; a beast: the rope,
+			// later); at the door, put down.
+			if (const TOptional<FVector> Door = DoorOf(Carry->DoorHousehold, static_cast<uint32>(Person.Id)))
 			{
 				Target = Door.GetValue();
 				Area = Home;
 				bBench = false;
-				Gesture = Beat == 1 ? FName(TEXT("acarrear")) : FName(TEXT("estar"));
-				Object = Beat == 1 && !Carry->bHeads ? FString(TEXT("SM_Cesto_Espalda_Lleno")) : FString();
+				Gesture = Step == 1 ? FName(TEXT("acarrear")) : FName(TEXT("estar"));
+				Object = Step != 1 || Carry->bHeads ? FString() : Carry->bFetch ? FString(TEXT("SM_Cesto_Espalda")) : FString(TEXT("SM_Cesto_Espalda_Lleno"));
 				Yaw.Reset();
 				bPlaced = true;
 			}
 		}
-		else if (!bHome && Carry != nullptr && Beat == 3 && !Carry->bHeads)
+		else if (!bHome && Carry != nullptr && Step == 3 && !Carry->bHeads)
 		{
-			// Back home with the basket empty.
+			// Back home: with the basket full if she fetched it, empty if she brought it.
 			Gesture = FName(TEXT("acarrear"));
-			Object = TEXT("SM_Cesto_Espalda");
+			Object = Carry->bFetch ? TEXT("SM_Cesto_Espalda_Lleno") : TEXT("SM_Cesto_Espalda");
 		}
 		else if (!bHome && bEvening && bAtHome && Fire != nullptr && *Fire != 0 && Person.SleepsInWork != 0)
 		{
@@ -1368,7 +1380,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			FVector2D Centre;
 			float Diameter = 0.0f;
 			HomeOf(Person.SleepsInWork, Snapshot, Centre, Diameter);
-			const FVector2D Pulled = Centre + (FVector2D(Target.X, Target.Y) - Centre) * HuddleSpread;
+			const FVector2D Pulled = Centre + (FVector2D(Target.X, Target.Y) - Centre) * GalSimCastroShow::HuddleSpread;
 			Target = FVector(Pulled.X, Pulled.Y, Target.Z);
 		}
 		TOptional<float> Turned = Yaw;

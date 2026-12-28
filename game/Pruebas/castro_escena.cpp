@@ -64,14 +64,16 @@ int main()
 	Check(Speaker(0.11, 4) == 0 && Speaker(0.79, 4) == 3, "cada cabeza a su vez");
 	Check(VoteTurnDeg(1) == 0.0 && VoteTurnDeg(2) > 0.0 && VoteTurnDeg(3) == 180.0, "el gesto del voto");
 	// The cold.
-	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, false) == 1, "encogido tras la noche fría");
-	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, true) == 0, "en cama, nada");
-	Check(ColdGesture(Morning, 0.5, 0, true, false, 0, false, false) == 0, "solo el primer cuarto de la mañana");
-	Check(ColdGesture(Evening, 0.5, 0, false, false, 1, true, false) == 1, "la casa sin fuego entero, encogida");
-	Check(ColdGesture(Evening, 0.5, 0, false, true, 0, true, false) == 2, "el mojado, las manos al fuego");
-	Check(ColdGesture(Evening, 0.5, 6, false, true, 0, true, false) == 0, "en julio, nada");
-	Check(ColdGesture(Evening, 0.05, 0, false, true, 0, true, false) == 0, "en la cena, nada");
-	Check(ColdGesture(Evening, 0.5, 0, true, false, 0, false, false) == 0, "fuera de casa, nada");
+	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, false, false) == 1, "encogido tras la noche fría");
+	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, true, false) == 0, "en cama, nada");
+	Check(ColdGesture(Morning, 0.5, 0, true, false, 0, false, false, false) == 0, "solo el primer cuarto de la mañana");
+	Check(ColdGesture(Evening, 0.5, 0, false, false, 1, true, false, false) == 1, "la casa sin fuego entero, encogida");
+	Check(ColdGesture(Evening, 0.5, 0, false, true, 0, true, false, false) == 2, "el mojado, las manos al fuego");
+	Check(ColdGesture(Evening, 0.5, 6, false, true, 0, true, false, false) == 0, "en julio, nada");
+	Check(ColdGesture(Evening, 0.05, 0, false, true, 0, true, false, false) == 0, "en la cena, nada");
+	Check(ColdGesture(Evening, 0.5, 0, true, false, 0, false, false, false) == 0, "fuera de casa, nada");
+	Check(ColdGesture(Evening, 0.5, 0, false, true, 0, true, false, true) == 0, "dentro de la cabaña, sentados al hogar");
+	Check(FetchedByReceiver(1) && FetchedByReceiver(5) && !FetchedByReceiver(2) && !FetchedByReceiver(3) && !FetchedByReceiver(4), "quién va a buscarlo");
 	if (Failures == 0)
 	{
 		std::printf("castro_escena: todo bien\n");

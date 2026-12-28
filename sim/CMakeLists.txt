@@ -198,6 +198,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_food.cpp
     tests/test_food_life.cpp
     tests/test_trade.cpp
+    tests/test_castro_week1.cpp
     tests/test_outside.cpp
     tests/test_table.cpp
     tests/test_herd.cpp

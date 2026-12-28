@@ -1837,10 +1837,10 @@ void TextGame::report(std::ostream& final_out) {
         tag_from(lines.size() - 1, NewsInfo{4});
     }
     // P1834: who slept cold last night and why, with what to do (block 2).
-    for (const std::string& line : cold_lines()) {
+    for (const ColdLine& line : cold_lines()) {
         tag_lines(today);
-        lines.push_back(format_date_es(date_from_days(world_.config().start_year, today)) + ": " + line);
-        tag_from(lines.size() - 1, NewsInfo{2});
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, today)) + ": " + line.text);
+        tag_from(lines.size() - 1, NewsInfo{static_cast<std::uint8_t>(line.decide ? 2 : 4)});
     }
     // P1616: the day after a card, where each hut went; P1615: the first night of fire of the winter,
     // the houses that burn more wood by their solar (once a winter).

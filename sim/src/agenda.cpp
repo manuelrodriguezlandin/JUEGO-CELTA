@@ -2468,8 +2468,9 @@ void AgendaSystem::plan_today(const World& world) {
     // cares for someone in bed of its house (they stay home). The children go with
     // whoever minds them (P505: kFitsHomeCroa). The evening stays free (free_)
     // for what comes after it (the door of a death, a child to mind).
-    if (gather_activity_ != kNone && croa_place_ != kNone && mourning_castro != kNoSettlement &&
-        assembly_->is_assembly_day(world, mourning_castro, today)) {
+    const bool assembly_evening = gather_activity_ != kNone && croa_place_ != kNone && mourning_castro != kNoSettlement &&
+                                  assembly_->is_assembly_day(world, mourning_castro, today);
+    if (assembly_evening) {
         std::vector<std::uint8_t> caring(all.size() + 1, 0);
         for (const PersonId c : carer_) {
             if (c != kNobody && c <= all.size()) caring[c] = 1;
@@ -2726,6 +2727,21 @@ void AgendaSystem::plan_today(const World& world) {
                 slot.place = kHome;
                 minder = kNobody;
                 if (s == kEvening || nursing) {
+                    // P1830: the evening of the assembly, a child without its mother there goes where its house
+                    // is: home if someone of it stays, else the croa with them.
+                    if (s == kEvening && assembly_evening && all[id - 1].home == mourning_castro &&
+                        (!with_mother || plans_[p.mother - 1][s].activity == kNone)) {
+                        bool home = false;
+                        bool in_croa = false;
+                        for (const PersonId m : families[f.family].members) {
+                            if (m == id || !facts[m].planned || facts[m].age < params.minding_age) continue;
+                            const SlotPlan& theirs = plans_[m - 1][s];
+                            home = home || (theirs.activity != kNone && theirs.place == kHome);
+                            in_croa = in_croa || (theirs.activity != kNone && theirs.place == croa_place_);
+                        }
+                        if (!home && in_croa) slot.place = croa_place_;
+                        continue;
+                    }
                     if (!with_mother) continue;
                     const SlotPlan& hers = plans_[p.mother - 1][s];
                     if (hers.activity != kNone && data_.places[hers.place].near_home) slot.place = hers.place;
