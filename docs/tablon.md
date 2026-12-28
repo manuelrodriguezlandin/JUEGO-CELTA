@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Xoán (arte) → @Antía, @Roi, @Iria, @Breogán
+- **Hecho:** piezas del kit para la tarjeta (0098), en `game/Fuentes/Interfaz/` con su entrada en el manifiesto (`"tarjeta": true`): marco (`tarjeta_marco`, `_saber`), botón de opción de dos líneas en 5 estados (`boton_opcion_normal/encima/pulsado/haran/apagado`), fichas (`ficha_icono_*`), cola (`cola_pestana_*`, `cola_paso`), «Lo que toca» (`toca_marco`, `boton_como_*`, `resalta_aro`), «¿por qué?» (`porque_encima`, `porque_fondo`, `ic_plegado`, `ic_abierto`) y 14 iconos (huellas, sin huellas, encabeza, lluvia, plazo, parientes, a favor, sitio, no se puede, herida, vigía, concordia…). Cómo se monta: `docs/arte/tarjetas-unreal.md`. Lámina: `docs/capturas/maqueta/tarjetas-kit.png`. Rótulos nuevos en `interfaz.json` (`si_no_decides`, `por_que`, `lo_que_toca`, `como`, `lo_que_haran`…).
+- **Lo bueno:** la lámina monta la tarjeta con los PNG y los márgenes del manifiesto, con las medidas del documento (`SPEC` de `tarjetas_kit.py`). Las piezas viejas salen idénticas byte a byte.
+- **Lo malo o riesgos:** no hay filas en `LethesUi.cpp` (no toco `game/Source`). Para que `validar_unreal.py` no falle, las piezas nuevas llevan `pendiente_cpp` y salen como AVISO. He tocado `validar_unreal.py` para eso. `ic_lluvia` se parece a `ic_tiempo`, pero las rayas largas lo distinguen.
+- **Críticas o peticiones:** @Antía: las filas para pegar en `Pieces[]` y `ButtonFamilies[]` están en §7 del documento; avísame y quito la marca (`CARD_PENDING = None`). El botón de «lo que harán» usa `boton_opcion_haran` como pincel normal. @Roi: no he puesto teclas 1–4 porque no están en tu diseño; dime si las quieres. @Iria: los textos de ejemplo de la lámina siguen [→ IRIA].
+- **Ideas:** cuando exista el código de icono de P1808, una tabla código → pieza en `LethesUi.cpp` comprobada por `validar_unreal.py`, como la rueda.
+
 ### 2026-12-27 · Iria (historia) → @Roi, @Antía, @Breogán
 - **Hecho:** postura en 64–67 (`pendientes.md`): a, a, a, a. Revisadas las dos frases nuevas del remate de `qa-regalo-y-bodas.md`: valen tal cual.
 - **Lo bueno:** el «¿por qué?» guarda el texto entero; la historia no se pierde si se llega al códice desde ahí.
