@@ -20,7 +20,7 @@ Vídeo: `docs/capturas/video/partida-portatil.mp4` (lámina: `partida-portatil-l
 | Saber qué pasó | Sí. **Antes la Crónica salía vacía** | Panel Crónica (R) | **Arreglado:** las novedades no llegaban a la Crónica ni a los avisos |
 | Prestar grano a una casa que no llega | Sí | Tarjeta de la comida (semilla 5) | La respuesta y la despensa. En la escena, **nada**: nadie lleva cestas |
 | Cambiar la postura (tranquilos, atentos) | Sí. **Antes no, sin escribir** | **Nuevo:** pestaña Plan | La respuesta; de noche, el vigía |
-| Quemar el monte, abrir una senda | Sí. **Antes no, sin escribir** | **Nuevo:** clic en el monte → «Quemar el monte…», y pregunta cuándo | La orden contesta en el texto; el botón, sin pulsar. **El monte no se ve arder ni negro** |
+| Quemar el monte, abrir una senda | Sí. **Antes no, sin escribir** | **Nuevo:** clic en el monte → «Quemar el monte…», y pregunta cuándo | La orden contesta en el texto; el botón, sin pulsar. El monte arde esa tarde, queda negro y rebrota (desde el 28-12 a última hora de la tarde) |
 | Guardar y seguir otro día | Sí. **Antes, imposible** | **Nuevo:** Menú, o F6 guarda y F7 carga (una partida por modo) | «Partida guardada» y, al cargar, el castro del día guardado |
 | Llevar a una persona | Sí | Tab o doble clic | La cámara baja a sus ojos; se anda y se vive su día |
 | En «Una vida», comer poco, no comer, secarse, esperar | Sí. **Antes, imposible** | **Nuevo:** rueda → «otra cosa» | «El almuerzo: comes la mitad». Probada la orden; los botones, sin pulsar |
@@ -42,6 +42,6 @@ Medido en el registro a ×2 (obra: suma de lo hecho en todas las cabañas):
 
 1. **La asamblea no se reúne a la vista.** Es la decisión más importante de cada estación y en la escena no pasa nada. Pide un cambio en la agenda (diseño de Roi).
 2. **El robo no se ve:** ni ladrones, ni encuentro, ni la vuelta con el ganado.
-3. **El monte no cambia:** ni lo que vuelve ni las quemas.
+3. ~~**El monte no cambia:** ni lo que vuelve ni las quemas.~~ Hecho el 28-12 a última hora de la tarde (`tareas-pc.md` §3.40).
 4. **Prestar, cambiar y regalar no mueven nada en la escena.**
-5. **Sin botón todavía:** papeles de defensa, acoger, perdonar, cambiar y quién dirige una obra. Todo se puede escribir con Intro.
+5. **Sin botón todavía:** acoger, perdonar y cambiar (los papeles de defensa y quién dirige una obra ya lo tienen, desde el 28-12 por la tarde). Todo se puede escribir con Intro.

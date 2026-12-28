@@ -49,6 +49,18 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, última hora de la tarde (sesión del portátil): el monte ya cambia en la escena.** Era el punto 3 de «Lo peor que queda» de `docs/qa/unreal-jugar.md`. Detalle y órdenes en §3.40; lámina: `docs/capturas/unreal/monte-quema-portatil.jpg`.
+- ✅ **Una quema de verdad, vista entera:** semilla 42, orden «quemar monte» el 19 de marzo del segundo año. El 24 la cuadrilla lo quema y el fuego se mete en el robledal, igual que cuenta la Crónica.
+- ✅ **Lo que vuelve a crecer:** cada trozo tiene las matas del alto de su edad. En marzo del año 1 el monte del castro lleva un año sin trabajo según el núcleo, así que ahora se ve más bajo que antes.
+- **Coste:** 23,7 ms de media por fotograma y 25,9 de p95 con la cámara de arranque (a mediodía, 22,6 y 24,1), medido mientras el portátil hacía otras cosas pequeñas.
+- No cambia el núcleo: no se han repetido sus pruebas. El editor compila y `validar_unreal.py` pasa.
+- **Para Iria y Xoán:** mirar en la lámina el alto de las matas por edad (0,2 del cerrado recién quemado, 0,4 a los 8 meses, 0,7 a los 2 años), el negro con ceniza y el verde de después. Son del estudio, sin fuente propia más allá de `monte.md`.
+- **Para Roi:** a ×3 la tarde de la quema dura un segundo y casi no se ve. ¿Conviene que el reloj baje a ×1 mientras arde, o que el aviso lleve la cámara?
+- **Lo siguiente de esa lista:** los ladrones y la vuelta de la partida, y la asamblea reunida, esperan a Roi (qué se enseña y cambiar la agenda). 
+- ✅ **Dos acciones más con botón,** en la ficha de una persona: «Si vienen a robar…» (que encabece, salga tras ellos, vele, cure o avise a los parientes, o lo que harían solos) y «Que dirija la obra» de su casa. Vista la ficha y la respuesta del juego; el clic del ratón, sin probar. Lámina: `docs/capturas/unreal/papeles-portatil.jpg`.
+- **Para Antía:** acoger, perdonar y cambiar siguen sin botón porque la foto no trae quién pide sitio ni quién debe a quién; lo natural es que lleguen como tarjeta. Los papeles «puerta», «ganado» y «refugio» no tienen botón porque aún no hacen nada.
+- **Sin juntar aún:** `claude/jugable-verdad` (Antía, en marcha en la nube); se junta cuando esté en main.
+
 **28-12-2026, tarde (sesión del portátil): jugar de verdad, y lo que faltaba para poder hacerlo.** Con la rama del estudio hasta `5ba0ba4a` y `claude/tarjetas-robo` (`3127d455`) juntadas aquí, porque traen las tarjetas del robo y de los encargos. **Breogán: `claude/tarjetas-robo` aún no está en main**; si se cambia allí, hay que volver a juntarla.
 - ✅ **Prueba de juego:** `docs/qa/unreal-jugar.md`, intento por intento. **Vídeo:** `docs/capturas/video/partida-portatil.mp4`, con su lámina.
 - ✅ **La escena ya no va un día por delante:** la nube lo hizo a la vez que yo (§3.39) y queda su versión. La mía solo aporta que «hasta el próximo aviso» enseñe el robo ya de noche, y que la noche de un robo sea un anochecer (sin luna no se veía nada).
@@ -1511,6 +1523,27 @@ No cambia el núcleo: no hace falta recompilar `galsim_core` ni `galsim_text`. A
 **Si no compila** (no se ha podido compilar en la nube; la lógica pura sí se prueba, en la prueba `unreal_reloj_dia` de ctest): copia el primer `error C…` y el archivo. Lo más probable está en `LethesDayShow.cpp` (es nuevo) o en `TArray::Append(puntero, n)` de `LethesFields.cpp`.
 
 **Lo que no se arregla aquí:** las altas y las bajas siguen saliendo al alba (quien muere por la tarde ya no está por la mañana). La casa que entra a dormir en su cabaña humea ya desde el alba. El parte y los avisos del día se leen desde el alba, aunque cuenten lo que pasa al final del día. Todo eso está en `qa/unreal-sincronia.md` §4.
+
+### 3.40 ✅ (en el portátil, 28-12) El monte que crece, arde, queda negro y rebrota (`diseno/monte.md` §3.1 y §3.6; sesión del portátil, 28-12-2026)
+
+**Qué es:** la escena sigue ya a los trozos de monte del núcleo.
+- **Las matas** (tojo, retama, brezo, brecina, helecho y zarza) tienen el alto que toca a los días sin trabajo de su trozo: rasas recién quemado, medio metro al año, cerradas a los cuatro o más. En un campo con dueño no hay matas; si se deja, vuelven.
+- **El día de la quema**, por la tarde, el fuego se extiende desde donde trabaja la cuadrilla, con llamas y columnas de humo. Si el núcleo dice que se escapó a un bosque, ese bosque arde en la segunda mitad de la tarde.
+- **Después**, el suelo queda negro los días que dice el núcleo (20) y luego verdea hasta confundirse con el resto (100 días).
+- **La braña alta y el collado** están fuera del terreno detallado: de su quema solo se ve el humo, a lo lejos.
+
+**Del núcleo:** qué trozo arde, qué día, cuánto tiempo sigue negro y los días sin trabajo. **Solo dibujo:** por dónde avanza el fuego, el reparto de los trozos dentro de un sitio (el primero, el más cercano a la croa) y el alto de cada edad.
+
+**Cómo está hecho:** `ALethesMountain` pinta una máscara de celdas de 2 m. Los materiales de las matas la leen y se encogen o ennegrecen solos (`monte_crear.py`), así que no se mueve ninguna planta una a una.
+
+**Órdenes** (tras compilar el editor; no cambia el núcleo):
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Monte,ArbolesMaterial
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 70 -Recorrido "dias:364+orden:quemar_monte+dias:5+velocidad:1+momento:0.36+monte:mirar:100+espera:7"
+```
+Si las mallas de los árboles no están importadas aún, `-Solo Monte,Arboles` en lugar de `ArbolesMaterial`. Para mirar cada estado sin esperar: `monte:arde:0.4`, `monte:negro:12`, `monte:dejado:1500`, `monte:real` y `monte:mirar:25` (la cámara, al fuego).
+
+**Falta:** las sendas que se cierran, un tejado ardiendo, el humo de las quemas de los vecinos (no llega en la foto) y los árboles y arbustos grandes de un campo, que no vuelven si se abandona. Un campo quemado para abrirlo se ve negro desde el día en que la escena lo descubre, porque el núcleo no da la fecha.
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

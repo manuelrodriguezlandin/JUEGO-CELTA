@@ -462,7 +462,7 @@ void ALethesCameraPawn::SetInsideExposure(bool bInside, float MinEv, float MaxEv
 	Eye.AutoExposureMaxBrightness = MaxEv;
 }
 
-void ALethesCameraPawn::SetOutsideDarkness(float Darkness, bool bInside)
+void ALethesCameraPawn::SetOutsideDarkness(float Darkness, bool bInside, float Burnt)
 {
 	constexpr float DayBias = 0.35f;  // the engine's own, 1, washes the colours of the ground and the wool
 	constexpr float NightBias = -2.0f;
@@ -470,8 +470,11 @@ void ALethesCameraPawn::SetOutsideDarkness(float Darkness, bool bInside)
 	Eye.bOverride_AutoExposureBias = !bInside; // inside, that of SetInsideExposure and the engine's
 	// From her eyes, with only dark ground before them, the engine opens the iris until her own hands go white.
 	constexpr float DownBias = -1.1f;
+	// So it does over burnt ground, that then looks like dry earth.
+	constexpr float BurntBias = -1.7f;
+	BurntSeen = FMath::FInterpTo(BurntSeen, Burnt, GetWorld()->GetDeltaSeconds(), 1.5f);
 	const float Down = bInHerEyes ? static_cast<float>(FMath::SmoothStep(10.0, 55.0, -Camera->GetComponentRotation().Pitch)) : 0.0f;
-	Eye.AutoExposureBias = FMath::Lerp(DayBias + DownBias * Down, NightBias, Darkness);
+	Eye.AutoExposureBias = FMath::Lerp(DayBias + FMath::Min(DownBias * Down, BurntBias * BurntSeen), NightBias, Darkness);
 	// By moonlight the eye hardly sees colours, and what it sees looks blue.
 	Eye.bOverride_ColorSaturation = Darkness > 0.0f;
 	Eye.ColorSaturation = FVector4(1.0, 1.0, 1.0, FMath::Lerp(1.0, 0.4, static_cast<double>(Darkness)));

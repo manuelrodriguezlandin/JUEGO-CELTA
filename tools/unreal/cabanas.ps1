@@ -10,6 +10,8 @@
 # only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute);
 # -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
 # -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
+# -Solo ArbolesMaterial, only their materials again, without importing them;
+# -Solo Monte, the burnt ground and the flames of the mountain (monte_crear.py, docs/tareas-pc.md 3.40); its scrub, -Solo Monte,Arboles;
 # -Solo Suelo, only the grass at one's feet (suelo_crear.py), after terreno.ps1; -Solo Pelaje, the coats of the animals;
 # -Solo Ropa, the clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37), and -Solo Pelo, their hair (pelo_crear.py), after maniqui.ps1.
 # Several of the scripted ones (Gestos, Arboles, Ropa, Pelo, Pelaje, Suelo, Cielo, Gente) go in one run: -Solo Ropa,Arboles.

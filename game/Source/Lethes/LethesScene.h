@@ -15,6 +15,7 @@
 class ALethesAnimal;
 class ALethesFields;
 class ALethesHeaps;
+class ALethesMountain;
 class ALethesSmoke;
 class ALethesTurf;
 class ALethesHut;
@@ -93,6 +94,7 @@ public:
 	ALethesHut* ShowSample(float DiameterCm, ELethesInside State);
 
 	ALethesSky* GetSky() const { return DayLight; }
+	ALethesMountain* GetMountain() const { return Mountain; }
 
 	// "Ir alli" of the map of the person (menus.md 20.3), with the text's «ir <place>»: once her slot is at that place of
 	// the agenda, she is put at that site of it ("" where she would go by herself), with a blink, until the slot ends.
@@ -175,6 +177,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ALethesHeaps> Heaps; // the woodpiles and the stone
+
+	UPROPERTY()
+	TObjectPtr<ALethesMountain> Mountain; // the scrub that comes back, the burns and the black ground
 
 	UPROPERTY()
 	TObjectPtr<ALethesSky> DayLight;

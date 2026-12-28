@@ -93,24 +93,24 @@ void ALethesSmoke::Drift(const FVector& Eyes, double Fire, bool bWindy, const FL
 		const FHearth& Hearth = Hearths[House];
 		for (int32 Puff = 0; Puff < PuffsEach; ++Puff)
 		{
-			const double Turns = Age / LifeSeconds + (Puff + 0.6 * Own(House, Puff, 0)) / PuffsEach;
+			const double Turns = Age / (LifeSeconds * Hearth.LifeTimes) + (Puff + 0.6 * Own(House, Puff, 0)) / PuffsEach;
 			const int32 Turn = static_cast<int32>(FMath::Fmod(FMath::FloorToDouble(Turns), 4096.0));
 			const double Share = Turns - FMath::FloorToDouble(Turns);
 			const double Seconds = Share * LifeSeconds;
 			const double Way = Own(House, Puff, Turn + 1) * 2.0 * UE_DOUBLE_PI;
 			const double Slow = 1.0 - FMath::Exp(-Seconds * 0.11); // it cools and rises less and less
 			FVector At = Hearth.Top + FVector(FMath::Cos(Way), FMath::Sin(Way), 0.0) * Hearth.RingCm * Own(House, Puff, Turn + 2);
-			At.Z += -55.0 * Own(House, Puff, Turn + 3) + RiseCmPerSecond / 0.11 * Slow * (0.8 + 0.4 * Own(House, Puff, Turn + 4));
+			At.Z += -55.0 * Own(House, Puff, Turn + 3) + Hearth.Rise * RiseCmPerSecond / 0.11 * Slow * (0.8 + 0.4 * Own(House, Puff, Turn + 4));
 			// The air moves more the higher it is, and in gusts.
 			const double Gust = 1.0 + 0.25 * FMath::Sin(Age * 0.21 + House * 1.7);
-			At += WindWay * WindCmPerSecond * Gust * Seconds * FMath::Lerp(0.35, 1.0, Share);
-			At += FVector(FMath::Sin(Seconds * 0.5 + Way), FMath::Cos(Seconds * 0.43 + Way), 0.0) * 22.0 * Share;
-			const double Size = FMath::Lerp(FirstCm, LastCm, FMath::Pow(Share, 0.8)) * (0.8 + 0.4 * Own(House, Puff, Turn + 5));
+			At += WindWay * Hearth.Lean * WindCmPerSecond * Gust * Seconds * FMath::Lerp(0.35, 1.0, Share);
+			At += FVector(FMath::Sin(Seconds * 0.5 + Way), FMath::Cos(Seconds * 0.43 + Way), 0.0) * 22.0 * Hearth.Size * Share;
+			const double Size = Hearth.Size * FMath::Lerp(FirstCm, LastCm, FMath::Pow(Share, 0.8)) * (0.8 + 0.4 * Own(House, Puff, Turn + 5));
 			const FVector ToEyes = (Eyes - At).GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
 			const FQuat Facing = FQuat(ToEyes, Way + Seconds * 0.04) * FQuat::FindBetweenNormals(FVector::UpVector, ToEyes);
 			Where.Emplace(Facing, At, FVector(Size / CardCm));
 			// In a moment, and then thinner as it spreads; from inside a card nothing is seen.
-			const double Near = FMath::SmoothStep(150.0, 600.0, FVector::Dist(Eyes, At));
+			const double Near = FMath::SmoothStep(150.0 * Hearth.Size, 600.0 * Hearth.Size, FVector::Dist(Eyes, At));
 			const double Opacity = Thickest * Hearth.Flow * Lit * FMath::SmoothStep(0.0, 0.1, Share) * FMath::Pow(1.0 - Share, 1.5) * Near;
 			Cards->SetCustomDataValue(Card, 0, static_cast<float>(Opacity), false);
 			Cards->SetCustomDataValue(Card, 1, static_cast<float>(Own(House, Puff, Turn + 6)), false);

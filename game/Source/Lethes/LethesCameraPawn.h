@@ -104,7 +104,8 @@ public:
 	void SetInsideExposure(bool bInside, float MinEv, float MaxEv);
 
 	// Outside, how dark it is (0 by day, 1 at night): the eye does not make up for all of it, so that the night is dark.
-	void SetOutsideDarkness(float Darkness, bool bInside);
+	// Burnt: how much of what is before it is black ground (ALethesMountain).
+	void SetOutsideDarkness(float Darkness, bool bInside, float Burnt = 0.0f);
 
 	// Limits (demo-unreal.md 5.3).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Camera")
@@ -253,6 +254,7 @@ private:
 	bool bOverShoulder = false; // and there is room for it
 	bool bLeftShoulder = false;
 	bool bCursorFree = false;
+	float BurntSeen = 0.0f;
 	bool bInHerEyes = false;
 	int32 SeenLedJumps = 0;
 	double LedCm = 0.0;      // walked, for the sway

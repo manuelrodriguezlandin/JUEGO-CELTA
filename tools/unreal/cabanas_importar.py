@@ -1160,13 +1160,22 @@ def make_gestures():
     return gestos_crear.make()
 
 
-def make_trees():
+def make_trees(pieces=True):
     """The trees and shrubs of the valley, by script, until Fab's (arboles_crear.py)."""
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
     import arboles_crear
-    return arboles_crear.make(globals())
+    return arboles_crear.make(globals(), pieces)
+
+
+def make_mountain():
+    """The burnt ground and the flames of the mountain (monte_crear.py, docs/tareas-pc.md 3.40)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import monte_crear
+    return monte_crear.make(globals())
 
 
 def make_turf():
@@ -1970,7 +1979,7 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Peinados", "PeinadosMaterial", "Copo", "Fab"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Peinados", "PeinadosMaterial", "Copo", "Fab", "Monte", "ArbolesMaterial"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
@@ -1980,6 +1989,8 @@ def main():
     scripted = {
         "Gestos": lambda: "%d gestos en /Game/Castro/Gestos" % make_gestures(),
         "Arboles": lambda: "%d arboles y arbustos en /Game/Castro/Arboles" % make_trees(),
+        "ArbolesMaterial": lambda: "los materiales de %d arboles y arbustos" % make_trees(False),
+        "Monte": make_mountain,
         "Ropa": make_clothes,
         "Pelo": lambda: "%d cortes de pelo en /Game/Castro/Pelo" % make_hair(),
         "Peinados": make_hairstyles,
@@ -2075,6 +2086,7 @@ def main():
         make_people()
         make_sky()
         make_gestures()
+        make_mountain()
         make_trees()
         make_fleece()
         try:     # a full import remakes MI_<slot> from the plain master: Fab goes on again, never stopping the import

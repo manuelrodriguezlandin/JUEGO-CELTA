@@ -36,6 +36,7 @@
 #include "LethesPerson.h"
 #include "LethesPlaces.h"
 #include "LethesSky.h"
+#include "LethesMountain.h"
 #include "LethesSmoke.h"
 #include "LethesTurf.h"
 #include "LethesTracks.h"
@@ -424,6 +425,10 @@ void ALethesScene::ClearGame()
 	ShownPhase = -1;
 	ShownDayStep = -1;
 	Talker = 0;
+	if (Mountain != nullptr)
+	{
+		Mountain->Forget();
+	}
 }
 
 void ALethesScene::Tick(float DeltaSeconds)
@@ -508,6 +513,11 @@ void ALethesScene::Tick(float DeltaSeconds)
 		ShownFieldKey = Show.FieldKey();
 		FieldLand->Sync(*Snapshot, Show.SownShare(), Show.ReapingDone());
 	}
+	if (Mountain == nullptr)
+	{
+		Mountain = GetWorld()->SpawnActor<ALethesMountain>();
+	}
+	Mountain->Sync(*Snapshot, Places);
 	if (bShowHuts && (bNewDay || Show.HeapKey() != ShownHeapKey))
 	{
 		ShownHeapKey = Show.HeapKey();
@@ -570,7 +580,8 @@ void ALethesScene::Tick(float DeltaSeconds)
 		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 		if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
 		{
-			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f, EyesIn != ELethesInside::Day || Sample != nullptr);
+			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f, EyesIn != ELethesInside::Day || Sample != nullptr,
+				static_cast<float>(Mountain->BurntBefore(Eyes, Player->GetControlRotation())));
 			const bool bNightEye = EyesIn == ELethesInside::Night;
 			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
 		}
@@ -603,6 +614,8 @@ void ALethesScene::Tick(float DeltaSeconds)
 			Turf = GetWorld()->SpawnActor<ALethesTurf>();
 			SyncTurf();
 		}
+		Mountain->Burn(Phase, PhaseShare, Eyes, DayLight->IsWindy(), DayLight->GetAirColour(), Sim->bPaused ? 0.0f : DeltaSeconds);
+		Turf->SetBurnt([this](double X, double Y) { return Mountain->BurntAt(X, Y); }, Mountain->BurntVersion());
 		Turf->Attend(Eyes, DayLight->IsWindy());
 	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).

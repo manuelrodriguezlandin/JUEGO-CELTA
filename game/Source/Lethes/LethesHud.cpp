@@ -40,6 +40,7 @@
 #include "LethesSky.h"
 #include "LethesTracks.h"
 #include "LethesUi.h"
+#include "LethesMountain.h"
 #include "LethesZones.h"
 #include "LethesZonesWidget.h"
 
@@ -730,6 +731,30 @@ void ALethesHud::Tour(double Now)
 		}
 		return;
 	}
+	if (Step == TEXT("monte"))
+	{
+		// monte:arde:0.4, the patches of the valley burning, that far; monte:negro:12, burnt twelve days ago; monte:dejado:1500,
+		// so many days without work; monte:real, the core's again; monte:mirar:25, the camera on the fire from 25 m.
+		FString How = Rest;
+		FString Number;
+		Rest.Split(TEXT(":"), &How, &Number);
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetMountain() != nullptr)
+		{
+			FVector Fire;
+			if (How == TEXT("mirar"))
+			{
+				if (CameraPawn() != nullptr && Scene->GetMountain()->GetFire(Fire))
+				{
+					CameraPawn()->FollowPerson(0);
+					CameraPawn()->LookFrom(Fire, FMath::Max(FCString::Atod(*Number), 3.0) * 100.0, -14.0);
+				}
+				return;
+			}
+			const bool bFire = How == TEXT("arde");
+			Scene->GetMountain()->Test(bFire || How == TEXT("negro") ? 1 : How == TEXT("dejado") ? 2 : 0, bFire ? 0 : FCString::Atoi(*Number), FCString::Atod(*Number));
+		}
+		return;
+	}
 	if (Step == TEXT("cerca"))
 	{
 		// cerca, to the log: who is within six metres of the camera and what each one plays.
@@ -838,6 +863,11 @@ void ALethesHud::Tour(double Now)
 		// encargar:59, her sheet with what can be asked of her.
 		Select(EGalSimSheet::Person, Id);
 		Gestor->AskErrand();
+	}
+	else if (Step == TEXT("papel"))
+	{
+		// papel, with the sheet of a person open: her part if they come to steal.
+		Gestor->AskRole();
 	}
 	else if (Step == TEXT("persona"))
 	{

@@ -29,6 +29,7 @@ SEASON = "MPC_Estacion"
 DAY = "DiaDelAno"
 
 # habit; crown: radius and lowest leaves as shares of the height; stems; trunk radius (share); leaf and bark in sRGB.
+FOLLOWERS = ("tojo", "xesta", "brezo", "brecina", "helecho", "zarza")  # the scrub that ALethesMountain grows and burns (monte_crear.py)
 SPECIES = {
     "roble": dict(crown=0.40, low=0.24, stems=1, trunk=0.034, clumps=34, leaf=(92, 104, 48), bark=(92, 82, 70)),
     "aliso": dict(crown=0.21, low=0.16, stems=1, trunk=0.018, clumps=30, leaf=(66, 88, 46), bark=(74, 66, 58)),
@@ -374,15 +375,20 @@ def season_collection():
     return season
 
 
-def make(kit):
-    """In the editor, with the helpers of cabanas_importar.py (kit: its globals). Returns how many meshes."""
+def make(kit, pieces=True):
+    """In the editor, with the helpers of cabanas_importar.py (kit: its globals). Returns how many meshes. pieces False:
+    only the materials again, on the meshes already imported (a minute)."""
     import unreal
     folder = os.path.join(kit["GAME_DIR"], "Saved", "Arboles")
-    write_all(folder)
+    if pieces:
+        write_all(folder)
     library = unreal.EditorAssetLibrary
     library.make_directory(FOLDER)
     textures = {}
     for sheet in (LEAVES, RODS):
+        if not pieces:
+            textures[sheet] = unreal.load_asset(FOLDER + "/" + sheet)
+            continue
         texture = textures[sheet] = kit["import_texture"](os.path.join(folder, sheet + ".png"), FOLDER, sheet, True)
         for name, value in (("do_scale_mips_for_alpha_coverage", True), ("alpha_coverage_thresholds", unreal.Vector4(0.0, 0.0, 0.0, 0.35)),
                             ("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP), ("never_stream", False)):
@@ -393,6 +399,10 @@ def make(kit):
         texture.set_editor_property("srgb", False)
         library.save_loaded_asset(texture, False)
     season = season_collection()
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import monte_crear
     mel = unreal.MaterialEditingLibrary
     connect, parameter, expression = kit["connect"], kit["parameter"], kit["expression"]
 
@@ -472,9 +482,10 @@ colour *= grey * 1.75;
 float away = abs(frac((Today - FlorDia) / 365.0 + 0.5) - 0.5) * 365.0;
 float open = Flores * (1.0 - smoothstep(FlorMedia * 0.55, FlorMedia, away + (Chance - 0.5) * 20.0)) * (0.35 + 0.35 * floor(UV.x));
 colour = lerp(colour, Flor * (0.5 + 0.9 * grey), step(Spray.b + (speck - 0.5) * 0.34 * Varas, open));
-return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
+colour = lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;
+return lerp(colour, float3(0.013, 0.012, 0.011) * (0.6 + grey), %s);""" % monte_crear.CHARRED
     pins = {"Spray": (sample, "RGBA"), "Chance": (expression(leaves, unreal.MaterialExpressionPerInstanceRandom, -900, 300), ""), "Today": (today, ""),
-            "UV": (expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), "")}
+            "UV": (expression(leaves, unreal.MaterialExpressionTextureCoordinate, -900, 400), ""), "Burnt": (monte_crear.follow(kit, leaves, -2600, 1600), "")}
     for k, (name, value) in enumerate((("Brota", 100.0), ("Llena", 140.0), ("Amarillea", 295.0), ("Pelado", 335.0), ("Queda", 0.0), ("Varas", 0.0))):
         pins[name] = (number(leaves, name, value, -900, 1000 + 90 * k), "")
     colours = dict(pins)
@@ -491,7 +502,7 @@ return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
     pins["P"] = (expression(leaves, unreal.MaterialExpressionWorldPosition, -900, 480), "")
     pins["Eyes"] = (expression(leaves, unreal.MaterialExpressionCameraPositionWS, -900, 560), "")
     cut = custom(leaves, code + """float chance = frac(sin(dot(floor(UV * 60.0), float2(12.9898, 78.233))) * 43758.5453);
-return max(leaf, step(chance * 0.85 + 0.10, Spray.g) * step(-0.005, UV.y)) * step(frac(chance * 7.31) * 0.98 + 0.01, smoothstep(90.0, 230.0, distance(P, Eyes)));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
+return max(leaf, step(chance * 0.85 + 0.10, Spray.g) * step(-0.005, UV.y)) * step(frac(chance * 7.31) * 0.98 + 0.01, smoothstep(90.0, 230.0, distance(P, Eyes))) * step(0.55 * %s, frac(chance * 3.77));""" % monte_crear.CHARRED, tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
     for name, (node, output) in pins.items():
         connect(node, output, cut, name)
     mel.connect_material_property(cut, "", unreal.MaterialProperty.MP_OPACITY_MASK)
@@ -499,7 +510,8 @@ return max(leaf, step(chance * 0.85 + 0.10, Spray.g) * step(-0.005, UV.y)) * ste
     finish(leaves, mixed, 0.9)
     bark = kit["new_material"]("M_Lethes_Corteza", FOLDER)
     chance = expression(bark, unreal.MaterialExpressionPerInstanceRandom, -900, 300)
-    mixed = custom(bark, "return Colour * lerp(0.8, 1.15, Chance);", ("Colour", "Chance"), three, -500, 0)
+    mixed = custom(bark, "return lerp(Colour * lerp(0.8, 1.15, Chance), float3(0.013, 0.012, 0.011), %s);" % monte_crear.CHARRED, ("Colour", "Chance", "Burnt"), three, -500, 0)
+    connect(monte_crear.follow(kit, bark, -2600, 1600), "", mixed, "Burnt")
     connect(colour(bark, "ColorCorteza", -900, 0), "", mixed, "Colour")
     connect(chance, "", mixed, "Chance")
     finish(bark, mixed, 0.95)
@@ -520,9 +532,17 @@ return max(leaf, step(chance * 0.85 + 0.10, Spray.g) * step(-0.005, UV.y)) * ste
                     mel.set_material_instance_scalar_parameter_value(instance, "Varas", 1.0)
                 for name, value in list(zip(("Brota", "Llena", "Amarillea", "Pelado"), when["dias"])) + [("Queda", when["queda"])] + ([("FlorDia", flower["dia"]), ("FlorMedia", flower["media"]), ("Flores", flower["parte"])] if flower else []):
                     mel.set_material_instance_scalar_parameter_value(instance, name, float(value))
+            if key in FOLLOWERS and not mel.set_material_instance_static_switch_parameter_value(instance, "SigueMonte", True):
+                kit["warn"]("%s: SigueMonte not set" % key)
             library.save_loaded_asset(instance, False)
             instances[slot] = instance
         name = "SM_Arbol_" + key
+        if not pieces:
+            mesh = unreal.load_asset(FOLDER + "/" + name)
+            kit["assign_slots"](mesh, instances)
+            library.save_loaded_asset(mesh, False)
+            done += 1
+            continue
         mesh = kit["import_fbx"](os.path.join(folder, name + "_LOD0.fbx"), FOLDER, name)
         kit["assign_slots"](mesh, instances)
         for lod in (1, 2):

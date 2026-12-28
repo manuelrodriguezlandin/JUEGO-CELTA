@@ -26,6 +26,9 @@ public:
 	// Where nothing grows: the huts and the old houses (X, Y and the radius in Z).
 	void SetBare(const TArray<FVector>& InBare);
 
+	// How black the ground is there (0 to 1; ALethesMountain::BurntAt): no tufts where it burnt. Asked again when the version changes.
+	void SetBurnt(TFunction<double(double, double)> InBurnt, int32 InVersion);
+
 	// Every frame.
 	void Attend(const FVector& Eyes, bool bWindy);
 
@@ -67,6 +70,9 @@ private:
 	TArray<int32> FreeParts;
 	TArray<FSquare> Squares;
 	TArray<FVector> Bare;
+	TFunction<double(double, double)> Burnt;
+	int32 BurntVersion = 0;
+	void Renew(); // the squares come back in a second
 	TArray<uint8> Shares; // Kinds bytes for each square of the bake
 	int32 Side = 0;       // squares of the bake on each side
 	double StepCm = 400.0;

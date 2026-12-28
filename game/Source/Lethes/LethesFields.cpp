@@ -17,6 +17,7 @@
 
 #include "GalSimTypes.h"
 #include "LethesGround.h"
+#include "LethesMountain.h"
 #include "LethesPlaces.h"
 
 namespace LethesFieldLand
@@ -336,6 +337,10 @@ void ALethesFields::ClearPlants(const TArray<int32>& Taken)
 		TInlineComponentArray<UInstancedStaticMeshComponent*> Plants(*It);
 		for (UInstancedStaticMeshComponent* Component : Plants)
 		{
+			if (ALethesMountain::Follows(*Component))
+			{
+				continue; // the mask of the mountain lays them down, and lets them grow again in a field that is left
+			}
 			TArray<int32> Out;
 			for (int32 Index = 0; Index < Component->GetInstanceCount(); ++Index)
 			{

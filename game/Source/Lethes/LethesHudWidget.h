@@ -49,6 +49,7 @@ public:
 	// The sheet on the right: a person, a house (household id), a work or a house's herd. Sheet NAME_None closes.
 	void ShowSheet(EGalSimSheet Kind, int32 Id);
 	void CloseSheet();
+	void AskRole() { bGivingRole = true; bFooterChanged = true; } // -Recorrido papel
 	void AskErrand() { bAskingErrand = true; bFooterChanged = true; } // the tests (primera.ps1 -Recorrido encargar)
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
 	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
@@ -130,6 +131,7 @@ private:
 	void TakeAnswers(const FGalSimSnapshot& Snapshot, double Now);
 	void UpdateSheet(const FGalSimSnapshot& Snapshot, double Now);
 	void AddErrands(UWrapBox& Row, const FGalSimSnapshot& Snapshot);
+	void AddRoles(UWrapBox& Row);
 	void UpdatePanel(const FGalSimSnapshot& Snapshot);
 	const FGalSimSheet* FindSheet(const FGalSimSnapshot& Snapshot, EGalSimSheet Kind, int32 Id) const;
 	void AddLines(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper = false);
@@ -233,6 +235,7 @@ private:
 	int32 SheetId = 0;
 	static constexpr int32 GameMenu = -1; // MenuPerson when the menu is the game's
 	int32 ShownGame = 0;
+	bool bGivingRole = false;    // the buttons of the sheet are her part if they come to steal
 	bool bAskingErrand = false;  // the buttons of the sheet are what to ask her
 	bool bFooterChanged = false; // the same text with other buttons
 	int32 ErrandDays = 3;

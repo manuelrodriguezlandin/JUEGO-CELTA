@@ -149,6 +149,21 @@ void ALethesTurf::SetBare(const TArray<FVector>& InBare)
 		return;
 	}
 	Bare = InBare;
+	Renew();
+}
+
+void ALethesTurf::SetBurnt(TFunction<double(double, double)> InBurnt, int32 InVersion)
+{
+	Burnt = MoveTemp(InBurnt);
+	if (InVersion != BurntVersion)
+	{
+		BurntVersion = InVersion;
+		Renew();
+	}
+}
+
+void ALethesTurf::Renew()
+{
 	for (FSquare& Square : Squares)
 	{
 		FreeParts.Add(Square.Parts);
@@ -227,6 +242,10 @@ void ALethesTurf::Fill(FSquare& Square)
 			++Kind;
 		}
 		if (Kind == Kinds || Near.ContainsByPredicate([X, Y](const FVector& Spot) { return FMath::Square(X - Spot.X) + FMath::Square(Y - Spot.Y) < FMath::Square(Spot.Z); }))
+		{
+			continue;
+		}
+		if (Kind < 3 && Burnt && Burnt(X, Y) > Draw(7) * 0.9)
 		{
 			continue;
 		}

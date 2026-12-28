@@ -42,11 +42,9 @@ ALethesZones::ALethesZones()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
 }
 
-void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
+void FLethesSiteCells::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
 {
 	using namespace LethesZoneRules;
-	bLaid = true;
-	const double Start = FPlatformTime::Seconds();
 	Crop = Places.CropCm();
 	Across = FMath::RoundToInt32(Crop.GetSize().X / CellCm);
 	Down = FMath::RoundToInt32(Crop.GetSize().Y / CellCm);
@@ -88,6 +86,21 @@ void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Pla
 			});
 		}
 	}
+	Used = Order.Num();
+}
+
+void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
+{
+	using namespace LethesZoneRules;
+	bLaid = true;
+	const double Start = FPlatformTime::Seconds();
+	FLethesSiteCells Land;
+	Land.Lay(Snapshot, Places);
+	Crop = Land.Crop;
+	Across = Land.Across;
+	Down = Land.Down;
+	Sites = MoveTemp(Land.Sites);
+	Parcels = MoveTemp(Land.Parcels);
 
 	// The veil lies on the ground: not on the plants that stand on it.
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
@@ -128,7 +141,7 @@ void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Pla
 	{
 		Used += Site != 0 ? 1 : 0;
 	}
-	UE_LOG(LogTemp, Log, TEXT("Lethes: zonas en el suelo, %d sitios y %d parcelas, %d de %d celdas, %.0f ms"), Order.Num(), Land.Num(), Used,
+	UE_LOG(LogTemp, Log, TEXT("Lethes: zonas en el suelo, %d sitios y %d parcelas, %d de %d celdas, %.0f ms"), Land.Used, LethesFieldLand::Parcels().Num(), Used,
 		Sites.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
 }
 

@@ -882,6 +882,7 @@ void ULethesHudWidget::ShowSheet(EGalSimSheet Kind, int32 Id)
 	}
 	SheetId = Id;
 	bAskingErrand = false;
+	bGivingRole = false;
 	SheetShownLines.Reset();
 	SheetHeader->ClearChildren();
 	SheetBody->ClearChildren();
@@ -1220,6 +1221,11 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 		AddErrands(Row, Snapshot);
 		return;
 	}
+	if (SheetKind == ESheetShown::Person && bGivingRole)
+	{
+		AddRoles(Row);
+		return;
+	}
 	const auto Button = [this, &Row](const TCHAR* Family, const TCHAR* LabelKey, TFunction<void()> Do, bool bOn = true, const TCHAR* Why = nullptr)
 	{
 		ULethesButton* Made = ULethesButton::Make(*WidgetTree, Family, MoveTemp(Do));
@@ -1255,6 +1261,17 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 			Button(TEXT("boton_principal"), TEXT("seguir_camara"), [this, Id]() { if (Hud != nullptr) { Hud->Follow(Id); } });
 			Button(TEXT("boton_secundario"), TEXT("su_casa"), [this, House]() { if (Hud != nullptr) { Hud->Select(EGalSimSheet::House, House); } }, House != 0);
 			Button(TEXT("boton_secundario"), TEXT("encargar"), [this]() { bAskingErrand = true; bFooterChanged = true; });
+			Button(TEXT("boton_secundario"), TEXT("papel"), [this]() { bGivingRole = true; bFooterChanged = true; });
+			// The work of her house that is going on: she can be the one who leads it.
+			const FGalSimWork* Work = House == 0 ? nullptr : Snapshot.Works.FindByPredicate([this, House](const FGalSimWork& One)
+			{
+				return One.Status != EGalSimWorkStatus::Closed && One.Status != EGalSimWorkStatus::Finished && One.OwnerPerson != 0 && HouseOfPerson(One.OwnerPerson) == House;
+			});
+			if (Work != nullptr)
+			{
+				const int32 WorkId = Work->Id;
+				Button(TEXT("boton_secundario"), TEXT("dirigir_obra"), [this, Id, WorkId]() { Send(FString::Printf(TEXT("dirige %d %d"), WorkId, Id)); });
+			}
 			Button(TEXT("boton_secundario"), TEXT("llevar"), [this, Id]() { if (Hud != nullptr) { Hud->Lead(Id); } });
 			break;
 		}
@@ -1286,6 +1303,33 @@ void ULethesHudWidget::AddSheetButtons(UWrapBox& Row, const FGalSimSnapshot& Sna
 	}
 	Button(TEXT("boton_secundario"), TEXT("que_se_sabe"), []() {}, false, TEXT("sin_codice"));
 	Button(TEXT("boton_secundario"), TEXT("cerrar"), [this]() { CloseSheet(); });
+}
+
+// Her part if they come to steal (order 801): only those that do something today; the text answers whether she takes it.
+void ULethesHudWidget::AddRoles(UWrapBox& Row)
+{
+	const auto Add = [this, &Row](const TCHAR* Family, const TCHAR* LabelKey, TFunction<void()> Do)
+	{
+		ULethesButton* Made = ULethesButton::Make(*WidgetTree, Family, MoveTemp(Do));
+		Made->SetLabel(*WidgetTree, LethesUi::LabelString(LabelKey), nullptr, 14.0f);
+		if (UWrapBoxSlot* PieceSlot = Row.AddChildToWrapBox(Made))
+		{
+			PieceSlot->SetPadding(FMargin(0.0f, 0.0f, 6.0f, 4.0f));
+		}
+	};
+	const int32 Id = SheetId;
+	const auto Role = [this, &Add, Id](const TCHAR* LabelKey, const TCHAR* Word)
+	{
+		const FString Command = FString::Printf(TEXT("papel %d %s"), Id, Word);
+		Add(TEXT("boton_secundario"), LabelKey, [this, Command]() { Send(Command); bGivingRole = false; bFooterChanged = true; });
+	};
+	Role(TEXT("papel_encabeza"), TEXT("encabeza"));
+	Role(TEXT("papel_salen"), TEXT("salen"));
+	Role(TEXT("papel_vigia"), TEXT("vigia"));
+	Role(TEXT("papel_cura"), TEXT("cura"));
+	Role(TEXT("papel_avisa"), TEXT("avisa"));
+	Role(TEXT("papel_defecto"), TEXT("defecto"));
+	Add(TEXT("boton_cinta"), TEXT("volver"), [this]() { bGivingRole = false; bFooterChanged = true; });
 }
 
 // What can be asked of her, each errand with its place: grey what she would surely refuse, with her own words.

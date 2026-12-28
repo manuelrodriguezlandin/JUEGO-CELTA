@@ -27,6 +27,11 @@ public:
 		FVector Top = FVector::ZeroVector; // the tip of the roof
 		double RingCm = 90.0;              // the ring of thatch it comes through
 		double Flow = 1.0;                 // 0 to 1
+		// Over those of a hearth, for the burn of a mountain (ALethesMountain).
+		double Size = 1.0;                 // of the puffs
+		double Rise = 1.0;                 // how high they go
+		double Lean = 1.0;                 // how far the wind takes them
+		double LifeTimes = 1.0;            // how long they last
 	};
 	void SetHearths(const TArray<FHearth>& InHearths) { Hearths = InHearths; }
 

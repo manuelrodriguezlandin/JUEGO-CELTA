@@ -15,6 +15,19 @@ class UTexture2D;
 class FLethesPlaces;
 struct FGalSimSnapshot;
 
+// The crop in cells of 2 m, with the site and the field of each one (the zones on the ground and the mountain).
+struct FLethesSiteCells
+{
+	FBox2D Crop = FBox2D(ForceInit);
+	int32 Across = 0;
+	int32 Down = 0;
+	TArray<uint8> Sites;   // by cell: site + 1
+	TArray<uint8> Parcels; // by cell: field << 3 | part (1...), 0 outside the fields
+	int32 Used = 0;        // sites drawn
+
+	void Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
+};
+
 UCLASS()
 class LETHES_API ALethesZones : public AActor
 {
