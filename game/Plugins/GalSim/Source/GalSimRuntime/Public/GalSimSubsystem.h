@@ -242,7 +242,7 @@ public:
 	// command for that button (the same path as SendCommand); the answer comes in GetAnswers and the queue changes in
 	// the next snapshot. A key no longer on the queue, a grey button or a refused command do nothing and say why.
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
-	void ChooseCard(int64 Key, int32 Option);
+	void ChooseCard(int64 Key, int32 Option, bool bInsist = false);
 
 	// A card of the day shown stops the time (0078, ADR 0099): the clock waits, whatever the speed, until it is
 	// decided. Never in Una vida, nor with -LethesSinParar (primera.ps1 -Recorrido and the measures run alone).

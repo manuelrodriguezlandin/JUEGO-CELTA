@@ -487,11 +487,11 @@ FGalSimCardsView UGalSimSubsystem::GetCards() const
 	return Snapshot.IsValid() ? Snapshot->Cards : FGalSimCardsView();
 }
 
-void UGalSimSubsystem::ChooseCard(int64 Key, int32 Option)
+void UGalSimSubsystem::ChooseCard(int64 Key, int32 Option, bool bInsist)
 {
 	if (Worker != nullptr)
 	{
-		Worker->QueueChoice(Key, Option);
+		Worker->QueueChoice(Key, Option, bInsist);
 	}
 }
 

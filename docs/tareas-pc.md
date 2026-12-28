@@ -49,6 +49,25 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, primera hora de la tarde (sesión del portátil): las tarjetas de la asamblea y de la comida, en Unreal.** Con `main` hasta `f227025e`. Láminas: `docs/capturas/unreal/tarjetas-asamblea-portatil.jpg` y `tarjetas-comida-portatil.jpg` (en la primera, las dos de abajo son de antes del último retoque de la respuesta).
+- ✅ **Núcleo:** compila y pasan 246 de 246 pruebas y las 3 lentas, a solas (21,3 s la de 6 000, tope 25).
+- ✅ **Lo nuevo de las tarjetas (ADR 0099, segunda parte), en la capa de Unreal:**
+  - el resultado probable y cuántos dirían sí o no salen con el nombre de su botón, y cambian al pasar el ratón por otro;
+  - «Insistir» va debajo de cada botón, con lo que trae al pasar por encima;
+  - las propuestas en pasos (a qué vecino, cuánto) abren su tarjeta donde estaba la anterior, y «Volver» regresa a ella;
+  - «No salió la propuesta», con «Imponerla» en gris y su porqué;
+  - la comida que no llega: pedir a otra casa, abrir la reserva o esperar.
+- ✅ **Arreglado al verlas:**
+  - con cuatro botones el texto se salía por debajo: ahora son más altos;
+  - la respuesta de abajo salía en una columna de dos palabras y pisaba el aviso: va encima de él, a lo ancho;
+  - ni la respuesta ni el aviso enseñan ya órdenes para teclear («prestar Camalus Medamus»);
+  - en el «¿Por qué?», cada opción empieza en su línea.
+- En el panel de la asamblea, lo que tiene tarjeta por decidir lleva un solo botón, «Decidir». Sondear, proponer e insistir solo quedan en lo que no la tiene.
+- **Sin hacer, para Roi y Antía:** «Os piden comida» de Una vida (T3.3) no sale como tarjeta: sigue con los botones que ya tenía. Con la vista en primera persona y el ratón mirando, hay que decidir cómo se pulsa.
+- **Para Antía:** (a) el «¿Por qué?» de la comida trae la barra de la despensa hecha con signos (`[####…]`), que en Unreal se corta; (b) «Lo que toca» dice «los de Alluquius no llegan» el mismo día en que la tarjeta es la de Medamus, y esa fila no lleva «Cómo».
+- **Sin probar:** el ratón de verdad sobre los botones (el cambio del sondeo se ha visto con `tarjeta:sobre:3`), la tarjeta de la simiente y la de mover una cabaña empezada.
+- **Para verlo:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 58 -Recorrido "inicio+tarjeta:1+tarjeta:1+tarjeta:sobre:3+tarjeta:insistir:3"`; la comida, `-Semilla 5 -Recorrido "dias:403+tarjeta:porque"`. Pasos nuevos: `tarjeta:sobre:<n>` y `tarjeta:insistir:<n>`.
+
 **28-12-2026, mediodía (sesión del portátil): tres cosas que se veían feas, arregladas.** Lámina: `docs/capturas/unreal/robles-sin-hoja-portatil.jpg` (marzo y, abajo a la derecha, agosto).
 - ✅ **Los árboles sin hoja ya no son bolas pardas:** se ven el tronco, las ramas y el suelo entre las copas. Solo una tarjeta de cada mechón enseña sus ramillas, en abanico desde la punta de una rama, y hay el doble de ramas (`arboles_crear.py`; `cabanas.ps1 -Solo Arboles`). Con hoja quedan como estaban.
 - ✅ **La cubierta de brezo ya no sale rayada de través:** la textura se inclinaba al acercarse a la costura de atrás (su coordenada a lo ancho es ángulo por radio). Se corrige en el material (`THATCH_ROUND`, `fab_montar.py`; `cabanas.ps1 -Solo Fab`), sin rehacer las mallas. **Para Xoán:** si se vuelven a generar, lo limpio es que `hut_roof` (`cabanas_juego.py`) escriba esa coordenada solo con el ángulo; UV1.u tiene que seguir siendo el ángulo.
@@ -56,7 +75,6 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - 🟡 **Las canas, sin franjas de cebra** (`HAIR_CODE`, `pelo_poner.py`): gris mezclado y menos blanco. **Para Xoán:** `MH_02` (43 años) parece ahora más canosa de lo que toca; visto solo en ella. El borde del pelo en escalones sigue igual.
 - **Coste:** 22,6 ms de media por fotograma y 24,1 de p95 con la cámara de arranque (antes, 23,1 y 24,7).
 - No cambia el núcleo: no se han repetido sus pruebas. El editor compila y `validar_unreal.py` pasa.
-- **Aviso:** `claude/tarjetas-asamblea` (Antía) aún no está en main; en cuanto lo esté, toca juntarla aquí, recompilar y ver sus tarjetas en Unreal.
 
 **28-12-2026, mañana (sesión del portátil): el orden de Breogán, hecho.** Todo en `claude/pc-portatil`, con main junto (`8582d94d`).
 - ✅ **Núcleo:** 244 de 244 pruebas (todas menos las lentas) en 2 min 57 s. Para compilar más deprisa: `cmake --build --preset unreal -- -m:2 -nr:false -p:UseMultiToolTask=true -p:EnforceProcessCountAcrossBuilds=true -p:MultiProcMaxCount=6` (casi 6 minutos todo; sin ello, las pruebas se compilan de una en una).
@@ -1412,7 +1430,7 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
 - **Para Antía y Roi, del texto de las tarjetas:** (a) «Junto al agua» lleva debajo «bueno · llano» en la de Reburrus; (b) «El sitio 7» no le dice nada a quien juega, aunque en el suelo ya se ve su número; (c) quedaría mejor si, con el ratón sobre un botón, se encendiera su sitio en el suelo: la tarjeta tendría que decir el número de sitio de cada botón.
 - **Para probarlo sin nadie:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 60 -Recorrido "inicio+tarjeta:porque+tarjeta:como+tarjeta:2"`. `-Parar` deja que las tarjetas paren el tiempo también en un recorrido; `tarjeta:porque`, `tarjeta:como`, `tarjeta:siguiente` y `tarjeta:<n.º del botón>` pulsan lo mismo que el ratón.
 
-**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
+**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo y la de los encargos (llegan después), y en Una vida no hay tarjetas. Las de la asamblea y la comida, desde el 28-12 por la tarde (§0).
 
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 

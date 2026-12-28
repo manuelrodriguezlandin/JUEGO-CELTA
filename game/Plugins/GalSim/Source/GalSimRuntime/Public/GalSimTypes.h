@@ -1586,6 +1586,12 @@ enum class EGalSimCardSource : uint8
 	Goal = 3,      // the goal of the year (P1349)
 	Proposal = 4,  // a proposal for tomorrow's assembly (Subject: its kind, 100-115)
 	Assembly = 5,  // tomorrow's assembly, that opens its proposals
+	SiteMove = 6,  // the chosen site displaces a begun hut (Subject: the household id)
+	Step = 7,      // the second step of a proposal, P1816 (Subject: its kind); it takes the place of the proposal's card
+	NotPassed = 8, // a proposal of yours that did not pass (Subject: its order)
+	Food = 9,      // a house the food does not reach the harvest (Subject: the household id)
+	Seed = 10,     // a house without the seed of a crop
+	LifeLend = 11, // Una vida: they ask your house for food (not published: LethesLifeWidget has its buttons)
 };
 
 UENUM(BlueprintType)
@@ -1635,9 +1641,17 @@ struct GALSIMRUNTIME_API FGalSimCardOption
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bPossible = true;
 
-	// It opens other cards (the huts house by house, the proposals of the assembly).
+	// It opens other cards (the huts house by house, the proposals of the assembly, a step of a proposal).
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bOpens = false;
+
+	// P1804: it can be insisted (UGalSimSubsystem::ChooseCard with bInsist).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bInsist = false;
+
+	// Its own chips (the probe of this option), shown while the cursor is on it; the card's are those of its first one.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Chips;
 
 	// GALSIM_CARD_REASON_... when not possible.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
@@ -1721,6 +1735,10 @@ struct GALSIMRUNTIME_API FGalSimCardsView
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimTodo> Todo;
+
+	// What insisting brings (P1804), as the text says it.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString InsistThen;
 
 	// Some card of the queue stops the time.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")

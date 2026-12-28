@@ -40,7 +40,7 @@ public:
 	void QueueCommand(const FString& Command);
 	// Game thread: option Option (0-based) of the card Key (ADR 0099), run on the worker by galsim_game_choose (the
 	// core's own command for that button, through galsim_game_execute); answered in the next snapshot like a command.
-	void QueueChoice(int64 Key, int32 Option);
+	void QueueChoice(int64 Key, int32 Option, bool bInsist);
 	// Game thread: the sheets and panels every snapshot carries from now on (U2-U3); a change publishes a
 	// snapshot of the same day at once, so that a click opens its sheet within a frame or two of the worker.
 	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
@@ -133,6 +133,7 @@ private:
 		bool bCard = false;
 		int64 Key = 0;
 		int32 Option = 0;
+		bool bInsist = false; // P1804
 	};
 	TArray<FQueued> Commands;       // waiting for the worker
 	TArray<FGalSimSheetKey> Watched; // the sheets every snapshot carries

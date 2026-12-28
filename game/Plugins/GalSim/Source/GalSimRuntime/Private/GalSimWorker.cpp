@@ -78,7 +78,7 @@ void FGalSimWorker::QueueCommand(const FString& Command)
 	WakeEvent->Trigger();
 }
 
-void FGalSimWorker::QueueChoice(int64 Key, int32 Option)
+void FGalSimWorker::QueueChoice(int64 Key, int32 Option, bool bInsist)
 {
 	if (Key <= 0 || Option < 0)
 	{
@@ -90,8 +90,9 @@ void FGalSimWorker::QueueChoice(int64 Key, int32 Option)
 		Queued.bCard = true;
 		Queued.Key = Key;
 		Queued.Option = Option;
+		Queued.bInsist = bInsist;
 		// What the answer says it was: the text's own command for a card (galsim_game_choose writes the same).
-		Queued.Command = FString::Printf(TEXT("tarjeta %lld %d"), static_cast<long long>(Key), Option + 1);
+		Queued.Command = FString::Printf(TEXT("tarjeta %lld %d%s"), static_cast<long long>(Key), Option + 1, bInsist ? TEXT(" insistir") : TEXT(""));
 	}
 	WakeEvent->Trigger();
 }
@@ -679,7 +680,9 @@ void FGalSimWorker::RunCommands()
 		{
 			// ADR 0099: the button of a card runs the core's own command for it (galsim_game_choose, through
 			// galsim_game_execute): its checks, its answer and the next card are the text's. It never moves the time.
-			if (galsim_game_choose(Game, static_cast<uint64>(Queued.Key), static_cast<uint32>(Queued.Option)) < 0)
+			const uint64 Key = static_cast<uint64>(Queued.Key);
+			const uint32 Option = static_cast<uint32>(Queued.Option);
+			if ((Queued.bInsist ? galsim_game_choose_insist(Game, Key, Option) : galsim_game_choose(Game, Key, Option)) < 0)
 			{
 				UE_LOG(LogGalSim, Warning, TEXT("galsim: no game for the card %lld"), static_cast<long long>(Queued.Key));
 			}
@@ -1016,6 +1019,12 @@ static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURC
 	static_cast<uint32>(EGalSimCardSource::Goal) == GALSIM_CARD_SOURCE_GOAL &&
 	static_cast<uint32>(EGalSimCardSource::Proposal) == GALSIM_CARD_SOURCE_PROPOSAL &&
 	static_cast<uint32>(EGalSimCardSource::Assembly) == GALSIM_CARD_SOURCE_ASSEMBLY &&
+	static_cast<uint32>(EGalSimCardSource::SiteMove) == GALSIM_CARD_SOURCE_SITE_MOVE &&
+	static_cast<uint32>(EGalSimCardSource::Step) == GALSIM_CARD_SOURCE_STEP &&
+	static_cast<uint32>(EGalSimCardSource::NotPassed) == GALSIM_CARD_SOURCE_NOT_PASSED &&
+	static_cast<uint32>(EGalSimCardSource::Food) == GALSIM_CARD_SOURCE_FOOD &&
+	static_cast<uint32>(EGalSimCardSource::Seed) == GALSIM_CARD_SOURCE_SEED &&
+	static_cast<uint32>(EGalSimCardSource::LifeLend) == GALSIM_CARD_SOURCE_LIFE_LEND &&
 	static_cast<uint32>(EGalSimCardType::Choose) == GALSIM_CARD_CHOOSE && static_cast<uint32>(EGalSimCardType::Map) == GALSIM_CARD_MAP &&
 	static_cast<uint32>(EGalSimCardType::Sequence) == GALSIM_CARD_SEQUENCE && static_cast<uint32>(EGalSimCardType::Know) == GALSIM_CARD_KNOW &&
 	GALSIM_ICON_ASSEMBLY == 14u,
@@ -1047,7 +1056,7 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 		const galsim_card& In = Cards[Index];
 		FGalSimCard& Card = Out.Cards.AddDefaulted_GetRef();
 		Card.Key = static_cast<int64>(In.key);
-		Card.Source = In.source <= GALSIM_CARD_SOURCE_ASSEMBLY ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
+		Card.Source = In.source <= GALSIM_CARD_SOURCE_LIFE_LEND ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
 		Card.Type = In.type <= GALSIM_CARD_KNOW ? static_cast<EGalSimCardType>(In.type) : EGalSimCardType::Choose;
 		Card.Subject = static_cast<int32>(In.subject);
 		Card.bStops = (In.flags & GALSIM_CARD_STOPS) != 0u;
@@ -1071,11 +1080,21 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 			Made.bPossible = (O.flags & GALSIM_OPTION_POSSIBLE) != 0u;
 			Made.bOpens = (O.flags & GALSIM_OPTION_OPENS) != 0u;
 			Made.Reason = static_cast<int32>(O.reason);
+			Made.bInsist = (O.flags & GALSIM_OPTION_INSIST) != 0u;
+			for (uint32 Chip = 0; (O.flags & GALSIM_OPTION_CHIPS) != 0u && Chip < GALSIM_CARD_CHIPS; ++Chip)
+			{
+				FString Words = CardText(In.key, GALSIM_CARD_TEXT_OPTION_CHIP, Option * GALSIM_CARD_CHIPS + Chip);
+				if (!Words.IsEmpty())
+				{
+					Made.Chips.Add(MoveTemp(Words));
+				}
+			}
 		}
 		Card.IfNot = CardText(In.key, GALSIM_CARD_TEXT_IF_NOT, 0u);
 		Card.Why = CardText(In.key, GALSIM_CARD_TEXT_WHY, 0u);
 		Out.bStops = Out.bStops || Card.bStops;
 	}
+	Out.InsistThen = CardText(0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_INSIST_THEN);
 	galsim_todo Todo[4];
 	FMemory::Memzero(Todo, sizeof(Todo));
 	const uint32 Items = galsim_game_todo(Game, Todo, 4u);

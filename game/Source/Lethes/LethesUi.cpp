@@ -689,7 +689,8 @@ namespace LethesUi
 	{
 		const FString Trimmed = Line.TrimStart();
 		const FString Quote = Ch(0x00AB);
-		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> "));
+		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> ")) ||
+			Trimmed.Contains(Quote + TEXT("seguir") + Ch(0x00BB)); // «No hay nada que decidir ahora: «seguir» o «dia» siguen.»
 	}
 
 	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote)

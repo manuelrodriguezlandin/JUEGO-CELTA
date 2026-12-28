@@ -425,7 +425,7 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 	// only opens by itself without them.
 	const bool bCardsOfSites = Snapshot->Cards.Cards.ContainsByPredicate([](const FGalSimCard& One)
 	{
-		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse;
+		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse || One.Source == EGalSimCardSource::SiteMove;
 	});
 	if (bCardsOfSites)
 	{

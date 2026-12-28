@@ -95,22 +95,29 @@ void ULethesHudWidget::NativeOnInitialized()
 
 	WarningsBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	WarningsBox->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
-	Place(*RootCanvas, WarningsBox, FVector2D(0.0, 1.0), FVector2D(0.0, 1.0), FVector2D(Margin, -96.0));
+	UVerticalBox* LowerLeft = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+	LowerLeft->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	Place(*RootCanvas, LowerLeft, FVector2D(0.0, 1.0), FVector2D(0.0, 1.0), FVector2D(Margin, -96.0));
 
-	// The answer of the last command (the text's words), above the bottom row.
+	// The answer of the last command (the text's words), over the warnings: in the middle it covered them.
 	{
 		UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		Border->SetBrush(LethesUi::Brush(TEXT("cristal_simple")));
 		Border->SetPadding(FMargin(16.0f, 10.0f));
 		AnswerText = LethesUi::Text(*WidgetTree, FString(), EFont::Body, 15.0f, TEXT("texto"));
+		// Wrapped at a width of its own: with the automatic one, in a box that takes the size of its text, it came out in
+		// a column of two words.
+		AnswerText->SetAutoWrapText(false);
+		AnswerText->SetWrapTextAt(620.0f);
 		Border->SetContent(AnswerText);
 		USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
 		Size->SetMaxDesiredWidth(900.0f);
 		Size->SetContent(Border);
 		Size->SetVisibility(ESlateVisibility::Collapsed);
-		Place(*RootCanvas, Size, FVector2D(0.5, 1.0), FVector2D(0.5, 1.0), FVector2D(0.0, -96.0));
+		AddV(*LowerLeft, Size, 10.0f)->SetHorizontalAlignment(HAlign_Left);
 		AnswerPanel = Size;
 	}
+	AddV(*LowerLeft, WarningsBox)->SetHorizontalAlignment(HAlign_Left);
 
 	UVerticalBox* Header = nullptr;
 	UVerticalBox* Body = nullptr;
@@ -553,6 +560,21 @@ void ULethesHudWidget::UpdateTopBar(UGalSimSubsystem& InSim, const FGalSimSnapsh
 	}
 }
 
+// «... hasta la siega: «prestar Camalus Medamus»»: the order to type is a button of its card (ADR 0099).
+static FString WithoutOrder(const FString& Words)
+{
+	const FString Quote = FString::Chr(static_cast<TCHAR>(0x00AB));
+	for (const TCHAR* Verb : {TEXT("prestar "), TEXT("abrir-reserva ")})
+	{
+		const int32 At = Words.Find(TEXT(": ") + Quote + Verb);
+		if (At != INDEX_NONE)
+		{
+			return Words.Left(At) + TEXT(".");
+		}
+	}
+	return Words;
+}
+
 void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 {
 	const FGalSimReport& Report = Snapshot.Report;
@@ -568,7 +590,7 @@ void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 	{
 		FShownWarning& Out = Asked.AddDefaulted_GetRef();
 		Out.Date = ReportDate;
-		Out.Text = Warning.Text;
+		Out.Text = WithoutOrder(Warning.Text);
 		Out.Day = Warning.Day;
 		Out.Cause = Warning.Cause;
 		Out.Who = Warning.Who;
@@ -602,6 +624,7 @@ void ULethesHudWidget::TakeWarnings(const FGalSimSnapshot& Snapshot)
 			Date = Line.Left(Era + 2);
 			Words = Line.Mid(Era + 4);
 		}
+		Words = WithoutOrder(Words);
 		bool bTwice = false;
 		for (const FShownWarning& Warning : Asked)
 		{
@@ -720,7 +743,19 @@ void ULethesHudWidget::TakeAnswers(const FGalSimSnapshot& Snapshot, double Now)
 		{
 			continue; // refused by the layer (a word that moves the time): the log says it
 		}
-		AnswerText->SetText(FText::FromString(Answer.Text.TrimEnd()));
+		TArray<FString> Lines;
+		Answer.Text.TrimEnd().ParseIntoArrayLines(Lines, false);
+		Lines.RemoveAll([](const FString& Line) { return LethesUi::IsTyped(Line); }); // what to type has its button here
+		if (Lines.Num() == 0)
+		{
+			continue;
+		}
+		if (Panel == FName(TEXT("asamblea")) || Panel == FName(TEXT("zonas")))
+		{
+			AnswerPanel->SetVisibility(ESlateVisibility::Collapsed);
+			continue; // these panels show it themselves (AddAnswer)
+		}
+		AnswerText->SetText(FText::FromString(FString::Join(Lines, TEXT("\n"))));
 		AnswerPanel->SetVisibility(ESlateVisibility::HitTestInvisible);
 		AnswerUntil = Now + AnswerSeconds;
 	}
@@ -1412,13 +1447,12 @@ void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Sn
 		}
 		AddV(Box, LethesUi::Text(*WidgetTree, Proposal.Name, EFont::Title, 15.0f, TEXT("ocre"), true, 60), 4.0f);
 		// ADR 0099: a proposal whose card is on the queue is proposed from the card (the core composes «proponer <clave>
-		// <letra>»). Without its card (not opened from tomorrow's assembly yet, or one the cards do not have: the common
-		// work, what goes out, the shared burn) it is proposed here as before. Probing and insisting have no card yet
-		// (P1804): their buttons stay.
+		// <letra>»), with its probe and «Insistir» there too (P1804); before they are opened, from tomorrow's assembly.
+		// Without a card (not the eve, or already decided today) it is proposed here as before.
 		const int32 Kind = Proposal.Kind;
 		const bool bCard = Snapshot.Cards.Cards.ContainsByPredicate([Kind](const FGalSimCard& One)
 		{
-			return One.Source == EGalSimCardSource::Proposal && One.Subject == Kind;
+			return ((One.Source == EGalSimCardSource::Proposal || One.Source == EGalSimCardSource::Step) && One.Subject == Kind) || One.Source == EGalSimCardSource::Assembly;
 		});
 		if (bCard)
 		{
@@ -1436,9 +1470,9 @@ void ULethesHudWidget::AddProposals(UVerticalBox& Box, const FGalSimSnapshot& Sn
 			for (const TCHAR* Verb : {TEXT("sondear"), TEXT("proponer"), TEXT("insistir")})
 			{
 				const bool bInsist = FCString::Strcmp(Verb, TEXT("insistir")) == 0;
-				if (bCard && FCString::Strcmp(Verb, TEXT("proponer")) == 0)
+				if (bCard)
 				{
-					continue; // the card proposes it (one button above, for the whole proposal)
+					break; // the card does the three (one button above, for the whole proposal)
 				}
 				const FString Command = bInsist ? TEXT("proponer ") + Words + TEXT(" insistir") : FString(Verb) + TEXT(" ") + Words;
 				ULethesButton* Button = ULethesButton::Make(*WidgetTree, FCString::Strcmp(Verb, TEXT("proponer")) == 0 ? TEXT("boton_cinta_principal")
