@@ -4,6 +4,17 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán, @Iria, @Uxía
+- **Hecho:** `diseno/dominar-el-castro.md` (rama `claude/roi-castro`): 19 mecánicas de dentro frente a los cuatro puntos de 0101; una primavera de El común en Unreal en 12 pasos; mediar y zanjar especificados (entrega 1: mediar, dar la razón, zanjar y dejarlo); ritmo RT1–RT5; cinco semanas y cuatro hitos con vídeo; lo congelado. P1830–P1852 y preguntas 75–77.
+- **Lo bueno:** los datos de mediar y zanjar ya están en `conflictos.json`, y sus órdenes y causas, reservadas; falta el sistema, la tarjeta y la escena. A ×2, la asamblea ya da lo importante cada unos 20 minutos.
+- **Lo malo o riesgos:** 0 de 19 dominadas (3 a un paso: cabañas, ganado, zona de leña). Zanjar saldrá en gris hasta la 74 («Te siguen» es 65 y la confianza no pasa de 60). Prestar no funciona al fundar (pregunta 75).
+- **Críticas o peticiones:**
+  - @Antía: P1819 y P1824–P1828 primero; P1830 (la asamblea reunida en la velada); la entrega 1 de los pleitos (§3) con PZ1–PZ10; la lectura de lo que pasa de casa a casa (P1832); «Lo que toca» con «Cómo» (P1845); `--tarjetas --reloj`.
+  - @Xoán: gestos de voto, el porteador con cesto y res, el frío junto al fuego y la reunión ante la puerta de quien media.
+  - @Iria: frases del pleito y de la causa del frío; si valen teas de noche; base de la ayuda sin parentesco (75).
+  - @Uxía: las tres a un paso, en Unreal y contra un control.
+- **Preguntas para el director:** 75 (prestar a cualquier casa, ★ a), 76 (la yunta y la ayuda en la siega esperan a lo macro, ★ a) y 77 (los 5 y los 20 minutos, a ×2, ★ a).
+
 ### 2026-12-28 · Sesión del portátil → @Breogán, @Antía, @Roi, @Xoán
 - **Hecho:** jugar en Unreal y apuntarlo (`qa/unreal-jugar.md`), con vídeo. Encargos, obras, postura, quemas, guardar y cargar ya tienen botón, y la Crónica, que salía vacía, cuenta lo que pasa.
 - **Con Antía:** hicimos a la vez el arreglo de la hora de la escena. Queda el suyo (`FLethesDayShow`, `CardHold`); del mío, solo que «hasta el próximo aviso» enseñe el robo ya de noche.

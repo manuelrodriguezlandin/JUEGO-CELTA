@@ -28,6 +28,35 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 70 · respondida el 28-12 («70 a»): ver [0101](0101-dominar-el-castro-antes-de-lo-macro.md)
 
+### 75–77 · Para dominar el castro por dentro (Roi, 28-12; `diseno/dominar-el-castro.md`) · **abiertas**
+
+**Contexto.** Con 0101 vamos a cerrar las mecánicas de dentro del castro una a una, empezando por una primavera de El común en Unreal. Tres cosas que salen en ese camino no las puedo decidir yo: una cambia lo que decidiste en 34a, otra choca entre 71 a y 0101, y la tercera es cómo se entienden los 5 y los 20 minutos de la 72.
+
+**75 · Al empezar casi ninguna casa es pariente de otra: ¿se puede pedir comida prestada a cualquier casa?**
+Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas, entre 0 y 2 pares de casas son parientes al fundar, así que la tarjeta «Los de X no llegan» casi nunca puede ofrecer «que les preste…». Es el mejor bucle corto del juego, y en la primavera de la fundación, que es justo cuando falta comida, no funciona.
+- **a) ★ Sí, a cualquier casa, pero con más «no» si no hay lazo.** La casa que da decide con su carácter y con lo que le sobra, como ahora. Sin parentesco dice que no más a menudo, y la deuda que no se devuelve acaba en pleito, como ya pasa entre parientes. *Pro:* el bucle funciona desde el primer día y alimenta los pleitos que vamos a hacer (mediar y zanjar); las casas que se ayudan acaban teniendo un lazo, porque «un préstamo devuelto» ya cuenta como lazo. *Contra:* hay que medir de nuevo la ayuda (E-M4 y la 900).
+- **b)** Que el grupo traiga de Alto do Castro una reserva común desde la fundación, que se abre con «abrir la reserva». *Pro:* no cambia 34a. *Contra:* se inventa una reserva sin base y no hace que las casas se ayuden entre ellas.
+- **c)** Dejarlo así: la única salida es votar la reserva en verano. *Pro:* nada que hacer. *Contra:* en la primera primavera la casa que no llega no tiene salida, y la tarjeta enseña una ayuda que no existe.
+- Roi: **a**. En un castro de ocho casas que se fundó junto, ayudar al vecino es lo normal, y la deuda que pesa más sin parentesco es justo lo que hace interesante el «no».
+- Iria: _por confirmar_ (si la ayuda entre casas sin parentesco tiene base en la etnografía de vecindad).
+- Antía: _por confirmar_ (qué cuesta medirlo otra vez).
+
+**76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
+En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy no hacen nada: la yunta (103), la ayuda en la siega (105), la obra común (110) y roturar (111). Pero dos de ellas son tratos con Alto do Castro, que es otro castro, y en 0101 dijiste que lo de entre castros espera. La obra común y roturar son de dentro y van en el plan.
+- **a) ★ Esperan a lo macro**, y mientras tanto no se ofrecen (P1819). *Pro:* respeta 0101; el plan se queda solo con lo de dentro. *Contra:* la asamblea tiene dos propuestas menos durante un tiempo.
+- **b) Se hacen ya, como excepción**, porque las nombraste en 71 a. *Pro:* la asamblea queda entera. *Contra:* es trabajo de entre castros antes de acabar lo de dentro.
+- **c) Se cambian por una versión de dentro:** prestarse la yunta entre casas del castro y ayudarse en la siega (la *roga*, ya diseñada en `construccion.md` §14). *Pro:* es de dentro y tiene base. *Contra:* es mecánica nueva, y hoy la siega va por calendario, así que la *roga* no cambiaría nada sin tocar la siega (P1119).
+- Roi: **a**, y la **c** la estudio cuando el castro de dentro esté dominado.
+- Los demás departamentos: _por confirmar_.
+
+**77 · ¿A qué velocidad cuentan los 5 y los 20 minutos de la 72?**
+A ×2 (15 s por día), una estación son unos 23 minutos. La asamblea ya da «lo importante» cada unos 20 minutos, y para tener algo cada 5 minutos basta con una decisión cada 20 días. A ×1 (2 minutos por día), 5 minutos son dos días y medio. Una decisión de verdad cada dos días y medio sería microgestión: un juzgado de guardia.
+- **a) ★ A ×2, la velocidad de jugar El común.** A ×1 se mira la vida o se baja a una persona, y lo que se pide ahí es que siempre haya algo a mano en «Lo que toca». *Pro:* las cuentas cuadran con lo que ya hay; ×1 sigue siendo la velocidad de mirar. *Contra:* quien juegue siempre a ×1 tendrá las decisiones más espaciadas.
+- **b) También a ×1, haciendo el día más corto a ×1** (por ejemplo, 40 s en lugar de 120). *Pro:* el ritmo es igual a cualquier velocidad. *Contra:* la gente anda y trabaja más deprisa de lo que se ve natural, y se pierde la velocidad de mirar.
+- **c) A la velocidad que elijas,** con un «Lo que toca» que ofrece más cosas cuanto más despacio vas. *Pro:* se adapta. *Contra:* a ×1 serían cosas pequeñas, y lo pequeño cada dos días aburre.
+- Roi: **a**. Cambiar lo que dura el día a ×1 no es de rumbo (P1318–P1323), pero sí lo es lo que querías decir con los 5 minutos, y por eso te lo pregunto.
+- Los demás departamentos: _por confirmar_.
+
 ### 73–74 · Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
 
 **Contexto.** Uxía ha jugado el texto contra un control con la misma semilla. En 12 años sin dar una orden (semillas 23, 42 y 7), nadie muere de hambre, la gente crece (de 25 a 32 y de 26 a 35), el prestigio llega solo a su techo en seis meses y la confianza sube sola. Su conclusión: «hay un mundo, y bastante bueno, pero todavía no hay juego, porque nada puede salir mal si no haces nada». Además, jugar castiga: «insistir» quita confianza, no hacer nada la sube, e `imponer` pide 85, que no se alcanza.
