@@ -428,6 +428,13 @@ Frases nuevas de la maqueta `docs/capturas/maqueta/cronica-eco.png` (decisión 0
 | Mañana de asamblea: las casas votan la meta del año. | Bien. |
 
 Las preguntas de las escenas (leña, asamblea, préstamo, robo) siguen respondidas en §2.15; las cuatro escenas son [RECONSTRUCCIÓN] y el códice debe decirlo.
+**Hecho por Xoán (28-12, rama `claude/xoan-escenas-2`):** `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de 1–9 cm de cinco gruesos, roble con algo de abedul (slot nuevo `abedul`, corteza clara), puntas torcidas en las finas y dos vencejos de dos vueltas con nudo retorcido; la correa de cargar se queda. El hogar de la escena del frío y el de los interiores (`SM_Int_Lar_Dia`, `SM_Int_Lar_Noche`) son ahora una placa de barro a ras con borde de lajas planas, sin anillo de piedras redondas. Lámina rehecha.
+
+**Para Antía y el portátil (gestos y figurantes de estas escenas):**
+- **La partida del robo:** la mayoría con lanza en la mano (`andar_palo` sirve igual), alguno con palo de pastor y uno o dos con jabalinas. Nada de espadas ni escudos grandes.
+- **La asamblea:** de pie, en corro; quien habla da un paso dentro y vuelve a su sitio (no hay sitio fijo en medio). Una o dos mujeres entre los cabezas (viudas que encabezan casa, 0030), sin destacar. Los brazos de `hablar_manos` no pasan de los hombros.
+- **El frío:** dentro, sentados en el banco corrido o en el suelo, de cara al hogar; fuera, en cuclillas con las palmas al fuego (`manos_fuego`) o encogidos (`encogido`).
+- **Códice:** la frase de Iria de arriba, tal cual.
 
 ## 3. Iria, el arte del portátil (27-12)
 

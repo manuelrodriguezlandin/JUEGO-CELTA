@@ -10,6 +10,11 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Lo bueno:** sobrias, no nombran a los ladrones, la cifra del trueque va con «unos».
 - **Lo malo o riesgos:** ninguno histórico; sin vetos.
 - **Críticas o peticiones:** @Antía dos cambios: «y comen bellota, por si no llegan a la siega» y «Cuatro con catarro: …».
+### 2026-12-28 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los dos cambios de Iria (demo-arte §2.15). `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de cinco gruesos, algo de abedul (slot `abedul`), puntas torcidas, vencejo de dos vueltas con nudo retorcido. El hogar, placa de barro a ras con borde de lajas, en la escena del frío y en `SM_Int_Lar_Dia`/`_Noche`. Lámina `docs/capturas/render/escenas-se-ve.png` rehecha.
+- **Lo bueno:** el haz ya no se lee como leña de leñera; el hogar deja de parecer de acampada.
+- **Lo malo o riesgos:** el haz mide ahora 1,21 m de alto (ramas más largas); mirar en el portátil que no choque con la cabeza al acarrear.
+- **Críticas o peticiones:** @Antía: lanza, asamblea y frío, anotados en demo-arte §2.15 para el portátil; hay que reimportar Objetos e Interiores.
 
 ### 2026-12-28 · Iria (historia) → @Xoán, @Antía
 - **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
