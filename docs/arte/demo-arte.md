@@ -397,6 +397,38 @@ Lámina `docs/capturas/render/escenas-se-ve.png` (0100, 69 a). **Vale con cambio
 
 **Para el códice:** «Cómo se reunían, se prestaban el grano o salían tras un robo no lo sabemos: lo que ves es una reconstrucción con lo que dejó la arqueología (hogares, bancos, puntas de lanza, grano guardado).»
 
+### 2.16 Iria, frases de la Crónica (28-12)
+
+Frases nuevas de la maqueta `docs/capturas/maqueta/cronica-eco.png` (decisión 0102). Criterio: que no digan más que el texto entero del núcleo, que no nombren a quien el castro no sabe (los ladrones son «ellos») y castellano sobrio (0020 §5). Ningún veto: no hay anacronismos. Dos cambios.
+
+| Frase de la maqueta | Lo que debe decir |
+|---|---|
+| Lo importante | Bien. |
+| Día a día | Bien. |
+| Ir allí | Bien. |
+| lo que pediste tú | Bien. |
+| Se llevan la vaca de Vecius | Bien. |
+| acabado: sin la vaca | Bien. |
+| Se la llevan sin que nadie lo oiga. Con la lluvia, no hay huellas. | Bien (no dice quién: correcto mientras no se sepa). |
+| Reburrus y Vecius salen tras ellos. | Bien. |
+| Llegan tarde y vuelven sin la vaca. | Bien. |
+| Alguien vela cada noche. | Bien. |
+| Los de Boutius racionan | Bien. |
+| y tiran de la bellota, por si no llegan a la siega | **Cambio:** «y comen bellota, por si no llegan a la siega» (más sobrio; «tirar de» es coloquial de hoy). |
+| Catarro en cuatro: Vereus y Comea, con calentura; Burnus y Alluquius. | **Cambio:** «Cuatro con catarro: Vereus y Comea, con calentura; Burnus y Alluquius.» («en cuatro» se lee mal sin sustantivo). |
+| Cuatro casas duermen ya en abrigo: Burnus, Boutius, Alluquius y Veroblius. | Bien. |
+| Vereus vuelve de cazar con poco. Cuenta: «Un roble grande caído junto al camino». | Bien. |
+| Reburrus vuelve de recoger: «Tierra hozada por los jabalíes bajo los robles». | Bien. |
+| Trueque: Boutius da una oveja a Veroblius por unos 20 kg de grano. | Bien (los kg son del jugador, como en la despensa; «unos» deja la cifra aproximada). |
+| Zona de leña en el robledal de la vaguada. | Bien. |
+| Meta del año: techo para todas las casas. | Bien. |
+| Las nueve cabañas ya tienen sitio. | Bien. |
+| El cercado de Vecius | Bien. |
+| La leña del robledal de la vaguada ya llega a las casas. | Bien. |
+| Mañana de asamblea: las casas votan la meta del año. | Bien. |
+
+Las preguntas de las escenas (leña, asamblea, préstamo, robo) siguen respondidas en §2.15; las cuatro escenas son [RECONSTRUCCIÓN] y el códice debe decirlo.
+
 ## 3. Iria, el arte del portátil (27-12)
 
 **Para la sesión del portátil.** He revisado la rama `claude/pc-portatil` hasta `b8bb67e`: las seis láminas de `docs/capturas/unreal/` (`caras`, `ropa`, `xesta`, `hilar-y-recoger`, `monte-y-suelo` y `arboles-estaciones`), las notas de `tareas-pc.md`, `LethesPerson.cpp` (`Dress`, `PutOn`, `WearKnife`), `ropa_crear.py`, `gestos.json`, `estaciones_arboles.json` y `colores_juego.json`.

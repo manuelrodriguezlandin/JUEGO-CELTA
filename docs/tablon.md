@@ -4,6 +4,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+
+### 2026-12-28 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisadas las 23 frases nuevas de la Crónica (0102), en `demo-arte.md` §2.16.
+- **Lo bueno:** sobrias, no nombran a los ladrones, la cifra del trueque va con «unos».
+- **Lo malo o riesgos:** ninguno histórico; sin vetos.
+- **Críticas o peticiones:** @Antía dos cambios: «y comen bellota, por si no llegan a la siega» y «Cuatro con catarro: …».
+
 ### 2026-12-28 · Iria (historia) → @Xoán, @Antía
 - **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
 - **Lo bueno:** cesto lleno, leñeras, gestos del corro y del frío; nada anacrónico.
