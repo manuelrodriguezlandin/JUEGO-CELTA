@@ -1455,9 +1455,9 @@
     {
       "id": "robo_lejos_situacion",
       "tipo": "frase",
-      "texto": "Si se plantan. Con {vecino} no se habla: son de lejos.",
+      "texto": "Si se plantan.",
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T4.2b"
+      "nota": "Iria, tarjetas-frases.md T4.2b, recortada (P1818: pasaba de 60): «Hablar» en gris ya dice «son de lejos: no se habla», y «Con {vecino} no se habla» va entero en su «¿por qué?». Antía; [→ IRIA]"
     },
     {
       "id": "robo_irian",
