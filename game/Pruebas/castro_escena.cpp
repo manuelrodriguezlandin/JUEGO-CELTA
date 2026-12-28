@@ -60,9 +60,10 @@ int main()
 	RingSpot(3, 6, false, Bx, By, Byaw);
 	Check(std::sqrt(Ax * Ax + Ay * Ay) < std::sqrt(Bx * Bx + By * By), "las cabezas delante");
 	// The speaker: none at the meal nor at the votes; each head in turn.
-	Check(Speaker(0.05, 4) == -1 && Speaker(0.85, 4) == -1 && Speaker(0.2, 0) == -1, "nadie habla en la cena ni al votar");
-	Check(Speaker(0.11, 4) == 0 && Speaker(0.79, 4) == 3, "cada cabeza a su vez");
+	Check(Speaker(0.05, 4) == -1 && Speaker(0.85, 4) == -1 && Speaker(0.5, 0) == -1 && Speaker(0.3, 4) == -1, "nadie habla hasta estar todos ni al votar");
+	Check(Speaker(0.46, 4) == 0 && Speaker(0.79, 4) == 3, "cada cabeza a su vez");
 	Check(VoteTurnDeg(1) == 0.0 && VoteTurnDeg(2) > 0.0 && VoteTurnDeg(3) == 180.0, "el gesto del voto");
+	Check(SkyShare(0.0) == 0.0 && SkyShare(0.85) < 0.5 && SkyShare(1.0) > 0.999 && SkyShare(0.95) > SkyShare(0.9), "la asamblea, con la última luz");
 	// The cold.
 	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, false, false) == 1, "encogido tras la noche fría");
 	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, true, false) == 0, "en cama, nada");

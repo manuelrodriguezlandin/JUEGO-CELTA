@@ -97,7 +97,8 @@ public:
 
 	// What she carries (a piece of game/Fuentes, docs/tareas-pc.md 3.31): a hand tool by its grip socket in the right
 	// hand, the carrying basket on her back; the other objects stay on the ground (not shown here) and empty, nothing.
-	void SetTool(const FString& Piece);
+	// OnTheWay: what she carries until she gets there instead (the bundle of wood brought home); empty, Piece all along.
+	void SetTool(const FString& Piece, const FString& OnTheWay = FString());
 	const FString& GetTool() const { return ToolName; }
 
 	// Where she looks once on her spot (a seat by the hearth); unset, as she came.
@@ -250,8 +251,11 @@ private:
 	// Where a handle lies in her right palm, in the space of the hand bone: X along it towards the index finger, Z from
 	// it into the palm ("agarres_convenio" of the manifest of the tools).
 	FTransform PalmGrip() const;
+	void ShowTool(const FString& Piece);
 	void PlaceTool();
 	void AimTool();
+	FString ToolThere; // what replaces the load of the way once she is there
+	bool bLoaded = false;
 	bool bToolAimed = false;
 
 	UPROPERTY()

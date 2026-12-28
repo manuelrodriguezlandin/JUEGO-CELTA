@@ -83,17 +83,27 @@ namespace GalSimCastroShow
 		OutYawDeg = Yaw;
 	}
 
-	// P1830: who speaks in the ring now: the heads take turns over the speaking part of the evening (after the meal,
-	// before the votes), in house order. -1 when nobody does (the meal, the votes).
+	// P1830: who speaks in the ring now: the heads take turns over the speaking part of the evening (once they are
+	// gathered: everybody arrives before the middle of the slot; before the votes), in house order. -1 when nobody does.
 	inline int Speaker(double SlotShare, int Heads)
 	{
-		if (Heads <= 0 || SlotShare < MealShare || SlotShare >= VoteShare)
+		if (Heads <= 0 || SlotShare < ArriveShare || SlotShare >= VoteShare)
 		{
 			return -1;
 		}
-		const double Into = (SlotShare - MealShare) / (VoteShare - MealShare);
+		const double Into = (SlotShare - ArriveShare) / (VoteShare - ArriveShare);
 		const int Turn = static_cast<int>(Into * Heads);
 		return Turn >= Heads ? Heads - 1 : Turn;
+	}
+
+	// P1830: the assembly meets with the last light: the twilight comes slowly while they are gathered, votes and all, and
+	// the dark in the last tenth. The share of the evening for the sky (only the light: the clock is the same).
+	constexpr double GatherEnds = 0.9;
+	constexpr double GatherLight = 0.5;
+	inline double SkyShare(double SlotShare)
+	{
+		return SlotShare < GatherEnds ? SlotShare / GatherEnds * GatherLight
+			: GatherLight + (SlotShare - GatherEnds) / (1.0 - GatherEnds) * (1.0 - GatherLight);
 	}
 
 	// P1830: the turn of a head at the vote, in degrees added to the yaw that faces the middle: agreeing, it looks at the

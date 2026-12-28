@@ -590,7 +590,7 @@ void TextGame::join_stories(std::vector<NewsLine>& news, std::int64_t from_day) 
     // One entry from the lines `at` (in order), under `heading` if any.
     std::vector<NewsLine> out;
     out.reserve(news.size());
-    const auto emit = [&](const std::vector<std::size_t>& at, const std::string& heading) {
+    const auto emit = [&](const std::vector<std::size_t>& at, const std::string& heading, PersonId robbed) {
         if (at.empty()) return;
         NewsLine entry = std::move(news[at.front()]);
         std::int64_t last_day = entry.day;
@@ -610,6 +610,10 @@ void TextGame::join_stories(std::vector<NewsLine>& news, std::int64_t from_day) 
                 entry.who = n.who;
                 entry.house = n.house;
             }
+        }
+        // The house robbed is in its story, whatever steps are told today (the place of «Ir allí» and «Mi casa»).
+        if (robbed != kNobody && std::find(entry.houses.begin(), entry.houses.end(), robbed) == entry.houses.end()) {
+            entry.houses.insert(entry.houses.begin(), robbed);
         }
         out.push_back(std::move(entry));
     };
@@ -646,15 +650,16 @@ void TextGame::join_stories(std::vector<NewsLine>& news, std::int64_t from_day) 
         const bool inside = (story & kInsideStory) != 0;
         const TheftCase* k = !inside && conflicts_ != nullptr ? conflicts_->theft_case(story) : nullptr;
         const bool before = k != nullptr && k->day < from_day;
+        const PersonId robbed = k == nullptr ? kNobody : house_news(k->house, 0, 0).who;
         std::vector<std::size_t> own;
         std::vector<std::size_t> born;
         for (const std::size_t j : kept) (news[j].child ? born : own).push_back(j);
         const bool apart = k != nullptr && !own.empty() && !born.empty() && kept.size() + (before ? 1 : 0) > kStoryLines;
         if (apart) {
-            emit(own, before ? story_heading(story, false) : std::string());
-            emit(born, story_heading(story, true));
+            emit(own, before ? story_heading(story, false) : std::string(), robbed);
+            emit(born, story_heading(story, true), robbed);
         } else {
-            emit(kept, before ? story_heading(story, false) : std::string());
+            emit(kept, before ? story_heading(story, false) : std::string(), robbed);
         }
         i = end;
     }

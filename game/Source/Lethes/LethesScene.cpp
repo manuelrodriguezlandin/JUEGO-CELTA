@@ -477,7 +477,8 @@ void ALethesScene::Tick(float DeltaSeconds)
 		bLit = true;
 		// A theft waits at nightfall, not in the dead of the night: a night with no moon would leave nothing to see.
 		const bool bDusk = bNight && Sim->IsHeld();
-		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
+		const float SkyShare = Snapshot->bAssemblyDay && Phase == GalSimCastroShow::Evening ? static_cast<float>(GalSimCastroShow::SkyShare(SlotShare)) : SlotShare;
+		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SkyShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
 	}
 	else if (DayLight->IsTesting())
 	{
@@ -1147,6 +1148,8 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	// and the first quarter of the morning, never at night nor in Una vida's talk.
 	static const FName Gather(TEXT("reunirse"));
 	static const FName Rest(TEXT("descansar"));
+	static const FName Haul(TEXT("acarrear"));
+	static const FName CutsWood(TEXT("cortar_lena"));
 	const bool bEvening = Slot == GalSimCastroShow::Evening && !bNight;
 	const int32 Step = GalSimCastroShow::Beat(bNight ? 3 : Slot, SlotShare);
 	// P1830: the ring of the assembly, the evening of its day: the heads that voted first, in house order, then the rest.
@@ -1157,10 +1160,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	FVector RingMiddle = FVector::ZeroVector;
 	if (bEvening && Snapshot.bAssemblyDay)
 	{
-		if (const FLethesArea* Area = Places.Place(Croa))
-		{
-			RingMiddle = Area->WorkPointCm;
-		}
+		RingMiddle = RingGround(Places);
 		TArray<int32> Crowd;
 		for (const FGalSimPerson& Person : Snapshot.People)
 		{
@@ -1435,7 +1435,19 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);
-		Actor->SetTool(Object);
+		// Back in the castro from cutting wood, the bundle on her back until she is there (0100, 69 a).
+		FString Load;
+		const int32 Before = bNight ? Slot : Slot - 1;
+		if (Carry == nullptr && NowSlot != nullptr && Person.Slots.IsValidIndex(Before) && Person.Slots[Before].ActivityLabel == Haul &&
+			(bHome || NowSlot->Work != 0 || NowSlot->PlaceLabel == Home || NowSlot->PlaceLabel == Croa))
+		{
+			FString Unused;
+			if (GestureFor(Person, Before, false, 1.0f, false, Snapshot, Unused) == CutsWood)
+			{
+				Load = TEXT("SM_Haz_Lena");
+			}
+		}
+		Actor->SetTool(Object, Load);
 		// The cloak: over the shoulders in the cold months (November to March; 0 = January), in the evening, at night and on the way; in the rain always;
 		// off to work (Iria, docs/arte/demo-arte.md 2.12; provisional, docs/tareas-pc.md).
 		const int32 Period = bNight ? 3 : Slot;
@@ -1468,6 +1480,45 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		}
 		People.Remove(Id);
 	}
+}
+
+FVector ALethesScene::RingGround(const FLethesPlaces& Places)
+{
+	const FLethesArea* Area = Places.Place(LethesSceneRules::Croa);
+	if (Clearing.IsSet() || Area == nullptr)
+	{
+		return Clearing.Get(FVector(0.0, 0.0, 24260.0));
+	}
+	// The whole crowd and a step: beyond it, a freer spot is no better than one nearer the huts.
+	constexpr double Enough = GalSimCastroShow::CrowdRingCm + 2.0 * GalSimCastroShow::RowCm;
+	double Best = -1.0e9;
+	FVector Found = Area->WorkPointCm;
+	LethesFieldLand::Cells(Area->PolygonCm, FVector2D::ZeroVector, [&](int32 Column, int32 Row)
+	{
+		const FVector2D At((Column + 0.5) * LethesFieldLand::CellCm, (Row + 0.5) * LethesFieldLand::CellCm);
+		double Free = 1.0e9;
+		for (const FLethesPlot& Plot : Places.Plots())
+		{
+			Free = FMath::Min(Free, FVector2D::Distance(At, FVector2D(Plot.PointCm.X, Plot.PointCm.Y)) - Plot.DiameterCm * 0.5);
+		}
+		if (Heaps != nullptr && !Heaps->GetStoneYard().IsZero())
+		{
+			Free = FMath::Min(Free, FVector2D::Distance(At, FVector2D(Heaps->GetStoneYard().X, Heaps->GetStoneYard().Y)) - 300.0);
+		}
+		for (int32 Index = 0, Last = Area->PolygonCm.Num() - 1; Index < Area->PolygonCm.Num(); Last = Index++)
+		{
+			Free = FMath::Min(Free, FVector2D::Distance(At, FMath::ClosestPointOnSegment2D(At, Area->PolygonCm[Last], Area->PolygonCm[Index])));
+		}
+		const double Worth = FMath::Min(Free, Enough) - 0.001 * At.Size();
+		if (Worth > Best)
+		{
+			Best = Worth;
+			Found = FVector(At.X, At.Y, Area->WorkPointCm.Z);
+		}
+	});
+	Clearing = Found;
+	UE_LOG(LogTemp, Display, TEXT("Lethes: el corro de la asamblea a %.0f, %.0f m, con %.1f m libres"), Found.X / 100.0, -Found.Y / 100.0, Best / 100.0);
+	return Found;
 }
 
 FVector ALethesScene::FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const
@@ -1583,6 +1634,15 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 		if (!bFound)
 		{
 			Centre = FoldOf(House.House, Snapshot, Places);
+			// The clearing of the croa is for the people (P1830): no herd rests in it.
+			const FVector Meeting = RingGround(Places);
+			const double Clear = GalSimCastroShow::CrowdRingCm + 2.0 * GalSimCastroShow::RowCm + Radius;
+			const FVector2D Off(Centre.X - Meeting.X, Centre.Y - Meeting.Y);
+			if (Off.Size() < Clear)
+			{
+				const FVector2D Way = Off.IsNearlyZero() ? FVector2D(1.0, 0.0) : Off.GetSafeNormal();
+				Centre = FVector(Meeting.X + Way.X * Clear, Meeting.Y + Way.Y * Clear, Centre.Z);
+			}
 		}
 		for (int32 Species = 0; Species < ALethesAnimal::Species && Species < House.Heads.Num(); ++Species)
 		{

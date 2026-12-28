@@ -109,6 +109,9 @@ public:
 	// The newest trail of a theft on the ground, or none (the tests look at it).
 	ALethesTracks* NewestTracks() const;
 
+	// Where the assembly gathers: the clearing of the croa, clear of every plot, of its edge and of the stone (P1830).
+	FVector RingGround(const FLethesPlaces& Places);
+
 private:
 	void FindMannequin();
 	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show);
@@ -123,6 +126,7 @@ private:
 	// The footprints of the thefts of the last days (docs/tareas-pc.md 3.29).
 	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places, const FLethesDayShow& Show);
 	// Where the beasts of a house spend the night: by its dwelling, or a corner of the croa.
+	TOptional<FVector> Clearing;
 	FVector FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
 	// Where a person is in a slot, and the site or place it belongs to (for the route).
 	FVector TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHome, const FGalSimSnapshot& Snapshot,

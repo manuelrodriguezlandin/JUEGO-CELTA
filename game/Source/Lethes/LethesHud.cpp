@@ -1026,6 +1026,43 @@ void ALethesHud::Tour(double Now)
 			CameraPawn()->LookFrom(CameraPawn()->LookAtOnStart, FMath::Max(Id, 5) * 100.0, -32.0);
 		}
 	}
+	else if (Step == TEXT("corro"))
+	{
+		// corro:9, the clearing where the assembly gathers from 9 m; the camera frames whom the cards do not hide.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		if (Scene && CameraPawn() != nullptr)
+		{
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->LookFrom(Scene->RingGround(FLethesPlaces::Get(GetSim()->GetDataDirectory())), FMath::Max(Id, 3) * 100.0, -42.0);
+		}
+	}
+	else if (Step == TEXT("carga"))
+	{
+		// carga:4, the first one with a load on her back (the bundle of wood, a basket of another house) from 4 m, at her side and
+		// ahead of her on her way.
+		int32 Loaded = 0;
+		FVector Eye;
+		FRotator Look;
+		FString What;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Loaded == 0; ++It)
+		{
+			if (It->GetTool().StartsWith(TEXT("SM_Haz")) || It->GetTool() == TEXT("SM_Cesto_Espalda_Lleno"))
+			{
+				Loaded = It->GetPersonId();
+				What = It->GetTool();
+				const FVector Ahead = It->GetActorForwardVector().GetSafeNormal2D();
+				const FVector Beside = It->GetActorRightVector().GetSafeNormal2D();
+				const FVector On = It->GetActorLocation() + Ahead * 150.0;
+				Eye = On + Beside * FMath::Max(Id, 2) * 100.0 + FVector(0.0, 0.0, 170.0);
+				Look = (On + FVector(0.0, 0.0, 100.0) - Eye).Rotation();
+			}
+		}
+		if (Loaded != 0 && CameraPawn() != nullptr)
+		{
+			CameraPawn()->SetTestView(Eye, Look);
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: con carga, persona %d (%s)"), Loaded, *What);
+	}
 	else if (Step == TEXT("quien"))
 	{
 		// quien:10, whom the camera goes to at 10 m: the first grown person at work in a field.

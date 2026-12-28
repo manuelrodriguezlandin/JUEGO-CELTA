@@ -177,6 +177,8 @@ namespace LethesToolRules
 		return Piece == Basket || Piece == FullBasket || Piece == WoodBundle;
 	}
 	const FVector OnBack(-36.0, 0.0, 78.0); // the foot of the basket, behind someone of 163 cm
+	const FVector BundleOnBack(-19.0, 0.0, 78.0); // it is thinner than the basket: against the back
+	constexpr double BundleLean = 16.0;            // and leans with who carries it, not away
 }
 
 FTransform ALethesPerson::PalmGrip() const
@@ -209,10 +211,13 @@ void ALethesPerson::PlaceTool()
 	{
 		const double Share = Scale * MeshHeightCm / 163.0; // a young one carries a smaller one
 		Tool->AttachToComponent(SceneRoot, FAttachmentTransformRules::KeepRelativeTransform);
-		Tool->SetRelativeTransform(FTransform(FRotator(0.0, 180.0, 0.0), OnBack * Share, FVector(Share)));
+		const bool bBundle = ToolName == WoodBundle;
+		Tool->SetRelativeTransform(FTransform(FRotator(bBundle ? BundleLean : 0.0, 180.0, 0.0), (bBundle ? BundleOnBack : OnBack) * Share, FVector(Share)));
+		Tool->SetForcedLodModel(bBundle ? 2 : 0); // its last LOD is a plain prism: a plank from near
 		return;
 	}
 	// The grip of the tool on the grip of the palm; the tool keeps its own size whatever the size of the body.
+	Tool->SetForcedLodModel(0);
 	const UStaticMeshSocket* Socket = Tool->GetStaticMesh()->FindSocket(GripSocket);
 	const FTransform Grip = Socket != nullptr ? FTransform(Socket->RelativeRotation, Socket->RelativeLocation / Scale) : FTransform::Identity;
 	Tool->AttachToComponent(Mesh, FAttachmentTransformRules::KeepRelativeTransform, Hand);
@@ -270,7 +275,14 @@ void ALethesPerson::AimTool()
 	Tool->SetWorldLocationAndRotation(Rear, FRotationMatrix::MakeFromZX(Along, Edge).ToQuat());
 }
 
-void ALethesPerson::SetTool(const FString& Piece)
+void ALethesPerson::SetTool(const FString& Piece, const FString& OnTheWay)
+{
+	bLoaded = !OnTheWay.IsEmpty() && !IsInPlace();
+	ToolThere = Piece;
+	ShowTool(bLoaded ? OnTheWay : Piece);
+}
+
+void ALethesPerson::ShowTool(const FString& Piece)
 {
 	const bool bBasket = LethesToolRules::OnTheBack(Piece);
 	const FString Wanted = bBasket || Piece.StartsWith(TEXT("SM_Herr_")) ? Piece : FString();
@@ -641,6 +653,11 @@ void ALethesPerson::Tick(float DeltaSeconds)
 	if (bGone != IsHidden())
 	{
 		SetActorHiddenInGame(bGone);
+	}
+	if (bLoaded && IsInPlace())
+	{
+		bLoaded = false;
+		ShowTool(ToolThere);
 	}
 	if (!bGone)
 	{
