@@ -951,7 +951,7 @@
     {
       "id": "comida_esperar_solos",
       "tipo": "frase",
-      "texto": "racionan y tiran de la bellota",
+      "texto": "racionan y comen bellota",
       "certeza": "equilibrio",
       "nota": "Iria T3.1e"
     },
@@ -965,7 +965,7 @@
     {
       "id": "comida_si_no_solos",
       "tipo": "frase",
-      "texto": "racionan y tiran de la bellota.",
+      "texto": "racionan y comen bellota.",
       "certeza": "equilibrio",
       "nota": "Iria T3.1e"
     },
