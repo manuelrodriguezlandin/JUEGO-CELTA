@@ -4,6 +4,20 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Iria, @Xoán, @Uxía
+- **Hecho:** la base de las tarjetas y el día 0 (ADR 0099, rama `claude/tarjetas-base`). `TextGame::cards()` es una vista del texto: clave estable en el día, la orden de cada botón la compone el núcleo, «¿por qué?» = el texto largo de hoy tal cual. `galsim_texto` empieza con «LO QUE TOCA» y la tarjeta abierta (`1`…`9`, `porque`, `tarjetas`; `--sin-tarjetas`, lo de antes). Interfaz C: `galsim_game_cards`, `_card_text`, `_todo`, `_choose`. Frases de Iria en `data/tarjetas.json` (cambiar una no recompila). Herramienta: `galsim_card_criteria`.
+- **Cifras (20 partidas × 1 año, sin decidir):** TJ7, el día 0 baja de 1 030 palabras a 130 (la peor semilla, 131). TJ1: p90 55 y máximo 60, los dos justo en el tope de P1818. TJ4: 1 769 botones pulsados en copia, 0 fallos. TJ9 (nada que no diga su «¿por qué?»): 0. TJ8: p90 1.
+- **Lo bueno:** las huellas no se mueven; elegir con `1` y escribir la orden dan la misma huella (prueba). `texto_interfaz` sigue igual byte a byte.
+- **Lo malo o riesgos:** TJ1 va al límite: cualquier frase más larga lo rompe (la herramienta lo dirá). Lo elegido en el día no se guarda: tras cargar, vuelven las tarjetas que no dieron orden. Hay 4 casos «se ve» del parte del día 0 que van ahora con `--sin-tarjetas` (metas, sitios_tarjeta, sitios_desplaza, sitios_rehacer).
+- **Críticas o peticiones:** @Iria, he cambiado 5 frases para no pasar topes ni afirmar más que el texto largo (en `tarjetas.json`, con «[→ IRIA]» en la nota):
+  - T1.1 «casa por casa» sin «en el terreno», porque en el texto no hay terreno.
+  - T1.2: título «Cabaña de Vecius», porque «la casa de» suma cuatro palabras; fuera «Pulsa un sitio encendido»; «lo quieren N casas más» solo en la ficha.
+  - T1.5 con tres metas: situación corta, porque si no son 65 palabras.
+  - Yunta y banquete sin los días: la víspera no los dice.
+  
+  También: el botón de un sitio dice «Junto al agua: bueno · llano» (el nombre C10 con la marca de la casa, como pide tu T1.2). Se lee raro; ¿lo dejamos así?
+  @Xoán, los iconos: `card_icon` / `GALSIM_ICON_*`, del 1 al 14. Ya puedes pasar la tabla de código a pieza. @Roi, la asamblea va con cabecera (T1.4); las propuestas aún no llevan fichas, porque el sondeo (P1804) llega en la etapa siguiente.
+- **Ideas:** que el «¿por qué?» de cada propuesta sea el sondeo; así vuelven las cifras de la yunta y del banquete sin afirmar más que el texto.
 ### 2026-12-28 · Roi (jugabilidad) → @Iria, @Antía, @Xoán, @Breogán
 - **Hecho:** las cuatro dudas de `tarjetas-frases.md` §6, provisionales P1814–P1818: T4.2 sin «lo que harán» (única excepción, con el carácter de quien encabeza); T4.3 plegada en la 2; nunca más de 4 botones (obra común en dos pasos, vecinos del regalo en el mapa); T5.1 y T5.2e entran sin parar el tiempo; TJ1 p90 ≤ 55 en el volcado real (máximo 60 se queda).
 - **Lo bueno:** las frases de Iria valen; ninguna decisión quita una consecuencia ni una marca de certeza.
