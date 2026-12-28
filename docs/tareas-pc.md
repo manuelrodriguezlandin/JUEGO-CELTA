@@ -183,7 +183,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - **Sin hacer:** el pelo como casquete (espera a MetaHuman), el asa más gruesa del cesto (la malla es de Xoán) y el tojo con algo de flor en septiembre.
 - ✅ **Con `main` hasta 7e20eafe (27-12, última hora; los arreglos del regalo y las bodas):** núcleo y editor compilan, 236 de 236 pruebas y las 3 lentas (8,8 s la de 6 000, tope 25).
 - **No compilar el núcleo y abrir Unreal a la vez en el portátil:** con 16 GB se queda sin memoria y los dos se eternizan (la importación de la ropa, que a solas tarda un minuto, no acabó en siete).
-- **Lo siguiente que se puede construir aquí:** nada grande sin el director. Quedan §10.3 (con él delante), el ratón y el teclado de verdad, y lo del PC del hermano.
+- ✅ **§10.7, Fab montado en el valle, y §10.6, MetaHuman probado (28-12, madrugada):** suelos, terrones y rocas con las fotos de Fab y el color de la estación; el aliso y el avellano de Fab esperan (hoja todo el año). MetaHuman vale para los adultos y no para los niños. Con `main` hasta b5fa5ea6: solo traía guiones, datos de arte y documentos, así que no se recompiló ni se repitieron las pruebas del núcleo.
+- **Lo siguiente que se puede construir aquí:** nada grande sin el director. Quedan bajar más fichas de Fab (con él delante: §10.3; las que más se echan en falta, 38, 45, 23, 24 y 42), el ratón y el teclado de verdad, y lo del PC del hermano.
 - **El módulo `Lethes` compila cada archivo por separado** (`bUseUnity = false`): al guardar los archivos en git, Unreal los juntaba y las constantes de un panel chocaban con las de otro.
 - **Todas las pruebas menos las lentas en 1 min 47 s (223):** `sh tools/pruebas_portatil.sh` (Git Bash): desde la decisión 0096, los 48 trozos de `galsim_tests` van en `ctest`, siete a la vez. Las lentas, después y solas.
 - **Compilar el núcleo deprisa:** con la variable `CL=-MP6` (en Git Bash, con guion: `/MP6` lo convierte en una ruta) MSVC compila seis archivos a la vez; una recompilación de `galsim_text` pasa de más de 9 minutos a unos 20 s.
@@ -1721,6 +1722,13 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 3. Si abre, prueba que una prenda propia (la túnica de `game/Fuentes/Personas/`, cuando esté) encaja en su cuerpo.
 4. **No se juzgan caras en el portátil** y no se sube nada de `/Game/MetaHumans/` (ignorado).
 
+**Resultado (28-12-2026, portátil): los adultos, sí; los niños, no.**
+- **Abre y funciona en la Iris Xe:** minuto y medio por persona sin ensamblar (con la espera de 45 s; el guion usa 150). Sin complementos en `Lethes.uproject`: `metahuman.ps1` activa `MetaHumanCharacter` solo en su orden, así que no hizo falta la rama `claude/pc-metahuman`.
+- **Las 24 personas de 14 años o más** se pueden hacer así. Probada `MH_01` (49 años, 164 cm): estatura, dientes, piel y maquillaje a cero, bien.
+- **Los 12 niños, no:** `MH_14` (2 años, 80 cm) sale como una mujer adulta encogida. MetaHuman acepta la altura, pero solo tiene cuerpos y caras de adulto. El guion ya no hace a nadie menor de 14. Toca el plan B de `arte/demo-arte.md` §2.2 (**Xoán**).
+- **Arreglado en el guion:** (a) variar cada coeficiente de la cara por su cuenta reventaba la malla, y a veces cerraba el editor, aunque la línea decía OK: la lista lleva también posiciones y recuentos del modelo. Ahora se mezclan caras enteras (tres cuartos del preajuste y uno de otro; los hijos, con las de sus padres); (b) el maquillaje no se quitaba: los nombres eran otros (`MetaHumanCharacterMakeup.h`).
+- **Pendiente, para Xoán:** el pelo del preajuste se queda puesto (`MH_01` sale con entradas y pelo corto), y el veto de Iria pide quitarlo. Sin probar: `-Ensamblar`, la mezcla de padres e hijos (hay nueve hijos de 14 años o más) y nuestra túnica sobre su cuerpo.
+
 ### 10.7 La sesión del portátil: montar lo bajado en la escena con una sola orden (Xoán, 27-12; rama `claude/xoan-fab-montar`)
 
 Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué ficha va en cada sitio lo dice `game/Fuentes/Fab/montaje.json` (las 7 capas del suelo y el monte quemado, cada especie del horneado, los huecos `MI_<slot>` de las cabañas y las peñas de granito). El guion es `tools/unreal/fab_montar.py`. Lo que no esté bajado se queda como estaba y sale en la línea `FAB: OK … (faltan: …)`.
@@ -1772,4 +1780,5 @@ Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué fic
 - **El aliso (19) y el avellano (20), aparte por ahora** (`"sin_estaciones"` en `montaje.json`): llevan hoja todo el año, y el 20 de marzo salían verdes en un bosque pelado. Se ven en `docs/capturas/unreal/valle-fab-arboles-portatil.jpg`; se ponen con `$env:LETHES_FAB_ARBOLES = "1"` y `terreno.ps1`. Sin Nanite tienen de 0,1 a 1,1 millones de triángulos de cerca: se usan desde el LOD 4 (`lod_desde`).
   - **Para Xoán y Antía:** el aliso trae textura de invierno (`TwoSided_Winter`, las ramas peladas en el mismo recorte): con un material nuestro que mezcle las dos según `MPC_Estacion` seguiría el año. El cartel lejano solo es de verano.
 - **Para Iria:** mirar en el «después» el pisado de la croa (3), el terrón (8), la hoja de roble (9) y el granito (7, 12–17).
+- **El 7 de agosto** (`docs/capturas/unreal/verano-fab-portatil.jpg`; `-Recorrido dias:140+croa:14+croa:200`): el pasto se agosta, el brezal se pone morado y las cabañas acabadas llevan la cubierta de brezo de Xoán. En la cubierta, un lado enseña las varas a lo largo y el otro parece rayado de través: **Xoán**, mirar cómo gira la textura alrededor del cono.
 - **Sigue feo:** los robles pelados, de lejos, son bolas pardas opacas; y las lindes de piedra, losas repetidas.

@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPARTO = os.path.normpath(os.path.join(HERE, "..", "..", "game", "Fuentes", "Personas", "reparto.json"))
 FOLDER = "/Game/MetaHumans/Lethes"        # Content/MetaHumans/ is ignored by git (game/.gitignore)
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
+ADULT = 14        # MetaHuman only makes adults: at 80 cm it gave a grown woman shrunk (28-12-2026); children, plan B
 WAIT_S = 150                              # shaders and textures before the pictures (metahuman_prueba: 45 s was short)
 FORBIDDEN_COLOURS = ("#3b4f69", "#5e6246", "#ffffff", "#2f6aa3")   # blue, green, white, the blue bead (Iria: none)
 FORBIDDEN_THINGS = re.compile(r"\b(lino|oro|plata|bot[oó]n\w*|pantal[oó]n\w*|capucha|tatuaje|pendiente|camisa|bota)s?\b")
@@ -180,9 +181,39 @@ def set_fields(struct, values, what):
     return done
 
 
+def preset_face(sub, preset):
+    """The face coefficients of a preset, read once from a copy; None if it cannot be read."""
+    unreal = _unreal()
+    known = STATE.setdefault("faces", {})
+    if preset not in known:
+        known[preset] = None
+        path = FOLDER + "/Molde_cara"
+        try:
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                unreal.EditorAssetLibrary.delete_asset(path)
+            copy = unreal.EditorAssetLibrary.duplicate_asset(PRESETS + preset, path)
+            sub.try_add_object_to_edit(copy)
+            known[preset] = list(sub.get_face_model_coefficients(copy))
+            sub.remove_object_to_edit(copy)
+            unreal.EditorAssetLibrary.delete_asset(path)
+        except Exception as error:  # noqa: BLE001
+            log("sin la cara de %s (%s)" % (preset, error))
+    return known[preset]
+
+
+def mix_faces(own, others, share):
+    """share of the own face and the rest of the others, or None. Only whole faces of the same length are mixed: the list
+    also holds counts and places of the model, and a factor on each number tore the mesh and closed the editor
+    (laptop, 28-12-2026)."""
+    others = [face for face in others if face and len(face) == len(own)]
+    if not own or not others:
+        return None
+    return [share * o + (1.0 - share) * sum(face[k] for face in others) / len(others) for k, o in enumerate(own)]
+
+
 def blend(sub, character, person, people, built):
     """The face: the parents' coefficients averaged and pulled 30 % towards this person's own preset (the family
-    likeness, Iria 2.11, 2); without parents built, the preset alone plus a small personal shift."""
+    likeness, Iria 2.11, 2); without parents built, the preset with a quarter of another one of the same sex."""
     try:
         own = list(sub.get_face_model_coefficients(character))
     except Exception as error:  # noqa: BLE001
@@ -190,12 +221,16 @@ def blend(sub, character, person, people, built):
         return "cara del preajuste"
     parents = [built[p] for p in person.get("padres", []) if p in built]
     if parents:
-        mixed = [0.3 * o + 0.7 * sum(par[k] for par in parents) / len(parents) for k, o in enumerate(own)]
+        mixed = mix_faces(own, parents, 0.3)
         how = "cara de %s" % " y ".join(p for p in person["padres"] if p in built)
     else:
-        seed = sum(ord(c) for c in person["id"])
-        mixed = [o * (1.0 + 0.12 * (((seed * (k + 7)) % 97) / 48.5 - 1.0)) for k, o in enumerate(own)]
-        how = "cara propia sobre el preajuste"
+        presets = load_reparto()["preajustes"][person["sexo"]]
+        number = int(person["id"][3:])
+        other = presets[(number + 1 + number // len(presets)) % len(presets)]
+        mixed = mix_faces(own, [preset_face(sub, other)], 0.75)
+        how = "cara del preajuste con un cuarto de %s" % other
+    if mixed is None:
+        return "cara del preajuste (no se pudo mezclar)"
     sub.set_face_model_coefficients(character, mixed)
     sub.commit_face_state(character)
     return how
@@ -236,15 +271,19 @@ def make_person(person, people, built):
         notes.append("dientes sin tocar (%s)" % error)
     try:
         makeup = character.get_editor_property("makeup_settings")
-        for part in ("foundation", "eyes", "blush", "lips"):
-            try:
-                inner = makeup.get_editor_property(part)
-                set_fields(inner, {"apply_foundation": False, "type": 0, "intensity": 0.0, "opacity": 0.0}, "makeup." + part)
-                makeup.set_editor_property(part, inner)
-            except Exception:  # noqa: BLE001
-                pass
+        # The fields of MetaHumanCharacterMakeup.h (5.9); a type is an enum, not a number.
+        bare = {"foundation": {"apply_foundation": False, "intensity": 0.0},
+                "eyes": {"type": unreal.MetaHumanCharacterEyeMakeupType.NONE, "opacity": 0.0},
+                "blush": {"type": unreal.MetaHumanCharacterBlushMakeupType.NONE, "intensity": 0.0},
+                "lips": {"type": unreal.MetaHumanCharacterLipsMakeupType.NONE, "opacity": 0.0}}
+        left = []
+        for part, values in bare.items():
+            inner = makeup.get_editor_property(part)
+            if len(set_fields(inner, values, "makeup." + part)) < len(values):
+                left.append(part)
+            makeup.set_editor_property(part, inner)
         sub.commit_makeup_settings(character, makeup)
-        notes.append("maquillaje a cero")
+        notes.append("maquillaje a cero" if not left else "MAQUILLAJE SIN QUITAR en " + ", ".join(left))
     except Exception as error:  # noqa: BLE001
         notes.append("maquillaje sin tocar (%s)" % error)
     try:
@@ -388,7 +427,10 @@ def start(only):
     doc = load_reparto()
     people = doc["personas"]
     by_number = {int(p["id"][3:]): p for p in people}
-    todo = [by_number[n] for n in parse_only(only, len(people))]
+    asked = [by_number[n] for n in parse_only(only, len(people))]
+    todo = [p for p in asked if p["edad"] >= ADULT]
+    if len(todo) < len(asked):
+        log("ninos sin hacer, MetaHuman solo hace adultos: " + ", ".join(p["id"] for p in asked if p["edad"] < ADULT))
     # parents first, so that the children take their faces (the family likeness)
     todo.sort(key=lambda p: (-p["edad"], p["id"]))
     STATE.update(todo=todo, people=people, built={}, start=time.time())
