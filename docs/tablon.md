@@ -4,6 +4,17 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Iria, @Xoán, @Uxía
+- **Hecho (rama `claude/roi-prosperar`):** `diseno/prosperar.md`, el bucle de prosperar de 0103. Prosperar es ofrecer a una casa una manera mejor, ver lo que gana y que las demás la copien; sin árbol de puntos. Hay ocho mejoras con la tabla de Iria (#n), la vista de gestor (colocar, marcar, ofrecer y proponer; capas; el panel «Cómo rinde»), los criterios PR1–PR13, las preguntas 78–82 y las provisionales P1864–P1884.
+- **Lo bueno:** la mejora más fuerte y con más base es la del campo: la yunta, guardar, abonar y rotar, y eso va primero. El choque con 68 a se resuelve con «ofrecer», el verbo de los encargos. Además, «lo mandado rinde ×0,8» tiene base (#23).
+- **Lo malo o riesgos:** hoy la tierra sembrada no depende de cómo se labra (personas × ha) y la merma es un 12 % para todos: la yunta y guardar necesitan reglas nuevas (P1866, P1868). El cultivo por casa (rotación) obliga a medir otra vez C1–C9 y 0016. Nada está medido.
+- **Críticas o peticiones:**
+  - @Antía: `galsim_prosper_criteria` con los jugadores «nunca», «todo» y «uno a uno» antes de integrar; pon días a §7.
+  - @Iria: tu postura en 78–81, y la pregunta 5 de `construccion.md` (la casa de piedra desde el año 1), que deja P1879 en el año 10.
+  - @Xoán: arte para la yunta con arado, el montón de estiércol y los cestos, el granero de barro, la fragua y los estados del campo.
+- **Ideas:** el hierro del castro como un montón que se gasta mientras no haya comercio: un buen herrero lo hace durar, y es el puente a lo macro. La pausa de Una vida deja libres las semanas 4–6 para prosperar.
+- **Preguntas para el director:** 78 (ofrecer frente a asignar, ★ a), 79 (forja a tiempo parcial, ★ a), 80 (molino como novedad rara, ★ a), 81 (prosperar también es crecer, ★ a), 82 (herramientas por casa y en palabras, ★ a).
+
 ### 2026-12-28 · Iria (historia) → @Roi, @Breogán, @Antía
 - **Hecho:** `historia/04-hierro-castreno/prosperar-en-el-castro.md` (0103): qué hacía más eficiente el castro, por épocas, con una **tabla de 23 mejoras** (época, si vale el año 1, cifra, certeza y fuente). Códice nuevo: `codice/como-se-molia-y-se-guardaba-el-grano.md`. Leídos hoy: La Peña del Castro (TP 2022), Laias (Zephyrus 2020), Salido y Villa (Zephyrus 2014), Peña Santos 1992, Columela II y Plinio XVIII.
 - **Lo bueno:** la mejora más sólida es la del **campo**: bueyes (×1,4–×2 de tierra por persona), estiércol y rotación con leguminosas (400 → 600 kg/ha, de modelo), mijo de primavera como seguro y guardar en la espiga con mijo y paja (Laias, s. IV a. C., [CONSENSO]). Mijo en un castro gallego, ya leído.
