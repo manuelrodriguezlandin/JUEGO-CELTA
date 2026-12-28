@@ -354,13 +354,14 @@ void ALethesFields::ClearPlants(const TArray<int32>& Taken)
 	UE_LOG(LogTemp, Log, TEXT("Lethes: campos, %d matas y arboles quitados de %d campos con casa; %.0f ms"), Cleared, Taken.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
 }
 
-ALethesFields::EStage ALethesFields::StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, double& OutRipeness) const
+ALethesFields::EStage ALethesFields::StageOf(const FGalSimCrop& Crop, bool bWinter, bool bSown, int32 Today, bool bReapingDone, double& OutRipeness) const
 {
 	using namespace LethesFieldRules;
 	const int32 Whole = Since(Crop.SowDay, Crop.HarvestDay);
 	const int32 Grown = Since(Crop.SowDay, Today);
 	OutRipeness = 0.0;
-	if (bSown && Grown <= Whole)
+	// The day of the harvest it stands ripe until the reapers are done (FLethesDayShow).
+	if (bSown && (Grown < Whole || (Grown == Whole && !bReapingDone)))
 	{
 		const double Share = static_cast<double>(Grown) / FMath::Max(Whole, 1);
 		const double Sprout = bWinter ? SproutWinter : SproutSpring;
@@ -482,7 +483,7 @@ bool ALethesFields::WorkPoint(FName Site, int32 House, uint32 Person, int32 Toda
 	return true;
 }
 
-void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
+void ALethesFields::Sync(const FGalSimSnapshot& Snapshot, double SownShare, bool bReapingDone)
 {
 	if (!bTried)
 	{
@@ -538,7 +539,7 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 	{
 		const bool bSown = Snapshot.Houses.ContainsByPredicate([Crop](const FGalSimHouse& One) { return One.SownM2.IsValidIndex(Crop) && One.SownM2[Crop] > 0; });
 		double Ripe = 0.0;
-		const EStage Stage = StageOf(Snapshot.Crops[Crop], Looks[Crop].bWinter, bSown, Snapshot.Date.DayOfYear, Ripe);
+		const EStage Stage = StageOf(Snapshot.Crops[Crop], Looks[Crop].bWinter, bSown, Snapshot.Date.DayOfYear, bReapingDone, Ripe);
 		Stages.Add(Stage);
 		Ripeness.Add(Ripe);
 		const FString& Name = Looks[Crop].Pieces[static_cast<int32>(Stage)];
@@ -550,6 +551,15 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 		Dress(*CropTiles[Crop], Name, Ripe, Wet);
 		Dress(*CropSheaves[Crop], Stage == EStage::Reaped ? Looks[Crop].Sheaves : FString(), Ripe, Wet);
 	}
+	// Today's sowing, laid as far as the sowers have gone (16 steps of the day's share).
+	const int32 Today = Snapshot.Date.DaysElapsed;
+	const int32 SownStep = FMath::Clamp(FMath::FloorToInt32(SownShare * 16.0 + 1e-6), 0, 16);
+	const auto Laid = [Today, SownStep](const FStrip& Strip)
+	{
+		return Strip.SownDay == Today ? Strip.Count * SownStep / 16 : Strip.Count;
+	};
+	bChanged = bChanged || SownStep != ShownSown;
+	ShownSown = SownStep;
 	if (bChanged)
 	{
 		int32 Standing = 0;
@@ -566,8 +576,8 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 					{
 						continue;
 					}
-					Tiles.Append(Field.Tiles.GetData() + Strip.From, Strip.Count);
-					for (int32 Tile = Every / 2; Tile < Strip.Count; Tile += Every)
+					Tiles.Append(Field.Tiles.GetData() + Strip.From, Laid(Strip));
+					for (int32 Tile = Every / 2; Tile < Laid(Strip); Tile += Every)
 					{
 						Sheaves.Add(FTransform(Field.Tiles[Strip.From + Tile].GetLocation()));
 					}
@@ -595,7 +605,7 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 		}
 		for (const FStrip& Strip : Field.Strips)
 		{
-			for (int32 Tile = Strip.From; Tile < Strip.From + Strip.Count; ++Tile)
+			for (int32 Tile = Strip.From; Tile < Strip.From + Laid(Strip); ++Tile)
 			{
 				++Cover[Field.PartOfTile[Tile]][Strip.Crop + 1];
 			}

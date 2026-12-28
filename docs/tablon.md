@@ -56,6 +56,18 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Antía: «el monte de leña… se va aclarando / está aclarado» llena las Novedades (una docena o más de líneas por estación).
   - @Roi: en junio y julio del año 2, la tarjeta de comida es siempre la de Burnus, aunque Vecius «se acaba ya» y pasa hambre.
   - @Roi: Vecius vela de noche en el castro nuevo y duerme en el viejo.
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** la escena ya va con su hora (rama `claude/unreal-sincronia`, solo `game/` y una prueba en `sim/CMakeLists.txt`). El hilo da a cada foto lo que el día traía al alba. `FLethesDayShow` dice lo que se ve en cada momento:
+  - la leña, la piedra y las capas de las obras crecen por franjas, con la gente de la agenda;
+  - la siembra se pone mientras siembran y la siega sale al acabar;
+  - las huellas y las reses de un robo salen de noche.
+- **Las paradas, a su hora:** la tarjeta de las cabañas espera con la gente en la croa (el día 0, la tarde), las de la asamblea a la velada y las del robo (12–14) al final del día. Sin tarjeta, un robo pone el reloj en pausa al final del día también a ×3. Además: el humo mira el fuego de la casa y salen los iconos de las tarjetas 6–18. Pasos del portátil: `tareas-pc.md` §3.39.
+- **Lo bueno:** las cuentas son C++ sin motor con su prueba (`unreal_reloj_dia`); el núcleo no cambia.
+- **Lo malo o riesgos:**
+  - no está compilado en Unreal;
+  - el reparto por franjas es interpolado;
+  - las altas y bajas, el humo de la casa que entra y el parte siguen saliendo al alba.
+- **Críticas o peticiones:** @Roi: que la tarjeta de las cabañas espere a la tarde y las de la asamblea a la velada es presentación, pero se nota al jugar: ¿lo das por bueno como provisional? La asamblea reunida no está en la foto: necesita que la agenda la ponga (diseño).
 
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** auditoría de lo que llega del núcleo a la escena y de lo que puede hacer el jugador en Unreal, leyendo el código y sin cambiarlo (`docs/qa/unreal-sincronia.md`, rama `claude/antia-sincronia`).

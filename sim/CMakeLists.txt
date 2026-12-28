@@ -299,6 +299,10 @@ if(GALSIM_BUILD_TESTS)
   # Block 3 (galsim/c_game.h): the game of the text behind the C boundary, as
   # FGalSimWorker reads it (ADR 0045, P1034).
   galsim_c_test(c_game_sequence tests/c_game_sequence.c)
+  # The pure logic of the clock and of what the scene shows at each moment of the day in Unreal (GalSimClock.h,
+  # GalSimDayShow.h: C++ with no engine), from game/Pruebas (outside the Unreal modules).
+  galsim_c_test(unreal_reloj_dia ${PROJECT_SOURCE_DIR}/game/Pruebas/reloj_dia.cpp)
+  target_include_directories(unreal_reloj_dia PRIVATE ${PROJECT_SOURCE_DIR}/game/Plugins/GalSim/Source/GalSimRuntime/Public)
 
   # A year played by script with galsim_texto, repeated from its recorded
   # orders by galsim_texto --repetir and by galsim --ordenes: same hash (ADR 0027).
