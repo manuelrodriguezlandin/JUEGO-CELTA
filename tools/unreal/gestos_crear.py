@@ -96,10 +96,74 @@ GESTURES = {
                          r=(-7, 20, 20), lt=30, rt=30, flat=90), [
         (0.0, dict()),
         (0.45, dict(L=(9, 17, 104), R=(-9, 18, 98), s=5))]),
+    # The assembly in a ring (P1830, 0100 69 a; Xoan 28-12): the one who speaks talks with her hands and looks round
+    # the ring; the others listen with the weight on one leg (the right), the other knee loose.
+    "hablar_manos": (6.0, dict(STAND, s=6, h=6, l=(12, 6, 9), r=(-12, -4, 9)), [
+        (0.0, dict(p=(1, 0, 92), L=(16, 28, 108), R=(-16, 28, 108), Le=(0.7, -0.4, -1), Re=(-0.7, -0.4, -1), Lh=20, Rh=20, hy=-6)),
+        (0.22, dict(p=(1, 0, 92), L=(12, 30, 112), R=(-26, 34, 120), Le=(0.7, -0.4, -1), Re=(-0.8, -0.3, -1), Lh=15, Rh=45, hy=-22, sy=-6)),
+        (0.45, dict(p=(-1, 0, 92), L=(26, 30, 110), R=(-26, 30, 110), Le=(0.8, -0.3, -1), Re=(-0.8, -0.3, -1), Lh=40, Rh=40, hy=0, h=10)),
+        (0.7, dict(p=(-1, 0, 92), L=(24, 34, 120), R=(-12, 30, 110), Le=(0.8, -0.3, -1), Re=(-0.7, -0.4, -1), Lh=45, Rh=15, hy=24, sy=6)),
+        (0.88, dict(p=(0, 0, 92), L=(10, 26, 104), R=(-10, 26, 104), Le=(0.7, -0.4, -1), Re=(-0.7, -0.4, -1), Lh=10, Rh=10, hy=8))]),
+    "escuchar": (8.0, dict(STAND, p=(-5, 0, 91), py=-6, s=3, h=10, l=(15, 12, 14), r=(-9, -2, 9), lk=(0.4, 1, 0), lt=22,
+                           L=(3, 19, 94), R=(-4, 19, 93), Le=(1, -0.3, -0.5), Re=(-1, -0.3, -0.5)), [
+        (0.0, dict(hy=10)),
+        (0.4, dict(hy=4, h=12)),
+        (0.6, dict(hy=-10, h=8, sy=-4)),
+        (0.85, dict(hy=-4, h=10))]),
+    # The cold (P1833): hunched with the arms crossed and hands under the armpits, a small shiver; and crouched at the
+    # fire with the palms to it, rubbing them now and then.
+    "encogido": (2.4, dict(STAND, pt=4, s=16, h=22, l=(7, 2, 9), r=(-7, -2, 9), lk=(0.1, 1, 0), rk=(-0.1, 1, 0),
+                           L=(-11, 27, 122), R=(11, 25, 118), Le=(0.4, 1, -0.6), Re=(-0.4, 1, -0.6)), [
+        (0.0, dict(p=(0.8, 0, 92))),
+        (0.25, dict(p=(-0.8, 0, 92), L=(-11, 27, 123), R=(11, 25, 119))),
+        (0.5, dict(p=(0.8, 0, 91.5), s=18)),
+        (0.75, dict(p=(-0.8, 0, 92), L=(-11, 26, 121), R=(11, 24, 117)))]),
+    "manos_fuego": (5.0, dict(STAND, p=(0, -18, 44), pt=34, s=18, h=20, l=(15, 8, 15), r=(-15, 6, 15), lk=(0.5, 1, 0.2), rk=(-0.5, 1, 0.2),
+                              lt=25, rt=25, Le=(1, -0.2, -0.6), Re=(-1, -0.2, -0.6)), [
+        (0.0, dict(L=(13, 44, 62), R=(-13, 44, 62), Lh=55, Rh=55)),
+        (0.45, dict(L=(14, 45, 61), R=(-14, 45, 61), Lh=60, Rh=60, h=24)),
+        (0.62, dict(L=(3, 38, 64), R=(-3, 38, 63), Lh=0, Rh=0)),
+        (0.72, dict(L=(3, 39, 66), R=(-3, 37, 62), Lh=0, Rh=0)),
+        (0.82, dict(L=(3, 38, 63), R=(-3, 39, 65), Lh=0, Rh=0))]),
 }
 
+
+def hurried_walk():
+    """The party after a theft (0100 69 a): a hurried walk in place, staff in the right hand, the body leaning on.
+    LINEAR keys: each foot goes back at the pace of the body while on the ground (WALK_CM_S), then forward lifted."""
+    seconds, ground, half = 1.5, 0.56, 31.0     # two strides of 0.75 s in the loop
+    keys = []
+    count = 20
+    for i in range(count):
+        loop = i / count
+        t = (2 * loop) % 1.0
+        pose = {}
+        for side, key, toe, phase, x in (("l", "l", "lt", 0.0, 11.0), ("r", "r", "rt", 0.5, -11.0)):
+            u = (t - phase) % 1.0
+            if u < ground:
+                toes = 22.0 * max(0.0, (u - ground + 0.12) / 0.12)    # the heel comes up before the foot leaves
+                y, z = half - 2 * half * u / ground, 9.0 + 0.28 * toes
+            else:
+                w = (u - ground) / (1 - ground)
+                y, z, toes = -half + 2 * half * w, 9.0 + 14.0 * math.sin(math.pi * w), 0.0
+            pose[key], pose[toe] = (x, y, z), toes
+        bob = 84.0 + 2.5 * abs(math.sin(2 * math.pi * t))
+        swing = math.sin(2 * math.pi * t)          # the left arm goes with the right leg
+        pose.update(p=(1.2 * math.cos(2 * math.pi * t), -3, bob), sy=-5 * swing,
+                    L=(22, 4 + 22 * swing, 88 + 4 * abs(swing)), Le=(0.5, -1, -0.2),
+                    R=(-24, 14 + 4 * swing, 98), Re=(-0.6, -0.6, -1), Rh=-20)
+        keys.append((round(loop, 3), pose))
+    return seconds, dict(STAND, pt=10, s=6, h=2, lk=(0.12, 1, 0), rk=(-0.12, 1, 0)), keys
+
+
+GESTURES["andar_palo"] = hurried_walk()
+# Keys of these gestures are joined in straight lines (no easing): a foot on the ground must not stop at each key.
+LINEAR = {"andar_palo"}
+WALK_CM_S = {"andar_palo": round(2 * 31.0 / (0.56 * 0.75))}   # 148 cm/s, the pace of the body
+
 # Those that hold a handle, and with which hands: the fingers close on it.
-HOLDING = {"cavar": "lr", "cortar_lena": "lr", "segar": "r", "cuidar_ganado": "r", "moler": "lr", "recolectar": "r"}
+HOLDING = {"cavar": "lr", "cortar_lena": "lr", "segar": "r", "cuidar_ganado": "r", "moler": "lr", "recolectar": "r",
+           "andar_palo": "r"}
 CLOSED = {"thumb": 22.0, "index": 48.0, "middle": 52.0, "ring": 54.0, "pinky": 54.0}
 
 PARENTS = {"pelvis": "root", "spine_01": "pelvis", "spine_02": "spine_01", "spine_03": "spine_02", "spine_04": "spine_03",
@@ -241,14 +305,15 @@ def solve(rest, pose):
     return {bone: (place[bone], qmul(turned[bone], rest[bone][1])) for bone in ORDER}
 
 
-def pose_at(base, keys, moment):
-    """Between the keys of a loop, easing in and out of each."""
+def pose_at(base, keys, moment, ease=True):
+    """Between the keys of a loop, easing in and out of each (or in a straight line, ease=False)."""
     count = len(keys)
     after = next((i for i in range(count) if keys[i][0] > moment), count)
     start, end = keys[after - 1], keys[after % count]
     until = end[0] if after < count else 1.0 + end[0]
     share = (moment - start[0]) / (until - start[0])
-    share = share * share * (3 - 2 * share)
+    if ease:
+        share = share * share * (3 - 2 * share)
     a, b = dict(base, **start[1]), dict(base, **end[1])
     out = {}
     for key, value in a.items():
@@ -273,7 +338,7 @@ def closing(chain, degrees):
 def frames(rest, name):
     seconds, base, keys = GESTURES[name]
     count = int(round(seconds * FPS))
-    return [solve(rest, pose_at(base, keys, (i % count) / count)) for i in range(count + 1)]
+    return [solve(rest, pose_at(base, keys, (i % count) / count, name not in LINEAR)) for i in range(count + 1)]
 
 
 # ---------------------------------------------------------------------------- in the editor
@@ -340,8 +405,8 @@ def make():
 
 
 # ---------------------------------------------------------------------------- the check, with no editor
-def check():
-    """A body with the measures of the mannequin at rest: hands and feet where the poses say, and above the ground."""
+def check_rest():
+    """A body with the measures of the mannequin at rest (also for the sheet of tools/render/escenas_juego.py)."""
     one = (0.0, 0.0, 0.0, 1.0)
     rest = {"root": ((0, 0, 0), one), "pelvis": ((0, 0, 94), one), "head": ((0, 4, 160), one), "neck_01": ((0, 1, 149), one), "neck_02": ((0, 2, 155), one)}
     for step, z in enumerate((98, 104, 111, 120, 139), 1):
@@ -350,6 +415,12 @@ def check():
         rest.update({"clavicle_" + side: ((k * 2, 0, 144), one), "upperarm_" + side: ((k * 17, 0, 142), one), "lowerarm_" + side: ((k * 32, 0, 120), one),
                      "hand_" + side: ((k * 50, 4, 100), one), "thigh_" + side: ((k * 10, 0, 92), one), "calf_" + side: ((k * 11, 2, 49), one),
                      "foot_" + side: ((k * 12, -2, 9), one), "ball_" + side: ((k * 13, 14, 1), one)})
+    return rest
+
+
+def check():
+    """The rest body of check_rest: hands and feet where the poses say, and above the ground."""
+    rest = check_rest()
     problems = []
     for name, (seconds, base, keys) in GESTURES.items():
         if [k[0] for k in keys] != sorted({k[0] for k in keys}) or keys[0][0] != 0.0 or not 1.0 <= seconds <= 12.0:

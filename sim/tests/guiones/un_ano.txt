@@ -11,7 +11,6 @@ sondear techo c insistir
 proponer techo c insistir
 sondear racion b
 proponer racion b
-proponer yunta a
 # La asamblea de primavera se celebra al empezar el día 1.
 dia
 semana 2
@@ -27,7 +26,6 @@ proponer siembra_invierno c
 proponer bellota b
 seguir
 # Víspera del invierno.
-proponer obra b1
 proponer banquete a
 seguir
 # Víspera de la primavera siguiente: un día más y se cumple el año.

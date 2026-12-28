@@ -120,3 +120,8 @@ Habla y frases:
 - 26-12 (tarde): aplicadas las lecturas del PC (informes pc-fuentes-2026-12-26-a/b, tabla de aplicado al final de cada uno). En esta sesión tampoco resolvían fao.org ni attalus.org. Criterio usado: «leído» quita [SIN VERIFICAR]; «con ayuda/página abierta» vale marcado; resumen/extracto no. Puñal de antenas confirmado con puño de bronce pero raro antes del s. II a. C.; viento de lluvia SSO (Santiago LEST); `kcal_por_kg_*` de despensa.json son solo para enseñar, las de comida.json mueven la simulación.
 - CF18 (26-12): Castrovite se mide sobre TODAS las uniones (Terra de Montes 20–30 km ≈ 1 %), no sobre las bodas con vecinos; Tácito Germ. 22 cotejado: paces y parentescos en la misma lista, no «boda que sella la paz».
 - Reparto MetaHuman (27-12, demo-arte §2.13): estatura infantil = adulto biblia × fracción OMS a la «edad de crecimiento» retrasada (tabla DELAY de reparto_personas.py); OMS [SIN VERIFICAR] (who.int bloqueado). Padres ≥ 19 años mayores que sus hijos (regla de contenido). Veto de capturas con pelo/ropa del preajuste.
+
+## Tarjetas (0098, 28-12)
+- Frases de las 5 paradas en `docs/diseno/tarjetas-frases.md`; cuenta con `docs/diseno/tarjetas-frases/cuenta.py --escribir` (huecos con palabras normal/peor). Cada tarjeta cita «De dónde sale» del texto: así se revisa que no afirme más.
+- Criterios fijados ahí: «semanas» → días en tarjetas; regalo «no obliga» y convite «para acercarlos» (Tácito Germ. 21–22); banquetes y yunta = [RECONSTRUCCIÓN], se proponen, no se explican. Marcas en pantalla: «Se sabe / Se discute / Reconstruido».
+- Para compilar el texto en mi worktree: `cmake --preset release -B build/iria && cmake --build build/iria --target galsim_texto` (~7 min).

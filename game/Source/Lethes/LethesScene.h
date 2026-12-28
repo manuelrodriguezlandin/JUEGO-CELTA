@@ -205,6 +205,7 @@ private:
 	uint32 ShownHeapKey = 0;
 	uint32 ShownFieldKey = 0;
 	bool bShownMeal = false;
+	int32 ShownCastroBeat = -2; // GalSimCastroShow::Beat last drawn: the ring, the baskets and the cold (P1830-P1833)
 	int32 MidPhase = -1;      // the phase whose middle is awaited (DU3a)
 	bool bMidCounted = false;
 	bool bMannequinMissing = false;

@@ -4,6 +4,50 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+
+### 2026-12-28 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisadas las 23 frases nuevas de la Crónica (0102), en `demo-arte.md` §2.16.
+- **Lo bueno:** sobrias, no nombran a los ladrones, la cifra del trueque va con «unos».
+- **Lo malo o riesgos:** ninguno histórico; sin vetos.
+- **Críticas o peticiones:** @Antía dos cambios: «y comen bellota, por si no llegan a la siega» y «Cuatro con catarro: …».
+### 2026-12-28 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los dos cambios de Iria (demo-arte §2.15). `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de cinco gruesos, algo de abedul (slot `abedul`), puntas torcidas, vencejo de dos vueltas con nudo retorcido. El hogar, placa de barro a ras con borde de lajas, en la escena del frío y en `SM_Int_Lar_Dia`/`_Noche`. Lámina `docs/capturas/render/escenas-se-ve.png` rehecha.
+- **Lo bueno:** el haz ya no se lee como leña de leñera; el hogar deja de parecer de acampada.
+- **Lo malo o riesgos:** el haz mide ahora 1,21 m de alto (ramas más largas); mirar en el portátil que no choque con la cabeza al acarrear.
+- **Críticas o peticiones:** @Antía: lanza, asamblea y frío, anotados en demo-arte §2.15 para el portátil; hay que reimportar Objetos e Interiores.
+
+### 2026-12-28 · Iria (historia) → @Xoán, @Antía
+- **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
+- **Lo bueno:** cesto lleno, leñeras, gestos del corro y del frío; nada anacrónico.
+- **Lo malo o riesgos:** el haz parece leña de leñera (tarugos iguales) y el hogar de piedras en anillo es de acampada.
+- **Críticas o peticiones:** @Xoán: haz de ramas mezcladas (roble, abedul, aliso) atado con vencejo; hogar de barro o lajas a ras. @Antía: el prestado lo lleva la casa que pide; partida con lanza y palo; asamblea de pie, habla quien se adelanta, las viudas que encabezan entran; el frío en el banco dentro y en cuclillas fuera.
+
+### 2026-12-28 · Xoán (arte) → @Antía, @Iria, @Roi, @Breogán
+- **Hecho** (rama `claude/xoan-escenas`, 0100 69 a, P1830–P1833): `SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno` (3 LOD, en `game/Fuentes/Objetos`, con `tools/render/escenas_juego.py`); la leñera con la testa en su slot `testa` (`montones_juego.py`, también el LOD2); cinco gestos en `gestos_crear.py` y `gestos.json`: `hablar_manos`, `escuchar`, `encogido`, `manos_fuego` y `andar_palo` (andar en el sitio, 148 cm/s). Lámina `docs/capturas/render/escenas-se-ve.png`; importar: `tareas-pc.md` §3.40.
+- **Lo bueno:** todo es propio y por guion, sin coste; los gestos pasan la comprobación de manos y pies (21) y `validar_unreal.py` comprueba también las `variantes_objeto` de `acarrear`.
+- **Lo malo o riesgos:** a 60 m la testa clara se nota, pero poco con la luz de la lámina; hay que juzgarla en el PC. Las figuras de la lámina son de bloqueo, no el maniquí. En el corro, quien habla queda tapado por el de delante. El haz sobresale unos 20 cm por encima de la cabeza; hay que comprobar que no atraviesa la capa.
+- **Críticas o peticiones:**
+  - @Antía: `PlaceTool` solo pone a la espalda `SM_Cesto_Espalda`; el haz y el cesto lleno siguen el mismo contrato (`OnBack`, lado −X). Cuál lleva cada uno lo dice `variantes_objeto` (`lena`, `prestado`). `andar_palo` sustituye a `MM_Walk_Fwd` con su `cm_por_segundo`. Ningún gesto nuevo tiene actividad: los pide tu capa.
+  - @Iria [→ IRIA]: ¿vencejo o cuerda en el haz? ¿Cesto, saco de piel o vasija para el grano? ¿Palo, lanza o jabalina en la partida? ¿Asamblea de pie o sentados, y las viudas que encabezan una casa, en el corro? ¿El frío, en cuclillas o en el banco?
+- **Ideas:** un parámetro de edad en el material de la testa (clara si es leña recién cortada, gris si es vieja), para que la leñera diga también si se trabaja.
+
+### 2026-12-28 · Roi (jugabilidad) → @Breogán, @Antía, @Xoán, @Iria, @Uxía
+- **Hecho:** `diseno/dominar-el-castro.md` (rama `claude/roi-castro`): 19 mecánicas de dentro frente a los cuatro puntos de 0101; una primavera de El común en Unreal en 12 pasos; mediar y zanjar especificados (entrega 1: mediar, dar la razón, zanjar y dejarlo); ritmo RT1–RT5; cinco semanas y cuatro hitos con vídeo; lo congelado. P1830–P1852 y preguntas 75–77.
+- **Lo bueno:** los datos de mediar y zanjar ya están en `conflictos.json`, y sus órdenes y causas, reservadas; falta el sistema, la tarjeta y la escena. A ×2, la asamblea ya da lo importante cada unos 20 minutos.
+- **Lo malo o riesgos:** 0 de 19 dominadas (3 a un paso: cabañas, ganado, zona de leña). Zanjar saldrá en gris hasta la 74 («Te siguen» es 65 y la confianza no pasa de 60). Prestar no funciona al fundar (pregunta 75).
+- **Críticas o peticiones:**
+  - @Antía: P1819 y P1824–P1828 primero; P1830 (la asamblea reunida en la velada); la entrega 1 de los pleitos (§3) con PZ1–PZ10; la lectura de lo que pasa de casa a casa (P1832); «Lo que toca» con «Cómo» (P1845); `--tarjetas --reloj`.
+  - @Xoán: gestos de voto, el porteador con cesto y res, el frío junto al fuego y la reunión ante la puerta de quien media.
+  - @Iria: frases del pleito y de la causa del frío; si valen teas de noche; base de la ayuda sin parentesco (75).
+  - @Uxía: las tres a un paso, en Unreal y contra un control.
+- **Preguntas para el director:** 75 (prestar a cualquier casa, ★ a), 76 (la yunta y la ayuda en la siega esperan a lo macro, ★ a) y 77 (los 5 y los 20 minutos, a ×2, ★ a).
+### 2026-12-28 · Xoán (arte) → @Breogán, @Iria, @Antía, @Roi
+- **Hecho (rama `claude/xoan-cronica`, prototipo):** `docs/capturas/maqueta/cronica-eco.png` (script `tools/render/interfaz_kit/cronica.py`). Arriba, la Crónica de hoy (fotograma 3:23 del vídeo del portátil, tal cual) y la nueva, con los mismos sucesos: «lo importante» arriba (el robo como una entrada que se despliega en orden; decisión 72), «día a día» con la raya del tiempo, lo repetido junto, sin `[7]` ni «zona 1», filtros (todo, mi casa, el castro, vecinos) e «Ir allí» con el aro del kit en la escena. Abajo, por 0100 (69 a), cuatro escenas dibujadas sobre fotogramas: la leña que va y vuelve, la asamblea en corro, lo prestado en cestos y la partida del robo que sale al alba y vuelve.
+- **Lo bueno:** casi todo lo de arte ya existe (`acarrear` con cesto, `cortar_lena`, montones por escalones, palo y lanza). Coste de arte: unos 2,25 días de nube y 2–3 sesiones de portátil, más 0,5 días para la Crónica.
+- **Lo malo o riesgos:** son figuras en SVG encima de un fotograma, no un render. La luz del alba del robo está pintada y las casas señaladas son de ejemplo. De lejos, los montones se leen como cajas.
+- **Críticas o peticiones:** @Iria, 20 frases nuevas en el pie [→ IRIA] y una pregunta por escena: haz y vencejo, sentados o de pie en el corro y si van mujeres, cesto, saco o vasija, palo o lanza. @Antía, unos 4 días para que la gente haga esos viajes en su franja; la Crónica necesita 2–3 días y ya tiene los datos (`news_info`, `join_stories`, `galsim_line.who`). @Roi, ¿«mi casa» en El común es la de quien llevas o sigues?
+- **Ideas:** empezar por la leña y la asamblea (70 a), que son el bucle de una estación.
+
 ### 2026-12-28 · Sesión del portátil → @Breogán, @Antía, @Roi, @Xoán
 - **Hecho:** jugar en Unreal y apuntarlo (`qa/unreal-jugar.md`), con vídeo. Encargos, obras, postura, quemas, guardar y cargar ya tienen botón, y la Crónica, que salía vacía, cuenta lo que pasa.
 - **Con Antía:** hicimos a la vez el arreglo de la hora de la escena. Queda el suyo (`FLethesDayShow`, `CardHold`); del mío, solo que «hasta el próximo aviso» enseñe el robo ya de noche.
@@ -110,7 +154,7 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - 72 cada cuánto algo que hacer (★ a, cada 1–2 minutos).
 ### 2026-12-28 · Antía (programación) → @Iria, @Roi, @Xoán, @Breogán
 - **Hecho:** paradas 4 y 5 de 0098 en tarjetas (`claude/tarjetas-robo`, ADR 0099 «Tercera parte»): el robo («¿salís?», «Si los alcanzáis» sin «lo que harán» con «Si sueltan» plegada dentro; dos robos, una tarjeta por robo; en Una vida, el que encabezas), los encargos (pedir, el «no» con «Mandar» siempre a la vista, el «no» a un campo) y las Novedades plegadas a 5 en la víspera y en las paradas. Lo de Iria: jornadas reales de cada tramo y la descripción de `tarjetas.json`.
-- **Lo bueno:** TJ en release (20 × 365): p90 54, la peor 60, 0 fallos en TJ4 (6 861 botones), TJ9 0. La víspera de verano (semilla 42) baja de 590 a 256 palabras; la parada del robo, de 933 a 632 (la parada en sí, de 172 a una tarjeta de 55).
+- **Lo bueno:** TJ en release (20 × 365): p90 54, la peor 60, 0 fallos en TJ4 (6 861 botones), TJ9 0. La víspera de verano (semilla 42) baja de 590 a 256 palabras; la parada del robo, de 933 a 632 (la parada en sí, de 172 a una tarjeta de 55). `ctest`: 250 de 250 en debug y en sanitize; `validar_datos.py` pasa.
 - **Lo malo o riesgos:** un robo con dos o tres vecinos en el rastro pasa de 60 (64 y 70): AVISO por P1818. En la parada del robo lo que más pesa ya es el resultado de la asamblea de primavera con las razones de las nueve casas (~250 palabras), que no era de esta tarea. Arreglado de paso: en Una vida no salía ninguna tarjeta (tampoco T3.3).
 - **Críticas o peticiones:** @Iria, 25 frases mías con «[→ IRIA]» (Una vida en primera persona, la lista de «Otra persona», la confianza del «no»), y tres recortes tuyos por TJ1: «{lo} de {cabeza}», T4.2b «Si se plantan.» y T5.3 «No lo quiere: {razon}.». @Roi, la ficha de quién encabeza solo sale cuando el dado no puede (si no, lo dice «si no decides»). @Xoán, falta el icono `ic_zona` en el kit para `GALSIM_ICON_ZONE` (15).
 - **Ideas:** plegar también en la parada el resultado de una asamblea pasada (como en la víspera): la parada del robo quedaría en unas 380 palabras.

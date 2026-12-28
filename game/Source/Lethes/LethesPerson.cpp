@@ -168,6 +168,14 @@ namespace LethesToolRules
 	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
 	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
 	const TCHAR* const Basket = TEXT("SM_Cesto_Espalda"); // its straps are on its -X side
+	// The loads on the back placed as the basket (their manifest: pivot at the foot, the carrier's side -X): the full
+	// basket that goes from house to house (P1832) and the bundle of wood (0100, 69 a).
+	const TCHAR* const FullBasket = TEXT("SM_Cesto_Espalda_Lleno");
+	const TCHAR* const WoodBundle = TEXT("SM_Haz_Lena");
+	inline bool OnTheBack(const FString& Piece)
+	{
+		return Piece == Basket || Piece == FullBasket || Piece == WoodBundle;
+	}
 	const FVector OnBack(-36.0, 0.0, 78.0); // the foot of the basket, behind someone of 163 cm
 }
 
@@ -197,7 +205,7 @@ void ALethesPerson::PlaceTool()
 	{
 		return;
 	}
-	if (ToolName == Basket)
+	if (OnTheBack(ToolName))
 	{
 		const double Share = Scale * MeshHeightCm / 163.0; // a young one carries a smaller one
 		Tool->AttachToComponent(SceneRoot, FAttachmentTransformRules::KeepRelativeTransform);
@@ -264,7 +272,7 @@ void ALethesPerson::AimTool()
 
 void ALethesPerson::SetTool(const FString& Piece)
 {
-	const bool bBasket = Piece == LethesToolRules::Basket;
+	const bool bBasket = LethesToolRules::OnTheBack(Piece);
 	const FString Wanted = bBasket || Piece.StartsWith(TEXT("SM_Herr_")) ? Piece : FString();
 	if (Wanted == ToolName)
 	{

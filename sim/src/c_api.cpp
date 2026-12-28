@@ -1,6 +1,7 @@
 #include "galsim/c_api.h"
 #include "galsim/c_world.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -8,8 +9,10 @@
 #include <new>
 #include <span>
 #include <string>
+#include <vector>
 
 #include "galsim/agenda.hpp"
+#include "galsim/assembly.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/conflict_data.hpp"
 #include "galsim/conflicts.hpp"
@@ -653,6 +656,39 @@ size_t galsim_world_site_label(const galsim_world* world, uint32_t site, char* o
     if (world == nullptr || world->zones == nullptr) return 0;
     const auto& sites = world->zones->data().sites;
     return site < sites.size() ? copy_text(sites[site].id, out, capacity) : 0;
+}
+
+uint32_t galsim_world_handovers(const galsim_world* world, galsim_handover* out, uint32_t capacity) {
+    if (world == nullptr || world->food == nullptr) return 0;
+    const std::vector<galsim::FoodSystem::Handover> all = world->food->handovers(world->world, world->world.days_elapsed());
+    for (std::size_t i = 0; out != nullptr && i < all.size() && i < capacity; ++i) {
+        galsim_handover r{};
+        r.from = all[i].from;
+        r.to = all[i].to;
+        r.amount = static_cast<uint32_t>(std::clamp<std::int64_t>(all[i].amount, 0, UINT32_MAX));
+        r.kind = all[i].kind;
+        r.good = all[i].good;
+        out[i] = r;
+    }
+    return static_cast<uint32_t>(all.size());
+}
+
+int galsim_world_assembly_day(const galsim_world* world, galsim_head_vote* out, uint32_t capacity, uint32_t* count) {
+    if (count != nullptr) *count = 0;
+    if (world == nullptr || world->assembly == nullptr) return 0;
+    const galsim::SettlementId castro = world->assembly->player_settlement();
+    const std::int64_t today = world->world.days_elapsed();
+    if (castro == galsim::kNoSettlement || !world->assembly->is_assembly_day(world->world, castro, today)) return 0;
+    const std::vector<galsim::AssemblySystem::HeadGesture> heads = world->assembly->head_gestures(today, castro);
+    for (std::size_t i = 0; out != nullptr && i < heads.size() && i < capacity; ++i) {
+        galsim_head_vote r{};
+        r.house = heads[i].house;
+        r.head = heads[i].head;
+        r.gesture = heads[i].gesture;
+        out[i] = r;
+    }
+    if (count != nullptr) *count = static_cast<uint32_t>(heads.size());
+    return 1;
 }
 
 uint32_t galsim_world_houses(const galsim_world* world, uint32_t settlement, galsim_house* out, uint32_t capacity) {

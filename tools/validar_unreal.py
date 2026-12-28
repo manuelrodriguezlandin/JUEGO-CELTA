@@ -476,9 +476,9 @@ def check_gestures() -> None:
     else:
         notes.append(f"{OBJETOS.relative_to(ROOT)} no está en esta rama: los objetos de los gestos no se comprueban")
     for gesture in table.get("gestos", []):
-        thing = gesture.get("objeto")
-        if thing and pieces is not None and thing not in pieces:
-            problem(f"{where}: el gesto {gesture.get('id')} lleva {thing}, que no es una pieza de los objetos")
+        for thing in [gesture.get("objeto")] + list(gesture.get("variantes_objeto", {}).values()):
+            if thing and pieces is not None and thing not in pieces:
+                problem(f"{where}: el gesto {gesture.get('id')} lleva {thing}, que no es una pieza de los objetos")
     # P1322: «por_sitio» by site of data/zonas.json or place of data/actividades.json (FLethesGestures::GestureOf).
     sites = {r["id"] for r in load_json(ROOT / "data" / "zonas.json").get("registros", []) if r.get("tipo") == "sitio"}
     places = {r["id"] for r in agenda if r.get("tipo") == "lugar"}

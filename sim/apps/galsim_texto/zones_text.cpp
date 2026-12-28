@@ -1205,6 +1205,56 @@ std::string TextGame::wood_bar() const {
     return line;
 }
 
+std::vector<TextGame::ColdLine> TextGame::cold_lines() const {
+    std::vector<ColdLine> out;
+    std::vector<std::string> frosty;
+    std::vector<std::string> chilly;
+    const auto names = [](const std::vector<std::string>& v) {
+        std::string text;
+        for (std::size_t i = 0; i < v.size(); ++i) text += (i == 0 ? "" : i + 1 == v.size() ? " y " : ", ") + v[i];
+        return text;
+    };
+    if (needs_ == nullptr || food_ == nullptr || !needs_->enabled_for(castro_) || !food_->enabled_for(castro_)) return out;
+    const NeedsParams& p = needs_->data().params;
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    for (const HouseFood& h : food_->houses(world_, castro_)) {
+        std::int32_t run = 0;
+        bool shelter = false;
+        bool frost = false;
+        for (const PersonId m : h.members) {
+            const NeedsSystem::PersonNeeds* n = needs_->person(m);
+            if (n == nullptr || n->cold < p.cold_night) continue;
+            run = std::max(run, n->cold_nights);
+            shelter = shelter || n->site == needs_code::kShelter || n->site == needs_code::kOpenAir;
+            frost = frost || n->cold >= p.very_cold_night;
+        }
+        if (run <= 0 || (run - 1) % 7 != 0) continue;
+        const std::uint8_t hearth = zones_ != nullptr && zones_->enabled_for(castro_) ? zones_->hearth(castro_, h.house) : zone_code::kFireFull;
+        std::string line = "Frío en la casa de " + house_label(h) + ": ";
+        if (shelter) {
+            line += "duermen en el abrigo, sin cabaña · Dar prisa a su cabaña";
+        } else if (hearth != zone_code::kFireFull) {
+            const std::int64_t days = zones_->wood_days(castro_, month);
+            line += std::string(hearth == zone_code::kFireNone ? "sin fuego" : "el fuego no calienta (leña mojada o tojo)") +
+                    (days <= 0 ? std::string("; la leñera está vacía") : "; la leñera da para " + (days == 1 ? std::string("1 día") : std::to_string(days) + " días")) +
+                    " · Marcar leña";
+        } else {
+            (frost ? frosty : chilly).push_back(house_label(h));  // nothing to do: one line for all, below
+            continue;
+        }
+        out.push_back({line + ".", true});
+    }
+    // With a whole fire there is nothing to decide: one line for every house, in what is usual (block 4).
+    if (!frosty.empty() || !chilly.empty()) {
+        std::vector<std::string> all = frosty;
+        all.insert(all.end(), chilly.begin(), chilly.end());
+        out.push_back({std::string(frosty.empty() ? "Noche fría" : "Noche de helada") + ": pasa" + (all.size() == 1 ? " frío la casa de " : "n frío las casas de ") +
+                           names(all) + ", aun con fuego entero.",
+                       false});
+    }
+    return out;
+}
+
 std::vector<std::pair<std::int64_t, std::string>> TextGame::firewood_lines(std::span<const Event* const> events) const {
     std::vector<std::pair<std::int64_t, std::string>> out;
     if (events.empty()) return out;

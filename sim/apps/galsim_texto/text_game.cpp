@@ -1836,6 +1836,12 @@ void TextGame::report(std::ostream& final_out) {
         lines.push_back(format_date_es(date_from_days(world_.config().start_year, day)) + ": " + line);
         tag_from(lines.size() - 1, NewsInfo{4});
     }
+    // P1834: who slept cold last night and why, with what to do (block 2).
+    for (const ColdLine& line : cold_lines()) {
+        tag_lines(today);
+        lines.push_back(format_date_es(date_from_days(world_.config().start_year, today)) + ": " + line.text);
+        tag_from(lines.size() - 1, NewsInfo{static_cast<std::uint8_t>(line.decide ? 2 : 4)});
+    }
     // P1616: the day after a card, where each hut went; P1615: the first night of fire of the winter,
     // the houses that burn more wood by their solar (once a winter).
     if (sites_on()) {
@@ -1943,10 +1949,17 @@ void TextGame::report(std::ostream& final_out) {
     for (const auto& [key, group] : colds) {
         tag_lines(key.first);
         const std::string when = format_date_es(date_from_days(world_.config().start_year, key.first)) + ": ";
+        // P1834: a catarro of the season caught after a cold night (last night's needs: only today's).
+        const auto slept_cold = [&](const Event* e) {
+            if (needs_ == nullptr || e->day != today) return false;
+            const NeedsSystem::PersonNeeds* n = needs_->person(static_cast<PersonId>(e->subject));
+            return n != nullptr && n->cold >= needs_->data().params.cold_night;
+        };
         const auto cause_of = [&](const Event* e) -> std::string {
             const auto cause = static_cast<std::uint8_t>(e->value % 4);
             if (cause == needs_code::kCauseContagion && e->object != kNobody) return "se lo ha pegado " + plain_name(e->object);
             if (cause == needs_code::kCauseWet) return "se empapó";
+            if (slept_cold(e)) return "durmió con frío";  // P1834
             const Season season = season_of(date_from_days(world_.config().start_year, e->day).day_of_year);
             return season == Season::Winter ? "es invierno" : season == Season::Autumn ? "es otoño"
                    : season == Season::Spring ? "es primavera" : "es verano";
@@ -1960,6 +1973,8 @@ void TextGame::report(std::ostream& final_out) {
                 line = name_of(e->subject) + " ha cogido el catarro de " + plain_name(e->object);
             } else if (cause == needs_code::kCauseWet) {
                 line = name_of(e->subject) + " ha cogido un catarro: se empapó y ya tose";
+            } else if (slept_cold(e)) {
+                line = name_of(e->subject) + " ha cogido un catarro: durmió con frío";
             } else {
                 const std::string season = cause_of(e).substr(3);  // "invierno"...
                 line = std::string("con ") + (season == "primavera" ? "la " : "el ") + season + ", " + name_of(e->subject) +
@@ -2400,7 +2415,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
         if (const std::string more = herd_more_question(); !more.empty()) out << "  " << more << "\n";  // P1302
     }
     for (const Proposal& p : data.proposals) {
-        if (!p.in_season(season)) continue;
+        if (!p.in_season(season) || !proposal_offered(p.kind)) continue;  // P1819: nothing voted that does nothing
         if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
         out << proposal_menu_text(p, day);
     }
@@ -2788,6 +2803,10 @@ void TextGame::propose(std::span<const std::string_view> words, bool send, std::
     }
     if (proposal == nullptr) {
         out << "No conozco la propuesta «" << words[0] << "». Escribe «asamblea» para ver el menú.\n";
+        return;
+    }
+    if (!proposal_offered(proposal->kind)) {  // P1819
+        out << "«" << proposal->name << "» no se lleva a la asamblea en esta versión: aún no tiene efecto.\n";
         return;
     }
     const std::string letter = lower_ascii(words[1]);

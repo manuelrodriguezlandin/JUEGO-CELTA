@@ -1174,6 +1174,15 @@ private:
     std::string acorn_year_line(const Event& event) const;
     std::string acorn_full_line(const Event& event) const;  // P592
     std::vector<std::pair<std::int64_t, std::string>> firewood_lines(std::span<const Event* const> events) const;
+    // P1834 (dominar-el-castro.md §2.1): «Frío en la casa de X: <the cause> · <what to do>», block 2 of
+    // Novedades, from last night's needs (who slept cold, where) and the house's fire tonight. Once a
+    // house and week without state: the night its run of cold nights is 1, 8, 15... (cold_nights).
+    // The houses that slept cold with a whole fire (nothing to do) go in one line of block 4.
+    struct ColdLine {
+        std::string text;
+        bool decide = true;  // block 2 (with what to do) or 4
+    };
+    std::vector<ColdLine> cold_lines() const;
     // The command of El común (command_text.cpp; ADR 0062): «Prestigio: 46 ·
     // Te escuchan» for the parte, the lines of its events (48-51), the choices
     // after a "no" to an errand, the hint to impose a lost vote and the orders

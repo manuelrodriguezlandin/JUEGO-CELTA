@@ -351,7 +351,7 @@ def bench(D):
 # ------------------------------------------------------------------------------------------------ hearth
 def hearth(state):
     def build(lod, rng):
-        """The hearth seen from 1 m: clay plate (55 cm) with cracks, a ring of 12 field stones, the bed of ash.
+        """The hearth seen from 1 m: clay plate (55 cm) with cracks flush with the floor, a border of 12 flat slabs, the bed of ash.
         Day: the embers open, three or four logs pushed in like a star, their inner ends burnt and glowing.
         Night: the embers banked under a mound of ash, a few glowing at its foot; the logs pulled out, cold."""
         m = cj.Mesh()
@@ -369,22 +369,14 @@ def hearth(state):
                     pts.append(polar(r, a, 0.041 * (1 - (r / 0.56) ** 2) ** 0.8 + 0.002))
                 strip(m, pts, 0.006, np.array([0, 0, 1.0]), "barro", (1.0, 0.0, 0.2), two_sided=False)
         nst = (12, 10, 6)[lod]
-        for k in range(nst):
-            a = 2 * math.pi * k / nst + float(rng.normal(0, 0.07))
-            r = float(rng.uniform(0.085, 0.125))
-            edge = k % 3 == 1          # some set on edge, driven into the floor (Iria, 25-12, the Castrolandin model)
-            if edge:
-                c = polar(0.64, a, r * 0.55)
-                rr = (r * 0.42, r * 1.25, r * 1.05)
-                # blob axes are x, y, z of the world: turn the thin side radial by building it then rotating
-                sub_m = cj.Mesh()
-                cj.blob(sub_m, (0, 0, 0), rr, "piedra", rng, sub=(2, 1, 0)[lod], rough=0.45, flat_bottom=False,
-                        col=(0.55 + 0.3 * (math.cos(a) < 0), 0.25, float(rng.uniform(0.3, 0.7))))
-                merge(m, sub_m, rot_z(math.degrees(a)), c - np.array([0, 0, r * 0.25]))
-                continue
-            cj.blob(m, polar(0.64, a, r * 0.22), (r * 0.95, r * 1.3, r * 0.62), "piedra", rng,
-                    sub=(2, 1, 0)[lod], rough=0.45,
+        for k in range(nst):   # a border of flat slabs (lajas) flush with the floor, not a ring of round stones (Iria, 28-12)
+            a = 2 * math.pi * k / nst + float(rng.normal(0, 0.05))
+            r = float(rng.uniform(0.10, 0.14))
+            sub_m = cj.Mesh()
+            cj.blob(sub_m, (0, 0, 0), (r * 0.75, r * 1.25, float(rng.uniform(0.014, 0.022))), "piedra", rng,
+                    sub=(2, 1, 0)[lod], rough=0.25,
                     col=(0.55 + 0.3 * (math.cos(a) < 0), 0.25, float(rng.uniform(0.3, 0.7))))
+            merge(m, sub_m, rot_z(math.degrees(a)), polar(0.66, a, 0.004))
         night = state == "noche"
         ash_r, ash_h = (0.34, 0.10) if night else (0.40, 0.035)
         cj.lump_cap(m, ash_r, ash_h, (4, 2, 1)[lod], (32, 12, 8)[lod], "ceniza", rng,
@@ -1032,8 +1024,8 @@ def catalogue():
         ]
     out += [
         piece("SM_Int_Lar_Dia", hearth("dia"), "hogar",
-              "El hogar de día y de la velada, para verlo a 1 m: placa de barro de 56 cm con grietas, 12 piedras del "
-              "campo alrededor (una de cada tres de canto y clavada), "
+              "El hogar de día y de la velada, para verlo a 1 m: placa de barro de 56 cm con grietas, a ras, con borde de 12 lajas planas (Iria 28-12; antes, piedras del "
+              "campo en anillo), "
               "cama de ceniza y las brasas abiertas, con cuatro leños metidos en estrella, quemados y encendidos por la "
               "punta. Sin llamas altas: es lumbre de cocinar a fuego lento.",
               "[RECONSTRUCCIÓN] sobre hallazgos comunes: hogar en el suelo, placa de arcilla con piedras alrededor, "

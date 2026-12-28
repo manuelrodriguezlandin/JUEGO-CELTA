@@ -24,69 +24,38 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
-### 68–72 · Que se pueda hacer algo y se note (Roi, 28-12; `diseno/jugable.md`) · **abiertas**
+### 68, 69, 71 y 72 · respondidas el 28-12: ver [0100](0100-preguntas-68-72-influir-ver-y-ritmo.md)
 
-**Contexto.** Tras probar el juego dijiste: «no se puede hacer nada como tal, el ecosistema no se sincroniza, no hay acciones». Lo he contado en `diseno/jugable.md`. De **75 cosas** que el jugador debería poder hacer:
-- 33 se hacen con un botón y se ven;
-- 19 solo escribiendo (en Una vida, en Unreal, ni eso);
-- 5 se votan o se mandan y no hacen nada (la yunta, la ayuda en la siega, la obra común, roturar y explorar);
-- 18 están diseñadas sin forma de hacerlas (la más grande, intervenir en los pleitos entre casas, que decidiste en 0060).
+### 70 · respondida el 28-12 («70 a»): ver [0101](0101-dominar-el-castro-antes-de-lo-macro.md)
 
-El núcleo sí encadena las cosas (leña → calor → descanso → trabajo → cosecha), pero no se ve la cadena: cada paso sale en otra pantalla, días después, y casi ninguno tiene escena en Unreal. En El común, a ×3, entre dos asambleas (unos 4 minutos de reloj) hay 1 o 2 cosas que decidir, y lo que puedes hacer por tu cuenta casi no cambia nada.
+### 75–77 · Para dominar el castro por dentro (Roi, 28-12; `diseno/dominar-el-castro.md`) · **abiertas**
 
-Antía lo confirma desde Unreal (`qa/unreal-sincronia.md`): de 43 cosas que pasan en el núcleo, 17 se dibujan bien, 14 a medias y 12 nada. Además, la escena enseña cada día su final desde el alba: el montón crece antes de que salgan a por leña.
+**Contexto.** Con 0101 vamos a cerrar las mecánicas de dentro del castro una a una, empezando por una primavera de El común en Unreal. Tres cosas que salen en ese camino no las puedo decidir yo: una cambia lo que decidiste en 34a, otra choca entre 71 a y 0101, y la tercera es cómo se entienden los 5 y los 20 minutos de la 72.
 
-Posturas: **Roi**, **Uxía**, **Iria** y **Xoán**, abajo en cada una (Iria y Xoán, revisadas por ellos el 28-12). **Antía**, en 68–72 abajo; en 73–74, por confirmar.
+**75 · Al empezar casi ninguna casa es pariente de otra: ¿se puede pedir comida prestada a cualquier casa?**
+Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas, entre 0 y 2 pares de casas son parientes al fundar, así que la tarjeta «Los de X no llegan» casi nunca puede ofrecer «que les preste…». Es el mejor bucle corto del juego, y en la primavera de la fundación, que es justo cuando falta comida, no funciona.
+- **a) ★ Sí, a cualquier casa, pero con más «no» si no hay lazo.** La casa que da decide con su carácter y con lo que le sobra, como ahora. Sin parentesco dice que no más a menudo, y la deuda que no se devuelve acaba en pleito, como ya pasa entre parientes. *Pro:* el bucle funciona desde el primer día y alimenta los pleitos que vamos a hacer (mediar y zanjar); las casas que se ayudan acaban teniendo un lazo, porque «un préstamo devuelto» ya cuenta como lazo. *Contra:* hay que medir de nuevo la ayuda (E-M4 y la 900).
+- **b)** Que el grupo traiga de Alto do Castro una reserva común desde la fundación, que se abre con «abrir la reserva». *Pro:* no cambia 34a. *Contra:* se inventa una reserva sin base y no hace que las casas se ayuden entre ellas.
+- **c)** Dejarlo así: la única salida es votar la reserva en verano. *Pro:* nada que hacer. *Contra:* en la primera primavera la casa que no llega no tiene salida, y la tarjeta enseña una ayuda que no existe.
+- Roi: **a**. En un castro de ocho casas que se fundó junto, ayudar al vecino es lo normal, y la deuda que pesa más sin parentesco es justo lo que hace interesante el «no».
+- Iria: _por confirmar_ (si la ayuda entre casas sin parentesco tiene base en la etnografía de vecindad).
+- Antía: _por confirmar_ (qué cuesta medirlo otra vez).
 
-**68 · ¿Qué acciones directas esperas en el mundo, en El común?**
-- **a)** Las de hoy, mejor ofrecidas: influyes con tarjetas (encargos, zonas, asamblea) y la gente decide. *Pro:* es lo decidido (0018 §10, 0054). *Contra:* se siente lejano, como hoy.
-- **b) ★ Las dos:** seleccionas a alguien o un sitio con el ratón y le pides algo en dos clics, como en *Age of Empires*; puede decir que no, con su razón (y lo mandas, si tienes prestigio). Lo de todos y la defensa en peligro se ordena directo. *Pro:* manos en el mundo sin romper «influir, no decretar»; usa verbos que ya existen. *Contra:* la selección y el menú en la escena son trabajo de Unreal (unos días de Antía, sin medir).
-- **c)** Control directo de todos, como *Age of Empires*: mandas y van. *Pro:* lo más inmediato. *Contra:* choca con 0018 §10 y con el mando de 0054; las casas dejan de tener voz.
-- Roi: **b**. *Manor Lords* lo hace así: tú marcas y asignas, y la gente vive su vida.
-- Uxía: **b**. En mi QA los encargos y las zonas sí mueven el mundo (la leña sube, la obra sale 10 días antes), pero llegan lejos y tarde; con el clic sobre la persona y su «no» con razón se nota que actúas sin quitar la voz a las casas.
-- Iria: **b**. En los castros pequeños no hay casa de jefe ni edificio de gobierno [CONSENSO para lo excavado]; si había jefes antes de Roma se discute (códice «¿Quién mandaba…?»). Pedir, que la casa pueda decir que no e insistir con prestigio es la reconstrucción que ya usamos (0062); la **c** supone un poder de mando que nada documenta.
-- Xoán: **b**. Es lo único que pone las manos en la escena; la **c** además obligaría a animar obediencia en masa que no es de la época. No es «coste pequeño»: para que se note hace falta (1) al pasar el ratón, un contorno suave sobre la persona, la cabaña, el montón o el campo (búfer de profundidad propio en el posproceso, no círculo de RTS ni colisión nueva); (2) el sitio seleccionado teñido con la calca de `ALethesZones` que ya existe; (3) un menú corto de 3–5 verbos junto a ella con iconos del kit de interfaz; (4) la respuesta en el cuerpo: asiente y va, o niega con la cabeza y sigue con lo suyo, y su razón en una línea; (5) que al día siguiente se la vea haciéndolo. Arte: 1–2 días en la nube (iconos, material del contorno, ficha de los dos gestos) y 1–2 sesiones de portátil; el resto es de Antía.
-- Antía: **b**. Ya hay selección en la escena (clic en una persona, su ficha; en el suelo, la del sitio). Falta el menú de verbos junto a la persona y «mandar» cuando dice que no, con las tarjetas de los encargos: 3–4 días de Unreal y 1 de portátil.
+**76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
+En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy no hacen nada: la yunta (103), la ayuda en la siega (105), la obra común (110) y roturar (111). Pero dos de ellas son tratos con Alto do Castro, que es otro castro, y en 0101 dijiste que lo de entre castros espera. La obra común y roturar son de dentro y van en el plan.
+- **a) ★ Esperan a lo macro**, y mientras tanto no se ofrecen (P1819). *Pro:* respeta 0101; el plan se queda solo con lo de dentro. *Contra:* la asamblea tiene dos propuestas menos durante un tiempo.
+- **b) Se hacen ya, como excepción**, porque las nombraste en 71 a. *Pro:* la asamblea queda entera. *Contra:* es trabajo de entre castros antes de acabar lo de dentro.
+- **c) Se cambian por una versión de dentro:** prestarse la yunta entre casas del castro y ayudarse en la siega (la *roga*, ya diseñada en `construccion.md` §14). *Pro:* es de dentro y tiene base. *Contra:* es mecánica nueva, y hoy la siega va por calendario, así que la *roga* no cambiaría nada sin tocar la siega (P1119).
+- Roi: **a**, y la **c** la estudio cuando el castro de dentro esté dominado.
+- Los demás departamentos: _por confirmar_.
 
-**69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
-- **a)** Que lo que calcula el núcleo se vea en la escena: la gente que corta leña y la leñera que crece, los campos que verdean, el frío con la gente junto al fuego, la pelea del robo, la quema.
-- **b) ★** Que **lo que haces mueva el mundo y lo veas, con su porqué**: al día siguiente de decidir, una línea y la cámara te enseñan qué cambió («por tu préstamo, los de Burnus comen entero»). Incluye la **a** para lo que tocan tus botones.
-- **c)** Que haya más relaciones en el núcleo: más cosas que dependan de otras.
-- Roi: **b**. El núcleo ya está conectado; falta el eco. La **c** sería mecánica nueva, en pausa por 0098.
-- Uxía: **b**. Con la misma semilla, lo que hago cambia el núcleo y nadie me lo dice. Además, el eco tiene que contar la causa verdadera: hoy `obras` dice «falta barro» y traer 218 cargas no adelanta nada (`qa/qa-jugable.md`).
-- Iria: **b**. Pido solo que lo que se vea pase por mí (quién corta, dónde se apila la leña, el gesto junto al fuego) y que la línea del porqué siga la guía de habla: castellano sobrio, sin palabras de otra época (0020 §5).
-- Xoán: **b**, pero la **a** es la condición: una línea «por tu préstamo…» sin nada que mirar es otro panel. Lo primero en arte, por orden: el humo solo donde hay fuego (`Hearth`, hoy sale en todas), la leña que llega en la velada y no al alba (4.1 de Antía), el monte que sigue a sus etapas y el suelo negro tras la quema (punto 4 de `demo-arte.md` §1 y el monte fijo de Antía). Lo que no se pueda dibujar aún, mejor no decirlo con la cámara.
-- Antía: **b**. La **a** queda hecha en buena parte con el arreglo de la sincronía (la escena ya no va un día por delante). Falta el eco: casi todos los porqués ya los escribe el texto, así que es sobre todo cámara y presentación.
-
-**70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
-- **a) ★ Una estación de El común:** marcar la leña y los campos, encargar, la asamblea y ver el efecto en la escena y en la despensa.
-- **b)** Un día de Una vida: tu tarea con tus manos, quien se te acerca y lo que dejas sin hacer.
-- **c)** El robo de noche entero: la tarjeta, la partida que sale, la pelea que ves y lo que queda (heridos, pleito).
-- Roi: **a**. Es el que más se repite y el que más se rompe hoy. La **c** va detrás: ya tiene tarjeta, pero le falta la escena.
-- Uxía: **a**. La meta de leña con su zona es el único bucle que ya va entero en el texto (decides, trabajan, sube la leñera, se cumple, premio); llevarlo a la escena es lo de menos riesgo. Y suena: hachas, carga, fuego.
-- Iria: **a**. Los cultivos y el ganado del Hierro están bien documentados por la paleobotánica y la arqueozoología, y el ciclo de las estaciones ordenaba el trabajo; el calendario concreto es reconstrucción. El robo de ganado (**c**) es reconstrucción por analogía, no un hecho atestiguado aquí: mejor no estrenar el juego con él.
-- Xoán: **a**. Es el que menos arte nuevo pide: campos por estado, montones y gente por franja ya se dibujan, y le bastan los puntos 1–4 y 7 de mi lista (suelo, plantas, cabañas, humo y cosas a la puerta). La **c** pide pelea, heridas y noche que no tenemos, y mal hechas mienten más que no enseñarlas.
-- Antía: **a**. Es el bucle que más se repite y el que el arreglo de la sincronía deja visible (leña, obra, campos). La **c** necesita la escena de la pelea.
-
-**71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
-- **a) ★ Hacerlos antes que nada nuevo**, como «cerrar lo decidido»: primero mediar y zanjar los pleitos, después las cuatro propuestas. Mientras, las cuatro propuestas no se ofrecen (provisional P1819).
-- **b)** Quitarlos de la vista y dejarlos para después de la prueba del primer año.
-- **c)** Dejarlos como están: se votan y el texto avisa de que aún no hacen nada.
-- Roi: **a**. Un pleito que ves pasar sin poder tocarlo es lo que más dice «no hay acciones». La **c** es una decisión falsa.
-- Uxía: **a**. Lo he jugado: el parapeto sale votado, cuesta de 3 a 6 de confianza en cada casa y no aparece ninguna obra. Votar algo que luego no pasa es lo que peor sabe.
-- Iria: **a**. Cómo se arreglaban las disputas entre casas no lo dice ninguna fuente del Noroeste [RECONSTRUCCIÓN], pero sin poder mediar, el juego da a entender que nadie las arreglaba, y eso es menos creíble. Votar cosas que no hacen nada (**c**) no tiene apoyo histórico.
-- Xoán: **a**. Un pleito que solo vive en un panel es justo lo que el director llama «no hay acciones». En arte es barato si se hace con lo que hay: las dos casas reunidas a la puerta de quien media en la velada (el gesto de `reunirse` y el sitio de la puerta del duelo) y, al zanjar, algo que se vea pasar de una casa a otra (una res o un cesto). De las cuatro propuestas, la obra común y la ayuda en la siega se ven solas con gente en el sitio; la yunta pide bueyes uncidos (modelo y animación nuevos, unos 3 días).
-- Antía: **a**, y mientras no estén, que no se ofrezcan (P1819). Mediar y zanjar son varios días de núcleo, texto y tarjeta, más que las cuatro propuestas.
-
-**72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
-- **a) ★ Cada 1–2 minutos de reloj, también a ×1 y a ×2:** algo que proponer, encargar o responder, sin parar el tiempo salvo lo grave (lo propone «Lo que toca»). Hoy, a ×2, pasan unos 20 minutos entre dos asambleas con 1 o 2 decisiones; solo a ×3 sale una cada 2 minutos.
-- **b)** Como hoy: unas 9 decisiones al año (4 asambleas, el robo, la comida) y el resto, mirar; quien quiera más, que corra a ×3.
-- **c)** Cada pocos segundos, como un juego de estrategia en tiempo real.
-- Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
-- Uxía: **a**, con una condición: hoy, en 12 años sin una sola orden, nadie muere de hambre y el prestigio llega solo a su techo. Sin algo que pueda salir mal, más decisiones por minuto no van a importar: la presión tiene que ir con ellas.
-- Iria: **a**, sin la **c**. Cada casa se organizaba sola en lo diario [RECONSTRUCCIÓN]; lo que se proponga deben ser cosas que tocan a varias casas, no las tareas de cada una.
-- Xoán: **a**. A ×1 un día son 2 minutos: una decisión por día da tiempo a ver su efecto en la escena antes de la siguiente. La **c** no deja mirar nada, y la **b** deja la escena de fondo de pantalla.
-- Antía: **a**. Cabe sin coste de rendimiento: a ×1 un día son 2 minutos, así que es «algo cada día», y «Lo que toca» ya existe para proponerlo.
+**77 · ¿A qué velocidad cuentan los 5 y los 20 minutos de la 72?**
+A ×2 (15 s por día), una estación son unos 23 minutos. La asamblea ya da «lo importante» cada unos 20 minutos, y para tener algo cada 5 minutos basta con una decisión cada 20 días. A ×1 (2 minutos por día), 5 minutos son dos días y medio. Una decisión de verdad cada dos días y medio sería microgestión: un juzgado de guardia.
+- **a) ★ A ×2, la velocidad de jugar El común.** A ×1 se mira la vida o se baja a una persona, y lo que se pide ahí es que siempre haya algo a mano en «Lo que toca». *Pro:* las cuentas cuadran con lo que ya hay; ×1 sigue siendo la velocidad de mirar. *Contra:* quien juegue siempre a ×1 tendrá las decisiones más espaciadas.
+- **b) También a ×1, haciendo el día más corto a ×1** (por ejemplo, 40 s en lugar de 120). *Pro:* el ritmo es igual a cualquier velocidad. *Contra:* la gente anda y trabaja más deprisa de lo que se ve natural, y se pierde la velocidad de mirar.
+- **c) A la velocidad que elijas,** con un «Lo que toca» que ofrece más cosas cuanto más despacio vas. *Pro:* se adapta. *Contra:* a ×1 serían cosas pequeñas, y lo pequeño cada dos días aburre.
+- Roi: **a**. Cambiar lo que dura el día a ×1 no es de rumbo (P1318–P1323), pero sí lo es lo que querías decir con los 5 minutos, y por eso te lo pregunto.
+- Los demás departamentos: _por confirmar_.
 
 ### 73–74 · Que algo pueda salir mal (Roi, 28-12; `qa/qa-jugable.md`, `diseno/jugable.md` §6) · **abiertas; van antes que la 72**
 

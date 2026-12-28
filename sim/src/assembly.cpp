@@ -406,6 +406,11 @@ std::string parse_phrase(const json::Value& record, const std::string& where, As
 
 // ---------------------------------------------------------------- data
 
+bool proposal_offered(std::uint32_t kind) noexcept {
+    return order_kind::is_proposal(kind) && (FoodSystem::executes(kind) || ConstructionSystem::executes(kind) ||
+                                             kind == order_kind::kBurnShared || kind == order_kind::kGiveOut);
+}
+
 const Proposal* AssemblyData::find(std::uint32_t kind) const noexcept {
     for (const Proposal& p : proposals) {
         if (p.kind == kind) return &p;
@@ -590,6 +595,30 @@ struct AssemblySystem::Session {
 
 AssemblySystem::AssemblySystem(AssemblyData data, const AgendaSystem* agenda, const DemographySystem* demography)
     : data_(std::move(data)), agenda_(agenda), demography_(demography) {}
+
+std::vector<AssemblySystem::HeadGesture> AssemblySystem::head_gestures(std::int64_t day, SettlementId settlement) const {
+    std::vector<std::pair<PersonId, std::int32_t>> tally;  // house -> sum of signs
+    std::vector<HeadGesture> out;
+    for (const AssemblyDecision& d : decisions_) {
+        if (d.day != day || d.settlement != settlement) continue;
+        for (const HouseVote& v : d.votes) {
+            const std::int32_t sign = v.posture > data_.params.neutral_band ? 1 : v.posture < -data_.params.neutral_band ? -1 : 0;
+            auto it = std::find_if(tally.begin(), tally.end(), [&](const auto& t) { return t.first == v.house; });
+            if (it == tally.end()) {
+                tally.emplace_back(v.house, sign);
+                out.push_back({v.house, v.head, 0});
+            } else {
+                it->second += sign;
+                out[static_cast<std::size_t>(it - tally.begin())].head = v.head;
+            }
+        }
+    }
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        out[i].gesture = tally[i].second > 0 ? kGestureAgree : tally[i].second < 0 ? kGestureRefuse : kGestureDoubt;
+    }
+    std::sort(out.begin(), out.end(), [](const HeadGesture& a, const HeadGesture& b) { return a.house < b.house; });
+    return out;
+}
 
 bool AssemblySystem::is_assembly_day(const World& world, SettlementId settlement, std::int64_t day) const {
     const Settlement* s = world.settlements().find(settlement);
