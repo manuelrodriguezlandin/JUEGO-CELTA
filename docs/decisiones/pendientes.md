@@ -39,7 +39,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - Roi: **a**. Es el mismo verbo que los encargos y «ofrecer un campo», y la imitación hace que no tengas que ofrecer lo mismo ocho veces.
 - Iria: _por confirmar_ (si «lo mandado rinde menos» se puede decir así en el códice).
 - Antía: _por confirmar_ (coste de la imitación y de lo mandado ×0,8).
-- Uxía: _por confirmar_ (si en la QA el «no» se nota lo bastante para no ser asignar con otro nombre).
+- Uxía (jugadora): **a**. Elegir a quién convencer primero es una jugada; asignar es rellenar casillas. Condición de QA: que una casa diga «no» con su porqué en el parte al menos una vez de cada tres ofertas al principio, o será asignar con otro nombre.
 
 **79 · ¿Forja a tiempo completo?** Iria: el herrero trabajaba a tiempo parcial y seguía con su campo [CONSENSO]; a tiempo completo hacia el 300 a. C. sería licencia.
 - **a) ★ A tiempo parcial:** una persona dedica el 10–40 % de su tiempo a la fragua y las otras casas le pagan con jornadas en su campo o con comida. Da calidad y duración, no más cantidad. *Pro:* tiene base; el dilema de quién aprende y a cambio de qué. *Contra:* menos «industria» que *Manor Lords*.
@@ -62,6 +62,7 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 - **b) Solo en seguridad y riqueza,** con la población como dice la historia (≈ 0 % a largo plazo). *Pro:* el castro se siente más rico. *Contra:* raro, porque más comida y la misma gente no es lo que pasaba.
 - **c) Sobre todo en gente.** *Pro:* se ve crecer. *Contra:* nunca te sientes más rico, solo más grande.
 - Roi: **a**, medido por persona y no por castro (PR2).
+- Uxía (jugadora): **a**. Jugando, prosperar tiene que verse en el parte (el año malo que se aguanta, la despensa que sobra) y no solo en más bocas; con la b el castro parece congelado.
 - Iria: _por confirmar_ (crecimiento de un castro que prospera frente a la banda de PE8).
 - Antía: _por confirmar_.
 
@@ -85,6 +86,7 @@ Hoy solo se presta entre parientes (34a). Uxía lo ha medido: en cinco partidas,
 - Roi: **a**. En un castro de ocho casas que se fundó junto, ayudar al vecino es lo normal, y la deuda que pesa más sin parentesco es justo lo que hace interesante el «no».
 - Iria: _por confirmar_ (si la ayuda entre casas sin parentesco tiene base en la etnografía de vecindad).
 - Antía: _por confirmar_ (qué cuesta medirlo otra vez).
+- Uxía (jugadora): **a**. En mis partidas la tarjeta «no llegan» ofrecía una ayuda que no existía: es lo que más rompe la confianza del jugador. El «no» de quien no es pariente le da tensión.
 
 **76 · La yunta y la ayuda en la siega se piden a Alto do Castro, que es otro castro. ¿Esperan a lo macro o se hacen ya?**
 En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy no hacen nada: la yunta (103), la ayuda en la siega (105), la obra común (110) y roturar (111). Pero dos de ellas son tratos con Alto do Castro, que es otro castro, y en 0101 dijiste que lo de entre castros espera. La obra común y roturar son de dentro y van en el plan.
