@@ -169,7 +169,7 @@ Se comprueban con una herramienta (TJ) y con jugadores (DJ). Los dos van en la Q
 
 | Id | Qué se mide | Tope | Cómo |
 |---|---|---|---|
-| **TJ1** | Palabras visibles por tarjeta (sin «¿por qué?») | ≤ 60; p90 ≤ 50 | Volcado de todas las tarjetas de 20 partidas × 1 año (herramienta, §6.4) |
+| **TJ1** | Palabras visibles por tarjeta (sin «¿por qué?») | ≤ 60; p90 ≤ 55 (P1818; antes 50) | Volcado de todas las tarjetas de 20 partidas × 1 año (herramienta, §6.4) |
 | **TJ2** | Botones por tarjeta | 2–4 (la de saber, 1) | Idem |
 | **TJ3** | Cada botón lleva verbo y consecuencia; uno marcado «lo que harán» | 100 % | Idem |
 | **TJ4** | Cada botón, pulsado en una copia, hace lo que dice (la orden pasa o el gris dice por qué) | 0 fallos | Como MP1 y CT-R1: cada opción se ejecuta tal cual en una copia |
@@ -292,5 +292,7 @@ Uxía está midiendo cada momento de decidir en `docs/qa/qa-decidir.md`; su rama
 67. Si se paran las mecánicas nuevas hasta que esto sea jugable.
 
 ## 12. Provisionales de detalle
+
+**Tras las frases de Iria (P1814–P1818, 28-12):** T4.2 «si los alcanzáis» es la única tarjeta sin «lo que harán» («lo decide {persona} al verlos»); T4.3 va plegada en la tarjeta 2; nunca más de 4 botones (la obra común en dos pasos, los vecinos del regalo en el mapa); T5.1 «Pedir un encargo» y T5.2e «Mandar» en gris entran con el «no» de un encargo, sin parar el tiempo; TJ1 queda en ≤ 60 y p90 ≤ 55 en el volcado real.
 
 P1801–P1813 (en `provisionales.md`): las partes de la tarjeta (P1801), los topes (P1802), la cola (P1803), el sondeo que se ve solo (P1804), las cabañas en el mapa (P1805), verbos y consecuencias con Iria (P1806), lo que no se puede en gris (P1807), los iconos (P1808), el texto también en tarjeta (P1809), «Lo que toca» (P1810), el día 0 repartido y la pregunta del tutorial en la demo (P1811), el orden de trabajo (P1812) y las Novedades cortas (P1813).

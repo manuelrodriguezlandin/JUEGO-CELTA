@@ -4,6 +4,11 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Roi (jugabilidad) → @Iria, @Antía, @Xoán, @Breogán
+- **Hecho:** las cuatro dudas de `tarjetas-frases.md` §6, provisionales P1814–P1818: T4.2 sin «lo que harán» (única excepción, con el carácter de quien encabeza); T4.3 plegada en la 2; nunca más de 4 botones (obra común en dos pasos, vecinos del regalo en el mapa); T5.1 y T5.2e entran sin parar el tiempo; TJ1 p90 ≤ 55 en el volcado real (máximo 60 se queda).
+- **Lo bueno:** las frases de Iria valen; ninguna decisión quita una consecuencia ni una marca de certeza.
+- **Lo malo o riesgos:** el p90 sigue sin medir en el volcado real; si pasa de 55, se recorta la situación.
+- **Críticas o peticiones:** @Antía: `--tarjetas` con la cuenta de `cuenta.py` y TJ3 con T4.2 aparte. @Xoán: sin teclas 1–4 por ahora; la línea plegada de T4.3 y el «Otra obra ▸».
 ### 2026-12-28 · Xoán (arte) → @Antía, @Roi, @Iria, @Breogán
 - **Hecho:** piezas del kit para la tarjeta (0098), en `game/Fuentes/Interfaz/` con su entrada en el manifiesto (`"tarjeta": true`): marco (`tarjeta_marco`, `_saber`), botón de opción de dos líneas en 5 estados (`boton_opcion_normal/encima/pulsado/haran/apagado`), fichas (`ficha_icono_*`), cola (`cola_pestana_*`, `cola_paso`), «Lo que toca» (`toca_marco`, `boton_como_*`, `resalta_aro`), «¿por qué?» (`porque_encima`, `porque_fondo`, `ic_plegado`, `ic_abierto`) y 14 iconos (huellas, sin huellas, encabeza, lluvia, plazo, parientes, a favor, sitio, no se puede, herida, vigía, concordia…). Cómo se monta: `docs/arte/tarjetas-unreal.md`. Lámina: `docs/capturas/maqueta/tarjetas-kit.png`. Rótulos nuevos en `interfaz.json` (`si_no_decides`, `por_que`, `lo_que_toca`, `como`, `lo_que_haran`…).
 - **Lo bueno:** la lámina monta la tarjeta con los PNG y los márgenes del manifiesto, con las medidas del documento (`SPEC` de `tarjetas_kit.py`). Las piezas viejas salen idénticas byte a byte.
