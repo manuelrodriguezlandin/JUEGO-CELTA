@@ -116,3 +116,6 @@ Notas propias entre sesiones: lo que el director me dice directamente y lo que m
 ## QA regalo y bodas (27-12)
 - docs/qa/qa-regalo-y-bodas.md; guiones en docs/qa/guiones-regalo-bodas/. Revisar: R1 (lazo invisible), B3 (boda sin corte en «dias»), R2–R4, B1 (casa del que llega).
 - Trucos: «bodas» solo con --pruebas y en El común (peso por vecino y recelo). Una vida franja a franja = «seguir ×3 + dormir» por día (~3 min por 10 años en debug); «dias N» no enseña nada del mundo. Bodas en semillas 8 (1-III-296), 14 (se va, 1-III-299; llevar Viriatus el 28-II) y 18 (Nicer [190]).
+
+## Vídeo del texto (28-12)
+- `tools/video/terminal_video.py` + `sim/tests/guiones/video_texto.txt` (líneas `#@`: pantalla, desde/hasta/solo, resaltar, nota, juntar, en-variante). Rehacerlo: 2 min. Semilla 42 sin --pruebas: robo real el 13-IV-300 (vaca de Vecius), parto de Albura el 16-IV, temporal 29–30-XII, tarjeta de comida de Burnus el 12-VI-299.
