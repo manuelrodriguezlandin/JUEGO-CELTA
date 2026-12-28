@@ -519,7 +519,7 @@ TEST_CASE("Saves that are not saves, of another version or damaged are refused w
     CHECK(refused({}, "no es una partida guardada"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.begin() + 3), "no es una partida guardada"));
     std::vector<std::byte> bad = bytes;
-    bad[4] = std::byte{8};  // envelope format 8 (7 is today's: the last day of the text, DU12a; 6 colocar, P1487)
+    bad[4] = std::byte{9};  // envelope format 9 (8 is today's: what was chosen on the cards, ADR 0099; 7 the last day, DU12a)
     CHECK(refused(bad, "otra versión"));
     CHECK(refused(std::vector<std::byte>(bytes.begin(), bytes.end() - 1), "dañado"));
     bad = bytes;

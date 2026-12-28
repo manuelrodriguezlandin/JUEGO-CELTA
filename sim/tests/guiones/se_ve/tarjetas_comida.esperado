@@ -5,10 +5,10 @@ opciones: --seed 5
 + Ya pasan hambre, y la siega es a finales de julio.
 +   [escasez] [3 en casa]
 +   1) Pedir a Camalus: 28 días de comida; puede negarse
+~ \) Pedir a [A-Za-z]+: [0-9]+ semanas
 +   2) Abrir la reserva: cuesta 5 de prestigio (no se puede: las demás no tienen nada apartado)
 +   3) Esperar: racionan y piden a sus parientes (lo que harán)
 + Si no decides: racionan y piden a sus parientes.
-- 4 semanas de comida; puede
 «porque» trae la parada, la ficha de la casa y lo que haría cada orden.
 + Pedir a la casa de Camalus: «prestar Camalus Medamus», hasta 28 días de comida. Puede decir que no.
 + Mañana se lo pides a la casa de Camalus: que preste a la de Medamus hasta 4 semanas de comida.
