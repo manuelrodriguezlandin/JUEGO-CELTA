@@ -466,15 +466,11 @@ std::string TextGame::commanded_line(const Event& e) const {
            " de prestigio; su casa te escucha menos)";
 }
 
-std::string TextGame::refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
-                                      std::uint8_t reason) const {
-    if (prestige_ == nullptr || zones_ == nullptr || agenda_ == nullptr) return {};
-    const CastroPrestige* c = prestige_->castro(castro_);
-    if (c == nullptr) return {};
-    const ZonesData& d = zones_->data();
+// Someone of another house, not asked today, who would not surely say no: the one whose house
+// trusts you most (the text's «Pedírselo a otra casa» and the card's, ADR 0099).
+PersonId TextGame::refusal_other(PersonId id, std::uint8_t errand, std::uint8_t place) const {
+    if (zones_ == nullptr || agenda_ == nullptr) return kNobody;
     const std::int64_t today = world_.days_elapsed();
-    // Someone of another house, not asked today, who would not surely say no:
-    // the one whose house trusts you most.
     const std::vector<PersonId> houses = provisional_households(world_, agenda_->data().params, demography_, today);
     const PersonId own = id <= houses.size() ? houses[id - 1] : kNobody;
     std::vector<PersonId> asked;
@@ -495,6 +491,16 @@ std::string TextGame::refusal_options(PersonId id, std::uint8_t errand, std::uin
             other = p;
         }
     }
+    return other;
+}
+
+std::string TextGame::refusal_options(PersonId id, std::uint8_t errand, std::uint8_t place, std::int64_t days,
+                                      std::uint8_t reason) const {
+    if (prestige_ == nullptr || zones_ == nullptr || agenda_ == nullptr) return {};
+    const CastroPrestige* c = prestige_->castro(castro_);
+    if (c == nullptr) return {};
+    const ZonesData& d = zones_->data();
+    const PersonId other = refusal_other(id, errand, place);
     const ZonePlace* zp = d.place(place);
     const std::string place_word = zp != nullptr && !zp->words.empty() ? zp->words.front() : agenda_->data().places[place].id;
     std::string text = "\n      Dejarlo";

@@ -1,5 +1,5 @@
 QA regalo B1: «Se casan Acca y Nicer…»: la casa no se nombra por el que viene (wedding_house_head, con la casa de antes de la boda). Segunda vuelta (P1795, Iria): «que lleva su casa» y «él viene a vivir con ella»; la casa sigue siendo de ella en `gente`.
-opciones: --seed 18
+opciones: --seed 18 --sin-tarjetas
 + Se casan Acca, que lleva su casa, y Nicer [190], de los de la otra ladera (Xinzo): él viene a vivir con ella.
 + Casa de Acca
 - Casa de Nicer [190]

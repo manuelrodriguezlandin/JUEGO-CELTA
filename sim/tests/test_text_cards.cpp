@@ -15,6 +15,7 @@
 
 #include "galsim/card_data.hpp"
 #include "galsim/json.hpp"
+#include "galsim/orders.hpp"
 #include "text_game.hpp"
 
 using namespace galsim;
@@ -326,4 +327,175 @@ TEST_CASE("Tarjetas: lo elegido hoy sigue tras guardar y cargar a mitad del día
     for (std::size_t i = 0; i < after.size(); ++i) CHECK(after[i].key == before[i].key);
     CHECK(find_card(after, text::card_source::kSites) == std::nullopt);
     CHECK(loaded->world().state_hash() == game->world().state_hash());
+}
+
+namespace {
+
+// The orders the text has recorded, comparable.
+void same_orders(const text::TextGame& a, const text::TextGame& b) {
+    REQUIRE(a.recorded().size() == b.recorded().size());
+    for (std::size_t i = 0; i < a.recorded().size(); ++i) {
+        CHECK(a.recorded()[i].kind == b.recorded()[i].kind);
+        CHECK(a.recorded()[i].target == b.recorded()[i].target);
+        CHECK(a.recorded()[i].params == b.recorded()[i].params);
+    }
+}
+
+// The first card of the queue from `source`, by value (the queue is a temporary).
+std::optional<text::TextGame::Card> card_of(const text::TextGame& game, std::uint8_t source) {
+    for (const text::TextGame::Card& c : game.cards()) {
+        if (c.source == source) return c;
+    }
+    return std::nullopt;
+}
+
+// Seed 42 as robo.txt: the night of 13 April the cow of Vecius' house (Alluquius leads, «ya»).
+const std::vector<std::string_view> kTheftNight = {"proponer techo b", "meta 1", "encargo 43 explorar monte 3", "papel 59 avisa",
+                                                   "papel 18 encabeza", "papel 7 cura", "seguir hasta aviso"};
+
+}  // namespace
+
+TEST_CASE("Tarjetas del robo: ¿salís?, si los alcanzáis y la plegada dan las mismas órdenes y huella que escribirlas (T4)") {
+    std::unique_ptr<text::TextGame> cards = make(true);
+    std::ostringstream out;
+    cards->intro(out);
+    play(*cards, kTheftNight);
+    const std::optional<text::TextGame::Card> one = card_of(*cards, text::card_source::kTheft);
+    REQUIRE(one.has_value());
+    CHECK(one->stops);
+    CHECK(one->type == text::card_type::kChoose);
+    REQUIRE(one->options.size() == 3);
+    std::size_t defaults = 0;
+    for (const text::TextGame::CardOption& o : one->options) defaults += o.is_default ? 1U : 0U;
+    CHECK(defaults == 1);
+    CHECK(one->options[0].is_default);  // Alluquius is bold: «Ir ya»
+    CHECK(one->options[0].command.empty());
+    CHECK(one->options[1].command == "perseguir juntar");
+    CHECK(one->why.find("Lo que arriesga cada opción:") != std::string::npos);
+    // P1814: «Si los alcanzáis» without «lo que harán»; P1815: «Si sueltan» folded right after it.
+    std::vector<text::TextGame::Card> queue = cards->cards();
+    REQUIRE(queue.size() >= 3);
+    CHECK(queue[0].source == text::card_source::kTheft);
+    REQUIRE(queue[1].source == text::card_source::kTheftMet);
+    CHECK(queue[1].no_default);
+    CHECK(queue[1].options.size() == 4);
+    for (const text::TextGame::CardOption& o : queue[1].options) CHECK(!o.is_default);
+    REQUIRE(queue[2].source == text::card_source::kTheftDrop);
+    CHECK(queue[2].folded);
+    CHECK(queue[2].parent == queue[1].key);
+    CHECK(!queue[2].stops);
+    // In the card view the stop folds behind «porque»: the report does not print «Lo que arriesga».
+    const std::string report = cards->last_report().text;
+    CHECK(report.find("Lo que arriesga cada opción:") != std::string::npos);  // the whole report keeps it («parte»)
+    // Choose: «Juntar a cinco», then on «Si los alcanzáis» the fold's second button (6) and «Pelear».
+    REQUIRE(cards->execute("2", out));
+    CHECK(cards->last_choice_ok());
+    queue = cards->cards();
+    REQUIRE(!queue.empty());
+    REQUIRE(queue[0].source == text::card_source::kTheftMet);
+    REQUIRE(cards->execute(std::to_string(queue[0].options.size() + 2), out));  // «Ir tras ellos», folded
+    CHECK(cards->last_choice_ok());
+    CHECK(!card_of(*cards, text::card_source::kTheftDrop).has_value());
+    REQUIRE(cards->execute("1", out));  // «Pelear»
+    CHECK(!card_of(*cards, text::card_source::kTheftMet).has_value());
+    CHECK(!card_of(*cards, text::card_source::kTheft).has_value());
+
+    std::unique_ptr<text::TextGame> written = make(false);
+    std::ostringstream sink;
+    written->intro(sink);
+    play(*written, kTheftNight);
+    play(*written, {"perseguir juntar", "encuentro ir-tras-ellos", "encuentro pelear"});
+    same_orders(*cards, *written);
+    CHECK(hash_after(*cards, {}) == hash_after(*written, {}));
+}
+
+TEST_CASE("Tarjetas de los encargos: pedir, el «no» con «Mandar» y la lista dan la misma huella que escribir (T5.1, T5.2)") {
+    std::unique_ptr<text::TextGame> cards = make(true);
+    std::ostringstream out;
+    cards->intro(out);
+    // Burnus (43) says no the day after, «No lo veo» (robo.txt).
+    play(*cards, {"encargo 43 explorar monte 3", "dia"});
+    const std::optional<text::TextGame::Card> no = card_of(*cards, text::card_source::kErrandNo);
+    REQUIRE(no.has_value());
+    CHECK(!no->stops);
+    CHECK(no->subject == 43);
+    REQUIRE(no->options.size() == 3);
+    CHECK(no->options[0].is_default);
+    CHECK(no->options[2].command == "mandar 43");  // «Mandarlo», with the prestige to pay it
+    CHECK(no->chips.size() == 1);
+    // «Mandarlo» on the «no» (asking the same errand of someone else would also take the card away).
+    REQUIRE(cards->choose_card(no->key, 3, out));
+    CHECK(!card_of(*cards, text::card_source::kErrandNo).has_value());
+    // T5.1: the card of «encargo <qué> <lugar> <días>», then «Otra persona» and the first of the list.
+    play(*cards, {"encargo explorar monte 3"});
+    std::optional<text::TextGame::Card> ask = card_of(*cards, text::card_source::kErrandAsk);
+    REQUIRE(ask.has_value());
+    REQUIRE(ask->options.size() == 4);
+    CHECK(ask->options[3].is_default);
+    REQUIRE(ask->options[2].opens);
+    REQUIRE(cards->choose_card(ask->key, 3, out));
+    CHECK(!card_of(*cards, text::card_source::kErrandAsk).has_value());
+    const std::optional<text::TextGame::Card> list = card_of(*cards, text::card_source::kErrandList);
+    REQUIRE(list.has_value());
+    REQUIRE(!list->options.empty());
+    const std::string first = list->options[0].command;
+    REQUIRE(!first.empty());
+    // «Volver» goes back to the card before, without an order.
+    std::size_t back = 0;
+    for (std::size_t k = 0; k < list->options.size(); ++k) back = list->options[k].is_default ? k + 1 : back;
+    REQUIRE(back > 0);
+    REQUIRE(cards->choose_card(list->key, back, out));
+    ask = card_of(*cards, text::card_source::kErrandAsk);
+    REQUIRE(ask.has_value());
+    REQUIRE(cards->choose_card(ask->key, 3, out));
+    REQUIRE(cards->choose_card(card_of(*cards, text::card_source::kErrandList)->key, 1, out));
+    CHECK(!card_of(*cards, text::card_source::kErrandList).has_value());
+    CHECK(!card_of(*cards, text::card_source::kErrandAsk).has_value());
+
+    std::unique_ptr<text::TextGame> written = make(false);
+    std::ostringstream sink;
+    written->intro(sink);
+    play(*written, {"encargo 43 explorar monte 3", "dia", "mandar 43", std::string_view(first)});
+    same_orders(*cards, *written);
+    CHECK(hash_after(*cards, {}) == hash_after(*written, {}));
+}
+
+TEST_CASE("Tarjetas: el «no» a un campo, con «Ofrecérselo» en gris si nadie más lo quiere (T5.3)") {
+    text::GameOptions o = card_options(true);
+    o.seed = 23;
+    std::string error;
+    std::unique_ptr<text::TextGame> game = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(game != nullptr, error);
+    std::ostringstream out;
+    game->intro(out);
+    play(*game, {"zona sugerir", "dia"});
+    const std::optional<text::TextGame::Card> field = card_of(*game, text::card_source::kFieldNo);
+    REQUIRE(field.has_value());
+    REQUIRE(field->options.size() == 3);
+    CHECK(field->options[0].is_default);
+    CHECK(!field->options[1].possible);  // seed 23: nobody else wants the fields of the vega
+    CHECK(field->options[1].reason == text::card_reason::kNobodyElse);
+    CHECK(!game->choose_card(field->key, 2, out));
+    CHECK(field->options[2].command == "zona quitar " + std::to_string(field->subject));
+    REQUIRE(game->choose_card(field->key, 3, out));
+    CHECK(game->recorded().back().kind == order_kind::kZoneRemove);
+}
+
+TEST_CASE("Tarjetas: en la víspera las Novedades se pliegan a cinco y el parte entero sigue en «parte» (0098, 65 a)") {
+    std::unique_ptr<text::TextGame> game = make(true);
+    std::ostringstream out;
+    game->intro(out);
+    std::ostringstream eve;
+    game->execute("dia 200", eve);  // 13 April: the theft (a stop)
+    std::ostringstream summer;
+    game->execute("dia 200", summer);  // the eve of the summer assembly
+    const std::string shown = summer.str();
+    const std::size_t news = shown.find("Novedades:\n");
+    REQUIRE(news != std::string::npos);
+    std::size_t lines = 0;
+    for (std::size_t at = shown.find("\n  - ", news); at != std::string::npos && at < shown.find("\n\n", news); at = shown.find("\n  - ", at + 1)) ++lines;
+    CHECK(lines == 5);
+    CHECK(shown.find("(«novedades» las da todas)") != std::string::npos);
+    CHECK(game->last_report().text.find("Novedades:") != std::string::npos);
+    CHECK(text::TextGame::count_words(game->last_report().text) > text::TextGame::count_words(shown));
 }

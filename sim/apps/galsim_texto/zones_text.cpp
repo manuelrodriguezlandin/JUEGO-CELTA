@@ -280,6 +280,26 @@ std::optional<std::uint8_t> TextGame::zone_place(std::string_view word) const {
     return std::nullopt;
 }
 
+// «encargo <qué> <lugar>»: who could go, with the sure «no» in grey (P518); also the long text of the card T5.1.
+void TextGame::show_errand_who(std::uint8_t errand, std::uint8_t place, std::ostream& out) const {
+    const ZonesData& d = zones_->data();
+    out << "Quién podría ir a " << lower_first(d.errands[errand].name) << " (entre paréntesis, quien ya sabes que dirá que no):\n";
+    std::string open;
+    std::string grey;
+    for (const PersonId id : world_.people().living()) {
+        const Person& p = world_.people().all()[id - 1];
+        const std::int64_t age = People::age_years(p, world_.days_elapsed());
+        if (p.home != castro_ || age < d.errands[errand].min_age || age > d.params.errand_max_age) continue;
+        const std::uint8_t no = zones_->foreseen_no(world_, id, errand, place);
+        if (no == kOk) {
+            open += (open.empty() ? "  " : ", ") + name_of(id);
+        } else {
+            grey += "\n  (" + name_of(id) + ": «" + errand_no_words(d, errand, no, p.sex == Sex::Female) + "»)";
+        }
+    }
+    out << (open.empty() ? "  nadie" : open) << grey << "\n";
+}
+
 void TextGame::zone_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out) {
     if (zones_ == nullptr || agenda_ == nullptr || !agenda_->enabled()) {
         out << "En esta partida no hay zonas.\n";
@@ -315,22 +335,27 @@ void TextGame::zone_command(const std::string& command, std::span<const std::str
             }
             const std::optional<std::uint8_t> place = zone_place(words[1]);
             if (errand && place && ((d.errands[*errand].places >> *place) & 1U) != 0) {
-                out << "Quién podría ir a " << lower_first(d.errands[*errand].name) << " (entre paréntesis, quien ya sabes que dirá que no):\n";
-                std::string open;
-                std::string grey;
-                for (const PersonId id : world_.people().living()) {
-                    const Person& p = world_.people().all()[id - 1];
-                    const std::int64_t age = People::age_years(p, world_.days_elapsed());
-                    if (p.home != castro_ || age < d.errands[*errand].min_age || age > d.params.errand_max_age) continue;
-                    const std::uint8_t no = zones_->foreseen_no(world_, id, *errand, *place);
-                    if (no == kOk) {
-                        open += (open.empty() ? "  " : ", ") + name_of(id);
-                    } else {
-                        grey += "\n  (" + name_of(id) + ": «" +
-                                errand_no_words(d, *errand, no, p.sex == Sex::Female) + "»)";
-                    }
+                show_errand_who(*errand, *place, out);
+                return;
+            }
+        }
+        // ADR 0099, third part (T5.1): «encargo <qué> <lugar> <días>», who could go and, in the card view, its card.
+        if (words.size() == 3) {
+            std::optional<std::uint8_t> errand;
+            for (std::size_t e = 0; e < d.errands.size(); ++e) {
+                if (folded(d.errands[e].id) == folded(words[0]) || has_word(d.errands[e].words, folded(words[0]))) {
+                    errand = static_cast<std::uint8_t>(e);
                 }
-                out << (open.empty() ? "  nadie" : open) << grey << "\n";
+            }
+            const std::optional<std::uint8_t> place = zone_place(words[1]);
+            const std::optional<std::int64_t> days = number(words[2]);
+            if (errand && place && days && ((d.errands[*errand].places >> *place) & 1U) != 0) {
+                if (*days < 1 || *days > d.params.max_errand_days) {
+                    out << "Los días van de 1 a " << d.params.max_errand_days << ".\n";
+                    return;
+                }
+                show_errand_who(*errand, *place, out);
+                (void)open_errand_card(*errand, *place, *days, out);
                 return;
             }
         }

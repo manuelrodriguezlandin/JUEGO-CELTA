@@ -1,5 +1,5 @@
 P1658 (Iria, 26-12) y F4 (QA mesa-fuera, segunda vuelta): lo que da la casa que acoge, a quién, y la simiente con la comida.
-opciones: --seed 133 --sin-bodas
+opciones: --seed 133 --sin-bodas --sin-tarjetas
 + La casa de Meiduena les da a Adronus y los suyos lo que puede, pero no les llega hasta la siega.
 + La casa de Acca les da a Albura y los suyos para pasar hasta la siega y la simiente para su primer campo.
 - no les llega para la siega
