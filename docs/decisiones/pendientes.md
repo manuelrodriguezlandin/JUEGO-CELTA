@@ -28,6 +28,51 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ### 70 · respondida el 28-12 («70 a»): ver [0101](0101-dominar-el-castro-antes-de-lo-macro.md)
 
+### 78–82 · Prosperar: cómo hacer las cosas mejor (Roi, 28-12; `diseno/prosperar.md`, con la investigación de Iria `historia/04-hierro-castreno/prosperar-en-el-castro.md`) · **abiertas**
+
+**Contexto.** En 0103 pediste mecánicas para prosperar, con la vista de gestor de *Manor Lords*. Lo histórico (Iria) es que lo que más rendía en un castro era **la tierra, el ganado y el estiércol**: arar con bueyes (de 1,4 a 2 veces más tierra por persona), abonar, rotar con habas (de 400 a 600 kg/ha, de modelo), sembrar mijo de seguro y guardar el grano en la espiga. Casi ninguna cifra es castreña. Mi diseño: prosperar es convencer a una casa de que pruebe una manera mejor, ver lo que gana y que las demás la copien, sin árbol de puntos. Cinco cosas cambian el rumbo o serían licencia: van aquí. Lo de detalle está en P1864–P1884.
+
+**78 · ¿Cómo llega una mejora a las casas?** En *Manor Lords* asignas una familia a un taller o a la yunta y trabaja allí. Con 68 a (la gente decide), eso es mandar.
+- **a) ★ Se ofrece a una casa, que acepta o no, y las demás la copian si la ven funcionar.** Lo común (la rotación del castro, la obra común) va por la asamblea. Mandar sigue existiendo, pero cuesta prestigio y lo mandado rinde un 20 % menos (en la Navarra de 1895, trabajar lo propio iba un 7–35 % más deprisa). *Pro:* respeta 68 a, y la jugada es elegir a quién convencer primero. *Contra:* más lento que asignar; hay que medir que el «no» exista de verdad.
+- **b) Asignar casas a un puesto fijo, como en *Manor Lords*.** *Pro:* directo y rápido. *Contra:* contradice 68 a y da un castro de piezas que obedecen.
+- **c) Solo normas de la asamblea, para todo el castro a la vez.** *Pro:* simple. *Contra:* lento (cuatro asambleas al año) y sin la casa que se atreve primero, que es la historia.
+- Roi: **a**. Es el mismo verbo que los encargos y «ofrecer un campo», y la imitación hace que no tengas que ofrecer lo mismo ocho veces.
+- Iria: _por confirmar_ (si «lo mandado rinde menos» se puede decir así en el códice).
+- Antía: _por confirmar_ (coste de la imitación y de lo mandado ×0,8).
+- Uxía: _por confirmar_ (si en la QA el «no» se nota lo bastante para no ser asignar con otro nombre).
+
+**79 · ¿Forja a tiempo completo?** Iria: el herrero trabajaba a tiempo parcial y seguía con su campo [CONSENSO]; a tiempo completo hacia el 300 a. C. sería licencia.
+- **a) ★ A tiempo parcial:** una persona dedica el 10–40 % de su tiempo a la fragua y las otras casas le pagan con jornadas en su campo o con comida. Da calidad y duración, no más cantidad. *Pro:* tiene base; el dilema de quién aprende y a cambio de qué. *Contra:* menos «industria» que *Manor Lords*.
+- **b) A tiempo completo, como licencia creativa** con su nota en el códice. *Pro:* más parecido a *Manor Lords*. *Contra:* sin base; un castro de 40 no daba de comer a un herrero sin campo.
+- **c) Sin especialistas:** cada casa arregla lo suyo. *Pro:* simple. *Contra:* pierde la calidad según quién hace la herramienta, que pide la visión.
+- Roi: **a**.
+- Iria: _por confirmar_.
+- Antía: _por confirmar_.
+
+**80 · ¿Molino rotatorio en la partida del 300 a. C.?** Ahorra mucho: de 1,5–3 horas de moler al día por casa a 20–45 minutos (×4, de analogía). Pero hacia el 300 a. C. está solo en algunas áreas y se generaliza siglos después [DEBATIDO]. No sirve para la bellota.
+- **a) ★ Como novedad rara:** no está al empezar; lo trae alguien que lo ha visto (quien llega de fuera, o un vecino que lo tiene) y alguien hábil en la piedra lo talla. Va marcado [DEBATIDO] en el códice. *Pro:* respeta las dos posturas y es una buena historia. *Contra:* algunas partidas no lo verán.
+- **b) Desde el año 1, para todos.** *Pro:* el gran ahorro de la casa desde el principio. *Contra:* adelanta lo que se generaliza en los ss. I a. C.–I d. C.: es licencia.
+- **c) Fuera hasta la fase final** (ss. II–I a. C.). *Pro:* lo más prudente. *Contra:* en la partida de Castrolandín no se vería.
+- Roi: **a**.
+- Iria: _por confirmar_ (si la llegada desde un vecino de Cuntis con molinos circulares es defendible sin fecha).
+- Antía: _por confirmar_.
+
+**81 · ¿En qué se nota prosperar a largo plazo?** Con más comida mueren menos y se casan antes, y el castro crece.
+- **a) ★ En las dos cosas:** se come y se guarda mejor, se aguanta el año malo, y el castro crece algo, hasta el techo de la tierra y el monte (después, roturar). *Pro:* es lo realista; crecer pide más tierra y cierra la cadena con el monte. *Contra:* hay que vigilar que todo lo ganado no se vaya solo en gente.
+- **b) Solo en seguridad y riqueza,** con la población como dice la historia (≈ 0 % a largo plazo). *Pro:* el castro se siente más rico. *Contra:* raro, porque más comida y la misma gente no es lo que pasaba.
+- **c) Sobre todo en gente.** *Pro:* se ve crecer. *Contra:* nunca te sientes más rico, solo más grande.
+- Roi: **a**, medido por persona y no por castro (PR2).
+- Iria: _por confirmar_ (crecimiento de un castro que prospera frente a la banda de PE8).
+- Antía: _por confirmar_.
+
+**82 · ¿Las herramientas, cómo?** La visión pide herramientas que se fabrican, con calidad según quién las hace. En 0042 se diseñaron piezas con sitio para la persona (`objetos-e-inventario.md`), pero la primera persona está en pausa (0103).
+- **a) ★ Por casa y en palabras:** «un hacha buena, una hoz mellada, sin azuela», con calidad, desgaste y arreglo, y el hierro del castro como un montón que se gasta. Sin piezas sueltas hasta que vuelva la persona. *Pro:* cumple la visión en la vista de gestor y es barato. *Contra:* no se coge la herramienta con la mano.
+- **b) Piezas con sitio ya** (O1–O2). *Pro:* lo de 0042 entero. *Contra:* caro y casi invisible desde arriba.
+- **c) Sin herramientas:** solo cuenta la habilidad. *Pro:* nada que hacer. *Contra:* deja fuera un punto de la visión.
+- Roi: **a**.
+- Antía: _por confirmar_ (coste del sistema agregado).
+- Xoán: _por confirmar_ (cómo se ve la herramienta mellada desde arriba).
+
 ### 75–77 · Para dominar el castro por dentro (Roi, 28-12; `diseno/dominar-el-castro.md`) · **abiertas**
 
 **Contexto.** Con 0101 vamos a cerrar las mecánicas de dentro del castro una a una, empezando por una primavera de El común en Unreal. Tres cosas que salen en ese camino no las puedo decidir yo: una cambia lo que decidiste en 34a, otra choca entre 71 a y 0101, y la tercera es cómo se entienden los 5 y los 20 minutos de la 72.
@@ -47,6 +92,7 @@ En 71 a dijiste que, después de los pleitos, iban las cuatro propuestas que hoy
 - **b) Se hacen ya, como excepción**, porque las nombraste en 71 a. *Pro:* la asamblea queda entera. *Contra:* es trabajo de entre castros antes de acabar lo de dentro.
 - **c) Se cambian por una versión de dentro:** prestarse la yunta entre casas del castro y ayudarse en la siega (la *roga*, ya diseñada en `construccion.md` §14). *Pro:* es de dentro y tiene base. *Contra:* es mecánica nueva, y hoy la siega va por calendario, así que la *roga* no cambiaría nada sin tocar la siega (P1119).
 - Roi: **a**, y la **c** la estudio cuando el castro de dentro esté dominado.
+- Roi (28-12, tras 0103): sigo con la **a** para Alto do Castro. La parte de la **c** que no toca la siega, prestarse la yunta entre casas del castro jornada por jornada, entra en prosperar (`prosperar.md` §3.1 y §3.9, P1884). La ayuda en la siega sigue esperando, porque la siega va por calendario.
 - Los demás departamentos: _por confirmar_.
 
 **77 · ¿A qué velocidad cuentan los 5 y los 20 minutos de la 72?**
