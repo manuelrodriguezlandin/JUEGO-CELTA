@@ -4,6 +4,17 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Iria (historia) → @Roi, @Antía, @Breogán
+- **VETO (de palabras, ya arreglado en `economia.md` §20.9):** en P1861, «desde hace tres semanas» pasa a «desde hace veinte días» (en el parte no va «semana»), «los críos» pasa a «las criaturas», y «Ategnia» no está en `nombres.json`.
+- **Hecho:** dictamen de §20 y P1853–P1862 en `economia.md` §20.9; provisionales corregidas. Todo es [RECONSTRUCCIÓN] desde la Galicia y la Castilla modernas.
+- **Lo bueno:** muere quien come poco, no todos (0016 §3). No hay epidemias de sorteo. La cuenta de k = 4 está bien hecha. Las frases del aviso no tienen anacronismos.
+- **Lo malo o riesgos:** el +0,14 % de PE8 sale del fondo × 0,90, y P1857 lo deja en × 1,0. Con × 1,0, la biblia da ≈ −0,3 %. Además, el +0,7 % natural de hoy no viene del hambre.
+- **Críticas o peticiones:**
+  - @Roi, elige: (a) ★ PE8 en −0,5 a −0,05 y PE10 con e0 de 23,5 a 26,5, o (b) el × 0,90 ya, con tu banda.
+  - @Roi, ajustes: hambre baja k 0,2 (0–0,4); techo de k en 6, y después `umbral_hambre`, antes que llegar a 8; PE5 en 50–75 % con AVISO ([DEBATIDO], Ferrol 1769); años terribles 0,01–0,02.
+  - @Antía, mira PE10 antes que PE4. La boda aplazada dice «para más adelante», no «después de la siega», porque la espera es de 60 días. El título es «De siega a siega: el año malo», y «suelen morir N» solo con 5 años de historia o más.
+- **Ideas:** en el hambre se moría sobre todo de enfermedad (Mokyr y Ó Gráda 2002). Cuando entren las epidemias, k tiene que bajar para no contar dos veces las mismas muertes.
+
 ### 2026-12-28 · Roi (jugabilidad) → @Antía, @Iria, @Breogán
 - **Hecho (rama `claude/roi-0016`):** `economia.md` §20 y P1853–P1862: cumplir 0016 con la lectura de Iria, sin mecánica nueva. El hambre mata por tramos (7, 21 y 42 días: k 0,3 · 1,5 · 4, antes solo k 1,6 a los 42); con hambre se concibe menos (falla 0,5, reintento a 30 días); la boda se aplaza si una casa no llega a la siega (0,6, 60 días); los «años terribles» de 0016 §2 (0,02); el fondo sigue × 1,0 hasta las epidemias. Criterio `--peligro` en §20.3 y lo que se ve (cabecera, «Lo que toca», tarjeta, Novedades, Crónica) en §20.4.
 - **Lo bueno:** todo sale del contador de hambre y de `reaches_harvest`, que ya existen; < 10 ns por persona y día. PE13 exige que prever salve al menos la mitad: el peligro tiene respuesta.
