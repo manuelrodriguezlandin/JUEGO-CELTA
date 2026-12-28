@@ -82,6 +82,11 @@ bool FLethesGestures::Load(const FString& Path)
 			FString Object;
 			Record->TryGetStringField(TEXT("objeto"), Object);
 			Objects.Add(FName(*Id), Object);
+			double Pace = 0.0;
+			if (Record->TryGetNumberField(TEXT("cm_por_segundo"), Pace) && Pace > 0.0)
+			{
+				Paces.Add(FName(*Id), static_cast<float>(Pace));
+			}
 			int32 MinYears = 0;
 			FString Younger;
 			if (Record->TryGetNumberField(TEXT("edad_minima"), MinYears) && Record->TryGetStringField(TEXT("menor"), Younger))
@@ -109,6 +114,11 @@ bool FLethesGestures::Load(const FString& Path)
 			FRow Row;
 			Row.Gesture = FName(*Gesture);
 			Record->TryGetStringField(TEXT("objeto"), Row.Object);
+			FString Walk;
+			if (Record->TryGetStringField(TEXT("camino"), Walk))
+			{
+				Row.Walk = FName(*Walk);
+			}
 			LethesGestureRules::ReadMap(Record, TEXT("por_franja"), Row.BySlot);
 			LethesGestureRules::ReadMap(Record, TEXT("por_tarea"), Row.ByTask);
 			LethesGestureRules::ReadMap(Record, TEXT("por_sitio"), Row.BySite);
@@ -226,6 +236,18 @@ FString FLethesGestures::ObjectOf(FName Gesture, FName Activity) const
 	}
 	const FString* Object = Objects.Find(Gesture);
 	return Object != nullptr ? *Object : FString();
+}
+
+FName FLethesGestures::WalkOf(FName Activity, float& OutCmPerSecond) const
+{
+	const FRow* Row = ByActivity.Find(Activity);
+	const float* Pace = Row != nullptr ? Paces.Find(Row->Walk) : nullptr;
+	if (Pace == nullptr)
+	{
+		return NAME_None;
+	}
+	OutCmPerSecond = *Pace;
+	return Row->Walk;
 }
 
 FString FLethesGestures::AnimationOf(FName Gesture) const

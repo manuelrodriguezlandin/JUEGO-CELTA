@@ -1457,6 +1457,9 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		Taken.Add(FVector2D(Target.X, Target.Y));
 		Actor->SetFacing(Yaw);
 		Actor->SetGesture(AnimationFor(Gesture, bBench));
+		float WalkPace = 0.0f;
+		const FName Way = NowSlot != nullptr && Cold == 0 && !Actor->IsLed() ? FLethesGestures::Get().WalkOf(NowSlot->ActivityLabel, WalkPace) : FName();
+		Actor->SetWalk(Way.IsNone() ? nullptr : AnimationFor(Way), WalkPace);
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);

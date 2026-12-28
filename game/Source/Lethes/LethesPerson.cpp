@@ -95,9 +95,11 @@ void ALethesPerson::Setup(int32 InPersonId, bool bInMale, int32 AgeYears, const 
 	bMale = bInMale;
 	IdleAnim = Body.Idle;
 	WalkAnim = Body.Walk;
+	OwnWalk = Body.Walk;
 	RunAnim = Body.Run;
 	MeshHeightCm = FMath::Max(Body.MeshHeightCm, 50.0f);
 	WalkAnimCmPerSecond = FMath::Max(Body.WalkAnimCmPerSecond, 50.0f);
+	OwnWalkCmPerSecond = WalkAnimCmPerSecond;
 	// +-4 % around the mean of her sex and age, the same every time for the same person.
 	HeightJitter = static_cast<float>(0.96 + 0.08 * FLethesPlaces::Unit(FLethesPlaces::Mix(static_cast<uint32>(PersonId), 7)));
 	if (Body.Mesh != nullptr)
@@ -142,6 +144,12 @@ void ALethesPerson::Play(UAnimSequence* Animation, float Rate)
 void ALethesPerson::SetGesture(UAnimSequence* Gesture)
 {
 	GestureAnim = Gesture;
+}
+
+void ALethesPerson::SetWalk(UAnimSequence* Walk, float CmPerSecond)
+{
+	WalkAnim = Walk != nullptr ? Walk : OwnWalk.Get();
+	WalkAnimCmPerSecond = Walk != nullptr ? FMath::Max(CmPerSecond, 50.0f) : OwnWalkCmPerSecond;
 }
 
 namespace LethesToolRules

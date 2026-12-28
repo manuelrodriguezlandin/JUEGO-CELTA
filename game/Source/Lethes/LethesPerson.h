@@ -95,6 +95,9 @@ public:
 	// The animation of her task once she is there (U2-U3, the gesture table); null: stand.
 	void SetGesture(UAnimSequence* Gesture);
 
+	// Another walk for her way (the hurried one of the chase) and its pace at scale 1; null: the body's own.
+	void SetWalk(UAnimSequence* Walk, float CmPerSecond);
+
 	// What she carries (a piece of game/Fuentes, docs/tareas-pc.md 3.31): a hand tool by its grip socket in the right
 	// hand, the carrying basket on her back; the other objects stay on the ground (not shown here) and empty, nothing.
 	// OnTheWay: what she carries until she gets there instead (the bundle of wood brought home); empty, Piece all along.
@@ -275,6 +278,8 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> WalkAnim;
+	UPROPERTY(Transient)
+	TObjectPtr<UAnimSequence> OwnWalk; // the walk of her body (WalkAnim is the one in use)
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> RunAnim;
@@ -291,6 +296,7 @@ private:
 	bool bMale = false;
 	float MeshHeightCm = 180.0f;
 	float WalkAnimCmPerSecond = 150.0f;
+	float OwnWalkCmPerSecond = 150.0f;
 	float RunAnimCmPerSecond = 375.0f; // the jog of the pack at scale 1 (by eye)
 	float HeightJitter = 1.0f;
 	float Scale = 1.0f;

@@ -313,7 +313,8 @@
    "actividad": "perseguir",
    "gesto": "estar",
    "objeto": "SM_Herr_Lanza",
-   "nota": "Correr llega con la locomoción de U4; hasta entonces anda."
+   "camino": "andar_palo",
+   "nota": "«camino»: con qué paso anda (un gesto con «cm_por_segundo»), aquí deprisa y con la lanza (Iria, demo-arte.md §2.15). Correr llega con la locomoción de U4."
   },
   {
    "actividad": "rozar",

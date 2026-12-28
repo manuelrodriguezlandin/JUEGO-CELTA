@@ -44,6 +44,9 @@ public:
 	// What she carries for it ("objeto" of the activity, or of its gesture): a piece of game/Fuentes, or empty.
 	FString ObjectOf(FName Gesture, FName Activity) const;
 
+	// How she walks to and at an activity ("camino": a gesture that is a walk, with its "cm_por_segundo"); empty: the plain walk.
+	FName WalkOf(FName Activity, float& OutCmPerSecond) const;
+
 	int32 ActivityCount() const { return ByActivity.Num(); }
 	int32 GestureCount() const { return Animations.Num(); }
 	int32 AnimatedCount() const;
@@ -55,6 +58,7 @@ private:
 	{
 		FName Gesture;
 		FString Object;
+		FName Walk;
 		TMap<FName, FName> BySlot; // "velada" -> "sentarse_fuego"
 		TMap<FName, FName> ByTask; // "mantear" -> "amasar_barro"
 		TMap<FName, FName> BySite; // "robledal_valle" -> "cortar_lena", or a place: "croa" -> "trabajar"
@@ -70,6 +74,7 @@ private:
 	TMap<FName, FRow> ByActivity;
 	TMap<FName, FString> Animations; // by gesture id ("" while it has none)
 	TMap<FName, FString> Objects;    // by gesture id: what she carries
+	TMap<FName, float> Paces;        // by gesture id, only the walks: cm per second at scale 1
 	TMap<FName, FAge> Ages; // by gesture id, only those with "edad_minima"
 	FName InBed;
 	FName AtNight;

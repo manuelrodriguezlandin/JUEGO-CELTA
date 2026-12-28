@@ -50,7 +50,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
 **28-12-2026, noche, segunda (sesión del portátil): la mañana después de una noche fría ya se ve.** Lámina: `docs/capturas/unreal/frio-manana-portatil.jpg`.
-- ✅ **Las 12 pruebas que fallaban, arregladas:** juntados aquí `claude/castro-semana1` (`91e4c3a3`) y `claude/vigilant-euler-9wrezh` (`a9adbb46`). Pasan las 252 (sin las lentas, que no se han repetido) y el editor compila.
+- ✅ **Las 12 pruebas que fallaban, arregladas:** juntados aquí `claude/castro-semana1` (`91e4c3a3`) y `claude/vigilant-euler-9wrezh` (`a9adbb46`). Pasan las 252 y el editor compila.
 - ✅ **El encogido no salía nunca, por tres causas:**
   - Unreal solo sabía de quien pasa «mucho frío» (más de 6 grados de falta) y la Crónica dice «pasan frío» desde 4. Ahora `galsim_person_state` lleva `cold_night` (un byte que estaba reservado; el tamaño no cambia) con la misma regla que la Crónica;
   - la escena usaba el frío de la noche siguiente, no de la que acaba (`FGalSimDawn::SleptCold`);
@@ -58,7 +58,11 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Comprobado:** semilla 42, 31 de diciembre del año 1: las cinco personas que durmieron con frío salen con el gesto. Orden: `primera.ps1 -Portatil -SoloJugar -SinVentana -Pruebas -Recorrido "dias:286+momento:0.0+gesto:3:encogido+salir"`; el registro dice cuántos hay (`con el gesto`, `durmieron con frio`).
 - ✅ **Los votos del corro, vistos** (con `proponer racion b` el día 0): Alluquius, en contra, da la espalda; las otras siete casas dudan y miran de lado. Lámina: `docs/capturas/unreal/votos-corro-portatil.jpg`. El registro apunta cada voto (`voto en el corro`). Duran unos 5 s a ×1 y de lejos cuestan de leer: faltan los gestos propios (Xoán).
 - ✅ **Tras el rato en la puerta llegan a tiempo:** 28 de 28 en su sitio a media mañana del 31 de diciembre (`Lethes DU3:`), sin apariciones a la vista.
-- ❌ **Sin ver aún:** `manos_fuego` (hace falta alguien mojado o con frío que duerma en el abrigo en invierno) y `andar_palo`, que todavía no lo usa nadie.
+- ✅ **La partida que sale tras un robo anda deprisa, inclinada y con la lanza** (`andar_palo`, el gesto que Iria dio por bueno). Lo dice `gestos.json`: «camino» en la actividad `perseguir`, y sirve para cualquier otra; `validar_unreal.py` comprueba que sea un gesto con `cm_por_segundo`. Lámina: `docs/capturas/unreal/partida-sale-portatil.jpg`. Orden: `-Recorrido "dias:24+orden:robo-forzado_7+tarjeta:resto+dias:1+croa:25+momento:0.975+carga:5:lanza"` (hay que dejar que amanezca: tras `dias:N` la gente ya está en su sitio). Falta ver los pies en movimiento: solo hay fotos fijas.
+- **Pendiente del reparto de armas** (Iria, `demo-arte.md` §2.15): hoy todos llevan lanza; faltan el palo de pastor y las jabalinas de algunos.
+- **Visto de paso, sin tocar:** el 15 de abril, lloviendo por la mañana, alguien está en cuclillas al raso y sin manto junto a una cabaña.
+- **Pruebas lentas del núcleo:** las 3 pasan.
+- ❌ **Sin ver aún:** `manos_fuego` (hace falta alguien mojado o con frío que duerma en el abrigo en invierno).
 - **Provisional, para Roi e Iria:** los 7 segundos ante la puerta y el manto a esa hora.
 
 **28-12-2026, noche (sesión del portátil): lo de dentro del castro ya se ve, y la Crónica nueva.** Juntadas aquí, antes de que estén en main, `claude/castro-semana1` (`9b8a52d0`) y `claude/cronica-unreal` (`061af21d`). Las dos compilan en Unreal a la primera. Lámina: `docs/capturas/unreal/castro-dentro-portatil.jpg` (corro, haz de leña, hogar en invierno, «Ir allí»).

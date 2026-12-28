@@ -1045,7 +1045,7 @@ void ALethesHud::Tour(double Now)
 			Rest.Split(TEXT(":"), nullptr, &Gesture);
 			Gesture = TEXT("A_Gesto_") + Gesture;
 		}
-		// carga:4, the first one with a full basket of another house, or carga:4:haz, the bundle of wood, from 4 m, at her side and
+		// carga:4, the first one with a full basket of another house, or carga:4:haz, the bundle of wood, or carga:4:lanza, a spear, from 4 m, at her side and
 		// ahead of her on her way.
 		int32 Loaded = 0;
 		FVector Eye;
@@ -1054,13 +1054,13 @@ void ALethesHud::Tour(double Now)
 		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Loaded == 0; ++It)
 		{
 			if (!Gesture.IsEmpty() ? It->GetGestureName() == Gesture && It->IsInPlace() && !It->IsHidden()
-				: It->GetTool() == (Rest.EndsWith(TEXT(":haz")) ? TEXT("SM_Haz_Lena") : TEXT("SM_Cesto_Espalda_Lleno")))
+				: It->GetTool() == (Rest.EndsWith(TEXT(":haz")) ? TEXT("SM_Haz_Lena") : Rest.EndsWith(TEXT(":lanza")) ? TEXT("SM_Herr_Lanza") : TEXT("SM_Cesto_Espalda_Lleno")))
 			{
 				Loaded = It->GetPersonId();
-				What = Gesture.IsEmpty() ? It->GetTool() : Gesture;
+				What = (Gesture.IsEmpty() ? It->GetTool() : Gesture) + TEXT(", ") + It->GetPlayingName();
 				const FVector Ahead = It->GetActorForwardVector().GetSafeNormal2D();
 				const FVector Beside = It->GetActorRightVector().GetSafeNormal2D();
-				const FVector On = It->GetActorLocation() + Ahead * (Gesture.IsEmpty() ? 150.0 : 60.0);
+				const FVector On = It->GetActorLocation() + Ahead * (!Gesture.IsEmpty() ? 60.0 : It->IsInPlace() ? 0.0 : 380.0);
 				Eye = On + Beside * FMath::Max(Id, 2) * 100.0 + FVector(0.0, 0.0, 170.0);
 				Look = (On + FVector(0.0, 0.0, 100.0) - Eye).Rotation();
 			}

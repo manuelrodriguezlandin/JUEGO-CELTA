@@ -496,6 +496,8 @@ def check_gestures() -> None:
             elif "edad_minima" in next(g for g in table["gestos"] if g.get("id") == gesture["menor"]):
                 problem(f"{where}: el gesto {gesture.get('id')}: su menor {gesture['menor']} también tiene edad mínima")
     for row in table.get("actividades", []):
+        if "camino" in row and not any(g.get("id") == row["camino"] and g.get("cm_por_segundo", 0) > 0 for g in table["gestos"]):
+            problem(f"{where}: {row.get('actividad')}: camino {row['camino']!r} no es un gesto con cm_por_segundo")
         names = [row.get("gesto")] + list(row.get("por_tarea", {}).values()) + list(row.get("por_franja", {}).values())
         names += list(row.get("por_sitio", {}).values())
         for key in row.get("por_sitio", {}):
