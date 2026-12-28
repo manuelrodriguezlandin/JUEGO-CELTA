@@ -552,6 +552,30 @@ typedef struct galsim_head_vote {
 } galsim_head_vote; /* 12 bytes */
 int galsim_world_assembly_day(const galsim_world* world, galsim_head_vote* out, uint32_t capacity, uint32_t* count);
 
+/* ADR 0104 (P1840): the meetings of this evening for a dispute between houses the
+ * player mediated or settled (orders 820 and 824 applied today). `host` heads the
+ * house at whose door they meet (0: in the croa); `house` and `accused` name the
+ * two houses (members, as the core's events name them); who goes is the agenda's
+ * evening («reunirse», galsim_world_slot_house gives the host's house). What is
+ * paid moves the same evening (galsim_world_handovers). Result and arrangement:
+ * GALSIM_PLEA_... A pure read: no state, no hash. Returns how many; writes up to `capacity`. */
+#define GALSIM_PLEA_PENDING 0u   /* a mediation: drawn this evening */
+#define GALSIM_PLEA_PEACE 1u
+#define GALSIM_PLEA_FAILED 2u
+#define GALSIM_PLEA_SETTLED 3u   /* both accept: agreement gesture */
+#define GALSIM_PLEA_REFUSED_A 4u /* the house that complains turns its back */
+#define GALSIM_PLEA_REFUSED_B 5u /* the house pointed at turns its back */
+typedef struct galsim_plea_meeting {
+    uint32_t conflict;
+    uint32_t host;
+    uint32_t house;
+    uint32_t accused;
+    uint8_t what;    /* 0 mediate, 1 settle */
+    uint8_t result;  /* GALSIM_PLEA_... (a mediation's, after the day) */
+    uint8_t reserved[2];
+} galsim_plea_meeting; /* 20 bytes */
+uint32_t galsim_world_plea_meetings(const galsim_world* world, galsim_plea_meeting* out, uint32_t capacity);
+
 /* A crop of the food: the day of the year (0..364) it is sown and reaped, for
  * the state of the fields (docs/tareas-pc.md 3.24). Returns 1 and fills `out`;
  * 0 without the food or for an unknown crop. Its identifier (data/cultivos.json)

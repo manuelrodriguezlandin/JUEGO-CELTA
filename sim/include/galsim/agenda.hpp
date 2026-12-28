@@ -485,6 +485,8 @@ public:
     // mediated or settled today (its household id; in the croa, its own), or kNobody.
     // Derived like wake_of; house_at gives it for the evening (kNobody there in the croa).
     PersonId plea_meet_of(PersonId id) const noexcept;
+    // ADR 0104 (P505): a small child that goes along to that meeting, nobody of its house staying home (kNobody: no).
+    PersonId plea_along_of(PersonId id) const noexcept;
     // Whether `slot` of `id` was left to free choice in the last plan (scratch of
     // plan_today, not saved; the gathering at the door takes it: J1, P1625).
     bool slot_free(PersonId id, std::size_t slot) const noexcept;
@@ -573,6 +575,7 @@ private:
     std::vector<PersonId> wake_;                    // derived, not saved (P1546); index = PersonId - 1
     std::vector<PersonId> birth_visit_;             // derived, not saved (P1548); index = PersonId - 1
     std::vector<PersonId> plea_meet_;               // derived, not saved (ADR 0104); index = PersonId - 1
+    std::vector<PersonId> plea_along_;              // derived, not saved (ADR 0104): the children who go along
     bool households_loaded_ = false;                // household_ came with the save (rebuild_households keeps it)
     void capture_deaths(const World& world, std::int64_t today);
     void rebuild_mourning_houses(const World& world);

@@ -513,7 +513,7 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
             EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (inside ? sight <= 3u : sight < 3u));
             sight += inside ? 0u : 1u;
         }
-        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_ERRAND_LIST);
+        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_PLEA_SETTLE);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_TITLE, 0u, line, TEXT_MAX) > 0u);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u || cards[i].type == GALSIM_CARD_KNOW);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, other, TEXT_MAX) > 0u);

@@ -543,6 +543,8 @@ std::int32_t TextGame::pending_command_spend() const {
             if (const auto refused = zones_->open_refusal(world_, o.target, today)) {
                 total += std::max(0, prestige_->command_price(world_, o.target, refused->reason));
             }
+        } else if (o.kind == order_kind::kSettle && conflicts_ != nullptr) {
+            if (const Conflict* c = conflicts_->get(o.target); c != nullptr) total += conflicts_->settle_price(*c);  // 824 (ADR 0104)
         } else if (o.kind == order_kind::kOpenReserve && food_ != nullptr) {
             total += food_->data().params.reserve_cost;  // 901 (E2d)
         } else if (o.kind == order_kind::kImpose && assembly_ != nullptr) {

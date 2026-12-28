@@ -2085,7 +2085,7 @@
     {
       "id": "pleito_si_no",
       "tipo": "frase",
-      "texto": "se arreglan entre ellos: {palabra}, {desenlace}.",
+      "texto": "lo arreglan ellas.",
       "certeza": "equilibrio",
       "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
     },
@@ -2113,14 +2113,14 @@
     {
       "id": "probable_puede",
       "tipo": "frase",
-      "texto": "puede que",
+      "texto": "quizá",
       "certeza": "equilibrio",
       "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
     },
     {
       "id": "probable_dificil",
       "tipo": "frase",
-      "texto": "difícilmente",
+      "texto": "a lo sumo",
       "certeza": "equilibrio",
       "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
     },
@@ -2225,14 +2225,14 @@
     {
       "id": "zanjar_sin_rango",
       "tipo": "frase",
-      "texto": "hace falta que te sigan (confianza {n}; las casas te dan {m})",
+      "texto": "hace falta «Te siguen» ({n}; te dan {m})",
       "certeza": "equilibrio",
       "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
     },
     {
       "id": "zanjar_sin_prestigio",
       "tipo": "frase",
-      "texto": "te falta prestigio (tienes {n})",
+      "texto": "falta prestigio (tienes {n})",
       "certeza": "equilibrio",
       "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
     },

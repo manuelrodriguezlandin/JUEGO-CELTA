@@ -168,6 +168,10 @@ inline constexpr std::uint8_t kErrandNo = 15;   // T5.2: the «no» to an errand
 inline constexpr std::uint8_t kFieldNo = 16;    // T5.3: the «no» to a field (subject: the zone)
 inline constexpr std::uint8_t kErrandAsk = 17;  // T5.1: whom to ask an errand (subject: errand | place << 4 | days << 10)
 inline constexpr std::uint8_t kErrandList = 18; // T5.1, «Otra persona»: the list (the same subject | page << 16)
+// ADR 0104: the disputes inside (dominar-el-castro.md §3.2; subject: the conflict id).
+inline constexpr std::uint8_t kPlea = 19;        // Mediar · Zanjar · Dejarlo
+inline constexpr std::uint8_t kPleaSide = 20;    // Mediar's step: «¿Das la razón a alguna?»
+inline constexpr std::uint8_t kPleaSettle = 21;  // Zanjar's step: the arrangement
 }  // namespace card_source
 namespace card_icon {
 inline constexpr std::uint8_t kNone = 0;
@@ -501,6 +505,7 @@ public:
     static constexpr std::uint32_t kWarningFight = 102;      // P1448: a revenge announced, one of ours in bed or dead of a fight
     static constexpr std::uint32_t kWarningSite = 103;       // P1480: a house will raise its hut (who: the house)
     static constexpr std::uint32_t kWarningRaid = 104;       // P1532: a party went to their castro (who: the case)
+    static constexpr std::uint32_t kWarningPlea = 105;       // ADR 0104: a grave dispute between houses opened or passed of moment (who: the conflict)
     std::vector<Warning> warnings(bool mountain_only) const;
     // ---- block 5, Una vida (c_game.cpp, bridge_text.cpp): the last view of a slot or
     // of the night, as show_slot and show_night wrote it, with the end of each part
@@ -970,6 +975,22 @@ private:
                          bool first, bool several, bool you, bool night, const std::string& why) const;
     void add_errand_cards(std::vector<Card>& out) const;
     void add_errand_ask_cards(std::vector<Card>& out) const;
+    // ADR 0104 (pleas_text.cpp): the disputes inside, their cards, commands, lines and stops.
+    std::vector<const Conflict*> open_pleas() const;
+    std::string plea_title(const Conflict& c) const;
+    std::string plea_pay(const Conflict& c, bool settled = false) const;
+    std::vector<PersonId> house_members(PersonId member) const;
+    std::string plea_likely(const Conflict& c, const std::array<Fixed, conflict_code::kOutcomes>& w) const;
+    std::string plea_why(const Conflict& c) const;
+    bool plea_new_today(const Conflict& c) const;
+    bool plea_order_pending(std::uint32_t conflict) const;
+    bool plea_stops(const Conflict& c) const;
+    void add_plea_cards(std::vector<Card>& out) const;
+    std::string plea_todo(std::uint64_t& key) const;
+    std::vector<Warning> plea_warnings() const;
+    std::string plea_event_line(const Event& e, const Conflict& c, const World& lived) const;
+    void plea_command(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
+    void plea_test_hook(std::span<const std::string_view> words, std::ostream& out);
     void show_one_card(const Card& c, const Card* fold, std::ostream& out) const;
     // T5.1: «encargo <qué> <lugar> <días>» in the card view opens «¿A quién se lo pides?».
     bool open_errand_card(std::uint8_t errand, std::uint8_t place, std::int64_t days, std::ostream& out);

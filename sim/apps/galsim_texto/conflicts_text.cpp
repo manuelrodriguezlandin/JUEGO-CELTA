@@ -205,6 +205,10 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         return capital(conflict_house(static_cast<PersonId>(e.subject), lived)) + " vuelve a contar para todos.";
     }
     if (e.kind == event_kind::kLeaveWarning) return warning_line(e, *source, lived != nullptr ? *lived : world_);
+    if (e.kind == event_kind::kIntervention) {  // ADR 0104: your word in a dispute between houses
+        const Conflict* plea = source->get(e.subject);
+        return plea != nullptr ? plea_event_line(e, *plea, lived != nullptr ? *lived : world_) : std::string();
+    }
     const Conflict* c = source->get(id);
     if (c == nullptr) return {};
     // Stage 4a (§16.5): the account of a life (P771, P784).
@@ -5010,6 +5014,8 @@ std::string TextGame::asking_words(PersonId id) const {
 // the wounds and the deaths, and what follows (the claim, the stance).
 std::uint8_t TextGame::story_step(std::uint32_t kind, std::uint32_t story) noexcept {
     if ((story & kInsideStory) != 0 && kind == event_kind::kConflictClosed) return 3;  // P1542: the fight, then its wounds
+    if ((story & kInsideStory) != 0 && kind == event_kind::kConflictOpened) return 1;  // ADR 0104: a dispute you spoke in
+    if (kind == event_kind::kIntervention) return 2;
     switch (kind) {
         case event_kind::kCattleTheft: return 1;
         case event_kind::kPenTheft: return 2;
@@ -5031,7 +5037,19 @@ std::uint8_t TextGame::story_step(std::uint32_t kind, std::uint32_t story) noexc
 std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const ConflictSystem* source, const World* lived) const {
     const ConflictSystem* conflicts = source != nullptr ? source : conflicts_;
     const World& world = lived != nullptr ? *lived : world_;
-    if (conflicts == nullptr || !conflicts->defence_on()) return 0;
+    if (conflicts == nullptr) return 0;
+    // ADR 0104: a dispute between houses you mediated or settled is one entry (its opening, your word, how it closed).
+    const auto pleaded = [&](std::uint32_t id) -> std::uint32_t {
+        const Conflict* c = conflicts->get(id);
+        if (c == nullptr || !c->inside()) return 0;
+        const std::span<const PleaAct> acts = conflicts->pleas();
+        return std::any_of(acts.begin(), acts.end(), [&](const PleaAct& a) { return a.conflict == id; }) ? kInsideStory | id : 0;
+    };
+    if (e.kind == event_kind::kIntervention) return pleaded(e.subject);
+    if (!conflicts->defence_on()) {
+        if (e.kind == event_kind::kConflictOpened || e.kind == event_kind::kConflictClosed) return pleaded(conflict_value::id_of(e.value));
+        return 0;
+    }
     const std::span<const TheftCase> cases = conflicts->theft_cases();
     const auto by_conflict = [&](std::uint32_t id) -> std::uint32_t {
         if (id == 0) return 0;
@@ -5099,10 +5117,15 @@ std::uint32_t TextGame::story_of(const Event& e, std::size_t index, const Confli
                 if (it->day == e.day) return it->number;
             }
             return 0;
-        case event_kind::kConflictOpened: return by_conflict(conflict_value::id_of(e.value));
+        case event_kind::kConflictOpened: {
+            const std::uint32_t id = conflict_value::id_of(e.value);
+            if (const std::uint32_t n = by_conflict(id); n != 0) return n;
+            return pleaded(id);
+        }
         case event_kind::kConflictClosed: {
             const std::uint32_t id = conflict_value::id_of(e.value);
             if (const std::uint32_t n = by_conflict(id); n != 0) return n;
+            if (const std::uint32_t n = pleaded(id); n != 0) return n;
             const Conflict* c = conflicts->get(id);
             // P1542: a fight between houses of ours, with its wounds of that day.
             return c != nullptr && c->inside() && conflict_value::outcome_of(e.value) == conflict_code::kFight ? kInsideStory | id : 0;
