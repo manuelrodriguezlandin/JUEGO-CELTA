@@ -477,7 +477,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		bLit = true;
 		// A theft waits at nightfall, not in the dead of the night: a night with no moon would leave nothing to see.
 		const bool bDusk = bNight && Sim->IsHeld();
-		const float SkyShare = Snapshot->bAssemblyDay && Phase == GalSimCastroShow::Evening ? static_cast<float>(GalSimCastroShow::SkyShare(SlotShare)) : SlotShare;
+		const float SkyShare = (Snapshot->bAssemblyDay || Snapshot->Handovers.Num() > 0) && Phase == GalSimCastroShow::Evening ? static_cast<float>(GalSimCastroShow::SkyShare(SlotShare)) : SlotShare;
 		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SkyShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
 	}
 	else if (DayLight->IsTesting())
@@ -1263,6 +1263,14 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FVector2D Door = Centre + Out * (Diameter * 0.5 + 120.0) + FVector2D(FLethesPlaces::Mix(Seed, 7) % 140, FLethesPlaces::Mix(Seed, 8) % 140) - FVector2D(70.0, 70.0);
 		return FVector(Door.X, Door.Y, At.Z);
 	};
+	if (Step == 1)
+	{
+		for (const TPair<int32, FCarry>& One : Carrying)
+		{
+			UE_LOG(LogTemp, Display, TEXT("Lethes: de casa a casa, la persona %d a la puerta de la casa %d (%s%s)"), One.Key, One.Value.DoorHousehold,
+				One.Value.bHeads ? TEXT("ganado") : One.Value.bFetch ? TEXT("va a buscarlo") : TEXT("lo lleva"), HutOf.Contains(One.Value.DoorHousehold) ? TEXT("") : TEXT("; esa casa no duerme en el cerro"));
+		}
+	}
 
 	TSet<int32> Seen;
 	AsleepIn.Reset();

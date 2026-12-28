@@ -49,6 +49,21 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, noche (sesión del portátil): lo de dentro del castro ya se ve, y la Crónica nueva.** Juntadas aquí, antes de que estén en main, `claude/castro-semana1` (`9b8a52d0`) y `claude/cronica-unreal` (`061af21d`). Las dos compilan en Unreal a la primera. Lámina: `docs/capturas/unreal/castro-dentro-portatil.jpg` (corro, haz de leña, hogar en invierno, «Ir allí»).
+- 🔴 **Breogán y Antía, antes de integrar en main: 12 de 252 pruebas del núcleo fallan** con `claude/castro-semana1` (esta mañana pasaban todas; son las mismas 12 antes y después de mi único cambio del texto). La velada de asamblea mueve la historia de las partidas:
+  - huellas por actualizar a propósito: `test_golden` (279, 287, 296), `test_construction` (214), `test_needs` (175), `test_mourning` (402);
+  - **puede ser un fallo de verdad:** `test_mourning` (274 y 276): una casa de duelo va a la croa un día de fiesta, cuando debería quedarse;
+  - historias que hay que volver a buscar: `test_text_lead` (367), `test_text_story` (161), `texto_se_ve_` `charla_robo_casa`, `robo_vida_noche`, `charla_robo_parte`, `robo_hijos_ida` y `dia0_tarjetas`, y `texto_deudas`.
+- ✅ **La asamblea en corro (§3.42):** se formaba en el centro de la croa, entre los postes de las cabañas 1 a 6, con el ganado dentro y ya de noche. Ahora va a un claro (21 m al oeste y 25 al norte del centro; se busca solo), sin ganado, y dura la última luz. Quien habla espera a que estén todos.
+- ✅ **El haz de leña (§3.41):** faltaba quien lo llevara. Quien vuelve del monte lo trae a la espalda y lo suelta al llegar. Las leñeras se leen como leña.
+- ✅ **El préstamo:** comprobado por el registro (Camalus va a la puerta de Burnus y vuelve con el cesto lleno). También con la última luz: antes la vuelta caía a oscuras. **Sin una toma limpia.**
+- ✅ **El frío:** la velada dentro, sentados al hogar nuevo, vista. **Sin ver:** nadie encogido ni con las manos al fuego el 25 de diciembre de la semilla 42; ni los votos del corro (`andar_palo` tampoco se usa aún).
+- ✅ **La Crónica (§3.43):** como la maqueta; se despliega, filtra y lleva al sitio. Arreglado: «Ir allí» salía apagado en un robo si ese día solo se contaba la persecución; ahora la casa robada siempre va en su historia (`join_stories`).
+- **Coste:** 21,3 ms de media por fotograma y 22,0 de p95 con la cámara de arranque.
+- **Provisional, para Roi e Iria:** los días de asamblea y los que algo pasa de casa a casa, la luz del atardecer dura casi toda la velada (`GalSimCastroShow::SkyShare`; el reloj no cambia).
+- **Para Antía:** la fecha y el tiempo de la cabecera se meten bajo «Despensa» cuando llueve («Orballo por la tarde, en la…»). Y en la Crónica, con «Vecinos», queda el título «Día a día» sin nada debajo.
+- **Pasos nuevos de `-Recorrido`:** `corro:<m>`, `carga:<m>` (el cesto lleno) o `carga:<m>:haz`, y `gesto:<m>:<gesto>`. Importar los gestos va aparte: `cabanas.ps1 -Solo Gestos` (junto a otros no los hace).
+
 **28-12-2026, última hora de la tarde (sesión del portátil): el monte ya cambia en la escena.** Era el punto 3 de «Lo peor que queda» de `docs/qa/unreal-jugar.md`. Detalle y órdenes en §3.40; lámina: `docs/capturas/unreal/monte-quema-portatil.jpg`.
 - ✅ **Una quema de verdad, vista entera:** semilla 42, orden «quemar monte» el 19 de marzo del segundo año. El 24 la cuadrilla lo quema y el fuego se mete en el robledal, igual que cuenta la Crónica.
 - ✅ **Lo que vuelve a crecer:** cada trozo tiene las matas del alto de su edad. En marzo del año 1 el monte del castro lleva un año sin trabajo según el núcleo, así que ahora se ve más bajo que antes.
@@ -1546,7 +1561,7 @@ Si las mallas de los árboles no están importadas aún, `-Solo Monte,Arboles` e
 
 **Falta:** las sendas que se cierran, un tejado ardiendo, el humo de las quemas de los vecinos (no llega en la foto) y los árboles y arbustos grandes de un campo, que no vuelven si se abandona. Un campo quemado para abrirlo se ve negro desde el día en que la escena lo descubre, porque el núcleo no da la fecha.
 
-### 3.41 ⏳ Lo que se ve en la escena (arte de la semana 1, 0100 69 a): haz de leña, cesto lleno, testa de la leñera y cinco gestos, por importar en el portátil (Xoán, 28-12-2026; rama `claude/xoan-escenas`)
+### 3.41 ✅ (en el portátil, 28-12; falta ver `encogido`, `manos_fuego` y `andar_palo`) Lo que se ve en la escena (arte de la semana 1, 0100 69 a): haz de leña, cesto lleno, testa de la leñera y cinco gestos, por importar en el portátil (Xoán, 28-12-2026; rama `claude/xoan-escenas`)
 
 **Qué es:** dos piezas nuevas en `game/Fuentes/Objetos/` (`SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno`, tres LOD, con `generador` en el manifiesto), las pilas de leña (`SM_Lena_E1`–`E5`) con la testa en su propio slot **`testa`** (madera clara del corte) y cinco gestos nuevos en `tools/unreal/gestos_crear.py` y `game/Datos/gestos.json`: `hablar_manos` y `escuchar` (la asamblea, P1830), `encogido` y `manos_fuego` (el frío, P1833) y `andar_palo` (la partida del robo). Lámina `docs/capturas/render/escenas-se-ve.png` (Blender, figuras de bloqueo; no es Unreal).
 
@@ -1557,7 +1572,7 @@ Si las mallas de los árboles no están importadas aún, `-Solo Monte,Arboles` e
 
 **Qué mirar:** a 60 m, desde la cámara del gestor, que la leñera se lea como leña (la cara de las testas clara) y no como un bulto de tierra; que el haz no atraviese la cabeza ni la capa (sobresale unos 20 cm por encima); que el paño del cesto no parpadee contra el grano; en `andar_palo`, que los pies no resbalen a ×1 y que el palo quede en la mano; en `manos_fuego`, que las manos queden a un palmo del fuego (el hogar, unos 70 cm delante) y no dentro.
 
-### 3.42 ⏳ Lo de dentro del castro, en la escena: la asamblea en corro, el cesto que va de casa a casa y el frío junto al fuego (semana 1 de `diseno/dominar-el-castro.md`; P1830, P1832, P1833; Antía, 28-12-2026; rama `claude/castro-semana1`)
+### 3.42 ✅ (en el portátil, 28-12; faltan los votos y el frío fuera) Lo de dentro del castro, en la escena: la asamblea en corro, el cesto que va de casa a casa y el frío junto al fuego (semana 1 de `diseno/dominar-el-castro.md`; P1830, P1832, P1833; Antía, 28-12-2026; rama `claude/castro-semana1`)
 
 **Qué es:** tres cosas que el núcleo ya calcula y que ahora se ven.
 - **La asamblea reunida (P1830).** La velada de cada día de asamblea (el siguiente a la fundación y el primero de cada estación), todos los adultos que no tienen una tarea fija se juntan en la croa. Quien está en cama, quien lo cuida, la vigía y la casa de duelo se quedan. Las cabezas de casa forman el corro de dentro y los demás quedan detrás. Habla una cabeza cada vez: da un paso dentro del corro (`hablar_manos`) y vuelve a su sitio, y los demás escuchan (`escuchar`). En el último quinto de la velada, cada cabeza enseña su voto: de acuerdo, mira al centro; si duda, mira de lado; si está en contra, da la espalda al corro. Los gestos propios de acuerdo, duda y rechazo aún no existen (Xoán).
@@ -1583,7 +1598,7 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Gestos
 
 **Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable está en `LethesScene.cpp` (`SyncPeople`, la parte nueva del corro y los cestos) o en `GalSimWorker.cpp` (`PublishHandovers`). La lógica pura sí se prueba en ctest: `GalSimCastroShow.h`, en la prueba `unreal_castro_show`.
 
-### 3.43 ⏳ Por compilar en el portátil: la Crónica nueva (decisión 0102; Antía, 28-12-2026; rama `claude/cronica-unreal`)
+### 3.43 ✅ (en el portátil, 28-12) Por compilar en el portátil: la Crónica nueva (decisión 0102; Antía, 28-12-2026; rama `claude/cronica-unreal`)
 
 **Qué es:** el panel Crónica (R) como en la maqueta de Xoán (`docs/capturas/maqueta/cronica-eco.png`):
 - arriba, **«Lo importante»**: lo grave y la casa que raciona o no llega a la siega, en una caja con su aro; un robo es una sola historia que se despliega (la flecha) con cada paso en su día. Se queda arriba hasta que lo abres o pulsas «Ir allí»; al plegarlo baja a «Día a día»;

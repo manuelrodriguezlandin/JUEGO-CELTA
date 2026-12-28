@@ -96,7 +96,7 @@ namespace GalSimCastroShow
 		return Turn >= Heads ? Heads - 1 : Turn;
 	}
 
-	// P1830: the assembly meets with the last light: the twilight comes slowly while they are gathered, votes and all, and
+	// P1830 and P1832: the assembly meets, and what is lent is carried, with the last light: the twilight comes slowly, votes and all, and
 	// the dark in the last tenth. The share of the evening for the sky (only the light: the clock is the same).
 	constexpr double GatherEnds = 0.9;
 	constexpr double GatherLight = 0.5;

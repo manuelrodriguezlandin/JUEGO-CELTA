@@ -118,6 +118,7 @@ public:
 	double EyesUnder(const FVector2D& Off) const;
 	// At her task (its animation playing), and where her head is then: she may be kneeling or bent.
 	bool HasTask() const { return GestureAnim != nullptr; }
+	FString GetGestureName() const { return GestureAnim != nullptr ? GestureAnim->GetName() : FString(); } // tests
 	bool IsAtTask() const;
 	FVector HeadAt() const;
 	double EyesCm() const; // over her feet

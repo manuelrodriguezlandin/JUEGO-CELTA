@@ -1036,9 +1036,16 @@ void ALethesHud::Tour(double Now)
 			CameraPawn()->LookFrom(Scene->RingGround(FLethesPlaces::Get(GetSim()->GetDataDirectory())), FMath::Max(Id, 3) * 100.0, -42.0);
 		}
 	}
-	else if (Step == TEXT("carga"))
+	else if (Step == TEXT("carga") || Step == TEXT("gesto"))
 	{
-		// carga:4, the first one with a load on her back (the bundle of wood, a basket of another house) from 4 m, at her side and
+		// gesto:3:encogido, the first one on her spot at that gesture, from 3 m.
+		FString Gesture;
+		if (Step == TEXT("gesto"))
+		{
+			Rest.Split(TEXT(":"), nullptr, &Gesture);
+			Gesture = TEXT("A_Gesto_") + Gesture;
+		}
+		// carga:4, the first one with a full basket of another house, or carga:4:haz, the bundle of wood, from 4 m, at her side and
 		// ahead of her on her way.
 		int32 Loaded = 0;
 		FVector Eye;
@@ -1046,13 +1053,14 @@ void ALethesHud::Tour(double Now)
 		FString What;
 		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Loaded == 0; ++It)
 		{
-			if (It->GetTool().StartsWith(TEXT("SM_Haz")) || It->GetTool() == TEXT("SM_Cesto_Espalda_Lleno"))
+			if (!Gesture.IsEmpty() ? It->GetGestureName() == Gesture && It->IsInPlace() && !It->IsHidden()
+				: It->GetTool() == (Rest.EndsWith(TEXT(":haz")) ? TEXT("SM_Haz_Lena") : TEXT("SM_Cesto_Espalda_Lleno")))
 			{
 				Loaded = It->GetPersonId();
-				What = It->GetTool();
+				What = Gesture.IsEmpty() ? It->GetTool() : Gesture;
 				const FVector Ahead = It->GetActorForwardVector().GetSafeNormal2D();
 				const FVector Beside = It->GetActorRightVector().GetSafeNormal2D();
-				const FVector On = It->GetActorLocation() + Ahead * 150.0;
+				const FVector On = It->GetActorLocation() + Ahead * (Gesture.IsEmpty() ? 150.0 : 60.0);
 				Eye = On + Beside * FMath::Max(Id, 2) * 100.0 + FVector(0.0, 0.0, 170.0);
 				Look = (On + FVector(0.0, 0.0, 100.0) - Eye).Rotation();
 			}
