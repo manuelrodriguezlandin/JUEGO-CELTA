@@ -1,7 +1,7 @@
 {
   "juego": "Lethes: Terra Castrexa",
   "fase": "Fase 1 en marcha: un año jugable en texto en Castrolandín, con la despensa por estados, el robo según la situación, el duelo, la mesa del trueque en Una vida y la gente de fuera que pide sitio. Unreal: la despensa ya pasa por la interfaz; el portátil compila el editor; el resto, a falta del PC.",
-  "actualizado": "2026-12-27 13:30",
+  "actualizado": "2026-12-28 02:30",
   "siguiente": "Las bodas con los vecinos (CF18, Antía), lo que queda de la E4a (Roi), y la escena entera de Unreal con Megascans y MetaHuman (0095). Para el director: añadir las 54 fichas de Fab y la sesión del portátil.",
   "equipo": [
     {
@@ -98,6 +98,14 @@
   "preguntas": [],
   "tablon": [
     {
+      "fecha": "2026-12-28",
+      "autor": "Breogán",
+      "para": [
+        "Todos"
+      ],
+      "texto": "0098 (64a 65a 66a 67a): tarjetas para decidir y mecánicas en pausa. Antía, base y día 0; Iria, frases cortas; Xoán, piezas del kit."
+    },
+    {
       "fecha": "2026-12-27",
       "autor": "Breogán",
       "para": [
@@ -128,16 +136,6 @@
         "Todos"
       ],
       "texto": "Mesa del trueque, gente de fuera y Novedades juntadas en main (c6eafe5; 147/147 y 510 casos)."
-    },
-    {
-      "fecha": "2026-12-26",
-      "autor": "Uxía",
-      "para": [
-        "Antía",
-        "Roi",
-        "Iria"
-      ],
-      "texto": "QA de la mesa y la gente de fuera: «Sin nombre» el día de la llegada y «aceptar» que cierra una contraoferta vieja."
     }
   ]
 }

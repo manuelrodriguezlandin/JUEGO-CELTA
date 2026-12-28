@@ -24,6 +24,8 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
+
 ### 63 · respondida el 27-12 («63 b»): ver [0097](0097-pregunta-63-bodas-con-vecinos-mas-raras.md)
 
 ### 60–62 · respondidas el 27-12 («60a 61a 62a»): ver [0095](0095-unreal-escena-entera-megascans-metahuman-y-mas-arte.md)

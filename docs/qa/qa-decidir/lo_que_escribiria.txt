@@ -1,0 +1,21 @@
+proponer techo
+proponer techo b
+meta techo
+sitio vecius llano
+sitio Vecius el llano
+a
+1
+proponer racion b
+votar
+comerciar
+mesa
+hablar Burnus
+llevar Burnus
+soltar
+prestar Burnus
+ayuda sitios
+ayuda robos
+ayuda regalo
+ayuda prestar
+ayuda asamblea
+qué hago

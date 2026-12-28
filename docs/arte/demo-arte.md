@@ -114,6 +114,7 @@ Con otras semillas y con los años cambia: Castrolandín tiene 30–40 personas 
 - **Barba:** de cada 10 hombres adultos, entre 3 y 8 con barba, corta y desigual; algún rasurado mal, con sombra y cortes.
   - Nada de bigote galo con las mejillas rasuradas ni de barba larga trenzada (§2.12).
   - Los jóvenes, sin barba o con barba rala.
+- **Hecho en la nube el 27-12** (rama `claude/xoan-peinados`): los 11 peinados que pide el reparto (`atado_atras` y `coleta`, también con entradas; `mono_bajo`, `recogido_bajo_manto`, `trenza`, `suelto`, `suelto_revuelto`, `suelto_sin_cortar` y `flequillo`), las 4 barbas (`corta_desigual`, `rala`, `rasurado_malo` y `sombra_desigual`) y la cinta de lana, ajustada a cada uno de los 3 peinados que la llevan. Todos en **tarjetas** (no hebras), con 3 LOD y texturas propias (`tools/render/pelo_juego.py` → `game/Fuentes/Personas/Pelo`; lámina `docs/capturas/render/peinados.jpg`). Los pone `tools/unreal/pelo_poner.py` desde `metahuman_gente.py`, tras quitar los de serie, como mallas estáticas pegadas al hueso `head`. Sin probar en Unreal: la talla de la cabeza y el punto de enganche están [SIN VERIFICAR] (`tareas-pc.md` §10.6, pasos 5–8). El pelo de hebras para quien habla de cerca (plano D) queda para después.
 
 ### 2.5 La ropa: de la biblia, nunca la de serie
 
@@ -291,6 +292,87 @@ Lo que pide Xoán, por orden:
 **Fuera de la ropa, para Xoán y sin prisa:** el pelo pintado del maniquí da a todos el mismo flequillo recto, y la biblia pide flequillo como mucho en uno (§2.11, punto 4). Se arregla con los peinados de MetaHuman. Y los niños son el adulto escalado, que es el plan B ya conocido.
 
 **Para el códice:** la entrada «Cómo eran» dirá que las seis prendas son reconstrucción, cada una con el apoyo de su ficha del manifiesto.
+
+### 2.13 Iria, el reparto de las 36 (27-12)
+
+He revisado `game/Fuentes/Personas/reparto.json`, `tools/render/reparto_personas.py`, la lámina `docs/capturas/render/reparto-36.jpg` y lo que decide el aspecto en `tools/unreal/metahuman_gente.py` (la comprobación `check`, `blend`, los dientes, el maquillaje y la piel). Lo he comparado con §2.11, §2.12 y §3 y con `../historia/04-hierro-castreno/indumentaria-y-aspecto.md`.
+
+**Veredicto: vale con cambios. Sin veto sobre los datos.** No hay nada anacrónico en las 36 fichas: ni azul, ni lino, ni oro, ni botones, pantalones o capuchas; cada cuota cumple mis reglas. He corregido yo dos cosas (las estaturas de los jóvenes y cuatro edades) en `reparto_personas.py` y he vuelto a generar el JSON y la lámina. **Mantengo el veto de §2.11, punto 7, para las capturas:** ninguna foto de `metahuman_gente.py` se enseña como «la gente» mientras lleve el pelo o la ropa del preajuste (punto 5).
+
+1. **Estaturas de niñas y niños. Cambiado (media).**
+   - **Qué fallaba:**
+     - las medianas de la OMS siguen de memoria. Desde la nube no se abren `who.int` ni ninguna copia, así que no las he podido cotejar: siguen [SIN VERIFICAR] y van a `tareas-pc.md` §4, punto 32;
+     - el método de Xoán, «OMS × 0,94 y el estirón un año más tarde solo dentro de una ventana», daba saltos. La niña pasaba de 134 cm a los 12 años a 156 a los 15 (22 cm en tres años), y quedaba más alta que la media de las mujeres. El chico de 17 medía 166 y solo un hombre le pasaba. Además, todos dejaban de crecer a los 18.
+   - **Qué he puesto:** el adulto de la biblia (155 y 163 cm) multiplicado por la fracción de la talla adulta que tiene hoy un niño de su «edad de crecimiento». Esa edad va por detrás de la real: 0 años de retraso a los 6, uno a los 10–11 y año y medio en el estirón. El crecimiento termina más tarde que hoy, a los 18 en ellas y a los 20 en ellos. Cada persona lleva ± 3 %. La OMS da solo la forma de la curva, y así un error de memoria en una cifra mueve poco.
+   - **Certeza:** [RECONSTRUCCIÓN]. No hay ni un esqueleto infantil castreño ni del Noroeste prerromano. El retraso es auxología general de poblaciones mal alimentadas (pubertad más tardía, crecimiento más largo) [SIN VERIFICAR en una obra concreta]. La serie más cercana que he encontrado es la de los niños medievales de Leiria (Cardoso y Garcia 2008, *AJPA*, doi:10.1002/ajpa.20910). Según el resumen, el fémur de los niños crece como el de los de Lisboa a principios del s. XX, que eran pobres, y la diferencia solo aparece en la adolescencia. Solo he visto el resumen en el buscador, porque el repositorio está bloqueado: [SIN VERIFICAR], en el mismo punto 32.
+   - **Las cifras que salen ahora:**
+
+     | Edad | Ellas | Ellos |
+     |---|---|---|
+     | 2–4 | 80 (2), 100 (4) | 90 (3) |
+     | 6–9 | 109 (6), 120 (8) | 108 (7), 114 (8), 118 (9) |
+     | 10–13 | 126 (10), 133 (12) | 128 (11), 135 (13) |
+     | 15–17 | 154 (15) | 149 (15), 162 (17) |
+     | 19–23 | 152, 160 | 164, 164 |
+
+     Los chicos se quedan más atrás que ellas porque la biblia separa a los adultos por 8 cm y no por los 13 de hoy. Es coherente con la tabla de parámetros y no lo toco.
+2. **Estaturas y complexión de los adultos. Vale.** De 20 años en adelante, la media es de 153,8 cm en ellas y 162,4 en ellos, con 10 personas de cada sexo y todos dentro de ± 6 cm (biblia: 155 y 163, López-Costas 2021: 789, menos 2 cm). La complexión baja y fibrosa y la espalda cargada desde los 45, en la pose y no en la malla, valen. Los viejos de 58 y 64 años pierden algo de talla al encorvarse, y eso va en la pose.
+3. **Edades de padres e hijos. Cambiado (alta, regla de contenido).** El viejo de la casa B (MH_08) tenía 62 años y su hijo MH_09, 45: habría sido padre a los 17. Tres madres lo eran a los 18 años cumplidos, y eso supone concebir a los 17. El juego solo tiene parejas entre adultos de 18 años o más (`CLAUDE.md` `<contenido>`; `edad_minima_union_*` de `data/demografia.json`).
+   - He subido un año o dos a MH_08 (64), MH_10 (39), MH_17 (36) y MH_28 (30). Ninguno cambia de tramo.
+   - La comprobación de `metahuman_gente.py` pedía 16 años de diferencia. Ahora pide 19 y dice por qué.
+4. **Dientes. Valen.** La tabla cumple §2.12 de la biblia (corregida el 26-12):
+   - dentición mixta de 6 a 12 años;
+   - bordes algo planos de los 14 a los 24;
+   - 0–1 piezas perdidas entre los 25 y los 39, con dos casos de 2, dentro del «3 como mucho»;
+   - de 1 a 4 entre los 40 y los 54, y 8–12 en los viejos;
+   - siempre amarillentos, con sarro y algo de apiñamiento abajo.
+   - **Condición (media):** el guion solo lleva al editor *Worn Down*, *Receding Gums* y *Variation*. El color, el sarro, las piezas que faltan y el apiñamiento se quedan en la ficha hasta que haya material, y mientras tanto MetaHuman los pinta blancos y completos. Hasta entonces, ninguna captura de cerca con la boca abierta se enseña al director.
+5. **Pelo y ropa del preajuste: el veto de §2.11, punto 7 (alta para las capturas).** `metahuman_gente.py` duplica Jelena o Jorge y no quita su pelo, su barba ni su ropa. La prueba del 26-12 dice que el pelo «sale bien» (`tareas-pc.md`, U2b), así que viene puesto.
+   - **Antes de la primera captura que se enseñe:** quitar el pelo, la barba y la ropa del preajuste. Las cejas pueden quedarse si no están perfiladas.
+   - Si la API no deja quitarlos, el registro y el nombre de la foto tienen que decirlo («con pelo de serie: no juzgar»).
+   - La prueba técnica del portátil (que el proyecto abre y crea una persona) puede hacerse así.
+6. **Pelo, barba, cintas, cuchillo, collar, dibujo y ojos. Valen.**
+   - **Pelo:** 30 oscuros, 5 castaño medio y una pelirroja, que no está agrupada en una casa «celta».
+   - **Ojos:** 7 de 36 claros, dentro de §3.1.
+   - **Flequillo:** uno, en un niño de 7.
+   - **Peinados:** ellas con trenza o moño, y las mayores con el pelo bajo el manto.
+   - **Barba:** 6 de 8 hombres de 25 años o más con barba corta y desigual, uno rasurado mal y otro con sombra desigual. De 17 a 24, rala.
+   - **Cintas:** de lana, en 8 de 24 (6 hombres, más entre los jóvenes).
+   - **Cuchillos:** 6 de 12 hombres y 3 de 12 mujeres, primero quien encabeza y las mayores.
+   - **Collar de cuentas:** uno.
+   - **Dibujo:** 5 de 12 mujeres, con las bandas solo abajo, cuadros de poco contraste y una cenefa.
+   - **Ropa:** el sayo, al hombro derecho; el manto, prendido delante y sobre la cabeza desde los 40; la capa y el gorro de piel, en el pastor.
+   - **Niños:** sin fíbula, cuchillo ni cinta, y descalzos.
+   - Lo que he corregido es menor: la nota de MH_09 decía «rasurado con filo de hierro» como un hecho y ahora lleva [SIN VERIFICAR] (biblia §2.12). El subtítulo de la lámina decía «todo es reconstrucción», pero el color del pelo, de los ojos y de la piel está [SIN VERIFICAR].
+7. **Certezas. Valen**, con el texto nuevo de `estatura` en la cabecera. El aire de familia de `blend` (70 % de los padres y 30 % propio) es una buena [RECONSTRUCCIÓN] de arte.
+8. **Para Xoán, sin prisa (baja, no es de historia):** con solo dos preajustes, todas las mujeres sin parientes en el reparto salen de la misma cara con un ± 12 %. Cuantos más preajustes, menos aire de clon. Una casa sin vecinos que se parezcan entre sí es lo que pide la pregunta del director («¿parecen gente de aquí?»).
+
+**Para el códice:** la entrada «Cómo eran» explicará que la estatura de los niños es reconstrucción: la de los adultos de A Lanzada con 2 cm menos, y una curva de crecimiento de hoy retrasada.
+
+### 2.14 Iria, peinados y barbas (27-12)
+
+Lámina `docs/capturas/render/peinados.jpg`, `tools/unreal/pelo_poner.py` (`pieces_for`) y `reparto.json`, frente a §2.4, §2.11–§2.13, §3.1 e `indumentaria-y-aspecto.md` §2.7. **Vale con cambios. Sin veto.** Todo sigue siendo [RECONSTRUCCIÓN] sobre Estrabón III 3, 7 (pelo largo en los dos sexos, atado a la frente para combatir); el color, [SIN VERIFICAR]. `pieces_for` reparte bien: siempre un peinado, la barba solo si el reparto la da y la cinta ajustada al peinado; los niños no llevan cinta.
+
+**Peinados**
+- **Atado atrás y coleta, con y sin entradas: valen.** Se leen como pelo atado para trabajar, no como casquete. Las entradas, solo en los mayores del reparto (MH_01, 49 años; MH_09, 45), como pide §2.4. Cambio (bajo): por delante el pelo sale demasiado peinado hacia atrás, en franjas paralelas; deja salir dos o tres mechones sueltos en las sienes y la nuca.
+- **Moño bajo: vale.** Está en la nuca y no en la coronilla, que es lo que pedía (§2.11: trenza o moño bajo para moler y cocinar). Cambio (bajo): que el moño sea algo menos redondo y apretado, con alguna punta suelta; hoy parece un moño de peluquería.
+- **Recogido bajo el manto: vale con cambios.** La pieza es solo lo que asoma: en el juego **nunca sale sin el manto o el paño encima** (§2.11, §3.6 de la biblia). Si alguna escena la deja sin manto, que use el moño bajo. Las sienes: los mechones grises que salen en abanico por delante de la oreja quedan bien como pelo que escapa, pero son demasiado rígidos y paralelos; hazlos menos y más finos.
+- **Trenza: vale.** Bien de espaldas. Que el arranque no sea tan alto: mejor desde la nuca.
+- **Suelto: vale con cambios (media).** Se ve una raya en medio limpia y recta, y §2.4 pide «nada de raya perfecta». Rómpela: raya torcida o sin raya, con el pelo cayendo a un lado.
+- **Suelto revuelto y sin cortar: valen.** Graso, enredado en las puntas; es lo que pide §2.4.
+- **Flequillo (niño): vale con cambios (media).** El corte de delante es recto y parejo, como de tijera de hoy. Hazlo desigual, con puntas de distinto largo, como pelo cortado a cuchillo o crecido.
+
+**Barbas**
+- **Corta desigual: vale con cambios (baja).** La forma vale (corta, con bigote, sin mejillas afeitadas). Hoy parece estropajo: menos densa en las mejillas altas y más oscura, con el borde irregular.
+- **Rala: vale.** Parches en barbilla y bigote, para los de 17–24 (§3.1, punto 2).
+- **Rasurado malo y sombra desigual: tienen sentido, pero en la piel (media).** Afeitarse en el Hierro es posible: hay navajas en la Europa de la Edad del Hierro, pero no he leído ninguna publicada del Noroeste, así que sigue [SIN VERIFICAR] (§2.12, nota de MH_09). Mantén las dos (una persona cada una), porque dan variedad y son lo que dice §2.4. Pero como tarjetas se leen como manchas o tiña. Pásalas al material de la piel (mapa de sombra de barba con zonas más largas y alguna marca de corte pequeña, sin sangre) y quita las tarjetas. Si en Unreal la piel no lo admite, deja tarjetas muy cortas y más oscuras que el pelo de la cabeza, nunca claras.
+
+**La cinta de lana (las tres)**
+- **Color: vale con cambios (media).** En la lámina la de la coleta sale naranja vivo y la del suelto, rosa. Los colores del reparto están bien (pardo rojizo apagado `#7e4230`, crudo `#b3a68c`, pardo `#6b4f37`…), pero el render los satura. El material debe dar el tono del reparto, mate, sin brillo, con un poco de pelusa de lana. Nada de rojo ni naranja limpios.
+- **Altura: vale.** En la frente, más baja detrás, por encima de las orejas.
+- **Nudo y puntas: vale con cambios (media).** El nudo detrás vale. Las puntas son dos tiras planas, largas hasta los hombros y rectas, como una cinta de kárate o un pañuelo de hoy. Que cuelguen solo unos 5–10 cm, más estrechas, con el extremo deshilachado o con un nudo, y que no sean del todo planas: un cordón o una tira tejida tiene grosor. No tengo paralelo publicado de cómo eran las puntas: [RECONSTRUCCIÓN] sobre la cinta de lana de la biblia (§2.7).
+
+**Para el códice:** «Peinados y barbas: reconstrucción. Estrabón dice que llevaban el pelo largo y que se lo ataban a la frente para combatir; cómo se lo recogían a diario y cómo se afeitaban no lo sabemos.»
 
 ## 3. Iria, el arte del portátil (27-12)
 

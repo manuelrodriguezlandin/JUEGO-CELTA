@@ -19,6 +19,7 @@ void UGalSimSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	DataDirectory = ResolveDataDirectory();
+	bCardsRunAlone = FParse::Param(FCommandLine::Get(), TEXT("LethesSinParar"));
 	if (SecondsPerDayBySpeed.Num() < 3)
 	{
 		SecondsPerDayBySpeed = {120.0f, 15.0f, 3.0f}; // P191, P1318
@@ -174,6 +175,7 @@ void UGalSimSubsystem::StopSimulation()
 	}
 	Snapshot.Reset();
 	Accumulator = 0.0;
+	bHeldByCard = false;
 }
 
 bool UGalSimSubsystem::IsRunning() const
@@ -232,6 +234,7 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			bLed = bLedNow;
 		}
 		Snapshot = Latest;
+		bHeldByCard = Snapshot->Cards.bStops && !bCardsRunAlone && !bLifeMode && !bLed;
 		if (bNewDay)
 		{
 			OnDayAdvanced.Broadcast(Snapshot->Date.DaysElapsed);
@@ -256,9 +259,9 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 		return;
 	}
 	// Block 5: in Una vida the player's commands move the time, not the clock.
-	if (!Snapshot.IsValid() || IsLife() || bPaused || Speed <= 0.0f || SecondsPerDay <= 0.0f)
+	if (!Snapshot.IsValid() || IsLife() || bPaused || bHeldByCard || Speed <= 0.0f || SecondsPerDay <= 0.0f)
 	{
-		return;
+		return; // a card that stops the time holds the clock where it is (ADR 0099)
 	}
 
 	// The game clock: ask the core for whole days, never more than MaxDaysAhead
@@ -346,7 +349,7 @@ bool UGalSimSubsystem::GetPhaseWindow(int32& OutPhase, double& OutSecondsIn, dou
 	OutPhase = 0;
 	OutSecondsIn = 0.0;
 	OutSecondsLeft = 0.0;
-	if (!Snapshot.IsValid() || IsLife() || bPaused || SpeedMode == EGalSimSpeed::UntilWarning || Speed <= 0.0f ||
+	if (!Snapshot.IsValid() || IsLife() || bPaused || bHeldByCard || SpeedMode == EGalSimSpeed::UntilWarning || Speed <= 0.0f ||
 		SecondsPerDay <= 0.0f)
 	{
 		return false;
@@ -477,6 +480,19 @@ void UGalSimSubsystem::WatchLarder(const FGalSimLarderWatch& Watch)
 FGalSimLarderView UGalSimSubsystem::GetLarderView() const
 {
 	return Snapshot.IsValid() ? Snapshot->LarderView : FGalSimLarderView();
+}
+
+FGalSimCardsView UGalSimSubsystem::GetCards() const
+{
+	return Snapshot.IsValid() ? Snapshot->Cards : FGalSimCardsView();
+}
+
+void UGalSimSubsystem::ChooseCard(int64 Key, int32 Option)
+{
+	if (Worker != nullptr)
+	{
+		Worker->QueueChoice(Key, Option);
+	}
 }
 
 FGalSimSitesView UGalSimSubsystem::GetSites() const

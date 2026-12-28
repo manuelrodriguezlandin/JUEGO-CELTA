@@ -47,6 +47,9 @@ What the cloud can check before the first build on the PC:
 - the Fab mounting (decision 0095): game/Fuentes/Fab/montaje.json against fichas.json, the bake and the hut slots
   (tools/unreal/fab_montar.py check and self_test), and cabanas.ps1 -Solo Fab chained to terreno.ps1;
 - the cast of the 36 MetaHumans (game/Fuentes/Personas/reparto.json) against Iria's rules (metahuman_gente.check);
+- our own hair (demo-arte 2.4): every hairstyle, beard and band that a person of the cast wears
+  (tools/unreal/pelo_poner.pieces_for) has its three LOD FBX in game/Fuentes/Personas/Pelo, within the budget, and
+  the textures; metahuman_gente.py puts them on (pelo_poner.put_on) and cabanas.ps1 -Solo Peinados imports them;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -755,6 +758,25 @@ def check_people() -> None:
         problem("game/Fuentes/Personas/reparto.json: " + text)
 
 
+def check_hair() -> None:
+    """Our own hairstyles, beards and bands (tools/render/pelo_juego.py -> tools/unreal/pelo_poner.py)."""
+    reparto = GAME / "Fuentes" / "Personas" / "reparto.json"
+    manifest = GAME / "Fuentes" / "Personas" / "Pelo" / "manifiesto.json"
+    if not reparto.is_file():
+        return
+    if not manifest.is_file():
+        problem(f"falta {manifest.relative_to(ROOT)}: los peinados propios del reparto (tools/render/pelo_juego.py)")
+        return
+    sys.path.insert(0, str(TOOLS_UNREAL))
+    import pelo_poner  # noqa: PLC0415 - plain Python, shared with the editor
+    for text in pelo_poner.check(load_json(reparto), load_json(manifest)):
+        problem(f"{manifest.relative_to(ROOT)}: {text}")
+    if "pelo_poner.put_on(" not in (TOOLS_UNREAL / "metahuman_gente.py").read_text(encoding="utf-8"):
+        problem("tools/unreal/metahuman_gente.py: debe poner el pelo propio tras quitar el de serie (pelo_poner.put_on)")
+    if '"Pelo"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
+        problem("tools/unreal/cabanas_importar.py: falta -Solo Peinados (pelo_poner.make)")
+
+
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
 
 
@@ -883,9 +905,9 @@ UI_COLOR_ROW = re.compile(r'\{TEXT\("(\w+)"\), 0x([0-9a-f]{6})\},')
 UI_FAMILY_ROW = re.compile(r'\{TEXT\("(boton_\w+)"\), 0x([0-9a-f]{6}), 0x([0-9a-f]{6}), (\d+), (-?\d+), (-?\d+)\},')
 UI_PIECE_PREFIXES = ("ic_", "ob_", "semaforo_", "aviso_", "panel_", "cristal_", "rueda_", "ficha_", "medidor_", "barra_",
                      "sogueado_", "pestana_", "mascara_", "granulado_", "papel_", "marco_", "sombra_", "sello_",
-                     "casilla_")
+                     "casilla_", "tarjeta_", "cola_", "toca_", "resalta_", "porque_")
 UI_SOURCES = ("LethesUi.cpp", "LethesHudWidget.cpp", "LethesLifeWidget.cpp", "LethesHud.cpp",
-              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp")
+              "LethesSitesWidget.cpp", "LethesZonesWidget.cpp", "LethesCardWidget.cpp")
 UI_LABELS = GAME / "Datos" / "interfaz.json"
 UI_WHEEL_ACTIONS = {"seguir", "hablar", "otra", "subir", "llevas", "dormir", "ir"}
 
@@ -907,10 +929,14 @@ def check_ui_code() -> None:
     for name, w, h, draw, left, top, right, bottom in UI_PIECE_ROW.findall(text):
         table[name] = (int(w), int(h), draw, [int(left), int(top), int(right), int(bottom)])
     want_draw = {"imagen": "Image", "caja": "Box", "borde": "Border"}
+    pending = []  # pieces of the kit marked «pendiente_cpp» (the decision card, 0098) not yet in the tables
     for name, piece in pieces.items():
         row = table.get(name)
         if row is None:
-            problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
+            if piece.get("pendiente_cpp"):
+                pending.append(name)
+            else:
+                problem(f"LethesUi.cpp: falta la pieza {name} del manifiesto de la interfaz en la tabla Pieces")
             continue
         draw = piece.get("dibujo")
         expect = ("TileBoth" if name == "papel_grano" or piece.get("mosaico") == "ambos" else "TileX") if draw == "mosaico" else want_draw.get(draw)
@@ -932,11 +958,18 @@ def check_ui_code() -> None:
     for family, states in families.items():
         normal, off, pressed = states.get("normal", {}), states.get("apagado", {}), states.get("pulsado", {})
         on_color = (normal.get("color_texto") or normal.get("color_icono") or "").lstrip("#")
-        off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#")
+        # A family without «apagado» (boton_como) is never off: its row gives the colour on twice.
+        off_color = (off.get("color_texto") or off.get("color_icono") or "").lstrip("#") or on_color
         shift = pressed.get("desplazar_texto") or [0, 0]
         want = (on_color, off_color, str(normal.get("relleno") or 0), str(shift[0]), str(shift[1]))
+        if family not in rows and all(p.get("pendiente_cpp") for p in states.values()):
+            pending.append(family)
+            continue
         if rows.get(family) != want:
             problem(f"LethesUi.cpp: la familia {family} de ButtonFamilies no es la del manifiesto {want}")
+    if pending:
+        notes.append(f"LethesUi.cpp: {len(pending)} piezas o familias del kit aún sin fila (pendiente_cpp, tarjetas 0098; "
+                     f"filas en docs/arte/tarjetas-unreal.md §7): {', '.join(sorted(pending)[:6])}…")
     importer = (TOOLS_UNREAL / "interfaz_importar.py").read_text(encoding="utf-8")
     font_files = re.search(r"FONT_FILES = \(([^)]*)\)", importer)
     faces = re.search(r"FontFaces\[\] = \{([^}]*)\}", text)
@@ -958,7 +991,7 @@ def check_ui_code() -> None:
         source = path.read_text(encoding="utf-8")
         for literal in re.findall(r'TEXT\("([\w-]+)"\)', source):
             if literal.startswith(UI_PIECE_PREFIXES) and literal not in table and literal not in families and \
-                    literal not in doc.get("paleta", {}):
+                    literal not in doc.get("paleta", {}) and literal not in labels:  # «tarjeta_parado» is a label
                 problem(f"{name}: la pieza {literal} no está en el kit (LethesUi.cpp, manifiesto de la interfaz)")
         asked.update(re.findall(r'Label(?:String)?\(TEXT\("([\w-]+)"\)\)', source))
         # Labels named through a helper: Button(<family>, <label>...), Item(<label>...), and the lists of keys.
@@ -1057,6 +1090,7 @@ def main() -> int:
     check_terrain()
     check_fab()
     check_people()
+    check_hair()
 
     modules = build_cs_files()
     for target in (GAME / "Source").glob("*.Target.cs"):

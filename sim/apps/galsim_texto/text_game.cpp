@@ -397,8 +397,14 @@ std::unique_ptr<TextGame> TextGame::create(const GameOptions& options, std::stri
         error = causes.error;
         return nullptr;
     }
+    CardDataLoadResult card_words = load_card_data(options.data_dir + "/tarjetas.json");
+    if (!card_words) {
+        error = card_words.error;
+        return nullptr;
+    }
     std::unique_ptr<TextGame> game(new TextGame(options, std::move(setup)));
     game->causes_ = std::move(causes.table);
+    game->card_data_ = std::move(card_words.data);
     return game;
 }
 
@@ -637,6 +643,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         error = "no puedo leer los datos del juego: " + causes.error;
         return nullptr;
     }
+    CardDataLoadResult card_words = load_card_data(options.data_dir + "/tarjetas.json");
+    if (!card_words) {
+        error = "no puedo leer los datos del juego: " + card_words.error;
+        return nullptr;
+    }
 
     FoundingSetup setup;
     setup.world.emplace(std::move(world));
@@ -664,6 +675,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
     game->from_save_ = true;  // no opening for a loaded game (P1550)
     game->causes_ = std::move(causes.table);
+    game->card_data_ = std::move(card_words.data);
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
@@ -1069,6 +1081,16 @@ void TextGame::intro(std::ostream& out) {
     if (options_.details) {
         out << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_) << " el "
             << castro_ << ".\n";
+    }
+    // ADR 0099 (decision 0098, 65a): the card view opens with «Lo que toca» and the queue of cards,
+    // the report written (for «parte», «novedades» and the interface) but folded.
+    if (options_.cards && !vida() && !cards().empty()) {
+        std::ostringstream folded;
+        report(folded);
+        const std::string& text = last_report_.text;
+        out << text.substr(0, last_report_.ends[static_cast<std::size_t>(ReportPart::kHeader)]);
+        show_card_queue(out, true);
+        return;
     }
     out << "Escribe «ayuda» para ver qué puedes hacer.\n";
     if (vida()) {
@@ -1977,6 +1999,7 @@ void TextGame::report(std::ostream& final_out) {
         // P1297: what is never cut (the war, the deaths of the castro) is the grave block.
         const std::uint8_t block = keep_line[i] != 0 ? std::uint8_t{1} : info[i].block;
         news.push_back(NewsLine{line_day[i], std::move(lines[i]), true, block == 1, block, info[i].who, info[i].house, 1, {}, story[i], step[i], child_line[i] != 0, same[i]});
+        news.back().lead = info[i].group == news_group::kWedding;  // P1798
     }
     join_news(news, info);  // P1298
     // P1451: the lines of one theft go together, in the highest block of theirs, by date.
@@ -2000,6 +2023,7 @@ void TextGame::report(std::ostream& final_out) {
     // P1297: by block, and inside each by day (the order the events came in).
     std::stable_sort(news.begin(), news.end(), [&](const NewsLine& a, const NewsLine& b) {
         if (a.block != b.block) return a.block < b.block;
+        if (a.lead != b.lead) return a.lead;  // P1798: the weddings first in their block
         if (key_day(a) != key_day(b)) return key_day(a) < key_day(b);
         if (a.story != b.story) return a.story < b.story;
         if (a.day != b.day) return a.day < b.day;
@@ -2300,16 +2324,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
         if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
-        out << "  " << p.id << " · " << p.name << "\n";
-        for (const ProposalOption& o : p.options) {
-            out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
-        }
-        if (p.kind == order_kind::kWinteringStock) {
-            // P745: what the herd is like and what each option brings.
-            if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
-        }
-        if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
-        if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
+        out << proposal_menu_text(p, day);
     }
     show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
@@ -2322,6 +2337,22 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     if (queued > 0) out << "\n";
     out << "  Escribe «sondear <propuesta> <letra>» para ver qué piensa cada casa, y «proponer <propuesta> <letra>»\n"
            "  (o «proponer <propuesta> <letra> insistir») para llevarla. «seguir» celebra la asamblea.\n";
+}
+
+// One proposal of the menu (ADR 0099: also the «¿Por qué?» of its card).
+std::string TextGame::proposal_menu_text(const Proposal& p, std::int64_t day) const {
+    std::ostringstream out;
+    out << "  " << p.id << " · " << p.name << "\n";
+    for (const ProposalOption& o : p.options) {
+        out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
+    }
+    if (p.kind == order_kind::kWinteringStock) {
+        // P745: what the herd is like and what each option brings.
+        if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
+    }
+    if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
+    if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
+    return std::move(out).str();
 }
 
 // What a house lets the player know at a probe (P99): with trust "bastante"
@@ -3962,6 +3993,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
         command != "salir") {
         return execute_person(command, rest, out);
     }
+    // ADR 0099: the decision cards («1»…«9», «porque», «detalle», «tarjetas», «tarjeta <clave> <n.º>»).
+    if ((command.size() == 1 && command[0] >= '1' && command[0] <= '9') || command == "porque" || command == "detalle" ||
+        command == "tarjetas" || command == "tarjeta") {
+        card_command(command, rest, out);
+        return true;
+    }
     if (command == "llevar") {
         take_person(rest, out);
         return true;
@@ -4000,6 +4037,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
+               "  tarjetas       lo que hay que decidir ahora, una tarjeta cada vez; «1», «2»… eligen en la abierta y\n"
+               "                 «porque» da su texto entero (ADR 0099)\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
                "                 frena antes si el fuego de una quema se escapa, la víspera de una quema de lo común con viento\n"
                "                 o la noche de un robo\n"
@@ -4234,6 +4273,10 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "robo-forzado" && options_.details) {
         theft_test_hook(rest, out);
+        return true;
+    }
+    if (command == "boda-forzada" && options_.details) {
+        wedding_test_hook(rest, out);
         return true;
     }
     if ((command == "cerrar-campo" || command == "fuego") && options_.details) {

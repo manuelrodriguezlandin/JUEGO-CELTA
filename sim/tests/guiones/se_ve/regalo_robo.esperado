@@ -1,0 +1,5 @@
+QA regalo P1790 (Iria): «Y eso que les llevasteis un regalo.» en la línea que nombra a los que robaron (la reclamación), una vez por robo; con un conflicto abierto con ellos, el lazo no ata y se dice.
+opciones: --pruebas
+1 La casa de Vecius reclama a los de abajo las dos cabras que se llevaron. Y eso que les llevasteis un regalo.
++ Los de abajo: os habláis. El regalo no os ata mientras siga lo del robo a la casa de Vecius.
+- no os robarán

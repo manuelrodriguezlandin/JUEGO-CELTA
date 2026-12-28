@@ -63,6 +63,7 @@ galsim::text::GameOptions options_for(uint64_t seed, uint32_t flags, const char*
     options.founding.arrivals = (flags & GALSIM_GAME_ARRIVALS) != 0U;
     options.founding.neighbour_weddings = (flags & GALSIM_GAME_WEDDINGS) != 0U;
     options.details = (flags & GALSIM_GAME_TEST) != 0U;
+    options.cards = (flags & GALSIM_GAME_CARDS) != 0U;  // ADR 0099: galsim_texto's card view
     options.founding.mode = (flags & GALSIM_GAME_LIFE) != 0U ? galsim::play_mode::kLife : galsim::play_mode::kCommon;
     return options;
 }
@@ -1023,3 +1024,93 @@ size_t galsim_game_view_line(const galsim_game* game, uint32_t part, uint32_t in
 }
 
 }  // extern "C"
+
+// ---- the decision cards (ADR 0099): views of TextGame::cards, and the choice through the text.
+
+namespace {
+
+std::string_view without_newline(std::string_view text) {
+    while (!text.empty() && text.back() == '\n') text.remove_suffix(1);
+    return text;
+}
+
+}  // namespace
+
+uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<TextGame::Card> cards = game->game->cards();
+    for (std::size_t i = 0; out != nullptr && i < cards.size() && i < capacity; ++i) {
+        const TextGame::Card& c = cards[i];
+        galsim_card card;
+        std::memset(&card, 0, sizeof card);
+        card.key = c.key;
+        card.subject = c.subject;
+        card.source = c.source;
+        card.type = c.type;
+        card.flags = static_cast<uint8_t>((c.stops ? GALSIM_CARD_STOPS : 0U) | (i < 3 ? GALSIM_CARD_SHOWN : 0U));
+        card.options = static_cast<uint8_t>(std::min<std::size_t>(c.options.size(), GALSIM_CARD_OPTIONS));
+        card.chips = static_cast<uint8_t>(std::min<std::size_t>(c.chips.size(), GALSIM_CARD_CHIPS));
+        for (std::size_t k = 0; k < card.chips; ++k) card.chip_icon[k] = c.chips[k].icon;
+        for (std::size_t k = 0; k < card.options; ++k) {
+            const TextGame::CardOption& o = c.options[k];
+            card.option[k].flags = static_cast<uint8_t>((o.is_default ? GALSIM_OPTION_DEFAULT : 0U) |
+                                                        (o.possible ? GALSIM_OPTION_POSSIBLE : 0U) | (o.opens ? GALSIM_OPTION_OPENS : 0U));
+            card.option[k].reason = o.reason;
+        }
+        out[i] = card;
+    }
+    return static_cast<uint32_t>(cards.size());
+}
+
+size_t galsim_game_card_text(const galsim_game* game, uint64_t key, uint32_t what, uint32_t index, char* out, size_t capacity) {
+    if (game == nullptr) return 0;
+    const TextGame& t = *game->game;
+    if (what == GALSIM_CARD_TEXT_LABEL) {
+        static constexpr std::uint8_t kLabels[] = {galsim::card_phrase::kIfNot, galsim::card_phrase::kDefault, galsim::card_phrase::kWhy,
+                                                   galsim::card_phrase::kStops, galsim::card_phrase::kRuns,    galsim::card_phrase::kTodo,
+                                                   galsim::card_phrase::kCannot, galsim::card_phrase::kQueueMore};
+        if (index >= std::size(kLabels) || t.card_data() == nullptr) return 0;
+        return copy_text(t.card_data()->phrase(kLabels[index]), out, capacity);
+    }
+    if (what == GALSIM_CARD_TEXT_TODO) {
+        const std::vector<TextGame::TodoItem> items = t.todo();
+        return index < items.size() ? copy_text(items[index].text, out, capacity) : 0;
+    }
+    const std::vector<TextGame::Card> cards = t.cards();
+    const auto it = std::find_if(cards.begin(), cards.end(), [&](const TextGame::Card& c) { return c.key == key; });
+    if (it == cards.end()) return 0;
+    const TextGame::Card& c = *it;
+    switch (what) {
+        case GALSIM_CARD_TEXT_TITLE: return copy_text(c.title, out, capacity);
+        case GALSIM_CARD_TEXT_SITUATION: return copy_text(c.situation, out, capacity);
+        case GALSIM_CARD_TEXT_CHIP: return index < c.chips.size() ? copy_text(c.chips[index].text, out, capacity) : 0;
+        case GALSIM_CARD_TEXT_VERB: return index < c.options.size() ? copy_text(c.options[index].verb, out, capacity) : 0;
+        case GALSIM_CARD_TEXT_THEN: return index < c.options.size() ? copy_text(c.options[index].then, out, capacity) : 0;
+        case GALSIM_CARD_TEXT_WHY_NOT: return index < c.options.size() ? copy_text(c.options[index].why_not, out, capacity) : 0;
+        case GALSIM_CARD_TEXT_IF_NOT: return copy_text(c.if_not, out, capacity);
+        case GALSIM_CARD_TEXT_WHY: return copy_text(without_newline(c.why), out, capacity);
+        default: return 0;
+    }
+}
+
+uint32_t galsim_game_todo(const galsim_game* game, galsim_todo* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<TextGame::TodoItem> items = game->game->todo();
+    for (std::size_t i = 0; out != nullptr && i < items.size() && i < capacity; ++i) {
+        galsim_todo item;
+        std::memset(&item, 0, sizeof item);
+        item.card = items[i].card;
+        item.icon = items[i].icon;
+        out[i] = item;
+    }
+    return static_cast<uint32_t>(items.size());
+}
+
+int galsim_game_choose(galsim_game* game, uint64_t key, uint32_t option) {
+    if (game == nullptr) return -1;
+    if (option >= GALSIM_CARD_OPTIONS) return 0;
+    // The text's own command for a card of the queue: the same path as typing it (galsim_game_execute).
+    const std::string line = "tarjeta " + std::to_string(key) + " " + std::to_string(option + 1U);
+    galsim_game_execute(game, line.c_str());
+    return game->game->last_choice_ok() ? 1 : 0;
+}

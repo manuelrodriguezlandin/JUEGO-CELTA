@@ -1,7 +1,7 @@
 {
  "descripcion": "Las 36 personas MetaHuman de Castrolandín (demo-arte.md §2.1–§2.4, con los cambios de Iria de §2.11 y §3.1). Lo escribe tools/render/reparto_personas.py (no editar a mano); lo lee tools/unreal/metahuman_gente.py, que crea cada persona en el PC. Cada persona del núcleo toma la ficha más cercana por sexo y edad, con su casa de desempate (regla para Antía). Las criaturas de pecho no son MetaHuman (paño en brazos). Nada de la biblioteca de MetaHuman (ropa, peinados, cejas perfiladas, maquillaje) sin pasar por Iria: veto (§2.11, 7).",
  "certeza": {
-  "estatura": "[RECONSTRUCCIÓN] adultos 155 y 163 cm ± 6 (biblia, tabla de parámetros); niños, mediana OMS × 0,94 con el estirón un año más tarde (Iria §2.11, 1): las medianas de la OMS van de memoria, [SIN VERIFICAR] hasta cotejarlas",
+  "estatura": "[RECONSTRUCCIÓN] adultos 155 y 163 cm ± 6 (biblia, tabla de parámetros: A Lanzada menos 2 cm, López-Costas 2021: 789). Niños y jóvenes: el adulto de la biblia por la fracción de la talla adulta que tiene hoy un niño de su «edad de crecimiento», que va retrasada (0 a los 6 años, 1 a los 10–11, 1,5 en el estirón) y termina más tarde (18 ellas, 20 ellos), ± 3 % (Iria, demo-arte §2.13). La forma de la curva sale de las medianas de la OMS (2006 y 2007), [SIN VERIFICAR] las cifras hasta cotejarlas con sus tablas (tareas-pc §4); el retraso, [RECONSTRUCCIÓN] por auxología general, sin una serie infantil castreña ni del Noroeste",
   "complexion": "[RECONSTRUCCIÓN] (indumentaria §2.1 y §2.12)",
   "piel": "pigmentación [SIN VERIFICAR] (biblia §2.7); el curtido a parches, [RECONSTRUCCIÓN]",
   "ojos": "[SIN VERIFICAR]: mayoría pardos, algunos avellana, grises o azules (Iria §3.1)",
@@ -409,7 +409,7 @@
     "MH_01",
     "MH_02"
    ],
-   "estatura_cm": 139,
+   "estatura_cm": 135,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado",
    "postura": "",
@@ -476,7 +476,7 @@
     "MH_01",
     "MH_02"
    ],
-   "estatura_cm": 121,
+   "estatura_cm": 120,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -537,7 +537,7 @@
    "id": "MH_08",
    "casa": "B",
    "sexo": "M",
-   "edad": 62,
+   "edad": 64,
    "tramo": "viejos",
    "padres": [],
    "estatura_cm": 164,
@@ -548,9 +548,9 @@
     "tono": 1,
     "color": "#a87856",
     "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
-    "arrugas": 0.9,
-    "canas": 0.96,
-    "manchas": 0.91,
+    "arrugas": 0.95,
+    "canas": 1.0,
+    "manchas": 0.97,
     "ojos_enrojecidos": true,
     "marcas": ""
    },
@@ -671,13 +671,13 @@
    "fibula": true,
    "cuchillo": false,
    "collar_cuentas": false,
-   "nota": "rasurado con filo de hierro, con cortes y sombra desigual"
+   "nota": "rasurado mal, con cortes y sombra desigual (con qué filo, [SIN VERIFICAR]: indumentaria §2.12)"
   },
   {
    "id": "MH_10",
    "casa": "B",
    "sexo": "F",
-   "edad": 38,
+   "edad": 39,
    "tramo": "adultos",
    "padres": [],
    "estatura_cm": 159,
@@ -688,9 +688,9 @@
     "tono": 0,
     "color": "#b98a68",
     "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
-    "arrugas": 0.3,
-    "canas": 0.17,
-    "manchas": 0.23,
+    "arrugas": 0.33,
+    "canas": 0.2,
+    "manchas": 0.26,
     "ojos_enrojecidos": false,
     "marcas": ""
    },
@@ -828,7 +828,7 @@
     "MH_09",
     "MH_10"
    ],
-   "estatura_cm": 156,
+   "estatura_cm": 154,
    "cuerpo": "metahuman",
    "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
    "postura": "",
@@ -901,7 +901,7 @@
     "MH_09",
     "MH_10"
    ],
-   "estatura_cm": 124,
+   "estatura_cm": 118,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -1165,7 +1165,7 @@
    "id": "MH_17",
    "casa": "C",
    "sexo": "F",
-   "edad": 35,
+   "edad": 36,
    "tramo": "adultos",
    "padres": [],
    "estatura_cm": 153,
@@ -1176,9 +1176,9 @@
     "tono": 2,
     "color": "#c49a78",
     "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
-    "arrugas": 0.25,
-    "canas": 0.11,
-    "manchas": 0.14,
+    "arrugas": 0.28,
+    "canas": 0.14,
+    "manchas": 0.17,
     "ojos_enrojecidos": false,
     "marcas": ""
    },
@@ -1243,7 +1243,7 @@
     "MH_16",
     "MH_17"
    ],
-   "estatura_cm": 166,
+   "estatura_cm": 162,
    "cuerpo": "metahuman",
    "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
    "postura": "",
@@ -1327,7 +1327,7 @@
     "MH_16",
     "MH_17"
    ],
-   "estatura_cm": 134,
+   "estatura_cm": 133,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado",
    "postura": "",
@@ -1394,7 +1394,7 @@
     "MH_16",
     "MH_17"
    ],
-   "estatura_cm": 119,
+   "estatura_cm": 114,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -1461,7 +1461,7 @@
     "MH_16",
     "MH_17"
    ],
-   "estatura_cm": 92,
+   "estatura_cm": 90,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -1664,7 +1664,7 @@
     "MH_22",
     "MH_23"
    ],
-   "estatura_cm": 125,
+   "estatura_cm": 126,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado",
    "postura": "",
@@ -1731,7 +1731,7 @@
     "MH_22",
     "MH_23"
    ],
-   "estatura_cm": 112,
+   "estatura_cm": 108,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -1798,7 +1798,7 @@
     "MH_22",
     "MH_23"
    ],
-   "estatura_cm": 99,
+   "estatura_cm": 100,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -1926,7 +1926,7 @@
    "id": "MH_28",
    "casa": "E",
    "sexo": "F",
-   "edad": 29,
+   "edad": 30,
    "tramo": "adultos",
    "padres": [],
    "estatura_cm": 152,
@@ -1937,7 +1937,7 @@
     "tono": 1,
     "color": "#a87856",
     "curtido": "a parches: cara, cuello, antebrazos y pantorrillas",
-    "arrugas": 0.03,
+    "arrugas": 0.06,
     "canas": 0.0,
     "manchas": 0.0,
     "ojos_enrojecidos": false,
@@ -2002,7 +2002,7 @@
     "MH_27",
     "MH_28"
    ],
-   "estatura_cm": 130,
+   "estatura_cm": 128,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado",
    "postura": "",
@@ -2069,7 +2069,7 @@
     "MH_27",
     "MH_28"
    ],
-   "estatura_cm": 108,
+   "estatura_cm": 109,
    "cuerpo": "prueba_ninos",
    "complexion": "delgado, nunca rollizo; cabeza grande para el cuerpo hasta los 8-9 años",
    "postura": "",
@@ -2349,7 +2349,7 @@
    "padres": [
     "MH_31"
    ],
-   "estatura_cm": 158,
+   "estatura_cm": 149,
    "cuerpo": "metahuman",
    "complexion": "baja y fibrosa, poca grasa; hombros, antebrazos y manos de trabajo",
    "postura": "",

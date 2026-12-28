@@ -62,6 +62,7 @@
 namespace galsim {
 
 class AgendaSystem;
+class WeddingsSystem;
 class AssemblySystem;
 class DemographySystem;
 class FoodSystem;
@@ -347,6 +348,8 @@ public:
     SettlementId mother() const noexcept { return mother_; }
     void set_prestige(const PrestigeSystem* prestige) noexcept { prestige_ = prestige; }
     void set_life(const LifeSystem* life) noexcept { life_ = life; }
+    // 0093: whoever married with a neighbour (who came, or ours) is never one who asks to stay.
+    void set_weddings(const WeddingsSystem* weddings) noexcept { weddings_ = weddings; }
 
     const ArrivalData& data() const noexcept { return data_; }
     std::span<const Arrival> arrivals() const noexcept { return arrivals_; }
@@ -483,6 +486,7 @@ private:
     ArrivalData data_;
     const AgendaSystem* agenda_ = nullptr;
     const DemographySystem* demography_ = nullptr;
+    const WeddingsSystem* weddings_ = nullptr;
     const AssemblySystem* assembly_ = nullptr;
     const FoodSystem* food_ = nullptr;
     const NeighbourSystem* neighbours_ = nullptr;

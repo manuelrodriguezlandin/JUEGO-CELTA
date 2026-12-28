@@ -1,0 +1,881 @@
+{
+  "esquema": "tarjetas",
+  "version": 1,
+  "descripcion": "Las palabras cortas de las tarjetas de decisión (decisión 0098 del director, preguntas 64–67; diseño docs/diseno/interfaz-decidir.md §4, P1801–P1811; ADR 0099). No son simulación: solo las lee el texto (TextGame::cards), que es también lo que pinta Unreal. Las cifras, los nombres y el «¿por qué?» salen del núcleo; aquí solo van las palabras fijas, con huecos entre llaves ({n}: un número; {N}: el número en letra con mayúscula; {casa}, {sitio}, {otro}, {dia}, {fecha}, {plazo}, {palabra}, {lista}, {hechas}, {casas}). Las frases son las de Iria (docs/diseno/tarjetas-frases.md, T1.1–T1.5 y §2); las que no están allí llevan «Antía; [→ IRIA]» en la nota. Las propuestas con más de cuatro opciones o que piden más que una letra (la obra común, lo que se pone para fuera, la quema compartida) aún no tienen tarjeta. Lista cerrada de frases: card_phrase en sim/include/galsim/card_data.hpp y CARD_PHRASES en tools/validar_datos.py.",
+  "registros": [
+    {
+      "id": "pista",
+      "tipo": "frase",
+      "texto": "«1», «2»… eligen · «porque» explica · «parte» · «ayuda»",
+      "certeza": "equilibrio",
+      "nota": "La línea bajo la tarjeta en galsim_texto (en Unreal son botones). Antía; [→ IRIA]"
+    },
+    {
+      "id": "cola",
+      "tipo": "frase",
+      "texto": "Esperan: {lista}.",
+      "certeza": "equilibrio",
+      "nota": "Las tarjetas que esperan, por su título (dos a la vista además de la abierta, P1803). Antía; [→ IRIA]"
+    },
+    {
+      "id": "cola_mas",
+      "tipo": "frase",
+      "texto": "y {n} más",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "toca",
+      "tipo": "frase",
+      "texto": "LO QUE TOCA",
+      "certeza": "equilibrio",
+      "nota": "El recuadro de P1810 (interfaz-decidir.md §7.2); maqueta decidir-dia0."
+    },
+    {
+      "id": "toca_comida",
+      "tipo": "frase",
+      "texto": "Comida: a los de {casa} no les llega",
+      "certeza": "equilibrio",
+      "nota": "Una casa que no llega a la siega (LarderHouse::reaches_harvest, la misma cuenta que la cabecera). Antía; [→ IRIA]"
+    },
+    {
+      "id": "toca_techo",
+      "tipo": "frase",
+      "texto": "Techo: {hechas} de {casas} casas, {plazo}",
+      "certeza": "equilibrio",
+      "nota": "La cuenta de la meta del techo; maqueta decidir-dia0 («Techo: 0 de 9 casas · hasta noviembre»)."
+    },
+    {
+      "id": "toca_asamblea_manana",
+      "tipo": "frase",
+      "texto": "Asamblea: mañana",
+      "certeza": "equilibrio",
+      "nota": "Maqueta decidir-dia0."
+    },
+    {
+      "id": "toca_asamblea_dia",
+      "tipo": "frase",
+      "texto": "Asamblea: el {dia}",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "toca_cosas",
+      "tipo": "frase",
+      "texto": "{n} cosas por decidir",
+      "certeza": "equilibrio",
+      "nota": "Las propuestas con tarjeta y la meta. Maqueta: «mañana, 3 cosas»."
+    },
+    {
+      "id": "para",
+      "tipo": "frase",
+      "texto": "para el tiempo",
+      "certeza": "equilibrio",
+      "nota": "La tarjeta para el tiempo (0078). Antía; [→ IRIA]"
+    },
+    {
+      "id": "corre",
+      "tipo": "frase",
+      "texto": "el tiempo corre",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "si_no",
+      "tipo": "frase",
+      "texto": "Si no decides:",
+      "certeza": "equilibrio",
+      "nota": "D4 (interfaz-decidir.md §3); tarjetas-frases.md."
+    },
+    {
+      "id": "haran",
+      "tipo": "frase",
+      "texto": "lo que harán",
+      "certeza": "equilibrio",
+      "nota": "El sello «· lo que harán» (tarjetas-frases.md §0.4)."
+    },
+    {
+      "id": "porque",
+      "tipo": "frase",
+      "texto": "¿Por qué?",
+      "certeza": "equilibrio",
+      "nota": "Abre el texto largo de hoy, tal cual (D6)."
+    },
+    {
+      "id": "no_se_puede",
+      "tipo": "frase",
+      "texto": "no se puede",
+      "certeza": "equilibrio",
+      "nota": "Un botón en gris lleva esto y su porqué (D7, P1807). Antía; [→ IRIA]"
+    },
+    {
+      "id": "ya_no",
+      "tipo": "frase",
+      "texto": "Esa tarjeta ya no está: «tarjetas» enseña las que quedan.",
+      "certeza": "equilibrio",
+      "nota": "Una clave de otro día o de una tarjeta ya decidida. Antía; [→ IRIA]"
+    },
+    {
+      "id": "nada",
+      "tipo": "frase",
+      "texto": "No hay nada que decidir ahora: «seguir» o «dia» siguen.",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "dejado",
+      "tipo": "frase",
+      "texto": "Lo dejas como harían sin ti.",
+      "certeza": "equilibrio",
+      "nota": "Al elegir «lo que harán»: no se da ninguna orden. Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitios_titulo",
+      "tipo": "frase",
+      "texto": "Dónde va cada cabaña",
+      "certeza": "equilibrio",
+      "nota": "T1.1 de Iria (tarjetas-frases.md)."
+    },
+    {
+      "id": "sitios_situacion",
+      "tipo": "frase",
+      "texto": "Cada casa levanta la suya.",
+      "certeza": "equilibrio",
+      "nota": "T1.1."
+    },
+    {
+      "id": "sitios_disputa",
+      "tipo": "frase",
+      "texto": "{N} quieren {sitio}; solo una puede tenerlo.",
+      "certeza": "equilibrio",
+      "nota": "T1.1 ({n} en letra: el número de site_disputes, como la tarjeta larga)."
+    },
+    {
+      "id": "sitios_sin_disputa",
+      "tipo": "frase",
+      "texto": "Hay sitio para todas, pero no todos son iguales.",
+      "certeza": "equilibrio",
+      "nota": "T1.1b."
+    },
+    {
+      "id": "sitios_libres",
+      "tipo": "frase",
+      "texto": "{n} sitios libres",
+      "certeza": "equilibrio",
+      "nota": "T1.1, ficha."
+    },
+    {
+      "id": "sitios_empezadas",
+      "tipo": "frase",
+      "texto": "{n} empezadas",
+      "certeza": "equilibrio",
+      "nota": "T1.1, ficha."
+    },
+    {
+      "id": "sitios_dejar",
+      "tipo": "frase",
+      "texto": "Dejarles elegir",
+      "certeza": "equilibrio",
+      "nota": "T1.1."
+    },
+    {
+      "id": "sitios_dejar_que",
+      "tipo": "frase",
+      "texto": "cada una, al mejor que quede",
+      "certeza": "equilibrio",
+      "nota": "T1.1."
+    },
+    {
+      "id": "sitios_yo",
+      "tipo": "frase",
+      "texto": "Elegir yo",
+      "certeza": "equilibrio",
+      "nota": "T1.1."
+    },
+    {
+      "id": "sitios_yo_que",
+      "tipo": "frase",
+      "texto": "casa por casa",
+      "certeza": "equilibrio",
+      "nota": "T1.1 dice «casa por casa, en el terreno»; en el texto no hay terreno (una tarjeta por casa) y una sola voz para los dos: «en el terreno» se queda para cuando Unreal lo encienda. [→ IRIA]"
+    },
+    {
+      "id": "sitios_si_no",
+      "tipo": "frase",
+      "texto": "cada casa va al mejor sitio libre.",
+      "certeza": "equilibrio",
+      "nota": "T1.1."
+    },
+    {
+      "id": "sitio_titulo",
+      "tipo": "frase",
+      "texto": "Cabaña de {casa}",
+      "certeza": "equilibrio",
+      "nota": "T1.2 de Iria, con {casa} = quien la encabeza («Cabaña de Vecius»): «la casa de Vecius» son cuatro palabras y el título pasaba de cinco. [→ IRIA]"
+    },
+    {
+      "id": "sitio_situacion",
+      "tipo": "frase",
+      "texto": "Prefiere {sitio}; si no, {otro}.",
+      "certeza": "equilibrio",
+      "nota": "T1.2 sin «Pulsa un sitio encendido» (en el texto los sitios son botones; en Unreal se añadirá con el terreno). [→ IRIA]"
+    },
+    {
+      "id": "sitio_situacion_uno",
+      "tipo": "frase",
+      "texto": "Prefiere {sitio}.",
+      "certeza": "equilibrio",
+      "nota": "T1.2 con un solo sitio marcado. Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_disputa",
+      "tipo": "frase",
+      "texto": "lo quieren {n} casas más",
+      "certeza": "equilibrio",
+      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. [→ IRIA]"
+    },
+    {
+      "id": "sitio_disputa_una",
+      "tipo": "frase",
+      "texto": "lo quiere otra casa",
+      "certeza": "equilibrio",
+      "nota": "La ficha de un sitio al pasar por encima (T1.2; Unreal, con el terreno): no cuenta en la tarjeta ni sale en el texto. [→ IRIA]"
+    },
+    {
+      "id": "sitio_desplaza",
+      "tipo": "frase",
+      "texto": "En {sitio} empezó su cabaña {casa}.",
+      "certeza": "equilibrio",
+      "nota": "T1.3 (primera frase), en la situación de T1.2 mientras la tarjeta T1.3 no exista."
+    },
+    {
+      "id": "sitio_gente",
+      "tipo": "frase",
+      "texto": "{n} en casa",
+      "certeza": "equilibrio",
+      "nota": "T1.2, ficha."
+    },
+    {
+      "id": "sitio_criaturas",
+      "tipo": "frase",
+      "texto": "{n} criaturas",
+      "certeza": "equilibrio",
+      "nota": "T1.2, ficha."
+    },
+    {
+      "id": "sitio_criatura",
+      "tipo": "frase",
+      "texto": "1 criatura",
+      "certeza": "equilibrio",
+      "nota": "T1.2, ficha (una). Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_dejar",
+      "tipo": "frase",
+      "texto": "Dejarle elegir",
+      "certeza": "equilibrio",
+      "nota": "T1.2."
+    },
+    {
+      "id": "sitio_dejar_que",
+      "tipo": "frase",
+      "texto": "al mejor que le quede",
+      "certeza": "equilibrio",
+      "nota": "T1.2."
+    },
+    {
+      "id": "sitio_si_no",
+      "tipo": "frase",
+      "texto": "va al mejor sitio libre.",
+      "certeza": "equilibrio",
+      "nota": "T1.2."
+    },
+    {
+      "id": "sitio_llano",
+      "tipo": "frase",
+      "texto": "El llano",
+      "certeza": "equilibrio",
+      "nota": "El botón dice el nombre del sitio, no su número (QA de Uxía, punto 4), el de la tarjeta larga (C10). Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_abrigo",
+      "tipo": "frase",
+      "texto": "El del abrigo",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_agua",
+      "tipo": "frase",
+      "texto": "Junto al agua",
+      "certeza": "equilibrio",
+      "nota": "Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_piedra",
+      "tipo": "frase",
+      "texto": "Junto a la piedra",
+      "certeza": "equilibrio",
+      "nota": "Cuatro palabras. Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_numero",
+      "tipo": "frase",
+      "texto": "El sitio {n}",
+      "certeza": "equilibrio",
+      "nota": "Un sitio sin palabra propia en la tarjeta larga (C10) se llama por su número también allí. Antía; [→ IRIA]"
+    },
+    {
+      "id": "sitio_vieja",
+      "tipo": "frase",
+      "texto": "Donde la vieja",
+      "certeza": "equilibrio",
+      "nota": "Su sitio viejo (P1618). Antía; [→ IRIA]"
+    },
+    {
+      "id": "meta_titulo",
+      "tipo": "frase",
+      "texto": "Meta del año",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_situacion",
+      "tipo": "frase",
+      "texto": "Si el castro la cumple, las casas te escuchan más.",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_situacion_corta",
+      "tipo": "frase",
+      "texto": "Cumplida, te escuchan más.",
+      "certeza": "equilibrio",
+      "nota": "T1.5 con tres metas ofrecidas (el segundo año): con la situación entera son 65 palabras y el tope es 60; P1818 recorta la situación, nunca la consecuencia. Antía; [→ IRIA]"
+    },
+    {
+      "id": "meta_prestigio",
+      "tipo": "frase",
+      "texto": "+{n} de prestigio",
+      "certeza": "equilibrio",
+      "nota": "T1.5, ficha."
+    },
+    {
+      "id": "meta_confianza",
+      "tipo": "frase",
+      "texto": "+{n} de confianza",
+      "certeza": "equilibrio",
+      "nota": "T1.5, ficha."
+    },
+    {
+      "id": "meta_tarde",
+      "tipo": "frase",
+      "texto": "Sin meta",
+      "certeza": "equilibrio",
+      "nota": "T1.5. Lo que harán: no se da ninguna orden (se puede elegir hasta el día de «si no decides»)."
+    },
+    {
+      "id": "meta_tarde_que",
+      "tipo": "frase",
+      "texto": "ninguna este año",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_si_no",
+      "tipo": "frase",
+      "texto": "puedes elegirla hasta el {dia}.",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_techo",
+      "tipo": "frase",
+      "texto": "Techar todas",
+      "certeza": "equilibrio",
+      "nota": "T1.5, las siete metas (goal_code)."
+    },
+    {
+      "id": "meta_siega",
+      "tipo": "frase",
+      "texto": "Llegar a la siega",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_lena",
+      "tipo": "frase",
+      "texto": "Juntar leña",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_paz",
+      "tipo": "frase",
+      "texto": "Paz entre casas",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_ano_malo",
+      "tipo": "frase",
+      "texto": "Apartar para después",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_ganado",
+      "tipo": "frase",
+      "texto": "Criar más ganado",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_saber",
+      "tipo": "frase",
+      "texto": "Enseñar a alguien",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_techo_que",
+      "tipo": "frase",
+      "texto": "todas bajo techo antes de {fecha}",
+      "certeza": "equilibrio",
+      "nota": "T1.5 ({fecha}: el mes del plazo)."
+    },
+    {
+      "id": "meta_siega_que",
+      "tipo": "frase",
+      "texto": "ninguna casa por debajo de lo justo",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_lena_que",
+      "tipo": "frase",
+      "texto": "leña para {n} días, antes de {fecha}",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_paz_que",
+      "tipo": "frase",
+      "texto": "sin cuentas pendientes al cerrar el año",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_ano_malo_que",
+      "tipo": "frase",
+      "texto": "{n} días apartados al cerrar el otoño",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_ganado_que",
+      "tipo": "frase",
+      "texto": "más cabezas por boca tras la matanza",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "meta_saber_que",
+      "tipo": "frase",
+      "texto": "un joven que sepa curar o construir",
+      "certeza": "equilibrio",
+      "nota": "T1.5."
+    },
+    {
+      "id": "asamblea_titulo",
+      "tipo": "frase",
+      "texto": "Asamblea de mañana",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "asamblea_situacion",
+      "tipo": "frase",
+      "texto": "Mañana votan las casas. Puedes llevar hasta {n} propuestas, o ninguna.",
+      "certeza": "equilibrio",
+      "nota": "T1.4 ({n} en letra, proposals_per_assembly)."
+    },
+    {
+      "id": "asamblea_propuestas",
+      "tipo": "frase",
+      "texto": "{n} propuestas",
+      "certeza": "equilibrio",
+      "nota": "T1.4, ficha (las que tienen tarjeta)."
+    },
+    {
+      "id": "asamblea_concordia",
+      "tipo": "frase",
+      "texto": "concordia: {palabra}",
+      "certeza": "equilibrio",
+      "nota": "T1.4, ficha."
+    },
+    {
+      "id": "asamblea_ver",
+      "tipo": "frase",
+      "texto": "Ver propuestas",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "asamblea_ver_que",
+      "tipo": "frase",
+      "texto": "una tarjeta por propuesta",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "asamblea_nada",
+      "tipo": "frase",
+      "texto": "No llevar nada",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "asamblea_nada_que",
+      "tipo": "frase",
+      "texto": "sigue lo de siempre",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "asamblea_si_no",
+      "tipo": "frase",
+      "texto": "la asamblea sigue con lo de siempre.",
+      "certeza": "equilibrio",
+      "nota": "T1.4."
+    },
+    {
+      "id": "propuesta_llenas",
+      "tipo": "frase",
+      "texto": "ya llevas {n} propuestas",
+      "certeza": "equilibrio",
+      "nota": "El porqué de un botón en gris: el tope de propuestas por asamblea. Antía; [→ IRIA]"
+    },
+    {
+      "id": "opcion",
+      "tipo": "frase",
+      "texto": "Elige del 1 al {n}.",
+      "certeza": "equilibrio",
+      "nota": "Un número que no es ninguna opción de la tarjeta. Antía; [→ IRIA]"
+    },
+    {
+      "id": "tarjeta_techo",
+      "tipo": "propuesta",
+      "propuesta": "techo",
+      "titulo": "¿Techo o campo primero?",
+      "situacion": "Sin techo, frío para los pequeños; sin campo a tiempo, poca cosecha.",
+      "si_no": "cabañas primero.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Cabañas primero",
+          "consecuencia": "todos a las cabañas"
+        },
+        {
+          "id": "b",
+          "verbo": "Mitad y mitad",
+          "consecuencia": "la mitad a las cabañas"
+        },
+        {
+          "id": "c",
+          "verbo": "Campo primero",
+          "consecuencia": "cabañas tras sembrar el mijo"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.1."
+    },
+    {
+      "id": "tarjeta_siembra_primavera",
+      "tipo": "propuesta",
+      "propuesta": "siembra_primavera",
+      "titulo": "Siembra de primavera",
+      "situacion": "Qué se siembra, o si se siembra menos por las cabañas.",
+      "si_no": "la mezcla de siempre.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Lo de siempre",
+          "consecuencia": "la mezcla de siempre"
+        },
+        {
+          "id": "b",
+          "verbo": "Más mijo",
+          "consecuencia": "más mijo y panizo"
+        },
+        {
+          "id": "c",
+          "verbo": "Más habas",
+          "consecuencia": "menos mijo y panizo"
+        },
+        {
+          "id": "d",
+          "verbo": "Menos campo",
+          "consecuencia": "más tiempo para las cabañas"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.2."
+    },
+    {
+      "id": "tarjeta_racion",
+      "tipo": "propuesta",
+      "propuesta": "racion",
+      "titulo": "¿Se raciona hasta la siega?",
+      "situacion": "Comer menos ahora para llegar a la siega. Con pequeños en casa, cuesta más.",
+      "si_no": "ración plena.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Ración plena",
+          "consecuencia": "lo de siempre"
+        },
+        {
+          "id": "b",
+          "verbo": "Ración prudente",
+          "consecuencia": "algo menos"
+        },
+        {
+          "id": "c",
+          "verbo": "Ración corta",
+          "consecuencia": "menos, y la bellota guardada"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.3."
+    },
+    {
+      "id": "tarjeta_yunta",
+      "tipo": "propuesta",
+      "propuesta": "yunta",
+      "titulo": "¿Pedir una yunta prestada?",
+      "situacion": "Alto do Castro os presta una yunta a cambio de jornadas en su siega.",
+      "si_no": "no se pide.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Pedirla",
+          "consecuencia": "más campo labrado; jornadas fuera"
+        },
+        {
+          "id": "b",
+          "verbo": "No pedirla",
+          "consecuencia": "se labra con lo que hay"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.4, sin los días ni las jornadas de la situación de Iria («{n} días por {m} jornadas»): la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo en el «¿por qué?» (etapa de la asamblea). Labrar con yunta es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica. [→ IRIA]."
+    },
+    {
+      "id": "tarjeta_esfuerzo_siega",
+      "tipo": "propuesta",
+      "propuesta": "esfuerzo_siega",
+      "titulo": "Esfuerzo extra en la siega",
+      "situacion": "Jornadas largas acaban antes la siega, pero cansan.",
+      "si_no": "jornadas largas si amenaza lluvia.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Todos, hasta acabar",
+          "consecuencia": "jornadas largas hasta acabar"
+        },
+        {
+          "id": "b",
+          "verbo": "Si amenaza lluvia",
+          "consecuencia": "jornadas largas solo entonces"
+        },
+        {
+          "id": "c",
+          "verbo": "No",
+          "consecuencia": "la jornada de siempre"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.6."
+    },
+    {
+      "id": "tarjeta_ayuda_siega",
+      "tipo": "propuesta",
+      "propuesta": "ayuda_siega",
+      "titulo": "Jornadas con Alto do Castro",
+      "situacion": "Ayudáis en la siega del castro viejo y ellos en la vuestra.",
+      "si_no": "solo pedir.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Cambiar jornadas",
+          "consecuencia": "tantas dais como os dan"
+        },
+        {
+          "id": "b",
+          "verbo": "Solo pedir",
+          "consecuencia": "pedís sin ofrecer"
+        },
+        {
+          "id": "c",
+          "verbo": "Nada",
+          "consecuencia": "cada castro siega lo suyo"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.7."
+    },
+    {
+      "id": "tarjeta_guardar",
+      "tipo": "propuesta",
+      "propuesta": "guardar",
+      "titulo": "¿Cuánto se guarda?",
+      "situacion": "Tras la siega: banquete, simiente para más campo o reserva para un año malo.",
+      "si_no": "lo justo y un banquete.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Ampliar campos",
+          "consecuencia": "simiente de más, sin banquete"
+        },
+        {
+          "id": "b",
+          "verbo": "Hacer banquete",
+          "consecuencia": "lo justo, y banquete de siega"
+        },
+        {
+          "id": "c",
+          "verbo": "Apartar reserva",
+          "consecuencia": "banquete y reserva de año malo"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.8. El banquete de fin de siega es [RECONSTRUCCIÓN]: la tarjeta lo propone, no lo explica.."
+    },
+    {
+      "id": "tarjeta_siembra_invierno",
+      "tipo": "propuesta",
+      "propuesta": "siembra_invierno",
+      "titulo": "Siembra de invierno",
+      "situacion": "Más campo, más trabajo y más simiente que no se come.",
+      "si_no": "lo que pide cada casa.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Como este año",
+          "consecuencia": "lo mismo, y se come el resto"
+        },
+        {
+          "id": "b",
+          "verbo": "Ampliar",
+          "consecuencia": "lo que pide cada casa"
+        },
+        {
+          "id": "c",
+          "verbo": "Más escanda",
+          "consecuencia": "ampliar, con más escanda"
+        },
+        {
+          "id": "d",
+          "verbo": "Más cebada",
+          "consecuencia": "ampliar, con más cebada"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.10."
+    },
+    {
+      "id": "tarjeta_bellota",
+      "tipo": "propuesta",
+      "propuesta": "bellota",
+      "titulo": "Bellota para el invierno",
+      "situacion": "Mucha bellota es reserva para un año malo, y más días en el robledal.",
+      "si_no": "lo normal.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Lo normal",
+          "consecuencia": "la de cada otoño"
+        },
+        {
+          "id": "b",
+          "verbo": "Mucha",
+          "consecuencia": "reserva para un año malo"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.11."
+    },
+    {
+      "id": "tarjeta_ganado_invierno",
+      "tipo": "propuesta",
+      "propuesta": "ganado_invierno",
+      "titulo": "Ganado que pasa el invierno",
+      "situacion": "Guardar más hace crecer los rebaños; sacrificar más da carne ahora.",
+      "si_no": "cada casa decide.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Guardar más",
+          "consecuencia": "más rebaño, menos carne"
+        },
+        {
+          "id": "b",
+          "verbo": "Cada casa decide",
+          "consecuencia": "lo suyo, como siempre"
+        },
+        {
+          "id": "c",
+          "verbo": "Sacrificar más",
+          "consecuencia": "carne y banquete de matanza"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.12."
+    },
+    {
+      "id": "tarjeta_roturar",
+      "tipo": "propuesta",
+      "propuesta": "roturar",
+      "titulo": "Roturar monte en enero",
+      "situacion": "Un campo nuevo en el monte para el año que viene. Quita pasto.",
+      "si_no": "no se rotura.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Roturar",
+          "consecuencia": "un campo nuevo, menos pasto"
+        },
+        {
+          "id": "b",
+          "verbo": "No roturar",
+          "consecuencia": "el monte sigue igual"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.14."
+    },
+    {
+      "id": "tarjeta_banquete",
+      "tipo": "propuesta",
+      "propuesta": "banquete",
+      "titulo": "Banquete del solsticio",
+      "situacion": "Un banquete de todo el castro en lo más oscuro del invierno.",
+      "si_no": "no hay banquete.",
+      "opciones": [
+        {
+          "id": "a",
+          "verbo": "Celebrarlo",
+          "consecuencia": "cada casa pone de su comida"
+        },
+        {
+          "id": "b",
+          "verbo": "No celebrarlo",
+          "consecuencia": "no se gasta nada"
+        }
+      ],
+      "certeza": "equilibrio",
+      "nota": "Iria, tarjetas-frases.md T2.15. Una fiesta en el solsticio es [RECONSTRUCCIÓN]: la situación no dice «como es costumbre» ni le da nombre. «Celebrarlo» va sin los «dos días» de Iria: la víspera no los dice y la tarjeta no afirma más que ella; vuelven con el sondeo. [→ IRIA]."
+    }
+  ]
+}

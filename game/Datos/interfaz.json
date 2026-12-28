@@ -113,7 +113,20 @@
   "sin_organizador": "En «Una vida» no hay organizador.",
   "como-esta": "¿Cómo estás?",
   "ayuda": "Pedir ayuda",
-  "cuidame": "Que me cuide"
+  "cuidame": "Que me cuide",
+  "si_no_decides": "Si no decides:",
+  "por_que": "¿Por qué?",
+  "lo_que_toca": "Lo que toca",
+  "como": "Cómo",
+  "lo_que_haran": "lo que harán",
+  "tarjeta_parado": "parado",
+  "tarjeta_corre": "corre",
+  "siguiente": "Siguiente",
+  "y_mas": "y {0} más",
+  "tarjeta_paso": "{0} de {1}",
+  "decidir": "Decidir",
+  "ir_alli": "Ir allí",
+  "entendido": "Entendido"
  },
  "rueda": [
   {"texto": "Seguir con la tarea", "tecla": "F", "icono": "ic_tarea", "accion": "seguir"},

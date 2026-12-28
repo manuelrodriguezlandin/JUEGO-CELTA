@@ -1,0 +1,9 @@
+# QA regalo P1796 (B4; semilla 42, --pruebas): llevando a Reburrus el día de su boda, la línea del alba en segunda persona.
+dia 30
+boda-forzada 7 meira viene
+llevar 7
+seguir
+seguir
+seguir
+dormir
+soltar

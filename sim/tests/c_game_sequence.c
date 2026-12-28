@@ -360,6 +360,59 @@ static char word2[4096];
  * and, on a game of its own, «sitio» marks the solar as given. */
 /* The zones on the ground, as the worker reads them: marked with the words of the
  * interface, they are there for tomorrow at once and open the day after. */
+/* The decision cards (ADR 0099), as Unreal reads them: the queue, each card's texts and
+ * «Lo que toca». With `written` (the card view's intro), the open card and the items are in
+ * it. Read only: the world's hash does not move. */
+static uint32_t check_cards(galsim_game* game, const char* written) {
+    galsim_card cards[16];
+    galsim_todo todo[4];
+    const uint64_t hash = galsim_world_state_hash(galsim_game_world(game));
+    const uint32_t count = galsim_game_cards(game, cards, 16u);
+    const uint32_t items = galsim_game_todo(game, todo, 4u);
+    uint32_t i;
+    uint32_t k;
+    EXPECT(galsim_game_cards(NULL, cards, 16u) == 0u && galsim_game_todo(NULL, todo, 4u) == 0u);
+    EXPECT(galsim_game_cards(game, NULL, 0u) == count && count <= 16u);
+    EXPECT(items <= 3u);
+    for (i = 0; i < items && i < 4u; ++i) {
+        EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, i, line, TEXT_MAX) > 0u);
+        if (written != NULL) EXPECT(strstr(written, line) != NULL);
+        EXPECT(todo[i].icon <= GALSIM_ICON_ASSEMBLY);
+    }
+    EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, items, line, TEXT_MAX) == 0u);
+    EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_IF_NOT, line, TEXT_MAX) > 0u);
+    for (i = 0; i < count && i < 16u; ++i) {
+        uint32_t defaults = 0;
+        EXPECT(cards[i].options >= 2u && cards[i].options <= GALSIM_CARD_OPTIONS && cards[i].chips <= GALSIM_CARD_CHIPS);
+        EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (i < 3u));
+        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_ASSEMBLY);
+        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_TITLE, 0u, line, TEXT_MAX) > 0u);
+        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u);
+        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, other, TEXT_MAX) > 0u);
+        EXPECT(other[strlen(other) - 1u] != '\n');
+        for (k = 0; k < cards[i].chips; ++k) {
+            EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_CHIP, k, NULL, 0) > 0u);
+            EXPECT(cards[i].chip_icon[k] != GALSIM_ICON_NONE && cards[i].chip_icon[k] <= GALSIM_ICON_ASSEMBLY);
+        }
+        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_CHIP, cards[i].chips, NULL, 0) == 0u);
+        for (k = 0; k < cards[i].options; ++k) {
+            const uint8_t flags = cards[i].option[k].flags;
+            defaults += (flags & GALSIM_OPTION_DEFAULT) != 0u ? 1u : 0u;
+            EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_VERB, k, line, TEXT_MAX) > 0u);
+            if (written != NULL && i == 0u) EXPECT(strstr(written, line) != NULL);  /* the open card's buttons */
+            EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_THEN, k, NULL, 0) > 0u);
+            /* A grey button says why; one that can, nothing. */
+            EXPECT((galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY_NOT, k, NULL, 0) > 0u) ==
+                   ((flags & GALSIM_OPTION_POSSIBLE) == 0u));
+        }
+        EXPECT(defaults == 1u);
+    }
+    /* A key that is not on the queue: no text and no choice. */
+    EXPECT(galsim_game_card_text(game, 12345u, GALSIM_CARD_TEXT_TITLE, 0u, NULL, 0) == 0u);
+    EXPECT(galsim_world_state_hash(galsim_game_world(game)) == hash);
+    return count;
+}
+
 static void check_zones(void) {
     char error[256];
     char command[256];
@@ -966,7 +1019,12 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
         memset(&first, 0, sizeof first);
         EXPECT(galsim_game_report(game, &first) == 1);
         last_report = first.number;
-        check_report(game, text, &t);
+        /* ADR 0099: the card view folds the first report; its cards and «Lo que toca» are in the text. */
+        if ((flags & GALSIM_GAME_CARDS) != 0u && galsim_game_cards(game, NULL, 0u) > 0u) {
+            check_cards(game, text);
+        } else {
+            check_report(game, text, &t);
+        }
     }
     while (fgets(other, (int)sizeof other, in) != NULL) {
         size_t n = strlen(other);
@@ -1182,7 +1240,7 @@ int main(int argc, char** argv) {
     if (argc >= 5 && strcmp(argv[1], "--guion") == 0 && strcmp(argv[3], "--salida") == 0) {
         /* galsim_texto's options: --seed N, --modo vida, --sin-vecinos, --pruebas. */
         uint64_t seed = 42u;
-        uint32_t flags = GALSIM_GAME_TEXT;
+        uint32_t flags = GALSIM_GAME_TEXT | GALSIM_GAME_CARDS;  /* galsim_texto's card view (ADR 0099) */
         int a;
         for (a = 5; a < argc; ++a) {
             if (strcmp(argv[a], "--seed") == 0 && a + 1 < argc) {
@@ -1193,6 +1251,8 @@ int main(int argc, char** argv) {
                 flags &= ~GALSIM_GAME_NEIGHBOURS;
             } else if (strcmp(argv[a], "--pruebas") == 0) {
                 flags |= GALSIM_GAME_TEST;
+            } else if (strcmp(argv[a], "--sin-tarjetas") == 0) {
+                flags &= ~GALSIM_GAME_CARDS;
             } else {
                 fprintf(stderr, "unknown option %s\n", argv[a]);
                 return 2;
@@ -1212,6 +1272,30 @@ int main(int argc, char** argv) {
         return 1;
     }
     check_report(game, (read_text(game, text), text), &t);
+    {
+        /* ADR 0099: the day 0 queue, and choosing through the text. The default of the open card gives
+         * no order; a key once chosen, or of another day, fails cleanly. */
+        galsim_card first[16];
+        uint64_t before;
+        const uint32_t count = check_cards(game, NULL);
+        EXPECT(count >= 3u);
+        EXPECT(galsim_game_cards(game, first, 16u) == count);
+        before = galsim_world_state_hash(galsim_game_world(game));
+        EXPECT(galsim_game_choose(NULL, first[0].key, 0u) == -1);
+        EXPECT(galsim_game_choose(game, first[0].key, GALSIM_CARD_OPTIONS) == 0);
+        {
+            uint32_t k;
+            uint32_t chosen = 0;
+            for (k = 0; k < first[0].options; ++k) {
+                if ((first[0].option[k].flags & GALSIM_OPTION_DEFAULT) != 0u) chosen = k;
+            }
+            EXPECT(galsim_game_choose(game, first[0].key, chosen) == 1 && galsim_game_orders_sent(game) == 0u);
+            EXPECT(read_text(game, other) > 0u);  /* `text` keeps the intro for the checks below */
+            EXPECT(galsim_game_choose(game, first[0].key, chosen) == 0);  /* decided: no longer on the queue */
+            EXPECT(galsim_game_cards(game, NULL, 0u) == count - 1u);
+        }
+        EXPECT(galsim_world_state_hash(galsim_game_world(game)) == before);
+    }
     check_sites(game);
     check_zones();
     {

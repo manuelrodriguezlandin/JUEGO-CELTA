@@ -181,6 +181,19 @@ public:
     // conflict with them is open (theft_chance). Derived from the log: not
     // saved, outside the hash, rebuilt in after_load.
     Fixed bond_factor(std::uint8_t code, std::int64_t day) const noexcept;
+    // P1790-P1791: the bond in force with `code` on `day` that gives
+    // bond_factor (the feast if both: the lower), for the text: its class
+    // (outside_code; 0 none), the day of the delivery, the size of the gift
+    // (outside_rules::k…) and the last day it lasts. `open` says whether a
+    // conflict with them is open today (then it does not count).
+    struct Bond {
+        std::uint8_t cls = 0;
+        std::int64_t day = -1;
+        std::uint8_t size = 0;
+        std::int64_t last = -1;
+        bool open = false;
+    };
+    Bond bond_of(std::uint8_t code, std::int64_t day) const noexcept;
     void after_load(const World& world) override;
 
     // The thefts of the night of `thefts_day()` (read by the food the next day).
@@ -249,6 +262,7 @@ private:
     void neighbours_rob(World& world, Rng& rng);
     void rob_between(World& world, std::uint8_t thief, std::uint8_t victim);
     bool grievance(std::uint8_t code) const noexcept;
+    Fixed gift_factor(std::uint8_t size) const noexcept;
     void change_stance(World& world, std::uint8_t stance, std::uint8_t reason);
     void auto_alert(World& world, std::int64_t today);
     void read_bonds(const World& world, std::int64_t from, std::int64_t to);
@@ -291,6 +305,7 @@ private:
     // neighbour still bound (-1 none); derived from the events 106 and 107.
     std::array<std::int64_t, neighbour_code::kCount> bond_gift_{};
     std::array<std::int64_t, neighbour_code::kCount> bond_feast_{};
+    std::array<std::uint8_t, neighbour_code::kCount> bond_size_{};  // P1791: the size of the last gift
     std::vector<PersonId> forced_pen_houses_;
     std::int64_t forced_pen_day_ = -1;
 };

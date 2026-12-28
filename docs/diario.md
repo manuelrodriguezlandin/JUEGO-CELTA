@@ -4,6 +4,23 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-28 (madrugada) · «No es intuitivo»: decidir con tarjetas (0098), Fab bajado y caras MetaHuman preparadas
+
+- **Qué se hizo**
+  - **Arte del portátil:** caras, barbas, peinados, ropa con manto y fíbula, cuchillo, gestos de hilar y recoger, y árboles por estación. Iria lo revisó sin veto y la sesión del portátil aplicó sus cambios. El director bajó con el portátil 20 fichas de Fab (§10.3), y el roble Megaplant abre en la 5.9 (§10.4).
+  - **Xoán:**
+    - `fab_montar.py`, que monta lo de Fab de una sola orden (§10.7; falta lanzarlo en el portátil tras juntar main);
+    - el reparto de las 36 personas MetaHuman, con su guion;
+    - peinados, barbas y cintas propios en tarjetas de pelo (54 FBX).
+  - **Iria** revisó el reparto: corrigió las estaturas de los jóvenes y las edades de los padres, y vetó las capturas con pelo o ropa de serie (`strip_stock` y `NO_JUZGAR`). Revisó también los peinados (§2.14), y Xoán aplicó los cambios.
+  - **Antía** hizo la segunda vuelta y el remate del regalo y las bodas: el lazo a la vista, el tamaño del regalo, quien viene a casarse no encabeza la casa, E-M30-c con Wilson (P1800) y la razón del «nada» con una sola definición. Roi concretó el manto (P1799).
+  - **El director:** «no es intuitivo jugar, ves textos larguísimos y parece imposible tomar una decisión». Uxía midió cada momento de decidir (`qa/qa-decidir.md`) y Roi diseñó las tarjetas (`diseno/interfaz-decidir.md`, P1801–P1813). Xoán hizo las maquetas de antes y después y las piezas del kit (`arte/tarjetas-unreal.md`). Antía estimó 15–18 días.
+- **Qué se decidió:** **0098 («64a 65a 66a 67a»)**: tarjetas con botones, poco texto sin pedirlo, una guía del primer año que se elige y «Lo que toca», y las mecánicas nuevas en pausa hasta que alguien nuevo juegue el primer año sin escribir. El arte de 0095 sigue.
+- **Qué sigue:**
+  - Antía: la base de las tarjetas y el día 0 (`claude/tarjetas-base`, ADR 0099).
+  - Iria: las frases cortas de las cinco primeras paradas (`claude/iria-tarjetas`).
+  - El portátil: juntar main (la ropa) y lanzar §10.7 y §10.6.
+
 ## 2026-12-27 · Unreal más rápido (0095), Fab, la CI en trozos y todo en main
 
 - **Director:** «59 a poco a poco» (0093). Preguntó por qué Unreal se ve feo; ronda 60–62 respondida «60a 61a 62a» (0095): la escena entera en el portátil, Megascans y MetaHuman, y más arte.

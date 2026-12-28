@@ -1,0 +1,21 @@
+# QA regalo P1790-P1792 (semilla 42, 21-IX-300): el tamaño del regalo en el sondeo y en la salida, la tabla con cantidades y el lazo en el parte, en postura y en robos mientras dura; pasado el año, la línea del fin y ya no sale.
+dia 200
+dia 200
+dia 200
+sondear regalo meira 10 cebada
+sondear regalo meira 300 cebada
+proponer regalo meira 80 cebada insistir
+dia
+dia
+postura
+robos
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+dia 100
+postura
+robos

@@ -273,6 +273,7 @@
   },
   "nota": "despensa-v2.md §2, §4 y §5.2 (X1, X3). Unreal no calcula estados ni frases: los dibuja (las palabras, del texto)."
  },
+ "tarjeta": "Las piezas con «tarjeta»: true son las de decidir con tarjetas (decisión 0098): cómo se montan, medidas, colores y las filas de LethesUi.cpp, en docs/arte/tarjetas-unreal.md.",
  "nunca": "Nudos entrelazados insulares, esvásticas, tetrasqueles, letras unciales (0072, biblia §1.5).",
  "piezas": [
   {
@@ -2768,6 +2769,702 @@
    "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG"
   },
   {
+   "nombre": "tarjeta_marco",
+   "archivo": "tarjeta_marco.png",
+   "svg": "svg/tarjeta_marco.svg",
+   "tamano": [
+    112,
+    112
+   ],
+   "png": [
+    224,
+    224
+   ],
+   "dibujo": "caja",
+   "uso": "Marco de la tarjeta que pide decidir (interfaz-decidir.md §4.1): cristal con filo ámbar arriba. Debajo, un BackgroundBlur de 10. Ancho fijo 560 (docs/arte/tarjetas-unreal.md §2).",
+   "margen": {
+    "izq": 28,
+    "arr": 28,
+    "der": 28,
+    "aba": 28
+   },
+   "margen_uv": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "relleno": 20,
+   "sombra": 8,
+   "motivo": [
+    "roseta"
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "tarjeta_marco_saber",
+   "archivo": "tarjeta_marco_saber.png",
+   "svg": "svg/tarjeta_marco_saber.svg",
+   "tamano": [
+    112,
+    112
+   ],
+   "png": [
+    224,
+    224
+   ],
+   "dibujo": "caja",
+   "uso": "Marco de la tarjeta de «saber» (algo grave que no pide nada; 1 botón): sin filo. Debajo, un BackgroundBlur de 10. Ancho fijo 560 (docs/arte/tarjetas-unreal.md §2).",
+   "margen": {
+    "izq": 28,
+    "arr": 28,
+    "der": 28,
+    "aba": 28
+   },
+   "margen_uv": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "relleno": 20,
+   "sombra": 8,
+   "motivo": [
+    "roseta"
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_opcion_normal",
+   "archivo": "boton_opcion_normal.png",
+   "svg": "svg/boton_opcion_normal.svg",
+   "tamano": [
+    160,
+    88
+   ],
+   "png": [
+    320,
+    176
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve «encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+   "margen": {
+    "izq": 18,
+    "arr": 18,
+    "der": 18,
+    "aba": 18
+   },
+   "margen_uv": [
+    0.1125,
+    0.2045,
+    0.1125,
+    0.2045
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "normal",
+   "color_texto": "#f6ecd8",
+   "color_consecuencia": "#cbbb9e",
+   "estilo_consecuencia": "normal",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_opcion_encima",
+   "archivo": "boton_opcion_encima.png",
+   "svg": "svg/boton_opcion_encima.svg",
+   "tamano": [
+    160,
+    88
+   ],
+   "png": [
+    320,
+    176
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve «encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+   "margen": {
+    "izq": 18,
+    "arr": 18,
+    "der": 18,
+    "aba": 18
+   },
+   "margen_uv": [
+    0.1125,
+    0.2045,
+    0.1125,
+    0.2045
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "encima",
+   "color_texto": "#f6ecd8",
+   "color_consecuencia": "#cbbb9e",
+   "estilo_consecuencia": "normal",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_opcion_pulsado",
+   "archivo": "boton_opcion_pulsado.png",
+   "svg": "svg/boton_opcion_pulsado.svg",
+   "tamano": [
+    160,
+    88
+   ],
+   "png": [
+    320,
+    176
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve «encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+   "margen": {
+    "izq": 18,
+    "arr": 18,
+    "der": 18,
+    "aba": 18
+   },
+   "margen_uv": [
+    0.1125,
+    0.2045,
+    0.1125,
+    0.2045
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "pulsado",
+   "color_texto": "#f6ecd8",
+   "color_consecuencia": "#cbbb9e",
+   "estilo_consecuencia": "normal",
+   "desplazar_texto": [
+    0,
+    1
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_opcion_haran",
+   "archivo": "boton_opcion_haran.png",
+   "svg": "svg/boton_opcion_haran.svg",
+   "tamano": [
+    160,
+    88
+   ],
+   "png": [
+    320,
+    176
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve «encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+   "margen": {
+    "izq": 18,
+    "arr": 18,
+    "der": 18,
+    "aba": 18
+   },
+   "margen_uv": [
+    0.1125,
+    0.2045,
+    0.1125,
+    0.2045
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "haran",
+   "color_texto": "#f6ecd8",
+   "color_consecuencia": "#e4d3b0",
+   "estilo_consecuencia": "normal",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_opcion_apagado",
+   "archivo": "boton_opcion_apagado.png",
+   "svg": "svg/boton_opcion_apagado.svg",
+   "tamano": [
+    160,
+    88
+   ],
+   "png": [
+    320,
+    176
+   ],
+   "dibujo": "caja",
+   "uso": "Botón de opción de la tarjeta: verbo arriba (Alegreya Sans Medium 17) y consecuencia debajo (13,5; hasta 2 líneas). «haran» es «lo que harán» si no decides (sigue pudiéndose pulsar; encima se ve «encima»); «apagado» lleva el porqué en lugar de la consecuencia, en cursiva, con «ic_no_se_puede».",
+   "margen": {
+    "izq": 18,
+    "arr": 18,
+    "der": 18,
+    "aba": 18
+   },
+   "margen_uv": [
+    0.1125,
+    0.2045,
+    0.1125,
+    0.2045
+   ],
+   "relleno": 14,
+   "sombra": 4,
+   "estado": "apagado",
+   "color_texto": "#8f826e",
+   "color_consecuencia": "#a8987f",
+   "estilo_consecuencia": "cursiva",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "ficha_icono_normal",
+   "archivo": "ficha_icono_normal.png",
+   "svg": "svg/ficha_icono_normal.svg",
+   "tamano": [
+    64,
+    28
+   ],
+   "png": [
+    128,
+    56
+   ],
+   "dibujo": "caja",
+   "uso": "Ficha de la tarjeta (D5): icono de 18 a la izquierda y una palabra o un número (Alegreya Sans 14,5). «encima» solo si lleva la cámara a algo (D8); «aviso» si lo que dice es malo.",
+   "margen": {
+    "izq": 14,
+    "arr": 13,
+    "der": 14,
+    "aba": 13
+   },
+   "margen_uv": [
+    0.2188,
+    0.4643,
+    0.2188,
+    0.4643
+   ],
+   "relleno": 8,
+   "estado": "normal",
+   "color_texto": "#f1e7d3",
+   "color_icono": "#e6b46e",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ficha_icono_encima",
+   "archivo": "ficha_icono_encima.png",
+   "svg": "svg/ficha_icono_encima.svg",
+   "tamano": [
+    64,
+    28
+   ],
+   "png": [
+    128,
+    56
+   ],
+   "dibujo": "caja",
+   "uso": "Ficha de la tarjeta (D5): icono de 18 a la izquierda y una palabra o un número (Alegreya Sans 14,5). «encima» solo si lleva la cámara a algo (D8); «aviso» si lo que dice es malo.",
+   "margen": {
+    "izq": 14,
+    "arr": 13,
+    "der": 14,
+    "aba": 13
+   },
+   "margen_uv": [
+    0.2188,
+    0.4643,
+    0.2188,
+    0.4643
+   ],
+   "relleno": 8,
+   "estado": "encima",
+   "color_texto": "#f1e7d3",
+   "color_icono": "#e6b46e",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ficha_icono_aviso",
+   "archivo": "ficha_icono_aviso.png",
+   "svg": "svg/ficha_icono_aviso.svg",
+   "tamano": [
+    64,
+    28
+   ],
+   "png": [
+    128,
+    56
+   ],
+   "dibujo": "caja",
+   "uso": "Ficha de la tarjeta (D5): icono de 18 a la izquierda y una palabra o un número (Alegreya Sans 14,5). «encima» solo si lleva la cámara a algo (D8); «aviso» si lo que dice es malo.",
+   "margen": {
+    "izq": 14,
+    "arr": 13,
+    "der": 14,
+    "aba": 13
+   },
+   "margen_uv": [
+    0.2188,
+    0.4643,
+    0.2188,
+    0.4643
+   ],
+   "relleno": 8,
+   "estado": "aviso",
+   "color_texto": "#f1e7d3",
+   "color_icono": "#e0742c",
+   "tarjeta": true
+  },
+  {
+   "nombre": "cola_pestana_normal",
+   "archivo": "cola_pestana_normal.png",
+   "svg": "svg/cola_pestana_normal.svg",
+   "tamano": [
+    64,
+    40
+   ],
+   "png": [
+    128,
+    80
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña de una tarjeta que espera (interfaz-decidir.md §4.4), pegada al borde izquierdo de la abierta: icono de 18 y título (Alegreya Sans 14,5). «para»: la que para el tiempo (filo brasa); como mucho 3, luego «y N más» en la misma pieza.",
+   "margen": {
+    "izq": 16,
+    "arr": 12,
+    "der": 6,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.25,
+    0.3,
+    0.0938,
+    0.3
+   ],
+   "relleno": 10,
+   "estado": "normal",
+   "color_texto": "#cbbb9e",
+   "tarjeta": true
+  },
+  {
+   "nombre": "cola_pestana_encima",
+   "archivo": "cola_pestana_encima.png",
+   "svg": "svg/cola_pestana_encima.svg",
+   "tamano": [
+    64,
+    40
+   ],
+   "png": [
+    128,
+    80
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña de una tarjeta que espera (interfaz-decidir.md §4.4), pegada al borde izquierdo de la abierta: icono de 18 y título (Alegreya Sans 14,5). «para»: la que para el tiempo (filo brasa); como mucho 3, luego «y N más» en la misma pieza.",
+   "margen": {
+    "izq": 16,
+    "arr": 12,
+    "der": 6,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.25,
+    0.3,
+    0.0938,
+    0.3
+   ],
+   "relleno": 10,
+   "estado": "encima",
+   "color_texto": "#f1e7d3",
+   "tarjeta": true
+  },
+  {
+   "nombre": "cola_pestana_para",
+   "archivo": "cola_pestana_para.png",
+   "svg": "svg/cola_pestana_para.svg",
+   "tamano": [
+    64,
+    40
+   ],
+   "png": [
+    128,
+    80
+   ],
+   "dibujo": "caja",
+   "uso": "Pestaña de una tarjeta que espera (interfaz-decidir.md §4.4), pegada al borde izquierdo de la abierta: icono de 18 y título (Alegreya Sans 14,5). «para»: la que para el tiempo (filo brasa); como mucho 3, luego «y N más» en la misma pieza.",
+   "margen": {
+    "izq": 16,
+    "arr": 12,
+    "der": 6,
+    "aba": 12
+   },
+   "margen_uv": [
+    0.25,
+    0.3,
+    0.0938,
+    0.3
+   ],
+   "relleno": 10,
+   "estado": "para",
+   "color_texto": "#f1e7d3",
+   "tarjeta": true
+  },
+  {
+   "nombre": "cola_paso",
+   "archivo": "cola_paso.png",
+   "svg": "svg/cola_paso.svg",
+   "tamano": [
+    48,
+    22
+   ],
+   "png": [
+    96,
+    44
+   ],
+   "dibujo": "caja",
+   "uso": "La cuenta de la cola en la cabecera de la tarjeta («1 de 2», «1 de 6 · asamblea de mañana»): Alegreya Sans Medium 11,5 en versalitas, ocre.",
+   "margen": {
+    "izq": 11,
+    "arr": 10,
+    "der": 11,
+    "aba": 10
+   },
+   "margen_uv": [
+    0.2292,
+    0.4545,
+    0.2292,
+    0.4545
+   ],
+   "relleno": 8,
+   "color_texto": "#e6b46e",
+   "tarjeta": true
+  },
+  {
+   "nombre": "toca_marco",
+   "archivo": "toca_marco.png",
+   "svg": "svg/toca_marco.svg",
+   "tamano": [
+    96,
+    64
+   ],
+   "png": [
+    192,
+    128
+   ],
+   "dibujo": "caja",
+   "uso": "Recuadro «Lo que toca» bajo la barra (hasta 3 filas: icono 20, texto 15 y «Cómo»). Ancho 420.",
+   "margen": {
+    "izq": 16,
+    "arr": 16,
+    "der": 12,
+    "aba": 16
+   },
+   "margen_uv": [
+    0.1667,
+    0.25,
+    0.125,
+    0.25
+   ],
+   "relleno": 12,
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_como_normal",
+   "archivo": "boton_como_normal.png",
+   "svg": "svg/boton_como_normal.svg",
+   "tamano": [
+    64,
+    26
+   ],
+   "png": [
+    128,
+    52
+   ],
+   "dibujo": "caja",
+   "uso": "Botón «Cómo» de cada fila de «Lo que toca»: enciende «resalta_aro» sobre el botón que hay que pulsar.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.1875,
+    0.4231,
+    0.1875,
+    0.4231
+   ],
+   "relleno": 8,
+   "estado": "normal",
+   "color_texto": "#f1e7d3",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_como_encima",
+   "archivo": "boton_como_encima.png",
+   "svg": "svg/boton_como_encima.svg",
+   "tamano": [
+    64,
+    26
+   ],
+   "png": [
+    128,
+    52
+   ],
+   "dibujo": "caja",
+   "uso": "Botón «Cómo» de cada fila de «Lo que toca»: enciende «resalta_aro» sobre el botón que hay que pulsar.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.1875,
+    0.4231,
+    0.1875,
+    0.4231
+   ],
+   "relleno": 8,
+   "estado": "encima",
+   "color_texto": "#ffc98a",
+   "desplazar_texto": [
+    0,
+    0
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "boton_como_pulsado",
+   "archivo": "boton_como_pulsado.png",
+   "svg": "svg/boton_como_pulsado.svg",
+   "tamano": [
+    64,
+    26
+   ],
+   "png": [
+    128,
+    52
+   ],
+   "dibujo": "caja",
+   "uso": "Botón «Cómo» de cada fila de «Lo que toca»: enciende «resalta_aro» sobre el botón que hay que pulsar.",
+   "margen": {
+    "izq": 12,
+    "arr": 11,
+    "der": 12,
+    "aba": 11
+   },
+   "margen_uv": [
+    0.1875,
+    0.4231,
+    0.1875,
+    0.4231
+   ],
+   "relleno": 8,
+   "estado": "pulsado",
+   "color_texto": "#f1e7d3",
+   "desplazar_texto": [
+    0,
+    1
+   ],
+   "tarjeta": true
+  },
+  {
+   "nombre": "resalta_aro",
+   "archivo": "resalta_aro.png",
+   "svg": "svg/resalta_aro.svg",
+   "tamano": [
+    96,
+    96
+   ],
+   "png": [
+    192,
+    192
+   ],
+   "dibujo": "borde",
+   "uso": "Halo que enciende «Cómo» alrededor del botón que hay que pulsar (16 más grande por cada lado que el botón). Late: opacidad de 1 a 0,45 y vuelta en 1,2 s, hasta que se pulsa o pasan 8 s.",
+   "margen": {
+    "izq": 32,
+    "arr": 32,
+    "der": 32,
+    "aba": 32
+   },
+   "margen_uv": [
+    0.3333,
+    0.3333,
+    0.3333,
+    0.3333
+   ],
+   "sombra": 16,
+   "tarjeta": true
+  },
+  {
+   "nombre": "porque_encima",
+   "archivo": "porque_encima.png",
+   "svg": "svg/porque_encima.svg",
+   "tamano": [
+    64,
+    30
+   ],
+   "png": [
+    128,
+    60
+   ],
+   "dibujo": "caja",
+   "uso": "Fila «¿Por qué? ▸» con el ratón encima (sin pieza en reposo). «ic_plegado» / «ic_abierto» a la izquierda.",
+   "margen": {
+    "izq": 8,
+    "arr": 8,
+    "der": 8,
+    "aba": 8
+   },
+   "margen_uv": [
+    0.125,
+    0.2667,
+    0.125,
+    0.2667
+   ],
+   "relleno": 6,
+   "tarjeta": true
+  },
+  {
+   "nombre": "porque_fondo",
+   "archivo": "porque_fondo.png",
+   "svg": "svg/porque_fondo.svg",
+   "tamano": [
+    96,
+    64
+   ],
+   "png": [
+    192,
+    128
+   ],
+   "dibujo": "caja",
+   "uso": "El «¿por qué?» abierto: el texto de hoy de esa parada, tal cual (LethesUi::AddLines), en un pozo más oscuro bajo los botones; alto máximo 260 y se desplaza.",
+   "margen": {
+    "izq": 16,
+    "arr": 16,
+    "der": 16,
+    "aba": 16
+   },
+   "margen_uv": [
+    0.1667,
+    0.25,
+    0.1667,
+    0.25
+   ],
+   "relleno": 14,
+   "tarjeta": true
+  },
+  {
    "nombre": "ic_estacion",
    "archivo": "ic_estacion.png",
    "svg": "svg/ic_estacion.svg",
@@ -4172,6 +4869,566 @@
    "grupo": "ayuda al colocar",
    "icono": "ic-ayuda-piedra",
    "origen": "nuevo (interfaz_kit.py)"
+  },
+  {
+   "nombre": "ic_huellas",
+   "archivo": "ic_huellas.png",
+   "svg": "svg/ic_huellas.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: rastro claro (huellas hendidas de vaca en fila).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-huellas",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_huellas_24",
+   "archivo": "ic_huellas_24.png",
+   "svg": "svg/ic_huellas_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: rastro claro (huellas hendidas de vaca en fila).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-huellas",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_sin_huellas",
+   "archivo": "ic_sin_huellas.png",
+   "svg": "svg/ic_sin_huellas.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: sin huellas (las huellas rotas bajo la lluvia).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-sin-huellas",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_sin_huellas_24",
+   "archivo": "ic_sin_huellas_24.png",
+   "svg": "svg/ic_sin_huellas_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: sin huellas (las huellas rotas bajo la lluvia).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-sin-huellas",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_encabeza",
+   "archivo": "ic_encabeza.png",
+   "svg": "svg/ic_encabeza.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: quien encabeza (delante, con la vara).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-encabeza",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_encabeza_24",
+   "archivo": "ic_encabeza_24.png",
+   "svg": "svg/ic_encabeza_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: quien encabeza (delante, con la vara).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-encabeza",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_lluvia",
+   "archivo": "ic_lluvia.png",
+   "svg": "svg/ic_lluvia.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: lluvia (nube y trazos largos; «ic_tiempo» es el tiempo del día en la barra).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-lluvia",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_lluvia_24",
+   "archivo": "ic_lluvia_24.png",
+   "svg": "svg/ic_lluvia_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: lluvia (nube y trazos largos; «ic_tiempo» es el tiempo del día en la barra).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-lluvia",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_plazo",
+   "archivo": "ic_plazo.png",
+   "svg": "svg/ic_plazo.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: lo que queda (sol bajo y el arco de los días), «hasta noviembre», «caduca hoy».",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-plazo",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_plazo_24",
+   "archivo": "ic_plazo_24.png",
+   "svg": "svg/ic_plazo_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: lo que queda (sol bajo y el arco de los días), «hasta noviembre», «caduca hoy».",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-plazo",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_parientes",
+   "archivo": "ic_parientes.png",
+   "svg": "svg/ic_parientes.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: parientes (dos mayores y una criatura unidos por la raya).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-parientes",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_parientes_24",
+   "archivo": "ic_parientes_24.png",
+   "svg": "svg/ic_parientes_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: parientes (dos mayores y una criatura unidos por la raya).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-parientes",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_a_favor",
+   "archivo": "ic_a_favor.png",
+   "svg": "svg/ic_a_favor.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: a favor en la asamblea (mano alzada).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-a-favor",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_a_favor_24",
+   "archivo": "ic_a_favor_24.png",
+   "svg": "svg/ic_a_favor_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: a favor en la asamblea (mano alzada).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-a-favor",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_sitio",
+   "archivo": "ic_sitio.png",
+   "svg": "svg/ic_sitio.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: sitio de cabaña (la huella punteada y la estaca).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-sitio",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_sitio_24",
+   "archivo": "ic_sitio_24.png",
+   "svg": "svg/ic_sitio_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: sitio de cabaña (la huella punteada y la estaca).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-sitio",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_no_se_puede",
+   "archivo": "ic_no_se_puede.png",
+   "svg": "svg/ic_no_se_puede.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: no se puede (delante del porqué de un botón en gris).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-no-se-puede",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_no_se_puede_24",
+   "archivo": "ic_no_se_puede_24.png",
+   "svg": "svg/ic_no_se_puede_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: no se puede (delante del porqué de un botón en gris).",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-no-se-puede",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_plegado",
+   "archivo": "ic_plegado.png",
+   "svg": "svg/ic_plegado.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: «¿Por qué?» plegado.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-plegado",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_plegado_24",
+   "archivo": "ic_plegado_24.png",
+   "svg": "svg/ic_plegado_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: «¿Por qué?» plegado.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-plegado",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_abierto",
+   "archivo": "ic_abierto.png",
+   "svg": "svg/ic_abierto.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: «¿Por qué?» abierto.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-abierto",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_abierto_24",
+   "archivo": "ic_abierto_24.png",
+   "svg": "svg/ic_abierto_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: «¿Por qué?» abierto.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-abierto",
+   "origen": "nuevo (interfaz_kit.py)",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_herida",
+   "archivo": "ic_herida.png",
+   "svg": "svg/ic_herida.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: heridos.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-herida",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_herida_24",
+   "archivo": "ic_herida_24.png",
+   "svg": "svg/ic_herida_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: heridos.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-herida",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_vigia",
+   "archivo": "ic_vigia.png",
+   "svg": "svg/ic_vigia.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: vigía de noche.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-vigia",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_vigia_24",
+   "archivo": "ic_vigia_24.png",
+   "svg": "svg/ic_vigia_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: vigía de noche.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-vigia",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_concordia",
+   "archivo": "ic_concordia.png",
+   "svg": "svg/ic_concordia.svg",
+   "tamano": [
+    48,
+    48
+   ],
+   "png": [
+    96,
+    96
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: concordia.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-concordia",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
+  },
+  {
+   "nombre": "ic_concordia_24",
+   "archivo": "ic_concordia_24.png",
+   "svg": "svg/ic_concordia_24.svg",
+   "tamano": [
+    24,
+    24
+   ],
+   "png": [
+    48,
+    48
+   ],
+   "dibujo": "imagen",
+   "uso": "Icono (tarjeta): tarjeta: concordia.",
+   "tinte": "blanca: se tiñe con el color del pincel (Tint) en UMG",
+   "grupo": "tarjeta",
+   "icono": "ic-concordia",
+   "origen": "iconos.svg de la maqueta",
+   "tarjeta": true
   },
   {
    "nombre": "cursor_flecha",

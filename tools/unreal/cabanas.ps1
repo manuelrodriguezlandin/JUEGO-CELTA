@@ -13,6 +13,7 @@
 # -Solo Suelo, only the grass at one's feet (suelo_crear.py), after terreno.ps1; -Solo Pelaje, the coats of the animals;
 # -Solo Ropa, the clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37), and -Solo Pelo, their hair (pelo_crear.py), after maniqui.ps1.
 # Several of the scripted ones (Gestos, Arboles, Ropa, Pelo, Pelaje, Suelo, Cielo, Gente) go in one run: -Solo Ropa,Arboles.
+# -Solo Peinados, the hairstyles, beards and bands of the MetaHuman people (pelo_poner.py, docs/tareas-pc.md 10.6).
 # -Solo Fab, what the director downloaded from Fab on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json,
 # docs/tareas-pc.md 10.7): Megascans meshes without Nanite and with LOD, the textured hut materials, then terreno.ps1
 # (the ground layers, plants and rocks); it prints the line "FAB: OK ... (faltan: ...)".

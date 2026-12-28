@@ -1,0 +1,8 @@
+# QA regalo P1796 (semilla 42, --pruebas): llevando a Reburrus el día que se va a casarse con los de abajo, la noche en segunda persona y, al día siguiente, «Ya no llevas a…».
+dia 30
+boda-forzada 7 meira va
+llevar 7
+seguir
+seguir
+seguir
+seguir

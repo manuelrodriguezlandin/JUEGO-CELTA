@@ -128,6 +128,13 @@ _Static_assert(sizeof(galsim_site) == 24, "galsim_site layout changed");
 _Static_assert(offsetof(galsim_site, x_dm) == 4 && offsetof(galsim_site, diameter_dm) == 12 && offsetof(galsim_site, free) == 16 &&
                    offsetof(galsim_site, rank) == 19 && offsetof(galsim_site, chosen_by) == 20,
                "galsim_site layout changed");
+/* The decision cards (ADR 0099). */
+_Static_assert(sizeof(galsim_card_option) == 4 && offsetof(galsim_card_option, reason) == 2, "galsim_card_option layout changed");
+_Static_assert(sizeof(galsim_card) == 40 && offsetof(galsim_card, subject) == 8 && offsetof(galsim_card, source) == 12 &&
+                   offsetof(galsim_card, options) == 15 && offsetof(galsim_card, chips) == 16 && offsetof(galsim_card, chip_icon) == 17 &&
+                   offsetof(galsim_card, reserved) == 20 && offsetof(galsim_card, option) == 24,
+               "galsim_card layout changed");
+_Static_assert(sizeof(galsim_todo) == 16 && offsetof(galsim_todo, icon) == 8, "galsim_todo layout changed");
 
 static int failures = 0;
 

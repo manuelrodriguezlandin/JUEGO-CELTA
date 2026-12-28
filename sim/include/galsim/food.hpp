@@ -1207,6 +1207,7 @@ public:
         std::int32_t guests = 0;      // a feast: who comes
         std::int64_t use_kcal = 0;    // what goes, as food for them (heads by their meat and milk)
         std::int64_t days_x10 = 0;    // ... in days of food of their castro x 10
+        std::int64_t target_days_x10 = 0;  // what is asked, in the same days x 10 (P1791: the size said in the probe)
         bool any_scarce = false;      // some house of the castro in escasez of food
         std::vector<GiveOutHouse> houses;
         bool reaches() const noexcept { return missing <= 0; }

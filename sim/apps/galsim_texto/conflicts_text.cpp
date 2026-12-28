@@ -244,7 +244,13 @@ std::string TextGame::conflict_event_line(const Event& e, const ConflictSystem* 
         if (e.kind == event_kind::kConflictOpened) {
             // QA 2 of the theft, point 10: a claim of what came back that same day is not told.
             if (c->closed == e.day && count(c->returned) > 0) return {};
-            return capital(casa) + " reclama " + to(fuera) + " " + lo + " que se llevaron.";
+            // P1790 (Iria): «Y eso que les llevasteis un regalo.», once a theft (its claim names them), if it fell in the bond.
+            const World& lw = lived != nullptr ? *lived : world_;
+            const std::span<const Event> lg = lw.events().events();
+            const std::int64_t theft_day = c->origin >= 0 && static_cast<std::size_t>(c->origin) < lg.size()
+                                               ? lg[static_cast<std::size_t>(c->origin)].day
+                                               : e.day - 1;
+            return capital(casa) + " reclama " + to(fuera) + " " + lo + " que se llevaron." + bond_theft_tail(c->neighbour, theft_day);
         }
         // P1534: the beast seen and the claim closed the same day: the clue's line tells both.
         if (e.kind == event_kind::kConflictClosed && c->ours_complain) {
@@ -1819,8 +1825,9 @@ void TextGame::war_command(const std::string& command, std::span<const std::stri
             for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
                 if (nd.neighbours[n].kind == neighbour_code::kGroup || !neighbours_->exists(world_, n, world_.date().year)) continue;
                 const std::string kin = wedding_kin_line(n);  // CF18-b (Iria §18.12)
+                const std::string bond = bond_line(n);        // P1790 (QA regalo R1)
                 rows += "  " + capital(people(told_speech(nd, n))) + ": " + relation_words(n, true) + "." +
-                        (kin.empty() ? std::string() : " " + kin) + "\n";
+                        (bond.empty() ? std::string() : " " + bond) + (kin.empty() ? std::string() : " " + kin) + "\n";
             }
             if (!rows.empty()) out << "Con los vecinos:\n" << rows;
             return;
@@ -4889,6 +4896,14 @@ void TextGame::show_thefts(std::ostream& out) const {
         // saved: a loaded game says it once more, ADR 0063 §21.36).
         out << "  vecinos: " << list << (relation_hint_said_ ? "" : " («postura» dice por qué)") << "\n";
         relation_hint_said_ = true;
+    }
+    // P1790 (QA regalo R1): the bond of a gift or a feast, while it lasts.
+    for (std::uint8_t n = 0; n < neighbour_code::kCount; ++n) {
+        if (nd.neighbours[n].kind == neighbour_code::kGroup || !neighbours_->exists(world_, n, world_.date().year)) continue;
+        if (std::string bond = bond_line(n); !bond.empty()) {
+            bond[0] = static_cast<char>(bond[0] >= 'A' && bond[0] <= 'Z' ? bond[0] - 'A' + 'a' : bond[0]);
+            out << "  " << capital(people(told_speech(nd, n))) << ": " << bond << "\n";
+        }
     }
     // QA 2 of the theft, point 12: known with the claim going on, apart from the ended ones.
     const auto claim_goes_on = [&](const TheftCase& k) {

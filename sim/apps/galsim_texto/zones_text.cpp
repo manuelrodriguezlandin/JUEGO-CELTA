@@ -749,7 +749,8 @@ std::int64_t TextGame::house_day_kcal() const {
 std::string TextGame::field_offer_hint(const Zone& z, PersonId refused) const {
     const PersonId next = zones_->house_to_offer(world_, z, refused);
     if (next == kNobody) {
-        return "Nadie más quiere ese campo. Déjalo, quítalo («zona quitar " + std::to_string(z.id) + "») o mándalo, si te siguen.";
+        // Iria (tarjetas-frases.md §6, 5): no order sends a field, so the text does not offer it (0098: no new mechanics).
+        return "Nadie más quiere ese campo. Déjalo o quítalo («zona quitar " + std::to_string(z.id) + "»).";
     }
     // The name typed finds the person (find_people), or the number when it is not unique.
     const PersonId head = house_head(next);

@@ -81,6 +81,7 @@
     {"id": "frase_solidaridad_pedida_2_en_contra", "tipo": "frase", "razon": "solidaridad", "cual": "pedida_2", "signo": -1, "texto": "Eso sale de la boca de los míos.", "certeza": "equilibrio"},
     {"id": "frase_solidaridad_pedida_3_en_contra", "tipo": "frase", "razon": "solidaridad", "cual": "pedida_3", "signo": -1, "texto": "Lo que sobra en mi casa no llega a tanto.", "certeza": "equilibrio"},
     {"id": "frase_solidaridad_lleva_en_contra", "tipo": "frase", "razon": "solidaridad", "cual": "lleva", "signo": -1, "texto": "No es mucho, pero también cuesta llevarlo.", "certeza": "equilibrio"},
+    {"id": "frase_solidaridad_prepara_en_contra", "tipo": "frase", "razon": "solidaridad", "cual": "prepara", "signo": -1, "texto": "No es mucho, pero también cuesta prepararlo.", "certeza": "equilibrio", "nota": "QA regalo R12 (Iria): la casa que solo ayuda a preparar el convite; en un convite no se lleva nada, vienen ellos."},
     {"id": "frase_confianza_a_favor", "tipo": "frase", "razon": "confianza", "signo": 1, "texto": "Me fío de tu juicio.", "certeza": "equilibrio"},
     {"id": "frase_confianza_en_contra", "tipo": "frase", "razon": "confianza", "signo": -1, "texto": "No sé si fiarme de ti.", "certeza": "equilibrio"},
     {"id": "frase_inercia_en_contra", "tipo": "frase", "razon": "inercia", "signo": -1, "texto": "Siempre lo hemos hecho de otra manera.", "certeza": "equilibrio"},
@@ -258,7 +259,7 @@
       ],
       "opciones": [
         {"id": "a", "texto": "Un regalo para un vecino", "parametros": [1, 0, 0], "rebaja": null, "esfuerzo": 0.1, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
-        {"id": "b", "texto": "Convidar a un vecino después de la siega, para atarnos con ellos", "parametros": [2, 0, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
+        {"id": "b", "texto": "Convidar a un vecino después de la siega, para acercarnos a ellos", "parametros": [2, 0, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
         {"id": "c", "texto": "No dar nada fuera", "parametros": null, "por_defecto": true}
       ],
       "certeza": "equilibrio",

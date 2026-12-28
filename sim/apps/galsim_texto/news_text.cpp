@@ -58,7 +58,8 @@ NewsInfo TextGame::news_info(const Event& e) const {
         case event_kind::kArrivalDecided: return house(e.object, 3);
         case event_kind::kArrivalLeft: return person(e.subject, 3);
         // CF18-b (ADR 0094): one of ours marries out (block 3, as the births); between two neighbours, block 4.
-        case event_kind::kNeighbourMarriage: return e.subject == 0 ? NewsInfo{4} : person(e.subject, 3);
+        // P1798: the first of block 3 and never joined.
+        case event_kind::kNeighbourMarriage: return e.subject == 0 ? NewsInfo{4} : person(e.subject, 3, news_group::kWedding);
         case event_kind::kMove: return person(e.subject, 3, news_group::kMove);
         case event_kind::kWeather: return NewsInfo{4};
         case event_kind::kFoodShortage: return house(e.subject, 4, news_group::kRation);
@@ -250,7 +251,7 @@ void TextGame::join_news(std::vector<NewsLine>& news, const std::vector<NewsInfo
     // The lines of each kind, in their order (blocks 3 and 4 only; P1298).
     std::map<std::pair<std::uint8_t, std::uint8_t>, std::vector<std::size_t>> kinds;
     for (std::size_t i = 0; i < news.size() && i < info.size(); ++i) {
-        if (info[i].group == news_group::kNone || (news[i].block != 3 && news[i].block != 4)) continue;
+        if (info[i].group == news_group::kNone || info[i].group == news_group::kWedding || (news[i].block != 3 && news[i].block != 4)) continue;
         kinds[{news[i].block, info[i].group}].push_back(i);
     }
     std::vector<char> drop(news.size(), 0);

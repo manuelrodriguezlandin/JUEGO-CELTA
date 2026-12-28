@@ -40,6 +40,7 @@ add_library(galsim_core STATIC
   src/conflicts_defence.cpp
   src/conflicts_plan.cpp
   src/conflicts_theft.cpp
+  src/card_data.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -96,7 +97,7 @@ add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/arrivals_text.cpp apps/galsim_texto/weddings_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/outside_text.cpp apps/galsim_texto/table_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/mourning_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
-            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp)
+            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp apps/galsim_texto/cards_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 
@@ -173,6 +174,10 @@ if(GALSIM_BUILD_CLI)
   add_executable(galsim_prestige_criteria apps/prestige_criteria/main.cpp)
   target_link_libraries(galsim_prestige_criteria PRIVATE galsim::core galsim_build_flags)
   target_compile_definitions(galsim_prestige_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
+  # The caps of the decision cards (ADR 0099): galsim_card_criteria --comprobar.
+  add_executable(galsim_card_criteria apps/card_criteria/main.cpp)
+  target_link_libraries(galsim_card_criteria PRIVATE galsim::core galsim_text galsim_build_flags)
+  target_compile_definitions(galsim_card_criteria PRIVATE GALSIM_DATA_DIR="${PROJECT_SOURCE_DIR}/data")
   # Criteria of the assembly (ADR 0028): galsim_assembly_criteria --comprobar.
   add_executable(galsim_assembly_criteria apps/assembly_criteria/main.cpp)
   target_link_libraries(galsim_assembly_criteria PRIVATE galsim::core galsim_build_flags)
@@ -238,6 +243,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_golden.cpp
     tests/test_text_game.cpp
     tests/test_text_lead.cpp
+    tests/test_text_cards.cpp
     tests/test_text_story.cpp
     tests/test_text_lend.cpp
     tests/test_person_mode.cpp
@@ -330,7 +336,7 @@ if(GALSIM_BUILD_TESTS)
     # Calidad 0082 d (Uxía's QA 2): every fix of the text, seen on screen
     # (guiones/se_ve/<caso>.txt and its .esperado).
     # parto: A4, the day of the birth (calidad-0082.md §13.6).
-    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba robo_hijos_ida duelo_vida_puerta vida_pariente_fuera trueque_cambiar mesa_vueltas mesa_oye mesa_trato_semana llegada llegada_no llegada_copia_vida llegada_copia_llevar mesa_superada mesa_otra_casa mesa_trueque_vida cambiar_al_reves llegada_nombres trueque_tres llegada_les_da regalo mesa_tope mesa_no_encabeza mesa_tantear_tres mesa_sin_respuesta mesa_se_dice mesa_simiente mesa_nombre_compuesto despensa_simiente_grano llegada_vida llegada_ficha novedades_el_de llegada_pleito llegada_pareja boda regalo_nadie regalo_ayuda regalo_cuentas regalo_una_cuenta asamblea_razon_pesos boda_dias_corta boda_viene_corta boda_noche_seguir boda_se_fue boda_vista boda_casa_antes)
+    foreach(caso robo_su_castro_muerto robo_historia_junta robo_por_que_postura robo_dos_partidas robo_ir_a_por_corta robo_caso_cerrado robo_vida_alba robo_ir_a_por robo_ir_a_por_va robo_ir_a_por_golpes robo_ir_a_por_vida robo_ir_a_por_cede robo_ir_a_por_mas robo_tarde_sin_nombre charla_robo_casa robo_dos_noche robo_alcanzados robo_soltaron robo_negaron_dos robo_dejado robo_vida_noche charla_robo_parte vida_dormir_dejar vida_dormir_partida robo_cercado_intento robo_forzado_fuera robo_forzado_falla robo_orden_dia robo_devuelta_sin_reclamar robo_vida_preguntar robo_paces robo_perdido robo_ver_ganado robo_pista_fuerte robo_investigacion robo_cercado_herida robo_pista_corta robo_fuera robo_preguntar robo_cerrados robo_lluvia robo_acusar_sin_nada robo_vida_investigar robo_acusar_pronto vigias techo_pasivo respuestas responder_dos pena cuidar_tarde comun metas meta_cumplida concordia te_escuchan matanza asamblea_porque parto meta_ganado acopio oficios tarjetas dudas despensa_estados despensa_cargar despensa_prevision despensa_categoria obra_parada charla_grupos obra_despacio unidades duelo sitios_tarjeta sitios_elegir sitios_ficha sitios_ayuda sitios_despues cargar_du12 comida_una_palabra comida_sin_corte comida_corte prestar_simiente techo_sin_acabar zonas_rechazo trueque_pares pelea_orden vida_todo_el_dia novedades_dos sitios_desplaza robo_casa_sola_orden robo_parte_viejo parte_repite sitios_rehacer sitios_por_el_sitio duelo_vida duelo_alba robo_hijos_ida duelo_vida_puerta vida_pariente_fuera trueque_cambiar mesa_vueltas mesa_oye mesa_trato_semana llegada llegada_no llegada_copia_vida llegada_copia_llevar mesa_superada mesa_otra_casa mesa_trueque_vida cambiar_al_reves llegada_nombres trueque_tres llegada_les_da regalo mesa_tope mesa_no_encabeza mesa_tantear_tres mesa_sin_respuesta mesa_se_dice mesa_simiente mesa_nombre_compuesto despensa_simiente_grano llegada_vida llegada_ficha novedades_el_de llegada_pleito llegada_pareja boda regalo_nadie regalo_ayuda regalo_cuentas regalo_una_cuenta asamblea_razon_pesos boda_dias_corta boda_viene_corta boda_noche_seguir boda_se_fue boda_vista boda_casa_antes regalo_lazo regalo_convite regalo_convite_preparar boda_llevar_viene boda_llevar_va regalo_robo regalo_cerdo dia0_tarjetas)
       add_test(NAME texto_se_ve_${caso}
         COMMAND ${CMAKE_COMMAND}
           -DTEXTO=$<TARGET_FILE:galsim_texto>
@@ -602,7 +608,7 @@ if(GALSIM_BUILD_TESTS)
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/texto_regalo
         -DTEXTO_OPTS=
         -DGALSIM_OPTS=--vecinos
-        "-DNEEDLES=Lo que pone cada casa:;Para el regalo a los de abajo (Meira) han puesto:;Los nuestros vuelven de Meira."
+        "-DNEEDLES=Lo que pone cada casa (cuánto pone de lo que le sobra · cuánto es):;Para el regalo a los de abajo (Meira) han puesto:;Los nuestros vuelven de Meira."
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/texto_repeticion.cmake)
     add_test(NAME texto_regalo_guardar
       COMMAND ${CMAKE_COMMAND}

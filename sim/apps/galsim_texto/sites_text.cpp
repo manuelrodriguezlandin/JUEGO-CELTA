@@ -426,6 +426,42 @@ std::vector<std::pair<std::size_t, std::uint8_t>> TextGame::card_site_names(cons
     return names;
 }
 
+// ADR 0099: the same name as show_site_card's `numbered` (without the number), or its button.
+std::string TextGame::card_site_name(const std::vector<SiteCardLine>& card, PersonId house, std::size_t site, bool button) const {
+    std::uint8_t fallback = solar_code::kNoReason;
+    for (const ConstructionSystem::SiteValue& v : site_view(house)) {
+        if (v.site != site) continue;
+        if (v.old) return button ? card_phrase(card_phrase::kSiteOld) : std::string("donde estaba la vieja");
+        fallback = v.reason;
+    }
+    bool found = false;
+    std::uint8_t reason = fallback;
+    for (const auto& [at, r] : card_site_names(card)) {
+        if (at != site) continue;
+        found = true;
+        reason = r;
+    }
+    if (found && reason == solar_code::kNoReason) {
+        std::string text = card_phrase(card_phrase::kSiteNumber);
+        const std::size_t hole = text.find("{n}");
+        if (hole != std::string::npos) text.replace(hole, 3, std::to_string(site + 1));
+        return button ? text : lower_first(text);
+    }
+    if (!button) return theirs_words(reason);
+    switch (reason) {
+        case solar_code::kNoteSlope: return card_phrase(card_phrase::kSiteFlat);
+        case solar_code::kNoteShelter: return card_phrase(card_phrase::kSiteShelter);
+        case solar_code::kNoteWater: return card_phrase(card_phrase::kSiteWater);
+        case solar_code::kNoteStone: return card_phrase(card_phrase::kSiteStone);
+        default: {
+            std::string text = card_phrase(card_phrase::kSiteNumber);
+            const std::size_t hole = text.find("{n}");
+            if (hole != std::string::npos) text.replace(hole, 3, std::to_string(site + 1));
+            return text;
+        }
+    }
+}
+
 // The card of the huts to place (§5.8.2, 5; P1613, P1617), at the end of the report with the stops.
 void TextGame::show_site_card(std::ostream& out) const {
     const std::vector<SiteCardLine> card = site_card();

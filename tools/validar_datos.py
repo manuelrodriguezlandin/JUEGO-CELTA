@@ -838,9 +838,9 @@ ASSEMBLY_PARAMETERS = {
 ASSEMBLY_INDICATORS = ["sin_techo", "poca_comida", "pocos_brazos", "ninos", "ganado"]
 ASSEMBLY_REASONS = {"necesidad", "esfuerzo", "riesgo", "solidaridad", "confianza", "inercia"}
 ASSEMBLY_POLES = {"riesgo": {"atrevida", "prudente"},
-                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva"}}
+                  "solidaridad": {"generosa", "celosa", "pedida", "pedida_2", "pedida_3", "lleva", "prepara"}}
 # P1750: the phrases of the house asked for the 115 only go against.
-ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva"}
+ASSEMBLY_AGAINST_ONLY = {"pedida", "pedida_2", "pedida_3", "lleva", "prepara"}
 ASSEMBLY_SEASONS = {"primavera", "verano", "otono", "invierno"}
 ASSEMBLY_TYPES = {"parametro", "indicador", "frase", "propuesta"}
 
@@ -3165,6 +3165,8 @@ NEIGHBOUR_PARAMETERS = {
     "fama_baja": ("fama", 0, 100, "int"),
     "robo_regalo": ("multiplicador", 0, 5, "num"),
     "robo_convite": ("multiplicador", 0, 5, "num"),
+    "robo_regalo_pequeno": ("multiplicador", 0, 5, "num"),
+    "robo_regalo_grande": ("multiplicador", 0, 5, "num"),
     "robo_dias_entre": ("dias", 0, 3650, "int"),
     "fama_inicial": ("fama", 0, 100, "int"),
     "fama_subir": ("fama", 0, 100, "int"),
@@ -4049,6 +4051,175 @@ def _records(file_name: str) -> list:
         return []
 
 
+CARD_PHRASES = (  # twin of kCardPhraseIds in sim/include/galsim/card_data.hpp (ADR 0099)
+    "pista",
+    "cola",
+    "cola_mas",
+    "toca",
+    "toca_comida",
+    "toca_techo",
+    "toca_asamblea_manana",
+    "toca_asamblea_dia",
+    "toca_cosas",
+    "para",
+    "corre",
+    "si_no",
+    "haran",
+    "porque",
+    "no_se_puede",
+    "ya_no",
+    "nada",
+    "dejado",
+    "sitios_titulo",
+    "sitios_situacion",
+    "sitios_disputa",
+    "sitios_sin_disputa",
+    "sitios_libres",
+    "sitios_empezadas",
+    "sitios_dejar",
+    "sitios_dejar_que",
+    "sitios_yo",
+    "sitios_yo_que",
+    "sitios_si_no",
+    "sitio_titulo",
+    "sitio_situacion",
+    "sitio_situacion_uno",
+    "sitio_disputa",
+    "sitio_disputa_una",
+    "sitio_desplaza",
+    "sitio_gente",
+    "sitio_criaturas",
+    "sitio_criatura",
+    "sitio_dejar",
+    "sitio_dejar_que",
+    "sitio_si_no",
+    "sitio_llano",
+    "sitio_abrigo",
+    "sitio_agua",
+    "sitio_piedra",
+    "sitio_numero",
+    "sitio_vieja",
+    "meta_titulo",
+    "meta_situacion",
+    "meta_situacion_corta",
+    "meta_prestigio",
+    "meta_confianza",
+    "meta_tarde",
+    "meta_tarde_que",
+    "meta_si_no",
+    "meta_techo",
+    "meta_siega",
+    "meta_lena",
+    "meta_paz",
+    "meta_ano_malo",
+    "meta_ganado",
+    "meta_saber",
+    "meta_techo_que",
+    "meta_siega_que",
+    "meta_lena_que",
+    "meta_paz_que",
+    "meta_ano_malo_que",
+    "meta_ganado_que",
+    "meta_saber_que",
+    "asamblea_titulo",
+    "asamblea_situacion",
+    "asamblea_propuestas",
+    "asamblea_concordia",
+    "asamblea_ver",
+    "asamblea_ver_que",
+    "asamblea_nada",
+    "asamblea_nada_que",
+    "asamblea_si_no",
+    "propuesta_llenas",
+    "opcion",
+)
+CARD_WORD = re.compile(r"[\wÀ-ÿ\d][\wÀ-ÿ\d'’\-–]*")  # as tools/render/interfaz_kit/decidir.py
+
+
+def card_words(text: str) -> int:
+    return len(CARD_WORD.findall(text))
+
+
+def check_cards(rel, records: list, errors: list[str]) -> None:
+    """The short words of the decision cards (ADR 0099; loader card_data_from_json in
+    sim/src/card_data.cpp): every phrase of the closed list once, non-empty; the proposals
+    name one of asamblea.json with its options in its order (2–4), within Roi's caps
+    (title ≤ 5 words, situation ≤ 25, verb ≤ 3, consequence ≤ 8, «si no» ≤ 12); no «semana»
+    (Iria, tarjetas-frases.md §0.1, 4)."""
+    proposals: dict[str, list[str]] = {}
+    try:
+        assembly = json.loads((DATA / "asamblea.json").read_text(encoding="utf-8"))
+        for rec in assembly.get("registros", []):
+            if isinstance(rec, dict) and rec.get("tipo") == "propuesta":
+                proposals[rec.get("id")] = [o.get("id") for o in rec.get("opciones", []) if isinstance(o, dict)]
+    except (OSError, json.JSONDecodeError, AttributeError):
+        errors.append(f"{rel}: no puedo leer data/asamblea.json para comprobar las propuestas")
+    seen: set[str] = set()
+    cards: set[str] = set()
+    for i, rec in enumerate(records):
+        where = f"{rel}[{i}]"
+        if not isinstance(rec, dict):
+            continue
+        kind = rec.get("tipo")
+        texts = []
+        if kind == "frase":
+            rid = rec.get("id")
+            if rid not in CARD_PHRASES:
+                errors.append(f"{where}: frase desconocida '{rid}' (lista CARD_PHRASES)")
+            elif rid in seen:
+                errors.append(f"{where}: frase repetida '{rid}'")
+            seen.add(rid)
+            text = rec.get("texto")
+            if not isinstance(text, str) or not text.strip():
+                errors.append(f"{where}: 'texto' debe ser un texto no vacío")
+            else:
+                texts.append(text)
+        elif kind == "propuesta":
+            pid = rec.get("propuesta")
+            if pid in cards:
+                errors.append(f"{where}: propuesta repetida '{pid}'")
+            cards.add(pid)
+            if pid not in proposals:
+                errors.append(f"{where}: la propuesta '{pid}' no está en asamblea.json")
+            caps = (("titulo", 5), ("situacion", 25), ("si_no", 12))
+            for key, cap in caps:
+                value = rec.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(f"{where}: falta '{key}'")
+                    continue
+                texts.append(value)
+                if card_words(value) > cap:
+                    errors.append(f"{where}: '{key}' pasa de {cap} palabras: {value!r}")
+            options = rec.get("opciones")
+            if not isinstance(options, list) or not 2 <= len(options) <= 4:
+                errors.append(f"{where}: 'opciones' debe ser una lista de 2 a 4")
+                continue
+            ids = []
+            for k, o in enumerate(options):
+                if not isinstance(o, dict):
+                    errors.append(f"{where}.opciones[{k}]: debe ser un objeto")
+                    continue
+                ids.append(o.get("id"))
+                for key, cap in (("verbo", 3), ("consecuencia", 8)):
+                    value = o.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        errors.append(f"{where}.opciones[{k}]: falta '{key}'")
+                        continue
+                    texts.append(value)
+                    if card_words(value) > cap:
+                        errors.append(f"{where}.opciones[{k}]: '{key}' pasa de {cap} palabras: {value!r}")
+            if pid in proposals and ids != proposals[pid]:
+                errors.append(f"{where}: las opciones {ids} no son las de '{pid}' en asamblea.json {proposals[pid]}")
+        else:
+            errors.append(f"{where}: 'tipo' debe ser frase o propuesta")
+        for text in texts:
+            if re.search(r"semana", text, re.IGNORECASE):
+                errors.append(f"{where}: sin «semanas» en las tarjetas (Iria): {text!r}")
+    for rid in CARD_PHRASES:
+        if rid not in seen:
+            errors.append(f"{rel}: falta la frase '{rid}'")
+
+
 SCHEMA_CHECKS = {
     "epoca": check_epochs, "demografia": check_demography, "nombre": check_names,
     "cultivo": check_crops, "especie": check_species, "tarea_estacional": check_tasks,
@@ -4060,7 +4231,7 @@ SCHEMA_CHECKS = {
     "zonas": check_zones, "mando": check_prestige, "monte": check_mountain,
     "vecinos": check_neighbours, "conflictos": check_conflicts, "guerra": check_war,
     "despensa": check_larder, "llegadas": check_arrivals, "lugar_terreno": check_terrain_places,
-    "suelo_vegetacion": check_ground_vegetation,
+    "suelo_vegetacion": check_ground_vegetation, "tarjetas": check_cards,
 }
 
 

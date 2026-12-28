@@ -1,5 +1,6 @@
 QA 6, P1617 y P1618 (construccion.md §5.8; Iria §5.8.3; ADR 0043): rehacer en su sitio y la tarjeta conjunta después del año 1.
-opciones: --seed 23 --sin-vecinos
+ADR 0099: el día 0 de este caso es el parte entero de antes de las tarjetas (con ellas, detrás de «porque» y «parte»).
+opciones: --seed 23 --sin-vecinos --sin-tarjetas
 1 (Se corta el tiempo tras 73 días: seis casas van a levantar su cabaña.)
 1 CABAÑAS QUE HAY QUE REHACER
 + van a levantar su cabaña: las casas de Cilenus, Nicer, Colupata y 3 más.

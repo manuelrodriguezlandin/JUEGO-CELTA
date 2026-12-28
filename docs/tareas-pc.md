@@ -49,6 +49,22 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026 (Breogán, para la sesión del portátil): el orden de mañana.**
+El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero que quiere ver: que se pueda jugar sin leer párrafos ni escribir órdenes.
+1. **Junta main:** trae la ropa, las tarjetas, `fab_montar.py`, el reparto y los peinados. En la ropa, sigue la nota de abajo: quédate con la tuya y aprovecha lo de Xoán.
+2. **§3.38, las tarjetas en Unreal:**
+   - recompila las bibliotecas del núcleo;
+   - lanza `interfaz.ps1`;
+   - compila con `Build.bat`;
+   - en el día 0, mira la tarjeta de las cabañas, «Elegir yo», la cola, «Lo que toca» y el «¿por qué?»;
+   - comprueba las dos llamadas «PC: comprobar firma» de `LethesCardWidget.cpp`;
+   - saca capturas.
+3. **§10.7:** `cabanas.ps1 -Solo Fab`, con la captura de antes y después del valle.
+4. **§10.6 y §10.7, MetaHuman:**
+   - `cabanas.ps1 -Solo Peinados` (`-Solo Pelo` es el pelo del maniquí);
+   - `metahuman.ps1 -Solo 1`, viendo en el registro que `strip_stock` quita lo de serie;
+   - si las capturas salen como `NO_JUZGAR`, no se enseñan como «la gente».
+
 **27-12-2026, tarde (Breogán, para la sesión del portátil): dos ropas a la vez.** En main ya está la ropa provisional de Xoán, hecha en la nube y revisada por Iria como apta con cambios (`game/Fuentes/Ropa/`, `tools/unreal/ropa_crear.py`, `game/Source/Lethes/LethesPersonClothes.cpp`, `tareas-pc.md` §3.37, `docs/arte/demo-arte.md` §2.10–§2.12). Tu rama tiene otra ropa propia, con otro `ropa_crear.py`, `LethesPerson` y `cabanas.ps1`. Al juntar main chocan en `ropa_crear.py`, `LethesPerson.cpp`/`.h`, `cabanas.ps1`, `cabanas_importar.py` y `Lethes.uproject`.
 - Quédate con la que funciona en Unreal, que es la tuya.
 - Aprovecha de la de Xoán lo que mejore la tuya: las prendas y sus largos, el reparto por sexo, edad y casa, y los dibujos por casa.
@@ -63,7 +79,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
   - la cinta de lana;
   - barba rala de 17 a 24 años;
   - el sayo al hombro derecho;
-  - el manto gris más cálido y solo cuando toca (P1799);
+  - el manto gris más cálido y solo cuando toca (P1799: los casos exactos los ha dado Roi en `provisionales.md`; se pone o se quita al cambiar de franja, fuera de cámara);
   - el cuchillo corto en vaina parda, en la mitad de los hombres y una de cada cuatro mujeres;
   - «retama», nunca «xesta», en pantalla;
   - `queiroga` → `brecina`;
@@ -1334,6 +1350,37 @@ Hay que **compilar el editor** (`primera.ps1` lo hace): cambian `LethesPerson.h/
 
 **Para Antía:** `ALethesPerson::Dress` y su paleta pasan de `LethesPerson.cpp` a `LethesPersonClothes.cpp`, sin cambiar lo que pintan cuando no hay ropa importada. Dos componentes nuevos (`Under`, `Over`) colgados de `Mesh`, con `bUseBoundsFromLeaderPoseComponent`; `SetFade` los funde también, y `SetHousehold` (lo llama la escena con `Person.Household` al nacer el actor y cada día) vuelve a vestir si cambia la casa. Las firmas por comprobar van con «PC: comprobar firma».
 
+### 3.38 ⏳ Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
+
+**Qué es:** cada decisión del día sale como una **tarjeta** a la derecha (título, lo que pasa, fichas, de 2 a 4 botones con su verbo y lo que traerá, «lo que harán», «Si no decides» y «¿Por qué?» plegado), las que esperan como **pestañas** a su izquierda y **«Lo que toca»** arriba a la izquierda, con «Cómo». Las palabras son del núcleo (las mismas que imprime `galsim_texto`); cada botón llama a `galsim_game_choose`, que da la orden del texto: **en Unreal no se escribe ninguna orden**. Mientras haya una tarjeta que para el tiempo, **el reloj espera** (también en «hasta el próximo aviso»); con `-SinParar`, `-Recorrido`, `-Seguir`, `-Velocidad` o `-SinVentana`, no. Medidas, piezas y colores: `docs/arte/tarjetas-unreal.md` (Xoán).
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/tarjetas-unreal`, o `main` cuando esté integrada):
+```powershell
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+python tools\validar_unreal.py
+powershell -ExecutionPolicy Bypass -File tools\unreal\interfaz.ps1   # importa las piezas nuevas del kit
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600
+```
+Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_game_cards`, `galsim_game_card_text`, `galsim_game_todo` y `galsim_game_choose`), **volver a importar el kit de la interfaz** (49 piezas nuevas de Xoán: `tarjeta_marco`, `boton_opcion_*`, `cola_pestana_*`, `toca_marco`, `resalta_aro`, `porque_*` y 14 iconos; `interfaz.ps1` lee el manifiesto entero) y **compilar el editor** (`-SoloJugar` no compila: por eso va antes `Build.bat`; si el motor está en `C:\Program Files\Epic Games\UE_5.9`, cambia la ruta). Archivos de C++ que cambian: `GalSimTypes.h`, `GalSimWorker.h/.cpp`, `GalSimSubsystem.h/.cpp`, `LethesHud.h/.cpp`, `LethesHudWidget.cpp`, `LethesUi.cpp` y los nuevos `LethesCardWidget.h/.cpp`.
+
+**Qué mirar en el día 0** (semilla 42, El común; el reloj está parado desde el principio):
+1. **«Lo que toca»** arriba a la izquierda, bajo la barra: tres filas («Asamblea: mañana, 5 cosas por decidir», «Techo: 0 de 9 casas, hasta el 1 de noviembre», «Leña: para unos 10 días»), cada una con su icono; «Cómo» solo en las que abren una tarjeta. Pulsar «Cómo» abre esa tarjeta y hace latir un aro alrededor de sus botones unos 8 s. Se esconde si abres un panel de la izquierda (C, J, N, R).
+2. **La tarjeta de las cabañas** a la derecha: «DÓNDE VA CADA CABAÑA», «parado» con el icono de pausa, la situación («Ocho quieren el llano; solo una puede tenerlo»), dos fichas («13 sitios libres», «9 empezadas») y dos botones: «Dejarles elegir» (con el fondo de «lo que harán» y el rótulo debajo) y «Elegir yo». Abajo, «Si no decides: cada casa va al mejor sitio libre.» y «¿Por qué?».
+3. **«¿Por qué?»**: al pulsarlo se abre debajo el texto largo de hoy, el de `porque` en `galsim_texto` (las casas, lo que prefiere cada una, quién tiene empezada su cabaña en el sitio de otra), sin la línea de «sitios <casa>…» que manda escribir; con una barra si pasa de 260 px. Se pliega al pulsar otra vez o al cambiar de tarjeta.
+4. **«Elegir yo»**: sale una tarjeta **por casa** («CABAÑA DE REBURRUS», «Prefiere el llano; si no, el de junto al agua.», «3 en casa») con los sitios por su nombre («El llano», «Junto al agua») y «Dejarle elegir». **La cámara sube sobre el cerro y se ven las estacas de esa casa**; con el ratón encima se resalta una y un clic en una estaca también la elige. Al pulsar un sitio, abajo sale la respuesta del texto («Hecho: «sitio 5 para la casa de Reburrus…»») y la tarjeta pasa a la casa siguiente. Ve casa por casa hasta el final; prueba también «Dejarle elegir» en alguna.
+5. **La cola**: a la izquierda de la tarjeta, como mucho tres pestañas que asoman bajo el marco (las que paran el tiempo con el filo rojizo) y, si hay más, «y N más». Pulsar una abre esa tarjeta; arriba de la tarjeta, «2 de 12» (o los que sean). Cuando ya no quede ninguna de las cabañas, salen «Asamblea de mañana» y «Meta del año».
+6. **El tiempo**: con una tarjeta que para, ni ×1 ni ×3 ni «hasta el próximo aviso» mueven el día (la línea del registro `galsim: hasta el proximo aviso, parada …: una tarjeta que para el tiempo`). Cuando no queda ninguna que pare, el reloj sigue solo, a la velocidad que tuviera.
+7. **Botones en gris**: si alguno sale apagado (p. ej. una propuesta cuando la asamblea ya no admite más tuyas), lleva el porqué en cursiva con el icono de «no se puede», y no hace nada al pulsarlo.
+8. **En el panel de la asamblea (J)**: donde había un botón por meta, ahora uno solo, «Decidir», que abre la tarjeta de la meta; las propuestas que ya tienen su tarjeta en la cola llevan «Decidir» en lugar de «proponer» (sondear e insistir siguen igual). En el panel de las zonas (N), «Elegir dónde va cada cabaña» abre la tarjeta.
+
+**Capturas** (las guarda `primera.ps1` en `game\Saved\Capturas\`; si hace falta otra, `F9` o `HighResShot 1` en la consola): la del día 0 a los 20 s (`primera_juego_portatil.png`, con «Lo que toca» y la tarjeta de las cabañas), **una con «¿Por qué?» abierto** y **una de la tarjeta de una casa con sus estacas en el suelo**. Súbelas a `docs/capturas/unreal/tarjetas-*.png` en una rama `claude/pc-tarjetas`.
+
+**Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable, en las líneas marcadas «PC: comprobar firma» de `LethesCardWidget.cpp`: `UButton::GetStyle()` (si no existe, `Button->WidgetStyle` o quitar el fondo de «lo que harán»: la tarjeta sigue funcionando) y `UScrollBox::SetScrollbarThickness` (se puede borrar esa línea). Si `validar_unreal.py` da error, que no siga: es una pieza o un rótulo que falta.
+
+**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).
@@ -1482,6 +1529,9 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
 31. ✅ (Pereira Menaut, leído el 26-12: informe [`c`](informes/pc-fuentes-2026-12-26-c.md); faltan EDH y HEpOL) La movilidad entre castros (Iria, 26-12-2026; pregunta 59 de `decisiones/pendientes.md` y `diseno/gente-de-fuera.md` §17). La cita de Pereira Menaut (1982: 258) sobre la poca movilidad de la gente entre castros: el códice (`codice/la-gente-de-fuera.md`) dice que se leyó en las páginas escaneadas, pero Iria no pudo volver a comprobarla al revisar la 59 y hasta entonces la pregunta no la usa como prueba. Leer:
    - G. Pereira Menaut (1982), «Los *castella* y las comunidades de *Gallaecia*», *Zephyrus* 34–35, pp. 249–267: si la página 258 dice eso y con qué cifras;
    - lo que digan las inscripciones con la «Ɔ» del *castellum* y el *origo* de gente que vive fuera de su castro (EDH o HEpOL, bloqueadas desde la nube), para saber si es frecuente o rara.
+32. Estaturas de niñas y niños del reparto MetaHuman (Iria, 27-12-2026; `arte/demo-arte.md` §2.13 y `tools/render/reparto_personas.py`, tabla `WHO`). Desde la nube no resuelven `www.who.int`, `cdn.who.int`, `estudogeral.uc.pt` ni `baes.uc.pt`. Leer:
+   - las tablas de la OMS de talla para la edad: el patrón de 2006 (2–5 años, *height-for-age*, mediana a los 24, 36 y 48 meses) y la referencia de 2007 (5–19 años, tablas «expanded» o de percentiles de niños y de niñas, mediana a cada año cumplido). Cotejar las 36 cifras de `WHO` y corregir las que no coincidan; luego volver a generar con `python3 tools/render/reparto_personas.py`;
+   - H. F. V. Cardoso y S. Garcia (2008), «The not-so-Dark Ages: ecology for human growth in medieval and early twentieth century Portugal as inferred from skeletal growth profiles», *American Journal of Physical Anthropology*, doi:10.1002/ajpa.20910 (copia en `estudogeral.uc.pt/handle/10316/8071`; título completo y páginas [SIN VERIFICAR], solo visto el resumen en el buscador): si da tallas o largos de fémur por edad de niños medievales de Leiria y cuánto se quedan atrás frente a una referencia de hoy. Es la serie infantil más cercana (península, preindustrial) que he encontrado; si trae cifras, sirven para afinar el retraso `DELAY`.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
@@ -1713,6 +1763,8 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 
 ### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
 
+**Antes de juzgar nada (Iria, `demo-arte.md` §2.13):** `metahuman_gente.py` intenta quitar el pelo, la barba y la ropa de serie del preajuste (`strip_stock`; el registro dice «sin pelo ni ropa de serie» o «quedan de serie: …»). Si no puede, las capturas salen como `mh_<id>_<plano>_NO_JUZGAR.png`: valen para la prueba técnica, pero nunca se enseñan como «la gente». Apunta en la tarea los nombres reales de la colección de la 5.9 que dé el registro, para que Xoán los fije. Nada de capturas de cerca con la boca abierta mientras los dientes no lleven su material.
+
 1. En una rama `claude/pc-metahuman`, activa los complementos de MetaHuman que trae la 5.9 (**Edit → Plugins**, busca «MetaHuman»). Apunta sus nombres para `ENGINE_PLUGINS` y comprueba que el proyecto compila y abre.
 2. **Crea una persona de prueba con el guion de Xoán** (27-12): `powershell -ExecutionPolicy Bypass -File tools\unreal\metahuman.ps1 -Solo 1` (unos 5 minutos; `-Solo 1-6` las seis primeras; `-Ensamblar` ensambla con **UE Optimized** en calidad baja). Sale de `game/Fuentes/Personas/reparto.json` y de `tools/unreal/metahuman_gente.py`: altura de la ficha, cara por coeficientes (los hijos con la de sus padres), dientes gastados según la edad y maquillaje a cero; **ningún peinado ni ropa de MetaHuman** (veto de Iria), así que saldrá calva. Apunta aquí:
    - la línea `METAHUMAN: OK …` y las `MHG: …`, sobre todo «medidas del cuerpo: …», «preajustes disponibles: …» y cada «sin campo …» (los nombres que Epic no publica: Xoán los corrige con ellos);
@@ -1721,6 +1773,21 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
    Epic recomienda una gráfica de 8 GB y 32 GB de memoria: en la Iris Xe puede ir muy lento o no abrir. Si no abre, apúntalo y para: se hace en el PC del hermano. A mano, si el guion falla: **clic derecho en el Content Browser → MetaHuman → MetaHuman Character**, en `/Game/MetaHumans/`.
 3. Si abre, prueba que una prenda propia (la túnica de `game/Fuentes/Personas/`, cuando esté) encaja en su cuerpo.
 4. **No se juzgan caras en el portátil** y no se sube nada de `/Game/MetaHumans/` (ignorado).
+
+**El pelo propio (Xoán, 27-12; rama `claude/xoan-peinados`).** Como el pelo de serie se quita, cada persona lleva el nuestro: 11 peinados, 4 barbas y 3 cintas de lana en tarjetas de pelo, con 3 LOD (`game/Fuentes/Personas/Pelo`, de `tools/render/pelo_juego.py`; lámina `docs/capturas/render/peinados.jpg`). Quién lleva qué lo dice `reparto.json` (`tools/unreal/pelo_poner.py`).
+
+5. **Antes de `metahuman.ps1`, importa el pelo una vez:** `powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Peinados` (un par de minutos). Crea `/Game/Castro/Peinados` con las tres texturas, los materiales `M_Lethes_Pelo` y `M_Lethes_PeloLana` y las 18 mallas sin Nanite. Apunta la línea `CABANAS: OK 18 piezas de pelo…` o el error.
+6. **Luego `metahuman.ps1 -Solo 1`** pone a la persona su peinado, su barba y su cinta, cada uno como una malla pegada al hueso `head`. En el registro sale `pelo propio: Pelo_AtadoAtrasEntradas, Barba_CortaDesigual (cabeza x1.00)`. Si sale `pelo propio sin poner (…)`, apunta el error entero.
+7. **Mira la captura `mh_MH_01_cara.png` y apunta:**
+   - si el pelo **encaja** en la cabeza o si flota, se hunde o está corrido. Si no encaja, selecciona en el editor el actor `MH_01_SM_Pelo_…`, muévelo a mano hasta que encaje y apunta cuántos centímetros lo has movido hacia delante, hacia arriba y hacia un lado. Ese número va a `enganche.desplazamiento_cm` de `game/Fuentes/Personas/Pelo/manifiesto.json` y no hay que rehacer las mallas. Hoy es (0; 1,5; 7) cm desde el hueso `head`, una estimación [SIN VERIFICAR];
+   - si el pelo **mira a otro sitio** que la cara (de lado o hacia atrás): entonces el giro del cuerpo de MetaHuman no es el que supongo;
+   - el **alto de la cabeza** de Jorge y de Jelena, de la coronilla al mentón (la regla del editor vale). Las mallas están hechas para una cabeza de 23,2 cm, también [SIN VERIFICAR];
+   - con `-Solo 14` (la niña de 2 años), si su cuerpo tiene el hueso `head`: los niños usan el mismo pelo escalado (`pelo_poner.head_scale`).
+8. **Lo que puede fallar y lo que haríamos:** no he podido leer en la nube cómo se pone un *groom* o una malla de pelo en un MetaHuman Character de la 5.9. Por eso va como malla estática pegada al hueso de la cabeza: no se mueve con el viento ni roza los hombros, y una trenza o una coleta giran con la cabeza en bloque. Si en el editor ves que la pestaña de pelo del personaje acepta una malla o un *groom* propios, apúntalo con el nombre de la función: sería mejor y lo cambio.
+9. **La sombra de barba en la piel (Xoán, 27-12, tras Iria §2.14).** El rasurado malo (MH_09) y la sombra desigual (MH_33) ya no van en tarjetas: `metahuman_gente.skin_beard` oscurece en la piel de MetaHuman el mentón, las mejillas y el labio (los «acentos» por zona del editor). Los nombres de esos campos no están en la página de Epic. Con `metahuman.ps1 -Solo 9` y `-Solo 33`, apunta:
+   - la línea del registro: `sombra de barba en la piel (…)` si ha entrado, o `… tarjetas de reserva` si no (entonces lleva la capa corta y oscura de antes, que Iria admite como plan B); y las líneas `MHG: sin campo skin.accents…`;
+   - si el editor tiene una pestaña para **sustituir la textura de la cara** (*texture override* o parecida). Las zonas más largas bajo la mandíbula y las dos o tres marcas de corte pequeñas sin sangre (`pelo_juego.NICKS`) solo se pueden pintar ahí, sobre las UV de la cara de MetaHuman, que la nube no tiene. Con el nombre de la función lo hago yo.
+10. **El recogido bajo el manto nunca sale sin manto** (Iria §2.14; regla del manto P1799). La captura de MH_02, MH_15 y MH_31 va con su manto; si una escena la deja sin él, `pelo_poner.pieces_for(persona, cloak=False)` le pone el moño bajo.
 
 **Resultado (28-12-2026, portátil): los adultos, sí; los niños, no.**
 - **Abre y funciona en la Iris Xe:** minuto y medio por persona sin ensamblar (con la espera de 45 s; el guion usa 150). Sin complementos en `Lethes.uproject`: `metahuman.ps1` activa `MetaHumanCharacter` solo en su orden, así que no hizo falta la rama `claude/pc-metahuman`.

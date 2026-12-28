@@ -1,0 +1,18 @@
+# QA regalo P1790, P1794 y P1798 (semilla 42, 21-IX-299, con --pruebas para la boda): el convite que sale, lo que gana dicho en el parte y en postura, «se ha hablado de bodas» unos días después (Reburrus puede casarse fuera) y la boda con ese vecino tras el convite.
+meta 1
+zona sugerir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+seguir
+proponer convite meira insistir
+dia
+dia
+postura
+dia 10
+boda-forzada 7 meira viene
+dia
+oficios 7

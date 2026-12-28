@@ -38,6 +38,9 @@ public:
 	void RequestDays(int32 Days);
 	// Game thread: a command of galsim_texto for the worker (block 4); answered in the next snapshot.
 	void QueueCommand(const FString& Command);
+	// Game thread: option Option (0-based) of the card Key (ADR 0099), run on the worker by galsim_game_choose (the
+	// core's own command for that button, through galsim_game_execute); answered in the next snapshot like a command.
+	void QueueChoice(int64 Key, int32 Option);
 	// Game thread: the sheets and panels every snapshot carries from now on (U2-U3); a change publishes a
 	// snapshot of the same day at once, so that a click opens its sheet within a frame or two of the worker.
 	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
@@ -83,6 +86,8 @@ private:
 	void PublishZones(FGalSimSnapshot& Snapshot);
 	FString ZoneText(uint32 What, uint32 Index);
 	void PublishThefts(FGalSimSnapshot& Snapshot);
+	void PublishCards(FGalSimSnapshot& Snapshot);
+	FString CardText(uint64 Key, uint32 What, uint32 Index);
 	FString LarderText(uint32 What, uint32 Category, uint32 Index);
 	void ReadLarderSeries(uint32 House, uint32 Resolution, uint32 Unit, TArray<FGalSimLarderPoint>& Out);
 	void ReadLarderAhead(uint32 House, uint32 Unit, FGalSimLarderAhead& Out);
@@ -115,9 +120,21 @@ private:
 	std::atomic<int32> UntilWarningLeft{0};  // days left to step "until the next warning" (0: off)
 	std::atomic<int32> UntilWarningStops{0};
 	std::atomic<bool> bUntilWarningStarted{false};
+	// ADR 0099: the last day published has a card that stops the time, so no day is stepped until it is decided
+	// (worker thread only). Off with -LethesSinParar (primera.ps1 -Recorrido, the measures): they run alone.
+	bool bCardHolds = false;
+	const bool bCardsRunAlone;
 
 	mutable FCriticalSection Mutex; // guards Latest, ErrorMessage, StopReason, Commands and Watched
-	TArray<FString> Commands;       // waiting for the worker
+	// A command of the text, or the choice of a card (bCard: Key and Option), waiting for the worker in order.
+	struct FQueued
+	{
+		FString Command;
+		bool bCard = false;
+		int64 Key = 0;
+		int32 Option = 0;
+	};
+	TArray<FQueued> Commands;       // waiting for the worker
 	TArray<FGalSimSheetKey> Watched; // the sheets every snapshot carries
 	bool bWatchedChanged = false;    // guarded by Mutex: publish at once
 	FGalSimLarderWatch LarderWatch;  // guarded by Mutex (bWatchedChanged too)

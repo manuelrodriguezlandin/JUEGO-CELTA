@@ -64,6 +64,8 @@ void print_usage() {
                  "                   las historias de antes)\n"
                  "  --sin-colocar    cada cabaña al primer sitio libre y sin que el sitio cuente (P1487; para las\n"
                  "                   pruebas que guardan las historias de antes)\n"
+                 "  --sin-tarjetas   el día 0 con el parte entero, sin la tarjeta ni «Lo que toca» (ADR 0099; para\n"
+                 "                   las pruebas que guardan las historias de antes)\n"
                  "  --help           muestra esta ayuda\n"
                  "Dentro de la partida, escribe «ayuda».\n";
 }
@@ -89,6 +91,7 @@ int main(int argc, char** argv) {
     // chase are on in the normal text since stage 4b; --sin-vecinos turns them
     // off (GameOptions keeps them off for the library's tests).
     options.founding.neighbours = true;
+    options.cards = true;  // ADR 0099: the decision cards (--sin-tarjetas, off)
     options.data_dir = GALSIM_DATA_DIR;
     options.record_path = "ordenes-partida.json";
     std::string script_path;
@@ -131,6 +134,10 @@ int main(int argc, char** argv) {
         }
         if (std::strcmp(arg, "--sin-bodas") == 0) {
             options.founding.neighbour_weddings = false;  // the weddings with the neighbours (ADR 0094)
+            continue;
+        }
+        if (std::strcmp(arg, "--sin-tarjetas") == 0) {
+            options.cards = false;
             continue;
         }
         if (std::strcmp(arg, "--sin-colocar") == 0) {

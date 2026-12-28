@@ -6,7 +6,10 @@ photographs with SceneCapture2D) and adds what the MetaHuman Creator Python API 
 with their parents' faces, Iria's family likeness), the teeth (head_model_settings.teeth: worn, gums, variation),
 makeup at zero, the skin and the eyes. Each person goes to /Game/MetaHumans/Lethes/MH_<n.o> (never committed) and
 gets two pictures in game/Saved/Capturas (mh_<id>_cara.png, mh_<id>_cuerpo.png). No hair, clothes or grooms of
-MetaHuman's library: Iria's veto (demo-arte 2.11, 7); our own hairstyles and clothes come later. The struct fields of
+MetaHuman's library: Iria's veto (demo-arte 2.11, 7 and 2.13); strip_stock takes the preset's off, and if it cannot,
+the pictures are named mh_<id>_<plano>_NO_JUZGAR.png and are never shown as "the people". Then our own hairstyle,
+beard and woollen band go on (pelo_poner.put_on: hair cards from game/Fuentes/Personas/Pelo, imported first with
+cabanas.ps1 -Solo Peinados; static meshes attached to the bone "head"). Our own clothes come later. The struct fields of
 skin, eyes and teeth that the page does not list are set only if they exist, and the log says which were missing
 ("MHG: sin campo ..."), so that the PC session can tell Xoan their real names.
 
@@ -28,6 +31,9 @@ import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+import pelo_poner  # noqa: E402 - plain Python (its editor part imports unreal only when called)
 REPARTO = os.path.normpath(os.path.join(HERE, "..", "..", "game", "Fuentes", "Personas", "reparto.json"))
 FOLDER = "/Game/MetaHumans/Lethes"        # Content/MetaHumans/ is ignored by git (game/.gitignore)
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
@@ -95,8 +101,8 @@ def check(doc):
             q = by_id.get(parent)
             if q is None:
                 out.append("%s: el padre o la madre %s no está en el reparto" % (pid, parent))
-            elif q["edad"] - age < 16 or q["casa"] != p["casa"]:
-                out.append("%s: %s no puede ser su progenitor (edad o casa)" % (pid, parent))
+            elif q["edad"] - age < 19 or q["casa"] != p["casa"]:
+                out.append("%s: %s no puede ser su progenitor (casa, o menos de 19 años mayor: parejas solo entre adultos de 18, CLAUDE.md <contenido>)" % (pid, parent))
         colours = [c.get("color", "") for c in p["prendas"]] + [c.get("color_dibujo", "") for c in p["prendas"]]
         if p["cinta"]:
             colours.append(p["cinta"]["color"])
@@ -236,6 +242,107 @@ def blend(sub, character, person, people, built):
     return how
 
 
+STOCK_SLOTS = ("hair", "beard", "mustache", "moustache", "outfit", "clothing", "shoes")   # never eyebrows or lashes
+
+
+def strip_stock(sub, character):
+    """Take the preset's library hair, beard and clothes off (Iria demo-arte 2.13: no stock hair or clothes in a
+    picture of 'the people'). The 5.9 Python names of the wardrobe are not on Epic's page, so every way is tried and
+    the log says which worked; returns (True, what) only if nothing of those slots is left."""
+    tried, removed, left = [], [], []
+    collection = None
+    for getter in ("get_internal_collection", "get_collection"):
+        fn = getattr(character, getter, None)
+        if fn:
+            try:
+                collection = fn()
+                tried.append(getter)
+                break
+            except Exception:  # noqa: BLE001
+                pass
+    items = []
+    if collection is not None:
+        for lister in ("get_items", "get_palette_items"):
+            fn = getattr(collection, lister, None)
+            if fn:
+                try:
+                    got = fn()
+                    items = list(got.items()) if hasattr(got, "items") else [(None, i) for i in got]
+                    tried.append(lister)
+                    break
+                except Exception:  # noqa: BLE001
+                    pass
+    for key, item in items:
+        slot = ""
+        for attr in ("slot_name", "slot"):
+            try:
+                slot = str(item.get_editor_property(attr)).lower()
+                break
+            except Exception:  # noqa: BLE001
+                pass
+        if not any(s in slot for s in STOCK_SLOTS):
+            continue
+        done = False
+        for remover in ("try_remove_item", "remove_item"):
+            fn = getattr(collection, remover, None)
+            if fn and not done:
+                try:
+                    if key is None:
+                        key = item.get_editor_property("item_key") if hasattr(item, "get_editor_property") else item
+                    fn(key)
+                    done = True
+                except Exception:  # noqa: BLE001
+                    pass
+        (removed if done else left).append(slot or "?")
+    if collection is None or not tried:
+        return False, "ropa y pelo de serie sin quitar (no se encontro la coleccion)"
+    if left:
+        return False, "quedan de serie: " + ", ".join(left)
+    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(removed) or "nada que quitar")
+
+
+# The bad shave and the uneven shadow go in the skin, not as cards (Iria demo-arte 2.14). The 5.9 page does not give
+# the skin's sub-fields; the Creator shows «Accents» by region (chin, cheeks, lips...) with lightness, so this darkens
+# those regions from their current value, if the fields exist ([SIN VERIFICAR] until the PC; the log says which are
+# missing). The longer patches under the jaw and the small shaving nicks (pelo_juego.NICKS, no blood) need a mask in
+# the face's own texture (the Creator's texture override): pending for the PC (tareas-pc 10.6). If nothing is set,
+# put_on gets skin_beard=False and the short dark fallback shell goes on (pelo_poner.pieces_for).
+SKIN_BEARD = {"rasurado_malo": {"chin": 0.30, "cheeks": 0.18, "lips": 0.10},
+              "sombra_desigual": {"chin": 0.22, "cheeks": 0.10, "lips": 0.08}}
+
+
+def skin_beard(sub, character, person):
+    """(set, note): the stubble shadow in MetaHuman's skin for the bad shave and the uneven shadow."""
+    want = SKIN_BEARD.get(person.get("barba") or "")
+    if not want:
+        return True, ""
+    try:
+        skin = character.get_editor_property("skin_settings")
+        accents = skin.get_editor_property("accents")
+    except Exception as error:  # noqa: BLE001
+        return False, "sombra de barba sin piel (%s): tarjetas de reserva" % error
+    done = []
+    for region, darker in want.items():
+        try:
+            inner = accents.get_editor_property(region)
+            value = float(inner.get_editor_property("lightness"))
+            set_fields(inner, {"lightness": max(0.0, value - darker)}, "skin.accents." + region)
+            accents.set_editor_property(region, inner)
+            done.append(region)
+        except Exception:  # noqa: BLE001
+            if ("accents", region) not in STATE["missing"]:
+                STATE["missing"].add(("accents", region))
+                log("sin campo skin.accents.%s.lightness" % region)
+    if not done:
+        return False, "sombra de barba: la piel no la admite: tarjetas de reserva"
+    try:
+        skin.set_editor_property("accents", accents)
+        sub.commit_skin_settings(character, skin)
+    except Exception as error:  # noqa: BLE001
+        return False, "sombra de barba sin guardar (%s): tarjetas de reserva" % error
+    return True, "sombra de barba en la piel (%s; cortes y parches bajo la mandibula: pendiente, mascara)" % ", ".join(done)
+
+
 def make_person(person, people, built):
     unreal = _unreal()
     sub = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
@@ -249,6 +356,9 @@ def make_person(person, people, built):
     character = unreal.load_asset(path)
     sub.try_add_object_to_edit(character)
     notes = [blend(sub, character, person, people, built)]
+    clean, what = strip_stock(sub, character)
+    STATE["clean"] = clean
+    notes.append(what if clean else what + " -> capturas NO_JUZGAR (Iria 2.13)")
     # the body: the height that works (metahuman_prueba); the other constraints are listed once
     limits = list(sub.get_body_constraints(character))
     if STATE["i"] == 0:
@@ -296,6 +406,9 @@ def make_person(person, people, built):
         notes.append("piel tono %d" % person["piel"]["tono"])
     except Exception as error:  # noqa: BLE001
         notes.append("piel sin tocar (%s)" % error)
+    skin_ok, said = skin_beard(sub, character, person)
+    if said:
+        notes.append(said)
     try:
         coefficients = list(sub.get_face_model_coefficients(character))
     except Exception:  # noqa: BLE001
@@ -316,6 +429,13 @@ def make_person(person, people, built):
     unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).open_editor_for_assets([character])
     actor = sub.spawn_meta_human_actor(character)
     actor.set_actor_location(unreal.Vector(0, 0, 0), False, False)
+    # our own hairstyle, beard and band, after the stock ones are off (Iria 2.13); attached in the rest pose
+    try:
+        hair, what = pelo_poner.put_on(actor, person, log, skin_beard=skin_ok)   # the portrait: with her cloak
+    except Exception as error:  # noqa: BLE001 - the person is still made; the log says why
+        hair, what = [], "pelo propio sin poner (%s); importalo antes con cabanas.ps1 -Solo Peinados" % error
+    STATE["hair"] = hair
+    notes.append(what)
     return character, actor, coefficients, "; ".join(notes)
 
 
@@ -356,7 +476,8 @@ def shoot(name, top):
     if STATE["frames"] < 40:
         return False
     for shot, cam, _comp, rt in cams:
-        unreal.RenderingLibrary.export_render_target(world, rt, out, "mh_%s_%s.png" % (name, shot))
+        tag = "" if STATE.get("clean") else "_NO_JUZGAR"   # Iria 2.13: stock hair or clothes left
+        unreal.RenderingLibrary.export_render_target(world, rt, out, "mh_%s_%s%s.png" % (name, shot, tag))
         a.destroy_actor(cam)
     STATE["cams"] = None
     return True
@@ -399,6 +520,8 @@ def tick(_dt):
             if not shoot(person["id"], float(person["estatura_cm"])):
                 return
             unreal.get_editor_subsystem(unreal.AssetEditorSubsystem).close_all_editors_for_asset(STATE["char"])
+            for piece in STATE.get("hair", []):
+                unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actor(piece)
             unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actor(STATE["actor"])
             log("OK %s (%s %d, %d cm): %s" % (person["id"], person["sexo"], person["edad"], person["estatura_cm"], STATE["notes"]))
             STATE["done"].append(person["id"])

@@ -1575,6 +1575,163 @@ struct GALSIMRUNTIME_API FGalSimTheft
 	TArray<int32> Heads; // that left the enclosure: cattle, sheep, goats, pigs
 };
 
+// The decision cards (ADR 0099, decision 0098; galsim_game_cards of c_game.h): where a card comes from
+// (GALSIM_CARD_SOURCE_...) and what kind it is (GALSIM_CARD_CHOOSE...). The worker checks the values.
+UENUM(BlueprintType)
+enum class EGalSimCardSource : uint8
+{
+	None = 0,
+	Sites = 1,     // the huts to place (P1480)
+	SiteHouse = 2, // the hut of one house (Subject: the household id): light its stakes on the ground
+	Goal = 3,      // the goal of the year (P1349)
+	Proposal = 4,  // a proposal for tomorrow's assembly (Subject: its kind, 100-115)
+	Assembly = 5,  // tomorrow's assembly, that opens its proposals
+};
+
+UENUM(BlueprintType)
+enum class EGalSimCardType : uint8
+{
+	Choose = 0,   // a dilemma, 2-4 buttons
+	Map = 1,      // many options with a place (the huts)
+	Sequence = 2, // one of several in a row (the assembly)
+	Know = 3,     // nothing to decide
+};
+
+// A chip of a card: an icon of the closed list (GALSIM_ICON_..., P1808: 1 food, 2 seed, 3 people, 4 child, 5 hut,
+// 6 herd, 7 wood, 8 trust, 9 prestige, 10 days, 11 danger, 12 track, 13 site, 14 assembly) and its words.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCardChip
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Icon = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+};
+
+// A button of a card: its verb and what it will bring as the people know it, or, grey, why it cannot. The command
+// it runs is the core's (galsim_game_choose): Unreal never sees nor writes it.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCardOption
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Verb;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Then;
+
+	// Empty when it can.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString WhyNot;
+
+	// «lo que harán»: what happens if the player does not decide.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bDefault = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bPossible = true;
+
+	// It opens other cards (the huts house by house, the proposals of the assembly).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bOpens = false;
+
+	// GALSIM_CARD_REASON_... when not possible.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Reason = 0;
+};
+
+// One decision, as the text writes it (TextGame::cards): every word is the core's.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCard
+{
+	GENERATED_BODY()
+
+	// For UGalSimSubsystem::ChooseCard; stable during the day, never the same another day.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Key = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimCardSource Source = EGalSimCardSource::None;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimCardType Type = EGalSimCardType::Choose;
+
+	// The household id of a hut, the kind of a proposal; 0.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Subject = 0;
+
+	// It stops the time until it is decided (0078).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bStops = false;
+
+	// One of the at most 3 in sight (the rest, «y N más»).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bShown = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Title;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Situation;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimCardChip> Chips;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimCardOption> Options;
+
+	// What happens if the player does not decide (without its label «Si no decides:»).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString IfNot;
+
+	// «¿Por qué?»: the long text of today, as the text writes it.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Why;
+};
+
+// A thing of «Lo que toca» (P1810): its icon, its words and the card its «Cómo» opens (0: none).
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimTodo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int64 Card = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Icon = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Text;
+};
+
+// The cards of now (El comun; empty in Una vida): the queue in the core's order (the first is the open one) and
+// «Lo que toca».
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimCardsView
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimCard> Cards;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimTodo> Todo;
+
+	// Some card of the queue stops the time.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bStops = false;
+
+	const FGalSimCard* Find(int64 Key) const
+	{
+		return Cards.FindByPredicate([Key](const FGalSimCard& One) { return One.Key == Key; });
+	}
+};
+
 // Everything of one simulated day, built on the worker thread and then only read.
 struct FGalSimSnapshot
 {
@@ -1602,6 +1759,7 @@ struct FGalSimSnapshot
 	FGalSimSitesView Sites;                 // colocar (P1480): the huts to place today and their solars
 	FGalSimZonesView Zones;                 // the zones open or marked for tomorrow and the words of each site
 	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
+	FGalSimCardsView Cards;                 // ADR 0099: the decision cards of now and «Lo que toca»
 	TArray<FGalSimProposal> Proposals;      // block 4: the assembly's catalogue
 	TArray<FGalSimAnswer> Answers;          // block 4: the last answers (by Number), the newest last
 	TArray<FGalSimSheet> Sheets;            // U2-U3: the sheets and panels watched (UGalSimSubsystem::WatchSheets)

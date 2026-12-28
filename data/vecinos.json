@@ -522,10 +522,10 @@
       "id": "robo_regalo",
       "tipo": "parametro",
       "unidad": "multiplicador",
-      "valor": 0.5,
+      "valor": 0.6,
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
-      "nota": "E4a, el lazo del regalo (§19.17.1, P1700): robos de un vecino al que dimos un regalo, durante regalo_vuelta_dias (comida.json) desde la entrega (0,6 de Roi bajado a 0,5 por su regla de P1702: con 0,6, E-M30 dio −19 % con 60 × 10); se corta si no lo devuelven y no vale con un conflicto abierto con ellos. [RECONSTRUCCIÓN] por analogía (Tácito, Germ. 15; Mauss 1925) de Iria («con quien hay lazo, hay menos robos»); la cifra es del juego."
+      "nota": "E4a, el lazo de «un buen regalo» (1–3 días de su comida; P1791: el pequeño y el grande tienen el suyo, robo_regalo_pequeno y robo_regalo_grande; el 0,5 de antes es ahora el del grande, que es lo que da la tanda «regala» de E-M30) (§19.17.1, P1700): robos de un vecino al que dimos un regalo, durante regalo_vuelta_dias (comida.json) desde la entrega (0,6 de Roi bajado a 0,5 por su regla de P1702: con 0,6, E-M30 dio −19 % con 60 × 10); se corta si no lo devuelven y no vale con un conflicto abierto con ellos. [RECONSTRUCCIÓN] por analogía (Tácito, Germ. 15; Mauss 1925) de Iria («con quien hay lazo, hay menos robos»); la cifra es del juego."
     },
     {
       "id": "robo_convite",
@@ -535,6 +535,24 @@
       "certeza": "equilibrio",
       "documento": "docs/diseno/economia.md",
       "nota": "E4a (§19.17.1, P1700): como robo_regalo, tras un convite; con regalo y convite vale el más bajo. 0,4 (P1751): el convite cuesta más y se come juntos, así que pesa algo más que el regalo (0,5). La cifra es del juego."
+    },
+    {
+      "id": "robo_regalo_pequeno",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.8,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1791 (§19.20): el lazo de «un regalo pequeño» (menos de regalo_dias_pequeno de su comida, comida.json); rango 0,7–0,9. Lo fácil de aprobar ata poco (con AS1, P1770). La cifra es del juego."
+    },
+    {
+      "id": "robo_regalo_grande",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/economia.md",
+      "nota": "P1791 (§19.20): el lazo de «un regalo grande» (más de regalo_dias_grande de su comida); rango 0,4–0,6, nunca por debajo de robo_convite. Es el 0,5 que dio E-M30 con la tanda «regala» (cuatro días). Si E-M30 pasa de −50 %, 0,6. La cifra es del juego."
     },
     {
       "id": "robo_dias_entre",
@@ -657,10 +675,10 @@
       "id": "boda_entre_vecinos_anio",
       "tipo": "parametro",
       "unidad": "bodas_anio",
-      "valor": 0.03,
+      "valor": 0.04,
       "certeza": "equilibrio",
       "documento": "docs/diseno/conflictos.md",
-      "nota": "CF18 (§18.4, P1726): bodas al año entre cada par de castros vecinos de registro sin recelo ≥ boda_recelo_max entre ellos (unas 0,3 noticias al año entre los diez pares); +parentesco_boda al par, sin crear gente. Coherente con 0,5 uniones al año en un castro de 30–50 personas, una cuarta parte con otro castro cercano (Iria, §18.12, [RECONSTRUCCIÓN]). Rango 0–0,1. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
+      "nota": "P1797 (§18.15): 0,03 → 0,04, porque cada par pesa ahora lo que el menor de sus dos peso_boda (Castrovite 0,2): 6,8 × 0,04 = 0,27 al año entre los pares sin recelo; rango 0,02–0,06. CF18 (§18.4, P1726): bodas al año entre cada par de castros vecinos de registro sin recelo ≥ boda_recelo_max entre ellos (unas 0,3 noticias al año entre los diez pares); +parentesco_boda al par, sin crear gente. Coherente con 0,5 uniones al año en un castro de 30–50 personas, una cuarta parte con otro castro cercano (Iria, §18.12, [RECONSTRUCCIÓN]). Rango 0–0,1. Sin datos del Noroeste sobre bodas entre castros [CONSENSO sobre la laguna]; Terra de Montes, s. XVIII, Fernández Cortizo 2004: 85, 88 y 91, analogía."
     },
     {
       "id": "lazo_edad_max",

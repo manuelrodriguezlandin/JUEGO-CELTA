@@ -28,6 +28,8 @@
 #include "galsim/food.hpp"
 #include "galsim/mountain.hpp"
 #include "galsim/needs.hpp"
+#include "galsim/neighbours.hpp"
+#include "galsim/weddings.hpp"
 #include "text_game.hpp"
 
 namespace galsim::text {
@@ -257,6 +259,9 @@ bool TextGame::rebuild_copy() {
     }
     if (!copy_->load(real_bytes_)) return false;
     for (const OrderRequest& r : decisions_) (void)copy_->submit_order(r);
+    if (forced_wedding_.day == world_.days_elapsed() && copy_systems_.weddings != nullptr) {
+        copy_systems_.weddings->force_wedding_for_test(forced_wedding_.person, forced_wedding_.neighbour, forced_wedding_.comes);
+    }
     std::size_t needs_index = copy_->system_count();
     for (std::size_t i = 0; i < copy_->system_count(); ++i) {
         if (copy_->system_name(i) == "needs") needs_index = i;
@@ -1296,8 +1301,14 @@ void TextGame::close_day(std::ostream& out, bool quiet) {
             life_relay(out, gone, housemates);  // P1191 (§5.8)
             return;
         }
-        out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
-            << " Vuelves a la vista de organizador.\n";
+        const Wedding* gone = me.is_dead() ? nullptr : wedding_of_person(led_);
+        if (gone != nullptr && !gone->comes && gone->person == led_ && neighbours_ != nullptr) {
+            // P1796 (Iria): as «soltar».
+            out << "Ya no llevas a " << name_of(led_) << ": vive con " << neighbours_->neighbours().neighbours[gone->neighbour].speech << ".\n";
+        } else {
+            out << (me.is_dead() ? "Ha muerto " + name_of(led_) + "." : name_of(led_) + " ya no vive en Castrolandín.")
+                << " Vuelves a la vista de organizador.\n";
+        }
         led_ = kNobody;
         report(out);
         return;
@@ -1843,7 +1854,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
 
 // ---------------------------------------------------------------- Una vida (ADR 0053)
 
-std::vector<PersonId> TextGame::cards() const {
+std::vector<PersonId> TextGame::who_cards() const {
     if (!relay_.empty()) return relay_;  // P1191: the circle of the relay
     // Three people of different houses (P476, provisional): the head of the
     // largest house, a grown woman who is not a head, and a youth.
@@ -1920,7 +1931,7 @@ void TextGame::show_cards(std::ostream& out, bool all) {
         return;
     }
     out << "¿QUIÉN ERES?\n";
-    const std::size_t count = cards().size();
+    const std::size_t count = who_cards().size();
     for (std::size_t i = 0; i < count; ++i) out << card_text(i) << "\n";
     out << "No se elige: su edad, su familia, su salud ni su casa.\n"
            "> elegir 1|2|3 · ver-todos · llevar <nombre o número> · fin\n";
@@ -1928,7 +1939,7 @@ void TextGame::show_cards(std::ostream& out, bool all) {
 
 // One card of «¿QUIÉN ERES?» (P476): its two lines, without the last newline (block 5 reads it).
 std::string TextGame::card_text(std::size_t index) const {
-    const std::vector<PersonId> chosen = cards();
+    const std::vector<PersonId> chosen = who_cards();
     if (index >= chosen.size()) return {};
     const PersonId id = chosen[index];
     const Person& p = world_.people().all()[id - 1];
@@ -1982,7 +1993,7 @@ bool TextGame::execute_choose(const std::string& command, std::span<const std::s
     std::optional<std::int64_t> pick = number(command);
     if (command == "elegir") pick = rest.empty() ? std::nullopt : number(rest[0]);
     if (pick) {
-        const std::vector<PersonId> chosen = cards();
+        const std::vector<PersonId> chosen = who_cards();
         if (*pick < 1 || static_cast<std::size_t>(*pick) > chosen.size()) {
             out << "Elige una de las tarjetas: 1 a " << chosen.size() << ".\n";
             return true;

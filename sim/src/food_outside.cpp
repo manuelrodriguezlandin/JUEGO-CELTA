@@ -61,6 +61,8 @@
 
 namespace galsim {
 
+static_assert(larder_code::kScarce == 1 && larder_code::kTight == 2 && larder_code::kSpare == 5, "outside_rules::nothing_why reads them as numbers");
+
 using namespace food_code;
 
 namespace {
@@ -354,6 +356,7 @@ FoodSystem::GiveOutPlan FoodSystem::give_out_plan(const World& world, Settlement
     plan.use_kcal = heads ? plan.put_total * head_kcal(species) : plan.put_total;
     const std::int64_t per_day = std::max<std::int64_t>(1, static_cast<std::int64_t>(std::max(1, their.size)) * p.gift_kcal_person);
     plan.days_x10 = food_classes::mul_div(plan.use_kcal, 10, per_day);
+    plan.target_days_x10 = food_classes::mul_div(heads ? plan.target * head_kcal(species) : plan.target, 10, per_day);
     return plan;
 }
 
@@ -365,9 +368,10 @@ outside_value::Delivery FoodSystem::delivery_effect(const World& world, Settleme
     d.neighbour = neighbour;
     d.outcome = outside_code::kArrived;
     d.days_x10 = days_x10;
-    std::int32_t distrust = days_x10 < 10 * p.gift_days_small ? p.gift_distrust_small
-                            : days_x10 <= 10 * p.gift_days_big ? p.gift_distrust_good
-                                                              : p.gift_distrust_big;
+    const std::uint8_t size = outside_rules::size(days_x10, p.gift_days_small, p.gift_days_big);
+    std::int32_t distrust = size == outside_rules::kSmall ? p.gift_distrust_small
+                            : size == outside_rules::kGood ? p.gift_distrust_good
+                                                           : p.gift_distrust_big;
     if (cls == outside_code::kFeast) distrust = static_cast<std::int32_t>(times(distrust, p.feast_factor));
     // The halvings (§19.4): a second gift to them in the year; their distrust
     // high; the last gift not returned (before any other gift to them).

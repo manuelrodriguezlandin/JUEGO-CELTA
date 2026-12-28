@@ -1,3 +1,5 @@
+ADR 0099: el día 0 de este caso es el parte entero de antes de las tarjetas (con ellas, detrás de «porque» y «parte»).
+opciones: --sin-tarjetas
 Colocar, P1480 y P1604 (construccion.md §5.8.2, 5): la tarjeta del año 1, semilla 42; las cabañas empezadas no viajan.
 1 LAS CABAÑAS DEL CERRO NUEVO
 + Cada casa levanta la suya. Hay sitio para todas, pero no todos los sitios son iguales:

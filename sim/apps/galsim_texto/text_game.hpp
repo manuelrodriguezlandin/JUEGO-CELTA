@@ -31,6 +31,7 @@
 #include <utility>
 #include <vector>
 
+#include "galsim/card_data.hpp"
 #include "galsim/death_causes.hpp"
 #include "galsim/larder.hpp"
 #include "galsim/needs.hpp"
@@ -76,6 +77,7 @@ inline constexpr std::uint8_t kScarceShort = 23;  // «está en escasez y no le 
 inline constexpr std::uint8_t kSeedShort = 24;    // «no le llega la simiente de … para la siembra»
 inline constexpr std::uint8_t kGrainRefused = 25;  // «buscó quien le diera grano…» (variant 1 nobody had, 2 nobody wanted)
 inline constexpr std::uint8_t kKinRefused = 26;   // «pidió grano a sus parientes y nadie le dio»
+inline constexpr std::uint8_t kWedding = 27;      // P1798: a wedding of ours, the first of block 3 and never joined
 }  // namespace news_group
 
 // P1297, P1298: what the report knows of a news line while it writes it.
@@ -123,7 +125,49 @@ struct GameOptions {
     // Test view (--pruebas): exact probes, with every house's reasons and the
     // numbers of the vote (P98, P99).
     bool details = false;
+    // The card view of galsim_texto (ADR 0099): a new game of El común opens with the queue of
+    // cards and «Lo que toca», the day's report folded behind «parte». Off in the library (the
+    // tests of before and Unreal, which reads the cards through the C interface); galsim_texto
+    // turns it on (--sin-tarjetas, off).
+    bool cards = false;
 };
+
+// The kinds of decision card (interfaz-decidir.md §4.2), their sources, the icons of their
+// chips (P1808, a closed list) and why an option cannot be. Fixed codes, only add.
+namespace card_type {
+inline constexpr std::uint8_t kChoose = 0;
+inline constexpr std::uint8_t kMap = 1;       // many options with a place (the huts)
+inline constexpr std::uint8_t kSequence = 2;  // one of several in a row (the assembly)
+inline constexpr std::uint8_t kKnow = 3;      // nothing to decide
+}  // namespace card_type
+namespace card_source {
+inline constexpr std::uint8_t kSites = 1;      // the huts to place (P1480)
+inline constexpr std::uint8_t kSiteHouse = 2;  // the hut of one house (subject: the house)
+inline constexpr std::uint8_t kGoal = 3;       // the goal of the year (P1349)
+inline constexpr std::uint8_t kProposal = 4;   // a proposal for tomorrow's assembly (subject: its kind)
+inline constexpr std::uint8_t kAssembly = 5;   // tomorrow's assembly, that opens its proposals (subject: how many)
+}  // namespace card_source
+namespace card_icon {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kFood = 1;
+inline constexpr std::uint8_t kSeed = 2;
+inline constexpr std::uint8_t kPeople = 3;
+inline constexpr std::uint8_t kChild = 4;
+inline constexpr std::uint8_t kHut = 5;
+inline constexpr std::uint8_t kHerd = 6;
+inline constexpr std::uint8_t kWood = 7;
+inline constexpr std::uint8_t kTrust = 8;
+inline constexpr std::uint8_t kPrestige = 9;
+inline constexpr std::uint8_t kDays = 10;
+inline constexpr std::uint8_t kDanger = 11;
+inline constexpr std::uint8_t kTrack = 12;
+inline constexpr std::uint8_t kSite = 13;      // a solar for a hut
+inline constexpr std::uint8_t kAssembly = 14;
+}  // namespace card_icon
+namespace card_reason {
+inline constexpr std::uint8_t kNone = 0;
+inline constexpr std::uint8_t kProposalsFull = 1;  // the assembly takes no more proposals of yours
+}  // namespace card_reason
 
 class TextGame {
 public:
@@ -143,6 +187,59 @@ public:
     std::string departure_line() const;
     // P1552: «marcad dónde va la leña» while El común has no wood zone (open or for tomorrow); empty with one.
     std::string wood_hint() const;
+
+    // ---- the decision cards (decision 0098, interfaz-decidir.md §4, ADR 0099; cards_text.cpp).
+    // A card is a view of the text, never another text: its long text («¿Por qué?») is the
+    // text of today as the stop writes it, and each option carries the text's command that
+    // does it (composed here, never by Unreal). Derived each time from the world and from
+    // what was chosen today (not saved, not in any hash): presentation only.
+    struct CardChip {
+        std::uint8_t icon = 0;  // card_icon
+        std::string text;
+    };
+    struct CardOption {
+        std::string verb;
+        std::string then;
+        std::string command;   // the text's command it runs; empty: none (the default, or one that opens)
+        bool is_default = false;  // «lo que harán»
+        bool possible = true;
+        bool opens = false;    // it opens other cards (the huts house by house)
+        std::uint8_t reason = 0;  // card_reason when not possible
+        std::string why_not;      // its words
+    };
+    struct Card {
+        std::uint64_t key = 0;   // stable in the day: day << 32 | source << 24 | subject
+        std::uint8_t source = 0; // card_source
+        std::uint8_t type = 0;   // card_type
+        bool stops = false;      // it stops the time (0078)
+        std::uint32_t subject = 0;  // the house (household id) of a hut, the proposal's kind, 0
+        std::string title;
+        std::string situation;
+        std::vector<CardChip> chips;      // ≤ 3
+        std::vector<CardOption> options;  // 2–4
+        std::string if_not;               // «si no decides», without its label
+        std::string why;                  // the long text of today, as it is
+    };
+    // «Lo que toca» (P1810): ≤ 3 things the castro has pending, of what the core knows.
+    struct TodoItem {
+        std::uint8_t icon = 0;
+        std::string text;
+        std::uint64_t card = 0;  // the card its «Cómo» opens; 0 none
+    };
+    // The queue, in its order (P1803): what stops the time first; the first is the open one.
+    std::vector<Card> cards() const;
+    std::vector<TodoItem> todo() const;
+    // Chooses option `option` (1-based) of card `key`: runs its command through execute (the
+    // same path as typing it) or, for the default, gives no order. False, with its words in
+    // `out` and nothing done, for a key that is no longer on the queue or an option that cannot.
+    bool choose_card(std::uint64_t key, std::size_t option, std::ostream& out);
+    bool last_choice_ok() const noexcept { return last_choice_ok_; }
+    // The visible words of a card (TJ1): title, situation, chips, verbs, consequences,
+    // «Si no decides:» with its text and «¿Por qué?»; counted as tools/render/interfaz_kit/decidir.py.
+    std::size_t card_words(const Card& card) const;
+    static std::size_t count_words(std::string_view text);
+    // The phrases of data/tarjetas.json (nullptr if the game has none).
+    const CardData* card_data() const noexcept { return card_data_ ? &*card_data_ : nullptr; }
     // The zones on the ground (Unreal, galsim_game_zones; zones_text.cpp): the open ones and what tomorrow's orders
     // mark (id 0), the kinds that can still be marked on a site (bit k = kind k) and what is said of a site.
     struct ZoneMark {
@@ -302,6 +399,7 @@ public:
         bool child = false;
         // P1622: the same voice told again (the rumour of the beast): one key per kind of step (0: none).
         std::uint64_t same = 0;
+        bool lead = false;  // P1798: the first of its block (a wedding of ours)
     };
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
@@ -350,7 +448,7 @@ public:
     // came up and their line as the slot says it, and the chats with their answers.
     const World* life_copy() const noexcept { return copy_.get(); }
     const CastroSetup& life_systems() const noexcept { return copy_systems_; }
-    std::vector<PersonId> life_cards() const { return cards(); }
+    std::vector<PersonId> life_cards() const { return who_cards(); }
     std::string card_text(std::size_t index) const;            // the two lines of a card, as «¿QUIÉN ERES?»
     std::string approach_line(const LifeSystem::Approach& a) const;  // as the slot writes it
     // P53: whom she looks at from her own eyes: «Camalus, tu tío»; without kin, the name alone.
@@ -397,6 +495,10 @@ public:
         PersonId displaces = kNobody;      // P1612: the house whose begun hut stands on its favourite
     };
     std::vector<SiteCardLine> site_card() const;
+    // ADR 0099: a solar of the card as the long card names it in a sentence («el llano», «el
+    // sitio 11», «donde estaba la vieja», C10) or, with `button`, its short name for a button
+    // (data/tarjetas.json; Uxía, point 4: the button says the name, not the number).
+    std::string card_site_name(const std::vector<SiteCardLine>& card, PersonId house, std::size_t site, bool button) const;
     // P1613: a solar that two or more houses of the card still without a choice want first
     // (with today's choices), most wanted first and two at most: the lines over the houses.
     struct SiteDispute {
@@ -709,6 +811,12 @@ private:
     std::string give_out_missing(std::uint8_t good, std::int64_t target, std::span<const std::int64_t> puts) const;
     // «Nadie puede poner una vaca: no hay de dónde.» when the plan puts nothing (QA regalo R2).
     std::string give_out_nobody(const FoodSystem::GiveOutPlan& plan) const;
+    // P1790-P1794 (QA regalo R1): what the gift and the feast win, said.
+    static std::string gift_size_words(std::uint8_t size);  // «un regalo pequeño» · «un buen regalo» · «un regalo grande»
+    std::string bond_line(std::uint8_t neighbour) const;       // `postura` and `robos`, while the bond lasts (empty: none)
+    std::string bond_theft_tail(std::uint8_t neighbour, std::int64_t theft_day) const;  // «Y eso que …» (empty: none)
+    bool someone_may_marry_out() const;                        // WeddingsSystem::why_not == kMay for someone of the castro
+    std::string open_conflict_words(std::uint8_t neighbour) const;  // «lo del robo a la casa de Burnus» (Iria: «mientras siga lo de {conflicto}»)
     // The words of a 115 (`words` from its id): the general ones in `rest`, the neighbour and the basket aside.
     bool parse_give_out(std::span<const std::string_view> words, std::vector<std::string_view>& rest, std::int64_t& neighbour,
                         std::int64_t& basket, std::ostream& out) const;
@@ -735,6 +843,18 @@ private:
     std::string table_reply_words(const offer_value::Offer& o, const offer_value::Offer* said = nullptr) const;
     static std::string people_amount(std::uint8_t good, std::int64_t qty, bool article = false);
     void show_assembly_menu(std::ostream& out) const;
+    // One proposal of the eve's menu, as show_assembly_menu writes it (the long text of its card).
+    std::string proposal_menu_text(const Proposal& p, std::int64_t day) const;
+    // The cards (cards_text.cpp): the queue as galsim_texto prints it, with «Lo que toca»
+    // (`todo`), the open card, the ones waiting and the hint; and each source's cards.
+    void show_card_queue(std::ostream& out, bool todo) const;
+    void card_command(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
+    std::string card_phrase(std::uint8_t id) const;
+    void add_site_cards(std::vector<Card>& out) const;
+    void add_goal_card(std::vector<Card>& out) const;
+    void add_proposal_cards(std::vector<Card>& out) const;
+    std::uint64_t card_key(std::uint8_t source, std::uint32_t subject) const noexcept;
+    bool card_done(std::uint64_t key) const;
     void show_decision(const AssemblyDecision& decision, std::ostream& out) const;
     // What a house lets the player know (P99).
     enum class Heard { kAll, kPosture, kNothing };
@@ -783,6 +903,16 @@ private:
     std::vector<std::string> wedding_night_lines(const World& w, const WeddingsSystem* wd, const AgendaSystem* agenda, PersonId before) const;
     std::string wedding_dawn_cut();  // QA regalo B3: «dias» stops at the dawn of a wedding of her house
     void show_weddings_test(std::ostream& out) const;
+    // --pruebas: «boda-forzada <persona> <vecino> [viene|va]», the wedding of the next dawn (not saved nor
+    // repeated, like «robo-forzado»); the day lived ahead of «llevar» has it too.
+    void wedding_test_hook(std::span<const std::string_view> words, std::ostream& out);
+    struct ForcedWedding {
+        std::int64_t day = -1;  // the day it was asked (it happens the next dawn)
+        PersonId person = kNobody;
+        std::uint8_t neighbour = 0;
+        std::uint8_t comes = 0;
+    };
+    ForcedWedding forced_wedding_;
     void show_norms(std::ostream& out) const;
     // proponer / sondear <propuesta> <letra> [insistir]
     void propose(std::span<const std::string_view> words, bool send, std::ostream& out);
@@ -850,7 +980,7 @@ private:
     std::vector<std::string> own_birth_death_lines() const;  // parto_propio + parto_triste 4: she dies at dawn of the day lived
     std::string attendant_words(PersonId id) const;     // {quien}: «tu madre», «Albura, la de tu casa»
     // The three cards of «¿Quién eres?» (P476) and «ver-todos».
-    std::vector<PersonId> cards() const;
+    std::vector<PersonId> who_cards() const;
     void show_cards(std::ostream& out, bool all);
     bool execute_choose(const std::string& command, std::span<const std::string_view> rest, std::ostream& out);
     // The cuts of the day lived in the copy (life_cuts) in a slot, and their words.
@@ -1467,8 +1597,14 @@ private:
     MountainSystem* mountain_ = nullptr;           // the mountain that comes back (ADR 0075); mutable only for the --pruebas hooks (P1013)
     LarderSystem* larder_ = nullptr;               // the larder in sight (ADR 0076); only its derived memory changes
     const ArrivalsSystem* arrivals_ = nullptr;     // the people from outside (ADR 0091)
-    const WeddingsSystem* weddings_ = nullptr;     // the weddings with the neighbours of records (ADR 0094)
+    WeddingsSystem* weddings_ = nullptr;  // mutable only for «boda-forzada» (--pruebas)     // the weddings with the neighbours of records (ADR 0094)
     std::optional<DeathCauseTable> causes_;  // P104; none: no cause is told
+    std::optional<CardData> card_data_;  // ADR 0099: the cards' words (data/tarjetas.json)
+    // ADR 0099: the cards chosen today (decided, or that opened others), by key; the key
+    // carries the day, so yesterday's never match. Presentation only: not saved.
+    std::vector<std::uint64_t> cards_done_;
+    std::vector<std::uint64_t> cards_open_;
+    bool last_choice_ok_ = false;
     SettlementId mother_ = kNoSettlement;
     SettlementId castro_ = kNoSettlement;
     std::int64_t start_day_ = 0;

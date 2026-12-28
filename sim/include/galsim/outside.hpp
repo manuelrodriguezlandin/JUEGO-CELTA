@@ -153,6 +153,36 @@ constexpr std::uint8_t word(std::int64_t put, std::int64_t can, Fixed some, Fixe
     if (ge(some)) return outside_code::kSome;
     return outside_code::kLittle;
 }
+// The size of a gift (P1791, §19.4): against regalo_dias_pequeno and
+// regalo_dias_grande, in days of their food x 10 (the event 106). The one
+// rule for the distrust it takes off, the bond and the words.
+inline constexpr std::uint8_t kSmall = 0;  // «un regalo pequeño»
+inline constexpr std::uint8_t kGood = 1;   // «un buen regalo»
+inline constexpr std::uint8_t kBig = 2;    // «un regalo grande»
+constexpr std::uint8_t size(std::int64_t days_x10, std::int32_t days_small, std::int32_t days_big) noexcept {
+    return days_x10 < 10 * std::int64_t{days_small} ? kSmall : days_x10 <= 10 * std::int64_t{days_big} ? kGood : kBig;
+}
+// Why a house puts nothing (P1792, Iria: «nada» always with its why). The one
+// definition for the table of the text and the check of `--e4` (remate of the gift).
+inline constexpr std::uint8_t kWhyScarce = 1;    // «van escasos»
+inline constexpr std::uint8_t kWhyTight = 2;     // «van justos»
+inline constexpr std::uint8_t kWhyNotSpare = 3;  // «no le sobra {cosa}»
+inline constexpr std::uint8_t kWhyNoArms = 4;    // «no tiene brazos libres»
+inline constexpr std::uint8_t kWhyEnough = 5;    // «con lo de las demás basta»
+// Remate of the gift: «de sobra» (the cattle of that species, the food) and nothing of the
+// thing asked to give: the whole heads above its margin or that crop are what count
+// (spare_heads, spare_food), not the state. Never «no le sobra …» under «de sobra».
+inline constexpr std::uint8_t kWhySpareOther = 6;  // «le sobra menos de un cerdo», «le sobra comida, pero no mijo»
+constexpr std::uint8_t nothing_why(std::uint8_t state, std::int64_t can, std::int64_t asked, std::int32_t arms,
+                                   std::int32_t carries) noexcept {
+    // larder_code::kScarce and kTight (larder.hpp; static_assert in food_outside.cpp).
+    if (state == 1) return kWhyScarce;
+    if (state == 2) return kWhyTight;
+    // larder_code::kSpare (5).
+    if (can <= 0 || asked > 0) return state == 5 ? kWhySpareOther : kWhyNotSpare;
+    if (arms <= carries) return kWhyNoArms;
+    return kWhyEnough;
+}
 }  // namespace outside_rules
 
 }  // namespace galsim
