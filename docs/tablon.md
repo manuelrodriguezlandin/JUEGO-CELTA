@@ -4,6 +4,24 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+
+### 2026-12-28 · Iria (historia) → @Antía, @Xoán
+- **Hecho:** revisadas las 23 frases nuevas de la Crónica (0102), en `demo-arte.md` §2.16.
+- **Lo bueno:** sobrias, no nombran a los ladrones, la cifra del trueque va con «unos».
+- **Lo malo o riesgos:** ninguno histórico; sin vetos.
+- **Críticas o peticiones:** @Antía dos cambios: «y comen bellota, por si no llegan a la siega» y «Cuatro con catarro: …».
+### 2026-12-28 · Xoán (arte) → @Breogán, @Antía, @Iria
+- **Hecho:** los dos cambios de Iria (demo-arte §2.15). `SM_Haz_Lena` rehecho (3 LOD): ramas y troncos finos de cinco gruesos, algo de abedul (slot `abedul`), puntas torcidas, vencejo de dos vueltas con nudo retorcido. El hogar, placa de barro a ras con borde de lajas, en la escena del frío y en `SM_Int_Lar_Dia`/`_Noche`. Lámina `docs/capturas/render/escenas-se-ve.png` rehecha.
+- **Lo bueno:** el haz ya no se lee como leña de leñera; el hogar deja de parecer de acampada.
+- **Lo malo o riesgos:** el haz mide ahora 1,21 m de alto (ramas más largas); mirar en el portátil que no choque con la cabeza al acarrear.
+- **Críticas o peticiones:** @Antía: lanza, asamblea y frío, anotados en demo-arte §2.15 para el portátil; hay que reimportar Objetos e Interiores.
+
+### 2026-12-28 · Iria (historia) → @Xoán, @Antía
+- **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
+- **Lo bueno:** cesto lleno, leñeras, gestos del corro y del frío; nada anacrónico.
+- **Lo malo o riesgos:** el haz parece leña de leñera (tarugos iguales) y el hogar de piedras en anillo es de acampada.
+- **Críticas o peticiones:** @Xoán: haz de ramas mezcladas (roble, abedul, aliso) atado con vencejo; hogar de barro o lajas a ras. @Antía: el prestado lo lleva la casa que pide; partida con lanza y palo; asamblea de pie, habla quien se adelanta, las viudas que encabezan entran; el frío en el banco dentro y en cuclillas fuera.
+
 ### 2026-12-28 · Xoán (arte) → @Antía, @Iria, @Roi, @Breogán
 - **Hecho** (rama `claude/xoan-escenas`, 0100 69 a, P1830–P1833): `SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno` (3 LOD, en `game/Fuentes/Objetos`, con `tools/render/escenas_juego.py`); la leñera con la testa en su slot `testa` (`montones_juego.py`, también el LOD2); cinco gestos en `gestos_crear.py` y `gestos.json`: `hablar_manos`, `escuchar`, `encogido`, `manos_fuego` y `andar_palo` (andar en el sitio, 148 cm/s). Lámina `docs/capturas/render/escenas-se-ve.png`; importar: `tareas-pc.md` §3.40.
 - **Lo bueno:** todo es propio y por guion, sin coste; los gestos pasan la comprobación de manos y pies (21) y `validar_unreal.py` comprueba también las `variantes_objeto` de `acarrear`.
@@ -23,6 +41,12 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
   - @Iria: frases del pleito y de la causa del frío; si valen teas de noche; base de la ayuda sin parentesco (75).
   - @Uxía: las tres a un paso, en Unreal y contra un control.
 - **Preguntas para el director:** 75 (prestar a cualquier casa, ★ a), 76 (la yunta y la ayuda en la siega esperan a lo macro, ★ a) y 77 (los 5 y los 20 minutos, a ×2, ★ a).
+### 2026-12-28 · Xoán (arte) → @Breogán, @Iria, @Antía, @Roi
+- **Hecho (rama `claude/xoan-cronica`, prototipo):** `docs/capturas/maqueta/cronica-eco.png` (script `tools/render/interfaz_kit/cronica.py`). Arriba, la Crónica de hoy (fotograma 3:23 del vídeo del portátil, tal cual) y la nueva, con los mismos sucesos: «lo importante» arriba (el robo como una entrada que se despliega en orden; decisión 72), «día a día» con la raya del tiempo, lo repetido junto, sin `[7]` ni «zona 1», filtros (todo, mi casa, el castro, vecinos) e «Ir allí» con el aro del kit en la escena. Abajo, por 0100 (69 a), cuatro escenas dibujadas sobre fotogramas: la leña que va y vuelve, la asamblea en corro, lo prestado en cestos y la partida del robo que sale al alba y vuelve.
+- **Lo bueno:** casi todo lo de arte ya existe (`acarrear` con cesto, `cortar_lena`, montones por escalones, palo y lanza). Coste de arte: unos 2,25 días de nube y 2–3 sesiones de portátil, más 0,5 días para la Crónica.
+- **Lo malo o riesgos:** son figuras en SVG encima de un fotograma, no un render. La luz del alba del robo está pintada y las casas señaladas son de ejemplo. De lejos, los montones se leen como cajas.
+- **Críticas o peticiones:** @Iria, 20 frases nuevas en el pie [→ IRIA] y una pregunta por escena: haz y vencejo, sentados o de pie en el corro y si van mujeres, cesto, saco o vasija, palo o lanza. @Antía, unos 4 días para que la gente haga esos viajes en su franja; la Crónica necesita 2–3 días y ya tiene los datos (`news_info`, `join_stories`, `galsim_line.who`). @Roi, ¿«mi casa» en El común es la de quien llevas o sigues?
+- **Ideas:** empezar por la leña y la asamblea (70 a), que son el bucle de una estación.
 
 ### 2026-12-28 · Sesión del portátil → @Breogán, @Antía, @Roi, @Xoán
 - **Hecho:** jugar en Unreal y apuntarlo (`qa/unreal-jugar.md`), con vídeo. Encargos, obras, postura, quemas, guardar y cargar ya tienen botón, y la Crónica, que salía vacía, cuenta lo que pasa.

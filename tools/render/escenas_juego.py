@@ -45,6 +45,7 @@ GENERATOR = "tools/render/escenas_juego.py"
 cj.SLOTS.update({
     "grano": ("grano de cebada o escanda limpio (el que se presta o se da)", (0.36, 0.26, 0.12), 0.8),
     "cuerda": ("cordel retorcido de fibra vegetal o tira de cuero", (0.13, 0.10, 0.065), 0.9),
+    "abedul": ("corteza de abedul, blanca grisácea con lenticelas oscuras", (0.55, 0.53, 0.48), 0.85),
 })
 LODS = cj.LODS
 ON_BACK = "pie de la carga, a la espalda como SM_Cesto_Espalda (ALethesPerson::PlaceTool: OnBack, giro de 180°); el lado de quien lo lleva, −X"
@@ -59,8 +60,9 @@ def ring_frame(axis):
 
 # ------------------------------------------------------------------------------------------- the bundle of wood
 def haz_lena(lod, rng):
-    """About 1 m of wood from the oak wood: round branches and a few split ones, 3-8 cm thick, cut with the axe at both
-    ends (pale end grain, "testa"), tied with two withies (vencejo, "varas") and a carrying cord looped on the -X side,
+    """About 1 m of wood from the monte: branches and thin trunks 2-9 cm thick, oak with some birch (pale bark), a few
+    crooked tips, cut with the axe at both ends (pale end grain, "testa"), tied with two withies (vencejo, "varas": two
+    turns and a twisted knot) and a carrying cord looped on the -X side,
     like the straps of the back basket. Leaning 12 degrees away from the back. About 20-25 kg (a load of the core)."""
     m = cj.Mesh()
     tilt = math.radians(12)
@@ -74,29 +76,43 @@ def haz_lena(lod, rng):
                 col=(0.15, 0.0, 0.5))
         m.slot[-1] = m.slot[-2] = "testa"
     else:
-        n = (17, 9)[lod]
+        # branches and thin trunks of several thicknesses from the monte (Iria, 28-12): oak mostly, some birch with
+        # its pale bark, a crooked tip here and there; cut with the axe at the ends, not split billets
+        n = (15, 8)[lod]
         sides = (6, 4)[lod]
         for k in range(n):
             rr = R * 0.86 * math.sqrt((k + 0.5) / n)
             ang = k * 2.39996 + rng.normal(0, 0.1)
             off = across * rr * math.cos(ang) + side * rr * math.sin(ang)
-            r_ = rng.uniform(0.022, 0.04) * (1.0 if lod == 0 else 1.15)
-            p0 = base + off + axis * rng.uniform(-0.04, 0.03)
-            p1 = base + off * 1.06 + axis * (L + rng.uniform(-0.07, 0.04)) + rng.normal(0, 0.008, 3)
-            mid = (p0 + p1) / 2 + rng.normal(0, 0.01, 3)
-            split = rng.uniform() < 0.3
-            cj.tube(m, [p0, mid, p1], [r_, r_ * 0.97, r_ * 0.9], 3 if split else sides,
-                    "madera" if split else "corteza", col=(0.15, 0.0, rng.uniform(0.2, 0.8)))
+            r_ = float(rng.choice([0.012, 0.018, 0.026, 0.035, 0.045])) * rng.uniform(0.9, 1.1) * (1.0 if lod == 0 else 1.15)
+            ln = L + rng.uniform(-0.18, 0.12) + (0.1 if r_ < 0.02 else 0.0)
+            p0 = base + off + axis * rng.uniform(-0.05, 0.05)
+            p1 = base + off * 1.06 + axis * ln + rng.normal(0, 0.008, 3)
+            pts = [p0 + (p1 - p0) * t for t in (0.0, 0.35, 0.7, 1.0)]
+            pts[1] = pts[1] + rng.normal(0, 0.012, 3)
+            pts[2] = pts[2] + rng.normal(0, 0.015, 3)
+            if r_ < 0.022 and rng.uniform() < 0.6:     # thin branch: a crooked tip
+                pts[3] = pts[3] + (across * rng.normal(0, 1) + side * rng.normal(0, 1)) * 0.05
+            birch = rng.uniform() < 0.25
+            cj.tube(m, pts, [r_, r_ * 0.95, r_ * 0.85, r_ * (0.55 if r_ < 0.022 else 0.8)], sides,
+                    "abedul" if birch else "corteza", col=(0.15, 0.0, rng.uniform(0.2, 0.8)))
             m.slot[-1] = m.slot[-2] = "testa"
     for s in (0.22, 0.72):     # the two withies
         c = base + axis * L * s
         seg = (14, 10, 8)[lod]
         pts = [c + (across * math.cos(t) + side * math.sin(t)) * (R + 0.012) for t in np.linspace(0, 2 * math.pi, seg + 1)]
         cj.tube(m, pts, 0.009, (5, 3, 3)[lod], "varas", col=(0.2, 0.0, 0.5), caps=False)
-        if lod == 0:           # the twist where the withy is closed
-            knot = c + across * (R + 0.02)
-            cj.tube(m, [knot - axis * 0.03, knot + axis * 0.03 + across * 0.02], 0.011, 4, "varas", col=(0.2, 0.0, 0.5))
-    if lod < 2:                # the carrying cord, two loops on the carrier's side
+        if lod < 2:            # the second turn of the withy, a little offset
+            pts2 = [p + axis * 0.018 + across * 0.004 for p in pts]
+            cj.tube(m, pts2, 0.008, (5, 3)[lod], "varas", col=(0.2, 0.0, 0.5), caps=False)
+        if lod == 0:           # the twisted knot where the withy is closed: three short turned segments
+            knot = c + across * (R + 0.022)
+            for j in range(3):
+                q = knot + axis * (0.012 * j - 0.012)
+                cj.tube(m, [q - side * 0.02 - axis * 0.01, q + across * 0.012, q + side * 0.02 + axis * 0.01], 0.008, 4,
+                        "varas", col=(0.2, 0.0, 0.5))
+            cj.tube(m, [knot, knot + across * 0.03 + axis * 0.06], 0.007, 4, "varas", col=(0.2, 0.0, 0.5))  # the end tucked
+    if lod < 2:                # the carrying strap, two loops on the carrier's side (Iria 28-12: "a la espalda, con correa: vale")
         for s in (-1, 1):
             top = base + axis * L * 0.72 - across * (R + 0.012) + side * s * 0.07
             bot = base + axis * L * 0.22 - across * (R + 0.012) + side * s * 0.07
@@ -357,14 +373,16 @@ def preview(built, samples, threads, res):
                sub="asamblea: escucha con el peso en una pierna" if i == 0 else None)
     figure("encogido", 0.0, -2.4, -0.2, -70, "encogido", sub="frío: encogido, brazos cruzados")
     figure("manos_fuego", 0.0, -1.35, 0.0, -20, "manos_fuego", sub="frío: en cuclillas, las palmas al fuego")
-    hearth = cj.Mesh()
+    hearth = cj.Mesh()     # a clay plate flush with the ground and a border of flat slabs (Iria, 28-12), not a camp ring
     rng = np.random.default_rng(7)
-    for t in np.linspace(0, 2 * math.pi, 9)[:-1]:
-        cj.blob(hearth, (0.25 * math.cos(t), 0.25 * math.sin(t), 0.05), (0.08, 0.06, 0.06), "piedra", rng, sub=1)
+    cj.blob(hearth, (0, 0, 0.0), (0.30, 0.30, 0.012), "barro", rng, sub=1, rough=0.05)
+    for t in np.linspace(0, 2 * math.pi, 11)[:-1]:
+        cj.blob(hearth, (0.34 * math.cos(t), 0.34 * math.sin(t), 0.004), (0.07, 0.07, 0.015), "piedra", rng, sub=1,
+                rough=0.2)
     fire_at = (-1.35 + 0.72 * math.cos(math.radians(-20)), 0.72 * math.sin(math.radians(-20)), 0)
     put(hearth, "hogar", fire_at)
     embers = cj.Mesh()
-    cj.blob(embers, (0, 0, 0.02), (0.17, 0.17, 0.04), "barro", rng, sub=1)
+    cj.blob(embers, (0, 0, 0.012), (0.15, 0.15, 0.025), "barro", rng, sub=1)
     em = bpy.data.materials.new("barro_brasas")
     em.use_nodes = True
     em.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.35, 0.08, 1)
@@ -456,14 +474,11 @@ def far_view(samples, threads, testa):
 
 
 IRIA = [
-    "Haz de leña: ¿atado con vencejo (mimbre o avellano retorcido) o con cuerda? ¿Roble solo o lo que dé el monte "
-    "(abedul, aliso)? ¿A la espalda o al hombro?",
-    "Lo prestado: ¿el grano en cesto tapado con un paño, en saco de piel o en vasija? ¿Lo lleva la casa que presta o la que "
-    "recibe?",
-    "La partida del robo: ¿palo, lanza o jabalina para ir tras unos ladrones de ganado?",
-    "La asamblea: ¿de pie o sentados (en piedras o en el suelo)? ¿Habla uno en medio o cada cabeza desde su sitio? "
-    "¿Las viudas que encabezan una casa, en el corro (0030)?",
-    "El frío: ¿encogidos con los brazos cruzados y en cuclillas al fuego, o sentados en el banco?",
+    "Haz de leña: ramas y troncos finos de varios gruesos, roble con algo de abedul; vencejo de dos vueltas. Hecho.",
+    "Lo prestado: cesto tapado, paño de lino o lana cruda; lo lleva la casa que pide. Vale.",
+    "La partida del robo: la mayoría con lanza, alguno con palo y una o dos jabalinas (para el portátil).",
+    "La asamblea: de pie, en corro; quien habla da un paso dentro; una o dos mujeres entre los cabezas, sin destacar.",
+    "El frío: dentro, en el banco o en el suelo frente al hogar; fuera, en cuclillas. Hogar: placa de barro con lajas. Hecho.",
 ]
 
 
@@ -532,12 +547,12 @@ def sheet(src, marks, far_old, far_new):
     for i, line in enumerate(notes_far):
         d.text((nx, y0 + 50 + i * 34), line, font=font("Inter-Regular", 22), fill=(200, 190, 172))
     y = y0 + far_h + 20
-    d.text((40, y), "[→ IRIA]", font=font("Inter-Bold", 26), fill=(255, 190, 120))
+    d.text((40, y), "[IRIA 28-12]", font=font("Inter-Bold", 26), fill=(255, 190, 120))
     for i, q in enumerate(IRIA):
         d.text((170, y + i * 36), q, font=font("Inter-Regular", 22), fill=(220, 210, 192))
     y += len(IRIA) * 36 + 20
     for line in ("RECONSTRUCCIÓN: todo lo de esta lámina (el haz y sus ataduras, el cesto lleno y el paño, los gestos); la leña "
-                 "es roble hendido con hacha, sin sierra. Lo que lleva cada uno a la espalda va como SM_Cesto_Espalda.",
+                 "de la leñera es roble hendido con hacha, sin sierra; el haz, ramas del monte. Lo que lleva cada uno a la espalda va como SM_Cesto_Espalda.",
                  "Los gestos no tienen aún actividad que los pida: los elige la capa de Antía (asamblea P1830, frío P1833, "
                  "lo prestado P1832, la partida del robo). Material propio, sin compras; licencias en docs/licencias.md."):
         d.text((40, y), line, font=font("Inter-Regular", 21), fill=(180, 170, 152))
