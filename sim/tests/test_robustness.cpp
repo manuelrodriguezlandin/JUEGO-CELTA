@@ -1493,11 +1493,11 @@ namespace {
 
 // With the neighbours (B and C, and A) or only the causes inside (3b), the
 // last with a house set aside and a boundary marked.
-void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = false) {
+void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = false, bool pleas = false) {
     FoundingOptions options;
     options.neighbours = neighbours;
     options.conflicts = true;
-    options.prestige = plan;
+    options.prestige = plan || pleas;
     FoundingSetup setup = create_founding(9, from_bce(300), GALSIM_DATA_DIR, options);
     REQUIRE_MESSAGE(setup, setup.error);
     REQUIRE(setup.conflicts != nullptr);
@@ -1523,6 +1523,20 @@ void corrupt_conflict_blocks(bool neighbours, bool defence = false, bool plan = 
                                                                          houses[1].house, houses[2].house, 3, true);
         REQUIRE(setup.conflicts->close_test_conflict(original, r, conflict_code::kBreak));
         REQUIRE(setup.conflicts->warn_test(original, houses[1].house, houses[2].house));
+        if (pleas) {
+            // ADR 0104: a mediation with a side, so the block has its tenth part (after empty ones).
+            REQUIRE(setup.prestige->set_test_rank(setup.founded, prestige_code::kListened, 50));
+            const std::uint32_t m = setup.conflicts->open_test_house_conflict(original, conflict_code::kCauseStrayCattle,
+                                                                             houses[0].house, houses[2].house, 2, false);
+            OrderRequest mediate;
+            mediate.day = original.days_elapsed() + 1;
+            mediate.kind = order_kind::kMediate;
+            mediate.target = m;
+            mediate.params[0] = plea_code::kSideComplainant;
+            REQUIRE(original.submit_order(mediate) != kNoOrder);
+            original.step_days(2);
+            REQUIRE(!setup.conflicts->pleas().empty());
+        }
     }
     // Until a conflict is open with a few behind it (or eight years).
     const auto open = [&]() {
@@ -1664,6 +1678,10 @@ TEST_CASE("Corrupt conflict blocks in a save are rejected or still run (ADR 0063
 
 TEST_CASE("Corrupt conflict blocks with the causes inside are rejected or still run (ADR 0063 §12)") {
     corrupt_conflict_blocks(false);
+}
+
+TEST_CASE("Corrupt mediations of the disputes inside are rejected or still run (ADR 0104)") {
+    corrupt_conflict_blocks(false, false, false, true);
 }
 
 TEST_CASE("Corrupt wounds and chases of stage 4a are rejected or still run (ADR 0063 §16)") {

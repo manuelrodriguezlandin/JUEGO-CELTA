@@ -314,6 +314,19 @@ std::int32_t PrestigeSystem::available(const World& world, SettlementId settleme
         if (c->spent_day >= today && mountain_->fire_on(today)) late(today);
         if (c->spent_day < today && mountain_->fire_on(today - 1)) late(today - 1);
     }
+    // ADR 0104: a mediation's prestige is recorded the evening of its day and applied the next morning.
+    if (conflicts_ != nullptr) {
+        const auto late = [&](std::int64_t day) {
+            for (const Event& e : world.events().between(day, day)) {
+                if (e.kind == event_kind::kPrestigeSpent && e.subject == settlement &&
+                    event_kind::prestige_cause(e.value) == prestige_code::kMediate) {
+                    left -= event_kind::prestige_amount(e.value);
+                }
+            }
+        };
+        if (c->spent_day >= today && conflicts_->plea_on(today)) late(today);
+        if (c->spent_day < today && conflicts_->plea_on(today - 1)) late(today - 1);
+    }
     return clamp100(left);
 }
 
@@ -392,6 +405,12 @@ void PrestigeSystem::apply_today(World& world) {
             if (cause == prestige_code::kRaidBack || cause == prestige_code::kRaidWounded || cause == prestige_code::kRaidFailed) todays.push_back(e);
         }
     }
+    // ADR 0104: the mediations of yesterday evening (the conflicts record them after the prestige's day).
+    if (conflicts_ != nullptr && conflicts_->plea_on(today - 1)) {
+        for (const Event& e : world.events().between(today - 1, today - 1)) {
+            if (e.kind == event_kind::kPrestigeSpent && event_kind::prestige_cause(e.value) == prestige_code::kMediate) todays.push_back(e);
+        }
+    }
     for (const Event& e : logged) {
         if (e.kind == event_kind::kErrandAnswer || e.kind == event_kind::kPrestigeSpent) todays.push_back(e);
     }
@@ -413,7 +432,8 @@ void PrestigeSystem::apply_today(World& world) {
         if (cause < prestige_code::kAccountCauses) c->account[cause] -= amount;
         // A loss (the fire, the avoidable hunger) or a gain (E2d, 12), not a spending.
         if (cause != prestige_code::kBurnEscaped && cause != prestige_code::kAvoidableHunger &&
-            cause != prestige_code::kTurnedAway && cause != prestige_code::kHoarding && amount > 0) {
+            cause != prestige_code::kTurnedAway && cause != prestige_code::kHoarding && cause != prestige_code::kEmptyWords &&
+            cause != prestige_code::kMediate && amount > 0) {
             c->spent += amount;
         }
         if (cause == prestige_code::kCommanded) ++c->commands;
@@ -533,6 +553,25 @@ void PrestigeSystem::apply_today(World& world) {
         }
         // Later changes today see the new trust.
         votes_houses = assembly_->houses(world, today);
+    }
+    // ADR 0104: the trust today's orders 820 and 824 move (the other house of a side, a house that refused).
+    if (conflicts_ != nullptr && conflicts_->plea_trust_day() == today && !conflicts_->plea_trust().empty() && agenda_ != nullptr &&
+        assembly_ != nullptr) {
+        const std::vector<ConflictSystem::PleaTrust> moves(conflicts_->plea_trust().begin(), conflicts_->plea_trust().end());
+        if (houses.empty()) {
+            houses = provisional_households(world, agenda_->data().params, demography_, today);
+            votes_houses = assembly_->houses(world, today);
+        }
+        for (const ConflictSystem::PleaTrust& t : moves) {
+            if (t.member == kNobody || t.member > houses.size()) continue;
+            for (const AssemblyHouse& h : votes_houses) {
+                if (h.house != houses[t.member - 1]) continue;
+                const AssemblyHouse house = h;
+                change_house_trust(world, houses, house.house, house.head, house.base_trust, t.delta, t.cause);
+                votes_houses = assembly_->houses(world, today);
+                break;
+            }
+        }
     }
     for (CastroPrestige& c : castros_) c.spent_day = today;
 }

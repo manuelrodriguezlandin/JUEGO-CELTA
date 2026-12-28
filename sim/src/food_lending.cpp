@@ -834,6 +834,13 @@ std::vector<FoodSystem::Handover> FoodSystem::handovers(const World& world, std:
                            good == trade_good::kGrain ? generic_kg(loan_value::kcal_of(e.value)) : kg_of(good, loan_value::kcal_of(e.value))});
         } else if (e.kind == event_kind::kRepaid) {
             out.push_back({e.subject, e.object, HandoverKind::kRepaid, trade_good::kGrain, generic_kg(loan_value::kcal_of(e.value))});
+        } else if (e.kind == event_kind::kCompensationPaid &&
+                   static_cast<std::uint8_t>((static_cast<std::uint64_t>(e.value) >> 32) & 0xFF) == conflict_value::kInside) {
+            // ADR 0104 (ES1): a small head between two houses of ours (a compensation or «Zanjar»), led on a rope.
+            for (std::uint8_t k = 0; k < food_code::kSpecies; ++k) {
+                const auto n = static_cast<std::int64_t>((static_cast<std::uint64_t>(e.value) >> (8 * k)) & 0xFF);
+                if (n > 0) out.push_back({e.subject, e.object, HandoverKind::kCompensation, static_cast<std::uint8_t>(trade_good::kCattle + k), n});
+            }
         } else if (e.kind == event_kind::kTrade) {
             const auto amount = [&](std::uint8_t good, std::int64_t qty) { return trade_good::is_head(good) ? qty : kg_of(good, qty); };
             const std::uint8_t gave = trade_value::gave_good(e.value);

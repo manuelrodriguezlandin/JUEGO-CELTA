@@ -677,6 +677,7 @@ OrderResult ConflictSystem::on_order(World& world, const Order& order) {
     if (order.kind == order_kind::kRole) return on_role(world, order);
     if (order.kind == order_kind::kRaid) return on_raid(world, order);  // P1412
     if (order_kind::is_theft(order.kind)) return on_theft_order(world, order);  // 0085
+    if (order_kind::is_plea(order.kind)) return on_plea(world, order);  // ADR 0104
     if (order.kind != order_kind::kChase && order.kind != order_kind::kEncounter) return OrderResult::not_mine();
     if (!defence_on()) return OrderResult::rejected(order_reason::kNotPossible);
     const std::int64_t today = world.days_elapsed();

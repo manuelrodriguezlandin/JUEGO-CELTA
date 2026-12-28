@@ -770,7 +770,7 @@ void ConflictSystem::offer_mediation(World& world, Conflict& c, Rng& rng) {
                        static_cast<std::int64_t>(std::uint64_t{c.id} | static_cast<std::uint64_t>(gift) << 32));
 }
 
-void ConflictSystem::step(World& world, Conflict& c) {
+void ConflictSystem::step(World& world, Conflict& c, const std::uint8_t* side) {
     using namespace conflict_code;
     const std::int64_t today = world.days_elapsed();
     const ConflictParams& p = data_.params;
@@ -779,7 +779,7 @@ void ConflictSystem::step(World& world, Conflict& c) {
         offer_mediation(world, c, rng);
     }
     Fixed quelled = Fixed::zero();
-    const std::array<Fixed, kOutcomes> w = weights(world, c, &quelled);
+    const std::array<Fixed, kOutcomes> w = side != nullptr ? mediated(world, c, *side, &quelled) : weights(world, c, &quelled);
     // M3 of A also sets aside or sends a house away (3b; zero weight elsewhere),
     // and fades away by a fight it cannot have (P802; zero weight elsewhere).
     std::array<std::uint8_t, 5> here{kOutcomes, kOutcomes, kOutcomes, kOutcomes, kOutcomes};
@@ -1266,6 +1266,7 @@ void ConflictSystem::on_day(World& world) {
         raids_alone(world);    // P1412: a bold house with proof goes tomorrow
     }
     inside_triggers(world);
+    if (!pleas_.empty()) resolve_pleas(world);  // ADR 0104: the meetings of this evening, before the steps due
     std::vector<std::uint32_t> due;
     for (const std::uint32_t id : open_) {
         // 0085 (P1413): the claim waits while nobody knows who it was.
@@ -1406,6 +1407,28 @@ void ConflictSystem::settle_inside(World& world, Conflict& c, std::uint8_t outco
     if (c.inside()) {
         if (outcome == kAgreement && c.cause == kCauseInheritance) (void)give_small_head(world, c, c.accused, c.house);
         const bool debt = c.cause == kCauseWork && conflict_value::work_origin(c.site) == conflict_value::kWorkDebt;
+        if (outcome == kSettled) {
+            // ADR 0104 (P1839): the arrangement of «Zanjar». The compensation is the usual
+            // one of the weight paid by the house pointed at (a small head, else food; a
+            // debt is paid); the boundary is marked again; the pardon moves nothing (a
+            // debt is forgiven).
+            if (settling_ == plea_code::kArrangeBoundary) {
+                boundary(c.house, c.accused, conflict_value::kNoNeighbour);
+            } else if (debt) {
+                Transfer t;
+                t.house = current_house(world, c.accused);
+                t.to = current_house(world, c.house);
+                t.damage = settling_ == plea_code::kArrangePardon;
+                if (t.house != kNobody && t.to != kNobody) transfers_.push_back(t);
+            } else if (settling_ == plea_code::kArrangeCompensate) {
+                if (c.weight <= 1) {
+                    food_days(c.accused, c.house, p.light_gift_days);
+                } else if (!give_small_head(world, c, c.accused, c.house)) {
+                    food_days(c.accused, c.house, p.compensation_2_days);
+                }
+            }
+            return;
+        }
         if (debt && outcome == kCompensation) {
             // P1267: what is paid is the debt (instead of §5.5); a pardon will
             // forgive it (zanjar, kSettled, when its arrangement exists).
@@ -2540,6 +2563,19 @@ std::uint64_t ConflictSystem::state_hash() const noexcept {
             for (const PersonId q : r.members) h = hash_mix(h, q);
         }
     }
+    // ADR 0104, only once the player mediated or settled.
+    if (!pleas_.empty()) {
+        h = hash_mix(h, 0x504CULL);
+        h = hash_mix(h, pleas_.size());
+        for (const PleaAct& a : pleas_) {
+            for (const std::uint64_t v : {std::uint64_t{a.conflict}, static_cast<std::uint64_t>(a.day), std::uint64_t{a.what},
+                                          std::uint64_t{a.how}, std::uint64_t{a.moment}, std::uint64_t{a.result}, std::uint64_t{a.rank},
+                                          std::uint64_t{a.host}, static_cast<std::uint64_t>(static_cast<std::int64_t>(a.prestige)),
+                                          static_cast<std::uint64_t>(static_cast<std::int64_t>(a.trust)), std::uint64_t{a.lost}}) {
+                h = hash_mix(h, v);
+            }
+        }
+    }
     // Stage 4b, only with roles given or someone who asked to go.
     if (plan_state()) {
         h = hash_mix(h, 0x4B4BULL);
@@ -2686,7 +2722,8 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The third part (stage 4a, ADR 0063 §16): only when it says something
     // (or the fourth follows it).
-    const bool theft = theft_state();   // the seventh part (0085) follows all the others
+    const bool pleaded = !pleas_.empty();  // the tenth part (ADR 0104) follows all the others
+    const bool theft = theft_state() || pleaded;   // the seventh part (0085) follows all the others before it
     const bool planned = plan_state() || theft;  // the sixth part (4b) follows the third, the fourth and the fifth
     const bool warned = warning_count_ > 0 || planned;  // the fifth part follows the third and the fourth
     const bool qa = qa_state() || warned;
@@ -2835,7 +2872,7 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The eighth part (ADR 0063 §21.5, P1443, P1447): the trail at dawn of each
     // case and what each order 829 asks; a block of before ends before it.
-    if (cases_.empty() && asking_.empty()) return;
+    if (cases_.empty() && asking_.empty() && !pleaded) return;
     for (const TheftCase& k : cases_) out.u8(k.dawn);
     for (const AskAround& a : asking_) {
         out.u32(a.number);
@@ -2843,7 +2880,7 @@ void ConflictSystem::save(Writer& out) const {
     }
     // The ninth part (P1412; ADR 0063 §21.22): the rain apart and going to
     // their castro; only when there is something (it needs a case).
-    if (!raid_state()) return;
+    if (!raid_state() && !pleaded) return;
     for (const TheftCase& k : cases_) {
         out.u8(k.rain);
         out.u8(k.raid);
@@ -2856,6 +2893,22 @@ void ConflictSystem::save(Writer& out) const {
         out.boolean(r.ordered);
         out.u32(static_cast<std::uint32_t>(r.members.size()));
         for (const PersonId q : r.members) out.u32(q);
+    }
+    // The tenth part (ADR 0104): the orders 820 and 824 applied.
+    if (!pleaded) return;
+    out.u32(static_cast<std::uint32_t>(pleas_.size()));
+    for (const PleaAct& a : pleas_) {
+        out.u32(a.conflict);
+        out.i64(a.day);
+        out.u8(a.what);
+        out.u8(a.how);
+        out.u8(a.moment);
+        out.u8(a.result);
+        out.u8(a.rank);
+        out.u32(a.host);
+        out.i32(a.prestige);
+        out.i32(a.trust);
+        out.u32(a.lost);
     }
 }
 
@@ -3357,6 +3410,7 @@ bool ConflictSystem::load(Reader& in) {
     std::vector<TheftCase> cases;
     std::vector<AskAround> asking;
     std::vector<Raid> raids;
+    std::vector<PleaAct> pleas;
     if (!in.at_end()) {
         const std::uint32_t answered = in.u32();
         if (!in.ok() || answered > chases.size() || answered > in.remaining() / 5) return false;
@@ -3415,7 +3469,7 @@ bool ConflictSystem::load(Reader& in) {
             a.day = in.i64();
             if (!in.ok() || a.person == kNobody || a.person > kMaxPeople || a.day < 0 || a.day > kMaxDay) return false;
         }
-        if (answered == 0 && cases.empty() && asking.empty()) return false;  // written only when there is something
+        if (answered == 0 && cases.empty() && asking.empty() && in.at_end()) return false;  // written only when there is something, or the tenth part follows
         if (!in.at_end()) {  // the eighth part
             for (TheftCase& k : cases) {
                 k.dawn = in.u8();
@@ -3463,10 +3517,38 @@ bool ConflictSystem::load(Reader& in) {
         if (!ninth) {
             for (TheftCase& k : cases) k.rain = k.night_rain ? theft_code::kRainNight : 0;
         }
+        if (!in.at_end()) {  // the tenth part (ADR 0104)
+            const std::uint32_t n = in.u32();
+            if (!in.ok() || n == 0 || n > kMaxConflicts || n > in.remaining() / 31) return false;
+            pleas.resize(n);
+            for (std::size_t i = 0; i < pleas.size(); ++i) {
+                PleaAct& a = pleas[i];
+                a.conflict = in.u32();
+                a.day = in.i64();
+                a.what = in.u8();
+                a.how = in.u8();
+                a.moment = in.u8();
+                a.result = in.u8();
+                a.rank = in.u8();
+                a.host = in.u32();
+                a.prestige = in.i32();
+                a.trust = in.i32();
+                a.lost = in.u32();
+                if (!in.ok() || a.conflict == 0 || a.conflict > count || a.day < 0 || a.day > kMaxDay ||
+                    a.what > plea_code::kSettle || a.how > 2 || a.moment < conflict_value::kM1 || a.moment > conflict_value::kM3 ||
+                    a.result > plea_code::kRefusedB || a.rank > 3 || a.host > kMaxPeople || a.lost > kMaxPeople ||
+                    a.prestige < -100 || a.prestige > 100 || a.trust < 0 || a.trust > 100 || (i > 0 && pleas[i - 1].day > a.day)) {
+                    return false;
+                }
+            }
+        }
     }
     if (!in.ok() || !in.at_end()) return false;
     cases_ = std::move(cases);
     raids_ = std::move(raids);
+    pleas_ = std::move(pleas);
+    plea_trust_.clear();
+    plea_trust_day_ = -1;
     asking_ = std::move(asking);
     roles_ = std::move(roles);
     asks_ = std::move(asks);

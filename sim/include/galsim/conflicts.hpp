@@ -732,6 +732,71 @@ struct DayMark {
     friend bool operator==(const DayMark&, const DayMark&) = default;
 };
 
+// Mediar y zanjar (ADR 0104; dominar-el-castro.md §3.3-§3.4, P1837-P1839):
+// the player's word in a dispute inside (scale A).
+namespace plea_code {
+// What (event 56, PleaAct::what).
+inline constexpr std::uint8_t kMediate = 0;  // order 820
+inline constexpr std::uint8_t kSettle = 1;   // order 824
+// The side of a mediation (820 p0).
+inline constexpr std::uint8_t kSideNone = 0;
+inline constexpr std::uint8_t kSideComplainant = 1;  // the house that complains (`house`)
+inline constexpr std::uint8_t kSideAccused = 2;      // the house pointed at (`accused`)
+// The arrangement of a settlement (824 p0).
+inline constexpr std::uint8_t kArrangeCompensate = 0;  // the usual compensation of the weight, paid by the accused
+inline constexpr std::uint8_t kArrangeBoundary = 1;    // the boundary marked again (borders only)
+inline constexpr std::uint8_t kArrangePardon = 2;      // forgiven without payment (weight 1-2)
+// The result (event 56).
+inline constexpr std::uint8_t kPending = 0;    // applied today, resolved this evening
+inline constexpr std::uint8_t kPeace = 1;      // mediated: closed in peace (fade, agreement, compensation, oath)
+inline constexpr std::uint8_t kFailed = 2;     // mediated: it went on, or ended in a fight, a break, shunning, leaving
+inline constexpr std::uint8_t kSettled = 3;    // both houses accepted: closed «zanjado»
+inline constexpr std::uint8_t kRefusedA = 4;   // the house that complains refused: the next moment
+inline constexpr std::uint8_t kRefusedB = 5;   // the house pointed at refused
+// Why an order cannot be given (plea_block; one definition for the core and the text).
+inline constexpr std::uint8_t kCan = 0;
+inline constexpr std::uint8_t kNoDispute = 1;    // not a dispute inside, or already closed
+inline constexpr std::uint8_t kMoment = 2;       // mediating only in M1 or M2
+inline constexpr std::uint8_t kDone = 3;         // mediated in this moment, or settled once already
+inline constexpr std::uint8_t kNoCommand = 4;    // no command in this game (prestige off)
+inline constexpr std::uint8_t kRank = 5;         // giving the reason needs «Te escuchan»; settling, «Te siguen»
+inline constexpr std::uint8_t kPrestige = 6;     // not enough prestige to settle
+inline constexpr std::uint8_t kMourning = 7;     // one of the houses in its first day of mourning: tomorrow
+inline constexpr std::uint8_t kArrangement = 8;  // that arrangement does not fit (boundary without borders, pardon over weight 2)
+// Event 56 value: what (bits 0-3), side or arrangement (4-7), result (8-15),
+// the moment it was given in (16-23), the prestige change + 128 (24-31; 128
+// none), the trust change of the house that loses it + 128 (32-39).
+constexpr std::int64_t intervention_value(std::uint8_t what, std::uint8_t how, std::uint8_t result, std::uint8_t moment,
+                                          std::int32_t prestige, std::int32_t trust) noexcept {
+    const auto b = [](std::int32_t v) { return static_cast<std::uint64_t>(std::clamp(v + 128, 0, 255)); };
+    return static_cast<std::int64_t>(std::uint64_t{what & 0xFU} | std::uint64_t{how & 0xFU} << 4 | std::uint64_t{result} << 8 |
+                                     std::uint64_t{moment} << 16 | b(prestige) << 24 | b(trust) << 32);
+}
+constexpr std::uint8_t what_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>(v & 0xF); }
+constexpr std::uint8_t how_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 4) & 0xF); }
+constexpr std::uint8_t result_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 8) & 0xFF); }
+constexpr std::uint8_t moment_of(std::int64_t v) noexcept { return static_cast<std::uint8_t>((v >> 16) & 0xFF); }
+constexpr std::int32_t prestige_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 24) & 0xFF) - 128; }
+constexpr std::int32_t trust_of(std::int64_t v) noexcept { return static_cast<std::int32_t>((v >> 32) & 0xFF) - 128; }
+}  // namespace plea_code
+
+// An order 820 or 824 applied (the block's tenth part; kept, they say what was
+// done in each moment). The day is the one it applied on: its evening is the meeting.
+struct PleaAct {
+    std::uint32_t conflict = 0;
+    std::int64_t day = 0;
+    std::uint8_t what = plea_code::kMediate;
+    std::uint8_t how = 0;          // the side, or the arrangement
+    std::uint8_t moment = 0;       // the conflict's moment due when given (conflict_value::kM1...)
+    std::uint8_t result = plea_code::kPending;
+    std::uint8_t rank = 0;         // prestige_code rank that day (the mediation's factor)
+    PersonId host = kNobody;       // who mediates in the scene (P1840; kNobody: the croa)
+    std::int32_t prestige = 0;     // what it moved (+ gain, - loss)
+    std::int32_t trust = 0;        // the trust the other house lost (side), or the one that refused
+    PersonId lost = kNobody;       // that house (a member)
+    friend bool operator==(const PleaAct&, const PleaAct&) = default;
+};
+
 // A party prepared for the day after a theft against us (stage 4a, §16.1.3).
 struct Chase {
     std::int64_t theft_day = 0;       // the night of the theft (D); the party is out on D+1
@@ -1000,6 +1065,52 @@ public:
     std::int32_t raid_trust_wounded() const noexcept;
     std::int32_t raid_trust_failed() const noexcept;  // P1598
 
+    // ---- mediar y zanjar (ADR 0104; dominar-el-castro.md §3.3-§3.6), El común only.
+    // The orders 820 and 824 applied (by day, then conflict); the act of `conflict` given
+    // in its moment `moment` (nullptr: none), and whether it was settled once already.
+    std::span<const PleaAct> pleas() const noexcept { return pleas_; }
+    const PleaAct* plea_in(std::uint32_t conflict, std::uint8_t moment) const noexcept;
+    bool settled_once(std::uint32_t conflict) const noexcept;
+    // Why an order 820 (what kMediate, how the side) or 824 (kSettle, how the arrangement)
+    // cannot be given today for `c` (plea_code::kCan, or why). One definition for the core
+    // and the text (P686). `spent`: prestige already spent by tomorrow's other orders.
+    // `for_tomorrow`: the text checks it the day before (the first day of mourning is tomorrow's).
+    std::uint8_t plea_block(const World& world, const Conflict& c, std::uint8_t what, std::uint8_t how,
+                            std::int32_t spent = 0, bool for_tomorrow = false) const;
+    // The price of settling `c` (zanjar_precio_* by its weight, P597).
+    std::int32_t settle_price(const Conflict& c) const noexcept;
+    // The weights of `c`'s next step if mediated today with `side` and the castro's rank
+    // (the draw of the mediation: step_weights times mediar_*, razon_*). Read-only.
+    std::array<Fixed, conflict_code::kOutcomes> mediated_weights(const World& world, const Conflict& c, std::uint8_t side) const;
+    // The chance each house of `c` refuses a settlement today (zanjar_negativa_* by its
+    // trust in you); index 0 the house that complains, 1 the one pointed at.
+    std::array<Fixed, 2> settle_refusal(const World& world, const Conflict& c) const;
+    // The trust in you of the house of `member` today, as the vote sees it (-1 if unknown).
+    std::int32_t plea_trust_of(const World& world, PersonId member) const;
+    // Who mediates in the scene (P1840): the eldest head of a house outside the dispute
+    // (on a tie, the one that trusts you most); kNobody if every house is in it (the croa).
+    PersonId plea_host(const World& world, const Conflict& c) const;
+    // The meetings of `day`'s evening (P1840): an act applied that day and still standing.
+    struct PleaMeeting {
+        std::uint32_t conflict = 0;
+        PersonId host = kNobody;   // the head who mediates (kNobody: in the croa)
+        PersonId house = kNobody;  // the two houses (members, as the conflict names them)
+        PersonId accused = kNobody;
+    };
+    std::vector<PleaMeeting> meetings(std::int64_t day) const;
+    // P1837: a mediation resolved on `day` (its prestige event is that evening's; the
+    // prestige applies it the next morning).
+    bool plea_on(std::int64_t day) const noexcept;
+    // The trust the orders of today move (dar la razón, a house that refuses to settle):
+    // the prestige applies it the same day, after the orders (derived, not saved).
+    struct PleaTrust {
+        PersonId member = kNobody;
+        std::int32_t delta = 0;
+        std::uint32_t cause = 0;  // event_kind::trust_cause
+    };
+    std::int64_t plea_trust_day() const noexcept { return plea_trust_day_; }
+    std::span<const PleaTrust> plea_trust() const noexcept { return plea_trust_; }
+
     // Test hook (ADR 0063 §11.3), like set_test_stance until the orders of
     // stage 5: opens a conflict today without an origin event. `house` of
     // ours (kNobody: between `complainant` and `neighbour`), `ours_complain`
@@ -1215,6 +1326,12 @@ private:
     std::int32_t raid_defenders(std::uint8_t neighbour) const;
     void raid_trust(World& world, const TheftCase& k, bool ordered, bool back, bool hurt, bool failed);
     bool raid_state() const noexcept;
+    // ADR 0104 (conflicts_pleas.cpp).
+    OrderResult on_plea(World& world, const Order& order);
+    void resolve_pleas(World& world);
+    void next_moment(World& world, Conflict& c);
+    std::array<Fixed, conflict_code::kOutcomes> mediated(const World& world, const Conflict& c, std::uint8_t side, Fixed* quelled) const;
+    std::uint8_t settling_ = plea_code::kArrangeCompensate;  // scratch: the arrangement of a close «zanjado»
     TheftCase* case_for(PersonId house, std::int64_t number);
     std::int32_t contacts(std::uint8_t neighbour) const;
 
@@ -1264,7 +1381,8 @@ private:
     std::int64_t need_day(const World& world, PersonId house) const;
     bool give_small_head(World& world, Conflict& c, PersonId from, PersonId to);
     std::uint32_t open_conflict(World& world, Conflict c);
-    void step(World& world, Conflict& c);
+    // `side` (ADR 0104): drawn with the weights of mediating, with that side.
+    void step(World& world, Conflict& c, const std::uint8_t* side = nullptr);
     void close(World& world, Conflict& c, std::uint8_t outcome);
     void settle_theft(World& world, Conflict& c, std::uint8_t outcome, Rng& rng);
     void pay_revenge(World& world, Conflict& c);
@@ -1298,6 +1416,9 @@ private:
     std::vector<TheftCase> cases_;   // by number
     std::vector<AskAround> asking_;  // orders 829 of today and later
     std::vector<Raid> raids_;        // P1412 (the ninth part): out today or tomorrow, and today's resolved
+    std::vector<PleaAct> pleas_;     // ADR 0104 (the tenth part): the orders 820 and 824 applied
+    std::vector<PleaTrust> plea_trust_;  // derived: the trust of today's orders (the prestige reads it)
+    std::int64_t plea_trust_day_ = -1;
     bool raids_alone_ = true;        // not state: RP3's «siempre reclamar» switches it off
     bool raid_clash_ = false;        // scratch: clash() of a raid (their dead are defenders, not thieves)
     // Stage 4a (the block's third part).

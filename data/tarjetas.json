@@ -1922,6 +1922,482 @@
       "nota": "Las Novedades plegadas a cinco en la víspera y en las paradas (0098, 65 a). Antía; [→ IRIA]"
     },
     {
+      "id": "pleito_titulo_ganado",
+      "tipo": "frase",
+      "texto": "El ganado en el sembrado",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_linde",
+      "tipo": "frase",
+      "texto": "La linde {sitio}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_trabajo",
+      "tipo": "frase",
+      "texto": "Los días que no dio",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_deuda",
+      "tipo": "frase",
+      "texto": "Lo que no devolvió",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_palabras",
+      "tipo": "frase",
+      "texto": "Palabras en {fiesta}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_pelea",
+      "tipo": "frase",
+      "texto": "Lo que se dijeron",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_herencia",
+      "tipo": "frase",
+      "texto": "El ganado {de_difunto}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_lena",
+      "tipo": "frase",
+      "texto": "La leña de más",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_titulo_otro",
+      "tipo": "frase",
+      "texto": "Un pleito entre casas",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_situacion",
+      "tipo": "frase",
+      "texto": "{casa} se queja {de_otra}; pide {pago}.",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_peso_1",
+      "tipo": "frase",
+      "texto": "leve",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_peso_2",
+      "tipo": "frase",
+      "texto": "medio",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_peso_3",
+      "tipo": "frase",
+      "texto": "grave",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_peso_4",
+      "tipo": "frase",
+      "texto": "una vida",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_testigos",
+      "tipo": "frase",
+      "texto": "lo vieron otros",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_sin_testigos",
+      "tipo": "frase",
+      "texto": "nadie lo vio",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_m1",
+      "tipo": "frase",
+      "texto": "hablan las casas",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_m2",
+      "tipo": "frase",
+      "texto": "ante los mayores",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_m3",
+      "tipo": "frase",
+      "texto": "si no se acata",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_mediar",
+      "tipo": "frase",
+      "texto": "Mediar",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_zanjar",
+      "tipo": "frase",
+      "texto": "Zanjar · {n}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_zanjar_que",
+      "tipo": "frase",
+      "texto": "{arreglo} · {palabras}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_dejar",
+      "tipo": "frase",
+      "texto": "Dejarlo",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_si_no",
+      "tipo": "frase",
+      "texto": "se arreglan entre ellos: {palabra}, {desenlace}.",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_probable",
+      "tipo": "frase",
+      "texto": "{palabra}, {desenlace}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "probable_casi",
+      "tipo": "frase",
+      "texto": "casi seguro",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "probable_mas",
+      "tipo": "frase",
+      "texto": "lo más probable",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "probable_puede",
+      "tipo": "frase",
+      "texto": "puede que",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "probable_dificil",
+      "tipo": "frase",
+      "texto": "difícilmente",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_apaga",
+      "tipo": "frase",
+      "texto": "se queda en nada",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_arreglo",
+      "tipo": "frase",
+      "texto": "se arreglan",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_paga",
+      "tipo": "frase",
+      "texto": "{otra} da {pago}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_linde",
+      "tipo": "frase",
+      "texto": "vuelven a marcar la linde",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_juran",
+      "tipo": "frase",
+      "texto": "{otra} jura que no fue así",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_sigue_m2",
+      "tipo": "frase",
+      "texto": "va ante los mayores",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_sigue_m3",
+      "tipo": "frase",
+      "texto": "sigue, y puede acabar mal",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_aparta",
+      "tipo": "frase",
+      "texto": "apartan a {otra}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_pelea",
+      "tipo": "frase",
+      "texto": "acaban a golpes",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_ruptura",
+      "tipo": "frase",
+      "texto": "dejan de tratarse",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "desenlace_se_va",
+      "tipo": "frase",
+      "texto": "una de las dos casas se va",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_acata",
+      "tipo": "frase",
+      "texto": "{casa} acata",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_puede",
+      "tipo": "frase",
+      "texto": "{casa} puede negarse",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_dificil",
+      "tipo": "frase",
+      "texto": "{casa}, difícil",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_sin_rango",
+      "tipo": "frase",
+      "texto": "hace falta que te sigan (confianza {n}; las casas te dan {m})",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_sin_prestigio",
+      "tipo": "frase",
+      "texto": "te falta prestigio (tienes {n})",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "zanjar_hecho",
+      "tipo": "frase",
+      "texto": "ya lo zanjaste una vez",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_duelo",
+      "tipo": "frase",
+      "texto": "{casa} guarda duelo: mañana",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_hecho",
+      "tipo": "frase",
+      "texto": "ya mediaste en este paso",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_razon_titulo",
+      "tipo": "frase",
+      "texto": "¿Das la razón a alguna?",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_razon_situacion",
+      "tipo": "frase",
+      "texto": "Medias esta tarde entre {casa} y {otra}, {donde}.",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_razon_puerta",
+      "tipo": "frase",
+      "texto": "ante la puerta de {anfitrion}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_razon_croa",
+      "tipo": "frase",
+      "texto": "en la croa",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_ninguna",
+      "tipo": "frase",
+      "texto": "A ninguna",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_a",
+      "tipo": "frase",
+      "texto": "A {casa}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_a_queja",
+      "tipo": "frase",
+      "texto": "más fácil que pague {otra}; {otra} te escuchará menos",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_a_senalada",
+      "tipo": "frase",
+      "texto": "más fácil que quede en nada; {otra} te escuchará menos",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_parcial",
+      "tipo": "frase",
+      "texto": "lo vieron otros: te tendrán por parcial ({n} de prestigio)",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "razon_sin_rango",
+      "tipo": "frase",
+      "texto": "hace falta que te escuchen",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_volver",
+      "tipo": "frase",
+      "texto": "Volver",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "pleito_volver_que",
+      "tipo": "frase",
+      "texto": "sin decidir aún",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_arreglo_titulo",
+      "tipo": "frase",
+      "texto": "¿Qué arreglo?",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "paso_arreglo_situacion",
+      "tipo": "frase",
+      "texto": "Zanjas entre {casa} y {otra}: te cuesta {n} de prestigio.",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "arreglo_compensar",
+      "tipo": "frase",
+      "texto": "Compensación",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "arreglo_deslinde",
+      "tipo": "frase",
+      "texto": "Deslinde",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "arreglo_deslinde_que",
+      "tipo": "frase",
+      "texto": "se vuelve a marcar la linde; nada se paga",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "arreglo_perdon",
+      "tipo": "frase",
+      "texto": "Perdón",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "arreglo_perdon_que",
+      "tipo": "frase",
+      "texto": "{casa} perdona sin pago",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
+      "id": "toca_pleito",
+      "tipo": "frase",
+      "texto": "Pleito de {casa} con {otra}, hasta el {dia}",
+      "certeza": "equilibrio",
+      "nota": "Los pleitos de dentro (ADR 0104, dominar-el-castro.md §3.2-§3.5). Antía; [→ IRIA]"
+    },
+    {
       "id": "tarjeta_techo",
       "tipo": "propuesta",
       "propuesta": "techo",

@@ -336,6 +336,9 @@ struct ConflictParams {
     std::int32_t side_trust_max = 6;  // razon_confianza_max
     std::int32_t side_trust_witnesses = 1;  // razon_confianza_testigos
     std::int32_t side_wrong_prestige = 5;  // razon_error_prestigio
+    Fixed side_complainant_compensation;  // razon_queja_compensacion (P1838)
+    Fixed side_accused_peace;  // razon_senalada_arreglo
+    Fixed side_accused_compensation;  // razon_senalada_compensacion
     std::int32_t settle_price_light = 10;  // zanjar_precio_leve
     std::int32_t settle_price_medium = 15;  // zanjar_precio_medio
     std::int32_t settle_price_grave = 20;  // zanjar_precio_grave

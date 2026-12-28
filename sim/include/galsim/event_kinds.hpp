@@ -207,6 +207,11 @@ inline constexpr std::uint32_t kConflictClosed = 54;
 // one that pays a revenge), object = the neighbour code, value =
 // conflict_value::pack_heads (heads, kReturned/kOffence/kPaid, missing, id).
 inline constexpr std::uint32_t kCompensationPaid = 55;
+// 56 the player's word in a dispute inside (ADR 0104, orders 820 and 824):
+// subject = conflict id, object = the person who mediates in the scene (the
+// eldest head of a house outside the dispute; 0 in the croa), value =
+// plea_code::intervention_value (what, side or arrangement, result, moment,
+// prestige change). Recorded the evening of the day the order applies.
 inline constexpr std::uint32_t kIntervention = 56;
 inline constexpr std::uint32_t kWound = 57;
 inline constexpr std::uint32_t kLifeGrievance = 58;
@@ -587,6 +592,9 @@ inline constexpr std::uint32_t kRaidFailed = 19;   // P1598: your 804 came back 
 // The people from outside (ADR 0091; recorded by the prestige system).
 inline constexpr std::uint32_t kTookIn = 20;      // the assembly gave a place with your word for: the house that took them in
 inline constexpr std::uint32_t kTurnedAway = 21;  // you spoke against and the kin house that brought them is blamed
+// ADR 0104 (dominar-el-castro.md §3.3-§3.4): recorded by the prestige system from ConflictSystem::plea_trust().
+inline constexpr std::uint32_t kSidedAgainst = 22;   // you gave the reason to the other house of a dispute (820 with a side)
+inline constexpr std::uint32_t kSettleRefused = 23;  // the house refused your settlement (824)
 }  // namespace trust_cause
 
 constexpr std::int64_t proposal_value(std::uint32_t kind, std::uint32_t outcome) noexcept {

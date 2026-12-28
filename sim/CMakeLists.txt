@@ -40,6 +40,7 @@ add_library(galsim_core STATIC
   src/conflicts_defence.cpp
   src/conflicts_plan.cpp
   src/conflicts_theft.cpp
+  src/conflicts_pleas.cpp
   src/card_data.cpp
   src/death_causes.cpp
   src/kinship.cpp
@@ -216,6 +217,7 @@ if(GALSIM_BUILD_TESTS)
     tests/test_conflict_data.cpp
     tests/test_neighbours.cpp
     tests/test_conflicts.cpp
+    tests/test_pleas.cpp
     tests/test_defence.cpp
     tests/test_defence_4b.cpp
     tests/test_theft.cpp
