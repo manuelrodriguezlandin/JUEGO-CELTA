@@ -546,7 +546,8 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
 
 std::vector<TextGame::Card> TextGame::cards() const {
     std::vector<Card> out;
-    if (!card_data_ || led_ != kNobody) return out;
+    // In El común, none while you lead a person; in Una vida the person is always led (her own cards).
+    if (!card_data_ || (led_ != kNobody && !vida())) return out;
     if (vida()) {
         add_life_lend_card(out);  // T3.3
         add_lead_cards(out);      // T4 in the first person: the theft she leads (P1100)
@@ -564,8 +565,9 @@ std::vector<TextGame::Card> TextGame::cards() const {
     // P1815: a folded card goes right after the card it is folded in.
     const auto stops = [&](const Card& c) {
         if (!c.folded) return c.stops;
+        // Without its card (decided), it goes where that card was: still part of tonight's theft.
         const auto parent = std::find_if(out.begin(), out.end(), [&](const Card& p) { return p.key == c.parent; });
-        return parent != out.end() && parent->stops;
+        return parent == out.end() || parent->stops;
     };
     std::vector<bool> stop(out.size());
     for (std::size_t i = 0; i < out.size(); ++i) stop[i] = stops(out[i]);

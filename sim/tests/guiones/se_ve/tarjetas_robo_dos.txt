@@ -1,0 +1,13 @@
+# ADR 0099, tercera parte (Iria T4.1g): dos robos la misma noche, una tarjeta por robo en la cola.
+# Semilla 41: un robo natural a la casa de Veroblius y el forzado a la de Caturo [10], como robo_dos_noche.
+# Cada orden lleva el número de su robo; lo que se decide en uno no cae en el otro. Decidido
+# «Si los alcanzáis», «Si sueltan el ganado» sale sola, antes del otro robo (sin parar el tiempo otra vez).
+robo-forzado 10
+dia
+2
+1
+1
+tarjetas
+3
+dia
+fin

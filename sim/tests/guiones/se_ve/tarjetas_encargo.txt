@@ -1,0 +1,11 @@
+# ADR 0099, tercera parte (Iria T5.1, T5.2; P1817): los encargos en tarjetas, sin parar el tiempo.
+# Semilla 42: Burnus (43) dice que no a explorar el monte («No lo veo»): su tarjeta, con «Mandarlo»
+# y su precio. Después «encargo explorar monte 3» abre «¿A quién se lo pides?»; «Otra persona»
+# abre la lista, con los «no» seguros en gris; se pide a uno de la lista.
+encargo 43 explorar monte 3
+dia
+tarjetas
+encargo explorar monte 3
+3
+2
+fin

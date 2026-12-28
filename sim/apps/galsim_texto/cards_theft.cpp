@@ -126,7 +126,13 @@ void TextGame::add_chase_cards(std::vector<Card>& out, const Chase& c, const Cha
         case theft_code::kHowRain: trail = card_phrase(card_phrase::kTrailRain); break;
         case theft_code::kHowRiver: trail = card_phrase(card_phrase::kTrailRiver); break;
         case theft_code::kHowNoTrail: trail = card_phrase(card_phrase::kTrailNobody); break;
-        default: trail = fill(card_phrase(card_phrase::kTrailTowards), {{"vecino", words.towards}}); break;
+        default: {
+            // Two of them: «hacia los del paso o los del norte» (the stop's «o hacia», one word less).
+            std::string towards = words.towards;
+            if (const std::size_t at = towards.find(" o hacia "); at != std::string::npos) towards.replace(at, 9, " o ");
+            trail = fill(card_phrase(card_phrase::kTrailTowards), {{"vecino", towards}});
+            break;
+        }
     }
     const std::uint64_t key = card_key(card_source::kTheft, subject);
     Card one;
@@ -151,21 +157,21 @@ void TextGame::add_chase_cards(std::vector<Card>& out, const Chase& c, const Cha
         return;
     }
     one.type = card_type::kChoose;
+    const PersonId robbed_head = house_head(c.house) != kNobody ? house_head(c.house) : c.house;
     if (c.heard) {
         one.situation = fill(card_phrase(you && !night ? card_phrase::kTheftLastNightHeard : card_phrase::kTheftHeard),
-                             {{"lo", words.heads}, {"casa", words.house}});
+                             {{"lo", words.heads}, {"cabeza", plain_name(robbed_head)}});
     } else {
         one.situation = fill(card_phrase(you && !night ? card_phrase::kTheftLastNight : card_phrase::kTheftSituation),
-                             {{"lo", words.heads}, {"casa", words.house}, {"huellas", trail}});
+                             {{"lo", words.heads}, {"cabeza", plain_name(robbed_head)}, {"huellas", trail}});
     }
+    // Who leads: «si no decides» names them (TJ1, P1818); the chip only when the one given cannot (T4.1h), and in Una vida.
     const PersonId given = cs.given_leader(w);
     if (you) {
         one.chips.push_back({card_icon::kDanger, card_phrase(card_phrase::kTheftYouLead)});
     } else if (given != kNobody && given != c.leader && c.leader != kNobody) {
         one.chips.push_back({card_icon::kDanger, fill(card_phrase(card_phrase::kTheftLeadsNot),
                                                       {{"persona", plain_name(c.leader)}, {"otra", plain_name(given)}})});
-    } else if (c.leader != kNobody) {
-        one.chips.push_back({card_icon::kDanger, fill(card_phrase(card_phrase::kTheftLeads), {{"persona", plain_name(c.leader)}})});
     }
     // «Lo que arriesga cada opción», short (Iria §4.0): «seguramente» when nobody heard it.
     const auto strength = [&](const Chase& p) {
@@ -244,8 +250,7 @@ void TextGame::add_chase_cards(std::vector<Card>& out, const Chase& c, const Cha
             const bool woman = w.people().all()[decided.leader - 1].sex == Sex::Female;
             if (character == 1 || character == 2) {
                 const std::uint16_t word = character == 2 ? card_phrase::kMetPrudent : woman ? card_phrase::kMetBoldShe : card_phrase::kMetBold;
-                met.chips.push_back({card_icon::kTrust, fill(card_phrase(card_phrase::kMetCharacter),
-                                                             {{"persona", plain_name(decided.leader)}, {"palabra", card_phrase(word)}})});
+                met.chips.push_back({card_icon::kTrust, card_phrase(word)});  // who it is, in «si no decides»
             }
         }
         const auto option = [&](std::uint16_t verb, std::uint16_t then, const char* word) {
@@ -526,6 +531,7 @@ void TextGame::add_errand_ask_cards(std::vector<Card>& out) const {
             return o;
         };
         std::ostringstream why;
+        why << capital(task) << ", " << days << (days == 1 ? " día" : " días") << ":\n";  // what the card asks
         show_errand_who(errand, place, why);
         // The list, the deepest page open.
         const std::uint64_t list_base = card_key(card_source::kErrandList, subject);
@@ -554,9 +560,10 @@ void TextGame::add_errand_ask_cards(std::vector<Card>& out) const {
             }
             const std::size_t from = static_cast<std::size_t>(page - 1) * 2;
             const std::size_t left = people.size() > from ? people.size() - from : 0;
-            const std::size_t shown = left <= 3 ? left : 2;
+            // Two people a page (a grey one says its «no», up to nine words: TJ1), and «Ver más» for the rest.
+            const std::size_t shown = left <= 2 ? left : 2;
             for (std::size_t i = 0; i < shown; ++i) l.options.push_back(people[from + i]);
-            if (left > 3 && page < 0xFF) {
+            if (left > 2 && page < 0xFF) {
                 CardOption more;
                 more.verb = card_phrase(card_phrase::kStepMore);
                 more.then = card_phrase(card_phrase::kStepMoreThen);

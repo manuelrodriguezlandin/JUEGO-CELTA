@@ -367,3 +367,36 @@ TEST_CASE("Calidad 0082: in Una vida the party you lead reaches the thieves and 
     CHECK(talked);
 }
 
+
+TEST_CASE("ADR 0099, tercera parte: en Una vida, el robo que encabezas sale en tarjetas; elegir da lo mismo que escribir") {
+    // Seed 9, the night of 21 March: Veroblius leads the party of the theft heard of his house (P1100).
+    const text::GameOptions o = lead_options(9, true);
+    std::string error;
+    const std::unique_ptr<text::TextGame> cards = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(cards != nullptr, error);
+    run(*cards, {"llevar Veroblius", "seguir", "seguir", "seguir"});
+    std::vector<text::TextGame::Card> queue = cards->cards();
+    REQUIRE(queue.size() >= 3);
+    REQUIRE(queue[0].source == text::card_source::kTheft);
+    CHECK(queue[0].title == "Robo de esta noche");
+    CHECK(queue[0].situation.find("Aún podéis salir esta noche.") != std::string::npos);
+    REQUIRE(!queue[0].chips.empty());
+    CHECK(queue[0].chips[0].text == "encabezas tú");
+    CHECK(queue[0].if_not.rfind("sales esta noche con ", 0) == 0);
+    CHECK(queue[0].why.find("Encabezas tú.") != std::string::npos);
+    CHECK(queue[1].source == text::card_source::kTheftMet);
+    CHECK(queue[1].if_not == "lo decide tu carácter al verlos.");
+    CHECK(queue[2].source == text::card_source::kTheftDrop);
+    // «Hablar» on «Si los alcanzáis» (4 buttons; the folded ones are 5 and 6): «encuentro hablar», as robo_vida.txt.
+    std::ostringstream out;
+    REQUIRE(queue[1].options[1].command == "encuentro hablar");
+    REQUIRE(cards->choose_card(queue[1].key, 2, out));
+    CHECK(cards->cards().size() == queue.size() - 1);
+
+    const std::unique_ptr<text::TextGame> written = text::TextGame::create(o, error);
+    REQUIRE_MESSAGE(written != nullptr, error);
+    run(*written, {"llevar Veroblius", "seguir", "seguir", "seguir", "encuentro hablar"});
+    run(*cards, {"dormir", "seguir", "seguir"});
+    run(*written, {"dormir", "seguir", "seguir"});
+    CHECK(cards->world().state_hash() == written->world().state_hash());
+}

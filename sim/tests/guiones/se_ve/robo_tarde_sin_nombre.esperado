@@ -1,4 +1,4 @@
-opciones: --seed 42
+opciones: --seed 42 --sin-tarjetas
 QA 2 del robo, punto 1: la vuelta sin alcance y «les sacan más ventaja» sin nombre; la nota de los parientes (P1462).
 + Si resultan ser parientes, al reconoceros se hablará: ni golpes ni carreras.
 + Se junta a cuatro y salen más tarde: van más, pero les sacan más ventaja.

@@ -1,0 +1,12 @@
+ADR 0099, tercera parte: el «no» a un campo, con «Ofrecérselo» en gris si nadie más lo quiere.
+opciones: --seed 23
++ VECIUS NO QUIERE EL CAMPO · el tiempo corre
++ No lo quiere: le queda lejos.
+- No lo quiere: le queda lejos. Sin campo propio
++   [el campo de la vega del río]
++   1) Dejarlo: donde caiga, con más camino (lo que harán)
++   2) Ofrecérselo a otra casa: no se puede (nadie más quiere ese campo)
++   3) Quitar el campo: deja de estar marcado
++ Si no decides: el campo queda sin dueño.
++ No se puede: nadie más quiere ese campo.
++ Esperan: Viriatus no quiere el campo

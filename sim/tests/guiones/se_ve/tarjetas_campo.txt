@@ -1,0 +1,9 @@
+# ADR 0099, tercera parte (Iria T5.3, T5.3b): el «no» a un campo en tarjeta, sin parar el tiempo.
+# Semilla 23: la ayuda marca los campos; al día siguiente Vecius no quiere el de la vega del río
+# (le queda lejos) y nadie más lo quiere: «Ofrecérselo» va en gris con su porqué.
+zona sugerir
+dia
+tarjetas
+2
+3
+fin

@@ -1,0 +1,16 @@
+# ADR 0099, tercera parte (Iria T4.1–T4.3): el robo de noche en tarjetas. Semilla 42, como robo.txt: la noche
+# del 13 de abril se llevan la vaca de Vecius, con lluvia; Alluquius encabeza y saldría «ya».
+# La parada corta como siempre (W15); el texto largo queda tras «porque» y salen las tarjetas:
+# «¿salís?», «Si los alcanzáis» sin «lo que harán» (P1814) y «Si sueltan el ganado» plegada dentro (P1815).
+proponer techo b
+meta 1
+encargo 43 explorar monte 3
+papel 59 avisa
+papel 18 encabeza
+papel 7 cura
+seguir hasta aviso
+2
+6
+1
+dia
+fin

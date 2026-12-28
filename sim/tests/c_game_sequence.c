@@ -95,6 +95,9 @@ static int card_view = 0;
  * wrote it), in the order of the parts; the news as «  - line». With the card
  * view, the eve's houses, norms and menu fold: the open card's buttons are in
  * the text instead (ADR 0099, second part). */
+static int folds_news(const galsim_game* game);
+static int in_theft_why(const galsim_game* game, const char* needle);
+
 static void check_report(const galsim_game* game, const char* written, tally* t) {
     galsim_report r;
     const char* at = written;
@@ -154,6 +157,16 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
                     ++hidden;
                     continue;
                 }
+                /* ADR 0099, third part: in the card view a report with cards after it says 5 news, each by its
+                   first line (a story's heading ends in « …» instead of «:»); the rest is in «novedades». */
+                if (card_view && folds_news(game)) {
+                    char* cut = strchr(line, '\n');
+                    size_t len;
+                    if (i >= 5u) continue;
+                    if (cut != NULL) *cut = '\0';
+                    len = strlen(line);
+                    if (cut != NULL && len > 0u && line[len - 1u] == ':') line[len - 1u] = '\0';
+                }
             } else {
                 EXPECT(galsim_game_report_line(game, part, i, &info, line, TEXT_MAX) == n);
                 EXPECT(info.day == r.day);
@@ -162,6 +175,8 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
             }
             {
                 const char* found = strstr(at, line);
+                /* The theft's stop folds behind its card in the card view (T4): its lines are in its «¿Por qué?». */
+                if (found == NULL && card_view && part == GALSIM_REPORT_STOPS && in_theft_why(game, line)) continue;
                 EXPECT(found != NULL);
                 if (found == NULL) {
                     fprintf(stderr, "  line of part %u not in the text: %s\n", part, line);
@@ -197,6 +212,33 @@ static void check_warnings(const galsim_game* game, int64_t today, tally* t) {
         ++t->warnings;
     }
     EXPECT(galsim_game_warning(game, count, &w) == 0);
+}
+
+/* ADR 0099, third part: whether the text folds the news of this report (cards printed after it: one
+   that stops the time, the eve of an assembly, a proposal that did not pass) and whether a line of
+   the stops is inside the «¿Por qué?» of a theft card. */
+static int folds_news(const galsim_game* game) {
+    galsim_card cards[16];
+    const uint32_t n = galsim_game_cards(game, cards, 16u);
+    uint32_t i;
+    galsim_report r;
+    for (i = 0; i < n && i < 16u; ++i) {
+        if ((cards[i].flags & GALSIM_CARD_STOPS) != 0u || cards[i].source == GALSIM_CARD_SOURCE_NOT_PASSED) return 1;
+    }
+    memset(&r, 0, sizeof r);
+    return n > 0u && galsim_game_report(game, &r) == 1 && r.lines[GALSIM_REPORT_EVE] > 0u;
+}
+
+static int in_theft_why(const galsim_game* game, const char* needle) {
+    galsim_card cards[16];
+    static char why[65536];
+    const uint32_t n = galsim_game_cards(game, cards, 16u);
+    uint32_t i;
+    for (i = 0; i < n && i < 16u; ++i) {
+        if (cards[i].source != GALSIM_CARD_SOURCE_THEFT && cards[i].source != GALSIM_CARD_SOURCE_THEFT_MET) continue;
+        if (galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, why, sizeof why) > 0u && strstr(why, needle) != NULL) return 1;
+    }
+    return 0;
 }
 
 /* Finds `needle` in `written` from `*at` on (in order); reports it if missing. */
@@ -388,13 +430,14 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
     const uint32_t items = galsim_game_todo(game, todo, 4u);
     uint32_t i;
     uint32_t k;
+    uint32_t sight = 0;
     EXPECT(galsim_game_cards(NULL, cards, 16u) == 0u && galsim_game_todo(NULL, todo, 4u) == 0u);
     EXPECT(galsim_game_cards(game, NULL, 0u) == count && count <= 16u);
     EXPECT(items <= 3u);
     for (i = 0; i < items && i < 4u; ++i) {
         EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, i, line, TEXT_MAX) > 0u);
         if (written != NULL) EXPECT(strstr(written, line) != NULL);
-        EXPECT(todo[i].icon <= GALSIM_ICON_ASSEMBLY);
+        EXPECT(todo[i].icon <= GALSIM_ICON_ZONE);
     }
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_TODO, items, line, TEXT_MAX) == 0u);
     EXPECT(galsim_game_card_text(game, 0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_IF_NOT, line, TEXT_MAX) > 0u);
@@ -402,16 +445,21 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
     EXPECT(galsim_game_choose_insist(NULL, 0u, 0u) == -1);
     for (i = 0; i < count && i < 16u; ++i) {
         uint32_t defaults = 0;
-        EXPECT(cards[i].options >= 2u && cards[i].options <= GALSIM_CARD_OPTIONS && cards[i].chips <= GALSIM_CARD_CHIPS);
-        EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (i < 3u));
-        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_LIFE_LEND);
+        EXPECT((cards[i].options >= 2u || (cards[i].options == 1u && cards[i].type == GALSIM_CARD_KNOW)) && cards[i].options <= GALSIM_CARD_OPTIONS && cards[i].chips <= GALSIM_CARD_CHIPS);
+        /* P1815: a card folded inside the one before it goes with it (not one of the 3). */
+        {
+            const int inside = (cards[i].flags & GALSIM_CARD_FOLDED) != 0u && i > 0u && cards[i - 1u].source == GALSIM_CARD_SOURCE_THEFT_MET;
+            EXPECT(((cards[i].flags & GALSIM_CARD_SHOWN) != 0u) == (inside ? sight <= 3u : sight < 3u));
+            sight += inside ? 0u : 1u;
+        }
+        EXPECT(cards[i].source >= GALSIM_CARD_SOURCE_SITES && cards[i].source <= GALSIM_CARD_SOURCE_ERRAND_LIST);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_TITLE, 0u, line, TEXT_MAX) > 0u);
-        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u);
+        EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_IF_NOT, 0u, NULL, 0) > 0u || cards[i].type == GALSIM_CARD_KNOW);
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_WHY, 0u, other, TEXT_MAX) > 0u);
         EXPECT(other[strlen(other) - 1u] != '\n');
         for (k = 0; k < cards[i].chips; ++k) {
             EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_CHIP, k, NULL, 0) > 0u);
-            EXPECT(cards[i].chip_icon[k] != GALSIM_ICON_NONE && cards[i].chip_icon[k] <= GALSIM_ICON_ASSEMBLY);
+            EXPECT(cards[i].chip_icon[k] != GALSIM_ICON_NONE && cards[i].chip_icon[k] <= GALSIM_ICON_ZONE);
         }
         EXPECT(galsim_game_card_text(game, cards[i].key, GALSIM_CARD_TEXT_CHIP, cards[i].chips, NULL, 0) == 0u);
         for (k = 0; k < cards[i].options; ++k) {
@@ -428,7 +476,7 @@ static uint32_t check_cards(galsim_game* game, const char* written) {
                    ((flags & GALSIM_OPTION_CHIPS) != 0u));
             if ((flags & GALSIM_OPTION_INSIST) != 0u) EXPECT((flags & GALSIM_OPTION_POSSIBLE) != 0u);
         }
-        EXPECT(defaults == 1u);
+        EXPECT(defaults == (cards[i].source == GALSIM_CARD_SOURCE_THEFT_MET ? 0u : 1u));  /* P1814 */
     }
     /* A key that is not on the queue: no text and no choice. */
     EXPECT(galsim_game_card_text(game, 12345u, GALSIM_CARD_TEXT_TITLE, 0u, NULL, 0) == 0u);

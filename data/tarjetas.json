@@ -1,7 +1,7 @@
 {
   "esquema": "tarjetas",
   "version": 1,
-  "descripcion": "Las palabras cortas de las tarjetas de decisión (decisión 0098 del director, preguntas 64–67; diseño docs/diseno/interfaz-decidir.md §4, P1801–P1811; ADR 0099). No son simulación: solo las lee el texto (TextGame::cards), que es también lo que pinta Unreal. Las cifras, los nombres y el «¿por qué?» salen del núcleo; aquí solo van las palabras fijas, con huecos entre llaves ({n}: un número; {N}: el número en letra con mayúscula; {casa}, {sitio}, {otro}, {dia}, {fecha}, {plazo}, {palabra}, {lista}, {hechas}, {casas}). Las frases son las de Iria (docs/diseno/tarjetas-frases.md, T1.1–T1.5 y §2); las que no están allí llevan «Antía» en la nota (revisadas por Iria). Las propuestas con más de cuatro opciones o que piden más que una letra (la obra común, lo que se pone para fuera, la quema compartida) aún no tienen tarjeta. Lista cerrada de frases: card_phrase en sim/include/galsim/card_data.hpp y CARD_PHRASES en tools/validar_datos.py.",
+  "descripcion": "Las palabras cortas de las tarjetas de decisión (decisión 0098 del director, preguntas 64–67; diseño docs/diseno/interfaz-decidir.md §4, P1801–P1811; ADR 0099). No son simulación: solo las lee el texto (TextGame::cards), que es también lo que pinta Unreal. Las cifras, los nombres y el «¿por qué?» salen del núcleo; aquí solo van las palabras fijas, con huecos entre llaves ({n}: un número; {N}: el número en letra con mayúscula; {casa}, {sitio}, {otro}, {dia}, {fecha}, {plazo}, {palabra}, {lista}, {hechas}, {casas}). Las frases son las de Iria (docs/diseno/tarjetas-frases.md, T1.1–T1.5 y §2); las que no están allí llevan «Antía» en la nota (revisadas por Iria). Las propuestas con más de cuatro opciones o que piden más que una letra (la obra común, lo que se pone para fuera, la quema compartida) van en dos pasos (P1816). El robo de noche (T4) y los encargos (T5) tienen sus frases desde la tercera parte de ADR 0099; {n} de la obra común son las jornadas_por_tramo de asamblea.json por los tramos. Lista cerrada de frases: card_phrase en sim/include/galsim/card_data.hpp y CARD_PHRASES en tools/validar_datos.py.",
   "registros": [
     {
       "id": "pista",
@@ -664,7 +664,7 @@
     {
       "id": "obra_uno_que",
       "tipo": "frase",
-      "texto": "la mitad de jornadas",
+      "texto": "{n} jornadas",
       "certeza": "equilibrio",
       "nota": "Antía; revisada por Iria"
     },
@@ -678,7 +678,7 @@
     {
       "id": "obra_dos_que",
       "tipo": "frase",
-      "texto": "el doble de jornadas",
+      "texto": "{n} jornadas",
       "certeza": "equilibrio",
       "nota": "Antía; revisada por Iria"
     },
@@ -1189,28 +1189,28 @@
     {
       "id": "robo_situacion",
       "tipo": "frase",
-      "texto": "Se llevan {lo} de {casa}; nadie lo oye. {huellas}",
+      "texto": "Se llevan {lo} de {cabeza}; nadie lo oye. {huellas}",
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T4.1, T4.1b; {huellas}: una de las cuatro frases robo_huellas_*"
+      "nota": "Iria, tarjetas-frases.md T4.1, T4.1b; {huellas}: una de las cuatro frases robo_huellas_*. {cabeza} en lugar de {casa} («la vaca de Vecius»), dos palabras menos por TJ1 (P1818: se recorta la situación). Antía; [→ IRIA]"
     },
     {
       "id": "robo_oido",
       "tipo": "frase",
-      "texto": "Se oye a los ladrones: se llevan {lo} de {casa}. Aún podéis salir esta noche.",
+      "texto": "Se oye a los ladrones: se llevan {lo} de {cabeza}. Aún podéis salir esta noche.",
       "certeza": "equilibrio",
       "nota": "Iria, tarjetas-frases.md T4.1c"
     },
     {
       "id": "robo_anoche_situacion",
       "tipo": "frase",
-      "texto": "Anoche se llevaron {lo} de {casa}; nadie lo oyó. {huellas}",
+      "texto": "Anoche se llevaron {lo} de {cabeza}; nadie lo oyó. {huellas}",
       "certeza": "equilibrio",
       "nota": "Una vida, al alba. Antía; [→ IRIA]"
     },
     {
       "id": "robo_anoche_oido",
       "tipo": "frase",
-      "texto": "Anoche se oyó a los ladrones: se llevaron {lo} de {casa}.",
+      "texto": "Anoche se oyó a los ladrones: se llevaron {lo} de {cabeza}.",
       "certeza": "equilibrio",
       "nota": "Una vida, al alba de un robo oído cuya noche no se vio. Antía; [→ IRIA]"
     },
@@ -1241,13 +1241,6 @@
       "texto": "Nadie ha seguido las huellas.",
       "certeza": "equilibrio",
       "nota": "Iria, tarjetas-frases.md T4.1b"
-    },
-    {
-      "id": "robo_encabeza",
-      "tipo": "frase",
-      "texto": "encabeza {persona}",
-      "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T4.1, ficha [ic_defensa]"
     },
     {
       "id": "robo_encabeza_no",
@@ -1481,13 +1474,6 @@
       "nota": "Una vida. Antía; [→ IRIA]"
     },
     {
-      "id": "robo_caracter",
-      "tipo": "frase",
-      "texto": "{persona}: {palabra}",
-      "certeza": "equilibrio",
-      "nota": "P1814: la ficha del carácter de quien encabeza (ConflictSystem::character, el mismo de la parada). Antía; [→ IRIA]"
-    },
-    {
       "id": "robo_atrevido",
       "tipo": "frase",
       "texto": "atrevido",
@@ -1707,7 +1693,7 @@
     {
       "id": "encargo_lista_situacion",
       "tipo": "frase",
-      "texto": "{tarea}, {n} días. En gris, quien ya sabes que dirá que no.",
+      "texto": "{tarea}, {n} días.",
       "certeza": "equilibrio",
       "nota": "T5.1, la lista. Antía; [→ IRIA]"
     },
@@ -1861,9 +1847,9 @@
     {
       "id": "campo_situacion",
       "tipo": "frase",
-      "texto": "No lo quiere: {razon}. Sin campo propio, su gente trabaja donde caiga, con más camino.",
+      "texto": "No lo quiere: {razon}.",
       "certeza": "equilibrio",
-      "nota": "Iria, tarjetas-frases.md T5.3"
+      "nota": "Iria, tarjetas-frases.md T5.3, recortada (P1818: con «No lo veo» y su confianza pasaba de 60): «Sin campo propio, su gente trabaja donde caiga, con más camino» lo dice ya «Dejarlo» y va entero en su «¿por qué?». Antía; [→ IRIA]"
     },
     {
       "id": "campo_lejos",
