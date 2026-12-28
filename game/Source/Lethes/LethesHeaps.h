@@ -21,8 +21,9 @@ class LETHES_API ALethesHeaps : public AActor
 public:
 	ALethesHeaps();
 
-	// The heaps of the day; Homes, the huts where somebody sleeps (their pose and, in the scale's X, their radius in cm).
-	void Sync(const FGalSimSnapshot& Snapshot, const TArray<TPair<FTransform, double>>& Homes, const FLethesPlaces& Places);
+	// The heaps with so many loads of wood and of stone (bValid false: none), as they stand at this moment of the day
+	// (FLethesDayShow); Homes, the huts where somebody sleeps (their pose and their radius in cm).
+	void Sync(bool bValid, double WoodLoads, double StoneLoads, const TArray<TPair<FTransform, double>>& Homes, const FLethesPlaces& Places);
 
 	// Where the stone is (for the tests).
 	FVector GetStoneYard() const { return Yard; }

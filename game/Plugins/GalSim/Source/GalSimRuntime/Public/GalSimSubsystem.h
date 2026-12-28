@@ -98,6 +98,8 @@ public:
 
 	// Tests only (primera.ps1 -Recorrido dias:60): that many days as fast as the worker goes, whatever they bring.
 	void SkipDays(int32 Days);
+	// Tests only (primera.ps1 -Recorrido momento:0.6): the clock at that share of the day shown (0..1), forward or back.
+	void JumpInDayForTest(float Fraction);
 
 	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
 	EGalSimSpeed GetSpeedMode() const { return SpeedMode; }
@@ -133,9 +135,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	FGalSimDate GetDate() const;
 
-	// 0..1 within the day shown (0 while the core is behind the clock).
+	// 0..1 within the day shown (1, its end, while the next day is on its way from the core).
 	UFUNCTION(BlueprintPure, Category = "GalSim")
 	float GetDayFraction() const;
+
+	// How far into the phase shown (0..1), also in the pause and while a stop holds the clock; 0.5 in Una vida and in
+	// "until the next warning" (FLethesDayShow: what of the day's change is seen now).
+	float GetPhaseShare() const;
 
 	// Agenda slot shown now: 0 morning, 1 afternoon, 2 evening by the hearth (also at night: the evening's
 	// agenda is the last of the day).
@@ -247,7 +253,13 @@ public:
 	// A card of the day shown stops the time (0078, ADR 0099): the clock waits, whatever the speed, until it is
 	// decided. Never in Una vida, nor with -LethesSinParar (primera.ps1 -Recorrido and the measures run alone).
 	UFUNCTION(BlueprintPure, Category = "GalSim|Clock")
+	// The day plays until the moment of its stop (GalSimClock::CardHold): the cards of the huts hold it when the group is
+	// on the croa, those of tonight's theft at the end of the day, the others at once. Without a card, a theft the text
+	// stops «dia» for (GalSimClock::WarningStops) pauses the clock at the end of its day, as «hasta el proximo aviso»
+	// does (OnStoppedAtWarning, GetStopReason), until a speed is chosen again.
 	bool IsHeldByCard() const { return bHeldByCard; }
+	// The clock waits now for a stop of the day: a card, or the theft it paused for.
+	bool IsHeld() const { return bHeldByCard || bHeldByWarning; }
 
 	// The sheet of the snapshot shown; false while it has not come yet (or it is not watched).
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
@@ -285,7 +297,16 @@ private:
 	bool bInitialized = false;
 	bool bLifeMode = false;
 	bool bLed = false;
-	bool bHeldByCard = false;    // ADR 0099: set in Tick from the snapshot shown
+	bool bHeldByCard = false;    // ADR 0099: the clock waits at the moment of a card of the day shown (UpdateHold, Tick)
+	bool bHeldByWarning = false; // it paused at the end of the day for a theft without a card
+	bool bHoldIsWarning = false; // the hold of the day shown is a theft's, not a card's
+	double HoldShare = -1.0;     // where in the day the clock waits (share of the day); below 0, nowhere
+	double HoldCame = -1.0;      // where the clock was when the stops of this day came
+	int32 HoldDay = -1;
+	int32 ReleasedStopDay = -1;  // the day whose theft the player went on from
+	FString HoldReason;
+	void UpdateHold();
+	double CroaShare() const;
 	bool bCardsRunAlone = false; // -LethesSinParar
 	EGalSimSpeed SpeedMode = EGalSimSpeed::Normal;
 	EGalSimSpeed SpeedBeforePause = EGalSimSpeed::Normal;

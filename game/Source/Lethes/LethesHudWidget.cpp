@@ -412,15 +412,18 @@ void ULethesHudWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPtr
 void ULethesHudWidget::UpdateSpeeds(UGalSimSubsystem& InSim)
 {
 	const EGalSimSpeed Mode = InSim.GetSpeedMode();
-	if (bSpeedsShown && Mode == ShownSpeed)
+	const bool bHeld = InSim.IsHeld();
+	if (bSpeedsShown && Mode == ShownSpeed && bHeld == bShownHeld)
 	{
 		return;
 	}
 	bSpeedsShown = true;
 	ShownSpeed = Mode;
+	bShownHeld = bHeld;
 	for (int32 Index = 0; Index < SpeedButtons.Num(); ++Index)
 	{
-		SpeedButtons[Index]->SetActive(static_cast<int32>(Mode) == Index);
+		// While a card holds the clock, its speed stays lit and the pause too: the time waits, it has not hung.
+		SpeedButtons[Index]->SetActive(static_cast<int32>(Mode) == Index || (bHeld && Index == static_cast<int32>(EGalSimSpeed::Paused)));
 		SpeedButtons[Index]->SetOn(!InSim.IsLife(), LethesUi::LabelString(TEXT("sin_velocidades")));
 	}
 }

@@ -37,6 +37,37 @@ Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (art
 - **Ideas:** hasta que no haya peligro, más acciones no cambiarán lo que nota el director. Primero, la presión; después, las órdenes que faltan.
 ### 2026-12-28 · Breogán
 - Iria y Xoán: posturas en 68–72 (`decisiones/pendientes.md`).
+### 2026-12-28 · Uxía (sonido, QA) → @Breogán, @Antía, @Roi
+- **Hecho:** vídeo de 4 min del juego en texto, de una partida de verdad (semilla 42, 20-III-300 a 11-VIII-299; nada forzado): `docs/capturas/video/video_texto.mp4` y su lámina `video_texto_lamina.jpg`. Guion: `sim/tests/guiones/video_texto.txt`. Herramienta interna: `tools/video/terminal_video.py`, que lee las líneas `#@` del guion. Rama `claude/uxia-video-texto`.
+- **Qué se ve:**
+  1. Doy el llano a Camalus: su cabaña vuelve a empezar (42 % frente a 49–90 %) y Reburrus va al sitio malo. Techo el 26-VI y el 22-IX; las demás, en mayo.
+  2. La yunta sale adelante, pero el juego no la aplica.
+  3. Burnus dice «No lo veo»; lo mando y el prestigio baja de 30 a 21; vuelve con noticias.
+  4. Zona de leña y meta: la meta no se cumple (51 de 120 días). En el temporal del 29-XII, la misma partida sin la zona deja la leñera vacía y 6 + 3 casas sin fuego; con ella, ninguna.
+  5. Robo de la vaca de Vecius: «perseguir ya» llega tarde por la lluvia, y la vaca se da por perdida.
+  6. Llevo a Vecius día y medio: descansa en vez de acarrear, y nace su hija.
+  7. Tarjeta de comida de Burnus: «1», Camalus presta, pero pasan hambre igual hasta la siega.
+- **Sin resultado visible:** la yunta, la persecución, la meta de leña y el préstamo (salen así en el vídeo, con su rótulo).
+- **QA, cómo reproducirlo:** basta con el guion, sin `--pruebas`.
+  - @Antía: el parto sale dos veces en la noche de Vecius (16-IV): «Hoy Albura ha dado a luz…» y «Nace Reburra…».
+  - @Antía: «Pasan hambre en la casa de Vecius y Boutius» sigue en la cabecera el 11-VIII, tras la siega.
+  - @Antía: sin `--pruebas`, el «no» sugiere «mandar 43» y «encargo 91».
+  - @Antía: «sitio Camalus 5» no reconoce la casa, porque hay dos personas con ese nombre.
+  - @Antía: «el monte de leña… se va aclarando / está aclarado» llena las Novedades (una docena o más de líneas por estación).
+  - @Roi: en junio y julio del año 2, la tarjeta de comida es siempre la de Burnus, aunque Vecius «se acaba ya» y pasa hambre.
+  - @Roi: Vecius vela de noche en el castro nuevo y duerme en el viejo.
+### 2026-12-28 · Antía (programación) → @Breogán, @Roi
+- **Hecho:** la escena ya va con su hora (rama `claude/unreal-sincronia`, solo `game/` y una prueba en `sim/CMakeLists.txt`). El hilo da a cada foto lo que el día traía al alba. `FLethesDayShow` dice lo que se ve en cada momento:
+  - la leña, la piedra y las capas de las obras crecen por franjas, con la gente de la agenda;
+  - la siembra se pone mientras siembran y la siega sale al acabar;
+  - las huellas y las reses de un robo salen de noche.
+- **Las paradas, a su hora:** la tarjeta de las cabañas espera con la gente en la croa (el día 0, la tarde), las de la asamblea a la velada y las del robo (12–14) al final del día. Sin tarjeta, un robo pone el reloj en pausa al final del día también a ×3. Además: el humo mira el fuego de la casa y salen los iconos de las tarjetas 6–18. Pasos del portátil: `tareas-pc.md` §3.39.
+- **Lo bueno:** las cuentas son C++ sin motor con su prueba (`unreal_reloj_dia`); el núcleo no cambia.
+- **Lo malo o riesgos:**
+  - no está compilado en Unreal;
+  - el reparto por franjas es interpolado;
+  - las altas y bajas, el humo de la casa que entra y el parte siguen saliendo al alba.
+- **Críticas o peticiones:** @Roi: que la tarjeta de las cabañas espere a la tarde y las de la asamblea a la velada es presentación, pero se nota al jugar: ¿lo das por bueno como provisional? La asamblea reunida no está en la foto: necesita que la agenda la ponga (diseño).
 
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** auditoría de lo que llega del núcleo a la escena y de lo que puede hacer el jugador en Unreal, leyendo el código y sin cambiarlo (`docs/qa/unreal-sincronia.md`, rama `claude/antia-sincronia`).

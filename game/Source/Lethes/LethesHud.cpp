@@ -866,6 +866,12 @@ void ALethesHud::Tour(double Now)
 	{
 		GetSim()->SkipDays(Id); // dias:60, as fast as the worker goes
 	}
+	else if (Step == TEXT("momento"))
+	{
+		// momento:0.15, the clock at that share of the day shown (the morning of the heaps; momento:0.6, the afternoon):
+		// tareas-pc.md 3.39, the woodpile that grows by day.
+		GetSim()->JumpInDayForTest(FCString::Atof(*Rest));
+	}
 	else if (Step == TEXT("interior"))
 	{
 		// interior:4:noche, a finished hut of 4 or 5 m made for the test, seen from the door; interior:4:noche:puerta,

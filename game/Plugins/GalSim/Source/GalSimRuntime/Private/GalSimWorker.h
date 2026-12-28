@@ -161,4 +161,9 @@ private:
 	TArray<FGalSimCrop> Crops; // by crop code
 	TArray<FVector> SitePoints; // work point of each site code (cm, Unreal frame)
 	TArray<bool> SiteHasPoint;
+	// What each day began with (GalSimDayShow.h): the end of the last day published (EndOfDay) and the dawn given to
+	// the snapshots of the day published now (DawnOfDay, the same for every snapshot of that day). Worker thread only.
+	FGalSimDawn EndOfDay;
+	FGalSimDawn DawnOfDay;
+	void KeepDawn(FGalSimSnapshot& Snapshot);
 };
