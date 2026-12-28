@@ -18,6 +18,8 @@
  *      (galsim_fe_read_castro), the houses (galsim_fe_house_count, then
  *      galsim_world_houses into that many) and the mountain (the same with
  *      galsim_fe_node_count and galsim_world_mountain).
+ *      After the thefts, galsim_fe_read_handovers and galsim_fe_read_assembly
+ *      (P1832, P1830).
  *   With block 3 (galsim/c_game.h; ADR 0045, P1034) the front-end holds the
  *   game of galsim_texto instead of a bare world: galsim_fe_start_game, then
  *   each day galsim_fe_step_game («dia»: the day and its report), the report
@@ -258,6 +260,23 @@ static inline uint32_t galsim_fe_house_count(const galsim_world* world) {
     return galsim_world_houses(world, GALSIM_FE_PLAYER_SETTLEMENT, NULL, 0u);
 }
 static inline uint32_t galsim_fe_node_count(const galsim_world* world) { return galsim_world_mountain(world, NULL, 0u); }
+
+/* P1832 and P1830 (dominar-el-castro.md §2.1), after the thefts: what passes
+ * from one house to another today (up to GALSIM_FE_MAX_HANDOVERS; more are
+ * dropped, the scene has three carriers a house at most) and, on an assembly
+ * day, the gesture of each head (up to GALSIM_FE_MAX_HOUSES). */
+#define GALSIM_FE_MAX_HANDOVERS 32u
+#define GALSIM_FE_MAX_HOUSES 64u
+static inline uint32_t galsim_fe_read_handovers(const galsim_world* world, galsim_handover* out) {
+    const uint32_t n = galsim_world_handovers(world, out, GALSIM_FE_MAX_HANDOVERS);
+    return n < GALSIM_FE_MAX_HANDOVERS ? n : GALSIM_FE_MAX_HANDOVERS;
+}
+static inline int galsim_fe_read_assembly(const galsim_world* world, galsim_head_vote* out, uint32_t* heads) {
+    uint32_t n = 0u;
+    const int day = galsim_world_assembly_day(world, out, GALSIM_FE_MAX_HOUSES, &n);
+    *heads = n < GALSIM_FE_MAX_HOUSES ? n : GALSIM_FE_MAX_HOUSES;
+    return day;
+}
 
 /* Sound bed of one period of a day (sonido.md 17.3, U1a-2; the same table as
  * BED_GAINS in tools/unreal/sonido_primera.py): dry without wind -> calm; dry

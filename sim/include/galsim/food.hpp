@@ -1280,6 +1280,28 @@ public:
         std::int64_t asker_floor = 0;
         bool asker_food_red = false;  // the asker's food below lo justo (P1333: the seed paid with heads too)
     };
+    // P1832 (dominar-el-castro.md §2.1): what passes from one house to another
+    // on `day`, for the scene (who carries what to which house in the evening).
+    // Read from the events of that day (90 loans, the seed among them; 92 paid
+    // back; 100 trades, one handover each way) and the conflicts' transfers
+    // decided that day (a compensation inside, moved by the food at the next dawn).
+    // Derived and read-only: no state, no hash. A loan of the castro's reserve
+    // (no single house gives) and a payment to it are left out.
+    struct Handover {
+        PersonId from = kNobody;  // a member of the house that gives (as the event names it)
+        PersonId to = kNobody;    // a member of the house that receives
+        std::uint8_t kind = 0;    // handover_kind
+        std::uint8_t good = 0;    // trade_good: a food class (0-5; kGrain: mixed) or a species (kCattle...)
+        std::int64_t amount = 0;  // kg of food, or whole heads
+    };
+    struct HandoverKind {
+        static constexpr std::uint8_t kLoan = 1;
+        static constexpr std::uint8_t kRepaid = 2;
+        static constexpr std::uint8_t kCompensation = 3;
+        static constexpr std::uint8_t kTrade = 4;
+        static constexpr std::uint8_t kSeed = 5;
+    };
+    std::vector<Handover> handovers(const World& world, std::int64_t day) const;
     std::span<const TradeDone> trades(std::int64_t day) const noexcept {
         return day == trades_day_ ? std::span<const TradeDone>(trades_) : std::span<const TradeDone>();
     }

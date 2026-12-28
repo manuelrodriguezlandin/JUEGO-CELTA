@@ -303,6 +303,9 @@ if(GALSIM_BUILD_TESTS)
   # GalSimDayShow.h: C++ with no engine), from game/Pruebas (outside the Unreal modules).
   galsim_c_test(unreal_reloj_dia ${PROJECT_SOURCE_DIR}/game/Pruebas/reloj_dia.cpp)
   target_include_directories(unreal_reloj_dia PRIVATE ${PROJECT_SOURCE_DIR}/game/Plugins/GalSim/Source/GalSimRuntime/Public)
+  # The assembly in a ring, the baskets between houses and the cold by the fire (GalSimCastroShow.h, P1830-P1833).
+  galsim_c_test(unreal_castro_show ${PROJECT_SOURCE_DIR}/game/Pruebas/castro_escena.cpp)
+  target_include_directories(unreal_castro_show PRIVATE ${PROJECT_SOURCE_DIR}/game/Plugins/GalSim/Source/GalSimRuntime/Public)
 
   # A year played by script with galsim_texto, repeated from its recorded
   # orders by galsim_texto --repetir and by galsim --ordenes: same hash (ADR 0027).

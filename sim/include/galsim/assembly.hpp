@@ -387,6 +387,20 @@ public:
     std::vector<AssemblyHouse> houses(const World& world, std::int64_t day) const;
 
     std::span<const AssemblyDecision> decisions() const noexcept { return decisions_; }
+    // P1830 (dominar-el-castro.md §2.1): the gesture each head makes at the end
+    // of the gathering of an assembly day, from its votes of that day (HouseVote):
+    // the sum of +1 for each posture above the neutral band and -1 below it; > 0
+    // agrees, < 0 refuses, 0 doubts. Only houses that voted; in household order.
+    // Derived and read-only (the scene; no state).
+    struct HeadGesture {
+        PersonId house = kNobody;
+        PersonId head = kNobody;
+        std::uint8_t gesture = 0;  // kGestureAgree...
+    };
+    static constexpr std::uint8_t kGestureAgree = 1;
+    static constexpr std::uint8_t kGestureDoubt = 2;
+    static constexpr std::uint8_t kGestureRefuse = 3;
+    std::vector<HeadGesture> head_gestures(std::int64_t day, SettlementId settlement) const;
     // The approved norms (passed or reduced), in voting order.
     std::vector<const AssemblyDecision*> norms() const;
     // Trust of the house of a person in the player, if the house already took

@@ -1205,6 +1205,40 @@ std::string TextGame::wood_bar() const {
     return line;
 }
 
+std::vector<std::string> TextGame::cold_lines() const {
+    std::vector<std::string> out;
+    if (needs_ == nullptr || food_ == nullptr || !needs_->enabled_for(castro_) || !food_->enabled_for(castro_)) return out;
+    const NeedsParams& p = needs_->data().params;
+    const std::int32_t month = month_of(world_.date().day_of_year);
+    for (const HouseFood& h : food_->houses(world_, castro_)) {
+        std::int32_t run = 0;
+        bool shelter = false;
+        bool frost = false;
+        for (const PersonId m : h.members) {
+            const NeedsSystem::PersonNeeds* n = needs_->person(m);
+            if (n == nullptr || n->cold < p.cold_night) continue;
+            run = std::max(run, n->cold_nights);
+            shelter = shelter || n->site == needs_code::kShelter || n->site == needs_code::kOpenAir;
+            frost = frost || n->cold >= p.very_cold_night;
+        }
+        if (run <= 0 || (run - 1) % 7 != 0) continue;
+        const std::uint8_t hearth = zones_ != nullptr && zones_->enabled_for(castro_) ? zones_->hearth(castro_, h.house) : zone_code::kFireFull;
+        std::string line = "Frío en la casa de " + house_label(h) + ": ";
+        if (shelter) {
+            line += "duermen en el abrigo, sin cabaña · Dar prisa a su cabaña";
+        } else if (hearth != zone_code::kFireFull) {
+            const std::int64_t days = zones_->wood_days(castro_, month);
+            line += std::string(hearth == zone_code::kFireNone ? "sin fuego" : "el fuego no calienta (leña mojada o tojo)") +
+                    "; la leñera da para " + (days <= 0 ? std::string("nada") : days == 1 ? std::string("1 día") : std::to_string(days) + " días") +
+                    " · Marcar leña";
+        } else {
+            line += frost ? "noche de helada, aun con fuego entero" : "noche fría, aun con fuego entero";
+        }
+        out.push_back(line + ".");
+    }
+    return out;
+}
+
 std::vector<std::pair<std::int64_t, std::string>> TextGame::firewood_lines(std::span<const Event* const> events) const {
     std::vector<std::pair<std::int64_t, std::string>> out;
     if (events.empty()) return out;

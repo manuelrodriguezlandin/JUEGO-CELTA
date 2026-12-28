@@ -19,6 +19,8 @@
 
 #include "galsim/agenda.hpp"
 #include "galsim/assembly.hpp"
+#include "galsim/conflicts.hpp"
+#include "galsim/trade.hpp"
 #include "galsim/demography.hpp"
 #include "galsim/event_kinds.hpp"
 #include "galsim/food.hpp"
@@ -809,6 +811,45 @@ void FoodSystem::lend_week(World& world, CastroFood& castro, const std::vector<s
             }
         }
     }
+}
+
+std::vector<FoodSystem::Handover> FoodSystem::handovers(const World& world, std::int64_t day) const {
+    std::vector<Handover> out;
+    const auto generic_kg = [&](std::int64_t kcal) {
+        const std::int64_t per = std::max<std::int64_t>(1, data_.params.kcal_per_kg.floor_int());
+        return kcal <= 0 ? 0 : std::max<std::int64_t>(1, kcal / per);
+    };
+    const auto kg_of = [&](std::uint8_t good, std::int64_t kcal) {
+        const std::int64_t per = good_kcal_per_kg(good);
+        return per <= 0 ? generic_kg(kcal) : kcal <= 0 ? 0 : std::max<std::int64_t>(1, kcal / per);
+    };
+    for (const Event& e : world.events().between(day, day)) {
+        if (e.subject == 0 || e.object == 0) continue;  // the castro's reserve (901)
+        if (e.kind == event_kind::kLoan) {
+            const std::uint8_t cause = loan_value::field(e.value, 2);
+            const std::uint8_t cls = loan_value::field(e.value, 0);
+            const bool seed = cause == loan_value::kSeed || cause == loan_value::kOrderedSeed;
+            const std::uint8_t good = cls <= trade_good::kMeat ? cls : trade_good::kGrain;
+            out.push_back({e.subject, e.object, seed ? HandoverKind::kSeed : HandoverKind::kLoan, good,
+                           good == trade_good::kGrain ? generic_kg(loan_value::kcal_of(e.value)) : kg_of(good, loan_value::kcal_of(e.value))});
+        } else if (e.kind == event_kind::kRepaid) {
+            out.push_back({e.subject, e.object, HandoverKind::kRepaid, trade_good::kGrain, generic_kg(loan_value::kcal_of(e.value))});
+        } else if (e.kind == event_kind::kTrade) {
+            const auto amount = [&](std::uint8_t good, std::int64_t qty) { return trade_good::is_head(good) ? qty : kg_of(good, qty); };
+            const std::uint8_t gave = trade_value::gave_good(e.value);
+            const std::uint8_t got = trade_value::got_good(e.value);
+            if (gave < trade_good::kGoods) out.push_back({e.subject, e.object, HandoverKind::kTrade, gave, amount(gave, trade_value::gave_qty(e.value))});
+            if (got < trade_good::kGoods) out.push_back({e.object, e.subject, HandoverKind::kTrade, got, amount(got, trade_value::got_qty(e.value))});
+        }
+    }
+    if (conflicts_ != nullptr && conflicts_->enabled() && conflicts_->outputs_day() == day) {
+        for (const ConflictSystem::Transfer& t : conflicts_->transfers()) {
+            if (t.kcal >= 0 || t.to == kNobody || t.damage || t.house == kNobody) continue;
+            out.push_back({t.house, t.to, HandoverKind::kCompensation, trade_good::kGrain, generic_kg(-t.kcal)});
+        }
+    }
+    std::erase_if(out, [](const Handover& h) { return h.amount <= 0 || h.from == h.to; });
+    return out;
 }
 
 }  // namespace galsim

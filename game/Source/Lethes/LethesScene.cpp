@@ -27,6 +27,7 @@
 #include "GalSimTestActor.h"
 #include "LethesAnimal.h"
 #include "LethesCameraPawn.h"
+#include "GalSimCastroShow.h"
 #include "LethesDayShow.h"
 #include "LethesFields.h"
 #include "LethesGround.h"
@@ -452,6 +453,10 @@ void ALethesScene::Tick(float DeltaSeconds)
 	// The meal at the start of the evening (P1323) changes the gestures within the slot.
 	const bool bMeal = Phase == 2 && SlotShare < 0.1f;
 	const bool bMealChanged = bMeal != bShownMeal;
+	// The beats of the morning and the evening (GalSimCastroShow.h): the cold, the ring of the assembly, the baskets.
+	const int32 CastroBeat = GalSimCastroShow::Beat(Phase, SlotShare);
+	const bool bCastroBeatChanged = CastroBeat != ShownCastroBeat;
+	ShownCastroBeat = CastroBeat;
 	Shown = Snapshot;
 	ShownDay = Snapshot->Date.DaysElapsed;
 	ShownPhase = Phase;
@@ -528,7 +533,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		}
 		Heaps->Sync(Snapshot->Castro.bValid, Show.WoodLoads(), Show.StoneLoads(), Homes, Places);
 	}
-	if ((bNewSnapshot || bNewPhase || bMealChanged) && bShowPeople && !bMannequinMissing)
+	if ((bNewSnapshot || bNewPhase || bMealChanged || bCastroBeatChanged) && bShowPeople && !bMannequinMissing)
 	{
 		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, bNewPhase, Places);
 	}
@@ -1125,6 +1130,123 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			Minding.Add(Person.Minders[Slot]);
 		}
 	}
+	// ---- The life inside the castro that the core computes (0100, 69 a; GalSimCastroShow.h). Only in the evening
+	// and the first quarter of the morning, never at night nor in Una vida's talk.
+	using namespace GalSimCastroShow;
+	static const FName Gather(TEXT("reunirse"));
+	static const FName Rest(TEXT("descansar"));
+	const bool bEvening = Slot == Evening && !bNight;
+	const int32 Beat = GalSimCastroShow::Beat(bNight ? 3 : Slot, SlotShare);
+	// P1830: the ring of the assembly, the evening of its day: the heads that voted first, in house order, then the rest.
+	TMap<int32, int32> RingIndex;
+	TMap<int32, EGalSimVote> HeadVote;
+	int32 RingHeads = 0;
+	int32 RingCount = 0;
+	FVector RingMiddle = FVector::ZeroVector;
+	if (bEvening && Snapshot.bAssemblyDay)
+	{
+		if (const FLethesArea* Area = Places.Place(Croa))
+		{
+			RingMiddle = Area->WorkPointCm;
+		}
+		TArray<int32> Crowd;
+		for (const FGalSimPerson& Person : Snapshot.People)
+		{
+			if (Person.Slots.IsValidIndex(Slot) && Person.Slots[Slot].ActivityLabel == Gather && Person.Slots[Slot].PlaceLabel == Croa)
+			{
+				Crowd.Add(Person.Id);
+			}
+		}
+		for (const FGalSimHeadVote& Vote : Snapshot.HeadVotes)
+		{
+			if (Crowd.Remove(Vote.Head) > 0)
+			{
+				RingIndex.Add(Vote.Head, RingHeads++);
+				HeadVote.Add(Vote.Head, Vote.Vote);
+			}
+		}
+		Crowd.Sort();
+		RingCount = Crowd.Num();
+		for (int32 Index = 0; Index < Crowd.Num(); ++Index)
+		{
+			RingIndex.Add(Crowd[Index], RingHeads + Index);
+		}
+	}
+	// P1832: who carries what to which house this evening: grown people of the giving house free at home in the evening,
+	// one basket per 20 kg (or a beast each), three at most; without one, its eldest grown person.
+	struct FCarry
+	{
+		int32 ToHousehold = 0;
+		bool bHeads = false;
+	};
+	TMap<int32, FCarry> Carrying;
+	if (bEvening && Beat >= 1 && Beat <= 3)
+	{
+		TMap<int32, int32> HouseholdOf;
+		for (const FGalSimPerson& Person : Snapshot.People)
+		{
+			HouseholdOf.Add(Person.Id, Person.Household);
+		}
+		for (const FGalSimHandover& Move : Snapshot.Handovers)
+		{
+			const int32* From = HouseholdOf.Find(Move.FromMember);
+			const int32* To = HouseholdOf.Find(Move.ToMember);
+			if (From == nullptr || To == nullptr || *From == *To)
+			{
+				continue;
+			}
+			const bool bHeads = Move.Good >= 6 && Move.Good <= 9;
+			int32 Wanted = Carriers(Move.Amount, bHeads);
+			const FGalSimPerson* Eldest = nullptr;
+			for (const FGalSimPerson& Person : Snapshot.People)
+			{
+				if (Person.Household != *From || Person.AgeYears < 16 || Carrying.Contains(Person.Id) || Person.bInBed)
+				{
+					continue;
+				}
+				Eldest = Eldest == nullptr || Person.AgeYears > Eldest->AgeYears ? &Person : Eldest;
+				const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
+				if (Wanted > 0 && Now != nullptr && Now->ActivityLabel == Rest && Now->PlaceLabel == Home)
+				{
+					Carrying.Add(Person.Id, {*To, bHeads});
+					--Wanted;
+				}
+			}
+			if (Wanted == Carriers(Move.Amount, bHeads) && Eldest != nullptr)
+			{
+				Carrying.Add(Eldest->Id, {*To, bHeads});
+			}
+		}
+	}
+	// The door of each house (outside its wall, towards the croa) and its fire tonight (P1833).
+	TMap<int32, int32> HutOf;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		if (Person.SleepsInWork != 0)
+		{
+			HutOf.Add(Person.Household, Person.SleepsInWork);
+		}
+	}
+	TMap<int32, int32> FireOf;
+	for (const FGalSimHouse& House : Snapshot.Houses)
+	{
+		FireOf.Add(House.House, static_cast<int32>(House.Hearth));
+	}
+	const auto DoorOf = [this, &Snapshot, &HutOf](int32 Household, uint32 Seed) -> TOptional<FVector>
+	{
+		const int32* Hut = HutOf.Find(Household);
+		if (Hut == nullptr)
+		{
+			return TOptional<FVector>();
+		}
+		FVector2D Centre;
+		float Diameter = 0.0f;
+		const FVector At = HomeOf(*Hut, Snapshot, Centre, Diameter);
+		const FVector2D Out = (-Centre).GetSafeNormal(); // the croa is the origin of the scene
+		const FVector2D Door = Centre + Out * (Diameter * 0.5 + 120.0) + FVector2D(FLethesPlaces::Mix(Seed, 7) % 140, FLethesPlaces::Mix(Seed, 8) % 140) - FVector2D(70.0, 70.0);
+		return FVector(Door.X, Door.Y, At.Z);
+	};
+
 	TSet<int32> Seen;
 	AsleepIn.Reset();
 	TArray<FVector2D> Taken;
@@ -1179,11 +1301,78 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			AsleepIn.Add(Person.SleepsInWork);
 		}
 		FString Object;
-		const FName Gesture = GestureFor(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object);
+		FName Gesture = GestureFor(Person, Slot, bNight, SlotShare, Minding.Contains(Person.Id), Snapshot, Object);
+		// P1833: the cold, from last night's cold and wet of the person and the fire of her house tonight.
+		const FGalSimSlot* NowSlot = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
+		const int32* Fire = FireOf.Find(Person.Household);
+		const bool bAtHome = NowSlot != nullptr && NowSlot->PlaceLabel == Home && NowSlot->ActivityLabel == Rest;
+		const int32 Cold = bNight ? 0 : ColdGesture(Slot, SlotShare, Snapshot.Date.Month, Person.Cold != EGalSimCold::None,
+			Person.Wet != EGalSimWet::Dry, Fire != nullptr ? *Fire : 0, bAtHome, Person.bInBed);
+		if (Cold != 0)
+		{
+			Gesture = Cold == 1 ? FName(TEXT("encogido")) : FName(TEXT("manos_fuego"));
+			Object.Reset();
+		}
 		bool bBench = false;
 		FVector Target = TargetOf(Person, Slot, bHome, Snapshot, Places, Gesture, Area, Yaw, bBench, 0);
+		const int32* Ring = RingIndex.Find(Person.Id);
+		const FCarry* Carry = Carrying.Find(Person.Id);
+		bool bPlaced = false; // the ring and the door are spots of their own: nobody else is looked for there
+		if (!bHome && Ring != nullptr)
+		{
+			// P1830: in the ring, facing the middle; one head speaks at a time; at the end each head makes its vote.
+			const bool bHead = *Ring < RingHeads;
+			const int32 InRing = bHead ? *Ring : *Ring - RingHeads;
+			double X = 0.0, Y = 0.0, RingYaw = 0.0;
+			RingSpot(InRing, bHead ? RingHeads : RingCount, bHead, X, Y, RingYaw);
+			Target = FVector(RingMiddle.X + X, RingMiddle.Y + Y, RingMiddle.Z);
+			Area = Croa;
+			bBench = false;
+			Object.Reset();
+			const EGalSimVote* Vote = HeadVote.Find(Person.Id);
+			if (bHead && Beat == 4 && Vote != nullptr)
+			{
+				RingYaw += VoteTurnDeg(static_cast<int>(*Vote));
+				Gesture = *Vote == EGalSimVote::Refuse ? FName(TEXT("estar")) : FName(TEXT("escuchar"));
+			}
+			else if (Beat >= 1)
+			{
+				Gesture = bHead && Speaker(SlotShare, RingHeads) == *Ring ? FName(TEXT("hablar_manos")) : FName(TEXT("escuchar"));
+			}
+			Yaw = static_cast<float>(RingYaw);
+			bPlaced = true;
+		}
+		else if (!bHome && Carry != nullptr && Beat <= 2)
+		{
+			// P1832: to the door of the other house with the full basket (or a beast: the rope, later); at the door, put down.
+			if (const TOptional<FVector> Door = DoorOf(Carry->ToHousehold, static_cast<uint32>(Person.Id)))
+			{
+				Target = Door.GetValue();
+				Area = Home;
+				bBench = false;
+				Gesture = Beat == 1 ? FName(TEXT("acarrear")) : FName(TEXT("estar"));
+				Object = Beat == 1 && !Carry->bHeads ? FString(TEXT("SM_Cesto_Espalda_Lleno")) : FString();
+				Yaw.Reset();
+				bPlaced = true;
+			}
+		}
+		else if (!bHome && Carry != nullptr && Beat == 3 && !Carry->bHeads)
+		{
+			// Back home with the basket empty.
+			Gesture = FName(TEXT("acarrear"));
+			Object = TEXT("SM_Cesto_Espalda");
+		}
+		else if (!bHome && bEvening && bAtHome && Fire != nullptr && *Fire != 0 && Person.SleepsInWork != 0)
+		{
+			// P1833: the house without a whole fire sits close round its hearth.
+			FVector2D Centre;
+			float Diameter = 0.0f;
+			HomeOf(Person.SleepsInWork, Snapshot, Centre, Diameter);
+			const FVector2D Pulled = Centre + (FVector2D(Target.X, Target.Y) - Centre) * HuddleSpread;
+			Target = FVector(Pulled.X, Pulled.Y, Target.Z);
+		}
 		TOptional<float> Turned = Yaw;
-		double Room = RoomAt(Taken, Target);
+		double Room = bPlaced ? ElbowCm : RoomAt(Taken, Target);
 		for (int32 Try = 1; Try <= SpotTries && Room < ElbowCm; ++Try)
 		{
 			// Somebody is there: another corner of the same place (at the fire and on the bed there is only hers).
