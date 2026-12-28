@@ -1,0 +1,216 @@
+# Vídeo del juego en texto (Uxía, 28-12-2026): una partida de verdad con la semilla 42,
+# El común y un trozo de Una vida (llevar), de la fundación al verano del año siguiente.
+# Cada escena es una acción del jugador y lo que pasa días o meses después.
+# Lo lee tools/video/terminal_video.py (herramienta interna, no la usa ctest): las líneas
+# «#@» dicen qué pantallas salen en el vídeo; el juego no las lee, como todo lo que empieza por «#».
+#   python3 tools/video/terminal_video.py sim/tests/guiones/video_texto.txt --exe build/uxia-video/sim/galsim_texto
+# A mano: galsim_texto --seed 42 --guion sim/tests/guiones/video_texto.txt < /dev/null
+#
+#@ opciones: --seed 42
+#@ titulo: Castrolandín, en texto | Una partida de verdad del prototipo en texto (semilla 42, 300 a. C.) | Cada escena: lo que hago y lo que pasa después, días o meses más tarde | Si algo no dio resultado, el rótulo lo dice
+#@ escena 1: Dónde va cada cabaña
+#@ escena 2: La asamblea: pedir una yunta prestada
+#@ escena 3: Un encargo, el «no» y mandar
+#@ escena 4: Una zona de leña y la meta del año
+#@ escena 5: Un robo de noche
+#@ escena 6: Un día y medio de Una vida: Vecius
+#@ escena 7: Comida: los de Burnus no llegan a la siega
+#@ variante: zona lena bosque
+#@ cierre: Lo que no dio resultado | La yunta: la asamblea la aprueba, pero el juego aún no la aplica. | El robo: salieron al alba y llegaron tarde; la vaca se dio por perdida. | La meta de leña: 51 de 120 días; no se cumplió (aunque el temporal no dejó a nadie sin fuego). | El préstamo: Camalus prestó, pero los de Burnus pasaron hambre igual hasta la siega.
+#
+# ---- Día 0, 20 de marzo de 300 a. C.: la llegada al cerro.
+#@ pantalla 1: Día 0. Lo primero: la tarjeta de dónde va cada cabaña
+#@ resaltar: Ocho quieren
+tarjetas
+#@ pantalla 1: «porque»: ocho casas quieren el llano; la de Camalus tiene una niña de meses
+#@ resaltar: Casa de Camalus|lo quieren ocho
+porque
+#@ pantalla 1: Doy el llano (sitio 5) a la casa de Camalus; las demás, que elijan ellas
+#@ juntar: 3
+#@ hasta: Lo dejas como
+#@ resaltar: Orden 1 enviada|Cinco quieren
+sitio 72 5
+tarjetas
+1
+1
+1
+1
+#@ pantalla 2: Llego a «¿Pedir una yunta prestada?»: «Va justo»
+#@ desde: ¿PEDIR UNA YUNTA
+#@ resaltar: Va justo|1\) Pedirla
+1
+#@ pantalla 2: La llevo a la asamblea: «1»
+#@ hasta: Resultado probable
+#@ resaltar: Propuesta 2|sale adelante
+1
+#@ pantalla 4: La meta del año: elijo «Juntar leña» (120 días antes de noviembre)
+#@ desde: META DEL AÑO
+#@ resaltar: Juntar leña
+3
+#@ pantalla 4: Y marco una zona de leña en el robledal de la vaguada
+#@ juntar: 2
+#@ resaltar: Orden 3
+2
+zona lena bosque
+#@ pantalla 3: Pido a Burnus que explore el monte tres días
+#@ resaltar: Mañana te dirá
+encargo Burnus explorar monte 3
+# ---- Día 1: la asamblea y los «no».
+#@ pantalla 2: Al día siguiente: la yunta sale adelante… y no pasa nada
+#@ desde: ASAMBLEA DE PRIMAVERA
+#@ hasta: Sale porque
+#@ resaltar: SALE ADELANTE|todavía no la aplica
+#@ nota: Honesto: la asamblea la aprueba, pero esta versión del juego aún no hace nada con ella.
+#@ lamina
+#@ pantalla 3: Al día siguiente, Burnus: «No lo veo»
+#@ desde: Novedades
+#@ hasta: «mandar 43»
+#@ resaltar: No lo veo|Mandar
+#@ pantalla 1: Al día siguiente: Camalus, en el llano; Reburrus, que tenía allí su cabaña empezada, va a parar al sitio 1, malo
+#@ solo: cabañas ya tienen sitio|levanta su cabaña
+#@ resaltar: Reburrus, en el 1|Camalus, en el 5|levanta su cabaña
+dia
+#@ pantalla 3: Lo mando, pagando prestigio
+#@ resaltar: 9 de prestigio
+mandar Burnus
+#@ pantalla 3: Día 2: va porque lo mando; el prestigio baja de 30 a 21
+#@ resaltar: ^Prestigio|porque lo mandas
+#@ solo: ^Prestigio|porque lo mandas|^Novedades
+dia
+#@ pantalla 4: La zona de leña al día siguiente: quién va y cuánto trae
+#@ hasta: Encargos
+#@ resaltar: Leña en el robledal|Leñera
+zonas
+# ---- 13 de abril: un robo de noche (de verdad, no forzado).
+#@ pantalla 5: 13 de abril: se llevan la vaca de la casa de Vecius; el juego para
+#@ desde: \(Se corta
+#@ hasta: Si resultan
+#@ quitar: catarros|abrigo|ya duerme bajo|Burnus vuelve
+#@ resaltar: se llevan la vaca|ya: lo más probable
+#@ segundos: 7
+#@ lamina
+#@ pantalla 3: Tres semanas después: Burnus vuelve del monte y cuenta lo que vio
+#@ solo: Burnus vuelve|^Prestigio
+#@ resaltar: Burnus vuelve
+#@ nota: El encargo se cumplió; su casa no sumó al cerrar la primavera («mandaste a su casa»).
+seguir
+#@ pantalla 1: Tres semanas después: la cabaña de Camalus empezó de cero y va la última, con la de Reburrus
+#@ hasta: Abrigo provisional
+#@ resaltar: ^ 1 |^ 7
+#@ nota: Avance: Camalus 42 % y Reburrus 24 %; las demás, del 49 al 90 %. Mover una cabaña empezada la hace volver a empezar.
+#@ segundos: 6
+#@ lamina
+obras
+#@ pantalla 5: Que salgan ya y, si los alcanzan, que los asusten
+#@ juntar: 2
+perseguir ya
+encuentro asustar
+#@ pantalla 5: Al día siguiente: llegaron tarde; con la lluvia no quedaba rastro
+#@ desde: Novedades
+#@ resaltar: Llegaron tarde
+#@ nota: La acción no dio resultado: volvieron sin la vaca.
+dia
+# ---- Una vida: llevo a Vecius el día de mañana, franja a franja.
+#@ pantalla 6: Bajo a vivir como Vecius: la mañana del 15 de abril
+#@ resaltar: Haces: construir|Cómo estás
+llevar Vecius
+#@ pantalla 6: Por la tarde, cansado, decido descansar en vez de acarrear agua
+#@ juntar: 2
+#@ resaltar: Haces: descansar|Se esperaba
+seguir
+descansar
+#@ pantalla 6: La velada (le toca velar) y la noche: lo que dejó sin hacer
+#@ juntar: 2
+#@ resaltar: dejado sin hacer|vigilar de noche
+#@ nota: Chirría: vela de noche en el castro nuevo, pero duerme en el viejo.
+seguir
+seguir
+seguir
+seguir
+#@ pantalla 6: El 16 de abril, tras trabajar todo el día: Albura, su mujer, ha dado a luz
+#@ juntar: 2
+#@ resaltar: dado a luz|Nace Reburra
+#@ nota: Chirría: nadie se lo dice hasta la noche, y la noche cuenta el parto dos veces.
+#@ lamina
+seguir
+seguir
+seguir
+soltar
+# ---- El verano.
+#@ pantalla 1: 20 de junio: casi todas duermen ya bajo su techo; Camalus y Reburrus, aún en un abrigo
+#@ solo: ya duermen bajo su techo|duermen en un abrigo|^Meta
+#@ resaltar: ya duermen bajo su techo
+#@ pantalla 5: Las pistas de las semanas siguientes
+#@ desde: Lo de la vaca
+#@ hasta: dormir tranquilo
+#@ resaltar: Alguien vio pasar|Dicen que|otra voz
+seguir
+dia
+#@ pantalla 1: Camalus tiene techo el 26 de junio, un mes después que las otras; Reburrus, desplazado, el 22 de septiembre
+#@ juntar: 2
+#@ solo: ya duerme bajo su techo
+#@ resaltar: ya duerme bajo su techo
+#@ nota: Dar el llano a una casa tuvo un precio para dos: la de Camalus volvió a empezar y Reburrus perdió su sitio.
+#@ segundos: 6
+#@ pantalla 5: Y de la vaca, en julio: «Lo damos por perdido»
+#@ desde: Lo de la vaca
+#@ hasta: Lo damos por perdido
+#@ resaltar: Lo damos por perdido
+seguir
+dia
+#@ pantalla 4: 1 de noviembre: la meta de leña no se cumple (51 de 120 días)
+#@ solo: ^Leña|^Meta del año|meta del año no se cumplió|monte de leña
+#@ resaltar: no se cumplió
+#@ nota: La zona trae leña, pero el robledal «se va aclarando» y no da para 120 días.
+dia 41
+seguir
+dia
+#@ pantalla 4: 29 de diciembre, temporal: con la zona de leña, ninguna casa se queda sin fuego
+#@ solo: ^Leña|^Tiempo de hoy|^Meta del año|sin fuego|^Novedades|catarro
+#@ resaltar: ^Leña|Llueve fuerte
+#@ pantalla 4: La misma partida sin la zona de leña (las demás órdenes, iguales), el mismo 29 de diciembre
+#@ en-variante
+#@ solo: ^Leña|^Tiempo de hoy|^Meta del año|sin fuego|^Novedades|catarro|Viene temporal
+#@ resaltar: ^Leña|sin fuego
+#@ nota: Sin la zona: la leñera vacía y seis casas sin fuego en pleno temporal.
+#@ lamina
+dia 8
+#@ pantalla 4: …y la noche siguiente, otras tres
+#@ en-variante
+#@ solo: ^Leña|sin fuego
+#@ resaltar: sin fuego
+#@ nota: Aquí sí se ve lo que hace la zona de leña: con ella, ninguna noche sin fuego.
+dia
+# ---- El año siguiente: la comida.
+seguir hasta aviso
+seguir hasta aviso
+seguir hasta aviso
+#@ pantalla 7: 12 de junio del año siguiente: el juego para, los de Burnus no llegan a la siega
+#@ desde: \(Se corta
+#@ solo: Se corta|^Comida|^Racionan|NO LLEGAN|Está en escasez|1\)|2\)|3\)|Si no decides
+#@ resaltar: NO LLEGAN|1\) Pedir a Camalus
+#@ segundos: 6
+seguir hasta aviso
+#@ pantalla 7: «1»: que la casa de Camalus les preste
+#@ hasta: Puede decir que no
+1
+#@ pantalla 7: Al día siguiente, Camalus presta
+#@ solo: presta algo de grano|orden 10
+#@ resaltar: presta algo de grano
+dia
+despensa Burnus
+seguir hasta aviso
+#@ pantalla 7: 12 de julio: se les acaba igual; ya pasan hambre y el juego vuelve a parar
+#@ desde: \(Se corta
+#@ solo: Se corta|^Comida|^Racionan|^Pasan hambre|NO LLEGAN|Ya pasan hambre|ha prestado
+#@ resaltar: se acaba ya|Ya pasan hambre|Pasan hambre
+#@ nota: El préstamo no bastó: llegan a la siega con hambre.
+#@ lamina
+seguir hasta aviso
+#@ pantalla 7: 11 de agosto: tras la siega, la comida llega al año que viene
+#@ hasta: Hoy en Castrolandín
+#@ resaltar: ^Comida|Pasan hambre
+#@ nota: Chirría: tras la siega sigue diciendo «Pasan hambre en la casa de Vecius y Boutius».
+dia 30
+despensa Burnus
+fin
