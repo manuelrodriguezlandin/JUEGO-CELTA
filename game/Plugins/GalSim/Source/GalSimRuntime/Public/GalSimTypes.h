@@ -591,6 +591,76 @@ struct GALSIMRUNTIME_API FGalSimReportLine
 	// Never cut: the war and the deaths of the castro (news only).
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bKept = false;
+
+	// ---- News only: what the Cronica reads (decision 0102; galsim_line and galsim_news of c_game.h). Every
+	// word is the text's (GALSIM_NEWS_TEXT_...); the flags are decided in the core (news_text.cpp).
+	// Who it is about: a person, or a house (its household id) with bWhoIsHouse; 0 nobody.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Who = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bWhoIsHouse = false;
+
+	// 1 the grave, 2 what asks you to decide, 3 what changes, 4 the usual (P1297).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Block = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 FirstDay = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 LastDay = 0;
+
+	// «Lo importante»: stays on top until looked at.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bImportant = false;
+
+	// It came of an order of yours (the mark).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bYours = false;
+
+	// The filters «El castro» and «Vecinos».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bCastro = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bOutside = false;
+
+	// The event kind of its first line (event_kinds.hpp), for its icon; 0 none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Kind = 0;
+
+	// The theft case of a story (its number in «robos»); 0 none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Story = 0;
+
+	// The site it is about (as galsim_world_site_label); -1 none.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Site = -1;
+
+	// The houses it touches (household ids): the filter «Mi casa».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Houses;
+
+	// The line without its date, its days («26–29 de marzo»), a story's title and how it is.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Words;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString When;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Title;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString State;
+
+	// A story's steps in order, each with its day (one step for a line of its own).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Steps;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> StepWhens;
 };
 
 // Block 3: the report of the day ("el parte"), part by part in the order the text writes them.

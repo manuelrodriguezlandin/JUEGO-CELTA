@@ -94,6 +94,14 @@ struct NewsInfo {
     // (the crops' mask, or how the search for grain ended).
     std::string words{};
     std::uint32_t variant = 0;
+    std::vector<PersonId> fevered;  // the colds: who has fever (the joined line names them apart; Iria §2.16)
+    // The Crónica (decision 0102), set from the event that wrote the line (news_origin): its kind
+    // (event_kinds.hpp, for the icon), whether it came of an order of yours, whether it is about the
+    // neighbours or other castros, and the zone site it is about (+1; 0 none).
+    std::uint32_t kind = 0;
+    bool yours = false;
+    bool outside = false;
+    std::uint8_t site = 0;
 };
 
 // The measures of the guide §4.2 (economia.md §17.13, debts_text.cpp): «un poco», «medio cesto»,
@@ -444,7 +452,31 @@ public:
         // P1622: the same voice told again (the rumour of the beast): one key per kind of step (0: none).
         std::uint64_t same = 0;
         bool lead = false;  // P1798: the first of its block (a wedding of ours)
+        // The Crónica (decision 0102; c_game.h, galsim_news): what the interface needs beyond the text.
+        std::uint8_t group = 0;          // news_group of its first line (news_important)
+        std::uint32_t kind = 0;          // the event kind of its first line (0: none, the founders...)
+        bool yours = false;              // one of its lines came of an order of yours
+        bool outside = false;            // about the neighbours or other castros
+        std::uint8_t site = 0;           // the zone site it is about, + 1 (0: none)
+        std::int64_t first_day = 0;      // the days it tells of (a joined line or a story: all of them)
+        std::int64_t last_day = 0;
+        std::vector<PersonId> houses{};  // the castro's houses it touches (household ids), in order
+        // A story (P1607): each step as the text writes it, without its date, and its day.
+        std::vector<std::pair<std::int64_t, std::string>> steps{};
     };
+    // The Crónica (decision 0102): «Lo importante», what stays on top until it is looked at: the grave
+    // block, and a house of ours that rations or does not reach the harvest (the one definition).
+    static bool news_important(const NewsLine& n) noexcept;
+    // The theft case of a story (its number in «robos»); 0 none, or a fight between houses of ours.
+    static std::uint32_t news_case(const NewsLine& n) noexcept;
+    // The words of a news line without its date in front (as the text writes it, «14 de abril de 300 a. C.: »),
+    // and its days, short («14 de abril», «26–29 de marzo», «30 de marzo – 2 de abril»; with the year if it is
+    // not the year of the report).
+    std::string news_words(const NewsLine& n) const;
+    std::string news_when(std::int64_t first, std::int64_t last) const;
+    // A story's title (what it is about, the heading of the text without its colon) and how it is (robos).
+    std::string news_story_title(const NewsLine& n) const;
+    std::string news_story_state(const NewsLine& n) const;
     struct ReportText {
         std::int64_t day = 0;       // days elapsed when it was written
         std::int64_t from_day = 0;  // the first day whose news it tells
@@ -777,6 +809,10 @@ private:
     // P1297, P1298 (news_text.cpp): the block, kind and subject of the lines of an event, a house's
     // subject (its household id), and the lines of a kind that come 3 or more, joined in one.
     NewsInfo news_info(const Event& e) const;
+    // The Crónica (decision 0102): kind, «lo que pediste tú», «Vecinos» and the site of an event's lines
+    // (the one definition; news_text.cpp), and the castro's house of a person (kNobody: none).
+    void news_origin(const Event& e, NewsInfo& info) const;
+    PersonId news_house_of(PersonId person) const;
     // P1326: a role of the plan with no effect yet (gate, herd, refuge), and the usage of «papel».
     static bool role_idle(std::uint8_t role);
     std::string role_usage() const;

@@ -61,6 +61,13 @@ public:
 	// A warning clicked (menus.md 4.1): the camera goes to its place and, for the assembly's eve, its panel opens.
 	void OnWarning(int32 Cause, int32 Who);
 
+	// «Ir alli» of the Cronica (decision 0102): the camera to the site of a line (as galsim_world_site_label; -1 none),
+	// else to who it is about (a person, or a house with bHouse), else to a house it touches; its sheet opens.
+	void GoThere(int32 Who, bool bHouse, int32 Site, int32 House);
+
+	// The person the camera follows (0 none): «mi casa» of the Cronica when nobody is led.
+	int32 FollowedPerson() const;
+
 	// Choosing the sites of the huts (colocar, U3b): the days a house opens its hut it opens by itself and the clock
 	// waits; bLook takes the camera over the croa. A house of the card chosen; closing it goes on with the clock.
 	void OpenSites(bool bLook);

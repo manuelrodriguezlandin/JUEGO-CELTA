@@ -265,6 +265,69 @@ size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t 
     return copy_text(line.text, out, capacity);
 }
 
+namespace {
+
+// Decision 0102: news line `index` of the last report (the same list as GALSIM_REPORT_NEWS).
+const TextGame::NewsLine* news_line(const galsim_game* game, uint32_t index) {
+    if (game == nullptr || game->game->reports() == 0) return nullptr;
+    const std::vector<TextGame::NewsLine>& news = game->game->last_report().news;
+    return index < news.size() ? &news[index] : nullptr;
+}
+
+}  // namespace
+
+int galsim_game_news(const galsim_game* game, uint32_t index, galsim_news* out) {
+    const TextGame::NewsLine* n = news_line(game, index);
+    if (n == nullptr || out == nullptr) return 0;
+    galsim_news r{};
+    r.first_day = n->first_day;
+    r.last_day = n->last_day;
+    const bool castro = !n->houses.empty() || !n->outside;
+    r.flags = (TextGame::news_important(*n) ? GALSIM_NEWS_IMPORTANT : 0U) | (n->yours ? GALSIM_NEWS_YOURS : 0U) |
+              (castro ? GALSIM_NEWS_CASTRO : 0U) | (n->outside ? GALSIM_NEWS_OUTSIDE : 0U) |
+              (n->story != 0 ? GALSIM_NEWS_STORY : 0U);
+    r.kind = n->kind;
+    r.story = TextGame::news_case(*n);
+    r.steps = n->steps.empty() ? 1U : static_cast<uint32_t>(n->steps.size());
+    r.site = n->site;
+    r.houses = static_cast<uint32_t>(n->houses.size());
+    *out = r;
+    return 1;
+}
+
+uint32_t galsim_game_news_houses(const galsim_game* game, uint32_t index, uint32_t* out, uint32_t capacity) {
+    const TextGame::NewsLine* n = news_line(game, index);
+    if (n == nullptr) return 0;
+    for (std::size_t k = 0; out != nullptr && k < n->houses.size() && k < capacity; ++k) out[k] = n->houses[k];
+    return static_cast<uint32_t>(n->houses.size());
+}
+
+size_t galsim_game_news_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity) {
+    const TextGame::NewsLine* n = news_line(game, index);
+    if (n == nullptr) return 0;
+    const TextGame& g = *game->game;
+    switch (what) {
+        case GALSIM_NEWS_TEXT_WORDS: return copy_text(n->steps.empty() ? g.news_words(*n) : n->steps.front().second, out, capacity);
+        case GALSIM_NEWS_TEXT_WHEN: return copy_text(g.news_when(n->first_day, n->last_day), out, capacity);
+        case GALSIM_NEWS_TEXT_TITLE: {
+            const std::string title = g.news_story_title(*n);
+            return copy_text(title.empty() ? g.news_words(*n) : title, out, capacity);
+        }
+        case GALSIM_NEWS_TEXT_STATE: return copy_text(g.news_story_state(*n), out, capacity);
+        default: break;
+    }
+    if (what < GALSIM_NEWS_TEXT_STEP(0)) return 0;
+    const std::size_t step = (what - GALSIM_NEWS_TEXT_STEP(0)) / 2;
+    if (n->steps.empty()) {
+        // A line of its own is its only step.
+        if (step != 0) return 0;
+        return copy_text((what & 1U) != 0 ? g.news_when(n->first_day, n->last_day) : g.news_words(*n), out, capacity);
+    }
+    if (step >= n->steps.size()) return 0;
+    const auto& [day, words] = n->steps[step];
+    return copy_text((what & 1U) != 0 ? g.news_when(day, day) : words, out, capacity);
+}
+
 uint32_t galsim_game_warning_count(const galsim_game* game) {
     return game != nullptr ? static_cast<uint32_t>(game->warnings.size()) : 0U;
 }

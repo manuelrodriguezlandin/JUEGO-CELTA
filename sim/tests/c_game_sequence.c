@@ -86,7 +86,60 @@ typedef struct tally {
     uint32_t news_house;
     uint32_t news_joined;
     uint32_t news_grave;
+    /* Decision 0102 (the Cronica): lines of an order of yours, stories, with a site, of the neighbours. */
+    uint32_t news_yours;
+    uint32_t news_stories;
+    uint32_t news_sites;
+    uint32_t news_outside;
+    uint32_t news_important;
 } tally;
+
+/* Decision 0102: what the Cronica reads of news line `index` (the worker's calls, FGalSimWorker::ReadNews):
+ * its words and days are in the text, a story's steps too, and its houses are houses of the world. */
+static void check_news(const galsim_game* game, uint32_t index, const char* said, const galsim_line* info,
+                       const galsim_report* r, tally* t) {
+    const galsim_world* world = galsim_game_world((galsim_game*)game);
+    galsim_news n;
+    char words[4096];
+    uint32_t houses[64];
+    uint32_t count;
+    uint32_t k;
+    int who_in = 0;
+    memset(&n, 0, sizeof n);
+    EXPECT(galsim_game_news(game, index, &n) == 1);
+    EXPECT(n.first_day >= r->from_day && n.last_day <= r->day && n.first_day <= n.last_day);
+    EXPECT(n.first_day <= info->day && info->day <= n.last_day);
+    EXPECT((n.flags & (GALSIM_NEWS_CASTRO | GALSIM_NEWS_OUTSIDE)) != 0u);
+    EXPECT(((n.flags & GALSIM_NEWS_IMPORTANT) != 0u) || GALSIM_LINE_BLOCK(info->flags) != 1u);
+    EXPECT(n.steps >= 1u && (n.steps == 1u || (n.flags & GALSIM_NEWS_STORY) != 0u));
+    EXPECT(n.site <= 256u);
+    if (n.steps > 1u) EXPECT(strchr(said, '\n') != NULL);
+    EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_WORDS, words, sizeof words) > 0u);
+    EXPECT(strstr(said, words) != NULL);
+    if (strstr(said, words) == NULL) fprintf(stderr, "  news words not in the line: %s | %s\n", words, said);
+    EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_WHEN, words, sizeof words) > 0u);
+    EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_TITLE, words, sizeof words) > 0u);
+    for (k = 0; k < n.steps; ++k) {
+        EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_STEP(k), words, sizeof words) > 0u);
+        EXPECT(strstr(said, words) != NULL);
+        EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_STEP_WHEN(k), words, sizeof words) > 0u);
+    }
+    EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_STEP(n.steps), words, sizeof words) == 0u);
+    EXPECT(galsim_game_news_text(game, index, GALSIM_NEWS_TEXT_STEP(0) - 1u, words, sizeof words) == 0u);
+    count = galsim_game_news_houses(game, index, houses, 64u);
+    EXPECT(count == n.houses && galsim_game_news_houses(game, index, NULL, 0u) == count);
+    for (k = 0; k < count && k < 64u; ++k) {
+        EXPECT(houses[k] != 0u && galsim_world_household(world, houses[k]) == houses[k]);
+        who_in = who_in || houses[k] == info->who;
+    }
+    /* A line about a house of ours has it among its houses. */
+    if ((info->flags & GALSIM_LINE_HOUSE) != 0u && (n.flags & GALSIM_NEWS_OUTSIDE) == 0u) EXPECT(who_in);
+    t->news_yours += (n.flags & GALSIM_NEWS_YOURS) != 0u ? 1u : 0u;
+    t->news_stories += (n.flags & GALSIM_NEWS_STORY) != 0u ? 1u : 0u;
+    t->news_sites += n.site != 0u ? 1u : 0u;
+    t->news_outside += (n.flags & GALSIM_NEWS_OUTSIDE) != 0u ? 1u : 0u;
+    t->news_important += (n.flags & GALSIM_NEWS_IMPORTANT) != 0u ? 1u : 0u;
+}
 
 /* The card view of galsim_texto (ADR 0099): the eve's part folds behind the cards. */
 static int card_view = 0;
@@ -151,6 +204,7 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
                 } else {
                     EXPECT((info.flags & GALSIM_LINE_HOUSE) == 0);
                 }
+                check_news(game, i, line + 4, &info, &r, t);
                 t->news_joined += (info.flags & GALSIM_LINE_JOINED) != 0 ? 1u : 0u;
                 t->news_grave += GALSIM_LINE_BLOCK(info.flags) == 1u ? 1u : 0u;
                 if ((info.flags & GALSIM_LINE_SHOWN) == 0) {
@@ -189,6 +243,13 @@ static void check_report(const galsim_game* game, const char* written, tally* t)
     EXPECT(hidden == r.hidden);
     EXPECT(galsim_game_report_line(game, GALSIM_REPORT_PARTS, 0, NULL, NULL, 0) == 0);
     EXPECT(galsim_game_report_line(game, GALSIM_REPORT_NEWS, r.lines[GALSIM_REPORT_NEWS], NULL, NULL, 0) == 0);
+    {
+        galsim_news none;
+        EXPECT(galsim_game_news(game, r.lines[GALSIM_REPORT_NEWS], &none) == 0);
+        EXPECT(galsim_game_news(NULL, 0u, &none) == 0 && galsim_game_news(game, 0u, NULL) == 0);
+        EXPECT(galsim_game_news_text(game, r.lines[GALSIM_REPORT_NEWS], GALSIM_NEWS_TEXT_WORDS, NULL, 0) == 0u);
+        EXPECT(galsim_game_news_houses(NULL, 0u, NULL, 0u) == 0u);
+    }
     galsim_game_report_line(game, GALSIM_REPORT_HEADER, 0, NULL, line, TEXT_MAX);
     EXPECT(strncmp(line, "== ", 3) == 0);
     t->news += r.lines[GALSIM_REPORT_NEWS];
@@ -1194,6 +1255,10 @@ static int play_script(const char* script_path, const char* out_path, uint64_t s
     } else {
         EXPECT(t.reports > 1u);
     }
+    /* Decision 0102: the zones and errands you give come back marked as yours, with their site. */
+    if (strstr(script_path, "zonas.txt") != NULL) EXPECT(t.news_yours > 0u && t.news_sites > 0u);
+    printf("c_game_sequence --guion (Cronica): %u yours, %u stories, %u with a site, %u of the neighbours, %u important\n",
+           t.news_yours, t.news_stories, t.news_sites, t.news_outside, t.news_important);
     printf("c_game_sequence --guion: %u reports, %u news lines; %u views, %u approaches (%u with answers), %u cuts, "
            "%u stops of a theft she leads, %u thefts to look into; %d failures\n",
            t.reports, t.news, t.views, t.approaches, t.wheels, t.cuts, t.lead_stops, t.thefts, failures);
@@ -1596,9 +1661,14 @@ int main(int argc, char** argv) {
     EXPECT(t.news > 100u && t.assembly_lines > 0u && t.eve_lines > 0u);
     /* P1297: most news are about someone (a person or a house), so the camera can go there. */
     EXPECT(t.news_who > 0u && t.news_house > 0u && t.news_who * 2u > t.news);
+    /* Decision 0102: what stays on top of the Cronica takes in all the grave block (this year gives no orders: the
+       mark of yours is checked with the zones' script, play_script). */
+    EXPECT(t.news_important >= t.news_grave);
     printf("c_game_sequence: %u reports, %u news lines (%u cut; %u about someone, %u of them a house; %u joined; "
            "%u grave), %u warnings, %u assembly and %u eve lines, %u of thefts; %d failures\n",
            t.reports, t.news, t.hidden, t.news_who, t.news_house, t.news_joined, t.news_grave, t.warnings,
            t.assembly_lines, t.eve_lines, t.theft_lines, failures);
+    printf("c_game_sequence (Cronica): %u yours, %u stories, %u with a site, %u of the neighbours, %u important\n",
+           t.news_yours, t.news_stories, t.news_sites, t.news_outside, t.news_important);
     return failures == 0 ? 0 : 1;
 }

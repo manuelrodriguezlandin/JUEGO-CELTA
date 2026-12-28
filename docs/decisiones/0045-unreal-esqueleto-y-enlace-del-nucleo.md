@@ -388,3 +388,20 @@ El portátil del director (Iris Xe con 2 GB compartidos) sirve para comprobar la
 **Sin probar en Unreal**: comprobado con PowerShell 7 para Linux y un Unreal de mentira (las órdenes que recibe y la lectura del registro). Lo que solo se ve en el portátil está en `tareas-pc.md` §3.11.
 
 **Corte de las plantas (25-12-2026).** Las instancias de `terreno_nivel.py` llevan distancia de corte por forma (`game/Fuentes/Terreno/corte_plantas.json`, fundido del 80 al 100 %; árboles sin corte); en el peor giro de la vista del gestor bajan de 27 106 a 22 212 instancias de plantas (`presupuesto_vista.py`, `--sin-corte` da el antes).
+
+## Bloque 3 ampliado: la Crónica (Antía, 28-12-2026; decisión 0102, rama `claude/cronica-unreal`)
+
+- **Qué:** la Crónica de la maqueta de Xoán (`capturas/maqueta/cronica-eco.png`) en Unreal, con los datos del núcleo del texto. Es una ampliación de `c_game.h`, sin subir `GALSIM_API_VERSION`:
+  - `galsim_news` (40 bytes, en `c_api_smoke.c`), que se lee con `galsim_game_news(juego, i, out)` para la línea `i` de `GALSIM_REPORT_NEWS`. Lleva los días que cuenta (primero y último), las banderas `GALSIM_NEWS_IMPORTANT`, `_YOURS`, `_CASTRO`, `_OUTSIDE` y `_STORY`, el tipo de suceso de su primera línea (para el icono), el caso del robo, los pasos, el sitio (+1) y cuántas casas toca;
+  - `galsim_game_news_houses`, con las casas que toca;
+  - `galsim_game_news_text`, con las palabras sin la fecha, los días cortos, el título y el estado de una historia, y cada paso con su día.
+- **Una sola definición, en el texto** (`news_text.cpp`):
+  - `news_origin` dice qué salió de una orden tuya, qué es de los vecinos y el sitio;
+  - `news_important` es «Lo importante»: el bloque 1, más la escasez que no llega y el racionar. Esto es provisional, porque la maqueta pone ahí la casa que raciona;
+  - las líneas juntadas (`absorb`) suman las casas, los días y las marcas;
+  - `join_stories` guarda los pasos;
+  - el robo de una casa nuestra tiene esa casa por sujeto.
+- **Unreal:**
+  - `FGalSimWorker::ReadNews` hace las mismas llamadas que `check_news` de `c_game_sequence.c`;
+  - `FLethesChronicle` (`LethesChronicle.h/.cpp`) guarda las entradas de parte en parte (una historia que sigue suma pasos), filtra y construye el panel. No escribe ninguna frase.
+- **Por qué así:** el texto ya junta, ordena y quita los números de prueba. Si Unreal lo hiciera por su cuenta, habría dos verdades de lo mismo.

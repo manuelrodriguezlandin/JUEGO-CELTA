@@ -1583,6 +1583,37 @@ powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Gestos
 
 **Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable está en `LethesScene.cpp` (`SyncPeople`, la parte nueva del corro y los cestos) o en `GalSimWorker.cpp` (`PublishHandovers`). La lógica pura sí se prueba en ctest: `GalSimCastroShow.h`, en la prueba `unreal_castro_show`.
 
+### 3.43 ⏳ Por compilar en el portátil: la Crónica nueva (decisión 0102; Antía, 28-12-2026; rama `claude/cronica-unreal`)
+
+**Qué es:** el panel Crónica (R) como en la maqueta de Xoán (`docs/capturas/maqueta/cronica-eco.png`):
+- arriba, **«Lo importante»**: lo grave y la casa que raciona o no llega a la siega, en una caja con su aro; un robo es una sola historia que se despliega (la flecha) con cada paso en su día. Se queda arriba hasta que lo abres o pulsas «Ir allí»; al plegarlo baja a «Día a día»;
+- debajo, **«Día a día»**: el día una vez, la raya del tiempo con su punto, el icono y la línea del texto sin su fecha. Lo que salió de una orden tuya va en ámbar con la marca de «lo que pediste tú»;
+- **filtros** con su cuenta: Todo, Mi casa, El castro y Vecinos. «Mi casa» es la casa de la persona que llevas; si no llevas a nadie, la de la persona que sigue la cámara (G o el menú del botón derecho). Sin ninguna, el filtro sale apagado;
+- **«Ir allí»** en cada entrada: la cámara va al sitio (una zona, un trozo del monte), si no a la persona o a la casa, y se abre su ficha.
+
+Todas las frases son del texto (`galsim_game_news_text`); los rótulos, de `game/Datos/interfaz.json` (`cronica_*`).
+
+**Órdenes** (PowerShell, en la carpeta del proyecto, tras `git fetch` y `git checkout claude/cronica-unreal`, o `main` cuando esté integrada). **Cambia el núcleo del texto**, así que hay que rehacer las bibliotecas:
+```powershell
+python tools\validar_unreal.py
+cmake --preset unreal
+cmake --build --preset unreal --target galsim_core galsim_text
+& "$HOME\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" LethesEditor Win64 Development -Project="$PWD\game\Lethes.uproject" -WaitMutex -MaxParallelActions=4
+powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SinVentana -Pruebas -Recorrido "dias:24+orden:robo-forzado_7+dias:2+cronica+espera:3+abrir:0+espera:2+ir:0+espera:3+filtro:3+espera:2+filtro:0+cerrar"
+```
+El recorrido llega al **15 de abril** (la misma fecha del vídeo `partida-portatil.mp4`, semilla 42): pasa 24 días, fuerza un robo a la casa de la persona 7 (Reburrus en el vídeo; con `-Pruebas`), pasa dos días más y abre la Crónica. `abrir:0` despliega la primera entrada de arriba, `ir:0` pulsa su «Ir allí», `filtro:3` pone «Vecinos» y `filtro:0` vuelve a «Todo». Cada paso deja su captura `ui_NN_<paso>.png` en `game\Saved\Capturas\` y una línea `Lethes CRONICA: …` en el registro.
+
+**Qué mirar:**
+1. **`ui_…_abrir_0.png`, la captura para el director:** ponla junto a la maqueta (arriba a la derecha de `cronica-eco.png`). Arriba debe salir el robo como una caja con su título («Lo de la vaca de la casa de …, robada el …»), sus días y cómo acabó, y los pasos en orden (la noche, la partida, lo que trajo). Debajo, los días con la raya y sin `[7]`, «zona 1» ni «orden N». Si el robo no sale, mira en el registro la línea de `robo-forzado` (dice por qué no se pudo) y repite con `dias:25`.
+2. **`ui_…_ir_0.png`:** la cámara sobre la casa robada, con su ficha abierta.
+3. **`ui_…_filtro_3.png`:** con «Vecinos» solo queda lo de los vecinos (el robo); la cuenta del chip debe coincidir con las entradas.
+4. **Jugando a mano** (`primera.ps1 -Portatil -SoloJugar`): sigue a alguien (G), abre la Crónica (R) y pulsa «Mi casa»: a la derecha debe decir «mi casa: la de <su nombre>» y salir solo lo de su casa. Una entrada importante, al abrirla, sigue arriba; al plegarla, baja.
+5. **Lo que pediste tú:** marca una zona de leña el día 0 (Zonas, N). Al día siguiente, en la Crónica, «se marca la zona…» sale en ámbar con la marca, y su «Ir allí» lleva la cámara a ese sitio, desde arriba.
+
+**Si no compila** (no se ha podido compilar en la nube; el núcleo sí, con `c_game_sequence` y `c_api_smoke`): copia el primer `error C…` con su archivo. Lo nuevo está en `LethesChronicle.h/.cpp`, `LethesHudWidget.h/.cpp` (el panel), `LethesHud.h/.cpp` (`GoThere`, `FollowedPerson` y los pasos `filtro`, `abrir` e `ir`), `GalSimTypes.h` y `GalSimWorker.h/.cpp` (`ReadNews`).
+
+**Lo que falta:** la hora de cada paso de un robo («13 · noche», «14 · alba» en la maqueta): el texto solo da el día. El aro sobre el sitio en la escena (`resalta_aro`) tampoco está: «Ir allí» mueve la cámara y abre la ficha.
+
 ## 4. ⏳ Leer fuentes que la nube no puede abrir (para una sesión de Claude Code en el PC)
 
 **Primera tanda (19-12-2026, sesión de la nube con el PC conectado):** informe completo en [`informes/pc-fuentes-2026-12-19.md`](informes/pc-fuentes-2026-12-19.md).

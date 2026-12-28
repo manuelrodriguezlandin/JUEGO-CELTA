@@ -74,6 +74,11 @@ _Static_assert(offsetof(galsim_report, lines) == 24, "galsim_report layout chang
 _Static_assert(offsetof(galsim_report, hidden) == 56, "galsim_report layout changed");
 _Static_assert(sizeof(galsim_line) == 16, "galsim_line layout changed");
 _Static_assert(offsetof(galsim_line, flags) == 8, "galsim_line layout changed");
+/* Decision 0102 (the Cronica). */
+_Static_assert(sizeof(galsim_news) == 40, "galsim_news layout changed");
+_Static_assert(offsetof(galsim_news, flags) == 16, "galsim_news layout changed");
+_Static_assert(offsetof(galsim_news, site) == 32, "galsim_news layout changed");
+_Static_assert(offsetof(galsim_news, houses) == 36, "galsim_news layout changed");
 _Static_assert(sizeof(galsim_warning) == 24, "galsim_warning layout changed");
 _Static_assert(offsetof(galsim_warning, who) == 8, "galsim_warning layout changed");
 _Static_assert(offsetof(galsim_warning, cause) == 16, "galsim_warning layout changed");
