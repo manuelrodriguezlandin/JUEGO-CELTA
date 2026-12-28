@@ -640,6 +640,9 @@ def _sample(material, texture, x, y, uvs, links):
     return node
 
 
+THATCH_ROUND = 14  # repeats of the thatch (1 m) round a roof: right half way up, wider at the eave, closer at the top
+
+
 def textured_material(name, look, folder=FAB_DIR, world=False, vertex_channels=True):
     """M_<name>: base colour texture x Color (the tint), normal and roughness if the ficha has them; UV0 in metres
     over repeticion_m (or the world XY with world=True). With vertex_channels, the hut master's channels: soot R,
@@ -666,11 +669,25 @@ def textured_material(name, look, folder=FAB_DIR, world=False, vertex_channels=T
         links.append(mel.connect_material_expressions(pos, "", custom, "P"))
     else:
         uv0 = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1900, 0)
-        custom.set_editor_property("code", "return UV / %.4f;" % look["repeticion_m"])
-        pin = unreal.CustomInput()
-        pin.set_editor_property("input_name", "UV")
-        custom.set_editor_property("inputs", [pin])
+        pins = ["UV"]
+        if look.get("vuelta"):
+            # A cone: UV0.u is angle x radius, so the strands lean more and more towards the seam at the back. UV1.u is
+            # the angle alone (0 in the pieces that are no cone): a whole number of repeats round it, straight down.
+            custom.set_editor_property("code", "return float2(Turn.x > 0.0 ? Turn.x * %d : UV.x / %.4f, UV.y / %.4f);" % (look["vuelta"], look["repeticion_m"], look["repeticion_m"]))
+            pins.append("Turn")
+        else:
+            custom.set_editor_property("code", "return UV / %.4f;" % look["repeticion_m"])
+        inputs = []
+        for pin_name in pins:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", pin_name)
+            inputs.append(pin)
+        custom.set_editor_property("inputs", inputs)
         links.append(mel.connect_material_expressions(uv0, "", custom, "UV"))
+        if look.get("vuelta"):
+            around = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1900, 150)
+            around.set_editor_property("coordinate_index", 1)
+            links.append(mel.connect_material_expressions(around, "", custom, "Turn"))
     custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
     tint = mel.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -1200, -400)
     tint.set_editor_property("parameter_name", "Color")
@@ -812,6 +829,7 @@ def make(kit):
             continue
         if look.get("propia"):
             look["texturas"] = own_thatch(kit)
+            look["vuelta"] = THATCH_ROUND
         material = textured_material("M_Fab_" + slot, look)
         (hut_done if reparent(slot, material, look["tinte"]) else hut_lost).append(slot)
     if hut_lost:

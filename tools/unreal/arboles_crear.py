@@ -139,7 +139,7 @@ def grow(key, lod):
             mesh.tube(path, radii, sides)
             if lod < 2:
                 for k, (x, y, z, out) in enumerate(clumps):
-                    if k % spec["stems"] != stem or k % (2 if lod == 0 else 4) or out < 0.5:
+                    if k % spec["stems"] != stem or k % (1 if lod == 0 else 2) or out < 0.5:
                         continue
                     share = max(0.25, min(0.85, (z - 0.35 * high) / top))
                     at = share * pieces
@@ -161,12 +161,20 @@ def grow(key, lod):
             side = unit(cross(face, (0.0, 0.0, 1.0)))
             rise = cross(side, face)
             half = size * draw.uniform(0.85, 1.15) / 2.0
+            bare = 0
+            if spec["stems"]:
+                # In winter only one card of each clump shows its twigs, a fan outwards from the end of its branch: with
+                # all of them the bare crowns were opaque balls. The whole part of V says so (1: no twigs; -1 in the material, the import turns V over).
+                bare = 0 if card == 0 else 1
+                if card == 0:
+                    rise = unit(((x - middle[0]) / wide, (y - middle[1]) / wide, (z - middle[2]) / high * 0.7 + 0.45))
+                    side = unit(cross(rise, (math.cos(turn), math.sin(turn), 0.3)))
             corners = [add(add((x, y, z), side, a * half), rise, b * half) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             normals = [unit(((c[0] - middle[0]) / wide, (c[1] - middle[1]) / wide, (c[2] - middle[2]) / high * 0.8 + 0.35)) for c in corners]
-            spin = draw.randrange(4)
+            spin = draw.randrange(4) * (1 if bare or not spec["stems"] else 0)
             square = [(0.01, 0.01), (0.99, 0.01), (0.99, 0.99), (0.01, 0.99)]
             # The whole part of U is the tone (0 the inside, 3 the top): the texture repeats, the material reads it.
-            mesh.quad(1, corners, normals, [(square[(s + spin) % 4][0] + tone, square[(s + spin) % 4][1]) for s in range(4)])
+            mesh.quad(1, corners, normals, [(square[(s + spin) % 4][0] + tone, square[(s + spin) % 4][1] + bare) for s in range(4)])
     return mesh
 
 
@@ -262,7 +270,7 @@ def write_leaves(path, size=512):
                     pixels[at + 2] = order
                     pixels[at + 3] = 255
 
-    def twig(x, y, turn, long, thick):
+    def twig(x, y, turn, long, thick, fork=0.06):
         steps = int(long)
         for step in range(steps):
             turn += draw.uniform(-0.05, 0.05)
@@ -272,8 +280,8 @@ def write_leaves(path, size=512):
                 for u in range(int(x - wide), int(x + wide) + 1):
                     if 4 <= u < size - 4 and 4 <= v < size - 4:
                         pixels[(v * size + u) * 4 + 1] = 255
-            if thick > 0.7 and step > 12 and draw.random() < 0.06:
-                twig(x, y, turn + draw.choice((-1, 1)) * draw.uniform(0.45, 0.95), (long - step) * draw.uniform(0.35, 0.75), thick * 0.55)
+            if thick > 0.7 and step > 12 and draw.random() < fork:
+                twig(x, y, turn + draw.choice((-1, 1)) * draw.uniform(0.45, 0.95), (long - step) * draw.uniform(0.35, 0.75), thick * 0.55, fork)
 
     twigs = []
     for k in range(17):
@@ -281,6 +289,12 @@ def write_leaves(path, size=512):
         far = middle * draw.uniform(0.74, 0.96)
         twigs.append((turn, far))
         twig(middle, middle, turn, far, 1.6)
+    # The bare twigs are drawn apart from the leaves: a fan from the middle of the foot, forking (grow() turns it outwards).
+    for k in range(1, len(pixels), 4):
+        pixels[k] = 0
+    for k in range(7):
+        share = (k + 0.5) / 7 * 2.0 - 1.0
+        twig(middle + 10 * share, size - 6, -math.pi / 2 + 0.80 * share + draw.uniform(-0.08, 0.08), size * draw.uniform(0.78, 0.95) * (1.0 - 0.16 * share * share), 2.6, 0.026)
     leaves = []
     for turn, far in twigs:
         for k in range(80):
@@ -477,7 +491,7 @@ return lerp(Ramas * 0.6, colour, saturate(leaf * 2.0)) * tone;"""
     pins["P"] = (expression(leaves, unreal.MaterialExpressionWorldPosition, -900, 480), "")
     pins["Eyes"] = (expression(leaves, unreal.MaterialExpressionCameraPositionWS, -900, 560), "")
     cut = custom(leaves, code + """float chance = frac(sin(dot(floor(UV * 60.0), float2(12.9898, 78.233))) * 43758.5453);
-return max(leaf, step(chance * 0.85 + 0.10, Spray.g)) * step(frac(chance * 7.31) * 0.98 + 0.01, smoothstep(90.0, 230.0, distance(P, Eyes)));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
+return max(leaf, step(chance * 0.85 + 0.10, Spray.g) * step(-0.005, UV.y)) * step(frac(chance * 7.31) * 0.98 + 0.01, smoothstep(90.0, 230.0, distance(P, Eyes)));""", tuple(pins), unreal.CustomMaterialOutputType.CMOT_FLOAT1, -500, 250)
     for name, (node, output) in pins.items():
         connect(node, output, cut, name)
     mel.connect_material_property(cut, "", unreal.MaterialProperty.MP_OPACITY_MASK)

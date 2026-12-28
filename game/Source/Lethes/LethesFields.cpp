@@ -654,7 +654,13 @@ void ALethesFields::Sync(const FGalSimSnapshot& Snapshot)
 				});
 				if (bTaken)
 				{
-					Stretches[Name == TEXT("SM_Linde_Ramas") ? 1 : 0].Add(FTransform(FRotator(0.0, Yaw, 0.0), Place));
+					// One mesh per kind: turned about, taller or lower and a little out of line, so that the
+					// eye does not find it again every two metres. Always the same for the same stretch.
+					FRandomStream Draw(static_cast<int32>(HashCombine(GetTypeHash(FMath::RoundToInt(Place.X)), GetTypeHash(FMath::RoundToInt(Place.Y)))));
+					const double Turned = Yaw + (Draw.FRand() < 0.5 ? 180.0 : 0.0) + Draw.FRandRange(-7.0, 7.0);
+					const FVector Size(Draw.FRandRange(1.0, 1.18), Draw.FRandRange(0.8, 1.35), Draw.FRandRange(0.72, 1.25));
+					Place += FRotator(0.0, Yaw, 0.0).RotateVector(FVector(0.0, Draw.FRandRange(-14.0, 14.0), 0.0));
+					Stretches[Name == TEXT("SM_Linde_Ramas") ? 1 : 0].Add(FTransform(FRotator(0.0, Turned, 0.0), Place, Size));
 				}
 			}
 		}
