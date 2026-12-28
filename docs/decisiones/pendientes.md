@@ -101,7 +101,7 @@ Lo hiperrealista no es que el castro se hunda si no lo tocas. Una sociedad de ve
 - Uxía (de su informe, «Qué falta», punto 1): años malos que de verdad maten si no se prepara la comida, y frío que enferme cuando la leñera está baja, con la consecuencia dicha en el parte con su causa. «Hasta que no esté esto, añadir acciones no va a cambiar la sensación del director.»
 - Antía: _por confirmar_ (qué cuesta medir y calibrar).
 - Iria: _por confirmar_ (si las horquillas de `crisis-demograficas.md` dan una parte alta defendible para la dificultad dura, y el crecimiento de un grupo que funda).
-- Xoán: _por confirmar_ (cómo se ve el frío, el hambre y el año malo en la escena).
+- Xoán (arte, 28-12): **b**. Lo que más se ve en una escena es un daño con causa: el campo ralo del año malo, el humo flojo de la casa sin leña, alguien en cama junto al hogar y el entierro; con la **a** pasan diez años sin nada que enseñar, y la **c** (casas que se caen sin motivo) sería una imagen que miente. Qué haría falta, sobre lo que ya hay (`campos.json`, `ALethesSmoke`, `ALethesSky`, interiores, `M_Lethes_Gente`): 1) campo malo: dos estados más del cereal en `campos.json` (ralo y encamado por la lluvia, espiga parda), **½ semana**; 2) frío: humo por casa según su leña (`hearth_of`) y la leñera con su montón real, escarcha y aliento en las mañanas frías, **1 semana**; 3) en cama: la pose tumbada en el lecho del interior con manta y alguien a `cuidar` al lado, y gente más delgada y encogida en hambre (escala y pose, sin caras nuevas), **1–1,5 semanas**; 4) entierro y duelo: cortejo y gestos de duelo en `gestos.json`, y el sitio del enterramiento **solo cuando Iria confirme el rito** (en el Hierro gallego casi no hay necrópolis: lo que se pinte será reconstrucción y irá en el pie), **1–1,5 semanas**. Total, **unas 4 semanas de arte**, en paralelo con Antía; nada de pago. Prioridad: 2 y 3 (pasan cada invierno), luego 1 y 4.
 
 **74 · ¿Cómo se gana la confianza y el prestigio?**
 - **a)** Como hoy, pero más barato insistir: la confianza sigue subiendo sola hasta 60 (P1348) y el castigo por insistir baja a la mitad. *Pro:* poco trabajo. *Contra:* no jugar sigue ganando; `imponer` sigue fuera de alcance.
@@ -111,7 +111,7 @@ Lo hiperrealista no es que el castro se hunda si no lo tocas. Una sociedad de ve
 - Uxía (de su informe, «Qué falta», punto 4): quitar la subida pasiva o ponerle un techo bajo; que una propuesta que sale bien devuelva lo que costó insistir; y que el prestigio compre algo antes de «Mandas».
 - Antía: _por confirmar_.
 - Iria: _por confirmar_ (si «tenías razón» encaja en cómo se ganaba autoridad en una comunidad de casas).
-- Xoán: _por confirmar_.
+- Xoán (arte, 28-12): **b**. Desde la imagen, la confianza ganada por resultados se puede enseñar (la vaca que vuelve al cercado, la reserva que se abre en el año malo, la casa que te saluda o te da la espalda en la asamblea); la que sube sola no tiene nada que pintar. Coste de arte pequeño: gestos de acuerdo y rechazo en la asamblea y en la puerta de la casa (`gestos.json`) y el rótulo de «tenías razón» en la interfaz con Roi, **½ semana**. Sin prisa: depende de la 73 b, que es la que da resultados que ver.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
