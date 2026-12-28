@@ -35,7 +35,7 @@ namespace LethesCardLayout
 	constexpr float CardRight = 30.0f;
 	constexpr float CardTop = 120.0f;
 	constexpr float CardMaxHeight = 836.0f - CardTop;
-	constexpr float Shadow = 8.0f;
+	constexpr float Shadow = 16.0f; // 8 in the kit: Slate draws the margins of a box at the pixels of its PNG, which is double
 	constexpr float ButtonGap = 10.0f;
 	constexpr float ButtonHeight = 84.0f;
 	constexpr float WhyMaxHeight = 260.0f;
@@ -460,13 +460,13 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			UImage* Ring = Tree.ConstructWidget<UImage>(UImage::StaticClass());
 			Ring->SetBrush(LethesUi::Brush(TEXT("resalta_aro")));
 			Ring->SetVisibility(ESlateVisibility::HitTestInvisible);
-			// On a canvas, because an overlay does not draw a child larger than itself. The line of the piece is 16 inside
-			// its edge (its glow): 26 leaves it 10 outside the buttons, within the frame.
+			// On a canvas, because an overlay does not draw a child larger than itself. The line of the piece is 32 inside
+			// its edge (its glow, at double as the frame): 40 leaves it 8 outside the buttons, within the frame.
 			UCanvasPanel* Around = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass());
 			Around->SetVisibility(ESlateVisibility::HitTestInvisible);
 			UCanvasPanelSlot* RingSlot = Around->AddChildToCanvas(Ring);
 			RingSlot->SetAnchors(FAnchors(0.0f, 0.0f, 1.0f, 1.0f));
-			RingSlot->SetOffsets(FMargin(-26.0f));
+			RingSlot->SetOffsets(FMargin(-40.0f));
 			UOverlaySlot* AroundSlot = Lit->AddChildToOverlay(Around);
 			AroundSlot->SetHorizontalAlignment(HAlign_Fill);
 			AroundSlot->SetVerticalAlignment(VAlign_Fill);
@@ -523,7 +523,7 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			Well->SetBrush(LethesUi::Brush(TEXT("porque_fondo")));
 			Well->SetPadding(FMargin(14.0f));
 			UScrollBox* Scroll = Tree.ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
-			Scroll->SetScrollbarThickness(FVector2D(5.0, 5.0)); // PC: comprobar firma (UScrollBox::SetScrollbarThickness)
+			Scroll->SetScrollbarThickness(FVector2D(5.0, 5.0));
 			UVerticalBox* Lines = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 			TArray<FString> Said;
 			Card.Why.ParseIntoArrayLines(Said, false);
@@ -554,7 +554,6 @@ UWidget* ULethesCardWidget::MakeOption(const FGalSimCard& Card, int32 Index, flo
 	if (Option.bDefault && Option.bPossible)
 	{
 		// FButtonStyle has no fifth state: «lo que harán» is this button's normal brush (tarjetas-unreal.md 3.1).
-		// PC: comprobar firma (UButton::GetStyle returns const FButtonStyle& in 5.x; WidgetStyle is deprecated).
 		FButtonStyle Style = Button->GetStyle();
 		Style.SetNormal(LethesUi::Brush(TEXT("boton_opcion_haran")));
 		Button->SetStyle(Style);

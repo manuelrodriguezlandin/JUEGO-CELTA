@@ -69,7 +69,7 @@ void ULethesSitesWidget::NativeOnInitialized()
 
 	UVerticalBox* Body = nullptr;
 	UVerticalBox* Footer = nullptr;
-	LethesUi::GlassPanel(*WidgetTree, *Root, false, CardWidth, MaxHeight, Top, Body, Footer);
+	CardPanel = LethesUi::GlassPanel(*WidgetTree, *Root, false, CardWidth, MaxHeight, Top, Body, Footer);
 	CardBody = Body;
 	// Always in sight, whatever the length of the card.
 	AddV(*Footer, LethesUi::Band(*WidgetTree), 6.0f);
@@ -297,6 +297,14 @@ void ULethesSitesWidget::BuildWords(const FGalSimSnapshot& Snapshot, int32 House
 	}
 }
 
+void ULethesSitesWidget::ShowWordsOnly(bool bWordsOnly)
+{
+	bOnlyWords = bWordsOnly;
+	CardPanel->SetVisibility(bOnlyWords ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
+	SheetPanel->SetVisibility(ESlateVisibility::Collapsed);
+	ShownSheet = -1;
+}
+
 void ULethesSitesWidget::Refresh(const FGalSimSnapshotPtr& Snapshot, int32 House, int32 HoverSite, const ALethesSites& Sites)
 {
 	if (!Snapshot.IsValid())
@@ -326,7 +334,7 @@ void ULethesSitesWidget::Refresh(const FGalSimSnapshotPtr& Snapshot, int32 House
 			Word.Where->SetZOrder(Word.Site == HoverSite ? 2 : 1);
 		}
 	}
-	if (HoverSite != ShownSheet)
+	if (!bOnlyWords && HoverSite != ShownSheet)
 	{
 		ShownSheet = HoverSite;
 		SheetBody->ClearChildren();

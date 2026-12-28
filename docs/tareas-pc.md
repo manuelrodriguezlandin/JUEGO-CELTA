@@ -1350,7 +1350,7 @@ Hay que **compilar el editor** (`primera.ps1` lo hace): cambian `LethesPerson.h/
 
 **Para Antía:** `ALethesPerson::Dress` y su paleta pasan de `LethesPerson.cpp` a `LethesPersonClothes.cpp`, sin cambiar lo que pintan cuando no hay ropa importada. Dos componentes nuevos (`Under`, `Over`) colgados de `Mesh`, con `bUseBoundsFromLeaderPoseComponent`; `SetFade` los funde también, y `SetHousehold` (lo llama la escena con `Person.Household` al nacer el actor y cada día) vuelve a vestir si cambia la casa. Las firmas por comprobar van con «PC: comprobar firma».
 
-### 3.38 ⏳ Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
+### 3.38 ✅ (en el portátil, 28-12) Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
 
 **Qué es:** cada decisión del día sale como una **tarjeta** a la derecha (título, lo que pasa, fichas, de 2 a 4 botones con su verbo y lo que traerá, «lo que harán», «Si no decides» y «¿Por qué?» plegado), las que esperan como **pestañas** a su izquierda y **«Lo que toca»** arriba a la izquierda, con «Cómo». Las palabras son del núcleo (las mismas que imprime `galsim_texto`); cada botón llama a `galsim_game_choose`, que da la orden del texto: **en Unreal no se escribe ninguna orden**. Mientras haya una tarjeta que para el tiempo, **el reloj espera** (también en «hasta el próximo aviso»); con `-SinParar`, `-Recorrido`, `-Seguir`, `-Velocidad` o `-SinVentana`, no. Medidas, piezas y colores: `docs/arte/tarjetas-unreal.md` (Xoán).
 
@@ -1388,7 +1388,11 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
   - «DóNDE», «CABAñA»: `FString::ToUpper` no toca las letras con tilde (`LethesUi::Upper`, en toda la interfaz);
   - el texto rozaba el marco y «parado» se cortaba: la sombra de la pieza va por fuera de los 560;
   - el aro de «Cómo» salía por dentro de los botones;
-  - las líneas del «¿Por qué?» venían partidas a 100 letras, como en la consola.
+  - las líneas del «¿Por qué?» venían partidas a 100 letras, como en la consola;
+  - al elegir casa por casa no se sabía qué sitio era cada uno: las estacas no se distinguen entre los armazones. Vuelven los rótulos de la pantalla antigua («11 agua», «5 Casa de Reburrus»), y la cámara mira hacia el otro lado para que la tarjeta no tape los sitios buenos.
+- **Capturas:** `docs/capturas/unreal/tarjetas-dia0-portatil.jpg`, `tarjetas-porque-portatil.jpg` y `tarjetas-elegir-sitio-portatil.jpg`.
+- **Para Xoán y Antía, las piezas de 9 cortes salen al doble en Unreal.** Slate dibuja los márgenes con el tamaño del PNG (que es ×2), no con el `ImageSize` del pincel (`ElementBatcher.cpp`). En la tarjeta está compensado (`Shadow` = 16 y el aro, 40). En lo demás del kit las esquinas y las sombras también salen al doble que en las láminas: o se exportan esas piezas a ×1, o se dan por buenas.
+- **Para Antía y Roi, del texto de las tarjetas:** (a) «Junto al agua» lleva debajo «bueno · llano» en la de Reburrus; (b) «El sitio 7» no le dice nada a quien juega, aunque en el suelo ya se ve su número; (c) quedaría mejor si, con el ratón sobre un botón, se encendiera su sitio en el suelo: la tarjeta tendría que decir el número de sitio de cada botón.
 - **Para probarlo sin nadie:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 60 -Recorrido "inicio+tarjeta:porque+tarjeta:como+tarjeta:2"`. `-Parar` deja que las tarjetas paren el tiempo también en un recorrido; `tarjeta:porque`, `tarjeta:como`, `tarjeta:siguiente` y `tarjeta:<n.º del botón>` pulsan lo mismo que el ratón.
 
 **Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
