@@ -61,7 +61,7 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **La Crónica (§3.43):** como la maqueta; se despliega, filtra y lleva al sitio. Arreglado: «Ir allí» salía apagado en un robo si ese día solo se contaba la persecución; ahora la casa robada siempre va en su historia (`join_stories`).
 - **Coste:** 21,3 ms de media por fotograma y 22,0 de p95 con la cámara de arranque.
 - **Provisional, para Roi e Iria:** los días de asamblea y los que algo pasa de casa a casa, la luz del atardecer dura casi toda la velada (`GalSimCastroShow::SkyShare`; el reloj no cambia).
-- **Para Antía:** la fecha y el tiempo de la cabecera se meten bajo «Despensa» cuando llueve («Orballo por la tarde, en la…»). Y en la Crónica, con «Vecinos», queda el título «Día a día» sin nada debajo.
+- ✅ **Dos retoques de pantalla:** el tiempo de la cabecera ya no se mete bajo «Despensa» cuando llueve (dice «Llueve», y la frase entera al pasar el ratón), y con «Vecinos» no queda el título «Día a día» vacío.
 - **Pasos nuevos de `-Recorrido`:** `corro:<m>`, `carga:<m>` (el cesto lleno) o `carga:<m>:haz`, y `gesto:<m>:<gesto>`. Importar los gestos va aparte: `cabanas.ps1 -Solo Gestos` (junto a otros no los hace).
 
 **28-12-2026, última hora de la tarde (sesión del portátil): el monte ya cambia en la escena.** Era el punto 3 de «Lo peor que queda» de `docs/qa/unreal-jugar.md`. Detalle y órdenes en §3.40; lámina: `docs/capturas/unreal/monte-quema-portatil.jpg`.

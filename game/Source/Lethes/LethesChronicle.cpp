@@ -579,18 +579,12 @@ void FLethesChronicle::Build(UWidgetTree& Tree, UVerticalBox& Body, const FLethe
 		}
 		LethesUi::AddV(Body, MakeImportant(Tree, Entry, View), 8.0f);
 	}
-	if (bTop)
-	{
-		LethesUi::AddV(Body, LethesUi::Band(Tree), 10.0f);
-	}
-
 	// «Dia a dia»: the rest by the day it tells of (the newest first), the day said once.
 	UHorizontalBox* Head = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	LethesUi::AddH(*Head, LethesUi::Text(Tree, LethesUi::LabelString(TEXT("cronica_dia_a_dia")), EFont::Title, 12.5f,
 		TEXT("ocre"), false, 120), 0.0f, true);
 	LethesUi::AddH(*Head, LethesUi::Icon(Tree, TEXT("ic_tarea"), 15.0f, TEXT("ambar")), 5.0f);
 	LethesUi::AddH(*Head, LethesUi::Text(Tree, LethesUi::LabelString(TEXT("cronica_tuyo")), EFont::Body, 13.0f, TEXT("ambar"), false));
-	LethesUi::AddV(Body, Head, 8.0f);
 	TArray<const FLethesChronicleEntry*> Days;
 	for (const FLethesChronicleEntry& Entry : Entries)
 	{
@@ -603,6 +597,14 @@ void FLethesChronicle::Build(UWidgetTree& Tree, UVerticalBox& Body, const FLethe
 	{
 		return A.Line.LastDay != B.Line.LastDay ? A.Line.LastDay > B.Line.LastDay : A.Order > B.Order;
 	});
+	if (Days.Num() > 0)
+	{
+		if (bTop)
+		{
+			LethesUi::AddV(Body, LethesUi::Band(Tree), 10.0f);
+		}
+		LethesUi::AddV(Body, Head, 8.0f);
+	}
 	FString LastDay;
 	for (const FLethesChronicleEntry* Entry : Days)
 	{

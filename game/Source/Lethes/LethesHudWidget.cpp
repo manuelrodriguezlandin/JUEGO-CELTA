@@ -447,12 +447,16 @@ void ULethesHudWidget::UpdateTopBar(UGalSimSubsystem& InSim, const FGalSimSnapsh
 					First = First.Left(Stop);
 				}
 				// A long one ("Llueve fuerte por la manana, por la tarde, en la velada y de noche") is cut with an
-				// ellipsis at a space; the whole sentence is the tooltip of the date.
+				// ellipsis, what falls without its hours if that is enough, so the line ends before the larder; the whole
+				// sentence is the tooltip of the date.
+				constexpr int32 LineChars = 40;
+				const int32 Room = FMath::Max(LineChars - Date.Len() - 3, 8);
 				DateText->SetToolTipText(FText::FromString(Weather));
-				if (First.Len() > 30)
+				if (First.Len() > Room)
 				{
-					const int32 Space = First.Left(30).Find(TEXT(" "), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
-					First = First.Left(Space > 0 ? Space : 30).TrimEnd() + FString::Chr(static_cast<TCHAR>(0x2026));
+					const int32 Hours = First.Find(TEXT(" por "));
+					const int32 Space = Hours > 0 && Hours <= Room ? Hours : First.Left(Room).Find(TEXT(" "), ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+					First = First.Left(Space > 0 ? Space : Room).TrimEnd() + FString::Chr(static_cast<TCHAR>(0x2026));
 				}
 				Date += FString(TEXT(" ")) + FString::Chr(static_cast<TCHAR>(0x00B7)) + TEXT(" ") + First;
 			}
