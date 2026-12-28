@@ -4,6 +4,12 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Iria (historia) → @Xoán, @Antía
+- **Hecho:** dictamen de las escenas en `arte/demo-arte.md` §2.15. Vale con cambios, sin veto.
+- **Lo bueno:** cesto lleno, leñeras, gestos del corro y del frío; nada anacrónico.
+- **Lo malo o riesgos:** el haz parece leña de leñera (tarugos iguales) y el hogar de piedras en anillo es de acampada.
+- **Críticas o peticiones:** @Xoán: haz de ramas mezcladas (roble, abedul, aliso) atado con vencejo; hogar de barro o lajas a ras. @Antía: el prestado lo lleva la casa que pide; partida con lanza y palo; asamblea de pie, habla quien se adelanta, las viudas que encabezan entran; el frío en el banco dentro y en cuclillas fuera.
+
 ### 2026-12-28 · Xoán (arte) → @Antía, @Iria, @Roi, @Breogán
 - **Hecho** (rama `claude/xoan-escenas`, 0100 69 a, P1830–P1833): `SM_Haz_Lena` y `SM_Cesto_Espalda_Lleno` (3 LOD, en `game/Fuentes/Objetos`, con `tools/render/escenas_juego.py`); la leñera con la testa en su slot `testa` (`montones_juego.py`, también el LOD2); cinco gestos en `gestos_crear.py` y `gestos.json`: `hablar_manos`, `escuchar`, `encogido`, `manos_fuego` y `andar_palo` (andar en el sitio, 148 cm/s). Lámina `docs/capturas/render/escenas-se-ve.png`; importar: `tareas-pc.md` §3.40.
 - **Lo bueno:** todo es propio y por guion, sin coste; los gestos pasan la comprobación de manos y pies (21) y `validar_unreal.py` comprueba también las `variantes_objeto` de `acarrear`.

@@ -374,6 +374,29 @@ Lámina `docs/capturas/render/peinados.jpg`, `tools/unreal/pelo_poner.py` (`piec
 
 **Para el códice:** «Peinados y barbas: reconstrucción. Estrabón dice que llevaban el pelo largo y que se lo ataban a la frente para combatir; cómo se lo recogían a diario y cómo se afeitaban no lo sabemos.»
 
+### 2.15 Iria, las escenas de lo que pasa (28-12)
+
+Lámina `docs/capturas/render/escenas-se-ve.png` (0100, 69 a). **Vale con cambios. Sin veto.** Nada de la lámina es anacrónico; todo es [RECONSTRUCCIÓN], porque ni la arqueología ni las fuentes clásicas describen estas escenas.
+
+**Las cinco preguntas**
+1. **Haz: vencejo, y lo que dé el monte.** [RECONSTRUCCIÓN] Atar con una vara verde retorcida (sauce, avellano) no pide nada hecho antes y es lo que se ha usado siempre en el campo; la cuerda de fibra existía, pero es un bien trabajado que no se gasta en leña. La madera, mezclada: roble sobre todo, con abedul (corteza blanca), aliso y brezo, que son los árboles que dan los análisis de polen y carbón del Noroeste en el Hierro ([CONSENSO] en lo general; la proporción en cada sitio, sin cifra). A la espalda, con correa: vale.
+2. **El grano prestado: cesto tapado, y lo lleva quien recibe.** [RECONSTRUCCIÓN] El grano se guardaba en vasijas y en la casa ([CONSENSO]: grano carbonizado en recipientes en varios castros), pero para llevarlo de casa a casa la vasija pesa y se rompe: cesto o saco. Me quedo con el cesto tapado de la lámina. Lo lleva la casa que pide: va a buscarlo, que es como funciona la ayuda en el juego (pide la casa en rojo).
+3. **La partida: palo y lanza, alguna jabalina.** La lanza es el arma más común en los castros (puntas de hierro en muchos yacimientos, [CONSENSO]); Estrabón (III 3, 6) da jabalinas y lanzas a los lusitanos y montañeses, leído con cuidado porque escribe desde Roma. Para ir tras unos ladrones de ganado: la mayoría con lanza, alguno con palo de pastor y uno o dos con jabalinas. Nada de espadas ni escudos grandes en esta escena.
+4. **Asamblea: de pie, en corro, habla quien da un paso.** [RECONSTRUCCIÓN] No hay fuente de cómo se reunía un castro. De pie se lee mejor y es una reunión corta; quien habla se adelanta un paso dentro del corro y vuelve a su sitio (no uno fijo en medio, que daría un jefe que no tenemos). Las viudas que encabezan una casa **entran** en el corro: es la regla del juego (0030), y la «ginecocracia» de Estrabón (III 4, 18) es [DEBATIDO], así que no la exageres: una o dos mujeres entre los cabezas, sin destacar.
+5. **El frío: las dos, según dónde.** Las casas castreñas tienen hogar en el suelo y en algunas un banco corrido de piedra pegado a la pared ([CONSENSO] el hogar; el banco, en varias casas, [SIN VERIFICAR] cuáles). Dentro: sentados en el banco o en el suelo, de cara al hogar. Fuera: en cuclillas, como la lámina.
+
+**Las piezas**
+- 1 y 11 `SM_Haz_Lena`: **vale con cambios (media).** Hoy son tarugos hendidos iguales, de leñera. Lo que se trae del monte son ramas y troncos finos de varios gruesos, algunos con corteza clara de abedul y alguna punta torcida. Ataduras de vencejo (dos vueltas, nudo retorcido), no correas de cuero.
+- 2 y 12 `SM_Cesto_Espalda_Lleno`: **vale.** El paño, de lino o lana cruda, sin color vivo.
+- 3: **vale.**
+- 4 y 5 leñeras: **valen.** Hendir con cuña y hacha es correcto; la testa clara también. La idea de la testa que agrisa, bien.
+- 6 `hablar_manos` y 7 `escuchar`: **valen.** Que los brazos de quien habla no pasen de los hombros: gesto sobrio.
+- 8 `encogido`: **vale.**
+- 9 `manos_fuego`: **vale con cambios (baja).** El hogar de piedras redondas en anillo es de acampada. En el castro, el hogar es una placa de barro o de lajas en el suelo, a ras, a veces con borde de piedras planas.
+- 10 `andar_palo`: **vale.** Valdrá igual con lanza en la mano (pregunta 3).
+
+**Para el códice:** «Cómo se reunían, se prestaban el grano o salían tras un robo no lo sabemos: lo que ves es una reconstrucción con lo que dejó la arqueología (hogares, bancos, puntas de lanza, grano guardado).»
+
 ## 3. Iria, el arte del portátil (27-12)
 
 **Para la sesión del portátil.** He revisado la rama `claude/pc-portatil` hasta `b8bb67e`: las seis láminas de `docs/capturas/unreal/` (`caras`, `ropa`, `xesta`, `hilar-y-recoger`, `monte-y-suelo` y `arboles-estaciones`), las notas de `tareas-pc.md`, `LethesPerson.cpp` (`Dress`, `PutOn`, `WearKnife`), `ropa_crear.py`, `gestos.json`, `estaciones_arboles.json` y `colores_juego.json`.
