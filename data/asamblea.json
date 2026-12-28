@@ -259,7 +259,7 @@
       ],
       "opciones": [
         {"id": "a", "texto": "Un regalo para un vecino", "parametros": [1, 0, 0], "rebaja": null, "esfuerzo": 0.1, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
-        {"id": "b", "texto": "Convidar a un vecino después de la siega, para atarnos con ellos", "parametros": [2, 0, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
+        {"id": "b", "texto": "Convidar a un vecino después de la siega, para acercarnos a ellos", "parametros": [2, 0, 0], "rebaja": null, "esfuerzo": 0.3, "riesgo": 0, "reparto": 0.6, "necesidad": {"poca_comida": -0.5}},
         {"id": "c", "texto": "No dar nada fuera", "parametros": null, "por_defecto": true}
       ],
       "certeza": "equilibrio",

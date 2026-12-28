@@ -20,6 +20,7 @@
 #include "galsim/arrivals.hpp"
 #include "galsim/assembly.hpp"
 #include "galsim/c_game.h"
+#include "galsim/card_data.hpp"
 #include "galsim/death_causes.hpp"
 #include "galsim/calendar.hpp"
 #include "galsim/demography.hpp"
@@ -2234,7 +2235,7 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
     const std::string files[] = {"demografia.json", "nombres.json", "economia.json", "cultivos.json",
                                  "ganado.json", "calendario.json", "silvestres.json",
                                  "yacimientos.json", "ganado_ciclo.json", "actividades.json",
-                                 "asamblea.json", "causas_muerte.json", "comida.json", "clima.json",
+                                 "asamblea.json", "causas_muerte.json", "tarjetas.json", "comida.json", "clima.json",
                                  "habilidades.json", "construccion.json", "necesidades.json", "vida.json", "zonas.json", "charla.json",
                                  "mando.json", "vecinos.json", "conflictos.json", "guerra.json", "monte.json",
                                  "despensa.json", "llegadas.json"};
@@ -2302,6 +2303,9 @@ TEST_CASE("Corrupt data files are rejected or loaded without crashing") {
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "causas_muerte.json") {
                 const DeathCauseLoadResult r = death_causes_from_json(doc);
+                if (!r) CHECK_FALSE(r.error.empty());
+            } else if (file == "tarjetas.json") {  // ADR 0099
+                const CardDataLoadResult r = card_data_from_json(doc);
                 if (!r) CHECK_FALSE(r.error.empty());
             } else if (file == "comida.json" || file == "clima.json") {
                 const FoodLoadResult r = food_from_json(file == "comida.json" ? doc : *food_doc.value,

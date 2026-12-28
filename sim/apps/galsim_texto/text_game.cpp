@@ -4037,6 +4037,8 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     }
     if (command == "ayuda" || command == "?") {
         out << "Qué puedes hacer:\n"
+               "  tarjetas       lo que hay que decidir ahora, una tarjeta cada vez; «1», «2»… eligen en la abierta y\n"
+               "                 «porque» da su texto entero (ADR 0099)\n"
                "  seguir         avanza hasta la siguiente parada: la víspera de la próxima asamblea («estacion» es lo mismo);\n"
                "                 frena antes si el fuego de una quema se escapa, la víspera de una quema de lo común con viento\n"
                "                 o la noche de un robo\n"

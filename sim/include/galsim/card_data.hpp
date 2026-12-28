@@ -24,28 +24,28 @@ namespace galsim {
 // The phrases, by fixed index (only add at the end; the ids in kCardPhraseIds).
 namespace card_phrase {
 enum : std::uint8_t {
-    kHint,             // the line under the queue in galsim_texto
-    kQueue,            // «Esperan: {lista}.»
-    kQueueMore,        // «y {n} más»
-    kTodo,             // «LO QUE TOCA»
-    kTodoFood,         // «Comida: a los de {casa} no les llega»
-    kTodoRoof,         // «Techo: {hechas} de {casas} casas, {plazo}»
+    kHint,
+    kQueue,
+    kQueueMore,
+    kTodo,
+    kTodoFood,
+    kTodoRoof,
     kTodoAssemblyTomorrow,
-    kTodoAssemblyDay,  // «Asamblea: el {dia}»
-    kTodoThings,       // «{n} cosas por decidir»
-    kStops,            // «para el tiempo»
-    kRuns,             // «el tiempo corre»
-    kIfNot,            // «Si no decides:»
-    kDefault,          // «lo que harán»
-    kWhy,              // «¿Por qué?»
-    kCannot,           // «no se puede»
-    kGone,             // a key no longer on the queue
-    kNone,             // nothing to decide
-    kLeft,             // the default chosen: as they would do without you
+    kTodoAssemblyDay,
+    kTodoThings,
+    kStops,
+    kRuns,
+    kIfNot,
+    kDefault,
+    kWhy,
+    kCannot,
+    kGone,
+    kNone,
+    kLeft,
     kSitesTitle,
     kSitesSituation,
-    kSitesDispute,     // «{N} quieren {sitio} y solo cabe una.»
-    kSitesHouses,
+    kSitesDispute,
+    kSitesNoDispute,
     kSitesFree,
     kSitesBegun,
     kSitesLet,
@@ -53,57 +53,143 @@ enum : std::uint8_t {
     kSitesMe,
     kSitesMeThen,
     kSitesIfNot,
-    kSiteTitle,        // «La cabaña de {casa}»
-    kSiteSituation,    // «Prefieren {sitio}.»
-    kSiteDispute,      // «Lo quieren {n} casas.»
-    kSiteDisplaces,    // «Allí tiene empezada la suya la casa de {casa}.»
-    kSitePeople,       // «{n} en casa»
-    kSiteChildren,     // «{n} criaturas»
-    kSiteChild,        // «una criatura»
+    kSiteTitle,
+    kSiteSituation,
+    kSiteSituationOne,
+    kSiteWanted,
+    kSiteWantedOne,
+    kSiteDisplaces,
+    kSitePeople,
+    kSiteChildren,
+    kSiteChild,
     kSiteLet,
     kSiteLetThen,
     kSiteIfNot,
-    kSiteFlat,         // the buttons of a site, by its name (Uxía, point 4)
+    kSiteFlat,
     kSiteShelter,
     kSiteWater,
     kSiteStone,
-    kSiteNumber,       // «El sitio {n}»
+    kSiteNumber,
     kSiteOld,
     kGoalTitle,
-    kGoalSituation,    // «Cumplida: +{prestigio} de prestigio y +{confianza} de confianza en cada casa.»
-    kGoalUntil,        // «hasta el {dia}»
+    kGoalSituation,
+    kGoalSituationShort,
+    kGoalPrestige,
+    kGoalTrust,
     kGoalLater,
     kGoalLaterThen,
-    kGoalIfNot,        // «sin meta este año; puedes elegirla hasta el {dia}.»
-    kGoalRoof,         // the verbs of the seven goals, in goal_code order
+    kGoalIfNot,
+    kGoalRoof,
     kGoalHarvest,
     kGoalWood,
     kGoalPeace,
     kGoalBadYear,
     kGoalHerd,
     kGoalKnow,
-    kProposalVoters,   // «votan {n} casas»
-    kProposalTomorrow, // «asamblea mañana»
-    kProposalFull,     // «ya llevas {n} propuestas»
-    kOption,           // a number that is not an option: «Elige del 1 al {n}.»
+    kGoalRoofThen,
+    kGoalHarvestThen,
+    kGoalWoodThen,
+    kGoalPeaceThen,
+    kGoalBadYearThen,
+    kGoalHerdThen,
+    kGoalKnowThen,
+    kAssemblyTitle,
+    kAssemblySituation,
+    kAssemblyProposals,
+    kAssemblyConcord,
+    kAssemblySee,
+    kAssemblySeeThen,
+    kAssemblyNone,
+    kAssemblyNoneThen,
+    kAssemblyIfNot,
+    kProposalFull,
+    kOption,
     kCount
 };
 }  // namespace card_phrase
 
 inline constexpr std::array<std::string_view, card_phrase::kCount> kCardPhraseIds = {
-    "pista",           "cola",              "cola_mas",         "toca",             "toca_comida",
-    "toca_techo",      "toca_asamblea_manana", "toca_asamblea_dia", "toca_cosas",    "para",
-    "corre",           "si_no",             "haran",            "porque",           "no_se_puede",
-    "ya_no",           "nada",              "dejado",           "sitios_titulo",    "sitios_situacion",
-    "sitios_disputa",  "sitios_casas",      "sitios_libres",    "sitios_empezadas", "sitios_dejar",
-    "sitios_dejar_que", "sitios_yo",        "sitios_yo_que",    "sitios_si_no",     "sitio_titulo",
-    "sitio_situacion", "sitio_disputa",     "sitio_desplaza",   "sitio_gente",      "sitio_criaturas",
-    "sitio_criatura",  "sitio_dejar",       "sitio_dejar_que",  "sitio_si_no",      "sitio_llano",
-    "sitio_abrigo",    "sitio_agua",        "sitio_piedra",     "sitio_numero",     "sitio_vieja",
-    "meta_titulo",     "meta_situacion",    "meta_plazo",       "meta_tarde",       "meta_tarde_que",
-    "meta_si_no",      "meta_techo",        "meta_siega",       "meta_lena",        "meta_paz",
-    "meta_ano_malo",   "meta_ganado",       "meta_saber",       "propuesta_casas",  "propuesta_manana",
-    "propuesta_llenas", "opcion"};
+    "pista",
+    "cola",
+    "cola_mas",
+    "toca",
+    "toca_comida",
+    "toca_techo",
+    "toca_asamblea_manana",
+    "toca_asamblea_dia",
+    "toca_cosas",
+    "para",
+    "corre",
+    "si_no",
+    "haran",
+    "porque",
+    "no_se_puede",
+    "ya_no",
+    "nada",
+    "dejado",
+    "sitios_titulo",
+    "sitios_situacion",
+    "sitios_disputa",
+    "sitios_sin_disputa",
+    "sitios_libres",
+    "sitios_empezadas",
+    "sitios_dejar",
+    "sitios_dejar_que",
+    "sitios_yo",
+    "sitios_yo_que",
+    "sitios_si_no",
+    "sitio_titulo",
+    "sitio_situacion",
+    "sitio_situacion_uno",
+    "sitio_disputa",
+    "sitio_disputa_una",
+    "sitio_desplaza",
+    "sitio_gente",
+    "sitio_criaturas",
+    "sitio_criatura",
+    "sitio_dejar",
+    "sitio_dejar_que",
+    "sitio_si_no",
+    "sitio_llano",
+    "sitio_abrigo",
+    "sitio_agua",
+    "sitio_piedra",
+    "sitio_numero",
+    "sitio_vieja",
+    "meta_titulo",
+    "meta_situacion",
+    "meta_situacion_corta",
+    "meta_prestigio",
+    "meta_confianza",
+    "meta_tarde",
+    "meta_tarde_que",
+    "meta_si_no",
+    "meta_techo",
+    "meta_siega",
+    "meta_lena",
+    "meta_paz",
+    "meta_ano_malo",
+    "meta_ganado",
+    "meta_saber",
+    "meta_techo_que",
+    "meta_siega_que",
+    "meta_lena_que",
+    "meta_paz_que",
+    "meta_ano_malo_que",
+    "meta_ganado_que",
+    "meta_saber_que",
+    "asamblea_titulo",
+    "asamblea_situacion",
+    "asamblea_propuestas",
+    "asamblea_concordia",
+    "asamblea_ver",
+    "asamblea_ver_que",
+    "asamblea_nada",
+    "asamblea_nada_que",
+    "asamblea_si_no",
+    "propuesta_llenas",
+    "opcion",
+};
 
 struct CardProposalOption {
     std::string id;    // the option's id in asamblea.json («a», «b1»)

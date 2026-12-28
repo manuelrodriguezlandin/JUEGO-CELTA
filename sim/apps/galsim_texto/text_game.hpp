@@ -145,6 +145,7 @@ inline constexpr std::uint8_t kSites = 1;      // the huts to place (P1480)
 inline constexpr std::uint8_t kSiteHouse = 2;  // the hut of one house (subject: the house)
 inline constexpr std::uint8_t kGoal = 3;       // the goal of the year (P1349)
 inline constexpr std::uint8_t kProposal = 4;   // a proposal for tomorrow's assembly (subject: its kind)
+inline constexpr std::uint8_t kAssembly = 5;   // tomorrow's assembly, that opens its proposals (subject: how many)
 }  // namespace card_source
 namespace card_icon {
 inline constexpr std::uint8_t kNone = 0;

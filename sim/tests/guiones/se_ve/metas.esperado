@@ -1,5 +1,6 @@
 P1349 (calidad-0082.md §16.2): «Meta del año: …» in the header, the question of the spring assembly with three goals and «ninguna», and its line when it is judged.
-opciones: --seed 42
+ADR 0099: el día 0 de este caso es el parte entero de antes de las tarjetas (con ellas, detrás de «porque» y «parte»).
+opciones: --seed 42 --sin-tarjetas
 + META DEL AÑO · elige una, o ninguna
 +       1) techo para todas las casas · 0 de 9 casas bajo techo, hasta el 1 de noviembre
 +       ninguna) sin meta este año

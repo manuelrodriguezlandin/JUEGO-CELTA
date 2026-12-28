@@ -178,6 +178,8 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
             }
             c.situation += " " + fill(card_phrase(card_phrase::kSitesDispute),
                                       {{"N", capital(number_word(d.houses))}, {"sitio", card_site_name(card, some, d.site, false)}});
+        } else {
+            c.situation += " " + card_phrase(card_phrase::kSitesNoDispute);  // T1.1b
         }
         std::size_t free = 0;
         std::size_t begun = 0;
@@ -186,7 +188,6 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
             const ConstructionSystem::Work* w = construction_->find(l.work);
             begun += w != nullptr && ConstructionSystem::begun(*w) ? 1U : 0U;
         }
-        c.chips.push_back({card_icon::kPeople, fill(card_phrase(card_phrase::kSitesHouses), {{"n", std::to_string(open)}})});
         c.chips.push_back({card_icon::kSite, fill(card_phrase(card_phrase::kSitesFree), {{"n", std::to_string(free)}})});
         if (begun > 0) c.chips.push_back({card_icon::kHut, fill(card_phrase(card_phrase::kSitesBegun), {{"n", std::to_string(begun)}})});
         CardOption let;
@@ -213,19 +214,26 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
         c.type = card_type::kMap;
         c.stops = true;
         c.subject = line.house;
+        const auto house_words = [&](PersonId house) {
+            const PersonId h = house_head(house);
+            return "la casa de " + unique_name(h != kNobody ? h : house);
+        };
+        // T1.2 counts {casa} as three words; «la casa de Vecius» is four and the title would pass five:
+        // the one who heads it, as `sitios <casa>` names the house.
         const PersonId head = house_head(line.house);
         c.title = fill(card_phrase(card_phrase::kSiteTitle), {{"casa", unique_name(head != kNobody ? head : line.house)}});
-        if (line.next != solar_code::kNoSite) {
-            c.situation = fill(card_phrase(card_phrase::kSiteSituation), {{"sitio", card_site_name(card, line.house, line.next, false)}});
-            const auto wanting = std::count_if(card.begin(), card.end(), [&](const SiteCardLine& l) {
-                return l.chosen == solar_code::kNoSite && l.next == line.next;
-            });
-            if (wanting >= 2) c.situation += " " + fill(card_phrase(card_phrase::kSiteDispute), {{"n", number_word(wanting)}});
+        if (line.next != solar_code::kNoSite && line.second != solar_code::kNoSite) {
+            c.situation = fill(card_phrase(card_phrase::kSiteSituation), {{"sitio", card_site_name(card, line.house, line.next, false)},
+                                                                         {"otro", card_site_name(card, line.house, line.second, false)}});
+        } else if (line.next != solar_code::kNoSite) {
+            c.situation = fill(card_phrase(card_phrase::kSiteSituationOne), {{"sitio", card_site_name(card, line.house, line.next, false)}});
         }
         if (line.displaces != kNobody) {
-            const PersonId other = house_head(line.displaces);
+            // T1.3, first sentence: the begun hut of another house on its favourite (P1612).
+            const std::size_t where = line.taken_by != kNobody ? line.next : line.prefers;
             c.situation += (c.situation.empty() ? "" : " ") +
-                           fill(card_phrase(card_phrase::kSiteDisplaces), {{"casa", unique_name(other != kNobody ? other : line.displaces)}});
+                           fill(card_phrase(card_phrase::kSiteDisplaces),
+                                {{"sitio", card_site_name(card, line.house, where, false)}, {"casa", house_words(line.displaces)}});
         }
         c.chips.push_back({card_icon::kPeople, fill(card_phrase(card_phrase::kSitePeople), {{"n", std::to_string(line.members)}})});
         if (line.children == 1) c.chips.push_back({card_icon::kChild, card_phrase(card_phrase::kSiteChild)});
@@ -239,15 +247,9 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
             if (v == values.end() || v->free != solar_code::kFree) continue;
             CardOption o;
             o.verb = card_site_name(card, line.house, site, true);
-            // Its state, and its reason only where the card's name says the same (C10: one name per
-            // solar; «Junto al agua: bueno · llano» would say two things of one place).
-            o.then = site_state_word(v->state);
-            if (v->reason < solar_code::kCriteria &&
-                o.verb == card_phrase(static_cast<std::uint8_t>(card_phrase::kSiteFlat + v->reason))) {
-                o.then += " · " + site_reason_word(v->reason);
-            } else if (o.verb == fill(card_phrase(card_phrase::kSiteNumber), {{"n", std::to_string(site + 1)}})) {
-                o.then += " · " + site_reason_word(v->reason);
-            }
+            // T1.2, the sheet of a site: its state and its mark as «sitios <casa>» says them. «Lo quieren
+            // {n} casas más» is the sheet on hover in Unreal, outside the card's words (and the cap).
+            o.then = site_state_word(v->state) + " · " + site_reason_word(v->reason);
             o.command = "sitio " + std::to_string(line.house) + " " + std::to_string(site + 1);
             c.options.push_back(std::move(o));
         }
@@ -268,7 +270,7 @@ void TextGame::add_site_cards(std::vector<Card>& out) const {
     }
 }
 
-// The goal of the year (P1349), while it can be chosen; it does not stop the time.
+// The goal of the year (P1349, T1.5), while it can be chosen; it does not stop the time.
 void TextGame::add_goal_card(std::vector<Card>& out) const {
     const CastroPrestige* c = prestige_ != nullptr ? prestige_->castro(castro_) : nullptr;
     const std::int64_t tomorrow = world_.days_elapsed() + 1;
@@ -279,39 +281,46 @@ void TextGame::add_goal_card(std::vector<Card>& out) const {
     const std::uint64_t key = card_key(card_source::kGoal, 0);
     if (card_done(key)) return;
     const PrestigeParams& p = prestige_->data().params;
-    const std::string until = day_words(world_.config().start_year, c->choose_until);
     Card card;
     card.key = key;
     card.source = card_source::kGoal;
     card.type = card_type::kChoose;
     card.title = card_phrase(card_phrase::kGoalTitle);
-    card.situation = fill(card_phrase(card_phrase::kGoalSituation),
-                          {{"prestigio", std::to_string(p.goal_prestige)}, {"confianza", std::to_string(p.goal_trust)}});
-    card.chips.push_back({card_icon::kDays, fill(card_phrase(card_phrase::kGoalUntil), {{"dia", until}})});
+    card.situation = card_phrase(card_phrase::kGoalSituation);
+    card.chips.push_back({card_icon::kPrestige, fill(card_phrase(card_phrase::kGoalPrestige), {{"n", std::to_string(p.goal_prestige)}})});
+    card.chips.push_back({card_icon::kTrust, fill(card_phrase(card_phrase::kGoalTrust), {{"n", std::to_string(p.goal_trust)}})});
+    static constexpr const char* kMonths[12] = {"enero", "febrero", "marzo",      "abril",   "mayo",      "junio",
+                                                "julio", "agosto",  "septiembre", "octubre", "noviembre", "diciembre"};
     std::size_t n = 0;
     for (const std::uint8_t goal : c->offer) {
         if (goal == goal_code::kNone || goal >= goal_code::kGoals || card.options.size() >= 3) continue;
+        const GoalProgress g = prestige_->goal_progress(world_, castro_, goal);
+        const std::string month = g.deadline >= 0 ? kMonths[month_of(date_from_days(world_.config().start_year, g.deadline).day_of_year)] : "";
         CardOption o;
         o.verb = card_phrase(static_cast<std::uint8_t>(card_phrase::kGoalRoof + goal));
-        o.then = goal_measure(prestige_->goal_progress(world_, castro_, goal));
+        o.then = fill(card_phrase(static_cast<std::uint8_t>(card_phrase::kGoalRoofThen + goal)),
+                      {{"fecha", month}, {"n", std::to_string(g.target)}});
         o.command = "meta " + std::to_string(++n);
         card.options.push_back(std::move(o));
     }
     if (card.options.empty()) return;
-    CardOption later;
-    later.verb = card_phrase(card_phrase::kGoalLater);
-    later.then = card_phrase(card_phrase::kGoalLaterThen);
-    later.is_default = true;
-    card.options.push_back(std::move(later));
-    card.if_not = fill(card_phrase(card_phrase::kGoalIfNot), {{"dia", until}});
+    // P1818: with three goals the card passes 60 words; the situation is what is cut.
+    if (card.options.size() >= 3) card.situation = card_phrase(card_phrase::kGoalSituationShort);
+    CardOption none;
+    none.verb = card_phrase(card_phrase::kGoalLater);
+    none.then = card_phrase(card_phrase::kGoalLaterThen);
+    none.is_default = true;
+    card.options.push_back(std::move(none));
+    card.if_not = fill(card_phrase(card_phrase::kGoalIfNot), {{"dia", day_words(world_.config().start_year, c->choose_until)}});
     std::ostringstream why;
     show_goal_offer(why);
     card.why = std::move(why).str();
     out.push_back(std::move(card));
 }
 
-// The proposals of tomorrow's assembly that have their words in tarjetas.json (P1811: the
-// others stay folded, as the houses would do without you). The default is not proposing.
+// Tomorrow's assembly (T1.4 and §2): a card that opens the proposals with their words in
+// tarjetas.json, one card each (P1811: the others stay folded, as the houses would do
+// without you). In each, the default is not carrying it.
 void TextGame::add_proposal_cards(std::vector<Card>& out) const {
     const std::int64_t tomorrow = world_.days_elapsed() + 1;
     if (assembly_ == nullptr || assembly_->next_assembly_day(world_, world_.days_elapsed()) != tomorrow) return;
@@ -322,34 +331,19 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
         if (o.status == OrderStatus::kPending && o.day == tomorrow && order_kind::is_proposal(o.kind)) queued.push_back(o.kind);
     }
     const auto max = static_cast<std::size_t>(std::max(0, data.params.proposals_per_assembly));
-    std::vector<PersonId> houses;
-    for (const PersonId id : world_.people().living()) {
-        if (world_.people().all()[id - 1].home != castro_ || agenda_ == nullptr) continue;
-        const PersonId h = agenda_->household_of(id);
-        if (h != kNobody && std::find(houses.begin(), houses.end(), h) == houses.end()) houses.push_back(h);
-    }
+    std::vector<Card> proposals;
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season) || (p.kind == order_kind::kGiveOut && !give_out_on())) continue;
         const CardProposal* words = card_data_->proposal(p.id);
         if (words == nullptr || words->options.size() != p.options.size() || p.options.size() < 2 || p.options.size() > 4) continue;
-        if (std::find(queued.begin(), queued.end(), p.kind) != queued.end()) continue;  // carried: decided
-        const std::uint64_t key = card_key(card_source::kProposal, p.kind);
-        if (card_done(key)) continue;
         Card c;
-        c.key = key;
+        c.key = card_key(card_source::kProposal, p.kind);
         c.source = card_source::kProposal;
         c.type = card_type::kSequence;
         c.stops = true;
         c.subject = p.kind;
         c.title = words->title;
         c.situation = words->situation;
-        if (!houses.empty()) {
-            c.chips.push_back({card_icon::kPeople, fill(card_phrase(card_phrase::kProposalVoters), {{"n", std::to_string(houses.size())}})});
-        }
-        c.chips.push_back({card_icon::kAssembly, card_phrase(card_phrase::kProposalTomorrow)});
-        if (prestige_ != nullptr && prestige_->castro(castro_) != nullptr) {
-            c.chips.push_back({card_icon::kTrust, rank_words(prestige_->castro(castro_)->rank)});
-        }
         bool ids_match = true;
         for (std::size_t i = 0; i < p.options.size(); ++i) {
             const ProposalOption& po = p.options[i];
@@ -363,7 +357,7 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
                 if (queued.size() >= max) {
                     o.possible = false;
                     o.reason = card_reason::kProposalsFull;
-                    o.why_not = fill(card_phrase(card_phrase::kProposalFull), {{"n", std::to_string(max)}});
+                    o.why_not = fill(card_phrase(card_phrase::kProposalFull), {{"n", number_word(static_cast<std::int64_t>(max))}});
                 }
             }
             c.options.push_back(std::move(o));
@@ -371,8 +365,44 @@ void TextGame::add_proposal_cards(std::vector<Card>& out) const {
         if (!ids_match) continue;
         c.if_not = words->if_not;
         c.why = proposal_menu_text(p, tomorrow);
-        out.push_back(std::move(c));
+        proposals.push_back(std::move(c));
     }
+    if (proposals.empty()) return;
+    const std::uint64_t head = card_key(card_source::kAssembly, 0);
+    if (std::find(cards_open_.begin(), cards_open_.end(), head) != cards_open_.end()) {
+        for (Card& c : proposals) {
+            if (std::find(queued.begin(), queued.end(), c.subject) == queued.end() && !card_done(c.key)) out.push_back(std::move(c));
+        }
+        return;
+    }
+    if (card_done(head)) return;
+    Card c;
+    c.key = head;
+    c.source = card_source::kAssembly;
+    c.type = card_type::kSequence;
+    c.subject = static_cast<std::uint32_t>(proposals.size());
+    c.title = card_phrase(card_phrase::kAssemblyTitle);
+    c.situation = fill(card_phrase(card_phrase::kAssemblySituation), {{"n", number_word(static_cast<std::int64_t>(max))}});
+    c.chips.push_back({card_icon::kAssembly, fill(card_phrase(card_phrase::kAssemblyProposals), {{"n", std::to_string(proposals.size())}})});
+    if (prestige_ != nullptr && prestige_->castro(castro_) != nullptr) {
+        const std::string concord = concord_words(prestige_->concord(world_, castro_));
+        c.chips.push_back({card_icon::kTrust, fill(card_phrase(card_phrase::kAssemblyConcord), {{"palabra", concord.substr(0, concord.find(' '))}})});
+    }
+    CardOption see;
+    see.verb = card_phrase(card_phrase::kAssemblySee);
+    see.then = card_phrase(card_phrase::kAssemblySeeThen);
+    see.opens = true;
+    CardOption none;
+    none.verb = card_phrase(card_phrase::kAssemblyNone);
+    none.then = card_phrase(card_phrase::kAssemblyNoneThen);
+    none.is_default = true;
+    c.options = {see, none};
+    c.if_not = card_phrase(card_phrase::kAssemblyIfNot);
+    // Its «¿Por qué?»: the eve's menu, as «asamblea» writes it.
+    std::ostringstream why;
+    show_assembly_menu(why);
+    c.why = std::move(why).str();
+    out.push_back(std::move(c));
 }
 
 std::vector<TextGame::Card> TextGame::cards() const {
@@ -411,10 +441,14 @@ std::vector<TextGame::TodoItem> TextGame::todo() const {
         const std::int64_t next = assembly_->next_assembly_day(world_, today);
         if (next == today + 1) {
             std::size_t things = 0;
-            for (const Card& c : queue) things += c.source == card_source::kProposal || c.source == card_source::kGoal ? 1U : 0U;
+            for (const Card& c : queue) {
+                things += c.source == card_source::kProposal || c.source == card_source::kGoal ? 1U : 0U;
+                things += c.source == card_source::kAssembly ? c.subject : 0U;  // the proposals it opens
+            }
             std::string text = card_phrase(card_phrase::kTodoAssemblyTomorrow);
             if (things > 0) text += ", " + fill(card_phrase(card_phrase::kTodoThings), {{"n", std::to_string(things)}});
-            const std::uint64_t key = first_of(card_source::kProposal, 0, true);
+            std::uint64_t key = first_of(card_source::kAssembly, 0, true);
+            if (key == 0) key = first_of(card_source::kProposal, 0, true);
             items.push_back({card_icon::kAssembly, text, key != 0 ? key : first_of(card_source::kGoal, 0, true)});
         } else if (next > today) {
             items.push_back({card_icon::kAssembly,

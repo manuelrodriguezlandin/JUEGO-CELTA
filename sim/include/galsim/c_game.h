@@ -663,6 +663,7 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_CARD_SOURCE_SITE_HOUSE 2u /* the hut of one house (subject: the household id) */
 #define GALSIM_CARD_SOURCE_GOAL 3u       /* the goal of the year (P1349) */
 #define GALSIM_CARD_SOURCE_PROPOSAL 4u   /* a proposal for tomorrow's assembly (subject: its kind, 100-115) */
+#define GALSIM_CARD_SOURCE_ASSEMBLY 5u   /* tomorrow's assembly, that opens its proposals (subject: how many) */
 #define GALSIM_CARD_STOPS 0x1u  /* the card stops the time (0078) */
 #define GALSIM_CARD_SHOWN 0x2u  /* one of the at most 3 in sight */
 /* The icons of the chips (P1808), a closed list: only add. */

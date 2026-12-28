@@ -1,0 +1,10 @@
+# ADR 0099 (decisión 0098, 64a–66a): el día 0 con tarjetas. Arriba «Lo que toca» y la tarjeta de las
+# cabañas, con el parte plegado; «porque» da la tarjeta larga de hoy, tal cual; «Elegir yo» abre una
+# tarjeta por casa con los sitios por su nombre (Uxía, punto 4) y se elige con «1»; la orden escrita de
+# siempre también vale; luego la asamblea de mañana, que abre sus propuestas, y la meta.
+porque
+2
+1
+3
+sitio Vecius 6
+tarjetas
