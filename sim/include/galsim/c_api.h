@@ -424,6 +424,7 @@ int galsim_world_weather(const galsim_world* world, uint32_t day, galsim_weather
 #define GALSIM_GAME_OUTSIDE 0x100u   /* what the castro gives out, the 115 (E4a, ADR 0092; with the neighbours) */
 #define GALSIM_GAME_WEDDINGS 0x200u  /* the weddings with the neighbours of records (CF18, ADR 0094; with the neighbours) */
 #define GALSIM_GAME_TEST 0x400u      /* galsim_texto --pruebas (only galsim_game_create): its commands that change the world, exact figures */
+#define GALSIM_GAME_CARDS 0x800u     /* galsim_texto's card view (ADR 0099): the intro writes «Lo que toca» and the queue of cards, the report folded (only galsim_game_create; the cards are read with galsim_game_cards either way) */
 #define GALSIM_GAME_TEXT                                                                                   \
     (GALSIM_GAME_PRESTIGE | GALSIM_GAME_NEIGHBOURS | GALSIM_GAME_CONFLICTS | GALSIM_GAME_MOUNTAIN | \
      GALSIM_GAME_LARDER | GALSIM_GAME_TRADE | GALSIM_GAME_ARRIVALS | GALSIM_GAME_OUTSIDE | GALSIM_GAME_WEDDINGS)

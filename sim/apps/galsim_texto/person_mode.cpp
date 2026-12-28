@@ -1854,7 +1854,7 @@ bool TextGame::execute_person(std::string_view command_view, std::span<const std
 
 // ---------------------------------------------------------------- Una vida (ADR 0053)
 
-std::vector<PersonId> TextGame::cards() const {
+std::vector<PersonId> TextGame::who_cards() const {
     if (!relay_.empty()) return relay_;  // P1191: the circle of the relay
     // Three people of different houses (P476, provisional): the head of the
     // largest house, a grown woman who is not a head, and a youth.
@@ -1931,7 +1931,7 @@ void TextGame::show_cards(std::ostream& out, bool all) {
         return;
     }
     out << "¿QUIÉN ERES?\n";
-    const std::size_t count = cards().size();
+    const std::size_t count = who_cards().size();
     for (std::size_t i = 0; i < count; ++i) out << card_text(i) << "\n";
     out << "No se elige: su edad, su familia, su salud ni su casa.\n"
            "> elegir 1|2|3 · ver-todos · llevar <nombre o número> · fin\n";
@@ -1939,7 +1939,7 @@ void TextGame::show_cards(std::ostream& out, bool all) {
 
 // One card of «¿QUIÉN ERES?» (P476): its two lines, without the last newline (block 5 reads it).
 std::string TextGame::card_text(std::size_t index) const {
-    const std::vector<PersonId> chosen = cards();
+    const std::vector<PersonId> chosen = who_cards();
     if (index >= chosen.size()) return {};
     const PersonId id = chosen[index];
     const Person& p = world_.people().all()[id - 1];
@@ -1993,7 +1993,7 @@ bool TextGame::execute_choose(const std::string& command, std::span<const std::s
     std::optional<std::int64_t> pick = number(command);
     if (command == "elegir") pick = rest.empty() ? std::nullopt : number(rest[0]);
     if (pick) {
-        const std::vector<PersonId> chosen = cards();
+        const std::vector<PersonId> chosen = who_cards();
         if (*pick < 1 || static_cast<std::size_t>(*pick) > chosen.size()) {
             out << "Elige una de las tarjetas: 1 a " << chosen.size() << ".\n";
             return true;

@@ -397,8 +397,14 @@ std::unique_ptr<TextGame> TextGame::create(const GameOptions& options, std::stri
         error = causes.error;
         return nullptr;
     }
+    CardDataLoadResult card_words = load_card_data(options.data_dir + "/tarjetas.json");
+    if (!card_words) {
+        error = card_words.error;
+        return nullptr;
+    }
     std::unique_ptr<TextGame> game(new TextGame(options, std::move(setup)));
     game->causes_ = std::move(causes.table);
+    game->card_data_ = std::move(card_words.data);
     return game;
 }
 
@@ -637,6 +643,11 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
         error = "no puedo leer los datos del juego: " + causes.error;
         return nullptr;
     }
+    CardDataLoadResult card_words = load_card_data(options.data_dir + "/tarjetas.json");
+    if (!card_words) {
+        error = "no puedo leer los datos del juego: " + card_words.error;
+        return nullptr;
+    }
 
     FoundingSetup setup;
     setup.world.emplace(std::move(world));
@@ -664,6 +675,7 @@ std::unique_ptr<TextGame> TextGame::load(const GameOptions& options, std::span<c
     std::unique_ptr<TextGame> game(new TextGame(loaded, std::move(setup)));
     game->from_save_ = true;  // no opening for a loaded game (P1550)
     game->causes_ = std::move(causes.table);
+    game->card_data_ = std::move(card_words.data);
     // A save is made after the report of its day: the loaded game shows that
     // day's news again (Q9, P1101: the line of a theft saved at its stop).
     game->reported_until_ = game->world_.days_elapsed() - 1;
@@ -1069,6 +1081,16 @@ void TextGame::intro(std::ostream& out) {
     if (options_.details) {
         out << "Castros: " << settlement_name(mother_) << " es el número " << mother_ << " y " << settlement_name(castro_) << " el "
             << castro_ << ".\n";
+    }
+    // ADR 0099 (decision 0098, 65a): the card view opens with «Lo que toca» and the queue of cards,
+    // the report written (for «parte», «novedades» and the interface) but folded.
+    if (options_.cards && !vida() && !cards().empty()) {
+        std::ostringstream folded;
+        report(folded);
+        const std::string& text = last_report_.text;
+        out << text.substr(0, last_report_.ends[static_cast<std::size_t>(ReportPart::kHeader)]);
+        show_card_queue(out, true);
+        return;
     }
     out << "Escribe «ayuda» para ver qué puedes hacer.\n";
     if (vida()) {
@@ -2302,16 +2324,7 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     for (const Proposal& p : data.proposals) {
         if (!p.in_season(season)) continue;
         if (p.kind == order_kind::kGiveOut && !give_out_on()) continue;  // E4a: only with the E4 and the neighbours
-        out << "  " << p.id << " · " << p.name << "\n";
-        for (const ProposalOption& o : p.options) {
-            out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
-        }
-        if (p.kind == order_kind::kWinteringStock) {
-            // P745: what the herd is like and what each option brings.
-            if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
-        }
-        if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
-        if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
+        out << proposal_menu_text(p, day);
     }
     show_take_in_eve(day, out);  // ADR 0091: «darle sitio» (116), brought by the houses
     std::size_t queued = 0;
@@ -2324,6 +2337,22 @@ void TextGame::show_assembly_menu(std::ostream& out) const {
     if (queued > 0) out << "\n";
     out << "  Escribe «sondear <propuesta> <letra>» para ver qué piensa cada casa, y «proponer <propuesta> <letra>»\n"
            "  (o «proponer <propuesta> <letra> insistir») para llevarla. «seguir» celebra la asamblea.\n";
+}
+
+// One proposal of the menu (ADR 0099: also the «¿Por qué?» of its card).
+std::string TextGame::proposal_menu_text(const Proposal& p, std::int64_t day) const {
+    std::ostringstream out;
+    out << "  " << p.id << " · " << p.name << "\n";
+    for (const ProposalOption& o : p.options) {
+        out << "      " << (o.is_default ? "· " : "  ") << o.id << ") " << o.text << "\n";
+    }
+    if (p.kind == order_kind::kWinteringStock) {
+        // P745: what the herd is like and what each option brings.
+        if (const std::string herd = herd_assembly_text(); !herd.empty()) out << "      " << herd << "\n";
+    }
+    if (p.kind == order_kind::kBurnShared) out << mountain_assembly_lines(day);
+    if (p.kind == order_kind::kGiveOut) out << give_out_menu_lines();
+    return std::move(out).str();
 }
 
 // What a house lets the player know at a probe (P99): with trust "bastante"
@@ -3963,6 +3992,12 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (led_ != kNobody && command != "guardar" && command != "cargar" && command != "huella" && command != "fin" &&
         command != "salir") {
         return execute_person(command, rest, out);
+    }
+    // ADR 0099: the decision cards («1»…«9», «porque», «detalle», «tarjetas», «tarjeta <clave> <n.º>»).
+    if ((command.size() == 1 && command[0] >= '1' && command[0] <= '9') || command == "porque" || command == "detalle" ||
+        command == "tarjetas" || command == "tarjeta") {
+        card_command(command, rest, out);
+        return true;
     }
     if (command == "llevar") {
         take_person(rest, out);

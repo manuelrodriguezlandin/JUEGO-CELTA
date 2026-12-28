@@ -40,6 +40,7 @@ add_library(galsim_core STATIC
   src/conflicts_defence.cpp
   src/conflicts_plan.cpp
   src/conflicts_theft.cpp
+  src/card_data.cpp
   src/death_causes.cpp
   src/kinship.cpp
   src/sites.cpp
@@ -96,7 +97,7 @@ add_library(galsim_text STATIC apps/galsim_texto/text_game.cpp apps/galsim_texto
             apps/galsim_texto/conflicts_text.cpp apps/galsim_texto/herd_text.cpp apps/galsim_texto/larder_text.cpp apps/galsim_texto/larder_export.cpp
             apps/galsim_texto/debts_text.cpp apps/galsim_texto/arrivals_text.cpp apps/galsim_texto/weddings_text.cpp apps/galsim_texto/trade_text.cpp apps/galsim_texto/outside_text.cpp apps/galsim_texto/table_text.cpp apps/galsim_texto/talk_text.cpp apps/galsim_texto/mountain_text.cpp
             apps/galsim_texto/visit_text.cpp apps/galsim_texto/mourning_text.cpp apps/galsim_texto/bridge_text.cpp apps/galsim_texto/c_game.cpp
-            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp)
+            apps/galsim_texto/news_text.cpp apps/galsim_texto/goals_text.cpp apps/galsim_texto/sites_text.cpp apps/galsim_texto/cards_text.cpp)
 target_include_directories(galsim_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/apps/galsim_texto)
 target_link_libraries(galsim_text PUBLIC galsim::core PRIVATE galsim_build_flags)
 

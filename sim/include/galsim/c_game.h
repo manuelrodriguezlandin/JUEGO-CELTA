@@ -643,6 +643,106 @@ uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site);
 #define GALSIM_ZONE_TEXT_WORD 4u  /* index = kind: its word in the command, «piedra_barro» */
 size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
+/*
+ * The decision cards (decision 0098, interfaz-decidir.md §4, ADR 0099): what the
+ * game asks the player now, one decision a card, in the order of the queue (the
+ * first is the open one; at most 3 in sight, the rest «y N más»). A card is a
+ * view of the text (TextGame::cards): its words are the text's, its «¿Por qué?»
+ * is the long text of today as the text writes it, and each option carries the
+ * text's command that does it, composed by the core. Choosing is
+ * galsim_game_choose, which runs that command through galsim_game_execute (so
+ * galsim_game_text has its answer and the next card). The key is stable during
+ * the day; another day's, or a card already decided, fails cleanly. El comun
+ * only (Una vida: 0 cards). Read only.
+ */
+#define GALSIM_CARD_CHOOSE 0u   /* a dilemma, 2-4 buttons */
+#define GALSIM_CARD_MAP 1u      /* many options with a place: the huts (light the terrain) */
+#define GALSIM_CARD_SEQUENCE 2u /* one of several in a row: the assembly */
+#define GALSIM_CARD_KNOW 3u     /* nothing to decide */
+#define GALSIM_CARD_SOURCE_SITES 1u      /* the huts to place (P1480) */
+#define GALSIM_CARD_SOURCE_SITE_HOUSE 2u /* the hut of one house (subject: the household id) */
+#define GALSIM_CARD_SOURCE_GOAL 3u       /* the goal of the year (P1349) */
+#define GALSIM_CARD_SOURCE_PROPOSAL 4u   /* a proposal for tomorrow's assembly (subject: its kind, 100-115) */
+#define GALSIM_CARD_STOPS 0x1u  /* the card stops the time (0078) */
+#define GALSIM_CARD_SHOWN 0x2u  /* one of the at most 3 in sight */
+/* The icons of the chips (P1808), a closed list: only add. */
+#define GALSIM_ICON_NONE 0u
+#define GALSIM_ICON_FOOD 1u
+#define GALSIM_ICON_SEED 2u
+#define GALSIM_ICON_PEOPLE 3u
+#define GALSIM_ICON_CHILD 4u
+#define GALSIM_ICON_HUT 5u
+#define GALSIM_ICON_HERD 6u
+#define GALSIM_ICON_WOOD 7u
+#define GALSIM_ICON_TRUST 8u
+#define GALSIM_ICON_PRESTIGE 9u
+#define GALSIM_ICON_DAYS 10u
+#define GALSIM_ICON_DANGER 11u
+#define GALSIM_ICON_TRACK 12u
+#define GALSIM_ICON_SITE 13u
+#define GALSIM_ICON_ASSEMBLY 14u
+#define GALSIM_CARD_OPTIONS 4u
+#define GALSIM_CARD_CHIPS 3u
+#define GALSIM_OPTION_DEFAULT 0x1u  /* «lo que harán»: what happens if the player does not decide */
+#define GALSIM_OPTION_POSSIBLE 0x2u /* else grey, with its reason (GALSIM_CARD_TEXT_WHY_NOT) */
+#define GALSIM_OPTION_OPENS 0x4u    /* it opens other cards (the huts house by house) */
+#define GALSIM_CARD_REASON_NONE 0u
+#define GALSIM_CARD_REASON_PROPOSALS_FULL 1u /* the assembly takes no more proposals of yours */
+typedef struct galsim_card_option {
+    uint8_t flags;    /* GALSIM_OPTION_... */
+    uint8_t reserved;
+    uint16_t reason;  /* GALSIM_CARD_REASON_... when not possible */
+} galsim_card_option; /* 4 bytes */
+typedef struct galsim_card {
+    uint64_t key;     /* for galsim_game_choose and galsim_game_card_text; stable in the day */
+    uint32_t subject; /* the household id of a hut, the kind of a proposal; 0 */
+    uint8_t source;   /* GALSIM_CARD_SOURCE_... */
+    uint8_t type;     /* GALSIM_CARD_CHOOSE... */
+    uint8_t flags;    /* GALSIM_CARD_STOPS, GALSIM_CARD_SHOWN */
+    uint8_t options;  /* 2-4 */
+    uint8_t chips;    /* 0-3 */
+    uint8_t chip_icon[GALSIM_CARD_CHIPS]; /* GALSIM_ICON_... */
+    uint32_t reserved;
+    galsim_card_option option[GALSIM_CARD_OPTIONS];
+} galsim_card; /* 40 bytes */
+/* The queue: returns how many cards, writes up to `capacity`. */
+uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t capacity);
+#define GALSIM_CARD_TEXT_TITLE 0u     /* ≤ 5 words */
+#define GALSIM_CARD_TEXT_SITUATION 1u
+#define GALSIM_CARD_TEXT_CHIP 2u      /* index: the chip */
+#define GALSIM_CARD_TEXT_VERB 3u      /* index: the option */
+#define GALSIM_CARD_TEXT_THEN 4u      /* index: the option; what it will bring, as the people know it */
+#define GALSIM_CARD_TEXT_WHY_NOT 5u   /* index: the option; why it cannot (empty if it can) */
+#define GALSIM_CARD_TEXT_IF_NOT 6u    /* what happens if the player does not decide (without its label) */
+#define GALSIM_CARD_TEXT_WHY 7u       /* «¿Por qué?»: the long text of today, as the text writes it */
+#define GALSIM_CARD_TEXT_LABEL 8u     /* key ignored; index: a fixed word of the card (GALSIM_CARD_LABEL_...) */
+#define GALSIM_CARD_TEXT_TODO 9u      /* key ignored; index: the item of «Lo que toca» */
+#define GALSIM_CARD_LABEL_IF_NOT 0u   /* «Si no decides:» */
+#define GALSIM_CARD_LABEL_DEFAULT 1u  /* «lo que harán» */
+#define GALSIM_CARD_LABEL_WHY 2u      /* «¿Por qué?» */
+#define GALSIM_CARD_LABEL_STOPS 3u    /* «para el tiempo» */
+#define GALSIM_CARD_LABEL_RUNS 4u     /* «el tiempo corre» */
+#define GALSIM_CARD_LABEL_TODO 5u     /* «LO QUE TOCA» */
+#define GALSIM_CARD_LABEL_CANNOT 6u   /* «no se puede» */
+#define GALSIM_CARD_LABEL_MORE 7u     /* «y {n} más» (the hole as written) */
+size_t galsim_game_card_text(const galsim_game* game, uint64_t key, uint32_t what, uint32_t index, char* out,
+                             size_t capacity);
+/* «Lo que toca» (P1810): at most 3 things the castro has pending now, each with
+ * its icon and the card its «Cómo» opens (0: none; the text by
+ * GALSIM_CARD_TEXT_TODO). Returns how many, writes up to `capacity`. */
+typedef struct galsim_todo {
+    uint64_t card;    /* the key of the card it opens, 0 none */
+    uint8_t icon;     /* GALSIM_ICON_... */
+    uint8_t reserved[7];
+} galsim_todo; /* 16 bytes */
+uint32_t galsim_game_todo(const galsim_game* game, galsim_todo* out, uint32_t capacity);
+/* Chooses option `option` (0-based) of the card `key`: runs its command as
+ * galsim_game_execute does (the text's answer and the next card in
+ * galsim_game_text; the orders in galsim_game_orders_sent). 1 chosen; 0 if the
+ * key is no longer on the queue, the option does not exist or cannot (grey), or
+ * its command was refused (galsim_game_text says why); -1 no game. */
+int galsim_game_choose(galsim_game* game, uint64_t key, uint32_t option);
+
 #ifdef __cplusplus
 }
 #endif
