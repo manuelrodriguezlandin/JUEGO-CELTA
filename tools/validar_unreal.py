@@ -49,7 +49,7 @@ What the cloud can check before the first build on the PC:
 - the cast of the 36 MetaHumans (game/Fuentes/Personas/reparto.json) against Iria's rules (metahuman_gente.check);
 - our own hair (demo-arte 2.4): every hairstyle, beard and band that a person of the cast wears
   (tools/unreal/pelo_poner.pieces_for) has its three LOD FBX in game/Fuentes/Personas/Pelo, within the budget, and
-  the textures; metahuman_gente.py puts them on (pelo_poner.put_on) and cabanas.ps1 -Solo Pelo imports them;
+  the textures; metahuman_gente.py puts them on (pelo_poner.put_on) and cabanas.ps1 -Solo Peinados imports them;
 - the interface kit (U2-U3, docs/tareas-pc.md 3.26): every piece of game/Fuentes/Interfaz/manifiesto.json
   has its PNG at the size of the manifest and its SVG source, sane 9-slice margins (in px and as the
   fractions FSlateBrush takes), the import settings without mips, the seven sectors of the wheel with
@@ -80,7 +80,7 @@ ENGINE_PLUGINS = {
     "ProceduralMeshComponent": "get_section_from_static_mesh, checks the side of the relief's faces",
     "EnhancedInput": "the camera of the gestor, ALethesCameraPawn (on by default since UE 5.1; listed to be sure)",
     "AndroidFileServer": "off: on by default, it writes a security token in DefaultEngine.ini, and the repository is public",
-    "GeometryScripting": "the skin weights and the skeletal meshes of the clothes, tools/unreal/ropa_crear.py",
+    "GeometryScripting": "the skin weights and the skeletal meshes of the clothes and the hair, tools/unreal/ropa_crear.py and pelo_crear.py (only in the editor)",
 }
 REQUIRED_PLUGINS = ("PythonScriptPlugin", "EditorScriptingUtilities")
 TOOLS_UNREAL = ROOT / "tools" / "unreal"
@@ -699,6 +699,14 @@ def check_terrain() -> None:
         for shape, metres in cull.items():
             if not isinstance(metres, int) or isinstance(metres, bool) or not 0 <= metres <= 5000:
                 problem(f"corte_plantas.json: {shape} debe ser un entero de 0 a 5000 m")
+    seasons = bake_dir / "estaciones_arboles.json"
+    for key, tree in (load_json(seasons).get("especies", {}) if seasons.is_file() else {"": {}}).items():
+        days = tree.get("dias", [])
+        if len(days) != 4 or days != sorted(days) or not all(1 <= d <= 365 for d in days) or not 0 <= tree.get("queda", -1) <= 1 or len(tree.get("seca", [])) != 3:
+            problem(f"estaciones_arboles.json: {key or 'falta o no se lee'}: cuatro días del año en orden, «queda» de 0 a 1 y el color «seca»")
+        flower = tree.get("flor")
+        if flower is not None and not (1 <= flower.get("dia", 0) <= 365 and 0 < flower.get("media", 0) <= 182 and 0 < flower.get("parte", 0) <= 1 and len(flower.get("color", [])) == 3):
+            problem(f"estaciones_arboles.json: {key}: la flor lleva «dia», «media», «parte» (0 a 1) y «color»")
     colours = bake_dir / "colores_juego.json"
     shades = load_json(colours).get("capas", {}) if colours.is_file() else {}
     if set(shades) != {layer.get("capa") for layer in doc.get("capas", [])}:
@@ -706,6 +714,12 @@ def check_terrain() -> None:
     for layer, pair in shades.items():
         if len(pair) != 2 or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in pair):
             problem(f"colores_juego.json: {layer} son dos tonos sRGB de 0 a 255")
+    for layer, keys in (load_json(colours).get("estaciones", {}) if colours.is_file() else {}).items():
+        days = [key[0] for key in keys]
+        tones = [tone for key in keys for tone in key[1:]]
+        if layer not in shades or len(keys) < 2 or days != sorted(set(days)) or not all(1 <= day <= 365 for day in days) or \
+                len(tones) != 2 * len(keys) or any(len(tone) != 3 or not all(isinstance(c, int) and 0 <= c <= 255 for c in tone) for tone in tones):
+            problem(f"colores_juego.json: estaciones de {layer}: dos o más [día, tono, tono], con los días del año en orden")
 
 
 FAB = GAME / "Fuentes" / "Fab"
@@ -759,8 +773,8 @@ def check_hair() -> None:
         problem(f"{manifest.relative_to(ROOT)}: {text}")
     if "pelo_poner.put_on(" not in (TOOLS_UNREAL / "metahuman_gente.py").read_text(encoding="utf-8"):
         problem("tools/unreal/metahuman_gente.py: debe poner el pelo propio tras quitar el de serie (pelo_poner.put_on)")
-    if '"Pelo"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
-        problem("tools/unreal/cabanas_importar.py: falta -Solo Pelo (pelo_poner.make)")
+    if '"Peinados"' not in (TOOLS_UNREAL / "cabanas_importar.py").read_text(encoding="utf-8"):
+        problem("tools/unreal/cabanas_importar.py: falta -Solo Peinados (pelo_poner.make)")
 
 
 INTERFAZ = GAME / "Fuentes" / "Interfaz" / "manifiesto.json"
@@ -1091,7 +1105,7 @@ def main() -> int:
         text = build.read_text(encoding="utf-8")
         for dependency in re.findall(r'"([A-Za-z0-9]+)"', " ".join(re.findall(r"DependencyModuleNames\.AddRange\(([^;]+)\);", text))):
             if dependency in {"Core", "CoreUObject", "Engine", "InputCore", "Projects", "Json", "EnhancedInput",
-                              "NavigationSystem", "AssetRegistry", "UMG", "Slate", "SlateCore"}:
+                              "NavigationSystem", "AssetRegistry", "UMG", "Slate", "SlateCore", "ImageCore"}:
                 continue
             if dependency not in modules:
                 problem(f"{build.relative_to(ROOT)}: depende de {dependency}, que no existe en game/")

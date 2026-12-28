@@ -46,12 +46,18 @@ public:
 	// The cursor is on a card, a tab or «Lo que toca»: not on the ground.
 	bool IsOver() const;
 
+	// A step of primera.ps1 -Recorrido, as if pressed: porque, como, siguiente (the next of the queue), or the
+	// number of a button.
+	void TourStep(const FString& What);
+
 protected:
 	virtual void NativeOnInitialized() override;
 
 private:
 	const FGalSimCard* ShownCard() const;
 	void Select(int64 Key);
+	void Press(const FGalSimCard& Card, int32 Index);
+	void ShowHow(int64 Card); // «Cómo»: opens it with the halo
 	void Rebuild();
 	void BuildCard(const FGalSimCard& Card, int32 Position);
 	void BuildQueue(const FGalSimCard& Card);

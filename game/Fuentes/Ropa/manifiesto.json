@@ -256,7 +256,7 @@
    "teja": "7e4230",
    "rosado_teja": "977064",
    "pardo_rojizo": "6c3d28",
-   "ocre": "86784f"
+   "ocre": "957040"
   },
   "cuero": "4a3020",
   "bronce": "8c6a3a",
@@ -264,8 +264,8 @@
  },
  "dibujos": {
   "0": "liso",
-  "1": "bandas: 3,2 cm cada 16 cm",
-  "2": "cuadros de dos hilos, 10 cm (tres tonos)",
+  "1": "tres bandas de 2,7 cm junto al bajo, una cada 9 cm",
+  "2": "cuadros de dos hilos, 5,5 cm, de poco contraste (tres tonos)",
   "3": "cenefa en el bajo: 7 cm y una línea encima"
  },
  "piezas": [

@@ -27,6 +27,8 @@ public:
 	void SetHud(ALethesHud* InHud) { Hud = InHud; }
 
 	// Each frame while it is open: the card (made again only when it changes), the words over the stakes and the sheet.
+	// bWordsOnly: a decision card (ADR 0099) places this hut, so only the words over the stakes are shown.
+	void ShowWordsOnly(bool bWordsOnly);
 	void Refresh(const FGalSimSnapshotPtr& Snapshot, int32 House, int32 HoverSite, const ALethesSites& Sites);
 
 protected:
@@ -51,6 +53,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCanvasPanel> WordsLayer;
 	UPROPERTY()
+	TObjectPtr<UWidget> CardPanel;
+	UPROPERTY()
 	TObjectPtr<UVerticalBox> CardBody;
 	UPROPERTY()
 	TObjectPtr<UWidget> SheetPanel;
@@ -62,4 +66,5 @@ private:
 	FGalSimSnapshotPtr Shown;
 	int32 ShownHouse = -1;
 	int32 ShownSheet = -1;
+	bool bOnlyWords = false;
 };

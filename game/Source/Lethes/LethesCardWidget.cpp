@@ -35,7 +35,7 @@ namespace LethesCardLayout
 	constexpr float CardRight = 30.0f;
 	constexpr float CardTop = 120.0f;
 	constexpr float CardMaxHeight = 836.0f - CardTop;
-	constexpr float Shadow = 8.0f;
+	constexpr float Shadow = 16.0f; // 8 in the kit: Slate draws the margins of a box at the pixels of its PNG, which is double
 	constexpr float ButtonGap = 10.0f;
 	constexpr float ButtonHeight = 84.0f;
 	constexpr float WhyMaxHeight = 260.0f;
@@ -98,6 +98,34 @@ namespace LethesCardLayout
 	const FColor VerbOff(0x8f, 0x82, 0x6e);
 	const FColor ThenDefault(0xe4, 0xd3, 0xb0);
 
+	// Small letter-spaced capitals: at this size the space of the face is a pixel, so it goes twice.
+	FString SmallCaps(const FString& Words)
+	{
+		return LethesUi::Upper(Words).Replace(TEXT(" "), TEXT("  "));
+	}
+
+	// The core breaks its lines at 100 characters for the console: a long line that goes on in small letters is one
+	// paragraph here, and the box wraps it.
+	TArray<FString> Unwrapped(const TArray<FString>& Lines)
+	{
+		TArray<FString> Out;
+		int32 Last = 0; // characters of the last line taken, before joining
+		for (const FString& Line : Lines)
+		{
+			const FString Trimmed = Line.TrimStart();
+			if (Out.Num() > 0 && Last >= 60 && !Trimmed.IsEmpty() && FChar::IsLower(Trimmed[0]))
+			{
+				Out.Last() += TEXT(" ") + Trimmed;
+			}
+			else
+			{
+				Out.Add(Line);
+			}
+			Last = Line.Len();
+		}
+		return Out;
+	}
+
 	USizeBox* Sized(UWidgetTree& Tree, UWidget* Content, float Width, float Height = 0.0f)
 	{
 		USizeBox* Size = Tree.ConstructWidget<USizeBox>(USizeBox::StaticClass());
@@ -131,8 +159,9 @@ void ULethesCardWidget::NativeOnInitialized()
 	// The open card: the blur under the visible part of the frame (without its shadow), the frame, its rows.
 	{
 		USizeBox* Size = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
-		Size->SetWidthOverride(CardWidth);
-		Size->SetMaxDesiredHeight(CardMaxHeight);
+		// The 560 of the layout is the glass: the shadow of the piece goes outside it.
+		Size->SetWidthOverride(CardWidth + 2.0f * Shadow);
+		Size->SetMaxDesiredHeight(CardMaxHeight + 2.0f * Shadow);
 		UOverlay* Layers = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass());
 		Size->SetContent(Layers);
 		UBackgroundBlur* Blur = WidgetTree->ConstructWidget<UBackgroundBlur>(UBackgroundBlur::StaticClass());
@@ -143,14 +172,14 @@ void ULethesCardWidget::NativeOnInitialized()
 		BlurSlot->SetVerticalAlignment(VAlign_Fill);
 		UBorder* Border = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass());
 		Border->SetBrush(LethesUi::Brush(TEXT("tarjeta_marco")));
-		Border->SetPadding(FMargin(CardPadding));
+		Border->SetPadding(FMargin(CardPadding + Shadow));
 		UOverlaySlot* BorderSlot = Layers->AddChildToOverlay(Border);
 		BorderSlot->SetHorizontalAlignment(HAlign_Fill);
 		BorderSlot->SetVerticalAlignment(VAlign_Fill);
 		CardBody = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 		Border->SetContent(CardBody);
 		CardFrame = Border;
-		UCanvasPanelSlot* CardSlot = LethesUi::Place(*Root, Size, FVector2D(1.0, 0.0), FVector2D(1.0, 0.0), FVector2D(-CardRight, CardTop));
+		UCanvasPanelSlot* CardSlot = LethesUi::Place(*Root, Size, FVector2D(1.0, 0.0), FVector2D(1.0, 0.0), FVector2D(-CardRight + Shadow, CardTop - Shadow));
 		CardSlot->SetZOrder(2);
 		CardPanel = Size;
 	}
@@ -158,7 +187,7 @@ void ULethesCardWidget::NativeOnInitialized()
 	QueueBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	QueueBox->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	UCanvasPanelSlot* QueueSlot = LethesUi::Place(*Root, QueueBox, FVector2D(1.0, 0.0), FVector2D(1.0, 0.0),
-		FVector2D(-(CardRight + CardWidth - Shadow - TabUnder), CardTop + TabFirst));
+		FVector2D(-(CardRight + CardWidth - TabUnder), CardTop + TabFirst));
 	QueueSlot->SetZOrder(1);
 	// «Lo que toca».
 	{
@@ -227,6 +256,60 @@ bool ULethesCardWidget::OpenSource(EGalSimCardSource Source, int32 Subject)
 	}
 	Select(Card->Key);
 	return true;
+}
+
+void ULethesCardWidget::Press(const FGalSimCard& Card, int32 Index)
+{
+	if (Sim != nullptr)
+	{
+		Sim->ChooseCard(Card.Key, Index); // the core runs the command of this button (galsim_game_choose)
+	}
+	if (HaloFor == Card.Key)
+	{
+		HaloFor = 0;
+	}
+	bDirty = true;
+}
+
+void ULethesCardWidget::TourStep(const FString& What)
+{
+	const FGalSimCard* Card = ShownCard();
+	if (Card != nullptr)
+	{
+		UE_LOG(LogTemp, Display, TEXT("Lethes: tarjeta %s: %d en la cola, abierta la de %s (%s), %d botones"), *What, Shown->Cards.Cards.Num(),
+			*Card->Title, Card->bStops ? TEXT("para") : TEXT("no para"), Card->Options.Num());
+	}
+	if (What == TEXT("como") && Shown.IsValid())
+	{
+		const FGalSimTodo* Item = Shown->Cards.Todo.FindByPredicate([this](const FGalSimTodo& One) { return One.Card != 0 && Shown->Cards.Find(One.Card) != nullptr; });
+		if (Item != nullptr)
+		{
+			ShowHow(Item->Card);
+		}
+	}
+	else if (What == TEXT("porque") && Card != nullptr)
+	{
+		WhyOpenFor = WhyOpenFor == Card->Key ? 0 : Card->Key;
+		bDirty = true;
+	}
+	else if (What == TEXT("siguiente") && Card != nullptr)
+	{
+		const int64 Key = Card->Key;
+		const int32 At = Shown->Cards.Cards.IndexOfByPredicate([Key](const FGalSimCard& One) { return One.Key == Key; });
+		Select(Shown->Cards.Cards[(At + 1) % Shown->Cards.Cards.Num()].Key);
+	}
+	else if (Card != nullptr && Card->Options.IsValidIndex(FCString::Atoi(*What) - 1))
+	{
+		Press(*Card, FCString::Atoi(*What) - 1);
+	}
+}
+
+void ULethesCardWidget::ShowHow(int64 Card)
+{
+	Select(Card);
+	HaloFor = Card;
+	HaloSince = LastNow;
+	bDirty = true;
 }
 
 void ULethesCardWidget::Select(int64 Key)
@@ -310,7 +393,7 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 	{
 		UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		AddH(*Row, LethesUi::Icon(Tree, LethesCardLayout::CardIcon(Card.Source), 26.0f, TEXT("ocre")), 10.0f);
-		AddH(*Row, LethesUi::Text(Tree, Card.Title.ToUpper(), EFont::Title, 22.0f, TEXT("texto"), true, 30), 8.0f, true);
+		AddH(*Row, LethesUi::Text(Tree, LethesUi::Upper(Card.Title), EFont::Title, 22.0f, TEXT("texto"), true, 30), 8.0f, true);
 		AddH(*Row, LethesUi::Icon(Tree, Card.bStops ? TEXT("ic_pausa") : TEXT("ic_v1"), 16.0f, TEXT("ambar")), 6.0f);
 		AddH(*Row, LethesUi::Text(Tree, LethesUi::LabelString(Card.bStops ? TEXT("tarjeta_parado") : TEXT("tarjeta_corre")), EFont::Body, 13.0f, TEXT("ambar"), false));
 		AddV(*CardBody, Sized(Tree, Row, 0.0f, 30.0f), 8.0f);
@@ -321,7 +404,7 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 		UBorder* Step = Tree.ConstructWidget<UBorder>(UBorder::StaticClass());
 		Step->SetBrush(LethesUi::Brush(TEXT("cola_paso")));
 		Step->SetPadding(FMargin(8.0f, 2.0f));
-		Step->SetContent(LethesUi::Text(Tree, Filled(LethesUi::Label(TEXT("tarjeta_paso")), Position + 1, Count).ToUpper(), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 120));
+		Step->SetContent(LethesUi::Text(Tree, SmallCaps(Filled(LethesUi::Label(TEXT("tarjeta_paso")), Position + 1, Count)), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 120));
 		UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		AddH(*Row, Tree.ConstructWidget<USpacer>(USpacer::StaticClass()), 36.0f);
 		AddH(*Row, Step);
@@ -358,7 +441,7 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			const float Gap = Index + 1 < Options ? ButtonGap : 0.0f;
 			AddH(*Row, MakeOption(Card, Index, Width, Options), Gap);
 			UWidget* Mark = Card.Options[Index].bDefault
-				? static_cast<UWidget*>(LethesUi::Text(Tree, LethesUi::LabelString(TEXT("lo_que_haran")).ToUpper(), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 140))
+				? static_cast<UWidget*>(LethesUi::Text(Tree, SmallCaps(LethesUi::LabelString(TEXT("lo_que_haran"))), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 140))
 				: static_cast<UWidget*>(Tree.ConstructWidget<USpacer>(USpacer::StaticClass()));
 			bAnyDefault = bAnyDefault || Card.Options[Index].bDefault;
 			UHorizontalBoxSlot* MarkSlot = AddH(*Under, Sized(Tree, Mark, Width), Gap);
@@ -377,10 +460,16 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			UImage* Ring = Tree.ConstructWidget<UImage>(UImage::StaticClass());
 			Ring->SetBrush(LethesUi::Brush(TEXT("resalta_aro")));
 			Ring->SetVisibility(ESlateVisibility::HitTestInvisible);
-			UOverlaySlot* RingSlot = Lit->AddChildToOverlay(Ring);
-			RingSlot->SetHorizontalAlignment(HAlign_Fill);
-			RingSlot->SetVerticalAlignment(VAlign_Fill);
-			RingSlot->SetPadding(FMargin(-16.0f)); // 16 larger on each side
+			// On a canvas, because an overlay does not draw a child larger than itself. The line of the piece is 32 inside
+			// its edge (its glow, at double as the frame): 40 leaves it 8 outside the buttons, within the frame.
+			UCanvasPanel* Around = Tree.ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass());
+			Around->SetVisibility(ESlateVisibility::HitTestInvisible);
+			UCanvasPanelSlot* RingSlot = Around->AddChildToCanvas(Ring);
+			RingSlot->SetAnchors(FAnchors(0.0f, 0.0f, 1.0f, 1.0f));
+			RingSlot->SetOffsets(FMargin(-40.0f));
+			UOverlaySlot* AroundSlot = Lit->AddChildToOverlay(Around);
+			AroundSlot->SetHorizontalAlignment(HAlign_Fill);
+			AroundSlot->SetVerticalAlignment(VAlign_Fill);
 			Halo = Ring;
 		}
 		AddV(*CardBody, Lit, 0.0f);
@@ -434,13 +523,13 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			Well->SetBrush(LethesUi::Brush(TEXT("porque_fondo")));
 			Well->SetPadding(FMargin(14.0f));
 			UScrollBox* Scroll = Tree.ConstructWidget<UScrollBox>(UScrollBox::StaticClass());
-			Scroll->SetScrollbarThickness(FVector2D(5.0, 5.0)); // PC: comprobar firma (UScrollBox::SetScrollbarThickness)
+			Scroll->SetScrollbarThickness(FVector2D(5.0, 5.0));
 			UVerticalBox* Lines = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 			TArray<FString> Said;
 			Card.Why.ParseIntoArrayLines(Said, false);
 			// What the long text tells to type has its button on the card (LethesUi::IsTyped, as everywhere else).
 			Said.RemoveAll([](const FString& Line) { return LethesUi::IsTyped(Line); });
-			LethesUi::AddLines(Tree, *Lines, Said, 0);
+			LethesUi::AddLines(Tree, *Lines, Unwrapped(Said), 0);
 			Scroll->AddChild(Lines);
 			Well->SetContent(Scroll);
 			USizeBox* Size = Sized(Tree, Well, Inner);
@@ -457,20 +546,14 @@ UWidget* ULethesCardWidget::MakeOption(const FGalSimCard& Card, int32 Index, flo
 	const int64 Key = Card.Key;
 	ULethesButton* Button = ULethesButton::Make(Tree, TEXT("boton_opcion"), [this, Key, Index]()
 	{
-		if (Sim != nullptr)
+		if (const FGalSimCard* Pressed = Shown.IsValid() ? Shown->Cards.Find(Key) : nullptr)
 		{
-			Sim->ChooseCard(Key, Index); // the core runs the command of this button (galsim_game_choose)
+			Press(*Pressed, Index);
 		}
-		if (HaloFor == Key)
-		{
-			HaloFor = 0;
-		}
-		bDirty = true;
 	});
 	if (Option.bDefault && Option.bPossible)
 	{
 		// FButtonStyle has no fifth state: «lo que harán» is this button's normal brush (tarjetas-unreal.md 3.1).
-		// PC: comprobar firma (UButton::GetStyle returns const FButtonStyle& in 5.x; WidgetStyle is deprecated).
 		FButtonStyle Style = Button->GetStyle();
 		Style.SetNormal(LethesUi::Brush(TEXT("boton_opcion_haran")));
 		Button->SetStyle(Style);
@@ -575,7 +658,7 @@ void ULethesCardWidget::BuildTodo()
 		TodoPanel->SetVisibility(ESlateVisibility::Collapsed);
 		return;
 	}
-	AddV(*TodoBody, LethesUi::Text(Tree, LethesUi::LabelString(TEXT("lo_que_toca")).ToUpper(), EFont::Title, 13.0f, TEXT("ocre"), false, 120), 4.0f);
+	AddV(*TodoBody, LethesUi::Text(Tree, LethesUi::Upper(LethesUi::LabelString(TEXT("lo_que_toca"))), EFont::Title, 13.0f, TEXT("ocre"), false, 120), 4.0f);
 	for (const FGalSimTodo& Item : Shown->Cards.Todo)
 	{
 		UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
@@ -586,10 +669,7 @@ void ULethesCardWidget::BuildTodo()
 		{
 			ULethesButton* How = ULethesButton::Make(Tree, TEXT("boton_como"), [this, Card]()
 			{
-				Select(Card);
-				HaloFor = Card;
-				HaloSince = LastNow;
-				bDirty = true;
+				ShowHow(Card);
 			});
 			How->SetLabel(Tree, LethesUi::LabelString(TEXT("como")), nullptr, 13.0f);
 			AddH(*Row, Sized(Tree, How, 62.0f, 26.0f));

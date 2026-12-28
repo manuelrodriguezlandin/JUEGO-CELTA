@@ -9,12 +9,16 @@ Run with tools/unreal/cabanas.ps1 -Solo Ropa (a few minutes). From game/Fuentes/
 3. for each garment: imports the FBX as a static mesh, moves its vertices from the joints of the stand-in (manifest)
    to the real ones of the mannequin (ropa_ajuste.py), takes the skin weights from the mannequin's body (Geometry
    Script), applies the rules of the manifest and makes /Game/Castro/Ropa/SKM_Ropa_<name> on the mannequin's
-   skeleton, with its materials by slot, three LOD by reduction and no Nanite (0090).
+   skeleton, with its materials by slot, three LOD by reduction and no Nanite (0090). But the sayo and the mantle are
+   cut here on the real body, over the tunic or the dress already fitted (pelo_crear.cloak): the weights of a cloak
+   made with the arms down cannot be taken from a body with the arms open (its corner stood out like a thorn, and the
+   back came through it; laptop, 27-12-2026).
 ALethesPerson puts them on each person as followers of the body (SetLeaderPoseComponent, LethesPersonClothes.cpp).
 The calls of Geometry Script are tried by name in every class that has them (the names changed between 5.4 and 5.9):
 whatever does not exist is said in the log, and the verdict line says how far it got.
 """
 import json
+import math
 import os
 import sys
 
@@ -23,6 +27,7 @@ import unreal
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
+import pelo_crear  # noqa: E402
 import ropa_ajuste  # noqa: E402
 
 FOLDER = "/Game/Castro/Ropa"
@@ -33,11 +38,12 @@ TEMP = "/Game/Castro/Ropa/Fuentes"
 # Uneven dye and wear from a coarse noise; mud at the hem; LethesFundido drops pixels (the far trips of the people).
 CLOTH_CODE = """
 float3 P = Reposo;
+float Crease = Shade.r * (1.0 - Shade.b); // only the cloaks of pelo_crear.py carry it; the FBX come white
 float Around = atan2(P.x, P.y) * 20.0;
 float Up = P.z - Bajo;
 float Pattern = 0.0;
-if (Dibujo > 0.5 && Dibujo < 1.5) { Pattern = step(frac((Up - 4.0) / 16.0), 0.2); }
-else if (Dibujo > 1.5 && Dibujo < 2.5) { Pattern = 0.5 * (step(0.5, frac(Around / 10.0)) + step(0.5, frac(Up / 10.0))); }
+if (Dibujo > 0.5 && Dibujo < 1.5) { Pattern = step(Up, 28.0) * step(4.0, Up) * step(frac((Up - 4.0) / 9.0), 0.3); }
+else if (Dibujo > 1.5 && Dibujo < 2.5) { float Loose = 0.35 * sin(P.z * 0.31) + 0.25 * sin(Around * 0.43); Pattern = 0.22 * (step(0.5, frac((Around + Loose) / 5.5)) + step(0.5, frac((Up + Loose) / 5.5))); }
 else if (Dibujo > 2.5) { Pattern = max(step(Up, 7.0) * step(-3.0, Up), step(abs(Up - 9.5), 0.8)); }
 float3 Colour = lerp(Lana, Lana2, Pattern);
 float3 C = floor(P * 0.05);
@@ -45,7 +51,7 @@ float Blotch = frac(sin(dot(C, float3(12.9898, 78.233, 37.719))) * 43758.5453);
 float Grey = dot(Colour, float3(0.333, 0.333, 0.334));
 Colour = lerp(Colour, float3(Grey * 1.25, Grey * 1.2, Grey * 1.15), Gastado * Blotch);
 float Thread = 0.92 + 0.08 * frac(sin(dot(floor(P * 3.0), float3(39.346, 11.135, 83.155))) * 24634.6345);
-Colour *= Thread;
+Colour *= Thread * (1.0 - 0.55 * Crease);
 Colour = lerp(Colour, Colour * float3(0.6, 0.52, 0.42), Barro * (1.0 - smoothstep(0.0, 14.0, Up)));
 uint2 At = uint2(Parameters.SvPosition.xy);
 const float Order[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
@@ -86,6 +92,14 @@ def first_result(value):
     return value
 
 
+def pick(value, cls):
+    """The value of that class among what a call returns (the mesh comes first, then its results)."""
+    for one in value if isinstance(value, tuple) else (value,):
+        if isinstance(one, cls):
+            return one
+    return None
+
+
 def vectors_of(vector_list, kit):
     to_array = need("convert_vector_list_to_array", kit)
     return [(v.x, v.y, v.z) for v in first_result(to_array(vector_list))]
@@ -118,20 +132,26 @@ def find_bodies(manifest, kit):
 
 
 def reference_pose(mesh, kit):
-    """Every bone of the mesh in its own space at rest: name -> (location in cm, rotation as x, y, z, w)."""
-    skeleton = kit["skeleton_of"](mesh)
-    ext = getattr(unreal, "AnimPoseExtensions", None)
-    if ext is None:
-        raise kit["Failure"]("Ropa: no hay unreal.AnimPoseExtensions para leer la pose de referencia")
-    pose = ext.get_reference_pose(skeleton)
-    space = unreal.AnimPoseSpaces.WORLD
+    """Every bone of the mesh in its own space at rest: name -> (location in cm, rotation as x, y, z, w). From the mesh and
+    not from its skeleton: Manny and Quinn share one, and its pose is Manny's (seen on the laptop, 27-12-2026)."""
+    body = read_body(mesh, kit)
     out = {}
-    for bone in ext.get_bone_names(pose):
-        t = ext.get_ref_bone_pose(pose, bone, space)
+    for info in pick(need("get_all_bones_info", kit)(body), unreal.Array):
+        t = info.get_editor_property("world_transform")
         loc, rot = t.translation, t.rotation
-        out[str(bone)] = dict(pos=[round(loc.x, 3), round(loc.y, 3), round(loc.z, 3)],
-                              rot=[round(rot.x, 6), round(rot.y, 6), round(rot.z, 6), round(rot.w, 6)])
-    return skeleton, out
+        out[str(info.get_editor_property("name"))] = dict(pos=[round(loc.x, 3), round(loc.y, 3), round(loc.z, 3)],
+                                                          rot=[round(rot.x, 6), round(rot.y, 6), round(rot.z, 6), round(rot.w, 6)])
+    return mesh.get_editor_property("skeleton"), out
+
+
+def read_body(mesh, kit):
+    """The body of a mannequin as a dynamic mesh with its bones and weights (LOD 1 is plenty)."""
+    body = unreal.DynamicMesh()
+    lod = unreal.GeometryScriptMeshReadLOD()
+    lod.set_editor_property("lod_type", unreal.GeometryScriptLODType.RENDER_DATA)
+    lod.set_editor_property("lod_index", 1)
+    need("copy_mesh_from_skeletal_mesh", kit)(mesh, body, unreal.GeometryScriptCopyMeshFromAssetOptions(), lod)
+    return body
 
 
 # --------------------------------------------------------------------------------------------- the materials
@@ -146,7 +166,7 @@ def make_materials(manifest, kit):
     across = expression(material, unreal.MaterialExpressionVertexInterpolator, -1000, 0)
     connect(rest, "", across, "")
     vector, scalar = unreal.MaterialExpressionVectorParameter, unreal.MaterialExpressionScalarParameter
-    inputs = [("Reposo", across)]
+    inputs = [("Reposo", across), ("Shade", expression(material, unreal.MaterialExpressionVertexColor, -1300, 150))]
     rows = ((vector, "Lana", srgb("6b4f37")), (vector, "Lana2", srgb("4a3628")), (scalar, "Dibujo", 0.0),
             (scalar, "Bajo", 30.0), (scalar, "Gastado", 0.25), (scalar, "Barro", 0.5), (scalar, "LethesFundido", 1.0))
     for row, (cls, name, value) in enumerate(rows):
@@ -197,13 +217,12 @@ def weights_by_rules(mesh, rules, rest_z, kit):
     """The rules of the manifest on the weights already on the mesh (bones folded, the skirt shared)."""
     get_w, set_w = need("get_vertex_bone_weights", kit), need("set_vertex_bone_weights", kit)
     info = need("get_all_bones_info", kit)
-    bones = first_result(info(mesh))
-    index = {str(b.name): int(b.index) for b in bones}
+    bones = pick(info(mesh), unreal.Array)
+    index = {str(b.get_editor_property("name")): int(b.get_editor_property("index")) for b in bones}
     name = {i: n for n, i in index.items()}
     for vid, z in enumerate(rest_z):
-        got = get_w(mesh, vid)
-        weights = first_result(got)
-        d = {name.get(int(w.bone_index), ""): float(w.weight) for w in weights}
+        weights = pick(get_w(mesh, vid), unreal.Array) or []
+        d = {name.get(int(w.get_editor_property("bone_index")), ""): float(w.get_editor_property("weight")) for w in weights}
         d.pop("", None)
         d = ropa_ajuste.apply_rules(d, z, rules)
         out = []
@@ -219,8 +238,8 @@ def weights_by_rules(mesh, rules, rest_z, kit):
 def weights_by_segments(mesh, points, joints, rules, rest_z, kit):
     """The fallback: weights from the distance to the bones of the mannequin, then the rules."""
     set_w = need("set_vertex_bone_weights", kit)
-    bones = first_result(need("get_all_bones_info", kit)(mesh))
-    index = {str(b.name): int(b.index) for b in bones}
+    bones = pick(need("get_all_bones_info", kit)(mesh), unreal.Array)
+    index = {str(b.get_editor_property("name")): int(b.get_editor_property("index")) for b in bones}
     fit = ropa_ajuste.Fit(joints, joints)
     for vid, (p, z) in enumerate(zip(points, rest_z)):
         d = ropa_ajuste.apply_rules(ropa_ajuste.segment_weights(p, joints, fit), z, rules)
@@ -284,15 +303,11 @@ def make_piece(piece, manifest, bodies, poses, materials, kit):
     kit["first_working"]("Ropa %s: malla" % piece["nombre"], [
         ("copy_mesh_from_static_mesh", lambda: copy_static(static, garment, unreal.GeometryScriptCopyMeshFromAssetOptions(),
                                                            unreal.GeometryScriptMeshReadLOD()))])
-    rest = vectors_of(first_result(need("get_all_vertex_positions", kit)(garment)), kit)
+    rest = vectors_of(pick(need("get_all_vertex_positions", kit)(garment, False), unreal.GeometryScriptVectorList), kit)
     moved = ropa_ajuste.move(rest, src, dst, manifest.get("holgura_cm", 0.0))
     need("set_all_mesh_vertex_positions", kit)(garment, vector_list(moved, kit))
     rest_z = [p[2] for p in rest]
-    body = unreal.DynamicMesh()
-    copy_skel = need("copy_mesh_from_skeletal_mesh", kit)
-    kit["first_working"]("Ropa %s: cuerpo" % piece["nombre"], [
-        ("copy_mesh_from_skeletal_mesh", lambda: copy_skel(body_mesh, body, unreal.GeometryScriptCopyMeshFromAssetOptions(),
-                                                           unreal.GeometryScriptMeshReadLOD()))])
+    body = read_body(body_mesh, kit)
     copy_bones = gs("copy_bones_from_mesh")
     if copy_bones is not None:
         copy_bones(body, garment)
@@ -311,19 +326,21 @@ def make_piece(piece, manifest, bodies, poses, materials, kit):
     path = "%s/%s" % (FOLDER, piece["asset"])
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         unreal.EditorAssetLibrary.delete_asset(path)
-    skm = first_result(create(garment, skeleton, path, unreal.GeometryScriptCreateNewSkeletalMeshAssetOptions()))
-    if not isinstance(skm, unreal.SkeletalMesh):
-        skm = unreal.load_asset(path)
+    slots = [str(m.get_editor_property("material_slot_name")) for m in static.get_editor_property("static_materials")]
+    options = unreal.GeometryScriptCreateNewSkeletalMeshAssetOptions()
+    options.set_editor_property("enable_recompute_tangents", True)
+    options.set_editor_property("materials", {slot: materials.get(slot, materials["Lana"]) for slot in slots})
+    skm = pick(create(garment, skeleton, path, options), unreal.SkeletalMesh) or unreal.load_asset(path)
     if not isinstance(skm, unreal.SkeletalMesh):
         raise kit["Failure"]("%s: no se creo la malla con esqueleto" % path)
-    slots = [str(m.get_editor_property("material_slot_name")) for m in static.get_editor_property("static_materials")]
-    skm.set_editor_property("materials", [unreal.SkeletalMaterial(material_interface=materials.get(s, materials["Lana"]),
-                                                                  material_slot_name=s) for s in slots])
+    got = [str(m.get_editor_property("material_slot_name")) for m in skm.get_editor_property("materials")]
+    if got != slots:
+        raise kit["Failure"]("%s con huecos %s y no %s" % (path, got, slots))
     lods = make_lods(skm, manifest, kit)
     unreal.EditorAssetLibrary.save_loaded_asset(skm, False)
     unreal.EditorAssetLibrary.delete_asset(static.get_path_name().split(".")[0])
     kit["log"]("Ropa %s: %d vertices, pesos %s, %d LOD, slots %s" % (piece["asset"], len(rest), how, lods, ",".join(slots)))
-    return how, lods
+    return how, lods, moved
 
 
 def make(kit):
@@ -349,9 +366,22 @@ def make(kit):
                        cuerpos=dump), f, ensure_ascii=False, indent=1)
         f.write("\n")
     materials = make_materials(manifest, kit)
-    done = []
+    skinned = {key: pelo_crear.read_body(kit, pelo_crear.BODIES[who]) for key, who in (("H", "Hombre"), ("M", "Mujer"))}
+    done, under = [], {}
     for piece in manifest["piezas"]:
-        done.append(make_piece(piece, manifest, bodies, poses, materials, kit))
+        name, key = piece["nombre"], piece["cuerpo"]
+        if name in pelo_crear.CLOAKS:
+            cut = [pelo_crear.cloak(skinned[key][2], name, lod, under[key]) for lod in (0, 1)]
+            pelo_crear.build(kit, "%s/%s" % (FOLDER, piece["asset"]), skinned[key], cut, materials)
+            done.append(("transferidos", 2))
+            continue
+        how, lods, moved = make_piece(piece, manifest, bodies, poses, materials, kit)
+        done.append((how, lods))
+        if piece["capa"] == "debajo" and key not in under:
+            under[key] = moved
+            # Where a sheath hangs, on the right and forward: LethesBelt of LethesPersonClothes.cpp.
+            strap = [p for p in moved if 95.0 < p[2] < 112.0 and abs(math.degrees(math.atan2(p[1], p[0])) - 140.0) < 7.0]
+            kit["log"]("ropa: %s, cinto a 140 grados en %s" % (name, "%.1f, %.1f, %.1f" % max(strap, key=lambda p: math.hypot(p[0], p[1]))))
     library.save_directory(FOLDER, True, True)
     how = sorted({h for h, _l in done})
     return "%d prendas en %s (pesos %s; LOD %s)" % (len(done), FOLDER, " y ".join(how),

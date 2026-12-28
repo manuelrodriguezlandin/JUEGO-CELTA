@@ -60,26 +60,26 @@ Xoán eligió el 27-12-2026 **54 fichas de Quixel** (44 de Megascans y 10 de Meg
 
 | N.º | Ficha (id de Fab) | Añadida a la biblioteca | Versión bajada | Carpeta del proyecto (fuera de git) |
 |---|---|---|---|---|
-| 1 | Uncut Grass (`69f0e5f2-0fce-43f5-b737-b3d18de2eb62`) | 2026-12-27 | — | — |
-| 2 | Wild Grass (`459a98c9-6424-4a96-a625-1d915f153c8b`) | 2026-12-27 | — | — |
-| 3 | Trampled Forest Path (`d3634d90-b9b4-419e-acfc-7739cc5257e8`) | 2026-12-27 | — | — |
-| 4 | Dry Grassy Ground (`f62291d8-8ed3-4170-9fab-4e8184de28be`) | 2026-12-27 | — | — |
-| 5 | Muddy Ground (`a64ab663-9c55-44ef-aa07-5dbc6ef27d25`) | 2026-12-27 | — | — |
-| 6 | Moist Chunky Mud (`80b01ee6-81a3-48c8-92eb-979f9aebcdb8`) | 2026-12-27 | — | — |
-| 7 | Rock Granite With Lichen (`6286942b-20ed-4bc7-af59-17d93d5e3838`) | 2026-12-27 | — | — |
-| 8 | Ploughed Soil (`21e083bc-f3df-4ad5-bc30-d36bbf65410d`) | 2026-12-27 | — | — |
-| 9 | Oak Forest Floor (`39780389-fc04-46fe-8d92-1ed2d5c5475a`) | 2026-12-27 | — | — |
-| 10 | Forest Path (`b7a8a798-5bf2-4039-a09d-a06f47521c27`) | 2026-12-27 | — | — |
-| 11 | Burnt Forest Floor (`85b73693-1b7c-4a73-8c8c-ba1954918ac6`) | 2026-12-27 | — | — |
-| 12 | Granite Rock (`d1777536-668e-47c7-8506-e600d0900eed`) | 2026-12-27 | — | — |
-| 13 | Granite Rock (`da896be1-9e7e-4b21-b90a-a5b4c492df9a`) | 2026-12-27 | — | — |
-| 14 | Granite Rock (`3e441085-0d1d-4476-93bc-e68d184026f2`) | 2026-12-27 | — | — |
-| 15 | Rock Granite (`481b2d60-e602-40b7-82b6-51eeb938ad34`) | 2026-12-27 | — | — |
-| 16 | Granite Rocky Ground (`146ee9db-634a-41b9-8bef-592843dabc3c`) | 2026-12-27 | — | — |
-| 17 | Small Granite Rock (`e647e9d7-ac66-46d9-8656-5034d0918030`) | 2026-12-27 | — | — |
-| 18 | Megaplants: English Oak (`83642c38-7661-4df1-8629-0422e1898d26`) | 2026-12-27 | — | — |
-| 19 | European Black Alder (`9de7ce19-5813-42d2-a5f0-5e6447006f72`) | 2026-12-27 | — | — |
-| 20 | Common Hazel (`81bc7ba6-4686-4f94-9d2b-83eb1fdc4079`) | 2026-12-27 | — | — |
+| 1 | Uncut Grass (`69f0e5f2-0fce-43f5-b737-b3d18de2eb62`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Uncut_Grass_oilpt20 |
+| 2 | Wild Grass (`459a98c9-6424-4a96-a625-1d915f153c8b`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Wild_Grass_sfknaeoa |
+| 3 | Trampled Forest Path (`d3634d90-b9b4-419e-acfc-7739cc5257e8`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Trampled_Forest_Path_ub4jdihkw |
+| 4 | Dry Grassy Ground (`f62291d8-8ed3-4170-9fab-4e8184de28be`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Dry_Grassy_Ground_vbmkdje |
+| 5 | Muddy Ground (`a64ab663-9c55-44ef-aa07-5dbc6ef27d25`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Muddy_Ground_tkkncg0o |
+| 6 | Moist Chunky Mud (`80b01ee6-81a3-48c8-92eb-979f9aebcdb8`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Moist_Chunky_Mud_sb0oaalp |
+| 7 | Rock Granite With Lichen (`6286942b-20ed-4bc7-af59-17d93d5e3838`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Rock_Granite_With_Lichen_tcupeg3s |
+| 8 | Ploughed Soil (`21e083bc-f3df-4ad5-bc30-d36bbf65410d`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Ploughed_Soil_tijicf3aw |
+| 9 | Oak Forest Floor (`39780389-fc04-46fe-8d92-1ed2d5c5475a`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Oak_Forest_Floor_vbflajkew |
+| 10 | Forest Path (`b7a8a798-5bf2-4039-a09d-a06f47521c27`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Forest_Path_vl4lccvn |
+| 11 | Burnt Forest Floor (`85b73693-1b7c-4a73-8c8c-ba1954918ac6`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/Surfaces/Burnt_Forest_Floor_tijmbfkxa |
+| 12 | Granite Rock (`d1777536-668e-47c7-8506-e600d0900eed`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Granite_Rock_pkeeM |
+| 13 | Granite Rock (`da896be1-9e7e-4b21-b90a-a5b4c492df9a`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Granite_Rock_pdcgj |
+| 14 | Granite Rock (`3e441085-0d1d-4476-93bc-e68d184026f2`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Granite_Rock_ohhaY |
+| 15 | Rock Granite (`481b2d60-e602-40b7-82b6-51eeb938ad34`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Rock_Granite_pkjsG |
+| 16 | Granite Rocky Ground (`146ee9db-634a-41b9-8bef-592843dabc3c`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Granite_Rocky_Ground_rjAsO |
+| 17 | Small Granite Rock (`e647e9d7-ac66-46d9-8656-5034d0918030`) | 2026-12-27 | Medium 2K (gltf), UE_5.9 | Content/Fab/Megascans/3D/Small_Granite_Rock_wjwvac3 |
+| 18 | Megaplants: English Oak (`83642c38-7661-4df1-8629-0422e1898d26`) | 2026-12-27 | UE_5.8 (paquete, sin selector de calidad) | Content/Megaplant_Library/Tree_English_Oak |
+| 19 | European Black Alder (`9de7ce19-5813-42d2-a5f0-5e6447006f72`) | 2026-12-27 | UE_5.6 (paquete MS_Alder_UE51_V3, sin selector de calidad) | Content/BlackAlder |
+| 20 | Common Hazel (`81bc7ba6-4686-4f94-9d2b-83eb1fdc4079`) | 2026-12-27 | UE_5.6 (paquete MS_Hazel_UE51, sin selector de calidad) | Content/CommonHazel |
 | 21 | Megaplants: Common Heather (`5d88b60a-524c-4774-a9d7-7e1cd4510be6`) | 2026-12-27 | — | — |
 | 22 | Megaplants: Bracken Fern (`4d60e635-7a49-4f19-818c-d018046be39f`) | 2026-12-27 | — | — |
 | 23 | Bracken Fern (`b4bf4ef7-f341-48ee-b851-c3297909485d`) | 2026-12-27 | — | — |
@@ -258,6 +258,10 @@ Tres mapas de alturas de 16 bits sacados del **MDT25** (±21 km, cobertura `Elev
 
 ### Árboles y suelo provisionales de Unreal (`tools/unreal/arboles_crear.py`, `terreno_nivel.py`, 2026-12-27)
 Mallas, textura de hojas y ruido del suelo hechos por guion: material propio, sin terceros.
+
+### Pelo y matas del suelo provisionales de Unreal (`tools/unreal/pelo_crear.py`, `suelo_crear.py`, 2026-12-27)
+
+Material propio, hecho por guion y sin texturas de nadie. El pelo, la barba y la cinta (y una ropa de reserva, por si no están las prendas de `game/Fuentes/Ropa`) se cortan a la medida del maniquí de Epic (`SKM_Manny_Simple` y `SKM_Quinn_Simple`, licencia de Unreal, solo dentro del motor) y usan sus huesos; ni el maniquí ni las mallas resultantes se suben al repositorio.
 
 ### Mapa de la persona en Unreal (`tools/unreal/mapa_persona.py`, `game/Fuentes/Mapa/`, 2026-12-27)
 Dibujo propio hecho por guion sobre el mapa de alturas del **MDT05 del IGN** y las capas del suelo de arriba (CC BY 4.0, la misma atribución). La piel, los árboles y los trazos son material propio.

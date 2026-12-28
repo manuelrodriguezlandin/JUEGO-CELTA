@@ -62,7 +62,7 @@ void ALethesHud::BeginPlay()
 	if (Cards != nullptr)
 	{
 		Cards->SetHud(this);
-		Cards->AddToViewport(11); // over the gestor, with the sites of the old screen
+		Cards->AddToViewport(12); // over the gestor and the words over the stakes
 		Cards->SetVisibility(ESlateVisibility::Collapsed);
 	}
 	SitesPanel = CreateWidget<ULethesSitesWidget>(Player, ULethesSitesWidget::StaticClass());
@@ -212,7 +212,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 		Thefts.Kind = EGalSimSheet::Thefts;
 		Keys.Add(Thefts);
 	}
-	if (SiteHouse != 0)
+	if (ActiveSiteHouse() != 0)
 	{
 		FGalSimSheetKey Card;
 		Card.Kind = EGalSimSheet::Sites;
@@ -280,6 +280,7 @@ void ALethesHud::OpenSites(bool bLook)
 		Gestor->ClosePanels();
 		SiteHouse = Sim->GetSnapshot()->Sites.Houses[0];
 		SitesShown.Reset();
+		SitesPanel->ShowWordsOnly(false);
 		SitesPanel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 		if (Sim->GetSpeedMode() != EGalSimSpeed::Paused)
 		{
@@ -293,15 +294,17 @@ void ALethesHud::OpenSites(bool bLook)
 	}
 }
 
-void ALethesHud::LookOverSites()
+void ALethesHud::LookOverSites(bool bCardOnRight)
 {
 	if (ALethesCameraPawn* Pawn = CameraPawn())
 	{
-		// From above and near enough to read the stakes: the first enclosure is some 50 m across. The card covers the
-		// left of the screen, so the camera looks a little to the left of the middle of the croa.
+		// From above and near enough to read the stakes: the first enclosure is some 50 m across. The panel of
+		// the sites covers the left of the screen and a decision card the right: the camera looks a little to that side of
+		// the middle of the croa (for the card also further on, where the best sites are), so the stakes stay in the clear.
 		Pawn->FollowPerson(0);
-		const FVector Aside = Pawn->GetActorRotation().Vector().GetSafeNormal2D().RotateAngleAxis(-90.0, FVector::UpVector);
-		Pawn->LookFrom(Pawn->LookAtOnStart + Aside * 900.0, 3000.0, -45.0);
+		const FVector Ahead = Pawn->GetActorRotation().Vector().GetSafeNormal2D();
+		const FVector Right = Ahead.RotateAngleAxis(90.0, FVector::UpVector);
+		Pawn->LookFrom(Pawn->LookAtOnStart + (bCardOnRight ? Right * 1300.0 + Ahead * 700.0 : Right * -900.0), 3000.0, -45.0);
 	}
 }
 
@@ -424,6 +427,10 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 	{
 		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse;
 	});
+	if (bCardsOfSites)
+	{
+		SitesOpenedDay = Snapshot->Date.DaysElapsed; // decided with the cards: the old screen does not open after the last one
+	}
 	if (SiteHouse == 0)
 	{
 		// The open card is the hut of one house: its stakes on the ground, the cursor over them, a click gives one.
@@ -431,6 +438,8 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 		if (Wanted != CardSiteHouse)
 		{
 			CardSiteHouse = Wanted;
+			SitesPanel->ShowWordsOnly(Wanted != 0);
+			SitesPanel->SetVisibility(Wanted != 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 			SitesShown.Reset();
 			if (Wanted == 0)
 			{
@@ -440,7 +449,7 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 			else if (CardSitesLooked != Snapshot->Date.DaysElapsed && !FParse::Param(FCommandLine::Get(), TEXT("LethesSinParar")))
 			{
 				CardSitesLooked = Snapshot->Date.DaysElapsed;
-				LookOverSites();
+				LookOverSites(true);
 			}
 		}
 		if (CardSiteHouse != 0)
@@ -455,6 +464,7 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 			const APlayerController* Player = GetOwningPlayerController();
 			HoverSite = TourSite != 0 ? TourSite : Player != nullptr && !Cards->IsOver() && Player->GetMousePosition(MouseX, MouseY) ? SiteAt(FVector2D(MouseX, MouseY)) : 0;
 			SitesOnGround->SetHover(HoverSite);
+			SitesPanel->Refresh(Snapshot, CardSiteHouse, HoverSite, *SitesOnGround);
 			return;
 		}
 	}
@@ -601,6 +611,29 @@ void ALethesHud::Tour(double Now)
 		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
 		{
 			Scene->GetSky()->SetTestRain(Id);
+		}
+		return;
+	}
+	if (Step == TEXT("dia"))
+	{
+		// dia:300, the trees as on that day of the year, until dia:0.
+		if (TActorIterator<ALethesScene> Scene(GetWorld()); Scene && Scene->GetSky() != nullptr)
+		{
+			Scene->GetSky()->SetTestDay(Id);
+		}
+		return;
+	}
+	if (Step == TEXT("cerca"))
+	{
+		// cerca, to the log: who is within six metres of the camera and what each one plays.
+		const APlayerCameraManager* Eyes = GetOwningPlayerController() != nullptr ? GetOwningPlayerController()->PlayerCameraManager.Get() : nullptr;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Eyes != nullptr; ++It)
+		{
+			const double Away = FVector::Dist2D(It->GetActorLocation(), Eyes->GetCameraLocation());
+			if (Away < 600.0)
+			{
+				UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido, cerca %d a %.0f cm%s: %s"), It->GetPersonId(), Away, It->IsLed() ? TEXT(" (llevada)") : TEXT(""), *It->GetPlayingName());
+			}
 		}
 		return;
 	}
@@ -866,6 +899,10 @@ void ALethesHud::Tour(double Now)
 	{
 		OpenSites(true); // then sitio:5 puts the cursor on the site 5 and dar:5 gives it
 	}
+	else if (Step == TEXT("tarjeta"))
+	{
+		Cards->TourStep(Rest); // tarjeta:porque, tarjeta:como, tarjeta:siguiente, tarjeta:2 (its second button)
+	}
 	else if (Step == TEXT("sitio"))
 	{
 		TourSite = Id;
@@ -993,23 +1030,86 @@ void ALethesHud::Tour(double Now)
 	}
 	else if (Step == TEXT("gesto"))
 	{
-		// gesto:cavar, one grown person at that gesture, close.
+		// gesto:cavar, one grown person at that gesture, close; gesto:hilar:mujer, a woman.
+		FString Named = Rest, Whom;
+		Rest.Split(TEXT(":"), &Named, &Whom);
 		TActorIterator<ALethesScene> Scene(GetWorld());
 		ALethesCameraPawn* Pawn = CameraPawn();
 		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr; ++It)
 		{
 			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
-			if (Person == nullptr || Person->AgeYears < 18)
+			if (Person == nullptr || Person->AgeYears < 18 || (Whom == TEXT("mujer") && Person->bMale))
 			{
 				continue;
 			}
 			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
 			It->SetFacing(-125.0f);
-			It->SetGesture(Scene->AnimationFor(FName(*Rest)));
-			It->SetTool(FLethesGestures::Get().ObjectOf(FName(*Rest), NAME_None));
+			It->SetGesture(Scene->AnimationFor(FName(*Named)));
+			It->SetTool(FLethesGestures::Get().ObjectOf(FName(*Named), NAME_None));
+			It->SetCloak(false); // at work
 			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
 			const double Ground = LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this);
 			Pawn->SetTestView(FVector(At.X - 250.0, At.Y, Ground + 135.0), FRotator(-10.0, 0.0, 0.0));
+			break;
+		}
+	}
+	else if (Step == TEXT("fila"))
+	{
+		// fila, seven people (children too) standing in a row, whole and close, with the cloak; fila:7, the next seven; fila:7:180,
+		// from behind; fila:7:0:0, without the cloak; fila:7:0:1:1, walking on the spot.
+		TArray<FString> Parts;
+		Rest.ParseIntoArray(Parts, TEXT(":"), false);
+		int32 Skip = Parts.IsValidIndex(0) ? FCString::Atoi(*Parts[0]) : 0;
+		const float Turn = Parts.IsValidIndex(1) ? FCString::Atof(*Parts[1]) : 0.0f;
+		const bool bWithCloak = !Parts.IsValidIndex(2) || FCString::Atoi(*Parts[2]) != 0;
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Place = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Pawn != nullptr; ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 5 || Skip-- > 0 || Place >= 7)
+			{
+				// Out of the picture, behind the camera: the row before stood in the same places.
+				It->GoTo(FVector(Pawn->LookAtOnStart.X - 1500.0, Pawn->LookAtOnStart.Y + 40.0 * It->GetPersonId(), Pawn->LookAtOnStart.Z), NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+				continue;
+			}
+			It->SetAsleep(false);
+			It->SetFacing(FRotator::NormalizeAxis(Turn + 180.0f));
+			It->SetGesture(Parts.IsValidIndex(3) && FCString::Atoi(*Parts[3]) != 0 ? It->GetWalk() : nullptr);
+			It->SetTool(FString());
+			It->SetCloak(bWithCloak);
+			It->GoTo(FVector(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + (Place - 3) * 95.0, Pawn->LookAtOnStart.Z), NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			++Place;
+		}
+		if (Pawn != nullptr)
+		{
+			const FVector Row(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y, Pawn->LookAtOnStart.Z);
+			const double Ground = LethesGround::Z(GetWorld(), Row.X, Row.Y, Row.Z, this);
+			Pawn->SetTestView(FVector(Row.X - 400.0, Row.Y, Ground + 115.0), FRotator(-4.0, 0.0, 0.0));
+		}
+	}
+	else if (Step == TEXT("cara"))
+	{
+		// cara:3, the fourth grown person, standing, from the front and close; cara:3:270, turned that much (270, from her right).
+		FString Who, Turned;
+		const float Turn = Rest.Split(TEXT(":"), &Who, &Turned) ? FCString::Atof(*Turned) : 0.0f;
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		ALethesCameraPawn* Pawn = CameraPawn();
+		int32 Left = FCString::Atoi(*Rest);
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && Scene && Pawn != nullptr; ++It)
+		{
+			const FGalSimPerson* Person = Snapshot.IsValid() ? Snapshot->People.FindByPredicate([&It](const FGalSimPerson& One) { return One.Id == It->GetPersonId(); }) : nullptr;
+			if (Person == nullptr || Person->AgeYears < 18 || Left-- > 0)
+			{
+				continue;
+			}
+			const FVector At(Pawn->LookAtOnStart.X + 700.0, Pawn->LookAtOnStart.Y + 300.0 * FCString::Atoi(*Rest), Pawn->LookAtOnStart.Z);
+			It->SetFacing(FRotator::NormalizeAxis(Turn - 150.0f));
+			It->SetGesture(nullptr);
+			It->SetTool(FString());
+			It->GoTo(At, NAME_None, true, false, FLethesPlaces::Get(Sim->GetDataDirectory()));
+			const double Ground = LethesGround::Z(GetWorld(), At.X, At.Y, At.Z, this);
+			Pawn->SetTestView(FVector(At.X - 130.0, At.Y, Ground + 140.0), FRotator(-4.0, 0.0, 0.0));
 			break;
 		}
 	}

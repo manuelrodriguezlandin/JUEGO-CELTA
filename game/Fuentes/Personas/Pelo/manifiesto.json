@@ -17,8 +17,8 @@
   "hueso": "head",
   "desplazamiento_cm": [
    0.0,
-   1.5,
-   7.0
+   -1.0,
+   2.8
   ],
   "como": "StaticMeshActor movible en el hueso head + el desplazamiento (en el espacio de la malla esquelética), con el giro del componente y pegado conservando su transformación (KEEP_WORLD): no depende de los ejes del hueso; hay que pegarlo con la persona en reposo (pelo_poner.put_on). [SIN VERIFICAR] hasta el PC",
   "escala_cabeza": "pelo_poner.head_scale: la cabeza de los niños y de las mujeres, en fracción de la del hombre adulto (perímetros de la OMS de memoria, [SIN VERIFICAR])"

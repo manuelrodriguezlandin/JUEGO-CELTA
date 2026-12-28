@@ -688,6 +688,9 @@ void FGalSimWorker::RunCommands()
 			TextBuffer.SetNumZeroed(static_cast<int32>(Said) + 1);
 			galsim_game_text(Game, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 			Answer.Text = FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+			// After a blank line the text writes the next card with what to type: here it is on the screen.
+			const int32 Next = Answer.Text.Find(TEXT("\n\n"), ESearchCase::CaseSensitive);
+			Answer.Text = Answer.Text.StartsWith(TEXT("\n")) ? FString() : Next != INDEX_NONE ? Answer.Text.Left(Next) : Answer.Text;
 			continue;
 		}
 		FString Word = Command.TrimStartAndEnd();

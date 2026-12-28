@@ -49,6 +49,23 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, mediodía (sesión del portátil): tres cosas que se veían feas, arregladas.** Lámina: `docs/capturas/unreal/robles-sin-hoja-portatil.jpg` (marzo y, abajo a la derecha, agosto).
+- ✅ **Los árboles sin hoja ya no son bolas pardas:** se ven el tronco, las ramas y el suelo entre las copas. Solo una tarjeta de cada mechón enseña sus ramillas, en abanico desde la punta de una rama, y hay el doble de ramas (`arboles_crear.py`; `cabanas.ps1 -Solo Arboles`). Con hoja quedan como estaban.
+- ✅ **La cubierta de brezo ya no sale rayada de través:** la textura se inclinaba al acercarse a la costura de atrás (su coordenada a lo ancho es ángulo por radio). Se corrige en el material (`THATCH_ROUND`, `fab_montar.py`; `cabanas.ps1 -Solo Fab`), sin rehacer las mallas. **Para Xoán:** si se vuelven a generar, lo limpio es que `hut_roof` (`cabanas_juego.py`) escriba esa coordenada solo con el ángulo; UV1.u tiene que seguir siendo el ángulo.
+- ✅ **Las lindes de piedra no se repiten:** cada tramo se gira, cambia de alto y se sale un poco de la línea, siempre igual en el mismo sitio (`LethesFields.cpp`).
+- 🟡 **Las canas, sin franjas de cebra** (`HAIR_CODE`, `pelo_poner.py`): gris mezclado y menos blanco. **Para Xoán:** `MH_02` (43 años) parece ahora más canosa de lo que toca; visto solo en ella. El borde del pelo en escalones sigue igual.
+- **Coste:** 22,6 ms de media por fotograma y 24,1 de p95 con la cámara de arranque (antes, 23,1 y 24,7).
+- No cambia el núcleo: no se han repetido sus pruebas. El editor compila y `validar_unreal.py` pasa.
+- **Aviso:** `claude/tarjetas-asamblea` (Antía) aún no está en main; en cuanto lo esté, toca juntarla aquí, recompilar y ver sus tarjetas en Unreal.
+
+**28-12-2026, mañana (sesión del portátil): el orden de Breogán, hecho.** Todo en `claude/pc-portatil`, con main junto (`8582d94d`).
+- ✅ **Núcleo:** 244 de 244 pruebas (todas menos las lentas) en 2 min 57 s. Para compilar más deprisa: `cmake --build --preset unreal -- -m:2 -nr:false -p:UseMultiToolTask=true -p:EnforceProcessCountAcrossBuilds=true -p:MultiProcMaxCount=6` (casi 6 minutos todo; sin ello, las pruebas se compilan de una en una).
+- ✅ **Tarjetas (§3.38):** compilan y se juega el día 0 con ellas. Seis fallos arreglados; tres capturas.
+- ✅ **Fab (§10.7):** ya estaba montado desde la noche.
+- ✅ **MetaHuman (§10.6):** nada de serie y con el pelo propio. **Bloqueado por una decisión de arte:** qué caras de partida se usan.
+- ✅ **§4, punto 32:** las estaturas coinciden con la OMS; el artículo de Leiria, leído, con una propuesta para Iria.
+- **Lo que tiene que mirar el director:** las tarjetas en su portátil, con `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600`.
+
 **28-12-2026 (Breogán, para la sesión del portátil): el orden de mañana.**
 El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero que quiere ver: que se pueda jugar sin leer párrafos ni escribir órdenes.
 1. **Junta main:** trae la ropa, las tarjetas, `fab_montar.py`, el reparto y los peinados. En la ropa, sigue la nota de abajo: quédate con la tuya y aprovecha lo de Xoán.
@@ -61,7 +78,7 @@ El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero 
    - saca capturas.
 3. **§10.7:** `cabanas.ps1 -Solo Fab`, con la captura de antes y después del valle.
 4. **§10.6 y §10.7, MetaHuman:**
-   - `cabanas.ps1 -Solo Pelo`;
+   - `cabanas.ps1 -Solo Peinados` (`-Solo Pelo` es el pelo del maniquí);
    - `metahuman.ps1 -Solo 1`, viendo en el registro que `strip_stock` quita lo de serie;
    - si las capturas salen como `NO_JUZGAR`, no se enseñan como «la gente».
 
@@ -143,7 +160,7 @@ El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero 
   - **Para Roi:** la pestaña va en Zonas de manera provisional; quizá merezca su sitio. **Para Iria:** los rótulos `robo_…` de `interfaz.json`.
 - ✅ **Con `main` hasta 22361302 (27-12, tarde),** núcleo y editor compilan. De paso, en Una vida: el botón con que se contesta a **un pariente que pide prestado** mandaba «responder comida» (otra petición) y a **quien viene a ofrecer un trueque** no se le podía contestar con botones. Arreglados los dos; la interfaz C da ya las dos respuestas del trueque (motivo 8) y lo comprueba `texto_interfaz_mesa`. Sin ver aún en pantalla.
 - ✅ **60 a (0095), la escena entera en el portátil:** montada y jugable desde el 26-12 con todo lo que hay hecho (nivel, cabañas, interfaz, terreno, campos, interiores, gente, cielo). Lo que aún se ve feo es lo que sigue de sustituto: la gente son maniquíes pintados (los árboles, desde el 27-12 por la tarde, son propios). Eso lo cambian MetaHuman y §10.
-- ⏳ **§10, Fab:** precios comprobados el 27-12 (las 54 fichas, 0 $ y licencia estándar; ninguna avisa). **Esperando al director:** añadirlas a su biblioteca (§10.1).
+- ⏳ **§10, Fab:** precios comprobados el 27-12 (las 54 fichas, 0 $ y licencia estándar; ninguna avisa). Añadidas por el director a su biblioteca el 27-12; falta bajarlas (§10.3, abajo).
 - ✅ **El humo de las casas (27-12, tarde; §3.16):** `ALethesSmoke` pone una columna en cada casa de Alto do Castro (9) y en cada cabaña de Castrolandín donde se duerme; los refugios, no. Sale por la paja, cerca de la punta del cono, sube despacio y se tumba con el viento del día. Hay más por la mañana y en la velada, y poco de noche, con las brasas tapadas. Desde Castrolandín ya se ve dónde está el castro madre. Sin Niagara, para que lo dibuje también el portátil; el material se hace con `cabanas.ps1 -Solo Cielo`. Lámina: `docs/capturas/unreal/humo-portatil.jpg`. Con la cámara de arranque, 19,5 ms de media por fotograma y 21,5 de p95 (el 26-12, sin humo, 18,7 y 19,7).
   - **Provisional, para Iria y Xoán:** cuánto humo a cada hora (0,8 la mañana, 0,5 la tarde, 1 la velada, 0,4 la noche), el viento siempre del suroeste y que el caudal de cada casa de Alto no sea el del manifiesto, sino uno repartido de 0,6 a 1.
 - ✅ **Averiguar un robo en Una vida (27-12, tarde):** cuando encabezas la casa robada sale abajo «El robo (R)». Abre lo que se sabe y los botones de El común, con «Ir a preguntar» (vas tú). Si esa noche hay que decidir si salís tras ellos, eso va primero. Lámina: `docs/capturas/unreal/robos-una-vida-portatil.jpg`; para verlo: `-Vida -Semilla 9 -Pruebas -Recorrido orden:llevar_Veroblius+orden:seguir+orden:seguir+orden:perseguir_dejar+orden:dormir+orden:robo-forzado_Veroblius+orden:dormir+orden:dormir+orden:dormir+orden:perseguir_dejar+orden:seguir+tecla:R+robos:2:preguntar` (`-Pruebas` es nueva y enseña cifras y números que el jugador no ve).
@@ -155,15 +172,54 @@ El director decidió en 0098 que el juego se decida con tarjetas. Es lo primero 
   - **Provisional, para Roi:** falta la pestaña «Lo que llevas», porque el juego aún no tiene inventario; mientras, ese sector de la rueda abre «Tú». «Hoy» sigue arriba, en la línea de la franja.
   - **Para Iria:** la revisión de los retratos sigue pendiente (lo dice su manifiesto) y ahora se ven mucho.
 - ✅ **Fuera los conos y el suelo rosa (27-12, tarde):** mientras no estén los árboles de Fab (§10), el valle lleva **árboles propios** hechos por guion (`tools/unreal/arboles_crear.py`; `cabanas.ps1 -Solo Arboles`, dos minutos): roble, aliso, fresno, abedul, serbal, manzano, peral, avellano, sauce, saúco, espino, zarza, helecho y tocones, con tronco, ramas, copas de hojas recortadas y tres niveles de detalle. El suelo lleva colores naturales con dos tonos por capa y un ruido (`game/Fuentes/Terreno/colores_juego.json`; `terreno.ps1`): los de antes eran de mapa. `TERRENO: OK … (sustitutos: ninguno)`. Láminas: `docs/capturas/unreal/valle-portatil.jpg` y, a ras de suelo, `docs/capturas/unreal/robledal-portatil.jpg`.
-  - **Coste:** con la cámara de arranque, 21,7 ms de media por fotograma y 25,9 de p95 (con conos, 19,5 y 21,5).
+  - **Coste:** con la cámara de arranque, el 20 de marzo (pelados), 19,7 ms de media por fotograma y 21,1 de p95; con toda la hoja, 21,7 y 25,9 (con conos, 19,5 y 21,5).
   - **Los de Fab siguen mandando:** en cuanto exista `/Game/Vegetacion/<especie>/SM_<especie>`, `terreno.ps1` pone ese.
-  - **Para Xoán e Iria:** formas y colores son del estudio, [RECONSTRUCCIÓN]. Están **verdes todo el año**: en marzo los robles deberían estar pelados (`biblia-visual.md`, estaciones). Falta que las plantas sigan la estación.
+  - **Siguen la estación:** el 20 de marzo los robles están pelados; los alisos y los avellanos brotan antes que ellos; en noviembre, el robledal es ocre. `ALethesSky` pasa el día del año al material (`MPC_Estacion`) y las fechas de cada especie están en `game/Fuentes/Terreno/estaciones_arboles.json`. Para verlo: `-Recorrido croa:200+dia:118+dia:200+dia:308+dia:0`. Lámina: `docs/capturas/unreal/arboles-estaciones-portatil.jpg`.
+  - **Para Xoán e Iria:** formas, colores y días exactos son del estudio, [RECONSTRUCCIÓN], a partir de `biblia-visual.md` §3.2. El suelo (la hierba y el brezal) aún no cambia con la estación, y las matas de Xoán llevan su flor todo el año.
+  - `cabanas.ps1` y `terreno.ps1` dan ya ERROR si un material nuestro no compila (antes decían OK y salía gris).
 - ✅ **La clave de Android ya no vuelve (27-12, tarde):** el complemento `AndroidFileServer` va desactivado en `Lethes.uproject`: era quien la escribía en `DefaultEngine.ini` cada vez que se abría el editor. El `git stash` «editor-ini-2026-12-27» guarda la última y se puede tirar.
-- ✅ **Pruebas de esa tarde (27-12):** núcleo y editor compilan; 222 de 222 de `ctest`, los 521 casos de `galsim_tests` y las 3 lentas (con el juego abierto a la vez, `rendimiento_texto` falla: siempre solas).
-- **Fallo pequeño, sin arreglar:** en la tarjeta de «¿Salís tras ellos?» de la mañana, las dos últimas líneas («Estás fuera, con…», «Llueve fuerte.») son de la escena, no del robo.
-- **Lo siguiente que se puede construir aquí:** de `demo-unreal.md` U4, lo que quede sin depender de Fab ni de los gestos de Xoán. Lo demás de §3 espera al PC del hermano o al ratón de verdad.
+- ✅ **Pruebas de esa tarde (27-12), con `main` hasta c5ae6bf0 (las bodas):** núcleo y editor compilan; 223 de 223 de `ctest` y los 529 casos de `galsim_tests`. De las 3 lentas, `rendimiento_texto` va justa aquí: la vista de una franja tarda 1,8 ms con tope de 2, y con el equipo caliente se pasa (falló 2 veces justo después de otras pruebas; repetida, 9 de 9). **Para Antía:** queda un 10 % de margen.
+- **Arreglado (27-12, última hora):** la tarjeta de «¿Salís tras ellos?» de la mañana ya no se lleva las líneas de la escena («Estás fuera, con…», «Llueve fuerte.»); y quien cae enfermo esa noche ya no sale tumbado desde la mañana en medio del bosque.
+- ✅ **La gente va vestida (27-12, última hora de la tarde):** túnica corta con cinto, vestido hasta el tobillo, manto, pelo recogido y trenza, por guion (`tools/unreal/ropa_crear.py`; `cabanas.ps1 -Solo Ropa`, un minuto). Se cortan a la medida del maniquí y se mueven con él; los niños, túnica sin manto; quien lleva el cesto a la espalda se quita el manto, y desde sus propios ojos tampoco se ve. Un vestido de cada cinco lleva una cenefa en el bajo. Lámina: `docs/capturas/unreal/ropa-portatil.jpg`; para verlo: `-Recorrido cara:0+cara:4+gestos:0+gestos:7` (`cara:<n>` es nuevo).
+  - **Cara, barbas y peinados:** cejas, ojos, nariz y boca pintados sobre la cara lisa del maniquí; barba corta en unos dos de cada tres hombres, trenza o coleta, y cinta de cuero a la frente en uno de cada tres adultos. Siempre los mismos en la misma persona.
+  - **Para Iria y Xoán:** el corte es del estudio, [RECONSTRUCCIÓN], sobre `biblia-visual.md` §2.1 y §2.2. Cuántos llevan barba, coleta o cinta es del estudio, sin fuente; el manto va sin broche; todos tienen la misma cara hasta MetaHuman, y los retratos no se les parecen. No es tela que se mueva sola: al sentarse, el vestido se estira.
+- ✅ **Hierba, hojas, brezo bajo y piedras a los pies (27-12, última hora de la tarde):** matas alrededor de la cámara, hasta 36 m en el portátil y más con más calidad (`ALethesTurf`; `cabanas.ps1 -Solo Suelo`). Crecen donde el suelo es de eso, no dentro de las cabañas, más cortas en la croa, que se pisa, y se mueven con el viento. **El suelo cambia ya con la estación** como los árboles. Lámina: `docs/capturas/unreal/monte-y-suelo-portatil.jpg`.
+- ✅ **Tojo, brezo y brecina propios,** en lugar de las matas de reserva, que de cerca parecían globos: el tojo florece amarillo de finales de otoño a la primavera, con el máximo en febrero; el brezo, morado de primavera a verano; la brecina, a finales de verano. Días y cantidad de flor, para Iria (`estaciones_arboles.json`, «flor»).
+- ✅ **Veta en la madera, hebras en la paja, grano en el barro y la piedra y pelo en los animales** (`GRAIN` en `cabanas_importar.py`): antes eran colores lisos.
+- ✅ **Las ramas ya no tapan la vista:** si apareces dentro de un avellano o una mata, sus hojas se abren a menos de dos metros de los ojos.
+- **Provisional, para Xoán:** la luz de día va 0,65 pasos más oscura que la de Unreal (`DayBias`, `LethesCameraPawn.cpp`), porque lavaba los colores. Dentro de las cabañas y de noche no cambia. Se juzga en el PC del hermano.
+- **Coste de todo eso:** 20,5 ms de media por fotograma y 22,1 de p95 con la cámara de arranque (antes, 19,7 y 21,1); desde los ojos de una persona, 19,8 y 21,3 en la croa y 17,7 y 21,0 en el bosque.
+- ⏳ **§10.3, bajar las fichas de Fab: ya se puede** (el director las añadió el 27-12). Necesita la ventana de Fab del editor y el lanzador con su cuenta, y su permiso para manejarlos: hay que hacerlo **con él delante**, no en una sesión automática.
+- ✅ **La xesta propia (27-12, noche):** un haz de vergas verdes y finas que se abren desde el pie, con su textura (`write_rods`, en `arboles_crear.py`); verde todo el año y en flor amarilla de abril a junio, con el máximo en mayo. Ya no queda ninguna mata de reserva a la vista. Lámina (un 8 de mayo): `docs/capturas/unreal/xesta-portatil.jpg`; para verlo: `-Vida -Recorrido elegir:1+mapa:castro+mapa:pasto_monte:ir+dia:128`.
+- ✅ **Cada persona, su cara (27-12, noche):** ojos (separación, tamaño y color), cejas, nariz y boca distintos y siempre los mismos en la misma persona; arrugas y manchas desde los 26 años, hondas a los 60, y canas desde los 33. Quien no lleva barba tiene sombra de afeitado, y la barba lleva su bigote. La piel es más oscura, curtida: al mirarse uno las manos salían blancas. Lámina: `docs/capturas/unreal/caras-portatil.jpg`; para verlo: `-Recorrido cara:0+cara:3+cara:4+cara:7`.
+  - Sigue la guía de Iria (`indumentaria-y-aspecto.md` §2.12): nunca bigote con las mejillas rasuradas. La forma de la cabeza es la misma para todos hasta MetaHuman y los retratos siguen sin parecerse.
+  - **Para Iria y Xoán, sin fuente:** cuántos tienen los ojos pardos (68 de cada 100), avellana, grises o azules, y la sombra de afeitado.
+- ✅ **El manto, cerrado en el pecho con su fíbula (27-12, noche):** un arco de bronce sencillo con su resorte, sin copiar ningún tipo (§2.7), una por adulto. La cinta de la frente ya va pegada a la piel: parecía una visera. Va inclinado: puesto a nivel sobre la costura del manto parecía un crucifijo. **Falla aún:** al andar, la mano puede asomar por el bajo del manto, y en las mujeres un poco del hombro. Que se pueda ir sin manto con calor sigue siendo de diseño (Roi).
+- ✅ **El cuchillo en su vaina, al cinto (27-12, noche; §3.33):** a la derecha y hacia delante, en siete de cada diez hombres y una de cada tres mujeres adultas. El puñal no: es uno por castro y para la fiesta. El sitio sale del registro de `cabanas.ps1 -Solo Ropa` («cinto a 140 grados», `LethesBelt` de `LethesPersonClothes.cpp`; el de ella, a ojo). **Para Iria:** esas dos proporciones son del estudio, sin fuente. Siguen sin montar la jabalina, la caetra y el cántaro en la cabeza.
+- ✅ **Hilar y recoger del suelo, con su gesto (27-12, noche):** se hila de pie, con el huso colgando del hilo y dando vueltas; bellota, frutos y hierbas se cogen en cuclillas, con el cesto de mano al lado. Antes los dos hacían el gesto de «trabajar». Lámina: `docs/capturas/unreal/hilar-y-recoger-portatil.jpg`; para verlo: `-Recorrido gesto:hilar+gesto:recolectar`. **Para Iria y Xoán:** la postura, y falta el copo de lana en la mano. En la velada se sigue hilando sentada y sin huso.
+- ✅ **Con `main` hasta 3bd3a62f (27-12, noche; la despensa de la simiente, la mesa y la ropa de Xoán):** núcleo y editor compilan, 225 de 225 pruebas; las 3 lentas, a solas, pasan (12,9 s la de 6 000, tope 25).
+- ✅ **Con `main` hasta ebc0069f (27-12, noche; las bodas más raras):** núcleo y editor compilan, 223 de 223 pruebas y las 3 lentas, a solas (23,0 s la de 6 000, tope 25).
+- ✅ **Retoques (27-12, noche):** el cuero y los mangos, pardos (salían grises); el grano de la piedra, más fino (de cerca era a manchas); el pelo, con mechones y el borde desigual (parecía un casco). `cara:3:270` enseña a esa persona de lado.
+- **Coste:** 21,3 ms de media por fotograma y 23,0 de p95 con la cámara de arranque (antes, 20,5 y 22,1).
+- **`cabanas.ps1 -Solo Ropa,Pelo,Arboles,Gente`** hace varias cosas de guion en una sola apertura del editor. No se puede rehacer una especie suelta: los materiales son comunes y las demás se quedarían a cuadros.
+- ✅ **§3.37, la ropa de Xoán, puesta y combinada con lo de aquí (27-12, noche):** la túnica, el vestido y las túnicas de niño son las de Xoán; el pelo, la barba, la cinta y el cuchillo, los que ya había. El sayo y el manto se cortan en el portátil. Detalle en la tarea. Lámina: `docs/capturas/unreal/ropa-xoan-portatil.jpg`; para verlo: `-Recorrido fila:0+fila:7:0:0+fila:14:0:0` (`fila:<desde>[:giro][:0 sin manto]` es nuevo: siete personas de cuerpo entero).
+  - **El sayo y el manto ya no se llevan siempre** (lo pide Iria, `demo-arte.md` §2.12): se ven con lluvia; de noviembre a marzo y desde el atardecer, si no se está trabajando; y nunca al trabajar en seco. **Provisional, para Roi.**
+  - **Coste:** 22,1 ms de media por fotograma y 23,5 de p95 con la cámara de arranque (antes, 21,3 y 23,0).
+  - El hombro y las manos que asomaban por el manto, arreglados esa misma noche (más vuelo delante, `cloak` de `pelo_crear.py`), vistos de pie; andando, el brazo que va delante sigue atravesando el paño (no hay tela que se mueva). Para verlo: `fila:3:0:1:1`, que los pone a andar en el sitio; `cerca` apunta en el registro quién está junto a la cámara y qué gesto hace.
+- ✅ **Zapatos (27-12, noche):** bajos, de cuero fruncido y atados con una correa, pintados sobre el pie del maniquí (`Calzado`, en `M_Lethes_Gente`; `ALethesPerson::SetShod`). Los llevan dos adultos de cada tres de octubre a marzo; en verano, uno de cada diez de día y uno de cada tres de noche; los niños, casi siempre descalzos. Lámina: `docs/capturas/unreal/calzado-portatil.jpg` (se ve también la vaina en su cinto). **Provisional, para Iria:** los dos tercios son suyos (`indumentaria-y-aspecto.md` §2.6); lo demás es del estudio.
+- ✅ **El dictamen de Iria sobre el arte del portátil, aplicado (27-12, última hora; `demo-arte.md` §3):**
+  - **Gente:** la cinta es de lana (cruda, parda o teñida) y la llevan más los hombres jóvenes (55 de cada 100; los demás adultos, 27); de 17 a 24 años, barba rala a parches; los mayores sin barba, mal rasurados. El cuchillo, en la mitad de los hombres y una de cada cuatro mujeres más o menos, antes cuanto mayores (quién encabeza la casa no llega a Unreal: se aproxima con la edad), en vaina parda oscura, más bajo y algo inclinado. El sayo al hombro derecho, el manto gris cálido y «solo cuando toca» (P1799) ya estaban de la tanda anterior.
+  - **Plantas y suelo:** `queiroga` pasa a `brecina` en todos los datos (flor de agosto a octubre); la retama sube más erguida y su nombre es «Retama negra» (el identificador `xesta` queda por dentro; ningún rótulo lo enseña); tres robles de cada diez guardan algo de hoja seca hasta la primavera; el otoño, ocre apagado. El pasto manda en verde de noviembre a junio, **algo menos vivo que los tonos que daba Iria**: con la luz de Unreal salía verde lima.
+  - **Hilar y recoger:** el copo de lana en la izquierda y la hebra que sale de él (`tools/unreal/copo_crear.py`; `cabanas.ps1 -Solo Copo`, tras `Arboles`), y el cesto con la trama de varas a la vista (el tejido es del material, vale para todos los cestos). `-Recorrido gesto:hilar:mujer` enseña a una mujer.
+  - Lámina: `docs/capturas/unreal/dictamen-iria-portatil.jpg`; para verlo: `-Recorrido gesto:hilar:mujer+gesto:recolectar:mujer+fila:0:0:0+croa:200+dia:308+dia:25`.
+  - **Para Antía:** `numpy` no está en el portátil, así que `terreno_horneado.py` no se pudo repetir: los dos nombres se cambiaron a mano en `terreno.json`. Falta pasar `--comprobar` en la nube.
+  - **Sin hacer:** el pelo como casquete (espera a MetaHuman), el asa más gruesa del cesto (la malla es de Xoán) y el tojo con algo de flor en septiembre.
+- ✅ **Con `main` hasta 7e20eafe (27-12, última hora; los arreglos del regalo y las bodas):** núcleo y editor compilan, 236 de 236 pruebas y las 3 lentas (8,8 s la de 6 000, tope 25).
+- **No compilar el núcleo y abrir Unreal a la vez en el portátil:** con 16 GB se queda sin memoria y los dos se eternizan (la importación de la ropa, que a solas tarda un minuto, no acabó en siete).
+- ✅ **§10.7, Fab montado en el valle, y §10.6, MetaHuman probado (28-12, madrugada):** suelos, terrones y rocas con las fotos de Fab y el color de la estación; el aliso y el avellano de Fab esperan (hoja todo el año). MetaHuman vale para los adultos y no para los niños. Con `main` hasta b5fa5ea6: solo traía guiones, datos de arte y documentos, así que no se recompiló ni se repitieron las pruebas del núcleo.
+- **Lo siguiente que se puede construir aquí:** nada grande sin el director. Quedan bajar más fichas de Fab (con él delante: §10.3; las que más se echan en falta, 38, 45, 23, 24 y 42), el ratón y el teclado de verdad, y lo del PC del hermano.
 - **El módulo `Lethes` compila cada archivo por separado** (`bUseUnity = false`): al guardar los archivos en git, Unreal los juntaba y las constantes de un panel chocaban con las de otro.
-- **Todas las pruebas menos las lentas en 2 min 20 s:** `sh tools/pruebas_portatil.sh` (Git Bash): `galsim_tests` en 120 trozos, siete a la vez, junto al resto de `ctest`. Las lentas, después y solas.
+- **Todas las pruebas menos las lentas en 1 min 47 s (223):** `sh tools/pruebas_portatil.sh` (Git Bash): desde la decisión 0096, los 48 trozos de `galsim_tests` van en `ctest`, siete a la vez. Las lentas, después y solas.
 - **Compilar el núcleo deprisa:** con la variable `CL=-MP6` (en Git Bash, con guion: `/MP6` lo convierte en una ruta) MSVC compila seis archivos a la vez; una recompilación de `galsim_text` pasa de más de 9 minutos a unos 20 s.
 - **`Edad` de los interiores:** el hollín va de 0 a 1 en 640 días desde la primera noche que alguien duerme en la cabaña (lo cuenta `ALethesScene`). Sin ver aún una cabaña vieja; `SM_Int_D<n>_Hollin_Harapos` sale con Edad 1.
 - **`primera.ps1 -SinVentana`** dibuja sin ventana: en dos recorridos los paneles salieron cerrados y la cámara movida, seguramente porque alguien usaba el ratón o las teclas en la ventana; sin ventana salió bien a la primera.
@@ -1278,7 +1334,7 @@ Hay que **recompilar las dos bibliotecas del núcleo**: `c_game.h` trae `galsim_
 2. En el primer día, `GetSites().Houses` trae las casas de la fundación y `Plots` sus solares (28 por casa en Castrolandín); un día después, vacío. El tiempo de lectura de la foto (`GetLastReadMilliseconds`) sube solo ese día.
 3. Apunta el resultado en una rama `claude/pc-colocar`.
 
-### 3.37 ⏳ La ropa provisional sobre el maniquí: túnica y sayo, vestido y manto, túnica de niño (U2a, `arte/demo-arte.md` punto 5 y §2.11; Xoán, 27-12-2026; rama `claude/xoan-ropa-maniqui`)
+### 3.37 ✅ (en el portátil; falta juzgarla en el PC del hermano) La ropa provisional sobre el maniquí: túnica y sayo, vestido y manto, túnica de niño (U2a, `arte/demo-arte.md` punto 5 y §2.11; Xoán, 27-12-2026; rama `claude/xoan-ropa-maniqui`)
 
 **Qué es:** seis prendas propias hechas en la nube (`tools/render/ropa_maniqui.py` → `game/Fuentes/Ropa/`, 6 FBX en cm y su manifiesto) para que la gente deje de ser maniquí pintado: `Tunica_H` y `Sayo_H` (ellos desde los 14), `Vestido_M` y `Manto_M` (ellas desde los 14), `Tunica_Nino` y `Tunica_Nina`. Cada persona lleva las suyas como **seguidoras del cuerpo** (`SetLeaderPoseComponent`): no tienen animación propia y se mueven con el andar, el estar y los gestos del maniquí. El color, los dibujos (bandas, cuadros o cenefa) y lo gastado no van en la malla: los pinta el material `M_Lethes_Ropa` y los elige `ALethesPerson` por sexo, edad y casa (`LethesPersonClothes.cpp`; las mujeres de una casa tejen el mismo dibujo, y lo lleva más o menos la mitad). Render de la nube: `docs/capturas/render/ropa-maniqui.jpg`; lámina para Iria: `docs/capturas/render/ropa-maniqui-lamina.jpg`.
 
@@ -1301,9 +1357,17 @@ Hay que **compilar el editor** (`primera.ps1` lo hace): cambian `LethesPerson.h/
 4. **El coste:** la línea `JUEGO: OK` con 27 personas vestidas frente a la del 26-12 sin ropa. Si sube más de 2 ms, apúntalo.
 5. **Qué falta:** la cara, el pelo y la ropa definitiva (MetaHuman, U2b–U4); calzado (de momento descalzos, como pide la biblia para el trabajo de verano); quitar el sayo o el manto en verano al trabajar; el manto sobre la cabeza de las mayores y con lluvia; las criaturas de pecho en un paño (hoy, túnica de niño en pequeño).
 
+**Resultado (27-12-2026, portátil).** `CABANAS: OK 6 prendas en /Game/Castro/Ropa (pesos transferidos; LOD 3,2,3,2,3,3)`, un minuto a solas.
+- **Articulaciones:** las del sustituto difieren hasta 8,5 cm en él y 11,0 en ella. `game/Fuentes/Ropa/esqueleto_pc.json`, subido. **Ojo:** `AnimPoseExtensions.get_reference_pose` da la pose del esqueleto, que es la de Manny también para Quinn; se lee ahora de cada malla.
+- **Geometry Script en la 5.9:** están todas las funciones; varias devuelven primero la malla y luego el resultado (`pick`). `SkeletalMesh.lod_info` no se puede leer desde Python: los LOD salen con la reducción y las distancias por defecto.
+- **La túnica, el vestido y las de niño** sientan bien a la primera, también en los gestos.
+- **El sayo y el manto de los FBX no valen tal cual:** se hicieron con los brazos caídos, y al tomar los pesos del cuerpo con los brazos abiertos la esquina del sayo salía como un pincho y el cuerpo asomaba por la espalda. Se cortan en Unreal sobre el cuerpo de verdad y la prenda de debajo (`pelo_crear.cloak`, 720 triángulos): sayo prendido al hombro derecho y abierto por ese lado, manto al pecho, los dos con pliegues y fíbula. Los FBX siguen en `Fuentes/Ropa`, sin usar.
+- **Cambios de Iria (§2.12), hechos en Unreal y en `ropa_maniqui.py`:** ocre `957040`; tres bandas solo junto al bajo; cuadros de 5,5 cm, con poco contraste y el hilo desigual; siete de cada diez teñidas; el sayo abierto. La lámina de la nube hay que rehacerla (**Xoán**).
+- **Para Xoán e Iria:** la lana gris-parda `736e66` se veía azul bajo el cielo del juego; ahí va a `7a6b55`.
+
 **Para Antía:** `ALethesPerson::Dress` y su paleta pasan de `LethesPerson.cpp` a `LethesPersonClothes.cpp`, sin cambiar lo que pintan cuando no hay ropa importada. Dos componentes nuevos (`Under`, `Over`) colgados de `Mesh`, con `bUseBoundsFromLeaderPoseComponent`; `SetFade` los funde también, y `SetHousehold` (lo llama la escena con `Person.Household` al nacer el actor y cada día) vuelve a vestir si cambia la casa. Las firmas por comprobar van con «PC: comprobar firma».
 
-### 3.38 ⏳ Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
+### 3.38 ✅ (en el portátil, 28-12) Las tarjetas de decidir en Unreal: el día 0 en el portátil (decisión 0098, ADR 0099; Antía, 28-12-2026; rama `claude/tarjetas-unreal`)
 
 **Qué es:** cada decisión del día sale como una **tarjeta** a la derecha (título, lo que pasa, fichas, de 2 a 4 botones con su verbo y lo que traerá, «lo que harán», «Si no decides» y «¿Por qué?» plegado), las que esperan como **pestañas** a su izquierda y **«Lo que toca»** arriba a la izquierda, con «Cómo». Las palabras son del núcleo (las mismas que imprime `galsim_texto`); cada botón llama a `galsim_game_choose`, que da la orden del texto: **en Unreal no se escribe ninguna orden**. Mientras haya una tarjeta que para el tiempo, **el reloj espera** (también en «hasta el próximo aviso»); con `-SinParar`, `-Recorrido`, `-Seguir`, `-Velocidad` o `-SinVentana`, no. Medidas, piezas y colores: `docs/arte/tarjetas-unreal.md` (Xoán).
 
@@ -1331,6 +1395,22 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
 **Capturas** (las guarda `primera.ps1` en `game\Saved\Capturas\`; si hace falta otra, `F9` o `HighResShot 1` en la consola): la del día 0 a los 20 s (`primera_juego_portatil.png`, con «Lo que toca» y la tarjeta de las cabañas), **una con «¿Por qué?» abierto** y **una de la tarjeta de una casa con sus estacas en el suelo**. Súbelas a `docs/capturas/unreal/tarjetas-*.png` en una rama `claude/pc-tarjetas`.
 
 **Si no compila** (no se ha podido compilar en la nube): copia el primer `error C…` y el archivo. Lo más probable, en las líneas marcadas «PC: comprobar firma» de `LethesCardWidget.cpp`: `UButton::GetStyle()` (si no existe, `Button->WidgetStyle` o quitar el fondo de «lo que harán»: la tarjeta sigue funcionando) y `UScrollBox::SetScrollbarThickness` (se puede borrar esa línea). Si `validar_unreal.py` da error, que no siga: es una pieza o un rótulo que falta.
+
+**Resultado (28-12-2026, portátil): el editor compila y las tarjetas se juegan.**
+- **Firmas:** `UButton::GetStyle()` y `UScrollBox::SetScrollbarThickness` valen en la 5.9 tal como están. Kit: `INTERFAZ: OK 228 texturas, 228 pinceles, 5 fuentes, 4 cursores, 30 retratos`.
+- **Ojo con el orden:** el editor se enlaza después de que acabe `galsim_text.lib`; si no, faltan `galsim_game_cards` y las otras tres.
+- **Arreglado tras las primeras capturas:**
+  - al decidir la última tarjeta de las cabañas se abría sola la pantalla antigua de los sitios (y paraba el tiempo);
+  - la respuesta de un botón repetía la tarjeta siguiente con lo que hay que teclear;
+  - «DóNDE», «CABAñA»: `FString::ToUpper` no toca las letras con tilde (`LethesUi::Upper`, en toda la interfaz);
+  - el texto rozaba el marco y «parado» se cortaba: la sombra de la pieza va por fuera de los 560;
+  - el aro de «Cómo» salía por dentro de los botones;
+  - las líneas del «¿Por qué?» venían partidas a 100 letras, como en la consola;
+  - al elegir casa por casa no se sabía qué sitio era cada uno: las estacas no se distinguen entre los armazones. Vuelven los rótulos de la pantalla antigua («11 agua», «5 Casa de Reburrus»), y la cámara mira hacia el otro lado para que la tarjeta no tape los sitios buenos.
+- **Capturas:** `docs/capturas/unreal/tarjetas-dia0-portatil.jpg`, `tarjetas-porque-portatil.jpg` y `tarjetas-elegir-sitio-portatil.jpg`.
+- **Para Xoán y Antía, las piezas de 9 cortes salen al doble en Unreal.** Slate dibuja los márgenes con el tamaño del PNG (que es ×2), no con el `ImageSize` del pincel (`ElementBatcher.cpp`). En la tarjeta está compensado (`Shadow` = 16 y el aro, 40). En lo demás del kit las esquinas y las sombras también salen al doble que en las láminas: o se exportan esas piezas a ×1, o se dan por buenas.
+- **Para Antía y Roi, del texto de las tarjetas:** (a) «Junto al agua» lleva debajo «bueno · llano» en la de Reburrus; (b) «El sitio 7» no le dice nada a quien juega, aunque en el suelo ya se ve su número; (c) quedaría mejor si, con el ratón sobre un botón, se encendiera su sitio en el suelo: la tarjeta tendría que decir el número de sitio de cada botón.
+- **Para probarlo sin nadie:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 60 -Recorrido "inicio+tarjeta:porque+tarjeta:como+tarjeta:2"`. `-Parar` deja que las tarjetas paren el tiempo también en un recorrido; `tarjeta:porque`, `tarjeta:como`, `tarjeta:siguiente` y `tarjeta:<n.º del botón>` pulsan lo mismo que el ratón.
 
 **Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
 
@@ -1484,7 +1564,13 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
    - lo que digan las inscripciones con la «Ɔ» del *castellum* y el *origo* de gente que vive fuera de su castro (EDH o HEpOL, bloqueadas desde la nube), para saber si es frecuente o rara.
 32. Estaturas de niñas y niños del reparto MetaHuman (Iria, 27-12-2026; `arte/demo-arte.md` §2.13 y `tools/render/reparto_personas.py`, tabla `WHO`). Desde la nube no resuelven `www.who.int`, `cdn.who.int`, `estudogeral.uc.pt` ni `baes.uc.pt`. Leer:
    - las tablas de la OMS de talla para la edad: el patrón de 2006 (2–5 años, *height-for-age*, mediana a los 24, 36 y 48 meses) y la referencia de 2007 (5–19 años, tablas «expanded» o de percentiles de niños y de niñas, mediana a cada año cumplido). Cotejar las 36 cifras de `WHO` y corregir las que no coincidan; luego volver a generar con `python3 tools/render/reparto_personas.py`;
+   - ✅ **Resultado (28-12-2026, portátil):** las 36 cifras de `WHO` coinciden, al decimal, con la columna M (mediana) de las tablas de la OMS: `lhfa_boys/girls_2-to-5-years_zscores.xlsx` (patrón de 2006; 2, 3, 4 y 5 años) y `hfa-boys/girls-z-who-2007-exp.xlsx` (referencia de 2007; 6–19). Los 5 años salen del patrón de 2006, porque la tabla de 2007 empieza en los 61 meses. No hay nada que corregir ni que volver a generar;
    - H. F. V. Cardoso y S. Garcia (2008), «The not-so-Dark Ages: ecology for human growth in medieval and early twentieth century Portugal as inferred from skeletal growth profiles», *American Journal of Physical Anthropology*, doi:10.1002/ajpa.20910 (copia en `estudogeral.uc.pt/handle/10316/8071`; título completo y páginas [SIN VERIFICAR], solo visto el resumen en el buscador): si da tallas o largos de fémur por edad de niños medievales de Leiria y cuánto se quedan atrás frente a una referencia de hoy. Es la serie infantil más cercana (península, preindustrial) que he encontrado; si trae cifras, sirven para afinar el retraso `DELAY`.
+   - ✅ **Leído (28-12-2026, portátil; `estudogeral.uc.pt/bitstream/10316/8071/1/obra.pdf`, manuscrito aceptado, páginas 1–8 leídas en parte).** Título completo: el que sigue a los dos puntos es «Ecology for human growth in medieval and early Twentieth Century Portugal as inferred from skeletal growth profiles». Leiria, cementerio urbano de São Martinho (c. 1211–1553), 25 niños de 0 a 12 años y 47 adultos.
+     - **No da estaturas de niños**, solo la diáfisis del fémur según la edad dental: y (mm) = 73,57 + 55,72 x − 10,10 x² + 1,02 x³ − 0,03 x⁴ (tabla 3; r² = 0,97, coeficientes redondeados).
+     - **Los niños ya iban retrasados antes de la pubertad:** de media, 2,0 desviaciones típicas por debajo de una serie norteamericana del XIX bien alimentada (Belleville).
+     - **En la adolescencia recuperaban parte:** las mujeres adultas ya no difieren de esa serie en el largo del fémur (424 mm); los hombres siguen algo por debajo (451 mm).
+     - **Propuesta para Iria, sin aplicar:** `DELAY` pone el retraso a 0 a los 6 años y lo hace crecer hasta el estirón. Leiria sugiere otra forma: retraso ya en la infancia y recuperación después, al crecer durante más tiempo. Es una sola muestra, urbana, medieval y de 25 niños: sirve como analogía [RECONSTRUCCIÓN], no como medida castreña. Si se cambia, hay que volver a generar el reparto y mirar a los niños de 2 a 6 años, que hoy salen con la talla relativa de un niño actual.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 
@@ -1653,6 +1739,23 @@ Comprueba con `git check-ignore -v game/Content/Fab/x.uasset` que sale la regla.
    - y por último **una sola Megaplant, el roble (18)**, para la prueba de §10.4.
 4. **Al acabar cada tanda, apunta en `fichas.json`** la carpeta y la versión bajada de cada ficha (`"anadida": {"fecha": …, "version": "UE_5.8", "carpeta": "Content/…"}`), y en la tarea, cuántos MB ocupa.
 
+**Resultado (28-12-2026, portátil; con el director delante):** ✅ las 20 fichas del orden de arriba, bajadas. `git status` limpio tras cada tanda; carpeta y versión, en `fichas.json` y en `docs/licencias.md`. Todo se bajó desde *Ventanas → Fab* del editor (también los paquetes: ofrece la versión más parecida), sin el lanzador.
+
+| Tanda | Carpeta de `game/Content/` | MB |
+|---|---|---|
+| 1–17, suelos y rocas (Medium, 2K) | `Fab/Megascans/…` (y `Fab/Materials`, `Fab/Textures`…) | 446 |
+| 19, aliso (UE 5.6) | `BlackAlder/` | 8 075 |
+| 20, avellano (UE 5.6) | `CommonHazel/` | 4 772 |
+| Compartido por los dos árboles | `MSPresets/` | 11 |
+| 18, roble Megaplant (UE 5.8) | `Megaplant_Library/Tree_English_Oak/` | 192 |
+
+- **Tres carpetas no estaban en `game/.gitignore`** y git las veía: `BlackAlder/`, `CommonHazel/` y `Megaplant_Library/` (la regla decía `Megaplants*/`; ahora, `Megaplant*/`). Añadidas antes de cualquier commit.
+- **El «+» de la biblioteca de Fab baja la versión Raw de 8K**, aunque la calidad preferida sea media. Hay que entrar en la ficha y pulsar *Añadir al proyecto* con «calidad media».
+- **Lo importado de Megascans queda sin guardar:** *Archivo → Guardar todo* tras cada tanda.
+- **Las seis rocas entran con Nanite activado** y la ventana no ofrece quitarlo: se quitó con Python. Traen un solo LOD, de 1 724 a 11 378 triángulos; faltan los 4 LOD de §10.5.
+- **Los paquetes de árbol no dejan elegir calidad.**
+- **Para Xoán e Iria:** *Forest Path* (10) se ve rosada en la ficha.
+
 ### 10.4 La sesión del portátil: ¿abren las Megaplants en la 5.9?
 
 Las Megaplants indican UE 5.7–5.8. La documentación de Epic del editor de vegetación (PVE, página de la 5.9) avisa de dos cosas: es experimental y los recursos de 5.7 **no se abren en 5.8**. Hay que mirar qué pasa en 5.9, con el roble primero:
@@ -1673,6 +1776,14 @@ Las Megaplants indican UE 5.7–5.8. La documentación de Epic del editor de veg
    - Con **C**, se dejan las Megaplants y siguen el aliso y el avellano clásicos y los árboles propios: díselo a Xoán y no bajes las otras 9.
    - Con **A** o **B**, prueba otra (el brezo, 21) y sigue.
 
+**Resultado (28-12-2026, portátil): A, abre todo.** Los 57 archivos del roble cargan (0 fallos), se abren el grafo de PVE (`PVE_English_Oak_Forest_01`), un árbol y una rama, y el registro no tiene ningún error de Nanite, PVE ni Megaplant. Foto de los cuatro robles y una rama: `docs/capturas/unreal/roble-megaplant-portatil.jpg`.
+
+- **Cómo se probó:** complementos activados solo en la orden, sin tocar `Lethes.uproject` ni `DefaultEngine.ini`, así que no hizo falta la rama `claude/pc-fab`: `-dx12 -EnablePlugins=ProceduralVegetationEditor,DynamicWind,NaniteAssemblyEditorUtils "-ini:Engine:[/Script/Engine.RendererSettings]:r.Nanite.Foliage=1"`. Si se adoptan, esos son los nombres para `ENGINE_PLUGINS`; no se han añadido.
+- **En el portátil no sirve tal cual:** la Iris Xe no tiene `atomic64`, que Nanite necesita, y se ve la malla de reserva, con el tronco roto y la copa rala. Hay que exportar la malla estática desde el grafo (§10.5) o seguir con el roble propio. No se ha probado la exportación.
+- **Para Antía, antes de juzgar Nanite en el PC del hermano:** el proyecto compila DirectX 12 solo en SM5 (`BaseEngine.ini` trae `+D3D12TargetedShaderFormats=PCD3D_SM5` y `DefaultEngine.ini` no añade SM6, aunque su comentario lo da por hecho). El editor avisa de que Nanite no se verá bien sin SM6.
+- **Para Xoán:** son robles de bosque, altos y estrechos (8 a 18 m); no valen como roble viejo de copa ancha.
+- **Sin probar:** el brezo (21) y las otras Megaplants.
+
 ### 10.5 La sesión del portátil: usarlas sin Nanite (0090)
 
 En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, DirectX 11). Lo que hay que hacer con cada tipo:
@@ -1686,6 +1797,8 @@ En el portátil todo va sin Nanite (`primera.ps1 -Portatil`: `r.Nanite 0`, Direc
 | MetaHuman (cuando llegue, `arte/demo-arte.md` §2) | Las personas, como multitud: pelo de tarjetas en calidad baja y LOD bajos | Que el juego abra y la gente ande: no se juzga el aspecto |
 
 Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, con y sin las fichas, y una línea por tipo en esta tarea («bien» o qué falla). El aspecto se juzga en el PC del hermano (§9). Lo que haya que cambiar en las piezas es para Xoán; lo de los complementos y `terreno_nivel.py`, para Antía.
+
+**Estado (28-12-2026):** ✅ suelos y rocas, montados con la orden de §10.7 (resultado allí). `docs/capturas/unreal/valle-fab-portatil.jpg` es el «antes» y `valle-fab-despues-portatil.jpg`, el «después», con los mismos planos. Se repite con `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -SegundosJuego 40 -Recorrido croa:60+croa:14+campo:robledal_valle:40+croa:200+campo:agra_de_abajo:30`.
 
 ### 10.6 MetaHuman en el portátil: solo comprobar (`arte/demo-arte.md` §2.7)
 
@@ -1702,7 +1815,7 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
 
 **El pelo propio (Xoán, 27-12; rama `claude/xoan-peinados`).** Como el pelo de serie se quita, cada persona lleva el nuestro: 11 peinados, 4 barbas y 3 cintas de lana en tarjetas de pelo, con 3 LOD (`game/Fuentes/Personas/Pelo`, de `tools/render/pelo_juego.py`; lámina `docs/capturas/render/peinados.jpg`). Quién lleva qué lo dice `reparto.json` (`tools/unreal/pelo_poner.py`).
 
-5. **Antes de `metahuman.ps1`, importa el pelo una vez:** `powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Pelo` (un par de minutos). Crea `/Game/Castro/Pelo` con las tres texturas, los materiales `M_Lethes_Pelo` y `M_Lethes_PeloLana` y las 18 mallas sin Nanite. Apunta la línea `CABANAS: OK 18 piezas de pelo…` o el error.
+5. **Antes de `metahuman.ps1`, importa el pelo una vez:** `powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Peinados` (un par de minutos). Crea `/Game/Castro/Peinados` con las tres texturas, los materiales `M_Lethes_Pelo` y `M_Lethes_PeloLana` y las 18 mallas sin Nanite. Apunta la línea `CABANAS: OK 18 piezas de pelo…` o el error.
 6. **Luego `metahuman.ps1 -Solo 1`** pone a la persona su peinado, su barba y su cinta, cada uno como una malla pegada al hueso `head`. En el registro sale `pelo propio: Pelo_AtadoAtrasEntradas, Barba_CortaDesigual (cabeza x1.00)`. Si sale `pelo propio sin poner (…)`, apunta el error entero.
 7. **Mira la captura `mh_MH_01_cara.png` y apunta:**
    - si el pelo **encaja** en la cabeza o si flota, se hunde o está corrido. Si no encaja, selecciona en el editor el actor `MH_01_SM_Pelo_…`, muévelo a mano hasta que encaje y apunta cuántos centímetros lo has movido hacia delante, hacia arriba y hacia un lado. Ese número va a `enganche.desplazamiento_cm` de `game/Fuentes/Personas/Pelo/manifiesto.json` y no hay que rehacer las mallas. Hoy es (0; 1,5; 7) cm desde el hueso `head`, una estimación [SIN VERIFICAR];
@@ -1715,12 +1828,37 @@ Al acabar: capturas `game\Saved\Capturas\fab_<n.º>.png` del plano A en baja, co
    - si el editor tiene una pestaña para **sustituir la textura de la cara** (*texture override* o parecida). Las zonas más largas bajo la mandíbula y las dos o tres marcas de corte pequeñas sin sangre (`pelo_juego.NICKS`) solo se pueden pintar ahí, sobre las UV de la cara de MetaHuman, que la nube no tiene. Con el nombre de la función lo hago yo.
 10. **El recogido bajo el manto nunca sale sin manto** (Iria §2.14; regla del manto P1799). La captura de MH_02, MH_15 y MH_31 va con su manto; si una escena la deja sin él, `pelo_poner.pieces_for(persona, cloak=False)` le pone el moño bajo.
 
+**Resultado (28-12-2026, portátil): los adultos, sí; los niños, no.**
+- **Abre y funciona en la Iris Xe:** minuto y medio por persona sin ensamblar (con la espera de 45 s; el guion usa 150). Sin complementos en `Lethes.uproject`: `metahuman.ps1` activa `MetaHumanCharacter` solo en su orden, así que no hizo falta la rama `claude/pc-metahuman`.
+- **Las 24 personas de 14 años o más** se pueden hacer así. Probada `MH_01` (49 años, 164 cm): estatura, dientes, piel y maquillaje a cero, bien.
+- **Los 12 niños, no:** `MH_14` (2 años, 80 cm) sale como una mujer adulta encogida. MetaHuman acepta la altura, pero solo tiene cuerpos y caras de adulto. El guion ya no hace a nadie menor de 14. Toca el plan B de `arte/demo-arte.md` §2.2 (**Xoán**).
+- **Arreglado en el guion:** (a) variar cada coeficiente de la cara por su cuenta reventaba la malla, y a veces cerraba el editor, aunque la línea decía OK: la lista lleva también posiciones y recuentos del modelo. Ahora se mezclan caras enteras (tres cuartos del preajuste y uno de otro; los hijos, con las de sus padres); (b) el maquillaje no se quitaba: los nombres eran otros (`MetaHumanCharacterMakeup.h`).
+- **Sin probar:** `-Ensamblar`, la mezcla de padres e hijos (hay nueve hijos de 14 años o más) y nuestra túnica sobre su cuerpo.
+
+**Segunda vuelta (28-12-2026, portátil): sin nada de serie y con el pelo propio puesto.** Prueba técnica, no para enseñar como «la gente»: `docs/capturas/unreal/mh-prueba-tecnica-pelo.jpg`.
+- **`cabanas.ps1 -Solo Peinados`** (no `-Solo Pelo`, que es el del maniquí): `CABANAS: OK 18 piezas de pelo, barba y cinta en /Game/Castro/Peinados`. Van en carpeta propia porque los dos guiones creaban un `M_Lethes_Pelo`.
+- **El pelo y la ropa de serie se quitan de verdad.** Los huecos de la 5.9 son `Character`, `Eyebrows`, `Eyelashes`, `Hair`, `Beard`, `Mustache`, `Outfits` y `Peachfuzz`. Hay **dos** colecciones: `character.internal_collection` (la del archivo) y `sub.get_preview_collection(character)` (la que se ve). La primera versión vaciaba solo la del archivo: el registro decía «sin pelo ni ropa de serie» y la foto los enseñaba. Ahora se vacía la de la vista, se copia al archivo (`on_edit_preview_collection`) y se comprueban las dos. **Mira siempre la foto, además del registro.**
+- **El material del pelo no compilaba** (la textura de transparencia pide `SAMPLERTYPE_LINEAR_GRAYSCALE`), y `cabanas.ps1` y `terreno.ps1` no lo veían porque buscaban el aviso con otras palabras. Arreglado en los tres.
+- **Las tarjetas salían como láminas lisas:** en una foto sin ventana, Unreal no carga las texturas a tamaño completo. Apagarla con `r.TextureStreaming 0` no basta; las tres texturas del pelo van ahora marcadas para cargarse siempre enteras (`never_stream`), también en el juego (unos 15 MB, estimados).
+- **Enganche medido en MH_01:** (0; −1,0; 2,8) cm desde el hueso `head`, ya en el manifiesto y en `HOOK_CM`. El giro es el bueno: mira hacia donde la cara. Nueva foto de perfil, `mh_<id>_perfil.png`, para medirlo.
+- **Para Xoán:**
+  - la **barba** necesita su propio desplazamiento: con el del pelo se hunde en el mentón, y con (0; 1,5; 1,5) sobresalía unos 2 cm. En una cara ancha no llega a las patillas: habría que ajustarla a cada cara;
+  - la barba sale **a trozos blancos**: las canas se sortean por hebra (`RP.g`) y en la capa corta cada trozo es de una sola;
+  - el borde de la frente queda en escalones, como tejas, y visto de perfil el mechón de delante vuela 1–2 cm;
+  - falta la sombra del pelo corto en el cuero cabelludo: entre las tarjetas se ve la calva.
+- **Todos tienen la misma cara (Xoán e Iria, lo primero que hay que decidir).** `MH_01`, `MH_09` y `MH_33` salen idénticos: `preajustes` de `reparto.json` lleva una sola cara de partida por sexo, Jelena y Jorge, y mezclar una cara consigo misma no cambia nada. La 5.9 trae 29: lámina en `docs/capturas/unreal/mh-preajustes.jpg` (miniaturas de Epic). Propuesta del portátil para empezar, sin aplicar: Bruce, Lorenzo, Orlando, Victor y Walter con Jorge; Celeste y Vivian con Jelena. Se cambia en `tools/render/reparto_personas.py` y el guion ya mezcla las que haya.
+- **Sombra de barba en la piel (punto 9):** los campos existen (`skin.accents.chin`, `cheeks` y `lips`, con `lightness`) y el registro la da por puesta en `MH_09` y `MH_33`, pero en la foto casi no se nota: hay que subirla o pintarla en la textura.
+- **Canas (Xoán; las franjas, quitadas el 28-12 a mediodía, §0):** en `MH_02` salen en franjas blancas y negras, demasiadas y demasiado blancas, como una cebra. Se probó a no contar en el casquete el número de tarjeta, que cambia de vértice a vértice (`Card` en `HAIR_CODE`), y no basta. Queda por mirar el corte seco de `step(Strand, Canas)` sobre `RP.g`, que se filtra entre hebras vecinas: quizá un paso suave y un blanco más apagado. `cabanas.ps1 -Solo PeinadosMaterial` rehace solo los materiales, en un minuto.
+- **`-Solo 2,9,33`** solo hacía la primera, porque Unreal corta la orden en cada coma. Arreglado.
+- **Para ir más deprisa:** `$env:LETHES_MH_ESPERA = "35"` deja cada persona en menos de un minuto (por defecto, 150 s).
+- **Para la textura de la cara** (punto 9): existe. Es `skin_settings.texture_material_overrides`, con `enable_texture_overrides` y `texture_overrides`; ahí pueden ir los cortes del afeitado y las zonas largas bajo la mandíbula.
+
 ### 10.7 La sesión del portátil: montar lo bajado en la escena con una sola orden (Xoán, 27-12; rama `claude/xoan-fab-montar`)
 
 Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué ficha va en cada sitio lo dice `game/Fuentes/Fab/montaje.json` (las 7 capas del suelo y el monte quemado, cada especie del horneado, los huecos `MI_<slot>` de las cabañas y las peñas de granito). El guion es `tools/unreal/fab_montar.py`. Lo que no esté bajado se queda como estaba y sale en la línea `FAB: OK … (faltan: …)`.
 
 1. **Antes de nada:** las fichas bajadas según §10.3 (por lo menos la tanda 1–17, el aliso 19 y el avellano 20), `cabanas.ps1` entero hecho alguna vez (si no, los `MI_<slot>` de las cabañas no existen) y la captura «antes» (paso 4).
-2. **Las Megaplants, si en §10.4 salió A o B:** exporta del grafo de PVE la **malla estática** de cada una a `/Game/Vegetacion/Fab/<especie>/` (`roble`, `queiroga`, `helecho`, `sauco`, `fresno`, `sauce`, `abedul`, `serbal`; carpeta ignorada). El guion no toca nunca la Megaplant original: en el portátil, una malla solo Nanite y sin LOD se rechaza («solo Nanite» en la línea), y su especie sigue con la malla propia.
+2. **Las Megaplants, si en §10.4 salió A o B:** exporta del grafo de PVE la **malla estática** de cada una a `/Game/Vegetacion/Fab/<especie>/` (`roble`, `brecina`, `helecho`, `sauco`, `fresno`, `sauce`, `abedul`, `serbal`; carpeta ignorada). El guion no toca nunca la Megaplant original: en el portátil, una malla solo Nanite y sin LOD se rechaza («solo Nanite» en la línea), y su especie sigue con la malla propia.
 3. **La orden** (unos 5–15 minutos):
    ```
    powershell -ExecutionPolicy Bypass -File tools\unreal\cabanas.ps1 -Solo Fab
@@ -1750,3 +1888,21 @@ Lo que hace: pasa el valle de sustitutos a materiales y plantas de Fab. Qué fic
    - la hierba suelta (25, 26, 33, 34 y 53) solo se busca, porque el horneado no tiene matas de hierba;
    - el monte quemado y el suelo con paja no se ven hasta que el juego los pinte (Antía);
    - el roble del portátil es el propio mientras no haya exportación del PVE.
+
+**Resultado (28-12-2026, portátil): ✅ montado.** «Después»: `docs/capturas/unreal/valle-fab-despues-portatil.jpg`; «antes»: `valle-fab-portatil.jpg`.
+
+- Las líneas, tal cual: `FAB: OK capas 7 de 7, especies con ficha 0 de 12, grupos de rocas 3 de 3, huecos de cabana con ficha o propio 3 de 8, monte quemado si, suelo con paja no, …; campos con terrones (11 materiales de cultivo); hierba suelta bajada: ninguna (faltan: roble (18 solo Nanite); roble_tocon (42); avellano y aliso (20 y 19 con hoja todo el anio: la propia); fresno (31), sauce (32), brecina (21), helecho (23, 22), zarza (24), sauco (30, 29), abedul (51), serbal (52), hueco barro (38), hueco corteza (45) e interior suelo (37), sin bajar)`. `TERRENO: OK … rocas 2404 (sustitutos: ninguno) … sin Nanite: 0 con Nanite, 0 sin LOD`.
+- La orden tarda 2 minutos; la primera vez con los árboles, 4, casi todo en los avellanos.
+- **Coste:** con la cámara de arranque, 23,1 ms de media por fotograma y 24,7 de p95 (antes, 22,1 y 23,5). No hace falta quitar las normales (`LETHES_FAB_NORMALES=0`).
+- **Lo que se cambió del guion de Xoán, y por qué:**
+  - **El suelo sigue la estación.** Con el color de la foto, el pasto, la hojarasca y el brezal eran iguales todo el año y se perdían los tonos que revisó Iria. Ahora esas tres capas toman el tono del día (`colores_juego.json`) y la foto pone solo el detalle (su color entre su color medio). El rosa de *Forest Path* (10) desaparece por lo mismo.
+  - **La foto salía en remolinos:** la deformación contra la repetición usaba un ruido demasiado fino; ahora, el ancho y con menos fuerza.
+  - **De lejos, la foto repetida dibujaba rayas en los campos,** como surcos de vertedera (vetados, ficha 8): el detalle se apaga entre 15 y 60 m.
+  - **Los campos de las casas** también llevan los terrones de la ficha 8 (`soil_detail` y `refresh_crops`, `cabanas_importar.py`), con su color de siempre.
+  - **Las rocas salían casi negras** con el material que crea la ventana de Fab: llevan uno nuestro con las mismas fotos (`M_Fab_Roca_<ficha>`), con el color medio llevado al gris del granito del cerro (`GRANITE` de `fab_montar.py`, regla G). Lámina: `docs/capturas/unreal/rocas-fab-portatil.jpg`. Y se usan todas las fichas de cada grupo, no solo la primera.
+  - `cabanas.ps1` daba por bueno un error de Python si el mensaje citaba la línea «CABANAS: OK»; ya no.
+- **El aliso (19) y el avellano (20), aparte por ahora** (`"sin_estaciones"` en `montaje.json`): llevan hoja todo el año, y el 20 de marzo salían verdes en un bosque pelado. Se ven en `docs/capturas/unreal/valle-fab-arboles-portatil.jpg`; se ponen con `$env:LETHES_FAB_ARBOLES = "1"` y `terreno.ps1`. Sin Nanite tienen de 0,1 a 1,1 millones de triángulos de cerca: se usan desde el LOD 4 (`lod_desde`).
+  - **Para Xoán y Antía:** el aliso trae textura de invierno (`TwoSided_Winter`, las ramas peladas en el mismo recorte): con un material nuestro que mezcle las dos según `MPC_Estacion` seguiría el año. El cartel lejano solo es de verano.
+- **Para Iria:** mirar en el «después» el pisado de la croa (3), el terrón (8), la hoja de roble (9) y el granito (7, 12–17).
+- **El 7 de agosto** (`docs/capturas/unreal/verano-fab-portatil.jpg`; `-Recorrido dias:140+croa:14+croa:200`): el pasto se agosta, el brezal se pone morado y las cabañas acabadas llevan la cubierta de brezo de Xoán. En la cubierta, un lado enseña las varas a lo largo y el otro parece rayado de través: **Xoán**, mirar cómo gira la textura alrededor del cono.
+- ~~**Sigue feo:** los robles pelados, de lejos, son bolas pardas opacas; y las lindes de piedra, losas repetidas.~~ Arreglado el 28-12 a mediodía, con el rayado de la cubierta (§0).

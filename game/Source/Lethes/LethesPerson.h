@@ -144,13 +144,23 @@ public:
 	static const FName FadeParameter;
 
 	// The colours of her skin, hair and wool (docs/arte/biblia-visual.md 2.1 and 2.2), the same every time for the same
-	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes. With the provisional
-	// clothes imported (cabanas.ps1 -Solo Ropa, docs/tareas-pc.md 3.37), she wears them (LethesPersonClothes.cpp).
+	// person, on M_Lethes_Gente; without it (cabanas.ps1 -Solo Gente), the mannequin as it comes.
+	// Over it, moved by its bones, her clothes (cabanas.ps1 -Solo Ropa, docs/tareas-pc.md 3.37) and her hair (-Solo Pelo):
+	// LethesPersonClothes.cpp.
 	void Dress(int32 AgeYears);
 
 	// Her house (FGalSimPerson::Household; 0 not known): the women of a house weave the same pattern. Dresses her again
 	// when it changes.
 	void SetHousehold(int32 InHousehold);
+
+	UAnimSequence* GetWalk() const { return WalkAnim; }
+	FString GetPlayingName() const { return GetNameSafe(Playing); }
+
+	// Whether the cloak is wanted now (the weather and what she does; the scene says).
+	void SetCloak(bool bWanted);
+
+	// Shod or barefoot now: the share of people who wear shoes for this season and errand; always the same ones first.
+	void SetShod(double Share);
 
 	// Normal pace (P1271) and the most she hurries (P1272).
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
@@ -208,6 +218,24 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Mesh;
 
+	UPROPERTY()
+	TObjectPtr<USkeletalMeshComponent> Hairdo; // the hair, the beard and the band
+
+	void PutOn(int32 AgeYears, const FLinearColor& Hair); // the hair
+	void WearKnife(); // in its sheath, on the belt
+	void ShowPieces(); // the cloak, the tail or the braid, the band and the beard
+	bool bGarments = false; // Under and Over are on
+	bool bCloak = false;
+	bool bCloakWanted = true;
+	bool bShod = false;
+	bool bTail = false;
+	bool bBand = false;
+	bool bKnife = false;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Sheath;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Knife;
+	bool bBeard = false;
 	// The provisional clothes, followers of Mesh: the tunic or the dress, and the sayo or the mantle (none on children).
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USkeletalMeshComponent> Under;
@@ -228,6 +256,12 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Tool;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Fleece; // spinning: the raw wool in the left hand, and the strand drawn from it
+
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Strand;
 
 	FString ToolName;
 

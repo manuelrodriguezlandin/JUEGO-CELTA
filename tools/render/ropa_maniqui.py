@@ -118,7 +118,7 @@ BUDGET_PERSON = 4500
 # The palette (sRGB), the same as ALethesPerson::Dress (LethesPersonClothes.cpp); no blue, no white, no linen.
 WOOL_NATURAL = {"negro_pardo": "2b2420", "pardo_oscuro": "4a3628", "pardo": "6b4f37", "gris_pardo": "736e66",
                 "crudo": "b3a68c"}
-WOOL_DYED = {"teja": "7e4230", "rosado_teja": "977064", "pardo_rojizo": "6c3d28", "ocre": "86784f"}
+WOOL_DYED = {"teja": "7e4230", "rosado_teja": "977064", "pardo_rojizo": "6c3d28", "ocre": "957040"}
 LEATHER = "4a3020"
 BRONZE = "8c6a3a"
 
@@ -670,12 +670,13 @@ def mat_cloth(name, lana, lana2=None, dibujo=0, bajo=0.0, metal=0.0, rough=0.92,
     ny = _math(nt, "MULTIPLY", y, -1.0)
     around = _math(nt, "MULTIPLY", _math(nt, "ARCTAN2", x, ny), 20.0)
     up = _math(nt, "SUBTRACT", z, float(bajo))
-    if dibujo == 1:      # bands: 3.2 cm every 16 cm
-        fac = _math(nt, "LESS_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", _math(nt, "SUBTRACT", up, 4.0), 16.0)), 0.2)
+    if dibujo == 1:      # three bands of 2.7 cm near the hem, one every 9 cm (Iria, demo-arte.md 2.12)
+        fac = _math(nt, "LESS_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", _math(nt, "SUBTRACT", up, 4.0), 9.0)), 0.3)
+        fac = _math(nt, "MULTIPLY", fac, _math(nt, "MULTIPLY", _math(nt, "LESS_THAN", up, 28.0), _math(nt, "GREATER_THAN", up, 4.0)))
     elif dibujo == 2:    # checks of two threads: three tones
-        s = _math(nt, "GREATER_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", around, 10.0)), 0.5)
-        t = _math(nt, "GREATER_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", up, 10.0)), 0.5)
-        fac = _math(nt, "MULTIPLY", _math(nt, "ADD", s, t), 0.5)
+        s = _math(nt, "GREATER_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", around, 5.5)), 0.5)
+        t = _math(nt, "GREATER_THAN", _math(nt, "FRACT", _math(nt, "DIVIDE", up, 5.5)), 0.5)
+        fac = _math(nt, "MULTIPLY", _math(nt, "ADD", s, t), 0.22)
     elif dibujo == 3:    # a border at the hem: a band of 7 cm and a thin line over it
         band = _math(nt, "MULTIPLY", _math(nt, "LESS_THAN", up, 7.0), _math(nt, "GREATER_THAN", up, -3.0))
         line = _math(nt, "LESS_THAN", _math(nt, "ABSOLUTE", _math(nt, "SUBTRACT", up, 9.5)), 0.8)
@@ -847,7 +848,7 @@ def write_all():
         materiales=dict(Lana="M_Lethes_Ropa", Cinto="MI_Ropa_Cinto", Faja="MI_Ropa_Faja", Bronce="MI_Ropa_Bronce"),
         colores=dict(lana_natural=WOOL_NATURAL, lana_tenida=WOOL_DYED, cuero=LEATHER, bronce=BRONZE,
                      nota="sRGB; sin azul, sin blanco, sin lino, sin oro (Iria §2.11)"),
-        dibujos={"0": "liso", "1": "bandas: 3,2 cm cada 16 cm", "2": "cuadros de dos hilos, 10 cm (tres tonos)",
+        dibujos={"0": "liso", "1": "tres bandas de 2,7 cm junto al bajo, una cada 9 cm", "2": "cuadros de dos hilos, 5,5 cm, de poco contraste (tres tonos)",
                  "3": "cenefa en el bajo: 7 cm y una línea encima"},
         piezas=pieces)
     with open(os.path.join(OUT_DIR, "manifiesto.json"), "w", encoding="utf-8") as f:
@@ -1063,7 +1064,7 @@ GROUP = [
     ("Burnus", dict(body="H", pose="estar", pieces=["Tunica_H", "Sayo_H"], skin=SKIN[1], hair="3a281c",
                     colours={"Tunica_H": ["6b4f37"], "Sayo_H": ["2b2420"]}), (-0.6, 1.6), 15, 1.0),
     ("Comea", dict(body="M", pose="estar", pieces=["Vestido_M", "Manto_M"], skin=SKIN[0], hair=HAIR[1],
-                   colours={"Vestido_M": ["7e4230", "86784f"], "Manto_M": ["4a3628"]}, dibujo={"Vestido_M": 3}),
+                   colours={"Vestido_M": ["7e4230", "957040"], "Manto_M": ["4a3628"]}, dibujo={"Vestido_M": 3}),
      (0.3, 1.9), -20, 1.0),
     ("Reburrus", dict(body="H", pose="andar", pieces=["Tunica_H", "Sayo_H"], skin=SKIN[0], hair=HAIR[0],
                       colours={"Tunica_H": ["736e66"], "Sayo_H": ["4a3628"]}), (-2.6, 0.2), -70, 1.0),
@@ -1079,7 +1080,7 @@ GROUP = [
     ("Camalus", dict(body="H", pose="andar", pieces=["Tunica_Nino"], skin=SKIN[1], hair=HAIR[0], faja="6b4f37",
                      colours={"Tunica_Nino": ["736e66"]}), (-1.5, -0.4), -95, 0.74),
     ("Meiduena", dict(body="M", pose="estar", pieces=["Vestido_M", "Manto_M"], skin=SKIN[2], hair=HAIR[0],
-                      colours={"Vestido_M": ["86784f", "7e4230"], "Manto_M": ["2b2420"]}, dibujo={"Vestido_M": 1}),
+                      colours={"Vestido_M": ["957040", "7e4230"], "Manto_M": ["2b2420"]}, dibujo={"Vestido_M": 1}),
      (1.6, 4.6), 160, 1.0),
     ("Boutius", dict(body="H", pose="estar", pieces=["Tunica_Nino"], skin=SKIN[2], hair=HAIR[2], faja="b3a68c",
                      colours={"Tunica_Nino": ["b3a68c"]}), (-0.2, 4.2), 25, 0.8),
@@ -1173,8 +1174,8 @@ def lamina(prueba, threads):
     sets = [
         ("Ellos", dict(body="H", pose="estar", pieces=["Tunica_H", "Sayo_H"], colours={"Tunica_H": ["6b4f37"], "Sayo_H": ["4a3628"]}), 1.0),
         ("Túnica sola", dict(body="H", pose="estar", pieces=["Tunica_H"], colours={"Tunica_H": ["6b4f37"]}), 1.0),
-        ("Ellas", dict(body="M", pose="estar", pieces=["Vestido_M", "Manto_M"], colours={"Vestido_M": ["7e4230", "86784f"], "Manto_M": ["6b4f37"]}, dibujo={"Vestido_M": 3}), 1.0),
-        ("Vestido: bandas", dict(body="M", pose="estar", pieces=["Vestido_M"], colours={"Vestido_M": ["86784f", "7e4230"]}, dibujo={"Vestido_M": 1}), 1.0),
+        ("Ellas", dict(body="M", pose="estar", pieces=["Vestido_M", "Manto_M"], colours={"Vestido_M": ["7e4230", "957040"], "Manto_M": ["6b4f37"]}, dibujo={"Vestido_M": 3}), 1.0),
+        ("Vestido: bandas", dict(body="M", pose="estar", pieces=["Vestido_M"], colours={"Vestido_M": ["957040", "7e4230"]}, dibujo={"Vestido_M": 1}), 1.0),
         ("Vestido: cuadros", dict(body="M", pose="estar", pieces=["Vestido_M"], colours={"Vestido_M": ["977064", "4a3628"]}, dibujo={"Vestido_M": 2}), 1.0),
         ("Niño", dict(body="H", pose="estar", pieces=["Tunica_Nino"], faja="6b4f37", colours={"Tunica_Nino": ["b3a68c"]}), 0.72),
         ("Niña", dict(body="M", pose="estar", pieces=["Tunica_Nina"], faja="7e4230", colours={"Tunica_Nina": ["736e66"]}), 0.75),

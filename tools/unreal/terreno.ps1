@@ -39,9 +39,11 @@ if (-not $Proc.WaitForExit($Minutos * 60 * 1000)) {
 }
 $Lines = @()
 if (Test-Path $Log) { $Lines = Get-Content $Log }
-$Verdict = $Lines | Where-Object { $_ -match "TERRENO: (OK|ERROR)" } | Select-Object -Last 1
+$Verdict = $Lines | Where-Object { $_ -match "LogPython: (Error: )?TERRENO: (OK|ERROR)" } | Select-Object -Last 1
 $Warnings = $Lines | Where-Object { $_ -match "Terreno: " -and $_ -match "Warning" }
 foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
+$Broken = $Lines | Where-Object { $_ -match "Failed to compile Material" -and $_ -match "/Game/" } | Select-Object -First 1
+if ($Broken) { $Verdict = "TERRENO: ERROR un material no compila (log: " + $Log + "): " + $Broken }
 if ($Verdict -and $Verdict -match "TERRENO: OK") {
     Write-Host $Verdict -ForegroundColor Green
     exit 0

@@ -126,6 +126,22 @@
    "nota": "Sentada, con el cuenco: el primer 10 % de la velada, quien está en casa (P1323)."
   },
   {
+   "id": "hilar",
+   "nombre": "Hilar con huso",
+   "animacion": "A_Gesto_hilar",
+   "objeto": "SM_Herr_Huso",
+   "hito": "U3a",
+   "nota": "De pie, la lana en la izquierda y el huso con su fusayola colgando de la derecha, que da vueltas (guion del portátil, 27-12-2026). El copo y la hebra los pone ALethesPerson (copo_crear.py). Revisado por Iria el 27-12 (demo-arte.md §3.7)."
+  },
+  {
+   "id": "recolectar",
+   "nombre": "Recoger del suelo",
+   "animacion": "A_Gesto_recolectar",
+   "objeto": "SM_Herr_Cesto_Mano",
+   "hito": "U3a",
+   "nota": "En cuclillas, del suelo al cesto de mano: bellota, frutos, hierbas (guion del portátil, 27-12-2026). Pendiente de Iria."
+  },
+  {
    "id": "dormir",
    "nombre": "Dormir",
    "animacion": "A_Gesto_dormir",
@@ -166,8 +182,8 @@
   },
   {
    "actividad": "hilar_tejer",
-   "gesto": "trabajar",
-   "nota": "P1323: en la velada se hila sentada al fuego; de día, trabajar (gesto propio después de U3a).",
+   "gesto": "hilar",
+   "nota": "P1323: en la velada se hila sentada al fuego (sin huso aún); de día, de pie con el huso.",
    "por_franja": {
     "velada": "sentarse_fuego"
    }
@@ -187,8 +203,8 @@
   },
   {
    "actividad": "recolectar",
-   "gesto": "trabajar",
-   "nota": "Agacharse a coger (bellota, frutos): gesto propio después de U3a."
+   "gesto": "recolectar",
+   "nota": "Agacharse a coger (bellota, frutos)."
   },
   {
    "actividad": "cazar_pescar",
@@ -276,7 +292,7 @@
   {
    "caso": "en_cama",
    "gesto": "dormir",
-   "nota": "Quien está en cama (bloque 2) duerme o está tumbada, haga lo que haga su agenda."
+   "nota": "Quien está en cama (bloque 2) está tumbada en las franjas en que su agenda la deja descansando; quien enferma esa noche aún estuvo de pie."
   },
   {
    "caso": "noche",

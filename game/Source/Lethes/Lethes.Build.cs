@@ -15,6 +15,6 @@ public class Lethes : ModuleRules
 		// gesture table (Json), the people's walk (NavigationSystem) and the mannequin found by name (AssetRegistry).
 		// The interface of U2-U3 (ALethesHud): UMG widgets built in C++, with Slate for the brushes and the fonts.
 		PrivateDependencyModuleNames.AddRange(new string[] { "InputCore", "EnhancedInput", "Json", "NavigationSystem", "AssetRegistry",
-			"UMG", "Slate", "SlateCore" });
+			"UMG", "Slate", "SlateCore", "ImageCore" });
 	}
 }

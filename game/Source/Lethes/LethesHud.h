@@ -97,7 +97,7 @@ private:
 	void TickSites(const FGalSimSnapshotPtr& Snapshot);
 	int32 SiteAt(const FVector2D& Mouse) const;
 	int32 ActiveSiteHouse() const { return SiteHouse != 0 ? SiteHouse : CardSiteHouse; }
-	void LookOverSites();
+	void LookOverSites(bool bCardOnRight = false);
 	void TickZones(const FGalSimSnapshotPtr& Snapshot);
 	int32 ZoneAt(const FVector2D& Mouse) const;
 	void GiveSite(int32 Site);

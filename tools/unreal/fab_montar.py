@@ -10,7 +10,8 @@ montaje.json (/Game/Fab, /Game/Megascans, /Game/Terceros...), by the folder Mega
 _ and its Quixel id, "Granite_Rock_vdfmdaxdw"), or in "anadida.carpeta" of fichas.json if the laptop wrote it down.
 The Megaplants (only Nanite, no LOD) are never used on the laptop: their static mesh with LOD exported from the PVE
 graph goes to /Game/Vegetacion/Fab/<species> (tareas-pc 10.5), and that is what counts (LETHES_FAB_NANITE=1 allows the
-Nanite ones, on the brother's PC).
+Nanite ones, on the brother's PC). The species with "sin_estaciones" (alder and hazel, in leaf all the year) wait too:
+LETHES_FAB_ARBOLES=1 puts them.
 
 Two ways in, both in the editor:
 - tools/unreal/cabanas.ps1 -Solo Fab (full editor: cabanas_importar.py calls make): turns Nanite off and gives 4 LOD to
@@ -41,6 +42,10 @@ INSIDES = os.path.join(GAME_DIR, "Fuentes", "Interiores", "manifiesto.json")
 FAB_DIR = "/Game/Castro/Fab"            # our own materials that read Fab textures (Content/Castro/ is not committed)
 OWN_TEX_DIR = "/Game/Castro/Texturas"   # our own textures (game/Fuentes/Texturas)
 HUT_MATERIALS = "/Game/Castro/Materiales"
+# The rocks wear our own material with their photos: the one the Fab window makes came out black on the instances.
+# Their average colour is brought to that of the granite with mica of the hill (linear), whatever the photo (rule G).
+GRANITE = (0.150, 0.136, 0.108)
+ROCK_MATERIAL = FAB_DIR + "/M_Fab_Roca_%d"
 MAX_VARIANTS = 4
 VERDICT = "FAB"
 
@@ -48,7 +53,7 @@ VERDICT = "FAB"
 WORD = re.compile(r"[A-Za-z0-9]+")
 TAIL = re.compile(r"^(\d+k|high|medium|low|standard|nanite|lods?|var\d*|\d+)$", re.IGNORECASE)
 QUIXEL_ID = re.compile(r"^[a-z0-9]{5,14}$")
-NOT_A_MESH = re.compile(r"(billboard|impostor|_lod\d+$|^ucx_|collision)", re.IGNORECASE)
+NOT_A_MESH = re.compile(r"(billboard|impostor|_lod\d+$|_pp$|^ucx_|collision)", re.IGNORECASE)
 YOUNG = re.compile(r"(sapling|seedling|young|small_?plant)", re.IGNORECASE)
 BASE = {"D", "B", "BC", "BASECOLOR", "ALBEDO", "DIFFUSE", "COL", "COLOR", "COLOUR"}
 NORMAL = {"N", "NORMAL", "NRM", "NOR", "NORMALS"}
@@ -134,8 +139,11 @@ def lod_plan(triangles, cap, parts):
     return [round(first * p, 4) for p in parts]
 
 
-def pick_meshes(names):
-    """The static meshes of a folder to use as variants: no billboards or LOD pieces, grown ones before saplings."""
+def pick_meshes(names, wanted=()):
+    """The static meshes of a folder to use as variants: those of "mallas" of montaje.json if they are there; if not, no
+    billboards, LOD pieces or pivot painter twins (_PP, the same tree again), grown ones before saplings."""
+    if any(n in names for n in wanted):
+        return [n for n in wanted if n in names][:MAX_VARIANTS]
     ok = sorted(n for n in names if not NOT_A_MESH.search(n))
     return ([n for n in ok if not YOUNG.search(n)] + [n for n in ok if YOUNG.search(n)])[:MAX_VARIANTS]
 
@@ -270,12 +278,17 @@ def self_test():
                              ("TC_DEFAULT", False, "SAMPLERTYPE_LINEAR_COLOR")):
         if sampler_for(comp, srgb) != want:
             bad.append("sampler_for(%s)" % comp)
+    header = bytes([0, 0, 2] + [0] * 9 + [2, 0, 1, 0, 24, 0])
+    colour = tga_average(header + bytes([0, 0, 255, 0, 0, 255]))
+    if colour is None or abs(colour[0] - 1.0) > 1e-6 or colour[2] > 0.01 or tga_average(b"") is not None:
+        bad.append("tga_average")
     if lod_plan(60000, 20000, [1.0, 0.5]) != [0.3333, 0.1667] or lod_plan(None, 20000, [1.0, 0.5]) != [1.0, 0.5]:
         bad.append("lod_plan")
     if compact(["5 sin bajar", "6 sin bajar", "18 solo Nanite"]) != "5, 6 sin bajar; 18 solo Nanite":
         bad.append("compact")
     if pick_meshes(["SM_Alder_Sapling_01", "SM_Alder_01", "SM_Alder_Billboard", "SM_Alder_02"]) != \
-            ["SM_Alder_01", "SM_Alder_02", "SM_Alder_Sapling_01"]:
+            ["SM_Alder_01", "SM_Alder_02", "SM_Alder_Sapling_01"] or \
+            pick_meshes(["SM_A", "SM_A_PP", "SM_B"], ["SM_B", "SM_C"]) != ["SM_B"] or pick_meshes(["SM_A", "SM_A_PP"]) != ["SM_A"]:
         bad.append("pick_meshes")
     return bad
 
@@ -362,6 +375,48 @@ def mesh_draw(mesh):
     return nanite, lods, tris
 
 
+def tga_average(data):
+    """The average colour (linear, R G B) of an uncompressed 24 or 32 bit TGA with sRGB values, or None."""
+    if len(data) < 18 or data[2] != 2 or data[16] not in (24, 32):
+        return None
+    step, start = data[16] // 8, 18 + data[0]
+    size = (data[12] + 256 * data[13]) * (data[14] + 256 * data[15]) * step
+    pixels = data[start:start + size]
+    if not pixels:
+        return None
+    stride = step * max(1, len(pixels) // step // 65521)
+    out = []
+    for channel in (2, 1, 0):   # the file has them B, G, R
+        row = pixels[channel::stride]
+        out.append(sum((v / 255.0) ** 2.2 for v in row) / len(row))
+    return tuple(max(v, 0.002) for v in out)
+
+
+def average_colour(path):
+    """The average colour of a texture, read from a copy exported to game/Saved/Fab; None (and a warning) if it fails."""
+    unreal = _unreal()
+    folder = os.path.join(GAME_DIR, "Saved", "Fab")
+    os.makedirs(folder, exist_ok=True)
+    copy = os.path.join(folder, path.rsplit("/", 1)[-1].split(".")[0] + ".tga")
+    try:
+        task = unreal.AssetExportTask()
+        for prop, value in (("object", unreal.load_asset(path)), ("filename", copy), ("exporter", unreal.TextureExporterTGA()),
+                            ("automated", True), ("prompt", False), ("replace_identical", True)):
+            task.set_editor_property(prop, value)
+        if not unreal.Exporter.run_asset_export_task(task):
+            raise RuntimeError("; ".join(str(e) for e in task.get_editor_property("errors")) or "not exported")
+        with open(copy, "rb") as f:
+            colour = tga_average(f.read())
+        os.remove(copy)
+        if colour is None:
+            raise RuntimeError("not a plain TGA")
+    except Exception as error:  # noqa: BLE001 - the layer keeps the colour of the scan
+        warn("average colour of %s (%s)" % (path, error))
+        return None
+    log("average colour of %s: %.3f %.3f %.3f" % ((path.rsplit(".", 1)[-1],) + colour))
+    return colour
+
+
 def find(assets, ficha, montaje):
     """The folder of a ficha among the scanned assets: "anadida.carpeta" of fichas.json first, then by name."""
     carpeta = ficha.get("anadida", {}).get("carpeta", "")
@@ -398,10 +453,16 @@ class Resolver:
         self.montaje = load(MONTAJE)
         self.fichas = {f["n"]: f for f in load(FICHAS)["fichas"]}
         self.nanite_ok = os.environ.get("LETHES_FAB_NANITE") == "1" if nanite_ok is None else nanite_ok
-        self.assets = scan(self.montaje["raices"])
+        roots = list(self.montaje["raices"])    # and where the laptop wrote down that a package fell (Content/BlackAlder)
+        for ficha in self.fichas.values():
+            root = "/Game/" + ficha.get("anadida", {}).get("carpeta", "").split("Content/", 1)[-1].strip("/")
+            if root != "/Game/" and not any(root == r or root.startswith(r + "/") for r in roots):
+                roots.append(root)
+        self.assets = scan(roots)
         self.taken = {}     # folder -> ficha, so that two fichas of the same title get different folders
         self.missing = []
-        log("%d assets under %s" % (len(self.assets), ", ".join(self.montaje["raices"])))
+        self.rock_looks = {}    # ficha -> its textures, for make
+        log("%d assets under %s" % (len(self.assets), ", ".join(roots)))
 
     def folder(self, n):
         found = find(self.assets, self.fichas[n], self.montaje)
@@ -431,6 +492,17 @@ class Resolver:
             self.missing.append("%s (%s)" % (where, compact(tried)))
         return None
 
+    def rocks(self, where, entry):
+        """The meshes of every ficha of the group that is downloaded: a hill of one repeated boulder is not a hill."""
+        found = [self.meshes(where, dict(entry, fichas=[n]), "roca") for n in entry["fichas"]]
+        found = [one for one in found if one]
+        if not found:
+            return None
+        materials = [ROCK_MATERIAL % one["ficha"] for one in found for _path in one["mallas"]]
+        self.rock_looks.update((one["ficha"], {"texturas": textures_of(self.assets, one["carpeta"]), "repeticion_m": 1.0,
+                                               "tinte": entry.get("tinte", [1.0, 1.0, 1.0])}) for one in found)
+        return dict(found[0], mallas=[path for one in found for path in one["mallas"]], materiales=materials)
+
     def meshes(self, where, entry, kind, own_folder=None):
         """{ficha, mallas: [object paths]} of the first ficha with usable static meshes, or None."""
         unreal = _unreal()
@@ -447,7 +519,7 @@ class Resolver:
             names = dict(in_folder(self.assets, folder, "StaticMesh"))
             if not names and folder == own_folder:
                 continue    # nothing exported from the PVE yet: say only what the fichas say
-            chosen = pick_meshes(list(names))
+            chosen = pick_meshes(list(names), entry.get("mallas", ()))
             good, why = [], []
             for name in chosen:
                 mesh = unreal.load_asset(names[name])
@@ -463,7 +535,7 @@ class Resolver:
                     continue
                 good.append(names[name])
             if good:
-                return {"ficha": n, "carpeta": folder, "mallas": good, "tipo": kind}
+                return {"ficha": n, "carpeta": folder, "mallas": good, "tipo": kind, "lod_desde": entry.get("lod_desde", 0)}
             tried.append("%d %s" % (n, ", ".join(sorted(set(why))) or "sin mallas estaticas en " + folder))
         if entry.get("fichas"):
             self.missing.append("%s (%s)" % (where, compact(tried)))
@@ -480,12 +552,18 @@ class Resolver:
         for key, entry in m["especies"].items():
             if not entry.get("fichas"):
                 continue
+            if entry.get("sin_estaciones") and os.environ.get("LETHES_FAB_ARBOLES") != "1":
+                # Green all the year: on the 20th of March the alders would be in leaf in a bare wood. Ours follow the
+                # day (estaciones_arboles.json) until these do.
+                out["especies"][key] = None
+                self.missing.append("especie %s (%s con hoja todo el anio: la propia)" % (key, ", ".join(map(str, entry["fichas"]))))
+                continue
             group = species.get(key, {})
             own = "%s/%s" % (m["carpeta_megaplants"], group.get("especie", key)) if any(
                 self.fichas[n].get("nanite_solo") for n in entry["fichas"]) else None
             out["especies"][key] = self.meshes("especie " + key, entry, mesh_kind("especies", key, group.get("forma")), own)
         for group, entry in m["rocas"].items():
-            out["rocas"][group] = self.meshes("rocas " + group, entry, "roca")
+            out["rocas"][group] = self.rocks("rocas " + group, entry)
         for slot, entry in m["cabanas"].items():
             if entry.get("fichas"):
                 out["cabanas"][slot] = self.material("hueco " + slot, entry)
@@ -562,6 +640,9 @@ def _sample(material, texture, x, y, uvs, links):
     return node
 
 
+THATCH_ROUND = 14  # repeats of the thatch (1 m) round a roof: right half way up, wider at the eave, closer at the top
+
+
 def textured_material(name, look, folder=FAB_DIR, world=False, vertex_channels=True):
     """M_<name>: base colour texture x Color (the tint), normal and roughness if the ficha has them; UV0 in metres
     over repeticion_m (or the world XY with world=True). With vertex_channels, the hut master's channels: soot R,
@@ -588,11 +669,25 @@ def textured_material(name, look, folder=FAB_DIR, world=False, vertex_channels=T
         links.append(mel.connect_material_expressions(pos, "", custom, "P"))
     else:
         uv0 = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1900, 0)
-        custom.set_editor_property("code", "return UV / %.4f;" % look["repeticion_m"])
-        pin = unreal.CustomInput()
-        pin.set_editor_property("input_name", "UV")
-        custom.set_editor_property("inputs", [pin])
+        pins = ["UV"]
+        if look.get("vuelta"):
+            # A cone: UV0.u is angle x radius, so the strands lean more and more towards the seam at the back. UV1.u is
+            # the angle alone (0 in the pieces that are no cone): a whole number of repeats round it, straight down.
+            custom.set_editor_property("code", "return float2(Turn.x > 0.0 ? Turn.x * %d : UV.x / %.4f, UV.y / %.4f);" % (look["vuelta"], look["repeticion_m"], look["repeticion_m"]))
+            pins.append("Turn")
+        else:
+            custom.set_editor_property("code", "return UV / %.4f;" % look["repeticion_m"])
+        inputs = []
+        for pin_name in pins:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", pin_name)
+            inputs.append(pin)
+        custom.set_editor_property("inputs", inputs)
         links.append(mel.connect_material_expressions(uv0, "", custom, "UV"))
+        if look.get("vuelta"):
+            around = mel.create_material_expression(material, unreal.MaterialExpressionTextureCoordinate, -1900, 150)
+            around.set_editor_property("coordinate_index", 1)
+            links.append(mel.connect_material_expressions(around, "", custom, "Turn"))
     custom.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT2)
     tint = mel.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -1200, -400)
     tint.set_editor_property("parameter_name", "Color")
@@ -688,6 +783,26 @@ def reparent(slot, material, tint):
     return True
 
 
+def dress_fields(kit, look):
+    """The soil of the parcels (MI_tierra_labor, tierra cavada) with the clods of the ploughed soil's photo; its colour
+    is still the one of the fields. Returns what was done, as text."""
+    unreal = _unreal()
+    path = HUT_MATERIALS + "/MI_tierra_labor"
+    if not look or not unreal.EditorAssetLibrary.does_asset_exist(path):
+        return "campos sin terrones"
+    photo = look["texturas"]["base"][0]
+    average = average_colour(photo)
+    if average is None:
+        return "campos sin terrones"
+    crops = kit["refresh_crops"]()
+    mel = unreal.MaterialEditingLibrary
+    soil = unreal.load_asset(path)
+    mel.set_material_instance_texture_parameter_value(soil, "SueloFoto", unreal.load_asset(photo))
+    mel.set_material_instance_vector_parameter_value(soil, "SueloMedia", unreal.LinearColor(*(average + (1.0,))))
+    unreal.EditorAssetLibrary.save_loaded_asset(soil, False)
+    return "campos con terrones (%d materiales de cultivo)" % crops
+
+
 def instance(name, material):
     unreal = _unreal()
     path = FAB_DIR + "/" + name
@@ -707,16 +822,24 @@ def make(kit):
     resolver = Resolver(fixing=True)
     result = resolver.resolve()
     result["hechos"].append(fix_meshes(resolver, result))
+    result["hechos"].append(dress_fields(kit, result["capas"].get("tierra_de_labor")))
     hut_done, hut_lost = [], []
     for slot, look in result["cabanas"].items():
         if not look:
             continue
         if look.get("propia"):
             look["texturas"] = own_thatch(kit)
+            look["vuelta"] = THATCH_ROUND
         material = textured_material("M_Fab_" + slot, look)
         (hut_done if reparent(slot, material, look["tinte"]) else hut_lost).append(slot)
     if hut_lost:
         result["faltan"].append("MI_%s sin importar (primero cabanas.ps1 entero)" % ", MI_".join(hut_lost))
+    for n, look in sorted(resolver.rock_looks.items()):
+        if look["texturas"]:
+            average = average_colour(look["texturas"]["base"][0])
+            if average:
+                look["tinte"] = [t * min(max(g / a, 0.3), 4.0) for t, g, a in zip(look["tinte"], GRANITE, average)]
+            textured_material((ROCK_MATERIAL % n).rsplit("/", 1)[-1], look, vertex_channels=False)
     if result["monte_quemado"]:
         burnt = textured_material("M_Fab_MonteQuemado", result["monte_quemado"], world=True, vertex_channels=False)
         instance(resolver.montaje["monte_quemado"]["material"], burnt)

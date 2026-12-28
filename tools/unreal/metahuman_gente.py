@@ -9,7 +9,7 @@ gets two pictures in game/Saved/Capturas (mh_<id>_cara.png, mh_<id>_cuerpo.png).
 MetaHuman's library: Iria's veto (demo-arte 2.11, 7 and 2.13); strip_stock takes the preset's off, and if it cannot,
 the pictures are named mh_<id>_<plano>_NO_JUZGAR.png and are never shown as "the people". Then our own hairstyle,
 beard and woollen band go on (pelo_poner.put_on: hair cards from game/Fuentes/Personas/Pelo, imported first with
-cabanas.ps1 -Solo Pelo; static meshes attached to the bone "head"). Our own clothes come later. The struct fields of
+cabanas.ps1 -Solo Peinados; static meshes attached to the bone "head"). Our own clothes come later. The struct fields of
 skin, eyes and teeth that the page does not list are set only if they exist, and the log says which were missing
 ("MHG: sin campo ..."), so that the PC session can tell Xoan their real names.
 
@@ -37,7 +37,8 @@ import pelo_poner  # noqa: E402 - plain Python (its editor part imports unreal o
 REPARTO = os.path.normpath(os.path.join(HERE, "..", "..", "game", "Fuentes", "Personas", "reparto.json"))
 FOLDER = "/Game/MetaHumans/Lethes"        # Content/MetaHumans/ is ignored by git (game/.gitignore)
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
-WAIT_S = 150                              # shaders and textures before the pictures (metahuman_prueba: 45 s was short)
+ADULT = 14        # MetaHuman only makes adults: at 80 cm it gave a grown woman shrunk (28-12-2026); children, plan B
+WAIT_S = float(os.environ.get("LETHES_MH_ESPERA", "150"))                              # shaders and textures before the pictures (metahuman_prueba: 45 s was short)
 FORBIDDEN_COLOURS = ("#3b4f69", "#5e6246", "#ffffff", "#2f6aa3")   # blue, green, white, the blue bead (Iria: none)
 FORBIDDEN_THINGS = re.compile(r"\b(lino|oro|plata|bot[oó]n\w*|pantal[oó]n\w*|capucha|tatuaje|pendiente|camisa|bota)s?\b")
 TOOTH_FIELDS = {"worn_down": "desgaste", "receding_gums": "encias", "variation": "variacion"}
@@ -45,11 +46,11 @@ TOOTH_FIELDS = {"worn_down": "desgaste", "receding_gums": "encias", "variation":
 
 # ----------------------------------------------------------------------------------------- pure part
 def parse_only(text, count):
-    """ "3" -> [3]; "1-6" -> [1..6]; "2,5" -> [2, 5]; "" -> all."""
+    """ "3" -> [3]; "1-6" -> [1..6]; "2,5" or "2+5" (metahuman.ps1: -ExecCmds cuts at commas) -> [2, 5]; "" -> all."""
     if not text:
         return list(range(1, count + 1))
     out = []
-    for part in str(text).split(","):
+    for part in str(text).replace("+", ",").split(","):
         if "-" in part:
             a, b = part.split("-", 1)
             out += list(range(int(a), int(b) + 1))
@@ -186,9 +187,39 @@ def set_fields(struct, values, what):
     return done
 
 
+def preset_face(sub, preset):
+    """The face coefficients of a preset, read once from a copy; None if it cannot be read."""
+    unreal = _unreal()
+    known = STATE.setdefault("faces", {})
+    if preset not in known:
+        known[preset] = None
+        path = FOLDER + "/Molde_cara"
+        try:
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                unreal.EditorAssetLibrary.delete_asset(path)
+            copy = unreal.EditorAssetLibrary.duplicate_asset(PRESETS + preset, path)
+            sub.try_add_object_to_edit(copy)
+            known[preset] = list(sub.get_face_model_coefficients(copy))
+            sub.remove_object_to_edit(copy)
+            unreal.EditorAssetLibrary.delete_asset(path)
+        except Exception as error:  # noqa: BLE001
+            log("sin la cara de %s (%s)" % (preset, error))
+    return known[preset]
+
+
+def mix_faces(own, others, share):
+    """share of the own face and the rest of the others, or None. Only whole faces of the same length are mixed: the list
+    also holds counts and places of the model, and a factor on each number tore the mesh and closed the editor
+    (laptop, 28-12-2026)."""
+    others = [face for face in others if face and len(face) == len(own)]
+    if not own or not others:
+        return None
+    return [share * o + (1.0 - share) * sum(face[k] for face in others) / len(others) for k, o in enumerate(own)]
+
+
 def blend(sub, character, person, people, built):
     """The face: the parents' coefficients averaged and pulled 30 % towards this person's own preset (the family
-    likeness, Iria 2.11, 2); without parents built, the preset alone plus a small personal shift."""
+    likeness, Iria 2.11, 2); without parents built, the preset with a quarter of another one of the same sex."""
     try:
         own = list(sub.get_face_model_coefficients(character))
     except Exception as error:  # noqa: BLE001
@@ -196,12 +227,16 @@ def blend(sub, character, person, people, built):
         return "cara del preajuste"
     parents = [built[p] for p in person.get("padres", []) if p in built]
     if parents:
-        mixed = [0.3 * o + 0.7 * sum(par[k] for par in parents) / len(parents) for k, o in enumerate(own)]
+        mixed = mix_faces(own, parents, 0.3)
         how = "cara de %s" % " y ".join(p for p in person["padres"] if p in built)
     else:
-        seed = sum(ord(c) for c in person["id"])
-        mixed = [o * (1.0 + 0.12 * (((seed * (k + 7)) % 97) / 48.5 - 1.0)) for k, o in enumerate(own)]
-        how = "cara propia sobre el preajuste"
+        presets = load_reparto()["preajustes"][person["sexo"]]
+        number = int(person["id"][3:])
+        other = presets[(number + 1 + number // len(presets)) % len(presets)]
+        mixed = mix_faces(own, [preset_face(sub, other)], 0.75)
+        how = "cara del preajuste con un cuarto de %s" % other
+    if mixed is None:
+        return "cara del preajuste (no se pudo mezclar)"
     sub.set_face_model_coefficients(character, mixed)
     sub.commit_face_state(character)
     return how
@@ -212,58 +247,40 @@ STOCK_SLOTS = ("hair", "beard", "mustache", "moustache", "outfit", "clothing", "
 
 def strip_stock(sub, character):
     """Take the preset's library hair, beard and clothes off (Iria demo-arte 2.13: no stock hair or clothes in a
-    picture of 'the people'). The 5.9 Python names of the wardrobe are not on Epic's page, so every way is tried and
-    the log says which worked; returns (True, what) only if nothing of those slots is left."""
-    tried, removed, left = [], [], []
-    collection = None
-    for getter in ("get_internal_collection", "get_collection"):
-        fn = getattr(character, getter, None)
-        if fn:
-            try:
-                collection = fn()
-                tried.append(getter)
-                break
-            except Exception:  # noqa: BLE001
-                pass
-    items = []
-    if collection is not None:
-        for lister in ("get_items", "get_palette_items"):
-            fn = getattr(collection, lister, None)
-            if fn:
-                try:
-                    got = fn()
-                    items = list(got.items()) if hasattr(got, "items") else [(None, i) for i in got]
-                    tried.append(lister)
-                    break
-                except Exception:  # noqa: BLE001
-                    pass
-    for key, item in items:
-        slot = ""
-        for attr in ("slot_name", "slot"):
-            try:
-                slot = str(item.get_editor_property(attr)).lower()
-                break
-            except Exception:  # noqa: BLE001
-                pass
-        if not any(s in slot for s in STOCK_SLOTS):
-            continue
-        done = False
-        for remover in ("try_remove_item", "remove_item"):
-            fn = getattr(collection, remover, None)
-            if fn and not done:
-                try:
-                    if key is None:
-                        key = item.get_editor_property("item_key") if hasattr(item, "get_editor_property") else item
-                    fn(key)
-                    done = True
-                except Exception:  # noqa: BLE001
-                    pass
-        (removed if done else left).append(slot or "?")
-    if collection is None or not tried:
-        return False, "ropa y pelo de serie sin quitar (no se encontro la coleccion)"
+    picture of 'the people'). As Epic does in 5.9 (MetaHumanCharacter/Content/Python/test_set_character_grooms.py):
+    each of those slots of the default instance gets the null item, and the preview is assembled again. While the
+    character is being edited the actor is made from a copy, the preview collection: emptying only the internal one
+    said "clean" with the stock hair and the shirt still in the picture (laptop, 28-12-2026).
+    Returns (True, what) only if the slots of both, read again, are empty."""
+    unreal = _unreal()
+
+    def chosen(instance):
+        """{slot: name of what it wears}, only what is worn."""
+        worn = {}
+        for data in instance.get_slot_selection_data():
+            pick = data.selection
+            if not pick.selected_item.is_null():
+                worn[str(pick.slot_name)] = str(pick.selected_item.to_asset_name_string())
+        return worn
+
+    def stock(worn):
+        return sorted(slot for slot in worn if any(word in slot.lower() for word in STOCK_SLOTS))
+
+    try:
+        instance = sub.get_preview_collection(character).default_instance
+        before = chosen(instance)
+        log("huecos del preajuste: " + (", ".join("%s=%s" % pair for pair in sorted(before.items())) or "ninguno"))
+        for slot in stock(before):
+            instance.set_single_slot_selection(slot_name=slot, item_key=unreal.MetaHumanPaletteItemKey())
+        sub.on_edit_preview_collection(character)       # back to the asset
+        sub.assemble_for_preview(character=character)
+        left = sorted(set(stock(chosen(sub.get_preview_collection(character).default_instance)))
+                      | set(stock(chosen(character.internal_collection.default_instance))))
+    except Exception as error:  # noqa: BLE001 - the pictures are then named NO_JUZGAR
+        return False, "ropa y pelo de serie sin quitar (%s)" % error
     if left:
         return False, "quedan de serie: " + ", ".join(left)
-    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(removed) or "nada que quitar")
+    return True, "sin pelo ni ropa de serie (quitados: %s)" % (", ".join(stock(before)) or "nada que quitar")
 
 
 # The bad shave and the uneven shadow go in the skin, not as cards (Iria demo-arte 2.14). The 5.9 page does not give
@@ -346,22 +363,26 @@ def make_person(person, people, built):
         notes.append("dientes sin tocar (%s)" % error)
     try:
         makeup = character.get_editor_property("makeup_settings")
-        for part in ("foundation", "eyes", "blush", "lips"):
-            try:
-                inner = makeup.get_editor_property(part)
-                set_fields(inner, {"apply_foundation": False, "type": 0, "intensity": 0.0, "opacity": 0.0}, "makeup." + part)
-                makeup.set_editor_property(part, inner)
-            except Exception:  # noqa: BLE001
-                pass
+        # The fields of MetaHumanCharacterMakeup.h (5.9); a type is an enum, not a number.
+        bare = {"foundation": {"apply_foundation": False, "intensity": 0.0},
+                "eyes": {"type": unreal.MetaHumanCharacterEyeMakeupType.NONE, "opacity": 0.0},
+                "blush": {"type": unreal.MetaHumanCharacterBlushMakeupType.NONE, "intensity": 0.0},
+                "lips": {"type": unreal.MetaHumanCharacterLipsMakeupType.NONE, "opacity": 0.0}}
+        left = []
+        for part, values in bare.items():
+            inner = makeup.get_editor_property(part)
+            if len(set_fields(inner, values, "makeup." + part)) < len(values):
+                left.append(part)
+            makeup.set_editor_property(part, inner)
         sub.commit_makeup_settings(character, makeup)
-        notes.append("maquillaje a cero")
+        notes.append("maquillaje a cero" if not left else "MAQUILLAJE SIN QUITAR en " + ", ".join(left))
     except Exception as error:  # noqa: BLE001
         notes.append("maquillaje sin tocar (%s)" % error)
     try:
         skin = character.get_editor_property("skin_settings")
         tone_v = {0: 0.45, 1: 0.55, 2: 0.38}[person["piel"]["tono"]]
         inner = skin.get_editor_property("skin")
-        set_fields(inner, {"u": 0.5, "v": tone_v, "roughness": 1.05, "show_top_underwear": False}, "skin.skin")
+        set_fields(inner, {"u": 0.5, "v": tone_v, "roughness": 1.05, "show_top_underwear": True}, "skin.skin")
         skin.set_editor_property("skin", inner)
         sub.commit_skin_settings(character, skin)
         notes.append("piel tono %d" % person["piel"]["tono"])
@@ -394,7 +415,7 @@ def make_person(person, people, built):
     try:
         hair, what = pelo_poner.put_on(actor, person, log, skin_beard=skin_ok)   # the portrait: with her cloak
     except Exception as error:  # noqa: BLE001 - the person is still made; the log says why
-        hair, what = [], "pelo propio sin poner (%s); importalo antes con cabanas.ps1 -Solo Pelo" % error
+        hair, what = [], "pelo propio sin poner (%s); importalo antes con cabanas.ps1 -Solo Peinados" % error
     STATE["hair"] = hair
     notes.append(what)
     return character, actor, coefficients, "; ".join(notes)
@@ -411,7 +432,7 @@ def lights():
 
 
 def shoot(name, top):
-    """As metahuman_prueba.shoot: two cameras alive for 40 frames; True when both pictures are saved."""
+    """As metahuman_prueba.shoot: three cameras alive for 40 frames; True when the pictures are saved."""
     unreal = _unreal()
     a = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -420,8 +441,10 @@ def shoot(name, top):
     cams = STATE.get("cams")
     if not cams:
         cams = []
-        for shot, dist, z, fov in (("cara", 95.0, top - 9.0, 24.0), ("cuerpo", 420.0, top / 2.0, 28.0)):
-            cam = a.spawn_actor_from_class(unreal.SceneCapture2D, unreal.Vector(0, dist, z), unreal.Rotator(0, 0, -90))
+        # the profile (from her left, +X) shows whether our hair sits too far forward or back
+        for shot, x, y, z, yaw, fov in (("cara", 0.0, 95.0, top - 9.0, -90.0, 24.0), ("perfil", 95.0, 0.0, top - 9.0, 180.0, 24.0),
+                                        ("cuerpo", 0.0, 420.0, top / 2.0, -90.0, 28.0)):
+            cam = a.spawn_actor_from_class(unreal.SceneCapture2D, unreal.Vector(x, y, z), unreal.Rotator(0, 0, yaw))
             comp = cam.capture_component2d
             rt = unreal.RenderingLibrary.create_render_target2d(world, 900, 1100, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
             comp.set_editor_property("texture_target", rt)
@@ -463,6 +486,8 @@ def tick(_dt):
                 return
             if STATE["i"] == 0:
                 unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
+                # A scene capture off screen does not ask for the large mips: the hair cards came out as flat plates.
+                unreal.SystemLibrary.execute_console_command(None, "r.TextureStreaming 0")
                 lights()
                 try:
                     found = unreal.EditorAssetLibrary.list_assets(PRESETS, False, False)
@@ -511,7 +536,10 @@ def start(only):
     doc = load_reparto()
     people = doc["personas"]
     by_number = {int(p["id"][3:]): p for p in people}
-    todo = [by_number[n] for n in parse_only(only, len(people))]
+    asked = [by_number[n] for n in parse_only(only, len(people))]
+    todo = [p for p in asked if p["edad"] >= ADULT]
+    if len(todo) < len(asked):
+        log("ninos sin hacer, MetaHuman solo hace adultos: " + ", ".join(p["id"] for p in asked if p["edad"] < ADULT))
     # parents first, so that the children take their faces (the family likeness)
     todo.sort(key=lambda p: (-p["edad"], p["id"]))
     STATE.update(todo=todo, people=people, built={}, start=time.time())

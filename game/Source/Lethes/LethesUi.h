@@ -170,6 +170,8 @@ namespace LethesUi
 	const TCHAR* LightPiece(int32 Light, bool bLarge);
 
 	// Small builders on a widget tree (every widget of the interface is made with them).
+	// In capitals, also the letters with an accent (FString::ToUpper leaves them small: DoNDE).
+	inline FString Upper(const FString& Words) { return FText::FromString(Words).ToUpper().ToString(); }
 	UTextBlock* Text(UWidgetTree& Tree, const FString& Value, EFont Face, float DesignPx, const TCHAR* ColorName,
 		bool bWrap = true, int32 LetterSpacing = 0);
 	// A kit piece as an image of Size x Size, tinted with a colour of the palette.

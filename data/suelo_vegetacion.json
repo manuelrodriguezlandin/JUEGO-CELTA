@@ -1016,7 +1016,7 @@
   {
    "id": "xesta",
    "tipo": "especie",
-   "nombre": "Xesta (retama negra)",
+   "nombre": "Retama negra",
    "cientifico": "Cytisus scoparius",
    "forma": "mata",
    "altura_m": [
@@ -1116,9 +1116,9 @@
    "documento": "docs/historia/paleoambiente.md"
   },
   {
-   "id": "queiroga",
+   "id": "brecina",
    "tipo": "especie",
-   "nombre": "Brecina (queiroga)",
+   "nombre": "Brecina",
    "cientifico": "Calluna vulgaris",
    "forma": "mata",
    "altura_m": [

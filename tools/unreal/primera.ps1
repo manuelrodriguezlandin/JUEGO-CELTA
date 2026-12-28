@@ -24,10 +24,14 @@
 # interface step by step from second 15 with a screenshot of each (Saved/Capturas/ui_*.png); -CapturaCada <s> takes a screenshot every s seconds
 # (primera_juego_02.png, _03...). -SinVentana draws off screen: nobody's mouse or keys can change the pictures of a tour.
 # -SinParar: the clock does not wait on the day of the huts (always so with -Recorrido, -Seguir, -Velocidad or -SinVentana).
+# -Parar: the clock waits on the decision cards also in a tour (tarjeta:porque, tarjeta:como, tarjeta:siguiente, tarjeta:2,
+# the second button; docs/tareas-pc.md 3.38).
 # In -Recorrido: sitios (the sites of the huts), sitio:5 (the cursor on the site 5), dar:5 (give it), arriba (over the fields),
 # zona:veiga_del_rio (a site of the valley chosen, with the panel zonas open; :campo, whom to offer it to; :cerca, down to it), huellas:3 (the newest trail, 3 m above).
 # In Una vida: elegir:2, tecla:W:2 (that key held two seconds), raton:30:-10 (the mouse, degrees right and up), orden:dias_60; and
 # anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
+# cara:3 stands the fourth grown person before the camera, close (cara:3:270, seen from the right).
+# dia:300 shows the trees as on that day of the year (dia:0, the day of the game).
 # -Semilla <n>: another game (default 42).
 # -Pruebas: the commands of galsim_texto --pruebas in -Recorrido (orden:robo-forzado_Veroblius).
 # -SinCifras: no frame figures on the pictures (and no measure).
@@ -75,6 +79,7 @@ param(
     [string]$Recorrido = "",
     [switch]$SinVentana,
     [switch]$SinParar,
+    [switch]$Parar,
     [switch]$Vida,
     [int]$Semilla = 0,
     [switch]$Pruebas,
@@ -273,7 +278,7 @@ function Invoke-Juego {
     if ($Pruebas) { $Arguments += "-LethesPruebas" }
     if ($Semilla -gt 0) { $Arguments += "-LethesSemilla=" + $Semilla }
     # The day of the huts the clock waits for the player to choose their sites: not in a measure nor a tour.
-    if ($Recorrido -ne "" -or $Seguir -gt 0 -or $Velocidad -ne "1" -or $SinVentana -or $SinParar) { $Arguments += "-LethesSinParar" }
+    if (-not $Parar -and ($Recorrido -ne "" -or $Seguir -gt 0 -or $Velocidad -ne "1" -or $SinVentana -or $SinParar)) { $Arguments += "-LethesSinParar" }
     if ($Info) { $Arguments += "-LethesInfo" }
     if ($Portatil) {
         Write-Host ("   Modo portatil (0090): calidad baja, DirectX 11, " + $ResX + "x" + $ResY + ", sin Nanite, texturas a la mitad, " +

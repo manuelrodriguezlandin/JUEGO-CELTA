@@ -10,8 +10,11 @@
 # only makes the common material and its instances again; -Solo Pintar, only the veil of the zones (a minute);
 # -Solo Gente, only the clothes of the people; -Solo Cielo, only the clouds and the rain (/Game/Cielo); -Solo Gestos, only the gestures (gestos_crear.py);
 # -Solo Arboles, only the trees and shrubs of the valley (arboles_crear.py), then terreno.ps1;
-# -Solo Ropa, only the provisional clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37);
-# -Solo Pelo, only our own hairstyles, beards and bands of the people (pelo_poner.py, docs/tareas-pc.md 10.6);
+# -Solo Suelo, only the grass at one's feet (suelo_crear.py), after terreno.ps1; -Solo Pelaje, the coats of the animals;
+# -Solo Ropa, the clothes of the people (ropa_crear.py, docs/tareas-pc.md 3.37), and -Solo Pelo, their hair (pelo_crear.py), after maniqui.ps1.
+# Several of the scripted ones (Gestos, Arboles, Ropa, Pelo, Pelaje, Suelo, Cielo, Gente) go in one run: -Solo Ropa,Arboles.
+# -Solo Peinados, the hairstyles, beards and bands of the MetaHuman people (pelo_poner.py, docs/tareas-pc.md 10.6);
+# -Solo PeinadosMaterial, only their materials again, without importing the pieces.
 # -Solo Fab, what the director downloaded from Fab on the scene (fab_montar.py, game/Fuentes/Fab/montaje.json,
 # docs/tareas-pc.md 10.7): Megascans meshes without Nanite and with LOD, the textured hut materials, then terreno.ps1
 # (the ground layers, plants and rocks); it prints the line "FAB: OK ... (faltan: ...)".
@@ -57,10 +60,12 @@ if (-not $Proc.WaitForExit($Minutos * 60 * 1000)) {
 }
 $Lines = @()
 if (Test-Path $Log) { $Lines = Get-Content $Log }
-$Verdict = $Lines | Where-Object { $_ -match "CABANAS: (OK|ERROR)" } | Select-Object -Last 1
+$Verdict = $Lines | Where-Object { $_ -match "LogPython: (Error: )?CABANAS: (OK|ERROR)" } | Select-Object -Last 1
 $Warnings = $Lines | Where-Object { $_ -match "Cabanas: " -and $_ -match "Warning" }
 foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
-$Fab = $Lines | Where-Object { $_ -match "FAB: (OK|ERROR)" } | Select-Object -Last 1
+$Broken = $Lines | Where-Object { $_ -match "Failed to compile Material" -and $_ -match "/Game/" } | Select-Object -First 1
+if ($Broken) { $Verdict = "CABANAS: ERROR un material no compila (log: " + $Log + "): " + $Broken }
+$Fab = $Lines | Where-Object { $_ -match "LogPython: FAB: (OK|ERROR)" } | Select-Object -Last 1
 if ($Fab) { Write-Host $Fab -ForegroundColor Cyan }
 if ($Verdict -and $Verdict -match "CABANAS: OK") {
     Write-Host $Verdict -ForegroundColor Green

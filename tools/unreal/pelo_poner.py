@@ -9,9 +9,9 @@ Three parts:
   which hairstyle, beard and band each person wears, from reparto.json (pelo.peinado, pelo.entradas, barba, cinta);
   look_of(person) the colours and grey hairs; head_scale(person) the size of the head by age and sex; check() the
   cast against the manifest and the files.
-* make(kit), in the editor, with the helpers of cabanas_importar.py (cabanas.ps1 -Solo Pelo): imports the three
+* make(kit), in the editor, with the helpers of cabanas_importar.py (cabanas.ps1 -Solo Peinados): imports the three
   textures, makes M_Lethes_Pelo (masked, two-sided, LethesFundido) and M_Lethes_PeloLana, and every piece with its
-  LODs in /Game/Castro/Pelo.
+  LODs in /Game/Castro/Peinados.
 * put_on(actor, person), in the editor: each piece as a static mesh actor attached to the bone "head" of the
   MetaHuman. HOW IT IS HOOKED (the 5.9 API for grooms and for attaching a mesh to a MetaHuman Character is not on
   Epic's pages that the cloud can read): a StaticMeshActor, movable, placed at the head bone plus the manifest's
@@ -27,7 +27,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 PELO_DIR = os.path.join(ROOT, "game", "Fuentes", "Personas", "Pelo")
 MANIFEST = os.path.join(PELO_DIR, "manifiesto.json")
 REPARTO = os.path.join(ROOT, "game", "Fuentes", "Personas", "reparto.json")
-FOLDER = "/Game/Castro/Pelo"
+FOLDER = "/Game/Castro/Peinados"
 PEOPLE_FOLDER = "/Game/MetaHumans/Lethes/Pelo"     # the per-person material instances (never committed)
 NO_BEARD = ("", "lampino", None)
 TEXTURES = ("T_Pelo_Color", "T_Pelo_Alfa", "T_Pelo_RaizPunta")
@@ -183,10 +183,14 @@ def srgb(hexrgb):
 # Pw (camera-relative world position) and V (camera vector) fade out a card seen edge-on, with its true normal from
 # the screen derivatives (demo-arte 2.9: the dark lines on the crown's outline; pelo_juego.EDGE_FADE). [SIN VERIFICAR]
 # until it compiles on the PC.
+# Card: G is one number per card, but on the shell it changes from vertex to vertex and drew the grey hairs in bands
+# (laptop, 28-12-2026): there it does not count.
 HAIR_CODE = """
-float Strand = frac(RP.g + VC.g * 7.31);
+float Card = fwidth(VC.g) < 0.0001 ? VC.g : 0.0;
+float Strand = frac(RP.g + Card * 7.31);
 float3 Base = ColorPelo * (0.6 + 1.0 * Col.r);
-float3 C = lerp(Base, ColorCanas * (0.75 + 0.4 * Col.r), step(Strand, Canas));
+float Grey = Canas > 0.0 ? 1.0 - smoothstep(Canas - 0.2, Canas + 0.2, Strand) : 0.0; // no hard cut: filtered between strands it drew a zebra
+float3 C = lerp(Base, ColorCanas * (0.28 + 0.5 * Col.r), 0.8 * Grey);
 C *= lerp(1.0 - Raiz, 1.0, saturate(VC.b * 3.0));
 C *= lerp(0.72, 1.0, RP.b);
 float A = Alfa.r * step(RP.g, VC.r + 0.001);
@@ -216,6 +220,8 @@ def import_texture(path, name, kind):
     unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
     tex = unreal.load_asset(FOLDER + "/" + name)
     tex.set_editor_property("srgb", kind == "color")
+    # always whole: at the small mips the strands melt into flat plates (pictures of the laptop, 28-12-2026)
+    tex.set_editor_property("never_stream", True)
     tex.set_editor_property("compression_settings", {      # the colour is one grey channel: the material tints it
         "color": unreal.TextureCompressionSettings.TC_GRAYSCALE,
         "alfa": unreal.TextureCompressionSettings.TC_GRAYSCALE,
@@ -287,8 +293,8 @@ def custom_material(kit, name, code, textures, params, masked):
     return material
 
 
-def make(kit):
-    """cabanas.ps1 -Solo Pelo: textures, the two materials and every piece with its LODs. Returns the verdict text."""
+def make(kit, pieces=True):
+    """cabanas.ps1 -Solo Peinados: textures, the two materials and every piece with its LODs. Returns the verdict text."""
     unreal = _unreal()
     manifest = load(MANIFEST)
     unreal.EditorAssetLibrary.make_directory(FOLDER)
@@ -297,18 +303,20 @@ def make(kit):
     st = unreal.MaterialSamplerType
     hair = custom_material(kit, "M_Lethes_Pelo", HAIR_CODE,
                            {"Col": (tex["T_Pelo_Color"], st.SAMPLERTYPE_GRAYSCALE),
-                            "Alfa": (tex["T_Pelo_Alfa"], st.SAMPLERTYPE_GRAYSCALE),
+                            "Alfa": (tex["T_Pelo_Alfa"], st.SAMPLERTYPE_LINEAR_GRAYSCALE),
                             "RP": (tex["T_Pelo_RaizPunta"], st.SAMPLERTYPE_MASKS)},
                            {"ColorPelo": "#3a281b", "ColorCanas": GREY_HAIR, "Canas": 0.0, "Raiz": 0.35,
                             "LethesFundido": 1.0}, True)
     wool = custom_material(kit, "M_Lethes_PeloLana", WOOL_CODE, {}, {"Lana": "#6b4f37", "LethesFundido": 1.0}, False)
     instances = {"Pelo": hair, "Lana": wool}
     problems = []
-    for piece in manifest["piezas"]:
+    for piece in manifest["piezas"] if pieces else []:
         problems += kit["import_piece"](piece, instances, manifest["lod_pantalla"], PELO_DIR, FOLDER)
     unreal.EditorAssetLibrary.save_directory(FOLDER, True, True)
     if problems:
         raise kit["Failure"]("pelo: " + "; ".join(problems))
+    if not pieces:
+        return "los materiales del pelo en %s, sin tocar las piezas" % FOLDER
     return "%d piezas de pelo, barba y cinta en %s (M_Lethes_Pelo, M_Lethes_PeloLana)" % (len(manifest["piezas"]), FOLDER)
 
 

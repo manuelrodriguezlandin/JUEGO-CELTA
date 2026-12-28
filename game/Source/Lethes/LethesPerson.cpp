@@ -121,6 +121,7 @@ void ALethesPerson::SetAge(int32 AgeYears)
 	const double Height = FMath::Clamp(75.0 + 6.0 * AgeYears, 60.0, Adult) * HeightJitter;
 	Scale = static_cast<float>(Height / MeshHeightCm);
 	Mesh->SetRelativeScale3D(FVector(Scale, Scale, Scale));
+	WearKnife();
 	PlaceTool();
 }
 
@@ -153,6 +154,16 @@ namespace LethesToolRules
 	const FName LeftMiddle(TEXT("middle_01_l"));
 	const TCHAR* const Hoe = TEXT("SM_Herr_Azada");
 	const TCHAR* const Axe = TEXT("SM_Herr_Hacha");
+	// They hang upright from the hand, whatever it does: the spindle by its thread, turning, and the basket by its handle.
+	const TCHAR* const Spindle = TEXT("SM_Herr_Huso");
+	const TCHAR* const HandBasket = TEXT("SM_Herr_Cesto_Mano");
+	const FName Thumb(TEXT("thumb_03_r"));
+	const FName Pinch(TEXT("index_03_r"));
+	constexpr double ThreadCm = 36.0;       // from the foot of the spindle to where the fingers hold the thread
+	constexpr double BasketCm = 37.5;       // and from the foot of the basket to its handle
+	constexpr double SpinDegPerSecond = 620.0;
+	constexpr double StrandCm = 0.5;
+	const TCHAR* const RawWool = TEXT("/Game/Castro/Herramientas/SM_Herr_Copo.SM_Herr_Copo"); // tools/unreal/copo_crear.py
 	const FName GripSocket(TEXT("Agarre_D"));
 	constexpr double HandleCm = 1.5;        // half a handle (2.5 to 3.6 cm thick)
 	constexpr double PalmCm = 2.0;          // from the bones of the palm to its skin
@@ -207,6 +218,24 @@ void ALethesPerson::AimTool()
 	// The hoe and the axe go through both palms while they work: the left hand behind, near the end of the handle
 	// (+Z of the piece along it, +X its edge). At rest they hang from the right one.
 	using namespace LethesToolRules;
+	const bool bSpindle = ToolName == Spindle;
+	if (Tool != nullptr && Tool->GetStaticMesh() != nullptr && (bSpindle || ToolName == HandBasket))
+	{
+		const FVector Held = bSpindle ? FMath::Lerp(Mesh->GetSocketLocation(Thumb), Mesh->GetSocketLocation(Pinch), 0.5)
+			: FMath::Lerp(Mesh->GetSocketLocation(Hand), Mesh->GetSocketLocation(Middle), 0.85) - FVector(0.0, 0.0, PalmCm);
+		const double Yaw = bSpindle && IsAtTask() ? FMath::Fmod(GetWorld()->GetTimeSeconds() * SpinDegPerSecond, 360.0) : GetActorRotation().Yaw;
+		Tool->SetWorldLocationAndRotation(Held - FVector(0.0, 0.0, bSpindle ? ThreadCm : BasketCm), FRotator(0.0, Yaw, 0.0));
+		if (bSpindle && Fleece != nullptr && Strand != nullptr)
+		{
+			// The raw wool in the left hand and the strand that the fingers draw from it.
+			const FVector Palm = FMath::Lerp(Mesh->GetSocketLocation(LeftHand), Mesh->GetSocketLocation(LeftMiddle), 0.9);
+			const FVector Drawn = Held - Palm;
+			Fleece->SetWorldLocationAndRotation(Palm + FVector(0.0, 0.0, 1.0), FRotator(0.0, GetActorRotation().Yaw, 0.0));
+			Strand->SetWorldLocationAndRotation(Palm + Drawn * 0.5, FRotationMatrix::MakeFromZ(Drawn.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector)).ToQuat());
+			Strand->SetWorldScale3D(FVector(StrandCm / 100.0, StrandCm / 100.0, Drawn.Size() / 100.0)); // the cylinder of the engine: 100 cm
+		}
+		return;
+	}
 	const bool bBoth = Tool != nullptr && Tool->GetStaticMesh() != nullptr && (ToolName == Hoe || ToolName == Axe) && IsAtTask();
 	if (!bBoth)
 	{
@@ -242,6 +271,7 @@ void ALethesPerson::SetTool(const FString& Piece)
 		return;
 	}
 	ToolName = Wanted;
+	ShowPieces();
 	UStaticMesh* Shape = Wanted.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr,
 		*FString::Printf(TEXT("/Game/Castro/%s/%s.%s"), bBasket ? TEXT("Objetos") : TEXT("Herramientas"), *Wanted, *Wanted), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (Shape == nullptr && !Wanted.IsEmpty())
@@ -255,6 +285,36 @@ void ALethesPerson::SetTool(const FString& Piece)
 		Tool->SetCanEverAffectNavigation(false);
 		Tool->SetupAttachment(Mesh);
 		Tool->RegisterComponent();
+	}
+	const bool bSpins = Shape != nullptr && Wanted == LethesToolRules::Spindle;
+	if (bSpins && Fleece == nullptr)
+	{
+		UStaticMesh* const Tuft = LoadObject<UStaticMesh>(nullptr, LethesToolRules::RawWool, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UStaticMesh* const Rod = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		if (Tuft != nullptr && Rod != nullptr)
+		{
+			const auto Make = [this](const TCHAR* Name, UStaticMesh* What)
+			{
+				UStaticMeshComponent* Hung = NewObject<UStaticMeshComponent>(this, FName(Name));
+				Hung->SetStaticMesh(What);
+				Hung->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Hung->SetCanEverAffectNavigation(false);
+				Hung->bReceivesDecals = false;
+				Hung->SetupAttachment(SceneRoot);
+				Hung->RegisterComponent();
+				return Hung;
+			};
+			Fleece = Make(TEXT("Fleece"), Tuft);
+			Strand = Make(TEXT("Strand"), Rod);
+			Strand->SetMaterial(0, Tuft->GetMaterial(0));
+		}
+	}
+	for (UStaticMeshComponent* Wool : {Fleece.Get(), Strand.Get()})
+	{
+		if (Wool != nullptr)
+		{
+			Wool->SetVisibility(bSpins);
+		}
 	}
 	if (Tool != nullptr)
 	{
@@ -526,12 +586,13 @@ void ALethesPerson::SetFade(float Opacity)
 	{
 		// PC: comprobar firma (UPrimitiveComponent::SetScalarParameterValueOnMaterials).
 		Mesh->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
-		for (USkeletalMeshComponent* Part : {Under.Get(), Over.Get()})
+		for (USkeletalMeshComponent* Part : {Hairdo.Get(), Under.Get(), Over.Get()})
 		{
-			if (Part != nullptr && Part->IsVisible())
+			if (Part == nullptr || Part->GetSkeletalMeshAsset() == nullptr)
 			{
-				Part->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
+				continue;
 			}
+			Part->SetScalarParameterValueOnMaterials(FadeParameter, FMath::Clamp(Opacity, 0.0f, 1.0f));
 		}
 	}
 	else if (Opacity <= 0.0f)

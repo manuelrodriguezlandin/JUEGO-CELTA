@@ -35,6 +35,7 @@
 #include "LethesPlaces.h"
 #include "LethesSky.h"
 #include "LethesSmoke.h"
+#include "LethesTurf.h"
 #include "LethesTracks.h"
 
 namespace LethesSceneRules
@@ -191,6 +192,14 @@ void ALethesScene::BeginPlay()
 	}
 }
 
+// Laid in bed in this slot. The state is that of the end of the day (in Una vida, of a day still being lived), so whoever
+// falls ill tonight was up all day: the plan of the slot says it too, that sends to rest at home who wakes up in bed.
+static bool LethesInBed(const FGalSimPerson& Person, FName Activity)
+{
+	static const FName Rest(TEXT("descansar"));
+	return Person.bInBed && Activity == Rest;
+}
+
 FName ALethesScene::GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNight, float SlotShare,
 	bool bMinding, const FGalSimSnapshot& Snapshot, FString& OutObject) const
 {
@@ -199,7 +208,7 @@ FName ALethesScene::GestureFor(const FGalSimPerson& Person, int32 Slot, bool bNi
 	FLethesGestures::FQuery Query;
 	Query.Activity = Now != nullptr ? Now->ActivityLabel : NAME_None;
 	Query.Slot = Slot;
-	Query.bInBed = Person.bInBed;
+	Query.bInBed = LethesInBed(Person, Query.Activity);
 	Query.bNight = bNight;
 	Query.Place = Now != nullptr ? Now->PlaceLabel : NAME_None;
 	if (Person.Sites.IsValidIndex(Slot) && Snapshot.SiteLabels.IsValidIndex(Person.Sites[Slot]))
@@ -434,6 +443,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		SyncHuts(*Snapshot, Places);
 		SyncSmoke();
+		SyncTurf();
 	}
 	if (bNewDay && bShowFields)
 	{
@@ -504,7 +514,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		const APlayerController* Player = GetWorld()->GetFirstPlayerController();
 		if (ALethesCameraPawn* Pawn = Player != nullptr ? Cast<ALethesCameraPawn>(Player->GetPawn()) : nullptr)
 		{
-			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f);
+			Pawn->SetOutsideDarkness(EyesIn == ELethesInside::Day && Sample == nullptr ? DayLight->GetDarkness() : 0.0f, EyesIn != ELethesInside::Day || Sample != nullptr);
 			const bool bNightEye = EyesIn == ELethesInside::Night;
 			Pawn->SetInsideExposure(EyesIn != ELethesInside::Day, bNightEye ? NightEv : EveningEv, bNightEye ? NightEv + 2.0f : EveningEv + 2.0f);
 		}
@@ -532,6 +542,12 @@ void ALethesScene::Tick(float DeltaSeconds)
 		// evening, with everybody at home. In the pause it stays in the air.
 		const double Fire = bNight ? 0.4 : Phase == 0 ? 0.8 : Phase == 1 ? 0.5 : 1.0;
 		Smoke->Drift(Eyes, Fire, DayLight->IsWindy(), DayLight->GetAirColour(), Sim->bPaused ? 0.0f : DeltaSeconds);
+		if (Turf == nullptr)
+		{
+			Turf = GetWorld()->SpawnActor<ALethesTurf>();
+			SyncTurf();
+		}
+		Turf->Attend(Eyes, DayLight->IsWindy());
 	}
 	// In the pause nobody walks and the animations stop (the world waits with the clock).
 	const bool bPausedNow = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
@@ -678,6 +694,31 @@ void ALethesScene::SyncSmoke()
 	Smoke->SetHearths(Hearths);
 }
 
+void ALethesScene::SyncTurf()
+{
+	if (Turf == nullptr)
+	{
+		return;
+	}
+	TArray<FVector> Bare;
+	TArray<int32> Ids;
+	Huts.GetKeys(Ids);
+	Ids.Sort();
+	for (const int32 Id : Ids)
+	{
+		if (const ALethesHut* Hut = Huts[Id].Get())
+		{
+			const FVector At = Hut->GetActorLocation();
+			Bare.Add(FVector(At.X, At.Y, Hut->GetDiameterCm() * 0.5 + 40.0)); // and the strip where the eaves drip
+		}
+	}
+	for (const FTransform& Old : OldHouses)
+	{
+		Bare.Add(FVector(Old.GetLocation().X, Old.GetLocation().Y, 330.0));
+	}
+	Turf->SetBare(Bare);
+}
+
 ALethesHut* ALethesScene::AnyLivedIn() const
 {
 	for (const TPair<int32, TObjectPtr<ALethesHut>>& Pair : Huts)
@@ -806,7 +847,7 @@ FVector ALethesScene::HomeSpot(const FGalSimPerson& Person, int32 Slot, const FG
 	const auto WantedOf = [Slot, bHome](const FGalSimPerson& One, FName Her) -> FName
 	{
 		const FName Activity = One.Slots.IsValidIndex(Slot) ? One.Slots[Slot].ActivityLabel : NAME_None;
-		return One.bInBed ? Bed : bHome ? NAME_None : Activity == Quern ? Quern : Activity == Weaving && Slot != 2 ? Loom : Her;
+		return LethesInBed(One, Activity) ? Bed : bHome ? NAME_None : Activity == Quern ? Quern : Activity == Weaving && Slot != 2 ? Loom : Her;
 	};
 	const FName Wanted = WantedOf(Person, NAME_None);
 	int32 Turn = 0;
@@ -1102,6 +1143,16 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);
 		Actor->SetTool(Object);
+		// The cloak: over the shoulders in the cold months (November to March; 0 = January), in the evening, at night and on the way; in the rain always;
+		// off to work (Iria, docs/arte/demo-arte.md 2.12; provisional, docs/tareas-pc.md).
+		const int32 Period = bNight ? 3 : Slot;
+		const bool bCold = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 10 || Period >= 2;
+		const bool bAtRest = Gesture == TEXT("estar") || Gesture == TEXT("sentarse_fuego") || Gesture == TEXT("cuidar_ganado") || Gesture == TEXT("comer");
+		// Shoes: two grown people in three from October to March, one in three in the summer when out at night, few by day;
+		// the children nearly always barefoot (Iria, indumentaria-y-aspecto.md 2.6; provisional).
+		const bool bWinterHalf = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 9;
+		Actor->SetShod(Person.AgeYears < 14 ? (bWinterHalf ? 0.15 : 0.0) : bWinterHalf ? 0.67 : Period == 3 ? 0.33 : 0.1);
+		Actor->SetCloak(Snapshot.Weather.RainOf(Period) != EGalSimRain::Dry || (bCold && bAtRest));
 	}
 	if (bLife)
 	{

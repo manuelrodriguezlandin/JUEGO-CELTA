@@ -123,10 +123,10 @@ SLOT_LOOK = {
     "pezuna": ((0.03, 0.025, 0.02), 0.6), "mucosa": ((0.02, 0.015, 0.012), 0.3),
     # tools/render/objetos_juego.py OBJ_SLOTS
     "ceramica": ((0.035, 0.030, 0.025), 0.6), "barro_cocido": ((0.22, 0.12, 0.06), 0.9),
-    "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.20, 0.14, 0.08), 0.85),
+    "hierro": ((0.035, 0.033, 0.032), 0.5), "cesteria": ((0.27, 0.175, 0.085), 0.85),
     # tools/render/herramientas_juego.py (bronze hilt and sheath fittings of the dagger)
     "bronce": ((0.30, 0.20, 0.08), 0.45),
-    "cuero": ((0.10, 0.065, 0.04), 0.7), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
+    "cuero": ((0.105, 0.048, 0.022), 0.7), "madera_mango": ((0.20, 0.11, 0.05), 0.6), "piel": ((0.12, 0.08, 0.05), 0.95), "lana_tejida": ((0.30, 0.25, 0.17), 0.95),
     # tools/render/interiores_juego.py INT_SLOTS ("brasas" also needs its emissive: docs/tareas-pc.md 3.32)
     "suelo": ((0.115, 0.085, 0.06), 0.9), "ceniza": ((0.30, 0.29, 0.27), 1.0), "brasas": ((0.02, 0.015, 0.012), 0.8),
     "helecho": ((0.16, 0.095, 0.045), 0.95), "lana_manta": ((0.075, 0.062, 0.05), 0.95),
@@ -214,6 +214,89 @@ def allow_use(material, usage):
         mel.set_material_usage(material, value)
 
 
+# The grain of each surface, from UV0 (metres; on a post or a branch V goes along it): how many ridges in a metre across
+# and along, how much they change the colour and how deep they look. A colour below 0: not a grain but a weave of withies,
+# that many uprights in a metre round it and that many rows in a metre up.
+GRAIN = {
+    "madera_mango": (70.0, 4.0, 0.45, 0.25),
+    "madera": (55.0, 3.0, 0.55, 0.5), "corteza": (46.0, 5.0, 0.45, 0.9), "varas": (70.0, 5.0, 0.6, 0.4), "barro": (11.0, 13.0, 0.4, 0.5),
+    "cubierta": (85.0, 5.0, 1.0, 0.9), "paja_vieja": (85.0, 5.0, 0.9, 0.9), "piedra": (42.0, 38.0, 0.35, 0.6), "tierra": (17.0, 15.0, 0.6, 0.7),
+    "ramaje": (60.0, 8.0, 0.5, 0.7), "cesped": (45.0, 30.0, 0.9, 0.9), "cesteria": (21.0, 105.0, -0.9, 0.9), "cuerda": (90.0, 40.0, 0.5, 0.5),
+    "lana_tejida": (170.0, 150.0, 0.35, 0.3), "piel": (90.0, 30.0, 0.5, 0.4), "cuero": (30.0, 26.0, 0.3, 0.2),
+    "pelo": (26.0, 75.0, 0.45, 0.25), "lana": (34.0, 38.0, 0.75, 1.0),
+}
+GRAIN_CODE = """
+#define CELL(I) frac(sin(dot((I) - 289.0 * floor((I) / 289.0), float2(12.9898, 78.233))) * 4375.8545)
+float seen = saturate(1.5 - max(fwidth(UV.x) * Grano.x, fwidth(UV.y) * Grano.y));
+float h[3];
+if (Grano.z < 0.0)
+{
+    for (int w = 0; w < 3; ++w)
+    {
+        float2 q = UV * Grano.xy + float2(w == 1, w == 2) * 0.12;
+        float row = floor(q.y);
+        float over = 0.5 + 0.5 * sin(3.14159265 * (q.x + row)); // over one upright and under the next, the other way in the next row
+        float round = sqrt(saturate(1.0 - pow(2.0 * (q.y - row) - 1.0, 2.0)));
+        h[w] = round * (0.45 + 0.55 * over) * (0.82 + 0.36 * CELL(float2(row, floor(q.x * 0.21))));
+    }
+    float2 bent = float2(h[0] - h[1], h[0] - h[2]) * Grano.w * seen * 1.6;
+    return float4(bent, 1.0, lerp(0.72, 0.30 + 1.05 * h[0], seen * -Grano.z));
+}
+for (int k = 0; k < 3; ++k)
+{
+    float2 q = UV * Grano.xy + float2(k == 1, k == 2) * 0.35;
+    float sum = 0.0;
+    float share = 0.6;
+    for (int o = 0; o < 2; ++o)
+    {
+        float2 i = floor(q);
+        float2 f = q - i;
+        f = f * f * (3.0 - 2.0 * f);
+        sum += share * lerp(lerp(CELL(i), CELL(i + float2(1, 0)), f.x), lerp(CELL(i + float2(0, 1)), CELL(i + float2(1, 1)), f.x), f.y);
+        q = q * 2.17 + 17.3;
+        share = 0.4;
+    }
+    h[k] = sum;
+}
+float2 slope = float2(h[0] - h[1], h[0] - h[2]) * Grano.w * seen * 1.6;
+return float4(slope, 1.0, 1.0 + (h[0] - 0.5) * Grano.z * lerp(0.25, 1.0, seen));
+"""
+
+
+def add_grain(material, x, y):
+    """The grain of GRAIN on a master: connects its normal and returns the factor for the colour."""
+    mel = unreal.MaterialEditingLibrary
+    node = expression(material, unreal.MaterialExpressionCustom, x, y)
+    node.set_editor_property("code", GRAIN_CODE.strip())
+    node.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    rows = []
+    for name in ("UV", "Grano"):
+        row = unreal.CustomInput()
+        row.set_editor_property("input_name", name)
+        rows.append(row)
+    node.set_editor_property("inputs", rows)
+    connect(expression(material, unreal.MaterialExpressionTextureCoordinate, x - 300, y), "", node, "UV")
+    how = parameter(material, unreal.MaterialExpressionVectorParameter, "Grano", unreal.LinearColor(20.0, 20.0, 0.0, 0.0), x - 300, y + 150)
+    connect(how, "RGBA", node, "Grano")
+    masks = []
+    for channels in ("rgb", "a"):
+        mask = expression(material, unreal.MaterialExpressionComponentMask, x + 250, y + 100 * len(masks))
+        for channel in "rgba":
+            mask.set_editor_property(channel, channel in channels)
+        connect(node, "", mask, "")
+        masks.append(mask)
+    normal = expression(material, unreal.MaterialExpressionNormalize, x + 450, y)
+    connect(masks[0], "", normal, "VectorInput")
+    if not mel.connect_material_property(normal, "", unreal.MaterialProperty.MP_NORMAL):
+        raise Failure("the grain has no normal")
+    return masks[1]
+
+
+def set_grain(instance, slot):
+    if slot in GRAIN:
+        unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(instance, "Grano", unreal.LinearColor(*GRAIN[slot]))
+
+
 def make_master():
     path = MATERIALS + "/" + MASTER
     if unreal.EditorAssetLibrary.does_asset_exist(path):
@@ -248,7 +331,10 @@ def make_master():
     connect(var, "", k, "B")
     tinted = expression(material, unreal.MaterialExpressionMultiply, -800, -200)
     connect(colour, "", tinted, "A")
-    connect(k, "", tinted, "B")
+    grained = expression(material, unreal.MaterialExpressionMultiply, -900, -120)
+    connect(k, "", grained, "A")
+    connect(add_grain(material, -1700, 700), "", grained, "B")
+    connect(grained, "", tinted, "B")
     mud = expression(material, unreal.MaterialExpressionConstant3Vector, -800, 0)
     mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
     base = expression(material, unreal.MaterialExpressionLinearInterpolate, -600, -100)
@@ -275,6 +361,54 @@ def make_master():
     mel.recompile_material(material)
     unreal.EditorAssetLibrary.save_loaded_asset(material, False)
     return material
+
+
+def soil_detail(material, soil):
+    """The colour of the soil of the fields times a photo over its own average ("SueloFoto", "SueloMedia"), by the place
+    in the world, 3 m a tile: plain white until fab_montar.py puts there the ploughed soil of Fab. It fades with the
+    distance: from afar its copies drew rows, like the furrows of a mouldboard plough (none yet; Iria). Returns the node."""
+    photo = expression(material, unreal.MaterialExpressionTextureSampleParameter2D, -1700, -1000)
+    photo.set_editor_property("parameter_name", "SueloFoto")
+    photo.set_editor_property("texture", unreal.load_asset("/Engine/EngineResources/WhiteSquareTexture"))
+    photo.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+    average = parameter(material, unreal.MaterialExpressionVectorParameter, "SueloMedia", unreal.LinearColor(1.0, 1.0, 1.0, 1.0), -1700, -800)
+    place = expression(material, unreal.MaterialExpressionWorldPosition, -2100, -1000)
+    turned, total = (expression(material, unreal.MaterialExpressionCustom, x, -1000) for x in (-1900, -1300))
+    for node, code, kind, sources in (
+            (turned, "return float2(P.x * 0.83 - P.y * 0.56, P.x * 0.56 + P.y * 0.83) / 300.0;", "CMOT_FLOAT2",
+             (("P", place, ""),)),
+            (total, "return Suelo * lerp(min(Foto / max(Media, 0.002), 2.5), 1.0, 0.85 * smoothstep(1500.0, 6000.0, distance(P, Ojos)));", "CMOT_FLOAT3",
+             (("Suelo", soil, ""), ("Foto", photo, "RGB"), ("Media", average, ""),
+              ("P", place, ""), ("Ojos", expression(material, unreal.MaterialExpressionCameraPositionWS, -1700, -650), "")))):
+        node.set_editor_property("code", code)
+        node.set_editor_property("output_type", getattr(unreal.CustomMaterialOutputType, kind))
+        pins = []
+        for pin_name, _source, _out in sources:
+            pin = unreal.CustomInput()
+            pin.set_editor_property("input_name", pin_name)
+            pins.append(pin)
+        node.set_editor_property("inputs", pins)
+        for pin_name, source, out in sources:
+            connect(source, out, node, pin_name)
+    connect(turned, "", photo, "UVs")
+    return total
+
+
+def refresh_crops():
+    """M_Lethes_Cultivo again with its instances under it, their colours kept (the crops need no new import)."""
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    kept = []
+    for data in registry.get_assets_by_path(unreal.Name(MATERIALS), False):
+        if str(data.asset_class_path.asset_name) == "MaterialInstanceConstant":
+            instance = data.get_asset()
+            parent = instance.get_editor_property("parent")
+            if (parent is not None and parent.get_name() == CROP) or str(data.asset_name) == "MI_tierra_labor":
+                kept.append(instance)
+    master = make_crop_master()
+    for instance in kept:
+        unreal.MaterialEditingLibrary.set_material_instance_parent(instance, master)
+        unreal.EditorAssetLibrary.save_loaded_asset(instance, False)
+    return len(kept)
 
 
 def make_crop_master():
@@ -362,7 +496,7 @@ def make_crop_master():
     # cover = Cubierta * lerp(0.5, 1, B); colour = lerp(ColorSuelo, crop, cover)
     vary = lerp(-800, 800, None, None, (vc, "B"), const_a=0.5, const_b=1.0)
     cov = op(unreal.MaterialExpressionMultiply, -600, 700, (cover, ""), (vary, ""))
-    col = lerp(-400, -300, soil, crop, (cov, ""))
+    col = lerp(-400, -300, soil_detail(material, soil), crop, (cov, ""))
     ao = lerp(-400, 0, None, None, (vc, "R"), const_a=1.0, const_b=0.4)
     wet = lerp(-400, 150, None, None, (rain, ""), const_a=1.0, const_b=0.65)
     shade = op(unreal.MaterialExpressionMultiply, -250, 50, (ao, ""), (wet, ""))
@@ -414,6 +548,7 @@ def make_instance(master, slot):
     rgb, rough = SLOT_LOOK.get(slot, ((0.2, 0.15, 0.1), 0.9))
     mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(rgb[0], rgb[1], rgb[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    set_grain(mi, slot)
     unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
     return mi
 
@@ -737,7 +872,7 @@ PEOPLE_CODE = """
 float3 B = Cuerpo / max(Talla, 0.1);
 float Side = abs(B.x);
 float Cloth = step(Bajo, B.z) * step(B.z, 149.0) * (1.0 - step(36.0, Side));
-float Hair = max(step(166.0, B.z), step(138.0, B.z) * (1.0 - step(-3.0, B.y)) * (1.0 - step(13.0, Side)));
+float Hair = max(step(175.5, B.z), step(163.0, B.z) * step(B.y, 1.0)); // under the cap of pelo_crear.py, that is the hair
 float Belt = step(100.0, B.z) * step(B.z, 104.0) * (1.0 - step(24.0, Side));
 float Cloak = Manto * step(112.0, B.z) * step(B.z, 152.0) * (1.0 - step(30.0, Side));
 float Weave = 0.9 + 0.1 * frac(sin(dot(floor(B * 1.7), float3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -745,10 +880,64 @@ float3 Colour = Piel;
 Colour = lerp(Colour, Lana * Weave, Cloth);
 Colour = lerp(Colour, LanaEncima * Weave, Cloak);
 Colour = lerp(Colour, float3(0.03, 0.018, 0.01), Belt * Cloth * (1.0 - Cloak));
+// A plain face on the smooth one of the mannequin, until the real ones (its eyes at 168 cm, its mouth at 160.6). What
+// makes each one hers: Ojos (how far apart, how large, how much lid), Cejas (thickness, height, arch), Boca (width, height,
+// lips), Nariz (width, length, cheeks), Vejez (0 to 1: the lines), Barba (shaved some days ago, moustache).
+float Face = step(4.0, B.y) * step(155.0, B.z);
+float2 Eye = float2(Side - 3.1 * Ojos.x, B.z - 168.0) / Ojos.y;
+float Old = saturate(Vejez);
+float Socket = exp(-dot(Eye / float2(2.3, 1.5), Eye / float2(2.3, 1.5)));
+float Upper = 0.62 * Ojos.z * (1.0 - 0.18 * Old);
+float Open = 1.0 - smoothstep(0.8, 1.05, length(Eye / float2(1.45, Eye.y > 0.0 ? Upper : 0.60)));
+float Iris = 1.0 - smoothstep(0.50, 0.62, length(float2(Eye.x, Eye.y - 0.08)));
+float Pupil = 1.0 - smoothstep(0.18, 0.26, length(float2(Eye.x, Eye.y - 0.08)));
+float Lid = exp(-pow((Eye.y - Upper + 0.22 * Eye.x * Eye.x) / 0.16, 2.0)) * step(abs(Eye.x), 1.6);
+float Out = Side - 2.9 * Ojos.x;
+float Brow = (1.0 - smoothstep(0.55, 1.1, abs(B.z - 170.1 - Cejas.y + Cejas.z * Out * Out) / (0.5 * Cejas.x))) * smoothstep(1.0 - 0.9 * saturate(Cejas.x - 1.0), 1.6 - 0.8 * saturate(Cejas.x - 1.0), Side) * (1.0 - smoothstep(4.4, 5.2, Side));
+float Tip = 163.1 - Nariz.y;
+float Nose = exp(-pow((Side - 1.25 * Nariz.x) / 0.5, 2.0)) * smoothstep(Tip - 0.5, Tip + 0.5, B.z) * (1.0 - smoothstep(164.6, 168.5, B.z));
+float Nostril = exp(-pow((Side - 0.75 * Nariz.x) / 0.32, 2.0) - pow((B.z - Tip) / 0.24, 2.0));
+float Mouth = B.z - 160.6 - Boca.y;
+float Lips = 1.0 - smoothstep(0.75, 1.05, length(float2(B.x / (2.35 * Boca.x), Mouth / (0.72 * Boca.z * (1.0 - 0.3 * Old)))));
+float Line = exp(-pow((Mouth - 0.1 + 0.02 * B.x * B.x * (Boca.x - 0.9)) / 0.13, 2.0)) * (1.0 - smoothstep(2.0, 2.5, Side / Boca.x));
+// The lines of the age: crow's feet, brow, bags, and from the nose to the corners of the mouth.
+float2 Corner = float2(Side - 3.1 * Ojos.x - 1.7 * Ojos.y, B.z - 167.9);
+float Feet = pow(0.5 + 0.5 * cos(atan2(Corner.y, max(Corner.x, 0.01)) * 9.0), 5.0) * step(0.0, Corner.x) * smoothstep(0.15, 0.5, Corner.x) * (1.0 - smoothstep(1.1, 2.2, Corner.x)) * step(abs(Corner.y), 1.3);
+float Fore = pow(0.5 + 0.5 * cos((B.z - 172.2 + 0.05 * Side * Side + 0.12 * sin(B.x * 1.7)) * 5.4), 7.0) * smoothstep(171.2, 171.8, B.z) * (1.0 - smoothstep(174.6, 175.4, B.z)) * (1.0 - smoothstep(2.6, 4.6, Side));
+float Bag = exp(-pow((Eye.y + 1.25 - 0.18 * Eye.x * Eye.x) / 0.22, 2.0)) * (1.0 - smoothstep(1.0, 1.8, abs(Eye.x)));
+float Fold = exp(-pow((Side - 1.9 - 0.42 * (Tip + 0.6 - B.z)) / 0.24, 2.0)) * smoothstep(159.8, 160.8, B.z) * (1.0 - smoothstep(Tip - 0.2, Tip + 0.8, B.z));
+float Lines = saturate(max(max(Feet, Fore * 0.8), max(Bag * 0.6, Fold)) * smoothstep(0.12, 0.75, Old));
+float3 Skin = Piel * (1.0 - 0.42 * Socket) * (1.0 - 0.28 * Nose) * (1.0 - 0.45 * Nostril);
+Skin *= 0.95 + 0.10 * frac(sin(dot(floor(B * 2.6), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+Skin = lerp(Skin, Skin * float3(1.12, 0.82, 0.78), Nariz.z * exp(-pow((Side - 4.4) / 1.8, 2.0) - pow((B.z - 164.0) / 1.9, 2.0)));
+Skin *= 1.0 - 0.42 * Lines;
+Skin *= 1.0 - 0.22 * Old * step(0.93, frac(sin(dot(floor(B * 1.3 + 7.0), float3(39.3468, 11.135, 83.155))) * 24634.6345)); // the spots of the sun
+float Jaw = (1.0 - smoothstep(161.4, 163.0, B.z + 0.35 * max(3.0 - Side, 0.0) - 0.45 * max(Side - 4.0, 0.0))) * (1.0 - Lips);
+// Not even (Barba.z: 0, badly shaved, some places longer; 1, the down of a young man, in patches).
+float2 Spot = float2(B.x + 0.35 * B.y, B.z) + 7.0 * Boca.x + 3.0 * Nariz.x;
+float Patch = 0.5 + 0.25 * sin(Spot.x * 1.9 + 1.3 * sin(Spot.y * 1.6)) + 0.25 * sin(Spot.y * 2.7 + 1.7 * sin(Spot.x * 1.2));
+float Stubble = 0.75 + 0.5 * frac(sin(dot(floor(B * 6.0), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+float Longer = lerp(lerp(0.45, 1.6, Patch), smoothstep(0.42, 0.78, Patch), saturate(Barba.z));
+Skin = lerp(Skin, lerp(Piel, Pelo, 0.6), saturate(Barba.x * Longer * Stubble) * Jaw);
+float Moustache = (1.0 - smoothstep(0.55, 0.85, abs(B.z - (0.5 * (Tip + 161.3 + Boca.y)) + 0.10 * Side * Side - 0.1))) * (1.0 - smoothstep(2.6, 3.3, Side));
+Skin = lerp(Skin, Piel * float3(0.80, 0.50, 0.46), Lips * 0.85);
+Skin = lerp(Skin, Pelo * 1.15, Barba.y * Moustache * 0.92);
+Skin = lerp(Skin, lerp(float3(0.36, 0.32, 0.28), float3(0.34, 0.24, 0.20), Old), Open); // reddened by the smoke with the years
+Skin = lerp(Skin, Iris3, Open * Iris);
+Skin = lerp(Skin, float3(0.022, 0.013, 0.008), max(Open * Pupil, 0.8 * max(Lid, Line)));
+Skin = lerp(Skin, Pelo, 0.85 * Brow);
+Colour = lerp(Colour, Skin, Face);
 Colour = lerp(Colour, Pelo, Hair);
 Colour = lerp(Colour, Colour * float3(0.55, 0.45, 0.36), 1.0 - smoothstep(4.0, 26.0, B.z)); // the mud of the feet
 uint2 At = uint2(Parameters.SvPosition.xy);
 const float Pattern[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+// The shoe (Calzado): one low piece of leather gathered round the ankle and tied with a strap (Iria, indumentaria 2.6).
+float Mouth2 = 10.6 + 0.35 * sin(B.x * 5.0) + 0.5 * step(4.0, B.y);
+float Shoe = Calzado * step(B.z, Mouth2);
+float Gather = 0.82 + 0.18 * sin((B.x * 2.4 + B.y * 1.5) * 1.6) * smoothstep(5.0, 9.5, B.z);
+float3 Hide = float3(0.066, 0.036, 0.018) * Gather * (0.85 + 0.3 * frac(sin(dot(floor(B * 1.1), float3(12.9898, 78.233, 37.719))) * 43758.5453));
+Hide = lerp(Hide, float3(0.03, 0.017, 0.009), smoothstep(0.9, 0.5, abs(B.z - 9.3)));
+Colour = lerp(Colour, Hide, Shoe);
 float Seen = LethesFundido >= 0.999 ? 1.0 : step((Pattern[(At.x & 3u) + 4u * (At.y & 3u)] + 0.5) / 16.0, LethesFundido);
 return float4(Colour, Seen);
 """
@@ -771,6 +960,9 @@ def make_people():
     for row, (cls, name, value) in enumerate((
             (vector, "Piel", colour(0.35, 0.2, 0.13, 1.0)), (vector, "Pelo", colour(0.03, 0.02, 0.012, 1.0)),
             (vector, "Lana", colour(0.07, 0.04, 0.025, 1.0)), (vector, "LanaEncima", colour(0.024, 0.018, 0.014, 1.0)),
+            (vector, "Ojos", colour(1.0, 1.0, 1.0, 1.0)), (vector, "Cejas", colour(1.0, 0.0, 0.07, 1.0)),
+            (vector, "Boca", colour(1.0, 0.0, 1.0, 1.0)), (vector, "Nariz", colour(1.0, 0.0, 1.0, 1.0)),
+            (vector, "Barba", colour(0.0, 0.0, 0.0, 1.0)), (vector, "Iris3", colour(0.045, 0.026, 0.014, 1.0)), (scalar, "Vejez", 0.0), (scalar, "Calzado", 0.0),
             (scalar, "Bajo", 48.0), (scalar, "Manto", 1.0), (scalar, "Talla", 1.0), (scalar, "LethesFundido", 1.0))):
         inputs.append((name, parameter(material, cls, name, value, -1000, 150 + 180 * row)))
     custom = expression(material, unreal.MaterialExpressionCustom, -500, 0)
@@ -977,6 +1169,15 @@ def make_trees():
     return arboles_crear.make(globals())
 
 
+def make_turf():
+    """The grass, the dead leaves and the heather at one's feet (suelo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import suelo_crear
+    return suelo_crear.make(globals())
+
+
 def make_clothes():
     """The provisional clothes of the people on the mannequin's skeleton (ropa_crear.py, docs/tareas-pc.md 3.37)."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -986,13 +1187,31 @@ def make_clothes():
     return ropa_crear.make(globals())
 
 
+def make_fleece():
+    """The raw wool of whoever spins (copo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import copo_crear
+    return copo_crear.make(globals())
+
+
 def make_hair():
+    """The hair, the beards and the bands of the brow (pelo_crear.py)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import pelo_crear
+    return pelo_crear.make(globals())
+
+
+def make_hairstyles(pieces=True):
     """Our own hairstyles, beards and bands (pelo_poner.py; game/Fuentes/Personas/Pelo, tareas-pc 10.6)."""
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
     import pelo_poner
-    return pelo_poner.make(globals())
+    return pelo_poner.make(globals(), pieces)
 
 
 def make_fab():
@@ -1404,11 +1623,12 @@ def ensure_sockets(mesh, grips, problems):
 def make_animal_master():
     """Opaque, used with skeletal meshes: mix(Color, ColorClaro, B) * (1 - 0.65 R), then mud by G."""
     path = MATERIALS + "/" + ANIMAL
-    if unreal.EditorAssetLibrary.does_asset_exist(path):
-        unreal.EditorAssetLibrary.delete_asset(path)
-    tools = unreal.AssetToolsHelpers.get_asset_tools()
-    material = tools.create_asset(ANIMAL, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     mel = unreal.MaterialEditingLibrary
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        material = unreal.load_asset(path)  # in place: the coats and their meshes keep it
+        mel.delete_all_material_expressions(material)
+    else:
+        material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(ANIMAL, MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
     try:
         material.set_editor_property("used_with_skeletal_mesh", True)
     except Exception as error:  # noqa: BLE001
@@ -1433,7 +1653,10 @@ def make_animal_master():
     connect(vc, "R", dark, "Alpha")
     tinted = expression(material, unreal.MaterialExpressionMultiply, -900, -100)
     connect(light, "", tinted, "A")
-    connect(dark, "", tinted, "B")
+    grained = expression(material, unreal.MaterialExpressionMultiply, -1000, 50)
+    connect(dark, "", grained, "A")
+    connect(add_grain(material, -1700, 500), "", grained, "B")
+    connect(grained, "", tinted, "B")
     mud = expression(material, unreal.MaterialExpressionConstant3Vector, -900, 100)
     mud.set_editor_property("constant", unreal.LinearColor(MUD[0], MUD[1], MUD[2], 1.0))
     base = expression(material, unreal.MaterialExpressionLinearInterpolate, -650, -50)
@@ -1448,7 +1671,11 @@ def make_animal_master():
     return material
 
 
-def animal_instance(master, dest, name, colour, pale, rough):
+def coat_grain(skeleton):
+    return "lana" if "oveja" in skeleton.lower() else "pelo"
+
+
+def animal_instance(master, dest, name, colour, pale, rough, grain=""):
     if unreal.EditorAssetLibrary.does_asset_exist(dest + "/" + name):
         unreal.EditorAssetLibrary.delete_asset(dest + "/" + name)
     tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -1458,8 +1685,27 @@ def animal_instance(master, dest, name, colour, pale, rough):
     mel.set_material_instance_vector_parameter_value(mi, "Color", unreal.LinearColor(colour[0], colour[1], colour[2], 1.0))
     mel.set_material_instance_vector_parameter_value(mi, "ColorClaro", unreal.LinearColor(pale[0], pale[1], pale[2], 1.0))
     mel.set_material_instance_scalar_parameter_value(mi, "Aspereza", rough)
+    set_grain(mi, grain)
     unreal.EditorAssetLibrary.save_loaded_asset(mi, False)
     return mi
+
+
+def refresh_coats():
+    """The master of the animals again and the grain of their coats, in place, without importing a mesh (-Solo Pelaje)."""
+    make_animal_master()
+    with open(os.path.join(ANIMALS[0], "manifiesto.json"), encoding="utf-8") as f:
+        skeletons = json.load(f)["esqueletos"]
+    done = 0
+    for sk in skeletons:
+        for k in range(len(sk["capas"])):
+            path = "%s/MI_%s_Capa%d" % (ANIMALS[1], sk["nombre"], k)
+            coat = unreal.load_asset(path) if unreal.EditorAssetLibrary.does_asset_exist(path) else None
+            if coat is None:
+                raise Failure("no existe %s: primero cabanas.ps1 -Solo Animales" % path)
+            set_grain(coat, coat_grain(sk["nombre"]))
+            unreal.EditorAssetLibrary.save_loaded_asset(coat, False)
+            done += 1
+    return done
 
 
 def set_options(data, what, pairs):
@@ -1656,7 +1902,7 @@ def import_animals(source_dir, dest):
     fps = manifest.get("fps", 30)
     for sk in manifest["esqueletos"]:
         coats = [animal_instance(master, dest, "MI_%s_Capa%d" % (sk["nombre"], k), c["Color"], c["ColorClaro"],
-                                 0.9) for k, c in enumerate(sk["capas"])]
+                                 0.9, coat_grain(sk["nombre"])) for k, c in enumerate(sk["capas"])]
         instances = dict(fixed)
         instances["pelo"] = instances["lana"] = coats[0]
         skeleton = None
@@ -1724,36 +1970,30 @@ def main():
     # cabanas.ps1 -Solo Campos,Animales: only those folders of game/Fuentes (all of them takes 10 to 25 minutes).
     only = [name for name in os.environ.get("LETHES_SOLO", "").split(",") if name]
     if only:
-        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Ropa", "Pelo", "Fab"]
+        known = [os.path.basename(src) for src, _dest in sets] + [os.path.basename(ANIMALS[0]), os.path.basename(PRINTS[0]), "Materiales", "Pintar", "Gente", "Cielo", "Gestos", "Arboles", "Suelo", "Pelaje", "Ropa", "Pelo", "Peinados", "PeinadosMaterial", "Copo", "Fab"]
         lost = [name for name in only if name not in known]
         if lost:
             raise Failure("-Solo: no hay carpeta %s (hay %s)" % (", ".join(lost), ", ".join(known)))
         sets = [(src, dest) for src, dest in sets if os.path.basename(src) in only]
     with_animals = not only or os.path.basename(ANIMALS[0]) in only
     with_prints = not only or os.path.basename(PRINTS[0]) in only
-    if only == ["Gestos"]:
-        unreal.log("CABANAS: OK %d gestos en /Game/Castro/Gestos" % make_gestures())
-        return
-    if only == ["Ropa"]:
-        unreal.log("CABANAS: OK " + make_clothes())
-        return
-    if only == ["Pelo"]:
-        unreal.log("CABANAS: OK " + make_hair())
-        return
-    if only == ["Fab"]:
+    scripted = {
+        "Gestos": lambda: "%d gestos en /Game/Castro/Gestos" % make_gestures(),
+        "Arboles": lambda: "%d arboles y arbustos en /Game/Castro/Arboles" % make_trees(),
+        "Ropa": make_clothes,
+        "Pelo": lambda: "%d cortes de pelo en /Game/Castro/Pelo" % make_hair(),
+        "Peinados": make_hairstyles,
+        "PeinadosMaterial": lambda: make_hairstyles(False),
+        "Copo": make_fleece,
+        "Pelaje": lambda: "el pelaje de %d capas de animales" % refresh_coats(),
+        "Suelo": lambda: "%d matas del suelo en /Game/Castro/Suelo" % make_turf(),
+        "Cielo": lambda: make_sky() or "las nubes, la lluvia y el humo en /Game/Cielo",
         # After the full import (the MI_<slot> of the huts must be there); cabanas.ps1 runs terreno.ps1 next.
-        unreal.log("CABANAS: OK fab montado; " + make_fab())
-        return
-    if only == ["Arboles"]:
-        unreal.log("CABANAS: OK %d arboles y arbustos en /Game/Castro/Arboles" % make_trees())
-        return
-    if only == ["Cielo"]:
-        make_sky()
-        unreal.log("CABANAS: OK las nubes, la lluvia y el humo en /Game/Cielo")
-        return
-    if only == ["Gente"]:
-        make_people()
-        unreal.log("CABANAS: OK el material de la gente en /Game/Castro/Gente/M_Lethes_Gente")
+        "Fab": lambda: "fab montado; " + make_fab(),
+        "Gente": lambda: make_people() or "el material de la gente en /Game/Castro/Gente/M_Lethes_Gente",
+    }
+    if only and all(name in scripted for name in only):  # several of them in one go of the editor
+        unreal.log("CABANAS: OK " + "; ".join(scripted[name]() for name in only))
         return
     if only == ["Pintar"]:
         # Only the veil of the zones, in a minute: nothing else is touched.
@@ -1836,6 +2076,7 @@ def main():
         make_sky()
         make_gestures()
         make_trees()
+        make_fleece()
         try:     # a full import remakes MI_<slot> from the plain master: Fab goes on again, never stopping the import
             extras.append(make_fab())
         except Exception:  # noqa: BLE001

@@ -1,6 +1,6 @@
 {
  "descripcion": "Colores del suelo en el juego mientras no estén los materiales de Fab (0095): dos tonos sRGB por capa de terreno.json, que se mezclan con un ruido, para que el suelo no sea un color plano. Los «color_previa» de terreno.json son de mapa, para distinguir las capas, no para verlas. A mano (sesión del portátil, 27-12-2026); los lee tools/unreal/terreno_nivel.py y los comprueba tools/validar_unreal.py.",
- "certeza": "[RECONSTRUCCIÓN] del estudio, con los tonos apagados de biblia-visual.md §3; revisión de Xoán e Iria pendiente",
+ "certeza": "[RECONSTRUCCIÓN] del estudio, con los tonos apagados de biblia-visual.md §3; revisado por Iria el 27-12 (demo-arte.md §3); falta Xoán",
  "capas": {
   "barro": [[66, 53, 40], [90, 73, 54]],
   "roca": [[72, 69, 61], [104, 100, 90]],
@@ -8,6 +8,12 @@
   "tierra_de_labor": [[80, 61, 43], [106, 83, 59]],
   "hojarasca": [[70, 59, 38], [76, 78, 44]],
   "brezal": [[90, 77, 55], [56, 59, 35]],
-  "hierba": [[68, 77, 39], [98, 97, 55]]
+  "hierba": [[62, 77, 40], [85, 96, 54]]
+ },
+ "estaciones_que": "Las capas vivas cambian con el día del año: [día, tono 1, tono 2], de menor a mayor; entre dos días se mezclan y del último se vuelve al primero. Lo que no está aquí es igual todo el año. Lo usan el suelo y las matas de hierba, hojarasca y brezo a los pies (tools/unreal/suelo_crear.py). Días y tonos, del estudio, [RECONSTRUCCIÓN], a partir de biblia-visual.md §3.2; revisado por Iria el 27-12 (demo-arte.md §3): el pasto, verde de noviembre a junio",
+ "estaciones": {
+  "hierba": [[25, [61, 74, 42], [83, 92, 55]], [110, [60, 79, 39], [84, 98, 53]], [165, [70, 81, 43], [95, 100, 57]], [225, [88, 84, 52], [116, 104, 68]], [295, [65, 77, 41], [88, 95, 55]]],
+  "hojarasca": [[20, [72, 57, 38], [84, 70, 46]], [125, [64, 58, 36], [72, 82, 42]], [250, [68, 60, 38], [80, 78, 44]], [318, [104, 74, 42], [122, 92, 50]], [350, [84, 62, 40], [98, 76, 48]]],
+  "brezal": [[30, [86, 72, 52], [56, 56, 36]], [130, [82, 76, 50], [58, 66, 36]], [225, [90, 76, 56], [82, 62, 58]], [285, [94, 74, 54], [62, 56, 38]]]
  }
 }

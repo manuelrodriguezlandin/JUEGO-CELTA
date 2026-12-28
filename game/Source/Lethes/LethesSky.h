@@ -40,6 +40,9 @@ public:
 	// Tests: 0 dry, 1 orballo, 2 rain, whatever the core says; negative, the core again.
 	void SetTestRain(int32 Rain) { TestRain = Rain; }
 
+	// Tests: that day of the year for the leaves of the trees (1-365); 0, the core's again.
+	void SetTestDay(int32 Day) { TestDay = Day; }
+
 	// How dark it is outside: 0 by day, 1 in the night (the eye of the camera).
 	float GetDarkness() const { return Darkness; }
 
@@ -91,6 +94,9 @@ private:
 	bool bWindy = false;
 	FLinearColor AirColour = FLinearColor(0.5f, 0.5f, 0.5f);
 	int32 TestRain = -1;
+	int32 TestDay = 0;
+	float LeafDay = -1.0f; // the day given to MPC_Estacion (tools/unreal/arboles_crear.py)
+	void KeepSeason(int32 DayOfYear);
 	bool bWeatherSet = false;
 	float Bounce = -1.0f; // the light of the ground given to the sky light
 

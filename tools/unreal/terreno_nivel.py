@@ -61,12 +61,9 @@ ALTO = os.path.join(GAME_DIR, "Fuentes", "AltoDoCastro", "manifiesto.json")
 ALTO_DIR = "/Game/Castro/AltoDoCastro"
 # Cull distance per plant shape in m (0 = none), hand-written data next to the bake.
 CULL = os.path.join(BAKE_DIR, "corte_plantas.json")
-# Two shades of each ground layer for the game, hand-written too ("color_previa" of the bake is of a map).
-COLOURS = os.path.join(BAKE_DIR, "colores_juego.json")
-# The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas"); the low heather
-# is Xoan's grazed brezo.
+# The studio's own plants (tools/unreal/arboles_crear.py), after the ones of the bake ("mallas").
 OWN = "/Game/Castro/Arboles/SM_Arbol_%s"
-OWN_OTHER = {"queiroga": "/Game/Castro/Vegetacion/SM_Brezo_Pastada"}
+OWN_FIRST = ("tojo", "brezo", "xesta")  # before the reserve mats of Xoan (/Game/Castro), after the final ones (/Game/Vegetacion)
 LEVEL = "/Game/Maps/Primera"
 LEVEL_FILE = os.path.join(GAME_DIR, "Content", "Maps", "Primera.umap")
 LAYER_DIR = "/Game/Terreno/Capas"
@@ -84,6 +81,7 @@ NAV_SIZE_CM = (30000.0, 30000.0, 8000.0)
 PLACED_MESHES = []
 # The ground layers that sample a Fab surface this run (layer_material), for the verdict.
 LAYER_FAB = []
+LAYER_SEASONS = []   # and which of them take their tone from the day of the year
 ROCK_STAND_IN = ("/Engine/BasicShapes/Sphere", (150, 148, 140))   # grey flattened sphere: no rock of Fab downloaded
 NAV_BRUSH_CM = 200.0
 # Engine shapes for a plant without its mesh: (asset, width / height, pivot at the centre).
@@ -299,23 +297,26 @@ def ground_noise():
 
 
 def fab_layer_code(layer, index):
-    """The UV of one ground layer with a Fab surface: turned by its own angle and warped by the near noise (26 m)
-    some half a tile, so that the copies of the 2 x 2 m scan drift against each other and its grid does not show from
-    the gestor's camera; the wide noise (97 m) changes its brightness in the colour code."""
+    """The UV of one ground layer with a Fab surface: turned by its own angle and warped by the wide noise (97 m)
+    a third of a tile, so that the copies of the 2 x 2 m scan drift against each other and its grid does not show from
+    the gestor's camera. Not by the near noise: its grain of 40 cm drew the grass and the earth in swirls."""
     angle = 0.7 * index + 0.3
-    return ("float2 at = P.xy / 100.0 + (Near.xy - 0.5) * %.3f;\n"
+    return ("float2 at = P.xy / 100.0 + (Wide.xy - 0.5) * %.3f;\n"
             "return float2(%.5f * at.x - %.5f * at.y, %.5f * at.x + %.5f * at.y) / %.4f;" % (
-                0.9 * layer["repeticion_m"], math.cos(angle), math.sin(angle), math.sin(angle), math.cos(angle),
+                0.33 * layer["repeticion_m"], math.cos(angle), math.sin(angle), math.sin(angle), math.cos(angle),
                 layer["repeticion_m"]))
 
 
 def layer_material(bake, textures, fab=None):
     """Base colour = the sum over the layers of weight x colour, the weights read from the bake through the
     world position (u = (X/100 - x0) / W, v = (ynorth + Y/100) / W), and the colour of each layer between its two
-    shades of colores_juego.json by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
+    shades of colores_juego.json (on that day of the year: suelo_crear.tone_code) by a noise, with a fine one for the ground at one's feet. The noise also moves the reading of the weights some 3 m, so that the
     edge between two layers is not that of the squares of 4 m of the bake."""
-    with open(COLOURS, encoding="utf-8") as f:
-        shades = json.load(f)["capas"]
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import arboles_crear
+    import suelo_crear as ground
+    shades = ground.read_colours()
     path = LAYER_DIR + "/" + MATERIAL
     if asset_exists(path):
         unreal.EditorAssetLibrary.delete_asset(path)
@@ -356,13 +357,16 @@ def layer_material(bake, textures, fab=None):
         return sample
 
     noise = ground_noise()
-    near = read(noise, custom("return float2(P.x * 0.83 - P.y * 0.56, P.x * 0.56 + P.y * 0.83) / 2600.0;", {"P": (pos, "")}, two, -1700, 400), -1400, 400)
-    wide = read(noise, custom("return P.yx / 9700.0;", {"P": (pos, "")}, two, -1700, 700), -1400, 700)
+    near = read(noise, custom(ground.NEAR_UV, {"P": (pos, "")}, two, -1700, 400), -1400, 400)
+    wide = read(noise, custom(ground.WIDE_UV, {"P": (pos, "")}, two, -1700, 700), -1400, 700)
     fine = read(noise, custom("return P.xy / 310.0;", {"P": (pos, "")}, two, -1700, 1000), -1400, 1000)
+    grain = read(noise, custom("return float2(P.x * 0.6 + P.y * 0.8, P.y * 0.6 - P.x * 0.8) / 74.0;", {"P": (pos, "")}, two, -1700, 1300), -1400, 1300)
     where = custom("float2 at = P.xy / 100.0 + (Near.xy - 0.5) * 9.0;\nreturn float2((at.x - %.4f) / %.4f, (%.4f + at.y) / %.4f);"
                    % (grid["x0_m"], width_m, grid["y_norte_m"], width_m), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1150, 0)
     samples = dict((name, read(texture, where, -900, -300 + 400 * i)) for i, (name, texture) in enumerate(sorted(textures.items())))
-    linear = lambda rgb: "float3(%s)" % ", ".join("%.5f" % ((c / 255.0) ** 2.2) for c in rgb)  # noqa: E731
+    today = mel.create_material_expression(material, unreal.MaterialExpressionCollectionParameter, -900, 900)
+    today.set_editor_property("collection", arboles_crear.season_collection())
+    today.set_editor_property("parameter_name", arboles_crear.DAY)
     fab = dict((k, v) for k, v in (fab or {}).items() if v)
     with_normals = os.environ.get("LETHES_FAB_NORMALES", "1") != "0"   # 0: lighter for the laptop if it crawls
     fab_inputs = {}
@@ -371,7 +375,7 @@ def layer_material(bake, textures, fab=None):
         if not look:
             continue
         tag = "F%d" % i
-        uvs = custom(fab_layer_code(look, i), {"P": (pos, ""), "Near": (near, "RGB")}, two, -1700, 1300 + 500 * i)
+        uvs = custom(fab_layer_code(look, i), {"P": (pos, ""), "Wide": (wide, "RGB")}, two, -1700, 1300 + 500 * i)
         for role, pin in (("base", "C"), ("normal", "N"), ("packed", "R")):
             if role not in look["texturas"] or (role == "normal" and not with_normals):
                 continue
@@ -395,25 +399,35 @@ def layer_material(bake, textures, fab=None):
             sample.set_editor_property("sampler_source", unreal.SamplerSourceMode.SSM_CLAMP_WORLD_GROUP_SETTINGS)
         except Exception:  # noqa: BLE001
             pass
-    head = ["float t = saturate(0.15 + 0.7 * (0.45 * Near.r + 0.55 * Wide.g) + 0.5 * (Near.b - 0.5));", "float clumps = saturate((Near.b * 0.7 + Wide.b * 0.3 - 0.36) * 4.0);", "float3 sum = 0;", "float3 got = 0;", "float2 bend = 0;", "float rough = 0;", "float all = 0.0001;", "float w;"]
-    code = list(head)
+    code = ground.MIX + ["float3 sum = 0;", "float3 got = 0;", "float2 bend = 0;", "float rough = 0;", "float all = 0.0001;", "float w;",
+                         "float under = %s;" % ground.UNDER, "float close = 1.0 - smoothstep(600.0, 2200.0, distance(P, Eyes));",
+                         "float3 photo;", "float far = 0.85 * smoothstep(1500.0, 6000.0, distance(P, Eyes));"]   # from afar the copies of a photo draw rows
     channel = {"R": "r", "G": "g", "B": "b", "A": "a"}
     for i, layer in enumerate(bake["capas"]):
         # The square of the weight: the layer that wins shows itself, without a wide blur between two.
-        weight = "w = %s.%s; w *= w; all += w; " % (layer["textura"], channel[layer["canal"]])
-        tag = "F%d" % i
-        if tag + "C" in fab_inputs:
-            tint = "float3(%.4f, %.4f, %.4f)" % tuple(fab[layer["capa"]]["tinte"])
-            line = weight + "got += w * %sC * %s * (0.85 + 0.3 * t);" % (tag, tint)
-            line += (" bend += w * %sN.xy;" % tag) if tag + "N" in fab_inputs else ""
-            line += (" rough += w * %sR;" % tag) if tag + "R" in fab_inputs else " rough += w * 0.95;"
+        name, tag = layer["capa"], "F%d" % i
+        code.append("w = %s.%s; w *= w; all += w;" % (layer["textura"], channel[layer["canal"]]))
+        shade = "under" if name in ("hierba", "brezal") else "1.0"
+        average = fab_montar.average_colour(fab[name]["texturas"]["base"][0]) if tag + "C" in fab_inputs else None
+        if tag + "C" not in fab_inputs:
+            code += ground.tone_code(name, shades)
+            code.append("sum += w * %s * %s; rough += w * 0.95;" % (ground.mixed(name), shade))
+            continue
+        code.append("photo = %sC;" % tag if average is None else "photo = lerp(%sC, float3(%.5f, %.5f, %.5f), far);" % ((tag,) + average))
+        if name in shades.get("estaciones", {}) and average:
+            # What lives keeps its tone of the day of the year (colores_juego.json, seen by Iria): the scan gives the
+            # detail, its colour over its own average; and the grass at one's feet, of the same tones, goes with it.
+            code += ground.tone_code(name, shades)
+            code.append("got += w * %s * min(photo / float3(%.5f, %.5f, %.5f), 2.5) * %s;" % ((ground.mixed(name),) + average + (shade,)))
+            LAYER_SEASONS.append(name)
         else:
-            line = weight + "sum += w * lerp(%s, %s, %s); rough += w * 0.95;" % (
-                linear(shades[layer["capa"]][0]), linear(shades[layer["capa"]][1]),
-                "clumps" if layer["capa"] in ("brezal", "hojarasca") else "t")  # low scrub and moss grow in patches
-        code.append(line)
-    colour_code = code + ["return (sum * (0.86 + 0.28 * Near.g) * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b)) + got) / all * (0.80 + 0.40 * Wide.r);"]
-    inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB")}
+            code.append("got += w * photo * float3(%.4f, %.4f, %.4f) * (0.85 + 0.3 * t) * %s;" % (tuple(fab[name]["tinte"]) + (shade,)))
+        if tag + "N" in fab_inputs:
+            code.append("bend += w * (1.0 - far) * %sN.xy;" % tag)
+        code.append(("rough += w * %sR;" % tag) if tag + "R" in fab_inputs else "rough += w * 0.95;")
+    colour_code = code + ["return (sum * (0.72 + 0.56 * (0.6 * Fine.r + 0.4 * Fine.b)) * (1.0 + close * (0.9 * (Grain.g - 0.5) + 0.7 * (Grain.b - 0.5) * Fine.g)) + got) / all * %s;" % ground.SHADE]
+    inputs = {"Near": (near, "RGB"), "Wide": (wide, "RGB"), "Fine": (fine, "RGB"), "Today": (today, ""), "Grain": (grain, "RGB"), "P": (pos, ""),
+              "Eyes": (mel.create_material_expression(material, unreal.MaterialExpressionCameraPositionWS, -900, 1000), "")}
     inputs.update((name, (sample, "RGBA")) for name, sample in samples.items())
     inputs.update(fab_inputs)
     total = custom("\n".join(colour_code), inputs, three, -500, 0)
@@ -560,10 +574,14 @@ def draw_paths_line(meshes):
         len(with_nanite), len(single), ", ".join(single) or "ninguna")
 
 
-def instanced_group(actors, label, mesh, material, transforms, metres):
-    """One actor with a HISM of these instances, cut (dissolved) at this distance if not 0."""
+def instanced_group(actors, label, mesh, material, transforms, metres, first_lod=0):
+    """One actor with a HISM of these instances, cut (dissolved) at this distance if not 0. first_lod ("lod_desde" of
+    montaje.json): the trees made for Nanite have hundreds of thousands of triangles in their first LODs (0090)."""
     actor = spawn(actors, unreal.Actor, (0.0, 0.0, 0.0), label)
     component = add_instanced(actor, mesh, material)
+    if first_lod and not draw_path(mesh)[0]:
+        component.set_editor_property("override_min_lod", True)
+        component.set_editor_property("min_lod", first_lod)
     if metres > 0:
         # Fade starts at 80 % so the cut is a dissolve, not a pop (needs the material's dither on real meshes).
         try:
@@ -583,7 +601,10 @@ def place_plants(actors, bake, cull, fab=None):
     fab = fab or {}
     for key, group in sorted(bake["plantas"]["especies"].items()):
         found_fab = (fab.get(key) or {}).get("mallas", [])
-        found = found_fab + [path for path in group.get("mallas", []) + [OWN_OTHER.get(key, OWN % key)] if asset_exists(path)]
+        given = group.get("mallas", []) + [OWN % key]
+        if key in OWN_FIRST:
+            given.sort(key=lambda path: (not path.startswith("/Game/Vegetacion/"), path != OWN % key))
+        found = found_fab + [path for path in given if asset_exists(path)]
         real = bool(found)
         rows = list(instances(group["instancias"]))
         variants = found_fab if found_fab else found[:1]
@@ -609,7 +630,8 @@ def place_plants(actors, bake, cull, fab=None):
                 k = height / mesh_height
                 transforms.append(unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(k, k, k)))
             label = "Veg_" + key + ("_Fab" if found_fab else "") + ("" if len(variants) == 1 else "_%d" % (v + 1))
-            instanced_group(actors, label, mesh, None, transforms, cull.get(group["forma"], 0))
+            instanced_group(actors, label, mesh, None, transforms, cull.get(group["forma"], 0),
+                            (fab.get(key) or {}).get("lod_desde", 0) if found_fab else 0)
             placed += len(transforms)
             groups += 1
     return placed, groups, stand_ins
@@ -649,7 +671,9 @@ def place_rocks(actors, bake, cull, fab=None):
             size = max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y, 1.0)
             transforms = [unreal.Transform(unreal.Vector(*at), unreal.Rotator(0.0, 0.0, yaw), unreal.Vector(k, k, k))
                           for at, yaw, k in (rock_transform(row, size) for row in part)]
-            instanced_group(actors, "Rocas_%s_Fab_%d" % (name, v + 1), mesh, None, transforms, metres)
+            own = fab[name].get("materiales", [])
+            own = own[v] if v < len(own) and asset_exists(own[v]) else None
+            instanced_group(actors, "Rocas_%s_Fab_%d" % (name, v + 1), mesh, unreal.load_asset(own) if own else None, transforms, metres)
             placed += len(transforms)
     return placed, stand_ins
 

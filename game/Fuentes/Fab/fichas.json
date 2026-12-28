@@ -33,7 +33,7 @@
     "publicada": "2024-10-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": true, "mirar": "Que no salgan flores de jardín ni césped segado"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Uncut_Grass_oilpt20"}
   },
   {
    "n": 2,
@@ -67,7 +67,7 @@
     "publicada": "2024-10-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Wild_Grass_sfknaeoa"}
   },
   {
    "n": 3,
@@ -101,7 +101,7 @@
     "publicada": "2024-10-13"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "La gravilla tiene que ser jabre (xabre: arena y grava angulosa clara del granito deshecho). Nada de canto rodado de río en la croa, nada de grava de cantera calibrada ni de caliza blanca", "ver_en_pc": true, "mirar": "Tipo de gravilla"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Trampled_Forest_Path_ub4jdihkw"}
   },
   {
    "n": 4,
@@ -135,7 +135,7 @@
     "publicada": "2024-10-19"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Dry_Grassy_Ground_vbmkdje"}
   },
   {
    "n": 5,
@@ -169,7 +169,7 @@
     "publicada": "2024-10-20"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Muddy_Ground_tkkncg0o"}
   },
   {
    "n": 6,
@@ -203,7 +203,7 @@
     "publicada": "2024-10-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Moist_Chunky_Mud_sb0oaalp"}
   },
   {
    "n": 7,
@@ -237,7 +237,7 @@
     "publicada": "2024-10-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Rock_Granite_With_Lichen_tcupeg3s"}
   },
   {
    "n": 8,
@@ -271,7 +271,7 @@
     "publicada": "2024-10-20"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Solo terrón irregular, sin surcos paralelos ni tierra volteada en lomos de arado de vertedera. El arado del año 1 es de madera y solo araña: surco somero y cruzado, o tierra cavada con azada y laya. En los campos de roza del año 1, mezclar con ceniza (11) y tocones (42)", "ver_en_pc": true, "mirar": "Que no tenga surcos rectos"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Ploughed_Soil_tijicf3aw"}
   },
   {
    "n": 9,
@@ -305,7 +305,7 @@
     "publicada": "2024-10-23"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Solo si la hoja es de Quercus robur (lóbulos redondeados, orejuelas en la base, rabillo casi nulo). No vale si es roble americano (Q. rubra, lóbulos en punta) o si hay hojas de arce o de plátano de sombra (etiquetas Park y Garden)", "ver_en_pc": true, "mirar": "Forma de la hoja: decide si entra"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Oak_Forest_Floor_vbflajkew"}
   },
   {
    "n": 10,
@@ -339,7 +339,7 @@
     "publicada": "2024-10-13"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Forest_Path_vl4lccvn"}
   },
   {
    "n": 11,
@@ -373,7 +373,7 @@
     "publicada": "2024-10-20"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/Surfaces/Burnt_Forest_Floor_tijmbfkxa"}
   },
   {
    "n": 12,
@@ -408,7 +408,7 @@
     "publicada": "2024-10-22"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Granite_Rock_pkeeM"}
   },
   {
    "n": 13,
@@ -443,7 +443,7 @@
     "publicada": "2024-10-12"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Granite_Rock_pdcgj"}
   },
   {
    "n": 14,
@@ -478,7 +478,7 @@
     "publicada": "2024-10-12"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12). Además, sin marcas de barreno ni de cuña (etiquetas Jagged y Sharp: mirar que la rotura sea natural)", "ver_en_pc": true, "mirar": "Color, grano y barrenos"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Granite_Rock_ohhaY"}
   },
   {
    "n": 15,
@@ -512,7 +512,7 @@
     "publicada": "2024-10-12"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Rock_Granite_pkjsG"}
   },
   {
    "n": 16,
@@ -546,7 +546,7 @@
     "publicada": "2024-10-12"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Granite_Rocky_Ground_rjAsO"}
   },
   {
    "n": 17,
@@ -580,7 +580,7 @@
     "publicada": "2024-10-11"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale_con_cambios", "cambios": "Regla G del granito (§Iria 27-12)", "ver_en_pc": true, "mirar": "Color y grano"},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "Medium 2K (gltf), UE_5.9", "carpeta": "Content/Fab/Megascans/3D/Small_Granite_Rock_wjwvac3"}
   },
   {
    "n": 18,
@@ -617,7 +617,7 @@
     "publicada": "2026-02-27"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.8 (paquete, sin selector de calidad)", "carpeta": "Content/Megaplant_Library/Tree_English_Oak"}
   },
   {
    "n": 19,
@@ -662,7 +662,7 @@
     "publicada": "2021-12-14"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.6 (paquete MS_Alder_UE51_V3, sin selector de calidad)", "carpeta": "Content/BlackAlder"}
   },
   {
    "n": 20,
@@ -703,7 +703,7 @@
     "publicada": "2023-05-05"
    },
    "revision_iria": {"fecha": "2026-12-27", "veredicto": "vale", "cambios": "", "ver_en_pc": false, "mirar": ""},
-   "anadida": {"fecha": "2026-12-27"}
+   "anadida": {"fecha": "2026-12-27", "version": "UE_5.6 (paquete MS_Hazel_UE51, sin selector de calidad)", "carpeta": "Content/CommonHazel"}
   },
   {
    "n": 21,
@@ -713,8 +713,8 @@
    "vendedor": "Quixel Megaplants",
    "tipo": "3d-model",
    "enlace": "https://www.fab.com/listings/5d88b60a-524c-4774-a9d7-7e1cd4510be6",
-   "uso": "queiroga",
-   "que": "Megaplant: brecina o queiroga (Calluna vulgaris)",
+   "uso": "brecina",
+   "que": "Megaplant: brecina (Calluna vulgaris)",
    "para": "El brezal bajo de suelo pobre del monte",
    "especie": "Calluna vulgaris",
    "especie_fuente": "declarada en la ficha",
