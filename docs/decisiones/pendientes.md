@@ -24,6 +24,50 @@ _Clasificación del 15-12-2026 (Roi, con el criterio de 0020 §2):_
 
 ## Para rondas siguientes (solo rumbo, por prioridad)
 
+### 68–72 · Que se pueda hacer algo y se note (Roi, 28-12; `diseno/jugable.md`) · **abiertas**
+
+**Contexto.** Tras probar el juego dijiste: «no se puede hacer nada como tal, el ecosistema no se sincroniza, no hay acciones». Lo he contado en `diseno/jugable.md`. De **75 cosas** que el jugador debería poder hacer:
+- 33 se hacen con un botón y se ven;
+- 19 solo escribiendo (en Una vida, en Unreal, ni eso);
+- 5 se votan o se mandan y no hacen nada (la yunta, la ayuda en la siega, la obra común, roturar y explorar);
+- 18 están diseñadas sin forma de hacerlas (la más grande, intervenir en los pleitos entre casas, que decidiste en 0060).
+
+El núcleo sí encadena las cosas (leña → calor → descanso → trabajo → cosecha), pero no se ve la cadena: cada paso sale en otra pantalla, días después, y casi ninguno tiene escena en Unreal. En El común, a ×3, entre dos asambleas (unos 4 minutos de reloj) hay 1 o 2 cosas que decidir, y lo que puedes hacer por tu cuenta casi no cambia nada.
+
+Antía lo confirma desde Unreal (`qa/unreal-sincronia.md`): de 43 cosas que pasan en el núcleo, 17 se dibujan bien, 14 a medias y 12 nada. Además, la escena enseña cada día su final desde el alba: el montón crece antes de que salgan a por leña.
+
+Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar.
+
+**68 · ¿Qué acciones directas esperas en el mundo, en El común?**
+- **a)** Las de hoy, mejor ofrecidas: influyes con tarjetas (encargos, zonas, asamblea) y la gente decide. *Pro:* es lo decidido (0018 §10, 0054). *Contra:* se siente lejano, como hoy.
+- **b) ★ Las dos:** seleccionas a alguien o un sitio con el ratón y le pides algo en dos clics, como en *Age of Empires*; puede decir que no, con su razón (y lo mandas, si tienes prestigio). Lo de todos y la defensa en peligro se ordena directo. *Pro:* manos en el mundo sin romper «influir, no decretar»; usa verbos que ya existen. *Contra:* la selección y el menú en la escena son trabajo de Unreal (unos días de Antía, sin medir).
+- **c)** Control directo de todos, como *Age of Empires*: mandas y van. *Pro:* lo más inmediato. *Contra:* choca con 0018 §10 y con el mando de 0054; las casas dejan de tener voz.
+- Roi: **b**. *Manor Lords* lo hace así: tú marcas y asignas, y la gente vive su vida.
+
+**69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
+- **a)** Que lo que calcula el núcleo se vea en la escena: la gente que corta leña y la leñera que crece, los campos que verdean, el frío con la gente junto al fuego, la pelea del robo, la quema.
+- **b) ★** Que **lo que haces mueva el mundo y lo veas, con su porqué**: al día siguiente de decidir, una línea y la cámara te enseñan qué cambió («por tu préstamo, los de Burnus comen entero»). Incluye la **a** para lo que tocan tus botones.
+- **c)** Que haya más relaciones en el núcleo: más cosas que dependan de otras.
+- Roi: **b**. El núcleo ya está conectado; falta el eco. La **c** sería mecánica nueva, en pausa por 0098.
+
+**70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
+- **a) ★ Una estación de El común:** marcar la leña y los campos, encargar, la asamblea y ver el efecto en la escena y en la despensa.
+- **b)** Un día de Una vida: tu tarea con tus manos, quien se te acerca y lo que dejas sin hacer.
+- **c)** El robo de noche entero: la tarjeta, la partida que sale, la pelea que ves y lo que queda (heridos, pleito).
+- Roi: **a**. Es el que más se repite y el que más se rompe hoy. La **c** va detrás: ya tiene tarjeta, pero le falta la escena.
+
+**71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
+- **a) ★ Hacerlos antes que nada nuevo**, como «cerrar lo decidido»: primero mediar y zanjar los pleitos, después las cuatro propuestas. Mientras, las cuatro propuestas no se ofrecen (provisional P1819).
+- **b)** Quitarlos de la vista y dejarlos para después de la prueba del primer año.
+- **c)** Dejarlos como están: se votan y el texto avisa de que aún no hacen nada.
+- Roi: **a**. Un pleito que ves pasar sin poder tocarlo es lo que más dice «no hay acciones». La **c** es una decisión falsa.
+
+**72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
+- **a) ★ Cada 1–2 minutos de reloj, también a ×1 y a ×2:** algo que proponer, encargar o responder, sin parar el tiempo salvo lo grave (lo propone «Lo que toca»). Hoy, a ×2, pasan unos 20 minutos entre dos asambleas con 1 o 2 decisiones; solo a ×3 sale una cada 2 minutos.
+- **b)** Como hoy: unas 9 decisiones al año (4 asambleas, el robo, la comida) y el resto, mirar; quien quiera más, que corra a ×3.
+- **c)** Cada pocos segundos, como un juego de estrategia en tiempo real.
+- Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
+
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 
 ### 63 · respondida el 27-12 («63 b»): ver [0097](0097-pregunta-63-bodas-con-vecinos-mas-raras.md)
