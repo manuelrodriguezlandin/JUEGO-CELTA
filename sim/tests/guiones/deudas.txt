@@ -26,7 +26,13 @@ deudas
 despensa Camalus
 perdonar Burnus Camalus
 dia
-# Si dice que no, se le puede volver a pedir.
+# Si dice que no, se le puede volver a pedir (desde P1819 y P1830, sin la yunta y con la asamblea reunida, dice que sí a la quinta).
+perdonar Burnus Camalus
+dia
+perdonar Burnus Camalus
+dia
+perdonar Burnus Camalus
+dia
 perdonar Burnus Camalus
 dia
 deudas

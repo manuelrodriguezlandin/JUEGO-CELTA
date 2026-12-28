@@ -52,7 +52,7 @@ Leyenda: **Sí** = se dibuja y sigue al núcleo · **Parcial** = algo se ve, per
 | 27 | Nacimientos | Sí (alta en `People`) | **Parcial** | La criatura aparece de golpe; la parida, en casa, y la que la asiste, en su casa (`AtHouse`) | — |
 | 28 | Muertes | Sí (baja en `People`) | **Parcial** | El actor desaparece al alba de su día. Ni cuerpo ni entierro | — |
 | 29 | Duelo | Sí (`MourningDaysLeft`; agenda `duelo`) | **Parcial** | Gesto de duelo y la velada a la puerta de la casa del muerto (`house_at`). Los días que quedan no se ven | Cada franja |
-| 30 | Asamblea reunida | No (solo los textos) | **No** | La agenda solo junta a la gente la tarde de los primeros pastos (la asamblea de primavera); las otras tres, nada | — |
+| 30 | Asamblea reunida | Sí, `bAssemblyDay`, `HeadVotes` (P1830, 28-12) | **Parcial** | La velada de cada asamblea, en corro en la croa; habla una cabeza cada vez y al final cada una enseña su voto (girándose: faltan los gestos de acuerdo, duda y rechazo). Por probar en el PC (`tareas-pc.md` §3.41) | Cada asamblea |
 | 31 | Fiestas (solsticios, siega, matanza, pastos) | Sí (agenda) | **Sí** | `reunirse` en la croa | Ese día |
 | 32 | Tiempo: lluvia, nubes, viento | Sí, `Weather` | **Sí** | `ALethesSky`, lluvia, cobertura, lechos de sonido (`ULethesAmbienceComponent`), el manto | Cada franja |
 | 33 | Estación | Sí, `DayOfYear` | **Sí** | `KeepSeason`: la colección de parámetros de la vegetación | Cada día |
@@ -62,7 +62,7 @@ Leyenda: **Sí** = se dibuja y sigue al núcleo · **Parcial** = algo se ve, per
 | 37 | Vecinos (otros castros) | No | **No** | — | — |
 | 38 | Gente de fuera (llegadas) | Sí (alta en `People`) | **Parcial** | Aparece y desaparece de golpe; no llega andando | — |
 | 39 | Bodas con los vecinos | Sí (alta y baja) | **Parcial** | Igual que 38 | — |
-| 40 | Trueque, préstamos, regalos | Paneles y tarjetas | **No** | No se mueve nada: ni cestas ni nadie que las lleve | — |
+| 40 | Trueque, préstamos, regalos | Sí, `Handovers` (P1832, 28-12; sin el regalo a fuera) | **Parcial** | En la velada, alguien lleva o va a buscar el cesto de puerta a puerta. Falta la res de una cuerda. Por probar en el PC (§3.41) | Ese día |
 | 41 | Oficios y calidad de las herramientas | `Skills` | **No** | Solo en la ficha | — |
 | 42 | Una vida: quien se acerca a hablar | Sí, `Life.Approaches` | **Sí** | `BringTalker` la pone delante y la cámara la mira | Al acercarse |
 | 43 | Una vida: visita a otra casa en la velada | No (`house_at` no la cuenta) | **No** | Se queda en su casa | — |

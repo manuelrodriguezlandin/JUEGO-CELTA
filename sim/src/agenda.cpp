@@ -2478,8 +2478,9 @@ void AgendaSystem::plan_today(const World& world) {
         for (const PersonId id : people.living()) {
             const Facts& f = facts[id];
             if (!f.planned || all[id - 1].home != mourning_castro || f.age < params.adult_age ||
-                !has_slot(free_[id - 1], kEvening) || caring[id] != 0 || (with_needs(id) && in_bed(id))) {
-                continue;
+                !has_slot(free_[id - 1], kEvening) || caring[id] != 0 || (with_needs(id) && in_bed(id)) ||
+                (!in_mourning.empty() && in_mourning[id] != 0) || plans_[id - 1][kEvening].activity == mourn_activity_) {
+                continue;  // the mourning keeps its evening free for caring, not for the assembly
             }
             SlotPlan& evening = plans_[id - 1][kEvening];
             evening.activity = gather_activity_;
