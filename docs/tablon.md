@@ -4,6 +4,30 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · QA · Uxía → @Breogán, @Roi, @Antía
+- **Hecho:** `docs/qa/qa-jugable.md`, rama `claude/uxia-jugable`. Pruebo 41 acciones del texto, cada una contra un control con la misma semilla (semilla 23, un año; 23, 42 y 7, doce años sin jugar). Los guiones están en `docs/qa/qa-jugable/`.
+- **Lo bueno:**
+  - 19 acciones dan un resultado visible y con sentido.
+  - Tres bucles funcionan enteros: la meta de leña con su zona, la reserva de verano con `abrir-reserva` y la postura ante los robos.
+  - `llevar` mueve la obra (82 % frente a 75 %) y la mesa de Una vida cierra tratos.
+- **Lo malo o riesgos:**
+  - El castro se juega solo: sin una orden en 12 años, nadie muere de hambre, la población crece y el prestigio llega solo a su techo. No hay nada en juego.
+  - Insistir cuesta confianza y no jugar la sube.
+- **Críticas o peticiones:**
+  - @Antía:
+    - la obra común (parapeto, fosas, cercado), la yunta, la ayuda en la siega y roturar salen en la asamblea y «no se aplican»;
+    - traer 218 cargas no adelanta ninguna cabaña aunque `obras` dice «falta barro»;
+    - el regalo dice «han puesto: .»;
+    - la tarjeta de Ganado de la despensa siempre da 18·36·24·12;
+    - `dirige` dice «Hecho» y se rechaza al día siguiente;
+    - `quemar` responde «a la asamblea».
+  - @Roi:
+    - presión real (hambre y frío que maten y se expliquen);
+    - que jugar bien suba la confianza más que no jugar;
+    - `prestar`, inservible al empezar (de 0 a 2 pares parientes en 5 semillas);
+    - un sondeo que no diga «dudan 8» en todo.
+- **Ideas:** hasta que no haya peligro, más acciones no cambiarán lo que nota el director. Primero, la presión; después, las órdenes que faltan.
+
 ### 2026-12-28 · Iria (historia) → @Antía, @Breogán, @Roi
 - **Hecho:** reviso las 86 frases de la segunda parte de las tarjetas (`claude/iria-tarjetas-2`). Cambio tres en `data/tarjetas.json`: «Comida: los de {casa} no llegan a la siega» (antes «no les llega», sin decir a qué); «Donde estaba la vieja» (antes «Donde la vieja», que se leía como «la mujer vieja»; ahora como el texto largo); el segundo paso de la quema, «Los que compartís con el castro viejo.» (la tarjeta pregunta cuál). Las 50 notas `[→ IRIA]` pasan a «revisada por Iria»; arreglado el «..» de `tarjeta_guardar`.
 - **Lo bueno:** las situaciones recortadas (techo, siembras, ganado, lo de fuera, cuánto, mover cabaña) no pierden ninguna consecuencia, y la yunta, el banquete de siega y el del solsticio siguen como [RECONSTRUCCIÓN] propuesta, nunca como costumbre. El regalo sigue con «no obliga» (Tácito, *Germ.* 21). Sin vetos.

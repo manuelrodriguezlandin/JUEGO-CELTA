@@ -1,0 +1,9 @@
+elegir 1
+dias 3
+tantear apana 50 escanda por vaca
+ofrecer apana 1 cerdo por 60 escanda
+ofrecer viriatus 1 cerdo por 40 escanda
+tantear nicer 1 vaca por escanda
+aceptar
+mesa apana
+fin
