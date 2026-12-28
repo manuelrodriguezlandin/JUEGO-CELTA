@@ -38,7 +38,7 @@ REPARTO = os.path.normpath(os.path.join(HERE, "..", "..", "game", "Fuentes", "Pe
 FOLDER = "/Game/MetaHumans/Lethes"        # Content/MetaHumans/ is ignored by git (game/.gitignore)
 PRESETS = "/MetaHumanCharacter/Optional/Presets/"
 ADULT = 14        # MetaHuman only makes adults: at 80 cm it gave a grown woman shrunk (28-12-2026); children, plan B
-WAIT_S = 150                              # shaders and textures before the pictures (metahuman_prueba: 45 s was short)
+WAIT_S = float(os.environ.get("LETHES_MH_ESPERA", "150"))                              # shaders and textures before the pictures (metahuman_prueba: 45 s was short)
 FORBIDDEN_COLOURS = ("#3b4f69", "#5e6246", "#ffffff", "#2f6aa3")   # blue, green, white, the blue bead (Iria: none)
 FORBIDDEN_THINGS = re.compile(r"\b(lino|oro|plata|bot[oó]n\w*|pantal[oó]n\w*|capucha|tatuaje|pendiente|camisa|bota)s?\b")
 TOOTH_FIELDS = {"worn_down": "desgaste", "receding_gums": "encias", "variation": "variacion"}
@@ -248,8 +248,10 @@ STOCK_SLOTS = ("hair", "beard", "mustache", "moustache", "outfit", "clothing", "
 def strip_stock(sub, character):
     """Take the preset's library hair, beard and clothes off (Iria demo-arte 2.13: no stock hair or clothes in a
     picture of 'the people'). As Epic does in 5.9 (MetaHumanCharacter/Content/Python/test_set_character_grooms.py):
-    each of those slots of the collection's default instance gets the null item, and the preview is assembled again.
-    Returns (True, what) only if the slots, read again, are empty."""
+    each of those slots of the default instance gets the null item, and the preview is assembled again. While the
+    character is being edited the actor is made from a copy, the preview collection: emptying only the internal one
+    said "clean" with the stock hair and the shirt still in the picture (laptop, 28-12-2026).
+    Returns (True, what) only if the slots of both, read again, are empty."""
     unreal = _unreal()
 
     def chosen(instance):
@@ -265,13 +267,15 @@ def strip_stock(sub, character):
         return sorted(slot for slot in worn if any(word in slot.lower() for word in STOCK_SLOTS))
 
     try:
-        instance = character.internal_collection.default_instance
+        instance = sub.get_preview_collection(character).default_instance
         before = chosen(instance)
         log("huecos del preajuste: " + (", ".join("%s=%s" % pair for pair in sorted(before.items())) or "ninguno"))
         for slot in stock(before):
             instance.set_single_slot_selection(slot_name=slot, item_key=unreal.MetaHumanPaletteItemKey())
+        sub.on_edit_preview_collection(character)       # back to the asset
         sub.assemble_for_preview(character=character)
-        left = stock(chosen(character.internal_collection.default_instance))
+        left = sorted(set(stock(chosen(sub.get_preview_collection(character).default_instance)))
+                      | set(stock(chosen(character.internal_collection.default_instance))))
     except Exception as error:  # noqa: BLE001 - the pictures are then named NO_JUZGAR
         return False, "ropa y pelo de serie sin quitar (%s)" % error
     if left:
@@ -428,7 +432,7 @@ def lights():
 
 
 def shoot(name, top):
-    """As metahuman_prueba.shoot: two cameras alive for 40 frames; True when both pictures are saved."""
+    """As metahuman_prueba.shoot: three cameras alive for 40 frames; True when the pictures are saved."""
     unreal = _unreal()
     a = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -437,8 +441,10 @@ def shoot(name, top):
     cams = STATE.get("cams")
     if not cams:
         cams = []
-        for shot, dist, z, fov in (("cara", 95.0, top - 9.0, 24.0), ("cuerpo", 420.0, top / 2.0, 28.0)):
-            cam = a.spawn_actor_from_class(unreal.SceneCapture2D, unreal.Vector(0, dist, z), unreal.Rotator(0, 0, -90))
+        # the profile (from her left, +X) shows whether our hair sits too far forward or back
+        for shot, x, y, z, yaw, fov in (("cara", 0.0, 95.0, top - 9.0, -90.0, 24.0), ("perfil", 95.0, 0.0, top - 9.0, 180.0, 24.0),
+                                        ("cuerpo", 0.0, 420.0, top / 2.0, -90.0, 28.0)):
+            cam = a.spawn_actor_from_class(unreal.SceneCapture2D, unreal.Vector(x, y, z), unreal.Rotator(0, 0, yaw))
             comp = cam.capture_component2d
             rt = unreal.RenderingLibrary.create_render_target2d(world, 900, 1100, unreal.TextureRenderTargetFormat.RTF_RGBA8_SRGB)
             comp.set_editor_property("texture_target", rt)

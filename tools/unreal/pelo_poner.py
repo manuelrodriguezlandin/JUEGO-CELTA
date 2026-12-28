@@ -297,7 +297,7 @@ def make(kit):
     st = unreal.MaterialSamplerType
     hair = custom_material(kit, "M_Lethes_Pelo", HAIR_CODE,
                            {"Col": (tex["T_Pelo_Color"], st.SAMPLERTYPE_GRAYSCALE),
-                            "Alfa": (tex["T_Pelo_Alfa"], st.SAMPLERTYPE_GRAYSCALE),
+                            "Alfa": (tex["T_Pelo_Alfa"], st.SAMPLERTYPE_LINEAR_GRAYSCALE),
                             "RP": (tex["T_Pelo_RaizPunta"], st.SAMPLERTYPE_MASKS)},
                            {"ColorPelo": "#3a281b", "ColorCanas": GREY_HAIR, "Canas": 0.0, "Raiz": 0.35,
                             "LethesFundido": 1.0}, True)

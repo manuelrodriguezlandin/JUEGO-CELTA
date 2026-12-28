@@ -34,9 +34,8 @@ HAIR = {"negro_pardo": "#231a14", "castano_oscuro": "#3a281b", "castano_medio": 
 EYES = {"pardos": "#4a3020", "avellana": "#6b5530", "grises": "#7d8580", "azules": "#5f7487"}
 TRAMOS = [("criaturas", 2, 5), ("ninos", 6, 13), ("jovenes", 14, 24), ("adultos", 25, 39), ("mayores", 40, 54),
           ("viejos", 55, 99)]
-# WHO medians (cm) by completed year: the 2006 standard for 2-4 years and the 2007 reference for 5-19. Written from
-# memory and checked against nothing here (who.int does not open from the cloud): Iria put them in tareas-pc.md 4 to
-# be checked against the WHO tables. They are used only as the SHAPE of growth, as a share of the adult median.
+# WHO medians (cm) by completed year: the 2006 standard for 2-5 years and the 2007 reference for 6-19. Checked one by
+# one against the WHO tables on the laptop (28-12-2026, tareas-pc.md 4, point 32): the 36 match. They are used only as the SHAPE of growth, as a share of the adult median.
 WHO = {"M": {2: 87.1, 3: 96.1, 4: 103.3, 5: 110.0, 6: 116.0, 7: 121.7, 8: 127.3, 9: 132.6, 10: 137.8, 11: 143.1,
              12: 149.1, 13: 156.0, 14: 163.2, 15: 169.0, 16: 172.9, 17: 175.2, 18: 176.1, 19: 176.5},
        "F": {2: 85.7, 3: 95.1, 4: 102.7, 5: 109.4, 6: 115.1, 7: 120.8, 8: 126.6, 9: 132.5, 10: 138.6, 11: 145.0,

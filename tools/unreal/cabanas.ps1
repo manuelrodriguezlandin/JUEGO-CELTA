@@ -62,7 +62,7 @@ if (Test-Path $Log) { $Lines = Get-Content $Log }
 $Verdict = $Lines | Where-Object { $_ -match "LogPython: (Error: )?CABANAS: (OK|ERROR)" } | Select-Object -Last 1
 $Warnings = $Lines | Where-Object { $_ -match "Cabanas: " -and $_ -match "Warning" }
 foreach ($Line in $Warnings) { Write-Host $Line -ForegroundColor Yellow }
-$Broken = $Lines | Where-Object { $_ -match "Failed to compile Material /Game/" } | Select-Object -First 1
+$Broken = $Lines | Where-Object { $_ -match "Failed to compile Material" -and $_ -match "/Game/" } | Select-Object -First 1
 if ($Broken) { $Verdict = "CABANAS: ERROR un material no compila (log: " + $Log + "): " + $Broken }
 $Fab = $Lines | Where-Object { $_ -match "LogPython: FAB: (OK|ERROR)" } | Select-Object -Last 1
 if ($Fab) { Write-Host $Fab -ForegroundColor Cyan }
