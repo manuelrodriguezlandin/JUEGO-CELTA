@@ -36,37 +36,47 @@ El núcleo sí encadena las cosas (leña → calor → descanso → trabajo → 
 
 Antía lo confirma desde Unreal (`qa/unreal-sincronia.md`): de 43 cosas que pasan en el núcleo, 17 se dibujan bien, 14 a medias y 12 nada. Además, la escena enseña cada día su final desde el alba: el montón crece antes de que salgan a por leña.
 
-Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar.
+Posturas: **Roi**, abajo en cada una. **Antía** y **Uxía**: por confirmar. **Iria** y **Xoán**: abajo en cada una.
 
 **68 · ¿Qué acciones directas esperas en el mundo, en El común?**
 - **a)** Las de hoy, mejor ofrecidas: influyes con tarjetas (encargos, zonas, asamblea) y la gente decide. *Pro:* es lo decidido (0018 §10, 0054). *Contra:* se siente lejano, como hoy.
 - **b) ★ Las dos:** seleccionas a alguien o un sitio con el ratón y le pides algo en dos clics, como en *Age of Empires*; puede decir que no, con su razón (y lo mandas, si tienes prestigio). Lo de todos y la defensa en peligro se ordena directo. *Pro:* manos en el mundo sin romper «influir, no decretar»; usa verbos que ya existen. *Contra:* la selección y el menú en la escena son trabajo de Unreal (unos días de Antía, sin medir).
 - **c)** Control directo de todos, como *Age of Empires*: mandas y van. *Pro:* lo más inmediato. *Contra:* choca con 0018 §10 y con el mando de 0054; las casas dejan de tener voz.
 - Roi: **b**. *Manor Lords* lo hace así: tú marcas y asignas, y la gente vive su vida.
+- Iria: **b**. Una sociedad de linajes no obedecía a un jefe: se pedía, se negociaba con la casa y se podía decir que no; mandar solo con prestigio es fiel, y la **c** sería un anacronismo de Estado.
+- Xoán: **b**. Seleccionar con resalte suave (contorno, no círculo de RTS) y un menú corto junto a la persona; coste de arte pequeño, unos iconos del kit de interfaz.
 
 **69 · ¿Qué es para ti «el ecosistema se sincroniza»?**
 - **a)** Que lo que calcula el núcleo se vea en la escena: la gente que corta leña y la leñera que crece, los campos que verdean, el frío con la gente junto al fuego, la pelea del robo, la quema.
 - **b) ★** Que **lo que haces mueva el mundo y lo veas, con su porqué**: al día siguiente de decidir, una línea y la cámara te enseñan qué cambió («por tu préstamo, los de Burnus comen entero»). Incluye la **a** para lo que tocan tus botones.
 - **c)** Que haya más relaciones en el núcleo: más cosas que dependan de otras.
 - Roi: **b**. El núcleo ya está conectado; falta el eco. La **c** sería mecánica nueva, en pausa por 0098.
+- Iria: **b**. Lo que se vea debe ser fiel: quién corta, cómo se guarda la leña, el gesto junto al fuego; y la línea del porqué, con las palabras de la época.
+- Xoán: **b**, con la **a** como base: sin la leñera que crece, el campo que verdea y la quema, ninguna línea «se nota»; es lo que ya pedía en el monte por etapas.
 
 **70 · ¿Qué bucle quieres poder jugar primero, entero y en Unreal?**
 - **a) ★ Una estación de El común:** marcar la leña y los campos, encargar, la asamblea y ver el efecto en la escena y en la despensa.
 - **b)** Un día de Una vida: tu tarea con tus manos, quien se te acerca y lo que dejas sin hacer.
 - **c)** El robo de noche entero: la tarjeta, la partida que sale, la pelea que ves y lo que queda (heridos, pleito).
 - Roi: **a**. Es el que más se repite y el que más se rompe hoy. La **c** va detrás: ya tiene tarjeta, pero le falta la escena.
+- Iria: **a**. El año agrícola es lo mejor documentado y lo que ordenaba la vida del castro; el robo de ganado (**c**) es fiel pero raro.
+- Xoán: **a**. Usa lo que ya se dibuja bien (campos, leña, gente por franja); la **c** pide animación de pelea y heridas que aún no hay.
 
 **71 · Los verbos que ya decidiste y no existen (mediar y zanjar los pleitos; la yunta, la ayuda en la siega, la obra común y roturar, que se votan y no hacen nada), ¿qué hacemos con ellos mientras dura la pausa de 0098?**
 - **a) ★ Hacerlos antes que nada nuevo**, como «cerrar lo decidido»: primero mediar y zanjar los pleitos, después las cuatro propuestas. Mientras, las cuatro propuestas no se ofrecen (provisional P1819).
 - **b)** Quitarlos de la vista y dejarlos para después de la prueba del primer año.
 - **c)** Dejarlos como están: se votan y el texto avisa de que aún no hacen nada.
 - Roi: **a**. Un pleito que ves pasar sin poder tocarlo es lo que más dice «no hay acciones». La **c** es una decisión falsa.
+- Iria: **a**. Mediar y zanjar pleitos entre casas es el centro de la política de linajes; dejarlo fuera falsea cómo se gobernaba.
+- Xoán: sin opinión clara; si se hace la **a**, pide una escena mínima del pleito (las dos casas reunidas ante la de quien media).
 
 **72 · ¿Cada cuánto quieres tener algo que hacer en El común?**
 - **a) ★ Cada 1–2 minutos de reloj, también a ×1 y a ×2:** algo que proponer, encargar o responder, sin parar el tiempo salvo lo grave (lo propone «Lo que toca»). Hoy, a ×2, pasan unos 20 minutos entre dos asambleas con 1 o 2 decisiones; solo a ×3 sale una cada 2 minutos.
 - **b)** Como hoy: unas 9 decisiones al año (4 asambleas, el robo, la comida) y el resto, mirar; quien quiera más, que corra a ×3.
 - **c)** Cada pocos segundos, como un juego de estrategia en tiempo real.
 - Roi: **a**. La **c** pide microgestión y aburre en una sociedad que se gobierna sola; la **b** es lo que te ha aburrido.
+- Iria: **a**, sin la **c**: la gente se gobernaba sola en lo diario; más decisiones de las que tendría un cabeza de casa sería irreal.
+- Xoán: **a**. Cada decisión debe tener algo que mirar en la escena; a ×1 hay tiempo de verlo, a la **c** no.
 
 ### 64–67 · respondidas el 28-12 («64a 65a 66a 67a»): ver [0098](0098-preguntas-64-67-decidir-con-tarjetas.md)
 

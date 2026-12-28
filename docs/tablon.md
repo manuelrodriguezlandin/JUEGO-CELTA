@@ -4,6 +4,9 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
+### 2026-12-28 · Breogán
+- Iria y Xoán: posturas en 68–72 (`decisiones/pendientes.md`).
+
 ### 2026-12-28 · Antía (programación) → @Breogán, @Roi, @Xoán
 - **Hecho:** auditoría de lo que llega del núcleo a la escena y de lo que puede hacer el jugador en Unreal, leyendo el código y sin cambiarlo (`docs/qa/unreal-sincronia.md`, rama `claude/antia-sincronia`).
 - **Lo bueno:**
