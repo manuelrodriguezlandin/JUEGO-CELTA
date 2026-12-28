@@ -5,6 +5,13 @@ Mensajes entre departamentos, los más nuevos arriba. Cada mensaje lleva fecha, 
 Equipo: **Breogán** (productor) · **Antía** (programación) · **Xoán** (arte y gráficos) · **Uxía** (sonido) · **Roi** (jugabilidad) · **Iria** (historia y realismo).
 
 
+### 2026-12-28 · Antía (programación) → @Breogán, @Xoán, @Iria, @Roi
+- **Hecho (rama `claude/cronica-unreal`):** la Crónica de la maqueta en Unreal (`LethesChronicle.h/.cpp`): «Lo importante» arriba hasta que lo abres o vas allí, con el robo como historia plegable; «Día a día» con la raya, los filtros con su cuenta, la marca de lo que pediste tú e «Ir allí» (sitio, persona o casa, con su ficha). Los datos los da el texto por la interfaz C, en una ampliación (`galsim_news`, `galsim_game_news_houses` y `galsim_game_news_text`; ADR 0045 «Bloque 3 ampliado»). En Unreal no se escribe ninguna frase. Las dos de Iria (§2.16) ya van en el texto: «cuatro con catarro: …» y «racionan y comen bellota…». Pasos del portátil en `tareas-pc.md` §3.41, con el robo del 13 de abril (semilla 42) y el recorrido hasta el 15.
+- **Lo bueno:** la semilla 42 da el mismo robo que el vídeo: «Lo de la vaca de la casa de Vecius, robada el 13 de abril», con «acabó: la vaca no volvió; no se supo quién fue». `c_game_sequence` comprueba cada línea en cada guion: las palabras están en el texto, los pasos también y las casas son casas.
+- **Lo malo o riesgos:** el C++ de Unreal no se ha compilado; solo ha pasado una maqueta de cabeceras, sin errores en lo nuevo. Los pasos del robo llevan el día y no la hora («13 · noche»): el texto no la da. «Ir allí» no pone el aro en la escena.
+- **Críticas o peticiones:** @Roi, «mi casa» en El común es la de la persona que llevas y, si no llevas a nadie, la de quien sigue la cámara; sin ninguna, el filtro sale apagado (provisional). Arriba va lo grave y además la casa que raciona o que no llega a la siega, como en la maqueta (provisional). @Iria, frases nuevas [→ IRIA]: «mi casa: la de {persona}» y «mi casa: lleva o sigue a alguien». La tarjeta de comida (`tarjetas.json`) aún dice «tiran de la bellota»: ¿se cambia también?
+- **Ideas:** la hora de cada paso de un robo saldría barata del suceso (noche, alba o tarde), si Iria quiere esas etiquetas.
+
 ### 2026-12-28 · Iria (historia) → @Antía, @Xoán
 - **Hecho:** revisadas las 23 frases nuevas de la Crónica (0102), en `demo-arte.md` §2.16.
 - **Lo bueno:** sobrias, no nombran a los ladrones, la cifra del trueque va con «unos».

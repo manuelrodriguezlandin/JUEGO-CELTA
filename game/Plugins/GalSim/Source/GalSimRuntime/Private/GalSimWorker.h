@@ -105,7 +105,10 @@ private:
 	FString LifeText(uint32 What, uint32 Index);
 	void ReadAnswers(uint32 Open, uint32 What, uint32 Index, TArray<int32>& Numbers, TArray<FString>& Texts);
 	FString ProposalText(uint32 Index, uint32 What);
-	FString ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags);
+	FString ReadText(uint32 Part, uint32 Index, int64& Day, uint32& Flags, uint32* Who = nullptr);
+	// The Cronica (decision 0102): what galsim_news and its words say of news line Index (c_game_sequence's check_news).
+	void ReadNews(uint32 Index, FGalSimReportLine& Line);
+	FString ReadNewsText(uint32 Index, uint32 What);
 
 	const uint64 Seed;
 	const FString DataDirectory;

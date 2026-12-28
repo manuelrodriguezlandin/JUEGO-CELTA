@@ -104,6 +104,40 @@ int galsim_game_report(const galsim_game* game, galsim_report* out);
 size_t galsim_game_report_line(const galsim_game* game, uint32_t part, uint32_t index, galsim_line* info, char* out,
                                size_t capacity);
 
+/* The Cronica (decision 0102): what the interface needs of news line `index`
+ * (the index of GALSIM_REPORT_NEWS) beyond galsim_line. One definition in the
+ * text (news_text.cpp: news_origin, news_important); Unreal only reads it. */
+#define GALSIM_NEWS_IMPORTANT 0x1u /* «Lo importante»: stays on top until looked at (the grave
+                                      block, a house of ours that rations or does not reach the harvest) */
+#define GALSIM_NEWS_YOURS 0x2u     /* one of its lines came of an order of yours */
+#define GALSIM_NEWS_CASTRO 0x4u    /* «El castro»: about the castro (a house of ours, or not about the neighbours) */
+#define GALSIM_NEWS_OUTSIDE 0x8u   /* «Vecinos»: about the neighbours or other castros */
+#define GALSIM_NEWS_STORY 0x10u    /* a story (a theft and what came of it): `steps` steps */
+typedef struct galsim_news {
+    int64_t first_day; /* the days it tells of (a joined line or a story: the first and the last) */
+    int64_t last_day;
+    uint32_t flags;    /* GALSIM_NEWS_... */
+    uint32_t kind;     /* the event kind of its first line (event_kinds.hpp), for its icon; 0 none */
+    uint32_t story;    /* the theft case it belongs to (its number in «robos»); 0 none */
+    uint32_t steps;    /* lines of the entry: 1, or the steps of a story */
+    uint32_t site;     /* the site it is about, as galsim_world_site_label + 1; 0 none */
+    uint32_t houses;   /* the houses it touches (galsim_game_news_houses) */
+} galsim_news; /* 40 bytes */
+/* 1 and the news line in `out`; 0 if there is no such line. */
+int galsim_game_news(const galsim_game* game, uint32_t index, galsim_news* out);
+/* The houses a news line touches (household ids, as galsim_line.who with
+ * GALSIM_LINE_HOUSE), in order. Returns how many, writes up to `capacity`. */
+uint32_t galsim_game_news_houses(const galsim_game* game, uint32_t index, uint32_t* out, uint32_t capacity);
+/* The words of a news line, as the text writes them (no phrase is made here). */
+#define GALSIM_NEWS_TEXT_WORDS 0u /* the line without its date in front (a story: its first step) */
+#define GALSIM_NEWS_TEXT_WHEN 1u  /* its days, short: «14 de abril», «26–29 de marzo» */
+#define GALSIM_NEWS_TEXT_TITLE 2u /* a story: what it is about («Lo de la vaca de la casa de Vecius, robada el
+                                     13 de abril»); else the words */
+#define GALSIM_NEWS_TEXT_STATE 3u /* a story: how it is, as «robos» says it; else empty */
+#define GALSIM_NEWS_TEXT_STEP(k) (16u + 2u * (k))      /* step k of a story, without its date */
+#define GALSIM_NEWS_TEXT_STEP_WHEN(k) (17u + 2u * (k)) /* the day of step k, short */
+size_t galsim_game_news_text(const galsim_game* game, uint32_t index, uint32_t what, char* out, size_t capacity);
+
 /* The warnings of the last day lived: what stops «seguir hasta aviso» (El
  * comun), each with its cause, in the words of the text. */
 #define GALSIM_WARNING_DEATH 7u         /* someone of the castro died (who: the person) */

@@ -16,6 +16,7 @@
 #include "Types/SlateEnums.h"
 
 #include "GalSimTypes.h"
+#include "LethesChronicle.h"
 
 #include "LethesHudWidget.generated.h"
 
@@ -72,6 +73,10 @@ public:
 	void ShowTab(FName Name);
 	void PickTheft(const FString& Theft, FName Verb, const FString& Neighbour); // in the tab of the thefts
 	void RunCommand(const FString& Command) { Send(Command); }
+
+	// The tour of the PC (tareas-pc.md 3.41): the Cronica's filter (0 todo, 1 mi casa, 2 el castro, 3 vecinos), and
+	// «Ir alli» or unfolding the Index-th entry in view.
+	void ChronicleForTest(FName What, int32 Index);
 
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and
 	// "Que se sabe" (off until U4 and the codex). At the cursor.
@@ -143,6 +148,9 @@ private:
 	void Send(const FString& Command);
 	FString PersonName(int32 Id) const;
 	int32 HouseOfPerson(int32 Id) const;
+	// «Mi casa» of the Cronica: the house of the person led (Una vida, «llevar») or, leading nobody, of the one the
+	// camera follows; 0 none.
+	int32 ChronicleMyPerson() const;
 
 	UFUNCTION()
 	void OnCommandCommitted(const FText& Text, ETextCommit::Type How);
@@ -224,7 +232,9 @@ private:
 	TArray<FShownWarning> Warnings;
 	int32 WarningsMade = 0;
 	int32 WarningsDay = -1;
-	TArray<FString> Chronicle; // the news lines seen, newest first (the "Cronica" panel)
+	FLethesChronicle Chronicle; // the news seen, kept from report to report (the "Cronica" panel, decision 0102)
+	ELethesChronicleFilter ChronicleFilter = ELethesChronicleFilter::All;
+	FLethesChronicleView ChronicleView();
 	int32 AnswerSeen = 0;
 	FGalSimAnswer LastAnswer;
 	double AnswerUntil = 0.0;
