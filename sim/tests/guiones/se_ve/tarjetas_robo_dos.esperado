@@ -1,0 +1,12 @@
+ADR 0099, tercera parte: dos robos la misma noche, cada uno con sus tarjetas y su número en la orden.
+opciones: --seed 41 --pruebas --sin-trueque
+1 ROBO DE ESTA NOCHE · para el tiempo
++ Se llevan la vaca de Veroblius; nadie lo oye.
++ Esperan: Si los alcanzáis · Otro robo esta noche · y 2 más.
++ Para lo de la casa de Veroblius [31]: Se junta a cinco
++ Si los alcanzan, van a por el ganado aunque haya golpes.
++ SI SUELTAN EL GANADO · el tiempo corre
++ OTRO ROBO ESTA NOCHE · para el tiempo
++ Se llevan la vaca de Caturo; nadie lo oye.
++ Nadie saldrá tras los que robaron a la casa de Caturo [10]: esa casa lo reclamará.
+- ESTA NOCHE, DOS ROBOS

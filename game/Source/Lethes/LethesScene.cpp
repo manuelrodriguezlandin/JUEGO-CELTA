@@ -401,6 +401,31 @@ void ALethesScene::UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& O
 	}
 }
 
+void ALethesScene::ClearGame()
+{
+	const auto Empty = [](auto& Actors)
+	{
+		for (auto& Pair : Actors)
+		{
+			if (Pair.Value != nullptr)
+			{
+				Pair.Value->Destroy();
+			}
+		}
+		Actors.Reset();
+	};
+	Empty(Huts);
+	Empty(People);
+	Empty(Animals);
+	Empty(Tracks);
+	LivedSince.Reset();
+	Shown.Reset();
+	ShownDay = -1;
+	ShownPhase = -1;
+	ShownDayStep = -1;
+	Talker = 0;
+}
+
 void ALethesScene::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -409,6 +434,11 @@ void ALethesScene::Tick(float DeltaSeconds)
 	if (!Snapshot.IsValid())
 	{
 		return;
+	}
+	if (Snapshot->GameNumber != ShownGame)
+	{
+		ShownGame = Snapshot->GameNumber;
+		ClearGame();
 	}
 	const FLethesPlaces& Places = FLethesPlaces::Get(Sim->GetDataDirectory());
 	const int32 Slot = Sim->GetCurrentSlot();
@@ -432,10 +462,12 @@ void ALethesScene::Tick(float DeltaSeconds)
 		DayLight = GetWorld()->SpawnActor<ALethesSky>();
 	}
 	const bool bWaits = Sim->bPaused || Sim->GetSpeedMode() == EGalSimSpeed::Paused;
-	if (Sample == nullptr && (!bWaits || !bLit || Sim->IsLife()))
+	if (Sample == nullptr && (!bWaits || !bLit || Sim->IsLife() || Sim->IsHeld())) // a theft stops it at night
 	{
 		bLit = true;
-		DayLight->Follow(*Snapshot, Phase, SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits, DeltaSeconds);
+		// A theft waits at nightfall, not in the dead of the night: a night with no moon would leave nothing to see.
+		const bool bDusk = bNight && Sim->IsHeld();
+		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SlotShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
 	}
 	else if (DayLight->IsTesting())
 	{

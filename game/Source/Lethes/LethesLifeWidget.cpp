@@ -5,6 +5,7 @@
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/EditableTextBox.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
@@ -114,6 +115,17 @@ void ULethesLifeWidget::NativeOnInitialized()
 	LethesUi::Place(*RootCanvas, Picker, FVector2D(0.5, 0.5), FVector2D(0.0, 0.5), FVector2D(WheelSize * 0.5 + 24.0, 0.0));
 	PickerPanel = Picker;
 
+	// Any other order of the text (Enter).
+	CommandBox = LethesUi::CommandInput(*WidgetTree);
+	CommandBox->SetHintText(LethesUi::Label(TEXT("orden_vida")));
+	CommandBox->OnTextCommitted.AddDynamic(this, &ULethesLifeWidget::OnCommandCommitted);
+	USizeBox* CommandSize = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass());
+	CommandSize->SetWidthOverride(760.0f);
+	CommandSize->SetContent(CommandBox);
+	CommandSize->SetVisibility(ESlateVisibility::Collapsed);
+	LethesUi::Place(*RootCanvas, CommandSize, FVector2D(0.5, 1.0), FVector2D(0.5, 1.0), FVector2D(0.0, -190.0));
+	CommandPanel = CommandSize;
+
 	UVerticalBox* Body = nullptr;
 	UVerticalBox* Footer = nullptr;
 	YouPanel = LethesUi::GlassPanel(*WidgetTree, *RootCanvas, true, 520.0f, 640.0f, 100.0f, Body, Footer);
@@ -126,6 +138,34 @@ UWidget* ULethesLifeWidget::FaceOf(int32 PersonId, float Size) const
 {
 	const FGalSimPerson* Person = Shown.IsValid() ? Shown->People.FindByPredicate([PersonId](const FGalSimPerson& One) { return One.Id == PersonId; }) : nullptr;
 	return Person != nullptr ? LethesUi::Portrait(*WidgetTree, Person->Id, Person->bMale, Person->AgeYears, Size) : nullptr;
+}
+
+void ULethesLifeWidget::ToggleTyping()
+{
+	if (!bTyping && (!Shown.IsValid() || Shown->Life.bChoosing || Shown->Life.Person == 0))
+	{
+		return;
+	}
+	bTyping = !bTyping;
+	CommandPanel->SetVisibility(bTyping ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	CommandBox->SetText(FText::GetEmpty());
+	if (bTyping)
+	{
+		CommandBox->SetKeyboardFocus();
+	}
+}
+
+void ULethesLifeWidget::OnCommandCommitted(const FText& Text, ETextCommit::Type How)
+{
+	if (bTyping && How == ETextCommit::OnEnter)
+	{
+		const FString Command = Text.ToString().TrimStartAndEnd();
+		ToggleTyping();
+		if (!Command.IsEmpty())
+		{
+			Send(Command);
+		}
+	}
 }
 
 void ULethesLifeWidget::ToggleYou()
@@ -898,6 +938,15 @@ void ULethesLifeWidget::ShowPicker(FName What)
 		for (int32 Code = 0; Code < Snapshot.ActivityNames.Num() && Code < Snapshot.ActivityIds.Num(); ++Code)
 		{
 			Item(Snapshot.ActivityNames[Code], TEXT("hacer ") + Snapshot.ActivityIds[Code].ToString());
+		}
+		// And what is not a task: her meal, her wet clothes, letting the time go.
+		LethesUi::AddV(*PickerBox, LethesUi::Band(*WidgetTree), 6.0f);
+		for (const TCHAR* Order : {TEXT("comer-poco"), TEXT("no-comer"), TEXT("secarse"), TEXT("aguantar"), TEXT("hasta-que-acabe")})
+		{
+			if (FCString::Strcmp(Order, TEXT("hasta-que-acabe")) != 0 || !CanGoUp()) // led in El comun it is not an order
+			{
+				Item(LethesUi::LabelString(Order), Order);
+			}
 		}
 	}
 	PickerPanel->SetVisibility(ESlateVisibility::Visible);

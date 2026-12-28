@@ -927,22 +927,41 @@ std::int64_t TextGame::step_checked(std::int64_t days) {
 }
 
 // P1095 (Iria §20.11.2): the chance to catch them, in five symmetric steps.
-std::string TextGame::reach_words(Fixed reach, bool we) {
+// The five steps (the stop and its card, ADR 0099: one definition).
+std::uint8_t TextGame::reach_step(Fixed reach) {
     const std::int64_t permille = (reach * Fixed::from_int(1000)).round_int();
+    if (permille >= 800) return 0;
+    if (permille >= 600) return 1;
+    if (permille >= 400) return 2;
+    if (permille >= 200) return 3;
+    return 4;
+}
+
+std::string TextGame::reach_words(Fixed reach, bool we) {
     // P1541 (Iria §17.15.7): in the stop of her own theft she leads, first person plural.
-    if (permille >= 800) return we ? "casi seguro que los alcanzáis" : "casi seguro que los alcanzan";
-    if (permille >= 600) return we ? "lo más probable es que los alcancéis" : "lo más probable es que los alcancen";
-    if (permille >= 400) return we ? "tanto podéis alcanzarlos como llegar tarde" : "tanto pueden alcanzarlos como llegar tarde";
-    if (permille >= 200) return we ? "lo más probable es que lleguéis tarde" : "lo más probable es que lleguen tarde";
-    return we ? "casi seguro que llegáis tarde" : "casi seguro que llegan tarde";
+    switch (reach_step(reach)) {
+        case 0: return we ? "casi seguro que los alcanzáis" : "casi seguro que los alcanzan";
+        case 1: return we ? "lo más probable es que los alcancéis" : "lo más probable es que los alcancen";
+        case 2: return we ? "tanto podéis alcanzarlos como llegar tarde" : "tanto pueden alcanzarlos como llegar tarde";
+        case 3: return we ? "lo más probable es que lleguéis tarde" : "lo más probable es que lleguen tarde";
+        default: return we ? "casi seguro que llegáis tarde" : "casi seguro que llegan tarde";
+    }
 }
 
 // The strength ours / theirs with the cuts of the core (asustar_ventaja, pelear_minimo).
-std::string TextGame::strength_words(Fixed ratio) const {
+std::uint8_t TextGame::strength_step(Fixed ratio) const {
     const WarParams& w = neighbours_->war().params;
-    if (ratio >= w.scare_ratio) return "bastante más fuertes que ellos (podrían asustarlos)";
-    if (ratio >= w.fight_minimum) return "igualados";
-    return "más débiles que ellos";
+    if (ratio >= w.scare_ratio) return 0;
+    if (ratio >= w.fight_minimum) return 1;
+    return 2;
+}
+
+std::string TextGame::strength_words(Fixed ratio) const {
+    switch (strength_step(ratio)) {
+        case 0: return "bastante más fuertes que ellos (podrían asustarlos)";
+        case 1: return "igualados";
+        default: return "más débiles que ellos";
+    }
 }
 
 // Why a given leader cannot go today (Iria §20.11.3).
@@ -2463,8 +2482,13 @@ Chase TextGame::decided_chase(const Chase& c) const {
 void TextGame::show_lead_stop(std::ostream& out) {
     const LeadStop s = lead_stop();
     if (s.chase == nullptr) return;
+    if (s.night) lead_night_seen_ = s.chase->theft_day;
+    lead_stop_text(s, out);
+}
+
+void TextGame::lead_stop_text(const LeadStop& s, std::ostream& out) const {
+    if (s.chase == nullptr) return;
     const Chase& c = *s.chase;
-    if (s.night) lead_night_seen_ = c.theft_day;
     const std::string fuera = people(told_speech(neighbours_->neighbours(), c.neighbour));
     // E3 (P1186): at dawn, «anoche» (words until Iria fixes them).
     // QA 2 of the theft, point 11: the theft nobody heard, titled as in El común (P1450).
@@ -3357,6 +3381,22 @@ bool TextGame::talk_closed(const Chase& c, const ConflictSystem& cs, const World
 }
 
 // The stop of a theft (El común at night, Una vida at night or at dawn): who it was only if the trail says it.
+// ADR 0099, third part: what the card of a theft says of it, from the same words as its stop.
+TextGame::ChaseCardWords TextGame::chase_card_words(const Chase& c, const ConflictSystem& cs, const World& w) const {
+    const NeighbourData& nd = neighbours_->neighbours();
+    ChaseCardWords out;
+    out.heads = the_heads(c.heads);
+    out.house = conflict_house(c.house);
+    out.neighbour = people(told_speech(nd, c.neighbour));
+    const TheftCase* k = case_of_theft(cs, c.origin);
+    std::uint8_t state = 0;
+    std::uint16_t suspects = 0;
+    out.how = theft_code::kHowTrail;
+    if (k == nullptr || !first_knowledge(w, *k, out.how, state, suspects)) out.how = theft_code::kHowTrail;
+    out.towards = out.how == theft_code::kHowTrail ? out.neighbour : towards(nd, suspects);
+    return out;
+}
+
 std::string TextGame::stop_trail_words(const Chase& c, const ConflictSystem& cs, const World& w) const {
     const NeighbourData& nd = neighbours_->neighbours();
     const TheftCase* k = case_of_theft(cs, c.origin);

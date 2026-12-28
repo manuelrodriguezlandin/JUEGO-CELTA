@@ -14,6 +14,11 @@
 //   TJ9  the card never says more than its «¿Por qué?» (Iria's condition in 0098): every name and
 //        every figure of its situation, consequences and «si no decides» are in the long text
 //
+// A card «saber» (T4.1f) has one button and no «si no decides»; «Si los alcanzáis» (T4.2) has no
+// «lo que harán» (P1814), counted apart. Every 30 days (day 10, 40…) the game asks an errand through
+// its card (T5.1: «encargo explorar monte 2», then its second button), so that the «no» (T5.2) comes;
+// and on day 0 «zona sugerir» marks the help's fields, so that the «no» to a field (T5.3) comes.
+//
 //   galsim_card_criteria [--semillas N] [--dias D] [--volcado] [--comprobar]
 // --volcado writes each distinct card once (its words and title, then the card as galsim_texto shows it).
 // Output in Spanish (the director reads it). Exit 1 with --comprobar if a criterion fails.
@@ -126,6 +131,10 @@ struct Tally {
     std::size_t over_60 = 0, long_title = 0, bad_options = 0, bad_default = 0, no_if_not = 0, no_verb = 0;
     std::size_t pressed = 0, failed = 0, grey = 0, grey_failed = 0;
     std::size_t said_more = 0;
+    std::size_t no_default_cards = 0;  // P1814
+    std::size_t theft_over_60 = 0, theft_worst = 0;  // P1818: a warning
+    std::vector<std::size_t> capped;  // the words without those
+    std::map<std::uint8_t, std::size_t> by_source;
     std::vector<std::string> examples;
     std::map<std::pair<std::uint64_t, int>, std::size_t> stops_season;  // (seed, year*4+season) -> stopping cards
     bool dump = false;
@@ -160,6 +169,7 @@ void check_queue(const TextGame& game, const std::vector<std::byte>& bytes, std:
         const bool fresh = kinds.insert({c.source, c.subject}).second;
         if (first_of_kind_only && !fresh) continue;
         ++t.cards;
+        ++t.by_source[c.source];
         const std::size_t words = game.card_words(c);
         t.words.push_back(words);
         if (t.dump) std::cout << "#W " << words << " " << static_cast<int>(c.source) << " " << c.title << "\n";
@@ -172,24 +182,33 @@ void check_queue(const TextGame& game, const std::vector<std::byte>& bytes, std:
             }
             std::cout << "  Si no decides: " << c.if_not << "\n";
         }
-        if (words > 60) {
+        if (words > 60 && c.source == galsim::text::card_source::kTheft) {
+            // P1818: the theft with its longest holes (two neighbours on the trail) is a warning until measured.
+            ++t.theft_over_60;
+            t.theft_worst = std::max(t.theft_worst, words);
+            note(t, "AVISO TJ1 " + std::to_string(words) + " palabras (robo, P1818): " + where_of(seed, game, c));
+        } else if (words > 60) {
             ++t.over_60;
             note(t, "TJ1 " + std::to_string(words) + " palabras: " + where_of(seed, game, c));
         }
+        if (c.source != galsim::text::card_source::kTheft || words <= 60) t.capped.push_back(words);
         if (TextGame::count_words(c.title) > 5) {
             ++t.long_title;
             note(t, "TJ1b título largo: " + where_of(seed, game, c));
         }
-        if (c.options.size() < 2 || c.options.size() > 4) {
+        const bool know = c.type == galsim::text::card_type::kKnow;
+        if (c.options.size() < (know ? 1U : 2U) || c.options.size() > 4) {
             ++t.bad_options;
             note(t, "TJ2 " + std::to_string(c.options.size()) + " opciones: " + where_of(seed, game, c));
         }
         const auto defaults = std::count_if(c.options.begin(), c.options.end(), [](const TextGame::CardOption& o) { return o.is_default; });
-        if (defaults != 1) {
+        if (c.no_default && c.source == galsim::text::card_source::kTheftMet && defaults == 0) {
+            ++t.no_default_cards;
+        } else if (defaults != 1) {
             ++t.bad_default;
             note(t, "TJ3 «lo que harán» " + std::to_string(defaults) + " veces: " + where_of(seed, game, c));
         }
-        if (c.if_not.empty()) ++t.no_if_not;
+        if (c.if_not.empty() && !know) ++t.no_if_not;
         for (const TextGame::CardOption& o : c.options) {
             if (o.verb.empty() || o.then.empty()) ++t.no_verb;
         }
@@ -290,6 +309,7 @@ int main(int argc, char** argv) {
         }
         std::ostringstream sink;
         game->intro(sink);
+        game->execute("zona sugerir", sink);  // the help's fields: the «no» to a field (T5.3) comes the day after
         std::set<std::pair<std::uint8_t, std::uint32_t>> kinds;
         int last_season = -1;
         for (std::int64_t d = 0; d <= days; ++d) {
@@ -300,6 +320,10 @@ int main(int argc, char** argv) {
                 kinds.clear();
                 last_season = season;
             }
+            if (d % 30 == 10) {
+                std::ostringstream out;
+                game->execute("encargo explorar monte 2", out);  // opens T5.1 (checked below, with its buttons)
+            }
             for (const TextGame::Card& c : game->cards()) {
                 if (c.stops) ++t.stops_season[{seed, season}];
             }
@@ -308,6 +332,18 @@ int main(int argc, char** argv) {
             if (!queue.empty()) {
                 const std::vector<std::byte> bytes = game->save();
                 check_queue(*game, bytes, seed, Path{}, t, seen, true, kinds);
+            }
+            if (d % 30 == 10) {
+                // T5.1, then T5.2 the day after: an errand asked through its card (second button).
+                std::ostringstream out;
+                const std::vector<TextGame::Card> queue_now = game->cards();
+                const auto ask = std::find_if(queue_now.begin(), queue_now.end(),
+                                              [](const TextGame::Card& c) { return c.source == galsim::text::card_source::kErrandAsk; });
+                std::size_t pick = 0;
+                for (std::size_t k = 0; ask != queue_now.end() && k < ask->options.size() && k < 2; ++k) {
+                    if (!ask->options[k].command.empty()) pick = k + 1;
+                }
+                if (pick > 0) game->choose_card(ask->key, pick, out);
             }
             if (d < days) {
                 std::ostringstream out;
@@ -318,7 +354,7 @@ int main(int argc, char** argv) {
     std::vector<std::size_t> per_season;
     for (const auto& [k, n] : t.stops_season) per_season.push_back(n);
     const std::size_t p90 = percentile(t.words, 90);
-    const std::size_t worst = t.words.empty() ? 0 : *std::max_element(t.words.begin(), t.words.end());
+    const std::size_t worst = t.capped.empty() ? 0 : *std::max_element(t.capped.begin(), t.capped.end());
     const std::size_t stops_p90 = percentile(per_season, 90);
 
     bool all = true;
@@ -331,8 +367,16 @@ int main(int argc, char** argv) {
     // 0098 and P1818: at most 60 (hard) and p90 ≤ 55 in the real dump (P1802 said 50).
     std::cout << "  TJ1  palabras visibles por tarjeta: p90 " << p90 << ", la peor " << worst << " (≤ 60, p90 ≤ 55, P1818): "
               << verdict(worst <= 60 && p90 <= 55) << "\n";
+    if (t.theft_over_60 > 0) {
+        std::cout << "  AVISO TJ1 robos de más de 60 palabras (con los huecos más largos, P1818): " << t.theft_over_60 << ", el peor "
+                  << t.theft_worst << " (fuera de la peor de arriba; p90 sobre todas)\n";
+    }
     std::cout << "  TJ1b títulos de más de 5 palabras: " << t.long_title << " (0): " << verdict(t.long_title == 0) << "\n";
     std::cout << "  TJ2  tarjetas sin 2–4 opciones: " << t.bad_options << " (0): " << verdict(t.bad_options == 0) << "\n";
+    std::cout << "  Tarjetas por fuente:";
+    for (const auto& [source, n] : t.by_source) std::cout << " " << static_cast<int>(source) << ":" << n;
+    std::cout << "\n";
+    std::cout << "  TJ3  «Si los alcanzáis» sin «lo que harán» (P1814, aparte): " << t.no_default_cards << "\n";
     std::cout << "  TJ3  sin «lo que harán» o con dos: " << t.bad_default << "; sin «si no decides»: " << t.no_if_not
               << "; opciones sin verbo o consecuencia: " << t.no_verb << " (0): "
               << verdict(t.bad_default == 0 && t.no_if_not == 0 && t.no_verb == 0) << "\n";

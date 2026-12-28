@@ -344,7 +344,13 @@ void TextGame::add_step_cards(std::vector<Card>& out, const Proposal& p, const C
             const std::string tail = po->id.substr(chosen.id.size());
             CardOption o;
             o.verb = card_phrase(tail == "2" ? card_phrase::kWorkTwo : card_phrase::kWorkOne);
-            o.then = card_phrase(tail == "2" ? card_phrase::kWorkTwoThen : card_phrase::kWorkOneThen);
+            // Iria (28-12): the workdays of the stretches (jornadas_por_tramo × stretches), not «la mitad» and «el doble».
+            std::int64_t workdays = 0;
+            for (const auto& [type, days] : p.workdays_per_stretch) {
+                if (type == po->params[0]) workdays = days * po->params[1];
+            }
+            o.then = fill(card_phrase(tail == "2" ? card_phrase::kWorkTwoThen : card_phrase::kWorkOneThen), {{"n", std::to_string(workdays)}});
+            if (workdays > 0) why += "  " + po->text + ": " + std::to_string(workdays) + " jornadas.\n";  // TJ9: the figure in its «¿Por qué?»
             o.command = "proponer " + p.id + " " + po->id;
             if (c.options.size() < 3) add_proposal(std::move(o), *po, {});
         }

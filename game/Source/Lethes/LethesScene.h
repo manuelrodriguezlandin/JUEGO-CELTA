@@ -193,6 +193,8 @@ private:
 	bool bShownPaused = false;
 	bool bLit = false; // the sky has been set once
 	int32 ShownDay = -1;
+	int32 ShownGame = 0;
+	void ClearGame(); // a saved game was loaded: nothing of the one before stays
 	int32 ShownPhase = -1;
 	int32 ShownDayStep = -1;  // the step of the day last drawn (FLethesDayShow)
 	uint32 ShownHeapKey = 0;

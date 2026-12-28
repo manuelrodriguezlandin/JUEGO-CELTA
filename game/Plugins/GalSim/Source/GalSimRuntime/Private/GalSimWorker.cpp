@@ -2,6 +2,7 @@
 #include "GalSimWorker.h"
 
 #include "HAL/Event.h"
+#include "HAL/FileManager.h"
 #include "HAL/PlatformProcess.h"
 #include "HAL/PlatformTime.h"
 #include "HAL/RunnableThread.h"
@@ -78,7 +79,7 @@ void FGalSimWorker::QueueCommand(const FString& Command)
 	WakeEvent->Trigger();
 }
 
-void FGalSimWorker::QueueChoice(int64 Key, int32 Option)
+void FGalSimWorker::QueueChoice(int64 Key, int32 Option, bool bInsist)
 {
 	if (Key <= 0 || Option < 0)
 	{
@@ -90,8 +91,9 @@ void FGalSimWorker::QueueChoice(int64 Key, int32 Option)
 		Queued.bCard = true;
 		Queued.Key = Key;
 		Queued.Option = Option;
+		Queued.bInsist = bInsist;
 		// What the answer says it was: the text's own command for a card (galsim_game_choose writes the same).
-		Queued.Command = FString::Printf(TEXT("tarjeta %lld %d"), static_cast<long long>(Key), Option + 1);
+		Queued.Command = FString::Printf(TEXT("tarjeta %lld %d%s"), static_cast<long long>(Key), Option + 1, bInsist ? TEXT(" insistir") : TEXT(""));
 	}
 	WakeEvent->Trigger();
 }
@@ -659,6 +661,54 @@ void FGalSimWorker::PublishTexts(FGalSimSnapshot& Snapshot)
 	}
 }
 
+// One game kept for each mode, in Saved/Partidas: the bytes of «guardar» of galsim_texto.
+FString FGalSimWorker::SaveFile() const
+{
+	return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Partidas"), bLife ? TEXT("vida.partida") : TEXT("comun.partida"));
+}
+
+FString FGalSimWorker::SaveGame() const
+{
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(static_cast<int32>(galsim_game_save(Game, nullptr, 0)));
+	const size_t Written = Bytes.Num() > 0 ? galsim_game_save(Game, Bytes.GetData(), static_cast<size_t>(Bytes.Num())) : 0;
+	// To another file first: a cut in the middle must not lose the game saved before.
+	const FString File = SaveFile();
+	const FString Draft = File + TEXT(".nueva");
+	const bool bDone = Written == static_cast<size_t>(Bytes.Num()) && Bytes.Num() > 0 && FFileHelper::SaveArrayToFile(Bytes, *Draft) &&
+		IFileManager::Get().Move(*File, *Draft, true);
+	UE_LOG(LogGalSim, Display, TEXT("galsim: partida guardada (%s): %d bytes en %s"), bDone ? TEXT("bien") : TEXT("MAL"), Bytes.Num(), *File);
+	return bDone ? TEXT("Partida guardada.") : TEXT("No se ha podido guardar la partida.");
+}
+
+FString FGalSimWorker::LoadGame()
+{
+	TArray<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *SaveFile(), FILEREAD_Silent) || Bytes.Num() == 0)
+	{
+		return TEXT("No hay ninguna partida guardada.");
+	}
+	char ErrorText[512] = {};
+	galsim_game* Loaded = galsim_game_load(Bytes.GetData(), static_cast<size_t>(Bytes.Num()), TCHAR_TO_UTF8(*DataDirectory), ErrorText, sizeof(ErrorText));
+	if (Loaded == nullptr)
+	{
+		return FString(UTF8_TO_TCHAR(ErrorText)); // the core says why, and the game goes on
+	}
+	galsim_game_destroy(Game);
+	Game = Loaded;
+	World = galsim_game_world(Game);
+	Names.Reset(); // another game may have other people
+	ReadNames();
+	++GamesLoaded;
+	galsim_life Life;
+	FMemory::Memzero(&Life, sizeof(Life));
+	bLed = !bLife && galsim_game_life(Game, &Life) != 0;
+	UntilWarningLeft.store(0);
+	DaysRequested.store(DaysCompleted.load());
+	UE_LOG(LogGalSim, Display, TEXT("galsim: partida cargada, dia %lld"), static_cast<long long>(galsim_world_days_elapsed(World)));
+	return TEXT("Partida cargada.");
+}
+
 // Block 4: the commands of the game thread, in order, as a player of galsim_texto
 // types them; the time only moves with the clock (RequestDays).
 void FGalSimWorker::RunCommands()
@@ -679,7 +729,9 @@ void FGalSimWorker::RunCommands()
 		{
 			// ADR 0099: the button of a card runs the core's own command for it (galsim_game_choose, through
 			// galsim_game_execute): its checks, its answer and the next card are the text's. It never moves the time.
-			if (galsim_game_choose(Game, static_cast<uint64>(Queued.Key), static_cast<uint32>(Queued.Option)) < 0)
+			const uint64 Key = static_cast<uint64>(Queued.Key);
+			const uint32 Option = static_cast<uint32>(Queued.Option);
+			if ((Queued.bInsist ? galsim_game_choose_insist(Game, Key, Option) : galsim_game_choose(Game, Key, Option)) < 0)
 			{
 				UE_LOG(LogGalSim, Warning, TEXT("galsim: no game for the card %lld"), static_cast<long long>(Queued.Key));
 			}
@@ -700,6 +752,11 @@ void FGalSimWorker::RunCommands()
 			Word = Word.Left(Space);
 		}
 		Word = Word.ToLower();
+		if (Word == TEXT("guardar") || Word == TEXT("cargar"))
+		{
+			Answer.Text = Word == TEXT("guardar") ? SaveGame() : LoadGame();
+			continue;
+		}
 		// The words of galsim_texto that move the time or end or swap the game. In Una vida
 		// (block 5) the time moves slot by slot with the player's own words ("seguir",
 		// "dormir", "esperar"...), or by days («dias», which stops by itself when something happens to her),
@@ -946,6 +1003,45 @@ FString FGalSimWorker::ZoneText(uint32 What, uint32 Index)
 	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
 }
 
+FString FGalSimWorker::ErrandText(uint32 What, uint32 Errand, uint32 Person)
+{
+	const size_t Length = galsim_game_errand_text(Game, What, Errand, Person, nullptr, 0);
+	if (Length == 0)
+	{
+		return FString();
+	}
+	TextBuffer.SetNumZeroed(static_cast<int32>(Length) + 1);
+	galsim_game_errand_text(Game, What, Errand, Person, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
+	return FString(UTF8_TO_TCHAR(TextBuffer.GetData()));
+}
+
+// The errands and the sites of each: the same every day, so once.
+void FGalSimWorker::ReadErrands()
+{
+	ErrandCodes.SetNumZeroed(static_cast<int32>(galsim_game_errands(Game, GALSIM_ERRAND_ANYWHERE, nullptr, 0)));
+	galsim_game_errands(Game, GALSIM_ERRAND_ANYWHERE, ErrandCodes.GetData(), static_cast<uint32>(ErrandCodes.Num()));
+	for (const uint32 Code : ErrandCodes)
+	{
+		FGalSimErrand& Errand = Errands.AddDefaulted_GetRef();
+		Errand.Name = ErrandText(GALSIM_ERRAND_TEXT_NAME, Code, 0);
+		Errand.Command = ErrandText(GALSIM_ERRAND_TEXT_COMMAND, Code, 0);
+	}
+	for (uint32 Site = 0; Site < static_cast<uint32>(SiteNames.Num()); ++Site)
+	{
+		TArray<uint32> Here;
+		Here.SetNumZeroed(static_cast<int32>(galsim_game_errands(Game, Site, nullptr, 0)));
+		galsim_game_errands(Game, Site, Here.GetData(), static_cast<uint32>(Here.Num()));
+		for (const uint32 Code : Here)
+		{
+			const int32 Index = ErrandCodes.IndexOfByKey(Code);
+			if (Index != INDEX_NONE)
+			{
+				Errands[Index].Sites.Add(static_cast<int32>(Site));
+			}
+		}
+	}
+}
+
 // The zones on the ground, the same calls as check_zones of c_game_sequence. After PublishBlocks: the houses of the day.
 void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 {
@@ -987,6 +1083,11 @@ void FGalSimWorker::PublishZones(FGalSimSnapshot& Snapshot)
 		Out.Houses.Add(House.House);
 		Out.HouseNames.Add(ZoneText(GALSIM_ZONE_TEXT_HOUSE, static_cast<uint32>(House.House)));
 	}
+	if (Errands.Num() == 0)
+	{
+		ReadErrands();
+	}
+	Out.Errands = Errands;
 }
 
 // The thefts as the castro knows them (galsim_world_theft_cases, the same call as c_frontend_sequence).
@@ -1016,9 +1117,22 @@ static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURC
 	static_cast<uint32>(EGalSimCardSource::Goal) == GALSIM_CARD_SOURCE_GOAL &&
 	static_cast<uint32>(EGalSimCardSource::Proposal) == GALSIM_CARD_SOURCE_PROPOSAL &&
 	static_cast<uint32>(EGalSimCardSource::Assembly) == GALSIM_CARD_SOURCE_ASSEMBLY &&
+	static_cast<uint32>(EGalSimCardSource::SiteMove) == GALSIM_CARD_SOURCE_SITE_MOVE &&
+	static_cast<uint32>(EGalSimCardSource::Step) == GALSIM_CARD_SOURCE_STEP &&
+	static_cast<uint32>(EGalSimCardSource::NotPassed) == GALSIM_CARD_SOURCE_NOT_PASSED &&
+	static_cast<uint32>(EGalSimCardSource::Food) == GALSIM_CARD_SOURCE_FOOD &&
+	static_cast<uint32>(EGalSimCardSource::Seed) == GALSIM_CARD_SOURCE_SEED &&
+	static_cast<uint32>(EGalSimCardSource::LifeLend) == GALSIM_CARD_SOURCE_LIFE_LEND &&
+	static_cast<uint32>(EGalSimCardSource::Theft) == GALSIM_CARD_SOURCE_THEFT &&
+	static_cast<uint32>(EGalSimCardSource::TheftMet) == GALSIM_CARD_SOURCE_THEFT_MET &&
+	static_cast<uint32>(EGalSimCardSource::TheftDrop) == GALSIM_CARD_SOURCE_THEFT_DROP &&
+	static_cast<uint32>(EGalSimCardSource::ErrandNo) == GALSIM_CARD_SOURCE_ERRAND_NO &&
+	static_cast<uint32>(EGalSimCardSource::FieldNo) == GALSIM_CARD_SOURCE_FIELD_NO &&
+	static_cast<uint32>(EGalSimCardSource::ErrandAsk) == GALSIM_CARD_SOURCE_ERRAND_ASK &&
+	static_cast<uint32>(EGalSimCardSource::ErrandList) == GALSIM_CARD_SOURCE_ERRAND_LIST &&
 	static_cast<uint32>(EGalSimCardType::Choose) == GALSIM_CARD_CHOOSE && static_cast<uint32>(EGalSimCardType::Map) == GALSIM_CARD_MAP &&
 	static_cast<uint32>(EGalSimCardType::Sequence) == GALSIM_CARD_SEQUENCE && static_cast<uint32>(EGalSimCardType::Know) == GALSIM_CARD_KNOW &&
-	GALSIM_ICON_ASSEMBLY == 14u,
+	GALSIM_ICON_ASSEMBLY == 14u && GALSIM_ICON_ZONE == 15u,
 	"EGalSimCardSource, EGalSimCardType and the icons of LethesCardWidget.cpp are those of c_game.h");
 
 FString FGalSimWorker::CardText(uint64 Key, uint32 What, uint32 Index)
@@ -1072,11 +1186,21 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 			Made.bPossible = (O.flags & GALSIM_OPTION_POSSIBLE) != 0u;
 			Made.bOpens = (O.flags & GALSIM_OPTION_OPENS) != 0u;
 			Made.Reason = static_cast<int32>(O.reason);
+			Made.bInsist = (O.flags & GALSIM_OPTION_INSIST) != 0u;
+			for (uint32 Chip = 0; (O.flags & GALSIM_OPTION_CHIPS) != 0u && Chip < GALSIM_CARD_CHIPS; ++Chip)
+			{
+				FString Words = CardText(In.key, GALSIM_CARD_TEXT_OPTION_CHIP, Option * GALSIM_CARD_CHIPS + Chip);
+				if (!Words.IsEmpty())
+				{
+					Made.Chips.Add(MoveTemp(Words));
+				}
+			}
 		}
 		Card.IfNot = CardText(In.key, GALSIM_CARD_TEXT_IF_NOT, 0u);
 		Card.Why = CardText(In.key, GALSIM_CARD_TEXT_WHY, 0u);
 		Out.bStops = Out.bStops || Card.bStops;
 	}
+	Out.InsistThen = CardText(0u, GALSIM_CARD_TEXT_LABEL, GALSIM_CARD_LABEL_INSIST_THEN);
 	galsim_todo Todo[4];
 	FMemory::Memzero(Todo, sizeof(Todo));
 	const uint32 Items = galsim_game_todo(Game, Todo, 4u);
@@ -1333,6 +1457,13 @@ void FGalSimWorker::PublishSheets(FGalSimSnapshot& Snapshot)
 		galsim_game_sheet(Game, Kind, Id, TextBuffer.GetData(), static_cast<size_t>(TextBuffer.Num()));
 		FString(UTF8_TO_TCHAR(TextBuffer.GetData())).ParseIntoArrayLines(Out.Lines, false);
 		Out.bValid = true;
+		if (Key.Kind == EGalSimSheet::Person && !bLife && !bLed)
+		{
+			for (const uint32 Code : ErrandCodes)
+			{
+				Out.ErrandNo.Add(ErrandText(GALSIM_ERRAND_TEXT_NO, Code, Id));
+			}
+		}
 	}
 	Snapshot.ActivityNames = ActivityNames;
 	Snapshot.ActivityIds = ActivityIds;
@@ -1494,16 +1625,17 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 	PublishBlocks(*Snapshot);
 	PublishTexts(*Snapshot);
 	PublishCommon(*Snapshot);
+	PublishZones(*Snapshot); // before the sheets: they need its errands
 	PublishSheets(*Snapshot);
 	PublishLarder(*Snapshot);
 	PublishSites(*Snapshot);
-	PublishZones(*Snapshot);
 	PublishThefts(*Snapshot);
 	PublishCards(*Snapshot);
 	PublishLife(*Snapshot);
 	KeepDawn(*Snapshot);
 	World = RealWorld;
 
+	Snapshot->GameNumber = GamesLoaded;
 	Snapshot->StepMilliseconds = StepMilliseconds;
 	Snapshot->ReadMilliseconds = (FPlatformTime::Seconds() - ReadStart) * 1000.0;
 

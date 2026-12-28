@@ -38,6 +38,7 @@ namespace LethesCardLayout
 	constexpr float Shadow = 16.0f; // 8 in the kit: Slate draws the margins of a box at the pixels of its PNG, which is double
 	constexpr float ButtonGap = 10.0f;
 	constexpr float ButtonHeight = 84.0f;
+	constexpr float NarrowButtonHeight = 118.0f; // with four: two lines of verb and three of what it brings
 	constexpr float WhyMaxHeight = 260.0f;
 	constexpr float TabFirst = 20.0f; // below the top of the card
 	constexpr float TabStep = 46.0f;
@@ -69,6 +70,7 @@ namespace LethesCardLayout
 			case 12: return TEXT("ic_huellas");
 			case 13: return TEXT("ic_sitio");
 			case 14: return TEXT("ic_asamblea");
+			case 15: return TEXT("ic_zona");
 			default: return TEXT("ic_cronica");
 		}
 	}
@@ -126,7 +128,11 @@ namespace LethesCardLayout
 		for (const FString& Line : Lines)
 		{
 			const FString Trimmed = Line.TrimStart();
-			if (Out.Num() > 0 && Last >= 60 && !Trimmed.IsEmpty() && FChar::IsLower(Trimmed[0]))
+			// «c) El campo primero», «ninguna) sin meta»: another option.
+			int32 Close = INDEX_NONE;
+			Trimmed.FindChar(TEXT(')'), Close);
+			const bool bLetter = Close > 0 && !Trimmed.Left(Close).Contains(TEXT(" ")) && !Trimmed.Left(Close).Contains(TEXT("("));
+			if (Out.Num() > 0 && Last >= 60 && !Trimmed.IsEmpty() && !bLetter && FChar::IsLower(Trimmed[0]))
 			{
 				Out.Last() += TEXT(" ") + Trimmed;
 			}
@@ -235,7 +241,7 @@ bool ULethesCardWidget::HasCards() const
 int32 ULethesCardWidget::SiteHouse() const
 {
 	const FGalSimCard* Card = ShownCard();
-	return Card != nullptr && Card->Source == EGalSimCardSource::SiteHouse ? Card->Subject : 0;
+	return Card != nullptr && (Card->Source == EGalSimCardSource::SiteHouse || Card->Source == EGalSimCardSource::SiteMove) ? Card->Subject : 0;
 }
 
 bool ULethesCardWidget::IsOver() const
@@ -261,6 +267,10 @@ bool ULethesCardWidget::OpenSource(EGalSimCardSource Source, int32 Subject)
 	}
 	if (Card == nullptr && Source == EGalSimCardSource::Proposal)
 	{
+		Card = Find(EGalSimCardSource::Step, Subject); // half way: its step is in its place
+	}
+	if (Card == nullptr && Source == EGalSimCardSource::Proposal)
+	{
 		Card = Find(EGalSimCardSource::Assembly, 0); // «Ver propuestas» opens it
 	}
 	if (Card == nullptr)
@@ -271,17 +281,45 @@ bool ULethesCardWidget::OpenSource(EGalSimCardSource Source, int32 Subject)
 	return true;
 }
 
-void ULethesCardWidget::Press(const FGalSimCard& Card, int32 Index)
+void ULethesCardWidget::Press(const FGalSimCard& Card, int32 Index, bool bInsist)
 {
 	if (Sim != nullptr)
 	{
-		Sim->ChooseCard(Card.Key, Index); // the core runs the command of this button (galsim_game_choose)
+		if (Card.Options.IsValidIndex(Index) && Card.Options[Index].bOpens && Card.Source != EGalSimCardSource::Step)
+		{
+			StepFrom = Card.Key;
+		}
+		Sim->ChooseCard(Card.Key, Index, bInsist); // the core runs the command of this button (galsim_game_choose)
 	}
 	if (HaloFor == Card.Key)
 	{
 		HaloFor = 0;
 	}
+	TourOver = -1;
 	bDirty = true;
+}
+
+void ULethesCardWidget::FollowSteps(const FGalSimSnapshotPtr& Before)
+{
+	if (!Shown.IsValid() || !Before.IsValid())
+	{
+		return;
+	}
+	for (const FGalSimCard& One : Shown->Cards.Cards)
+	{
+		if ((One.Source == EGalSimCardSource::Step || One.Source == EGalSimCardSource::SiteMove || One.Source == EGalSimCardSource::ErrandAsk ||
+			One.Source == EGalSimCardSource::ErrandList) && Before->Cards.Find(One.Key) == nullptr)
+		{
+			Select(One.Key); // just opened, or «Volver» from the step after it
+			return;
+		}
+	}
+	if (Selected != 0 && StepFrom != 0 && Shown->Cards.Find(Selected) == nullptr)
+	{
+		const int64 From = StepFrom;
+		StepFrom = 0;
+		Select(Shown->Cards.Find(From) != nullptr ? From : 0); // «Volver»; decided, the first of the queue
+	}
 }
 
 void ULethesCardWidget::TourStep(const FString& What)
@@ -300,6 +338,15 @@ void ULethesCardWidget::TourStep(const FString& What)
 			ShowHow(Item->Card);
 		}
 	}
+	else if (What == TEXT("resto") && Card != nullptr)
+	{
+		TourRest = Card->Source; // the cards of that kind left, as they would do: one a refresh
+		TourRestKey = 0;
+	}
+	else if (What == TEXT("meta"))
+	{
+		OpenSource(EGalSimCardSource::Goal, 0);
+	}
 	else if (What == TEXT("porque") && Card != nullptr)
 	{
 		WhyOpenFor = WhyOpenFor == Card->Key ? 0 : Card->Key;
@@ -310,6 +357,18 @@ void ULethesCardWidget::TourStep(const FString& What)
 		const int64 Key = Card->Key;
 		const int32 At = Shown->Cards.Cards.IndexOfByPredicate([Key](const FGalSimCard& One) { return One.Key == Key; });
 		Select(Shown->Cards.Cards[(At + 1) % Shown->Cards.Cards.Num()].Key);
+	}
+	else if (Card != nullptr && What.StartsWith(TEXT("sobre:")))
+	{
+		TourOver = FCString::Atoi(*What.Mid(6)) - 1;
+	}
+	else if (Card != nullptr && What.StartsWith(TEXT("insistir:")))
+	{
+		const int32 Option = FCString::Atoi(*What.Mid(9)) - 1;
+		if (Card->Options.IsValidIndex(Option) && Card->Options[Option].bInsist)
+		{
+			Press(*Card, Option, true);
+		}
 	}
 	else if (Card != nullptr && Card->Options.IsValidIndex(FCString::Atoi(*What) - 1))
 	{
@@ -334,7 +393,7 @@ void ULethesCardWidget::Select(int64 Key)
 	}
 }
 
-void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel)
+void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel, bool bRightTaken)
 {
 	if (CardBody == nullptr)
 	{
@@ -344,7 +403,14 @@ void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 	LastNow = Now;
 	if (Snapshot != Shown)
 	{
+		const FGalSimSnapshotPtr Before = Shown;
 		Shown = Snapshot;
+		FollowSteps(Before);
+		bDirty = true;
+	}
+	if (bRightTaken != bRightShown)
+	{
+		bRightShown = bRightTaken;
 		bDirty = true;
 	}
 	if (bLeftPanel != bLeftShown)
@@ -362,6 +428,35 @@ void ULethesCardWidget::Refresh(UGalSimSubsystem& InSim, const FGalSimSnapshotPt
 		bDirty = false;
 		Rebuild();
 	}
+	if (TourRest != EGalSimCardSource::None && Shown.IsValid())
+	{
+		const FGalSimCard* Next = Shown->Cards.Cards.FindByPredicate([this](const FGalSimCard& One) { return One.Source == TourRest; });
+		if (Next == nullptr)
+		{
+			TourRest = EGalSimCardSource::None;
+		}
+		else if (Next->Key != TourRestKey)
+		{
+			TourRestKey = Next->Key;
+			Press(*Next, FMath::Max(Next->Options.IndexOfByPredicate([](const FGalSimCardOption& One) { return One.bDefault; }), 0));
+		}
+	}
+	// P1804: the chips are the probe of the option under the cursor; with none, the card's.
+	if (const FGalSimCard* Card = ShownCard())
+	{
+		int32 Over = Card->Options.IsValidIndex(TourOver) && Card->Options[TourOver].Chips.Num() > 0 ? TourOver : -1;
+		for (int32 Index = 0; Index < OptionButtons.Num() && Index < Card->Options.Num(); ++Index)
+		{
+			if (OptionButtons[Index] != nullptr && OptionButtons[Index]->IsHovered() && Card->Options[Index].Chips.Num() > 0)
+			{
+				Over = Index;
+			}
+		}
+		if (Over != ChipsOf)
+		{
+			BuildChips(*Card, Over);
+		}
+	}
 	if (Halo != nullptr && HaloFor != 0)
 	{
 		// It beats: from 1 to 0.45 and back in HaloBeat seconds.
@@ -375,8 +470,14 @@ void ULethesCardWidget::Rebuild()
 	CardBody->ClearChildren();
 	QueueBox->ClearChildren();
 	Halo = nullptr;
+	ChipRow = nullptr;
+	OptionButtons.Reset();
 	const FGalSimCard* Card = ShownCard();
-	if (Card == nullptr)
+	if (Card != nullptr && bRightShown)
+	{
+		CardPanel->SetVisibility(ESlateVisibility::Collapsed); // a sheet is open in its place: the card waits
+	}
+	else if (Card == nullptr)
 	{
 		Selected = 0;
 		WhyOpenFor = 0;
@@ -394,6 +495,38 @@ void ULethesCardWidget::Rebuild()
 		CardPanel->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
 	}
 	BuildTodo();
+}
+
+void ULethesCardWidget::BuildChips(const FGalSimCard& Card, int32 Option)
+{
+	ChipsOf = Option;
+	if (ChipRow == nullptr)
+	{
+		return;
+	}
+	UWidgetTree& Tree = *WidgetTree;
+	ChipRow->ClearChildren();
+	// Whose probe it is: the verb of its button (the text says «para 2):»).
+	const int32 Whose = Option >= 0 ? Option : Card.Options.IndexOfByPredicate([](const FGalSimCardOption& One) { return One.bPossible && One.Chips.Num() > 0; });
+	if (Card.Options.IsValidIndex(Whose))
+	{
+		AddV(*ChipRow, LethesUi::Text(Tree, SmallCaps(Card.Options[Whose].Verb), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 120), 4.0f);
+	}
+	UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	const int32 Count = Option >= 0 ? Card.Options[Option].Chips.Num() : Card.Chips.Num();
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		UBorder* One = Tree.ConstructWidget<UBorder>(UBorder::StaticClass());
+		One->SetBrush(LethesUi::Brush(TEXT("ficha_icono_normal")));
+		One->SetPadding(FMargin(9.0f, 4.0f, 12.0f, 4.0f));
+		UHorizontalBox* Inside = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+		// The probe has the same chips for every option: the icon is the card's at the same place.
+		AddH(*Inside, LethesUi::Icon(Tree, LethesCardLayout::ChipIcon(Card.Chips.IsValidIndex(Index) ? Card.Chips[Index].Icon : 0), 18.0f, TEXT("ocre")), 6.0f);
+		AddH(*Inside, LethesUi::Text(Tree, Option >= 0 ? Card.Options[Option].Chips[Index] : Card.Chips[Index].Text, EFont::Body, 14.5f, TEXT("texto"), false));
+		One->SetContent(Inside);
+		AddH(*Row, One, 8.0f);
+	}
+	AddV(*ChipRow, Row);
 }
 
 void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
@@ -428,19 +561,9 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 	// 4. The chips.
 	if (Card.Chips.Num() > 0)
 	{
-		UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-		for (const FGalSimCardChip& Chip : Card.Chips)
-		{
-			UBorder* One = Tree.ConstructWidget<UBorder>(UBorder::StaticClass());
-			One->SetBrush(LethesUi::Brush(TEXT("ficha_icono_normal")));
-			One->SetPadding(FMargin(9.0f, 4.0f, 12.0f, 4.0f));
-			UHorizontalBox* Inside = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
-			AddH(*Inside, LethesUi::Icon(Tree, LethesCardLayout::ChipIcon(Chip.Icon), 18.0f, TEXT("ocre")), 6.0f);
-			AddH(*Inside, LethesUi::Text(Tree, Chip.Text, EFont::Body, 14.5f, TEXT("texto"), false));
-			One->SetContent(Inside);
-			AddH(*Row, One, 8.0f);
-		}
-		AddV(*CardBody, Row, 16.0f);
+		ChipRow = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
+		BuildChips(Card, -1); // Refresh puts the probe of the option under the cursor
+		AddV(*CardBody, ChipRow, 16.0f);
 	}
 	// 5-6. The buttons, all of a width, «lo que harán» under the one that is.
 	{
@@ -449,13 +572,16 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 		UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		UHorizontalBox* Under = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 		bool bAnyDefault = false;
+		bool bAnyInsist = false;
 		for (int32 Index = 0; Index < Card.Options.Num() && Index < 4; ++Index)
 		{
 			const float Gap = Index + 1 < Options ? ButtonGap : 0.0f;
-			AddH(*Row, MakeOption(Card, Index, Width, Options), Gap);
+			AddH(*Row, MakeOption(Card, Index, Width, Options), Gap)->SetVerticalAlignment(VAlign_Fill); // all as tall as the tallest
 			UWidget* Mark = Card.Options[Index].bDefault
 				? static_cast<UWidget*>(LethesUi::Text(Tree, SmallCaps(LethesUi::LabelString(TEXT("lo_que_haran"))), EFont::BodyMedium, 11.5f, TEXT("ocre"), false, 140))
+				: Card.Options[Index].bInsist ? MakeInsist(Card, Index)
 				: static_cast<UWidget*>(Tree.ConstructWidget<USpacer>(USpacer::StaticClass()));
+			bAnyInsist = bAnyInsist || Card.Options[Index].bInsist;
 			bAnyDefault = bAnyDefault || Card.Options[Index].bDefault;
 			UHorizontalBoxSlot* MarkSlot = AddH(*Under, Sized(Tree, Mark, Width), Gap);
 			MarkSlot->SetHorizontalAlignment(HAlign_Center);
@@ -486,9 +612,9 @@ void ULethesCardWidget::BuildCard(const FGalSimCard& Card, int32 Position)
 			Halo = Ring;
 		}
 		AddV(*CardBody, Lit, 0.0f);
-		if (bAnyDefault)
+		if (bAnyDefault || bAnyInsist)
 		{
-			AddV(*CardBody, Sized(Tree, Under, 0.0f, 18.0f), 0.0f);
+			AddV(*CardBody, Sized(Tree, Under, 0.0f, bAnyInsist ? 26.0f : 18.0f), 0.0f);
 		}
 	}
 	// 7. If you do not decide.
@@ -573,7 +699,7 @@ UWidget* ULethesCardWidget::MakeOption(const FGalSimCard& Card, int32 Index, flo
 	}
 	UVerticalBox* Words = Tree.ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	Words->SetVisibility(ESlateVisibility::HitTestInvisible);
-	UTextBlock* Verb = LethesUi::Text(Tree, Option.Verb, EFont::BodyMedium, Count >= 4 ? 16.0f : 17.0f, TEXT("texto"), true);
+	UTextBlock* Verb = LethesUi::Text(Tree, Option.Verb, EFont::BodyMedium, Count >= 3 ? 16.0f : 17.0f, TEXT("texto"), true);
 	// The colours of the pieces (manifest «color_texto», «color_consecuencia»): on, off, «lo que harán».
 	Verb->SetColorAndOpacity(FSlateColor(FLinearColor(Option.bPossible ? VerbOn : VerbOff)));
 	Verb->SetJustification(ETextJustify::Center);
@@ -601,7 +727,33 @@ UWidget* ULethesCardWidget::MakeOption(const FGalSimCard& Card, int32 Index, flo
 	{
 		Button->SetOn(false, Option.WhyNot);
 	}
-	return Sized(Tree, Button, Width, ButtonHeight);
+	OptionButtons.SetNum(FMath::Max(OptionButtons.Num(), Index + 1));
+	OptionButtons[Index] = Button;
+	USizeBox* Size = Sized(Tree, Button, Width);
+	Size->SetMinDesiredHeight(Count >= 4 ? NarrowButtonHeight : ButtonHeight);
+	return Size;
+}
+
+UWidget* ULethesCardWidget::MakeInsist(const FGalSimCard& Card, int32 Index)
+{
+	// P1804: the small link under its button; what insisting brings, on the tooltip.
+	UWidgetTree& Tree = *WidgetTree;
+	FSlateBrush None;
+	None.DrawAs = ESlateBrushDrawType::NoDrawType;
+	const int64 Key = Card.Key;
+	ULethesButton* Link = ULethesButton::MakeWith(Tree, None, LethesUi::Brush(TEXT("porque_encima")), LethesUi::Color(TEXT("ambar")), [this, Key, Index]()
+	{
+		if (const FGalSimCard* Pressed = Shown.IsValid() ? Shown->Cards.Find(Key) : nullptr)
+		{
+			Press(*Pressed, Index, true);
+		}
+	});
+	UTextBlock* Words = LethesUi::Text(Tree, LethesUi::LabelString(TEXT("insistir")), EFont::Body, 13.5f, TEXT("ambar"), false);
+	Words->SetVisibility(ESlateVisibility::HitTestInvisible);
+	Words->SetJustification(ETextJustify::Center);
+	Link->SetContent(Words);
+	Link->SetToolTipText(FText::FromString(Shown->Cards.InsistThen));
+	return Link;
 }
 
 void ULethesCardWidget::BuildQueue(const FGalSimCard& Open)

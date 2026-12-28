@@ -2093,7 +2093,9 @@ void TextGame::report(std::ostream& final_out) {
         show_assembly_menu(out);
     }
     mark(ReportPart::kEve);
+    const auto theft_from = static_cast<std::size_t>(out.tellp());
     show_theft_stop(out);  // W15: the stop of a theft (ADR 0063 §16.2.4)
+    const auto theft_to = static_cast<std::size_t>(out.tellp());
     show_case_stop(out);   // P1441: what is known of a theft
     show_site_card(out);   // P1480: the huts to place (construccion.md §5.8)
     show_raid_stop(out);   // P1532: a party went to their castro
@@ -2102,9 +2104,44 @@ void TextGame::report(std::ostream& final_out) {
     // ADR 0099, second part: in the card view, the eve's houses, norms and menu fold behind
     // «parte» and the cards («porque»), and the queue is printed after the stops of the day.
     if (card_shows_after_report()) {
+        const std::size_t news_from = parts.ends[static_cast<std::size_t>(ReportPart::kAssembly)];
         const std::size_t news_end = parts.ends[static_cast<std::size_t>(ReportPart::kNews)];
         const std::size_t eve = parts.ends[static_cast<std::size_t>(ReportPart::kEve)];
-        final_out << parts.text.substr(0, news_end) << parts.text.substr(eve);
+        // ADR 0099, third part (0098, 65 a): at most 5 short news without asking, the grave first (they are
+        // in block order); a story by its first line; the rest behind «novedades».
+        if (!parts.news.empty()) {
+            constexpr std::size_t kCardNews = 5;
+            final_out << parts.text.substr(0, news_from) << "Novedades:\n";
+            std::size_t shown = 0;
+            for (const NewsLine& n : parts.news) {
+                if (shown < kCardNews) {
+                    // A story (P1607) by its heading; «…»: its steps are in «novedades».
+                    std::string line = n.text.substr(0, n.text.find('\n'));
+                    if (line.size() < n.text.size() && !line.empty() && line.back() == ':') {
+                        line.back() = ' ';
+                        line += "…";
+                    }
+                    final_out << "  - " << line << "\n";
+                }
+                ++shown;
+            }
+            if (shown > kCardNews) {
+                std::string more = card_phrase(card_phrase::kNewsMore);
+                const std::string n = std::to_string(shown - kCardNews);
+                if (const std::size_t at = more.find("{n}"); at != std::string::npos) more.replace(at, 3, n);
+                final_out << "  " << more << "\n";
+            }
+        } else {
+            final_out << parts.text.substr(0, news_end);
+        }
+        // The theft's stop folds behind its cards («porque»), as the eve's menu (T4).
+        std::string tail = parts.text.substr(eve);
+        const std::vector<Card> queue = cards();
+        const bool theft_cards = std::any_of(queue.begin(), queue.end(), [](const Card& c) {
+            return c.source == card_source::kTheft || c.source == card_source::kTheftMet || c.source == card_source::kTheftDrop;
+        });
+        if (theft_cards && theft_from >= eve && theft_to > theft_from && theft_to - eve <= tail.size()) tail.erase(theft_from - eve, theft_to - theft_from);
+        final_out << tail;
         show_card_queue(final_out, false);
     } else {
         final_out << parts.text;

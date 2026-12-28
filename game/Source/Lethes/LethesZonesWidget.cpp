@@ -187,6 +187,57 @@ void ULethesZonesWidget::BuildSheet(const FGalSimSnapshot& Snapshot)
 			AddButton(View.KindNames[Kind], [Order, Command]() { Order(Command); });
 		}
 	}
+	// The mountain (orders 720 and 722): burning asks when, as it cannot be undone; a covered path can be opened.
+	const FString Label = Shown->SiteLabels.IsValidIndex(Site) ? Shown->SiteLabels[Site].ToString() : FString();
+	const auto Has = [this, Site](EGalSimNode Kind, int32 FromStage)
+	{
+		return Shown->Mountain.ContainsByPredicate([Site, Kind, FromStage](const FGalSimMountainNode& One) { return One.Site == Site && One.Kind == Kind && One.Stage >= FromStage; });
+	};
+	if (bBurning)
+	{
+		AddV(*SheetFooter, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("quemar_cuando")), EFont::BodyMedium, 15.0f, TEXT("ocre")), 4.0f);
+		const auto Burn = [this, Order](const TCHAR* Key, const FString& Command)
+		{
+			AddButton(LethesUi::LabelString(Key), [this, Order, Command]() { bBurning = false; Order(Command); });
+		};
+		Burn(TEXT("quemar_buen_dia"), TEXT("quemar ") + Label);
+		Burn(TEXT("quemar_manana"), TEXT("quemar ") + Label + TEXT(" ma\u00F1ana"));
+		Burn(TEXT("no_quemar"), TEXT("no-quemar ") + Label);
+		AddButton(LethesUi::LabelString(TEXT("volver")), [this]() { bBurning = false; });
+		return;
+	}
+	if (Has(EGalSimNode::Patch, 0))
+	{
+		AddButton(LethesUi::LabelString(TEXT("quemar_monte")), [this]() { bBurning = true; });
+	}
+	if (Has(EGalSimNode::Path, 2))
+	{
+		AddButton(LethesUi::LabelString(TEXT("abrir_senda")), [Order, Label]() { Order(TEXT("abrir-senda ") + Label); });
+	}
+	// Asking somebody to go there: the core's card asks whom (ADR 0099, T5.1).
+	bool bAsks = false;
+	for (const FGalSimErrand& Errand : View.Errands)
+	{
+		if (!Errand.Sites.Contains(Site))
+		{
+			continue;
+		}
+		if (!bAsks)
+		{
+			bAsks = true;
+			AddV(*SheetFooter, LethesUi::Text(*WidgetTree, LethesUi::LabelString(TEXT("pedir_aqui")), EFont::BodyMedium, 15.0f, TEXT("ocre")), 4.0f);
+			AddV(*SheetFooter, LethesUi::DaysRow(*WidgetTree, Days, [this](int32 Chosen) { Days = Chosen; }), 4.0f);
+		}
+		const FString Asked = Errand.Command;
+		AddButton(Errand.Name, [this, Order, Asked]()
+		{
+			Order(FString::Printf(TEXT("encargo %s %d"), *Asked, Days));
+			if (Asks)
+			{
+				Asks();
+			}
+		});
+	}
 	for (const FGalSimZone& Zone : View.Zones)
 	{
 		if (Zone.Site != Site || Zone.Id == 0 || !View.KindNames.IsValidIndex(Zone.Kind))
@@ -211,6 +262,7 @@ void ULethesZonesWidget::Refresh(const FGalSimSnapshotPtr& Snapshot, int32 Site,
 	}
 	if (Site != ShownSite)
 	{
+		bBurning = false;
 		Offering = -1;
 	}
 	const bool bNewDay = Snapshot != Shown;
@@ -226,11 +278,13 @@ void ULethesZonesWidget::Refresh(const FGalSimSnapshotPtr& Snapshot, int32 Site,
 			ShownSite = -2;
 		}
 	}
-	if (Site != ShownSite || bChosen != bShownChosen || Offering != ShownOffering)
+	if (Site != ShownSite || bChosen != bShownChosen || Offering != ShownOffering || Days != ShownDays || bBurning != bShownBurning)
 	{
 		ShownSite = Site;
 		bShownChosen = bChosen;
 		ShownOffering = Offering;
+		ShownDays = Days;
+		bShownBurning = bBurning;
 		BuildSheet(*Snapshot);
 	}
 	const APlayerController* Player = GetOwningPlayer();

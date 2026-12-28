@@ -10,10 +10,16 @@
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 #include "InputKeyEventArgs.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "Engine/GameViewportClient.h"
 #include "UnrealClient.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Text/STextBlock.h"
 
 #include "GalSimSubsystem.h"
 #include "GalSimTestActor.h"
@@ -77,6 +83,7 @@ void ALethesHud::BeginPlay()
 	if (ZonesWords != nullptr)
 	{
 		ZonesWords->Send = [this](const FString& Command) { Gestor->RunCommand(Command); };
+		ZonesWords->Asks = [this]() { ZoneSite = -1; };
 		ZonesWords->AddToViewport(9); // under the panels
 		ZonesWords->SetVisibility(ESlateVisibility::Collapsed);
 	}
@@ -138,7 +145,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 			bInfoDecided = true;
 		}
 	}
-	const double Now = FPlatformTime::Seconds();
+	const double Now = FApp::GetCurrentTime(); // of the frame: with -benchmark (a film) it is the film's
 	const bool bLife = Sim->IsLife();
 	if (bLife != bWasLife || Watching.Num() == 0)
 	{
@@ -178,7 +185,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 			{
 				Map->MoveHer(Where, Pawn->GetActorRotation().Yaw);
 			}
-			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen() || Life->IsYouOpen());
+			Pawn->SetCursorFree(bMapOpen || Life->IsWheelOpen() || Life->IsStopOpen() || Life->IsTheftsOpen() || Life->IsYouOpen() || Life->IsTyping());
 			const FString* Name = Snapshot->Life.LookedAt.Find(Pawn->GetLookedAtId());
 			Life->ShowLookedAt(Pawn->GetEmbodiedId() != 0 && !Life->IsWheelOpen(), Name != nullptr ? *Name : FString());
 			LastLed = Pawn->GetEmbodiedId() != 0 ? Pawn->GetEmbodiedId() : LastLed;
@@ -191,10 +198,19 @@ void ALethesHud::Tick(float DeltaSeconds)
 			Pawn->Embody(0); // up again, over where she was
 			Life->Leave();
 		}
+		if (Sim->IsHeld() != bWasHeld)
+		{
+			bWasHeld = Sim->IsHeld();
+			if (bWasHeld)
+			{
+				ZoneSite = -1; // what stops the time is seen: no sheet in its place
+				Gestor->CloseSheet();
+			}
+		}
 		Gestor->Refresh(*Sim, Snapshot, Now);
 		// The cards wait while the old screen of the sites is open (U3b, without cards from the core).
 		Cards->SetVisibility(SiteHouse == 0 ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
-		Cards->Refresh(*Sim, Snapshot, Now, !Gestor->OpenPanel().IsNone());
+		Cards->Refresh(*Sim, Snapshot, Now, !Gestor->OpenPanel().IsNone(), Gestor->HasSheet() || ZoneSite >= 0);
 		TickSites(Snapshot);
 		TickZones(Snapshot);
 	}
@@ -233,6 +249,7 @@ void ALethesHud::Tick(float DeltaSeconds)
 	HandleMouse(Now);
 	HandleKeys();
 	Tour(Now);
+	Film();
 }
 
 void ALethesHud::ToggleMap()
@@ -425,7 +442,7 @@ void ALethesHud::TickSites(const FGalSimSnapshotPtr& Snapshot)
 	// only opens by itself without them.
 	const bool bCardsOfSites = Snapshot->Cards.Cards.ContainsByPredicate([](const FGalSimCard& One)
 	{
-		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse;
+		return One.Source == EGalSimCardSource::Sites || One.Source == EGalSimCardSource::SiteHouse || One.Source == EGalSimCardSource::SiteMove;
 	});
 	if (bCardsOfSites)
 	{
@@ -519,14 +536,15 @@ void ALethesHud::TickZones(const FGalSimSnapshotPtr& Snapshot)
 	{
 		return;
 	}
-	const bool bShow = SiteHouse == 0 && Gestor->OpenPanel() == FName(TEXT("zonas"));
+	ZonesOnGround->Prepare(*Snapshot, FLethesPlaces::Get(GetSim()->GetDataDirectory())); // what site a click is on
+	const bool bShow = SiteHouse == 0 && (Gestor->OpenPanel() == FName(TEXT("zonas")) || ZoneSite >= 0);
 	if (bShow != bZonesShown)
 	{
 		bZonesShown = bShow;
-		ZoneSite = -1;
 		ZonesWords->SetVisibility(bShow ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 		if (!bShow)
 		{
+			ZoneSite = -1;
 			ZonesOnGround->Hide();
 		}
 	}
@@ -557,6 +575,56 @@ void ALethesHud::LookAtZones()
 	}
 }
 
+void ALethesHud::Film()
+{
+	// -LethesVideo: every frame to Saved/Video with the interface on it (primera.ps1 -Video, with a fixed step of time).
+	if (FilmFrame < 0)
+	{
+		FilmFrame = FParse::Param(FCommandLine::Get(), TEXT("LethesVideo")) ? 1 : 0;
+	}
+	if (FilmFrame > 0 && TourStep >= 0)
+	{
+		const FString Name = FString::Printf(TEXT("f_%05d.png"), FilmFrame++);
+		FScreenshotRequest::RequestScreenshot(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Video"), Name), true, false);
+	}
+}
+
+void ALethesHud::Say(const FString& Words)
+{
+	UGameViewportClient* Screen = GetWorld()->GetGameViewport();
+	if (Screen == nullptr)
+	{
+		return;
+	}
+	if (NoteWidget.IsValid())
+	{
+		Screen->RemoveViewportWidgetContent(NoteWidget.ToSharedRef());
+		NoteWidget.Reset();
+	}
+	if (!Words.IsEmpty())
+	{
+		NoteWidget = SNew(SBox)
+			.HAlign(HAlign_Right)
+			.VAlign(VAlign_Bottom)
+			.Padding(FMargin(0.0f, 0.0f, 24.0f, 80.0f))
+			.Visibility(EVisibility::HitTestInvisible)
+			[
+				SNew(SBorder)
+				.BorderImage(FCoreStyle::Get().GetBrush("GenericWhiteBox"))
+				.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.75f))
+				.Padding(FMargin(18.0f, 8.0f))
+				[
+					SNew(STextBlock)
+					.Text(FText::FromString(Words))
+					.Font(LethesUi::Font(LethesUi::EFont::BodyMedium, 18.0f))
+					.ColorAndOpacity(FLinearColor::White)
+					.WrapTextAt(440.0f)
+				]
+			];
+		Screen->AddViewportWidgetContent(NoteWidget.ToSharedRef(), 100);
+	}
+}
+
 void ALethesHud::Tour(double Now)
 {
 	constexpr double FirstSeconds = 15.0;
@@ -575,14 +643,23 @@ void ALethesHud::Tour(double Now)
 	{
 		FString Line;
 		FParse::Value(FCommandLine::Get(), TEXT("LethesRecorrido="), Line);
-		Line.ParseIntoArray(TourSteps, TEXT("+"));
+		if (Line.StartsWith(TEXT("@")))
+		{
+			FFileHelper::LoadFileToStringArray(TourSteps, *Line.Mid(1)); // a step a line, in UTF-8
+			TourSteps.RemoveAll([](const FString& Step) { return Step.TrimStartAndEnd().IsEmpty() || Step.StartsWith(TEXT("#")); });
+			TourSteps.Insert(TEXT("inicio"), 0);
+		}
+		else
+		{
+			Line.ParseIntoArray(TourSteps, TEXT("+"));
+		}
 		TourNextAt = Now + FirstSeconds;
 	}
 	if (TourSteps.Num() == 0)
 	{
 		return;
 	}
-	if (!bTourShot && Now >= TourNextAt - ShotSeconds)
+	if (!bTourShot && FilmFrame <= 0 && Now >= TourNextAt - ShotSeconds)
 	{
 		bTourShot = true;
 		const FString Name = FString::Printf(TEXT("ui_%02d_%s.png"), TourStep + 1, *TourSteps[TourStep].Replace(TEXT(":"), TEXT("_")));
@@ -592,6 +669,11 @@ void ALethesHud::Tour(double Now)
 	{
 		return;
 	}
+	if (bTourWaits && GetSim()->GetSpeedMode() == EGalSimSpeed::UntilWarning)
+	{
+		return; // espera:aviso
+	}
+	bTourWaits = false;
 	++TourStep;
 	TourNextAt = Now + StepSeconds;
 	bTourShot = false;
@@ -603,6 +685,31 @@ void ALethesHud::Tour(double Now)
 		Id = FCString::Atoi(*Rest);
 	}
 	UE_LOG(LogTemp, Display, TEXT("Lethes: recorrido %d, %s"), TourStep + 1, *TourSteps[TourStep]);
+	if (Step == TEXT("espera"))
+	{
+		// espera:12, twelve seconds more; espera:aviso, until «hasta el proximo aviso» stops.
+		bTourWaits = Rest == TEXT("aviso");
+		TourNextAt = Now + (bTourWaits ? 1.0 : FMath::Max(FCString::Atod(*Rest), 0.1));
+		return;
+	}
+	if (Step == TEXT("nota"))
+	{
+		Say(Rest); // nota:words, a caption for a film; nota: takes it away
+		TourNextAt = Now + 0.1;
+		return;
+	}
+	if (Step == TEXT("velocidad"))
+	{
+		// velocidad:0 pause, 1-3, 4 until the next warning
+		GetSim()->SetSpeedMode(static_cast<EGalSimSpeed>(static_cast<int32>(EGalSimSpeed::Paused) + FMath::Clamp(Id, 0, 4)));
+		TourNextAt = Now + 0.1;
+		return;
+	}
+	if (Step == TEXT("salir"))
+	{
+		FPlatformMisc::RequestExit(false);
+		return;
+	}
 	const UGalSimSubsystem* Sim = GetSim();
 	const FGalSimSnapshotPtr Snapshot = Sim->GetSnapshot();
 	if (Step == TEXT("tiempo"))
@@ -726,7 +833,13 @@ void ALethesHud::Tour(double Now)
 		}
 		return;
 	}
-	if (Step == TEXT("persona"))
+	if (Step == TEXT("encargar"))
+	{
+		// encargar:59, her sheet with what can be asked of her.
+		Select(EGalSimSheet::Person, Id);
+		Gestor->AskErrand();
+	}
+	else if (Step == TEXT("persona"))
 	{
 		Select(EGalSimSheet::Person, Id);
 	}
@@ -1121,6 +1234,7 @@ void ALethesHud::Tour(double Now)
 	}
 	else if (Step == TEXT("cerrar"))
 	{
+		ZoneSite = -1;
 		CloseSites(false);
 		Gestor->HideMenu();
 		Gestor->CloseSheet();
@@ -1139,7 +1253,7 @@ void ALethesHud::Select(EGalSimSheet Kind, int32 Id)
 		return;
 	}
 	Gestor->ShowSheet(Kind, Id);
-	Gestor->MarkAsked(FPlatformTime::Seconds());
+	Gestor->MarkAsked(FApp::GetCurrentTime());
 	if (UGalSimSubsystem* Sim = GetSim())
 	{
 		// At once, not on the next frame: the worker publishes the sheet on the same day (U2 criterion 5).
@@ -1458,7 +1572,7 @@ void ALethesHud::HandleMouse(double Now)
 		LastClickAt = Now;
 		LastClickAtPixel = Mouse;
 		LastClickPerson = bHit && Kind == EGalSimSheet::Person ? Id : 0;
-		ZoneSite = !bHit && bZonesShown ? ZoneAt(Mouse) : -1;
+		ZoneSite = !bHit ? ZoneAt(Mouse) : -1; // the ground too, without the panel: what can be done there
 		if (bHit)
 		{
 			Select(Kind, Id);
@@ -1493,8 +1607,26 @@ void ALethesHud::HandleKeys()
 		GoUp();
 		return;
 	}
+	if (!Life->IsTyping() && !Gestor->IsTyping() && (Pressed(EKeys::F6) || Pressed(EKeys::F7)))
+	{
+		Sim->SendCommand(Pressed(EKeys::F6) ? TEXT("guardar") : TEXT("cargar"));
+		return;
+	}
 	if (Sim->IsLife())
 	{
+		if (Life->IsTyping())
+		{
+			if (Pressed(EKeys::Escape))
+			{
+				Life->ToggleTyping();
+			}
+			return; // the line of orders has the keys
+		}
+		if (Pressed(EKeys::Enter) && !bMapOpen)
+		{
+			Life->ToggleTyping();
+			return;
+		}
 		if (Pressed(EKeys::M) || (bMapOpen && Pressed(EKeys::Escape)))
 		{
 			ToggleMap();
@@ -1548,6 +1680,11 @@ void ALethesHud::HandleKeys()
 	if (Gestor->IsTyping())
 	{
 		return; // the command line has the keys
+	}
+	if (Pressed(EKeys::Enter) && SiteHouse == 0)
+	{
+		Gestor->BeginCommand(FString()); // any other order of the text
+		return;
 	}
 	if (Pressed(EKeys::Tab) && SiteHouse == 0)
 	{

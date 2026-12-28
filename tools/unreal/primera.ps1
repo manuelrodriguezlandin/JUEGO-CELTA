@@ -32,6 +32,9 @@
 # anywhere tiempo:2 (0 dry, 1 orballo, 2 rain, -1 the core's) and gestos:0 or gestos:7 (people in a row at each gesture).
 # cara:3 stands the fourth grown person before the camera, close (cara:3:270, seen from the right).
 # dia:300 shows the trees as on that day of the year (dia:0, the day of the game).
+# -Recorrido "@C:\...\guion.txt" reads the steps from a file (one a line, UTF-8); also espera:12, espera:aviso,
+# velocidad:0..4, nota:<words> (a caption) and salir. -Video 12: a film of the tour, every frame with a fixed step of
+# 1/12 s to game\Saved\Video\f_00001.png (tools/unreal/video.py makes the MP4).
 # -Semilla <n>: another game (default 42).
 # -Pruebas: the commands of galsim_texto --pruebas in -Recorrido (orden:robo-forzado_Veroblius).
 # -SinCifras: no frame figures on the pictures (and no measure).
@@ -77,6 +80,7 @@ param(
     [double[]]$Mirar = @(0, 0),
     [int]$CapturaCada = 0,
     [string]$Recorrido = "",
+    [int]$Video = 0,
     [switch]$SinVentana,
     [switch]$SinParar,
     [switch]$Parar,
@@ -273,6 +277,7 @@ function Invoke-Juego {
     }
     if ($CapturaCada -gt 0) { $Arguments += ("-LethesCapturaCada=" + $CapturaCada) }
     if ($Recorrido -ne "") { $Arguments += ("-LethesRecorrido=" + $Recorrido) }
+    if ($Video -gt 0) { $Arguments += @("-LethesVideo", "-benchmark", ("-FPS=" + $Video)) }
     if ($SinVentana) { $Arguments += "-RenderOffscreen" }
     if ($Vida) { $Arguments += "-LethesVida" }
     if ($Pruebas) { $Arguments += "-LethesPruebas" }

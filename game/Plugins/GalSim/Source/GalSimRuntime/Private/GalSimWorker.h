@@ -40,7 +40,7 @@ public:
 	void QueueCommand(const FString& Command);
 	// Game thread: option Option (0-based) of the card Key (ADR 0099), run on the worker by galsim_game_choose (the
 	// core's own command for that button, through galsim_game_execute); answered in the next snapshot like a command.
-	void QueueChoice(int64 Key, int32 Option);
+	void QueueChoice(int64 Key, int32 Option, bool bInsist);
 	// Game thread: the sheets and panels every snapshot carries from now on (U2-U3); a change publishes a
 	// snapshot of the same day at once, so that a click opens its sheet within a frame or two of the worker.
 	void WatchSheets(const TArray<FGalSimSheetKey>& Keys);
@@ -80,11 +80,17 @@ private:
 	void PublishTexts(FGalSimSnapshot& Snapshot);
 	void PublishCommon(FGalSimSnapshot& Snapshot);
 	void RunCommands();
+	FString SaveFile() const;
+	FString SaveGame() const; // what to tell the player
+	FString LoadGame();
+	int32 GamesLoaded = 0; // worker thread only
 	void PublishSheets(FGalSimSnapshot& Snapshot);
 	void PublishLarder(FGalSimSnapshot& Snapshot);
 	void PublishSites(FGalSimSnapshot& Snapshot);
 	void PublishZones(FGalSimSnapshot& Snapshot);
 	FString ZoneText(uint32 What, uint32 Index);
+	FString ErrandText(uint32 What, uint32 Errand, uint32 Person);
+	void ReadErrands();
 	void PublishThefts(FGalSimSnapshot& Snapshot);
 	void PublishCards(FGalSimSnapshot& Snapshot);
 	FString CardText(uint64 Key, uint32 What, uint32 Index);
@@ -133,6 +139,7 @@ private:
 		bool bCard = false;
 		int64 Key = 0;
 		int32 Option = 0;
+		bool bInsist = false; // P1804
 	};
 	TArray<FQueued> Commands;       // waiting for the worker
 	TArray<FGalSimSheetKey> Watched; // the sheets every snapshot carries
@@ -146,6 +153,8 @@ private:
 	TArray<FString> PlaceNames;
 	TArray<FName> PlaceIds;
 	TArray<FGalSimProposal> Catalogue; // worker thread only: read once
+	TArray<uint32> ErrandCodes;        // worker thread only: read once, like Errands
+	TArray<FGalSimErrand> Errands;
 	FGalSimSnapshotPtr Latest;
 	FString ErrorMessage;
 	FString StopReason; // guarded by Mutex

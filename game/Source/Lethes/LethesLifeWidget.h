@@ -13,6 +13,8 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 
+#include "Types/SlateEnums.h"
+
 #include "GalSimTypes.h"
 #include "LethesUi.h"
 
@@ -22,6 +24,7 @@ class ALethesHud;
 class UCanvasPanel;
 class UImage;
 class UTextBlock;
+class UEditableTextBox;
 class UVerticalBox;
 class UWidget;
 class UGalSimSubsystem;
@@ -39,6 +42,10 @@ public:
 
 	// Q: the wheel opens or closes (menus.md 20.7).
 	void ToggleWheel();
+
+	// Enter: the line for any other order of the text (rutina, pedir, mesa...).
+	void ToggleTyping();
+	bool IsTyping() const { return bTyping; }
 
 	TFunction<void()> OpenMap; // "Ir a..." of the wheel (ALethesHud)
 
@@ -79,6 +86,15 @@ protected:
 	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 private:
+	UFUNCTION()
+	void OnCommandCommitted(const FText& Text, ETextCommit::Type How);
+
+	UPROPERTY()
+	TObjectPtr<UEditableTextBox> CommandBox;
+	UPROPERTY()
+	TObjectPtr<UWidget> CommandPanel;
+	bool bTyping = false;
+
 	void Send(const FString& Command);
 	void Rebuild(const FGalSimSnapshot& Snapshot);
 	void AddThefts(const FGalSimSnapshot& Snapshot);

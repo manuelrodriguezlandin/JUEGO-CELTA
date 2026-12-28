@@ -1,5 +1,5 @@
 P1620, P1622 (ADR 0063 §21.37): causa antes que efecto en la historia; las curas, fuera. Semilla 1 desde los datos de P1632–P1637 (antes la 5).
-opciones: --seed 1 --sin-bodas
+opciones: --seed 1 --sin-bodas --sin-tarjetas
 +   - Lo de la vaca de la casa de Mearus, robada el 25 de enero:
 +     4 de marzo de 299 a. C.: Los de la casa de Mearus y sus parientes fueron a por ella y la trajeron. Los de abajo no lo olvidarán.
 +     Mearus volvió con un golpe; unos días rendirá menos.

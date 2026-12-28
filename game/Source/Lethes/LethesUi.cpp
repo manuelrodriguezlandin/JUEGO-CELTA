@@ -6,6 +6,7 @@
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/EditableTextBox.h"
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
@@ -689,7 +690,8 @@ namespace LethesUi
 	{
 		const FString Trimmed = Line.TrimStart();
 		const FString Quote = Ch(0x00AB);
-		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> "));
+		return Trimmed.StartsWith(FString(TEXT("Escribe ")) + Quote) || Trimmed.StartsWith(FString(TEXT("(o ")) + Quote) || Trimmed.StartsWith(TEXT("> ")) ||
+			Trimmed.Contains(Quote + TEXT("seguir") + Ch(0x00BB)); // «No hay nada que decidir ahora: «seguir» o «dia» siguen.»
 	}
 
 	bool TheftChoices(const FString& Line, FString& OutQuestion, TArray<FTheftChoice>& OutChoices, FString& OutNote)
@@ -1283,7 +1285,36 @@ namespace LethesUi
 		return Size;
 	}
 
-	UWidget* Band(UWidgetTree& Tree)
+	UWidget* DaysRow(UWidgetTree& Tree, int32 Chosen, TFunction<void(int32)> Choose)
+{
+	UHorizontalBox* Row = Tree.ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
+	for (const TPair<int32, FString>& Entry : TArray<TPair<int32, FString>>{{1, LabelString(TEXT("dias_1"))}, {3, LabelString(TEXT("dias_3"))}, {7, LabelString(TEXT("dias_7"))}})
+	{
+		const int32 Days = Entry.Key;
+		ULethesButton* Button = ULethesButton::Make(Tree, Days == Chosen ? TEXT("boton_cinta_principal") : TEXT("boton_cinta"), [Choose, Days]() { Choose(Days); });
+		Button->SetLabel(Tree, Entry.Value, nullptr, 13.0f);
+		AddH(*Row, Button, 6.0f);
+	}
+	return Row;
+}
+
+UEditableTextBox* CommandInput(UWidgetTree& Tree)
+{
+	UEditableTextBox* Box = Tree.ConstructWidget<UEditableTextBox>(UEditableTextBox::StaticClass());
+	// The dark glass of the panels with the light words of the kit (the engine's box is white with a huge hint).
+	FEditableTextBoxStyle BoxStyle = Box->GetWidgetStyle();
+	const FSlateBrush Glass = Brush(TEXT("cristal_simple"));
+	BoxStyle.SetBackgroundImageNormal(Glass).SetBackgroundImageHovered(Glass).SetBackgroundImageFocused(Glass).SetBackgroundImageReadOnly(Glass);
+	BoxStyle.SetFont(Font(EFont::Body, 15.0f));
+	BoxStyle.SetForegroundColor(Color(TEXT("texto")));
+	BoxStyle.SetFocusedForegroundColor(Color(TEXT("texto")));
+	BoxStyle.SetPadding(FMargin(10.0f, 6.0f));
+	Box->SetWidgetStyle(BoxStyle);
+	Box->SetHintText(Label(TEXT("orden_libre")));
+	return Box;
+}
+
+UWidget* Band(UWidgetTree& Tree)
 	{
 		UImage* Image = Tree.ConstructWidget<UImage>(UImage::StaticClass());
 		Image->SetBrush(Brush(TEXT("sogueado_crema"), Color(TEXT("texto_apagado"))));

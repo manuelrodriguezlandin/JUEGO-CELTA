@@ -24,6 +24,8 @@ public:
 	ALethesZones();
 
 	// Paints the zones of the day (again only when they change), or takes the paint away.
+	// The site of each cell of the ground, without painting anything yet (SiteAt).
+	void Prepare(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
 	void Show(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places);
 	void Hide();
 

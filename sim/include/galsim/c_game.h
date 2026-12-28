@@ -644,6 +644,21 @@ uint32_t galsim_game_zone_kinds(const galsim_game* game, uint32_t site);
 size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t index, char* out, size_t capacity);
 
 /*
+ * The errands that can be asked (order 710), for a click on a person or on a site:
+ * each one is a code, errand | place << 8. The words, the command and the "no"
+ * already known are the text's; asking is the text's command «encargo <person>
+ * <command words> <days>», or «encargo <command words> <days>», which opens the
+ * card «¿A quién se lo pides?» (GALSIM_CARD_SOURCE_ERRAND_ASK). El comun only.
+ */
+#define GALSIM_ERRAND_ANYWHERE 0xFFFFFFFFu
+/* The errands of a site (or of every place, GALSIM_ERRAND_ANYWHERE): how many, writes up to `capacity`. */
+uint32_t galsim_game_errands(const galsim_game* game, uint32_t site, uint32_t* out, uint32_t capacity);
+#define GALSIM_ERRAND_TEXT_NAME 0u    /* «Cazar en el bosque» */
+#define GALSIM_ERRAND_TEXT_COMMAND 1u /* «cazar bosque» */
+#define GALSIM_ERRAND_TEXT_NO 2u      /* what `person` would surely answer («Soy muy joven para eso»); 0 if she may go */
+size_t galsim_game_errand_text(const galsim_game* game, uint32_t what, uint32_t errand, uint32_t person, char* out, size_t capacity);
+
+/*
  * The decision cards (decision 0098, interfaz-decidir.md §4, ADR 0099): what the
  * game asks the player now, one decision a card, in the order of the queue (the
  * first is the open one; at most 3 in sight, the rest «y N más»). A card is a
@@ -670,8 +685,16 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_CARD_SOURCE_FOOD 9u       /* T3.1: a house the food does not reach the harvest (subject: the household id) */
 #define GALSIM_CARD_SOURCE_SEED 10u      /* T3.2: a house without the seed of a crop (subject: house | crop << 21) */
 #define GALSIM_CARD_SOURCE_LIFE_LEND 11u /* T3.3, Una vida: they ask your house for food (subject: who asks) */
+#define GALSIM_CARD_SOURCE_THEFT 12u       /* T4.1: tonight's theft, do you go after them? (subject: the house robbed; in Una vida, the one she leads) */
+#define GALSIM_CARD_SOURCE_THEFT_MET 13u   /* T4.2: if you catch them and they stand (no option is GALSIM_OPTION_DEFAULT, P1814) */
+#define GALSIM_CARD_SOURCE_THEFT_DROP 14u  /* T4.3: if they drop the cattle (GALSIM_CARD_FOLDED inside T4.2, P1815) */
+#define GALSIM_CARD_SOURCE_ERRAND_NO 15u   /* T5.2: the «no» to an errand (subject: the person) */
+#define GALSIM_CARD_SOURCE_FIELD_NO 16u    /* T5.3: the «no» to a field (subject: the zone) */
+#define GALSIM_CARD_SOURCE_ERRAND_ASK 17u  /* T5.1: whom to ask an errand (opened by the command «encargo <qué> <lugar> <días>») */
+#define GALSIM_CARD_SOURCE_ERRAND_LIST 18u /* T5.1, «Otra persona»: the list, in steps */
 #define GALSIM_CARD_STOPS 0x1u  /* the card stops the time (0078) */
 #define GALSIM_CARD_SHOWN 0x2u  /* one of the at most 3 in sight */
+#define GALSIM_CARD_FOLDED 0x4u /* P1815: folded inside the card just before it (one line, unfolded on demand; alone if that card left) */
 /* The icons of the chips (P1808), a closed list: only add. */
 #define GALSIM_ICON_NONE 0u
 #define GALSIM_ICON_FOOD 1u
@@ -688,6 +711,7 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_ICON_TRACK 12u
 #define GALSIM_ICON_SITE 13u
 #define GALSIM_ICON_ASSEMBLY 14u
+#define GALSIM_ICON_ZONE 15u      /* a zone or a field (ic_zona) */
 #define GALSIM_CARD_OPTIONS 4u
 #define GALSIM_CARD_CHIPS 3u
 #define GALSIM_OPTION_DEFAULT 0x1u  /* «lo que harán»: what happens if the player does not decide */
@@ -702,6 +726,11 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
 #define GALSIM_CARD_REASON_NOBODY_SPARE 4u   /* no house has anything above what it needs */
 #define GALSIM_CARD_REASON_NO_RESERVE 5u     /* the other houses have nothing set aside */
 #define GALSIM_CARD_REASON_NOT_NOW 6u        /* the proposal cannot go to this assembly */
+#define GALSIM_CARD_REASON_NOBODY_ELSE 7u    /* nobody else can go, or wants the field */
+#define GALSIM_CARD_REASON_NOT_COMMANDED 8u  /* that «no» is not commanded */
+#define GALSIM_CARD_REASON_FAR 9u            /* they are from far: one does not talk */
+#define GALSIM_CARD_REASON_SURE_NO 10u       /* a «no» already known */
+#define GALSIM_CARD_REASON_TOO_FEW 11u       /* there are not two who can go */
 typedef struct galsim_card_option {
     uint8_t flags;    /* GALSIM_OPTION_... */
     uint8_t reserved;
@@ -713,7 +742,7 @@ typedef struct galsim_card {
     uint8_t source;   /* GALSIM_CARD_SOURCE_... */
     uint8_t type;     /* GALSIM_CARD_CHOOSE... */
     uint8_t flags;    /* GALSIM_CARD_STOPS, GALSIM_CARD_SHOWN */
-    uint8_t options;  /* 2-4 */
+    uint8_t options;  /* 2-4 (1: GALSIM_CARD_KNOW) */
     uint8_t chips;    /* 0-3 */
     uint8_t chip_icon[GALSIM_CARD_CHIPS]; /* GALSIM_ICON_... */
     uint32_t reserved;

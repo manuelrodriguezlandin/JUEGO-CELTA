@@ -49,6 +49,7 @@ public:
 	// The sheet on the right: a person, a house (household id), a work or a house's herd. Sheet NAME_None closes.
 	void ShowSheet(EGalSimSheet Kind, int32 Id);
 	void CloseSheet();
+	void AskErrand() { bAskingErrand = true; bFooterChanged = true; } // the tests (primera.ps1 -Recorrido encargar)
 	bool HasSheet() const { return SheetKind != ESheetShown::None; }
 	int32 SheetPerson() const { return SheetKind == ESheetShown::Person ? SheetId : 0; }
 	// The thefts not known yet, and what to do about them («acusar», «ver-ganado», «preguntar», «dejarlo», «ir-a-por»):
@@ -75,6 +76,7 @@ public:
 	// The short menu of the right button on a person (menus.md 4.2): sheet, follow with the camera, "Llevar" and
 	// "Que se sabe" (off until U4 and the codex). At the cursor.
 	void ShowPersonMenu(int32 PersonId);
+	void ShowGameMenu(); // save and load
 	void HideMenu();
 	bool HasMenu() const;
 
@@ -127,6 +129,7 @@ private:
 	void UpdateWarnings(int32 Today);
 	void TakeAnswers(const FGalSimSnapshot& Snapshot, double Now);
 	void UpdateSheet(const FGalSimSnapshot& Snapshot, double Now);
+	void AddErrands(UWrapBox& Row, const FGalSimSnapshot& Snapshot);
 	void UpdatePanel(const FGalSimSnapshot& Snapshot);
 	const FGalSimSheet* FindSheet(const FGalSimSnapshot& Snapshot, EGalSimSheet Kind, int32 Id) const;
 	void AddLines(UVerticalBox& Box, const TArray<FString>& Lines, int32 From, bool bOnPaper = false);
@@ -228,6 +231,11 @@ private:
 
 	ESheetShown SheetKind = ESheetShown::None;
 	int32 SheetId = 0;
+	static constexpr int32 GameMenu = -1; // MenuPerson when the menu is the game's
+	int32 ShownGame = 0;
+	bool bAskingErrand = false;  // the buttons of the sheet are what to ask her
+	bool bFooterChanged = false; // the same text with other buttons
+	int32 ErrandDays = 3;
 	TArray<FString> SheetShownLines; // what the sheet shows now, to rebuild only on change
 	double AskedAt = -1.0;
 	int32 SheetsMeasured = 0;

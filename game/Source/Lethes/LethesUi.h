@@ -33,6 +33,7 @@ class UImage;
 class UTextBlock;
 class UVerticalBox;
 class UVerticalBoxSlot;
+class UEditableTextBox;
 class UWidget;
 class UWidgetTree;
 
@@ -193,6 +194,12 @@ namespace LethesUi
 		UVerticalBox*& OutBody, UVerticalBox*& OutFooter);
 	// The sogueado band between the parts of a panel (manifest "motivos").
 	UWidget* Band(UWidgetTree& Tree);
+
+	// How many days an errand lasts: 1, 3 or 7, the chosen one lit.
+	UWidget* DaysRow(UWidgetTree& Tree, int32 Chosen, TFunction<void(int32)> Choose);
+
+	// The dark box where an order of the text is typed.
+	UEditableTextBox* CommandInput(UWidgetTree& Tree);
 }
 
 // A button of the kit that calls a C++ function when clicked (UButton's click is a dynamic delegate; this one

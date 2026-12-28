@@ -114,6 +114,7 @@ bool UGalSimSubsystem::Start(int32 Seed, bool bLife)
 	}
 	Accumulator = 0.0;
 	StopsSeen = 0;
+	DaysShown = 0;
 	Worker->WatchSheets(WatchedSheets);
 	Worker->WatchLarder(WatchedLarder);
 	if (SpeedMode == EGalSimSpeed::UntilWarning)
@@ -230,6 +231,8 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 	}
 
 	// The newest day the worker has published.
+	// The days done are read before it: a day finished in between is still on its way for what is shown now.
+	DaysShown = Worker->GetDaysCompleted();
 	FGalSimSnapshotPtr Latest = Worker->GetLatestSnapshot();
 	if (Latest.IsValid() && Latest != Snapshot)
 	{
@@ -269,10 +272,17 @@ void UGalSimSubsystem::Tick(float DeltaTime)
 			StopReason = Worker->GetStopReason();
 			// It stopped for this day (a theft too): the clock does not stop for it again at its night.
 			ReleasedStopDay = Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1;
+			// The clock had no hour in that mode: the day is shown at the moment of its card (a theft, its night), or at dawn.
+			Accumulator = 0.0;
+			HoldCame = -1.0;
 			UpdateHold();
+			if (HoldShare > 0.0)
+			{
+				Accumulator = HoldShare * static_cast<double>(SecondsPerDay);
+				bHeldByCard = !bHoldIsWarning;
+			}
 			SpeedMode = EGalSimSpeed::Paused;
 			bPaused = true;
-			Accumulator = 0.0;
 			UE_LOG(LogGalSim, Log, TEXT("galsim: hasta el proximo aviso, parada el dia %d: %s"),
 				Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1, *StopReason);
 			OnStoppedAtWarning.Broadcast(Snapshot.IsValid() ? Snapshot->Date.DaysElapsed : -1);
@@ -359,6 +369,10 @@ void UGalSimSubsystem::UpdateHold()
 			const double Own = GalSimClock::CardHold(static_cast<int>(Card.Source), CroaShare(), Evening);
 			Hold = Hold < 0.0 ? Own : FMath::Min(Hold, Own);
 			HoldReason = Card.Title;
+			if (Card.Source == EGalSimCardSource::Theft || Card.Source == EGalSimCardSource::TheftMet)
+			{
+				ReleasedStopDay = Day; // decided on its cards, the same theft does not stop the clock again
+			}
 		}
 	}
 	if (Hold < 0.0 && ReleasedStopDay != Day)
@@ -429,7 +443,7 @@ float UGalSimSubsystem::GetDayFraction() const
 	{
 		return 0.0f;
 	}
-	if (DaysPending() > 0)
+	if (Worker != nullptr && Worker->GetDaysRequested() > DaysShown)
 	{
 		// The next day is on its way: the day shown stays at its end (its night), not back at its dawn (sincronia 4.1).
 		return 1.0f;
@@ -641,11 +655,11 @@ FGalSimCardsView UGalSimSubsystem::GetCards() const
 	return Snapshot.IsValid() ? Snapshot->Cards : FGalSimCardsView();
 }
 
-void UGalSimSubsystem::ChooseCard(int64 Key, int32 Option)
+void UGalSimSubsystem::ChooseCard(int64 Key, int32 Option, bool bInsist)
 {
 	if (Worker != nullptr)
 	{
-		Worker->QueueChoice(Key, Option);
+		Worker->QueueChoice(Key, Option, bInsist);
 	}
 }
 

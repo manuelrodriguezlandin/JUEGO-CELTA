@@ -437,6 +437,17 @@ size_t galsim_game_zone_text(const galsim_game* game, uint32_t what, uint32_t in
     return what == GALSIM_ZONE_TEXT_SHEET ? copy_text(game->game->zone_site_sheet(static_cast<std::uint8_t>(index)), out, capacity) : 0;
 }
 
+uint32_t galsim_game_errands(const galsim_game* game, uint32_t site, uint32_t* out, uint32_t capacity) {
+    if (game == nullptr) return 0;
+    const std::vector<std::uint32_t> codes = game->game->errand_codes(site);
+    for (std::size_t i = 0; out != nullptr && i < codes.size() && i < capacity; ++i) out[i] = codes[i];
+    return static_cast<uint32_t>(codes.size());
+}
+
+size_t galsim_game_errand_text(const galsim_game* game, uint32_t what, uint32_t errand, uint32_t person, char* out, size_t capacity) {
+    return game != nullptr ? copy_text(game->game->errand_words(what, errand, person), out, capacity) : 0;
+}
+
 size_t galsim_game_rank_label(uint32_t rank, char* out, size_t capacity) {
     if (rank > GALSIM_RANK_COMMAND) return 0;
     return copy_text(galsim::text::rank_words(static_cast<std::uint8_t>(rank)), out, capacity);
@@ -1039,15 +1050,19 @@ std::string_view without_newline(std::string_view text) {
 uint32_t galsim_game_cards(const galsim_game* game, galsim_card* out, uint32_t capacity) {
     if (game == nullptr) return 0;
     const std::vector<TextGame::Card> cards = game->game->cards();
+    std::size_t in_sight = 0;  // a card folded inside the one before it is not one of the 3 (P1815)
     for (std::size_t i = 0; out != nullptr && i < cards.size() && i < capacity; ++i) {
         const TextGame::Card& c = cards[i];
+        const bool inside = c.folded && i > 0 && cards[i - 1].key == c.parent;
+        const bool shown = inside ? in_sight <= 3 : in_sight < 3;
+        in_sight += inside ? 0U : 1U;
         galsim_card card;
         std::memset(&card, 0, sizeof card);
         card.key = c.key;
         card.subject = c.subject;
         card.source = c.source;
         card.type = c.type;
-        card.flags = static_cast<uint8_t>((c.stops ? GALSIM_CARD_STOPS : 0U) | (i < 3 ? GALSIM_CARD_SHOWN : 0U));
+        card.flags = static_cast<uint8_t>((c.stops ? GALSIM_CARD_STOPS : 0U) | (shown ? GALSIM_CARD_SHOWN : 0U) | (c.folded ? GALSIM_CARD_FOLDED : 0U));
         card.options = static_cast<uint8_t>(std::min<std::size_t>(c.options.size(), GALSIM_CARD_OPTIONS));
         card.chips = static_cast<uint8_t>(std::min<std::size_t>(c.chips.size(), GALSIM_CARD_CHIPS));
         for (std::size_t k = 0; k < card.chips; ++k) card.chip_icon[k] = c.chips[k].icon;

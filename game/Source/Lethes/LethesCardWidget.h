@@ -33,7 +33,7 @@ public:
 
 	// Every frame in El comun (ALethesHud::Tick): rebuilds only when the snapshot or what is open here changes.
 	// bLeftPanel: a panel of the gestor is open on the left, where «Lo que toca» goes (it waits under it).
-	void Refresh(UGalSimSubsystem& Sim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel);
+	void Refresh(UGalSimSubsystem& Sim, const FGalSimSnapshotPtr& Snapshot, double Now, bool bLeftPanel, bool bRightTaken);
 
 	// Shows the card of that source (and subject, if not 0) if it is on the queue; for a proposal without its own card
 	// yet, the card of tomorrow's assembly that opens them. False if there is none (then the old way).
@@ -46,8 +46,8 @@ public:
 	// The cursor is on a card, a tab or «Lo que toca»: not on the ground.
 	bool IsOver() const;
 
-	// A step of primera.ps1 -Recorrido, as if pressed: porque, como, siguiente (the next of the queue), or the
-	// number of a button.
+	// A step of primera.ps1 -Recorrido, as if pressed: porque, como, siguiente (the next of the queue), the number of a
+	// button, insistir:<n> or sobre:<n> (the cursor on it: its probe).
 	void TourStep(const FString& What);
 
 protected:
@@ -56,12 +56,15 @@ protected:
 private:
 	const FGalSimCard* ShownCard() const;
 	void Select(int64 Key);
-	void Press(const FGalSimCard& Card, int32 Index);
+	void Press(const FGalSimCard& Card, int32 Index, bool bInsist = false);
+	void FollowSteps(const FGalSimSnapshotPtr& Before); // a step (P1816) opens where its proposal was, and back
 	void ShowHow(int64 Card); // «Cómo»: opens it with the halo
 	void Rebuild();
 	void BuildCard(const FGalSimCard& Card, int32 Position);
+	void BuildChips(const FGalSimCard& Card, int32 Option); // the card's own (-1) or the probe of an option (P1804)
 	void BuildQueue(const FGalSimCard& Card);
 	void BuildTodo();
+	UWidget* MakeInsist(const FGalSimCard& Card, int32 Index);
 	UWidget* MakeOption(const FGalSimCard& Card, int32 Index, float Width, int32 Count);
 
 	UPROPERTY()
@@ -85,12 +88,23 @@ private:
 	UPROPERTY()
 	TObjectPtr<UWidget> Halo;       // «Cómo»: around the buttons of the card it opened
 
+	UPROPERTY()
+	TObjectPtr<UVerticalBox> ChipRow; // rebuilt alone when the cursor goes to another option
+	UPROPERTY()
+	TArray<TObjectPtr<UWidget>> OptionButtons; // by option, of the open card
+
 	FGalSimSnapshotPtr Shown;
+	int32 ChipsOf = -1;      // the option whose probe the chips show, -1 the card's
+	int32 TourOver = -1;     // sobre:<n>
+	int64 StepFrom = 0;      // the card whose option opened a step: «Volver» comes back to it
 	int64 Selected = 0;      // the card chosen in the tabs; 0 or gone: the first of the queue
 	int64 WhyOpenFor = 0;    // the card whose «¿Por qué?» is open (folded again on another card)
 	int64 HaloFor = 0;       // the card «Cómo» lit, until a button of it is pressed or HaloSeconds pass
 	double HaloSince = -1.0;
 	double LastNow = 0.0;
 	bool bDirty = true;
+	EGalSimCardSource TourRest = EGalSimCardSource::None; // the tests: tarjeta:resto
+	int64 TourRestKey = 0;
 	bool bLeftShown = false;
+	bool bRightShown = false; // a sheet (a person, a hut, a site) has the place of the card
 };

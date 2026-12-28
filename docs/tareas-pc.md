@@ -49,6 +49,43 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, tarde (sesión del portátil): jugar de verdad, y lo que faltaba para poder hacerlo.** Con la rama del estudio hasta `5ba0ba4a` y `claude/tarjetas-robo` (`3127d455`) juntadas aquí, porque traen las tarjetas del robo y de los encargos. **Breogán: `claude/tarjetas-robo` aún no está en main**; si se cambia allí, hay que volver a juntarla.
+- ✅ **Prueba de juego:** `docs/qa/unreal-jugar.md`, intento por intento. **Vídeo:** `docs/capturas/video/partida-portatil.mp4`, con su lámina.
+- ✅ **La escena ya no va un día por delante:** la nube lo hizo a la vez que yo (§3.39) y queda su versión. La mía solo aporta que «hasta el próximo aviso» enseñe el robo ya de noche, y que la noche de un robo sea un anochecer (sin luna no se veía nada).
+- ✅ **Acciones con botón que antes había que escribir:** pedir un encargo desde la persona (en gris, lo que ya se sabe que no hará) o desde el sitio (abre «¿A quién se lo pides?»); un clic en el suelo sin abrir Zonas; prisa, calma, parar o seguir una obra; la postura (pestaña Plan); en Una vida, comer poco, no comer, secarse, aguantar y seguir hasta que acabe (rueda → «otra cosa»).
+- ✅ **Quemar el monte y abrir una senda** desde la ficha del sitio, y **guardar y cargar** (Menú, F6 y F7; `game/Saved/Partidas/`, los mismos bytes que `guardar` del texto). Al cargar, la escena empieza de cero; solo las matas quitadas de un campo no vuelven hasta reabrir el juego.
+- ✅ **§3.39, probado aquí:** compila sin tocar nada; la leña va de 81,9 al alba a 77,7 de noche, las cabañas llevan menos capa por la mañana, y un robo a ×3 para el reloj de noche. Arreglado al juntarlo con las tarjetas del robo: después de decidirlas, el mismo robo volvía a parar el reloj.
+- **Para Antía y Roi:** las tarjetas y los avisos de un robo salen desde el alba de ese día, antes de que ocurra. A ×3 no se nota; a ×1, sí.
+- ✅ **Núcleo:** 251 de 251 pruebas y las 3 lentas.
+- ✅ **Intro abre la línea de órdenes,** también en Una vida, donde antes no había.
+- ✅ **El robo espera:** se hace de noche y el reloj para hasta decidir, a cualquier velocidad.
+- ✅ **La Crónica salía siempre vacía** y las novedades no llegaban a los avisos: la capa buscaba un guion que el núcleo ya no pone.
+- **Interfaz C** (solo se añade): `galsim_game_errands` y `galsim_game_errand_text`; comprobadas en `check_zones`. La tarjeta de un encargo sale también sin la vista de tarjetas del texto (`open_errand_card`).
+- **Provisional, para el director (pregunta 68):** los clics siguen la opción b que recomendáis todos: se pide, y la persona puede decir que no.
+- **Sin probar:** el ratón de verdad sobre lo nuevo, pulsar los botones nuevos de Una vida y escribir en su línea de órdenes (se abre, se cierra y las órdenes contestan).
+- **Para Roi:** la asamblea reunida a la vista (hoy la agenda no la junta) y qué quiere enseñar de noche en un robo.
+- **Para Xoán:** los botones de cinta (`boton_cinta`) quedan muy blancos sobre el cristal oscuro, y en la ficha de un sitio ahora hay hasta siete.
+- **Para grabar otro vídeo:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -Video 12 -SegundosJuego 1500 -Recorrido "@C:\ruta\guion.txt"` y `python tools/unreal/video.py game/Saved/Video docs/capturas/video/nombre.mp4 --fps 12`. No hace falta ffmpeg: usa el Edge de Windows.
+
+**28-12-2026, primera hora de la tarde (sesión del portátil): las tarjetas de la asamblea y de la comida, en Unreal.** Con `main` hasta `f227025e`. Láminas: `docs/capturas/unreal/tarjetas-asamblea-portatil.jpg` y `tarjetas-comida-portatil.jpg` (en la primera, las dos de abajo son de antes del último retoque de la respuesta).
+- ✅ **Núcleo:** compila y pasan 246 de 246 pruebas y las 3 lentas, a solas (21,3 s la de 6 000, tope 25).
+- ✅ **Lo nuevo de las tarjetas (ADR 0099, segunda parte), en la capa de Unreal:**
+  - el resultado probable y cuántos dirían sí o no salen con el nombre de su botón, y cambian al pasar el ratón por otro;
+  - «Insistir» va debajo de cada botón, con lo que trae al pasar por encima;
+  - las propuestas en pasos (a qué vecino, cuánto) abren su tarjeta donde estaba la anterior, y «Volver» regresa a ella;
+  - «No salió la propuesta», con «Imponerla» en gris y su porqué;
+  - la comida que no llega: pedir a otra casa, abrir la reserva o esperar.
+- ✅ **Arreglado al verlas:**
+  - con cuatro botones el texto se salía por debajo: ahora son más altos;
+  - la respuesta de abajo salía en una columna de dos palabras y pisaba el aviso: va encima de él, a lo ancho;
+  - ni la respuesta ni el aviso enseñan ya órdenes para teclear («prestar Camalus Medamus»);
+  - en el «¿Por qué?», cada opción empieza en su línea.
+- En el panel de la asamblea, lo que tiene tarjeta por decidir lleva un solo botón, «Decidir». Sondear, proponer e insistir solo quedan en lo que no la tiene.
+- **Sin hacer, para Roi y Antía:** «Os piden comida» de Una vida (T3.3) no sale como tarjeta: sigue con los botones que ya tenía. Con la vista en primera persona y el ratón mirando, hay que decidir cómo se pulsa.
+- **Para Antía:** (a) el «¿Por qué?» de la comida trae la barra de la despensa hecha con signos (`[####…]`), que en Unreal se corta; (b) «Lo que toca» dice «los de Alluquius no llegan» el mismo día en que la tarjeta es la de Medamus, y esa fila no lleva «Cómo».
+- **Sin probar:** el ratón de verdad sobre los botones (el cambio del sondeo se ha visto con `tarjeta:sobre:3`), y la tarjeta de mover una cabaña empezada (T1.3): no salió en seis formas distintas de elegir los sitios con la semilla 42, y no he visto prueba suya en `test_text_cards.cpp`. **Para Antía:** decir con qué semilla y qué elecciones sale. La de la simiente sí se ha visto (`-Semilla 6 -Recorrido "dias:361"`).
+- **Para verlo:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 58 -Recorrido "inicio+tarjeta:1+tarjeta:1+tarjeta:sobre:3+tarjeta:insistir:3"`; la comida, `-Semilla 5 -Recorrido "dias:403+tarjeta:porque"`. Pasos nuevos: `tarjeta:sobre:<n>` y `tarjeta:insistir:<n>`.
+
 **28-12-2026, mediodía (sesión del portátil): tres cosas que se veían feas, arregladas.** Lámina: `docs/capturas/unreal/robles-sin-hoja-portatil.jpg` (marzo y, abajo a la derecha, agosto).
 - ✅ **Los árboles sin hoja ya no son bolas pardas:** se ven el tronco, las ramas y el suelo entre las copas. Solo una tarjeta de cada mechón enseña sus ramillas, en abanico desde la punta de una rama, y hay el doble de ramas (`arboles_crear.py`; `cabanas.ps1 -Solo Arboles`). Con hoja quedan como estaban.
 - ✅ **La cubierta de brezo ya no sale rayada de través:** la textura se inclinaba al acercarse a la costura de atrás (su coordenada a lo ancho es ángulo por radio). Se corrige en el material (`THATCH_ROUND`, `fab_montar.py`; `cabanas.ps1 -Solo Fab`), sin rehacer las mallas. **Para Xoán:** si se vuelven a generar, lo limpio es que `hut_roof` (`cabanas_juego.py`) escriba esa coordenada solo con el ángulo; UV1.u tiene que seguir siendo el ángulo.
@@ -56,7 +93,6 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - 🟡 **Las canas, sin franjas de cebra** (`HAIR_CODE`, `pelo_poner.py`): gris mezclado y menos blanco. **Para Xoán:** `MH_02` (43 años) parece ahora más canosa de lo que toca; visto solo en ella. El borde del pelo en escalones sigue igual.
 - **Coste:** 22,6 ms de media por fotograma y 24,1 de p95 con la cámara de arranque (antes, 23,1 y 24,7).
 - No cambia el núcleo: no se han repetido sus pruebas. El editor compila y `validar_unreal.py` pasa.
-- **Aviso:** `claude/tarjetas-asamblea` (Antía) aún no está en main; en cuanto lo esté, toca juntarla aquí, recompilar y ver sus tarjetas en Unreal.
 
 **28-12-2026, mañana (sesión del portátil): el orden de Breogán, hecho.** Todo en `claude/pc-portatil`, con main junto (`8582d94d`).
 - ✅ **Núcleo:** 244 de 244 pruebas (todas menos las lentas) en 2 min 57 s. Para compilar más deprisa: `cmake --build --preset unreal -- -m:2 -nr:false -p:UseMultiToolTask=true -p:EnforceProcessCountAcrossBuilds=true -p:MultiProcMaxCount=6` (casi 6 minutos todo; sin ello, las pruebas se compilan de una en una).
@@ -1438,9 +1474,9 @@ Hay que **recompilar las dos bibliotecas del núcleo** (`c_game.h` trae `galsim_
 - **Para Antía y Roi, del texto de las tarjetas:** (a) «Junto al agua» lleva debajo «bueno · llano» en la de Reburrus; (b) «El sitio 7» no le dice nada a quien juega, aunque en el suelo ya se ve su número; (c) quedaría mejor si, con el ratón sobre un botón, se encendiera su sitio en el suelo: la tarjeta tendría que decir el número de sitio de cada botón.
 - **Para probarlo sin nadie:** `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Parar -SegundosJuego 60 -Recorrido "inicio+tarjeta:porque+tarjeta:como+tarjeta:2"`. `-Parar` deja que las tarjetas paren el tiempo también en un recorrido; `tarjeta:porque`, `tarjeta:como`, `tarjeta:siguiente` y `tarjeta:<n.º del botón>` pulsan lo mismo que el ratón.
 
-**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo, de la comida y de los encargos (llegan después), y en Una vida no hay tarjetas.
+**Lo que aún no está** (no es un fallo): las fichas que llevan la cámara a una casa (el núcleo aún no dice cuáles), el aspecto «aviso» de una ficha, las teclas 1–4 para elegir, la tarjeta del robo y la de los encargos (llegan después), y en Una vida no hay tarjetas. Las de la asamblea y la comida, desde el 28-12 por la tarde (§0).
 
-### 3.39 ⏳ Que la escena vaya con su hora: el montón y la cabaña crecen de día, el robo para de noche (`qa/unreal-sincronia.md` §4; Antía, 28-12-2026; rama `claude/unreal-sincronia`)
+### 3.39 ✅ (en el portátil, 28-12) Que la escena vaya con su hora: el montón y la cabaña crecen de día, el robo para de noche (`qa/unreal-sincronia.md` §4; Antía, 28-12-2026; rama `claude/unreal-sincronia`)
 
 **Qué es:** la foto de cada día trae el estado del **final** de ese día, pero el reloj lo juega desde el alba. Antes, la leña y la capa de la cabaña salían al amanecer, antes de que nadie trabajara. Ahora la escena enseña lo que corresponde a cada momento:
 - **la leña y la piedra** crecen a lo largo de las franjas, según la gente que hay en cada una en un sitio con zona de leña o de piedra. La piedra que gastan las obras baja con los que construyen. La leña que baja (la de la noche) baja de noche;

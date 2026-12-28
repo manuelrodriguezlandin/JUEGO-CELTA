@@ -248,7 +248,7 @@ public:
 	// command for that button (the same path as SendCommand); the answer comes in GetAnswers and the queue changes in
 	// the next snapshot. A key no longer on the queue, a grey button or a refused command do nothing and say why.
 	UFUNCTION(BlueprintCallable, Category = "GalSim")
-	void ChooseCard(int64 Key, int32 Option);
+	void ChooseCard(int64 Key, int32 Option, bool bInsist = false);
 
 	// A card of the day shown stops the time (0078, ADR 0099): the clock waits, whatever the speed, until it is
 	// decided. Never in Una vida, nor with -LethesSinParar (primera.ps1 -Recorrido and the measures run alone).
@@ -303,6 +303,7 @@ private:
 	double HoldShare = -1.0;     // where in the day the clock waits (share of the day); below 0, nowhere
 	double HoldCame = -1.0;      // where the clock was when the stops of this day came
 	int32 HoldDay = -1;
+	int64 DaysShown = 0;         // the days the worker had done when the snapshot shown was taken
 	int32 ReleasedStopDay = -1;  // the day whose theft the player went on from
 	FString HoldReason;
 	void UpdateHold();

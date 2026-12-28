@@ -1,0 +1,16 @@
+ADR 0099, tercera parte: el «no» a un encargo, pedir un encargo y la lista de quién podría ir.
+opciones: --seed 42
++ BURNUS DICE QUE NO · el tiempo corre
++ No va a explorar en el monte: «No lo veo». Aún no sabe si fiarse de ti.
++   [prestigio: 30]
++   1) Dejarlo: nadie va; no cuesta nada (lo que harán)
++   2) Pedírselo a Reburrus: la casa que más te escucha
++   3) Mandarlo: 10 de prestigio; su casa te escuchará menos
++ ¿A QUIÉN SE LO PIDES? · el tiempo corre
++ Explorar en el monte, 3 días. Puede decir que no.
++   3) Otra persona: la lista, con los «no» en gris
++   4) No pedirlo: nadie va (lo que harán)
++ ¿A QUIÉN MÁS? · el tiempo corre
++   4) Volver: sin pedírselo a nadie (lo que harán)
++ Mañana te dirá si va (en el parte).
+- (Se corta el tiempo

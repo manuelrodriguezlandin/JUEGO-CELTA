@@ -152,6 +152,14 @@ inline constexpr std::uint8_t kNotPassed = 8;  // T2.20: a proposal of yours tha
 inline constexpr std::uint8_t kFood = 9;       // T3.1: a house the food does not reach the harvest (subject: the house)
 inline constexpr std::uint8_t kSeed = 10;      // T3.2: a house without the seed of a crop (subject: the house | crop << 21)
 inline constexpr std::uint8_t kLifeLend = 11;  // T3.3, Una vida: they ask your house for food (subject: who asks)
+// ADR 0099, third part: the theft of tonight (T4) and the errands (T5).
+inline constexpr std::uint8_t kTheft = 12;      // T4.1: do you go after them? (subject: the house robbed)
+inline constexpr std::uint8_t kTheftMet = 13;   // T4.2: if you catch them and they stand (subject: the house robbed)
+inline constexpr std::uint8_t kTheftDrop = 14;  // T4.3: if they drop the cattle, folded inside T4.2 (P1815)
+inline constexpr std::uint8_t kErrandNo = 15;   // T5.2: the «no» to an errand (subject: the person)
+inline constexpr std::uint8_t kFieldNo = 16;    // T5.3: the «no» to a field (subject: the zone)
+inline constexpr std::uint8_t kErrandAsk = 17;  // T5.1: whom to ask an errand (subject: errand | place << 4 | days << 10)
+inline constexpr std::uint8_t kErrandList = 18; // T5.1, «Otra persona»: the list (the same subject | page << 16)
 }  // namespace card_source
 namespace card_icon {
 inline constexpr std::uint8_t kNone = 0;
@@ -169,6 +177,7 @@ inline constexpr std::uint8_t kDanger = 11;
 inline constexpr std::uint8_t kTrack = 12;
 inline constexpr std::uint8_t kSite = 13;      // a solar for a hut
 inline constexpr std::uint8_t kAssembly = 14;
+inline constexpr std::uint8_t kZone = 15;      // a zone or a field (ic_zona)
 }  // namespace card_icon
 namespace card_reason {
 inline constexpr std::uint8_t kNone = 0;
@@ -178,6 +187,11 @@ inline constexpr std::uint8_t kNoPrestige = 3;     // not enough prestige (to im
 inline constexpr std::uint8_t kNobodySpare = 4;    // no kin house has anything above what it needs
 inline constexpr std::uint8_t kNoReserve = 5;      // the other houses have nothing set aside
 inline constexpr std::uint8_t kNotNow = 6;         // the proposal cannot be taken to this assembly (114, 115)
+inline constexpr std::uint8_t kNobodyElse = 7;     // nobody else can go, or wants the field
+inline constexpr std::uint8_t kNotCommanded = 8;   // that «no» is not commanded (P651)
+inline constexpr std::uint8_t kFar = 9;            // they are from far: one does not talk
+inline constexpr std::uint8_t kSureNo = 10;        // a «no» already known (zones_->foreseen_no)
+inline constexpr std::uint8_t kTooFew = 11;        // there are not two who can go
 }  // namespace card_reason
 
 class TextGame {
@@ -237,6 +251,12 @@ public:
         std::vector<CardOption> options;  // 2–4
         std::string if_not;               // «si no decides», without its label
         std::string why;                  // the long text of today, as it is
+        // P1815: a card folded inside the one before it (T4.3 inside T4.2): one line with its buttons, unfolded on
+        // demand; it does not stop the time again. `parent`: the card it goes in (alone if that one left the queue).
+        bool folded = false;
+        std::uint64_t parent = 0;
+        // P1814: the only card without «lo que harán» (T4.2: the one who leads decides when they see them).
+        bool no_default = false;
     };
     // «Lo que toca» (P1810): ≤ 3 things the castro has pending, of what the core knows.
     struct TodoItem {
@@ -271,6 +291,10 @@ public:
     };
     std::vector<ZoneMark> zone_marks() const;
     std::uint32_t zone_kinds_open(std::uint8_t site) const;
+    // The errands of a site (any other number: of every place), errand | place << 8, and their words
+    // (GALSIM_ERRAND_TEXT_...): the name, the words of the command and the sure «no» of a person.
+    std::vector<std::uint32_t> errand_codes(std::uint32_t site) const;
+    std::string errand_words(std::uint32_t what, std::uint32_t code, PersonId person) const;
     std::string zone_site_sheet(std::uint8_t site) const;
     std::string zone_house_words(PersonId house) const;  // «la casa de Vecius»: whom a field can be offered to
     // The mourning in words (Iria): «por Ambatus» or «por la criatura de Clutamo»; «hasta el 15 de
@@ -869,7 +893,7 @@ private:
     // (`todo`), the open card, the ones waiting and the hint; and each source's cards.
     void show_card_queue(std::ostream& out, bool todo) const;
     void card_command(std::string_view command, std::span<const std::string_view> rest, std::ostream& out);
-    std::string card_phrase(std::uint8_t id) const;
+    std::string card_phrase(std::uint16_t id) const;
     void add_site_cards(std::vector<Card>& out) const;
     void add_goal_card(std::vector<Card>& out) const;
     void add_proposal_cards(std::vector<Card>& out) const;
@@ -892,6 +916,30 @@ private:
     void add_not_passed_cards(std::vector<Card>& out) const;
     void add_food_cards(std::vector<Card>& out) const;
     void add_life_lend_card(std::vector<Card>& out) const;
+    // ADR 0099, third part (cards_theft.cpp): the theft of tonight (T4.1–T4.3; in Una vida, the one she leads)
+    // and the errands (T5.1–T5.3).
+    struct ChaseCardWords {
+        std::string heads;      // «la vaca»
+        std::string house;      // «la casa de Vecius»
+        std::string neighbour;  // «los del otro lado del río», as the castro names them
+        std::uint8_t how = 0;   // theft_code::kHow… of the trail, as the stop says it
+        std::string towards;    // where the trail goes, when it says it
+    };
+    ChaseCardWords chase_card_words(const Chase& c, const ConflictSystem& cs, const World& w) const;
+    static std::uint8_t reach_step(Fixed reach);   // 0 almost sure they catch them … 4 almost sure too late (reach_words)
+    std::uint8_t strength_step(Fixed ratio) const;  // 0 stronger, 1 even, 2 weaker (strength_words)
+    void add_theft_cards(std::vector<Card>& out) const;
+    void add_lead_cards(std::vector<Card>& out) const;
+    void add_chase_cards(std::vector<Card>& out, const Chase& c, const Chase& decided, const World& w, const ConflictSystem& cs,
+                         bool first, bool several, bool you, bool night, const std::string& why) const;
+    void add_errand_cards(std::vector<Card>& out) const;
+    void add_errand_ask_cards(std::vector<Card>& out) const;
+    void show_one_card(const Card& c, const Card* fold, std::ostream& out) const;
+    // T5.1: «encargo <qué> <lugar> <días>» in the card view opens «¿A quién se lo pides?».
+    bool open_errand_card(std::uint8_t errand, std::uint8_t place, std::int64_t days, std::ostream& out);
+    // The person of another house refusal_options offers (kNobody: none).
+    PersonId refusal_other(PersonId id, std::uint8_t errand, std::uint8_t place) const;
+    void show_errand_who(std::uint8_t errand, std::uint8_t place, std::ostream& out) const;
     bool card_shows_after_report() const;
     std::uint64_t card_key(std::uint8_t source, std::uint32_t subject) const noexcept;
     bool card_done(std::uint64_t key) const;
@@ -1395,6 +1443,7 @@ private:
     };
     LeadStop lead_stop() const;
     void show_lead_stop(std::ostream& out);
+    void lead_stop_text(const LeadStop& s, std::ostream& out) const;  // its words (show_lead_stop also marks the night seen)
     // perseguir and encuentro in Una vida.
     void lead_command(const std::string& command, std::span<const std::string_view> words, std::ostream& out);
     // «dias»: tonight's theft in the real world has a party she leads.

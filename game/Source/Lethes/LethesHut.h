@@ -109,4 +109,5 @@ private:
 	int32 WorkId = 0;
 	float DiameterCm = 0.0f;
 	bool bPlaced = false;
+	FVector2D PlacedCm = FVector2D::ZeroVector;
 };

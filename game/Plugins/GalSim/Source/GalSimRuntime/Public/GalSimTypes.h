@@ -1229,6 +1229,10 @@ struct GALSIMRUNTIME_API FGalSimSheet
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FString> Lines;
+
+	// A person: what she would surely answer to each errand of FGalSimZonesView::Errands (empty: she may go).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> ErrandNo;
 };
 
 // Block 5 (Una vida): a card of "Quien eres" ("elegir <n>", n = index + 1).
@@ -1513,6 +1517,23 @@ struct GALSIMRUNTIME_API FGalSimZone
 };
 
 // The zones of El comun with the text's words, to paint and mark them on the ground (in Una vida, only SiteNames).
+// An errand that can be asked (galsim_game_errands): «encargo <person> <Command> <days>» to somebody, or
+// «encargo <Command> <days>» for the card of whom to ask.
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimErrand
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Name; // «Cazar en el bosque»
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString Command; // «cazar bosque»
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<int32> Sites; // the sites of its place
+};
+
 USTRUCT(BlueprintType)
 struct GALSIMRUNTIME_API FGalSimZonesView
 {
@@ -1541,6 +1562,9 @@ struct GALSIMRUNTIME_API FGalSimZonesView
 
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FString> HouseNames;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FGalSimErrand> Errands; // the same every day
 };
 
 // A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
@@ -1649,9 +1673,17 @@ struct GALSIMRUNTIME_API FGalSimCardOption
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bPossible = true;
 
-	// It opens other cards (the huts house by house, the proposals of the assembly).
+	// It opens other cards (the huts house by house, the proposals of the assembly, a step of a proposal).
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bOpens = false;
+
+	// P1804: it can be insisted (UGalSimSubsystem::ChooseCard with bInsist).
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bInsist = false;
+
+	// Its own chips (the probe of this option), shown while the cursor is on it; the card's are those of its first one.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	TArray<FString> Chips;
 
 	// GALSIM_CARD_REASON_... when not possible.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
@@ -1736,6 +1768,10 @@ struct GALSIMRUNTIME_API FGalSimCardsView
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	TArray<FGalSimTodo> Todo;
 
+	// What insisting brings (P1804), as the text says it.
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	FString InsistThen;
+
 	// Some card of the queue stops the time.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
 	bool bStops = false;
@@ -1797,6 +1833,7 @@ struct FGalSimSnapshot
 	TArray<FName> PlaceIds;
 	FGalSimLife Life;                       // block 5: Una vida (People and Date are then the day lived)
 	FGalSimDawn Dawn;                       // the end of the day before: what this day began with (GalSimDayShow.h)
+	int32 GameNumber = 0; // grows when a saved game is loaded: the scene starts again
 	double StepMilliseconds = 0.0; // cost of the day in the core
 	double ReadMilliseconds = 0.0; // cost of building this snapshot
 };

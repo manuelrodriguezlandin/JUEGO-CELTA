@@ -132,16 +132,22 @@ void ALethesZones::Lay(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Pla
 		Sites.Num(), (FPlatformTime::Seconds() - Start) * 1000.0);
 }
 
+void ALethesZones::Prepare(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
+{
+	if (!bLaid && Snapshot.SiteLabels.Num() > 0 && Places.IsLoaded())
+	{
+		Lay(Snapshot, Places);
+		Hide();
+	}
+}
+
 void ALethesZones::Show(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places)
 {
 	using namespace LethesZoneRules;
+	Prepare(Snapshot, Places);
 	if (!bLaid)
 	{
-		if (Snapshot.SiteLabels.Num() == 0 || !Places.IsLoaded())
-		{
-			return;
-		}
-		Lay(Snapshot, Places);
+		return;
 	}
 	if (Veil == nullptr)
 	{
