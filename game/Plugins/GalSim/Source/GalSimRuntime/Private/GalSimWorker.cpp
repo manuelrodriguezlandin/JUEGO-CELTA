@@ -1635,6 +1635,7 @@ void FGalSimWorker::Publish(double StepMilliseconds)
 			Out.AtePercent = State.ate_pct;
 			Out.Cold = State.cold_word <= GALSIM_COLD_FROZEN ? static_cast<EGalSimCold>(State.cold_word) : EGalSimCold::None;
 			Out.ColdDegrees = State.cold;
+			Out.bColdNight = State.cold_night != 0;
 			Out.Wet = State.wet <= GALSIM_WET_SOAKED ? static_cast<EGalSimWet>(State.wet) : EGalSimWet::Dry;
 			Out.Health = State.health <= GALSIM_HEALTH_CONVALESCENT ? static_cast<EGalSimHealth>(State.health) : EGalSimHealth::Well;
 			Out.bInBed = State.in_bed != 0;
@@ -1756,6 +1757,14 @@ void FGalSimWorker::KeepDawn(FGalSimSnapshot& Snapshot)
 	EndOfDay.WoodLoads = Snapshot.Castro.WoodLoads;
 	EndOfDay.StoneLoads = Snapshot.Castro.StoneLoads;
 	EndOfDay.Works = Snapshot.Works;
+	EndOfDay.SleptCold.Reset();
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		if (Person.bColdNight)
+		{
+			EndOfDay.SleptCold.Add(Person.Id);
+		}
+	}
 }
 
 // Block 5: a text of Una vida (galsim_game_life_text), as the text writes it.

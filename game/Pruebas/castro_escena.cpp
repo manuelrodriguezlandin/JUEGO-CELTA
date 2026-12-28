@@ -67,7 +67,7 @@ int main()
 	// The cold.
 	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, false, false) == 1, "encogido tras la noche fría");
 	Check(ColdGesture(Morning, 0.1, 0, true, false, 0, false, true, false) == 0, "en cama, nada");
-	Check(ColdGesture(Morning, 0.5, 0, true, false, 0, false, false, false) == 0, "solo el primer cuarto de la mañana");
+	Check(ColdGesture(Morning, 0.5, 0, true, false, 0, false, false, false) == 0, "solo al empezar la mañana");
 	Check(ColdGesture(Evening, 0.5, 0, false, false, 1, true, false, false) == 1, "la casa sin fuego entero, encogida");
 	Check(ColdGesture(Evening, 0.5, 0, false, true, 0, true, false, false) == 2, "el mojado, las manos al fuego");
 	Check(ColdGesture(Evening, 0.5, 6, false, true, 0, true, false, false) == 0, "en julio, nada");

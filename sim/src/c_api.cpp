@@ -839,6 +839,7 @@ int galsim_world_person_state(const galsim_world* world, uint32_t person, galsim
             result.cold_word = words.cold;
             result.wet = words.wet;
             result.cold = n->cold;
+            result.cold_night = n->cold >= needs.data().params.cold_night ? 1U : 0U;
             result.health = n->health;
             result.ate_pct = n->ate_pct;
         }

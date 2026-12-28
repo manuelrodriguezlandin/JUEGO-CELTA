@@ -109,7 +109,9 @@ static void read_person_blocks(const galsim_world* world, uint32_t id, const gal
     EXPECT(state.tired <= GALSIM_TIRED_EXHAUSTED && state.cold_word <= GALSIM_COLD_FROZEN);
     EXPECT(state.wet <= GALSIM_WET_SOAKED && state.health <= GALSIM_HEALTH_CONVALESCENT);
     EXPECT(state.in_bed <= 1u && state.wounded <= 1u && state.hungry <= 1u && state.ate_pct <= 100u);
-    EXPECT(state.hunger_days >= 0 && state.reserved[0] == 0u && state.reserved[1] == 0u);
+    EXPECT(state.hunger_days >= 0 && state.reserved == 0u);
+    /* A cold night of the news: every night of a cold word is one, and none without cold. */
+    EXPECT(state.cold_night <= 1u && (state.cold_word == GALSIM_COLD_NONE || state.cold_night == 1u) && (state.cold > 0 || state.cold_night == 0u));
     if (state.health == GALSIM_HEALTH_FEVER || state.health == GALSIM_HEALTH_CHEST) EXPECT(state.in_bed == 1u);
     if (state.tired >= GALSIM_TIRED) ++tally->tired_days;
     if (state.cold_word != GALSIM_COLD_NONE) ++tally->cold_days;

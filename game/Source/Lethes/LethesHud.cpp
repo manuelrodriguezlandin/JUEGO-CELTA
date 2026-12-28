@@ -1069,7 +1069,13 @@ void ALethesHud::Tour(double Now)
 		{
 			CameraPawn()->SetTestView(Eye, Look);
 		}
-		UE_LOG(LogTemp, Display, TEXT("Lethes: con carga, persona %d (%s)"), Loaded, *What);
+		int32 AtGesture = 0;
+		for (TActorIterator<ALethesPerson> It(GetWorld()); It && !Gesture.IsEmpty(); ++It)
+		{
+			AtGesture += It->GetGestureName() == Gesture ? 1 : 0;
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: con carga, persona %d (%s); con el gesto, %d; durmieron con frio, %d"), Loaded, *What, AtGesture,
+			Snapshot.IsValid() && Snapshot->Dawn.bValid ? Snapshot->Dawn.SleptCold.Num() : -1);
 	}
 	else if (Step == TEXT("quien"))
 	{

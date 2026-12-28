@@ -312,6 +312,10 @@ struct GALSIMRUNTIME_API FGalSimPerson
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
 	EGalSimCold Cold = EGalSimCold::None;
 
+	// The night that closes the day counts as a cold one (cold_night of galsim_person_state): what the news call «frío».
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
+	bool bColdNight = false;
+
 	// Cold of last night, whole degrees.
 	UPROPERTY(BlueprintReadOnly, Category = "GalSim|Needs")
 	int32 ColdDegrees = 0;
@@ -1920,6 +1924,7 @@ struct FGalSimDawn
 	float WoodLoads = 0.0f;
 	float StoneLoads = 0.0f;
 	TArray<FGalSimWork> Works; // by id, as FGalSimSnapshot::Works
+	TSet<int32> SleptCold;     // who was cold the night this day began with (FGalSimPerson::bColdNight is of the night that closes its day)
 };
 
 // Everything of one simulated day, built on the worker thread and then only read.

@@ -639,7 +639,8 @@ typedef struct galsim_person_state {
     uint8_t sequels;                      /* GALSIM_SEQUEL_... bits: lasting sequels of healed wounds */
     uint8_t ate_pct;                      /* share of the day's food eaten yesterday */
     uint8_t site[2];                      /* site worked in the morning and afternoon; GALSIM_NO_SITE none */
-    uint8_t reserved[2];
+    uint8_t cold_night;                   /* 1: last night counts as a cold night (umbral_noche_fria), what the news call «frío» */
+    uint8_t reserved;
 } galsim_person_state;
 
 /* Returns 1 and fills `out` for a living person; 0 otherwise. */

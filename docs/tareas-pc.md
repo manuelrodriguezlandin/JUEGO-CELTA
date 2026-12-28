@@ -49,6 +49,16 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**28-12-2026, noche, segunda (sesión del portátil): la mañana después de una noche fría ya se ve.** Lámina: `docs/capturas/unreal/frio-manana-portatil.jpg`.
+- ✅ **Las 12 pruebas que fallaban, arregladas:** juntados aquí `claude/castro-semana1` (`91e4c3a3`) y `claude/vigilant-euler-9wrezh` (`a9adbb46`). Pasan las 252 (sin las lentas, que no se han repetido) y el editor compila.
+- ✅ **El encogido no salía nunca, por tres causas:**
+  - Unreal solo sabía de quien pasa «mucho frío» (más de 6 grados de falta) y la Crónica dice «pasan frío» desde 4. Ahora `galsim_person_state` lleva `cold_night` (un byte que estaba reservado; el tamaño no cambia) con la misma regla que la Crónica;
+  - la escena usaba el frío de la noche siguiente, no de la que acaba (`FGalSimDawn::SleptCold`);
+  - el gesto coincidía con el camino al trabajo. Ahora quien pasó frío se queda encogido ante su puerta el primer quinto de la mañana (unos 7 s a ×1), con el manto puesto, y luego sale.
+- **Comprobado:** semilla 42, 31 de diciembre del año 1: las cinco personas que durmieron con frío salen con el gesto. Orden: `primera.ps1 -Portatil -SoloJugar -SinVentana -Pruebas -Recorrido "dias:286+momento:0.0+gesto:3:encogido+salir"`; el registro dice cuántos hay (`con el gesto`, `durmieron con frio`).
+- ❌ **Sin comprobar:** los votos del corro (con `proponer racion b` el día 0, el texto da a Alluquius en contra, pero en la captura nadie está de espaldas; no sé si la toma llegó al momento del voto: mirarlo con el registro); `manos_fuego` y `andar_palo`; si a ×1 los que viven lejos de su tarea llegan a mitad de la mañana tras ese rato en la puerta (línea `Lethes DU3:`).
+- **Provisional, para Roi e Iria:** los 7 segundos ante la puerta y el manto a esa hora.
+
 **28-12-2026, noche (sesión del portátil): lo de dentro del castro ya se ve, y la Crónica nueva.** Juntadas aquí, antes de que estén en main, `claude/castro-semana1` (`9b8a52d0`) y `claude/cronica-unreal` (`061af21d`). Las dos compilan en Unreal a la primera. Lámina: `docs/capturas/unreal/castro-dentro-portatil.jpg` (corro, haz de leña, hogar en invierno, «Ir allí»).
 - 🔴 **Breogán y Antía, antes de integrar en main: 12 de 252 pruebas del núcleo fallan** con `claude/castro-semana1` (esta mañana pasaban todas; son las mismas 12 antes y después de mi único cambio del texto). La velada de asamblea mueve la historia de las partidas:
   - huellas por actualizar a propósito: `test_golden` (279, 287, 296), `test_construction` (214), `test_needs` (175), `test_mourning` (402);

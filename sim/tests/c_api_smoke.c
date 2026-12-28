@@ -207,7 +207,7 @@ int main(void) {
         EXPECT(galsim_world_work_tasks(bare, 1u, NULL, 0u) == 0u);
         EXPECT(galsim_world_work_task_label(bare, 0u, 0u, label, sizeof label) == 0u);
         EXPECT(galsim_world_site_count(bare) == 0u && galsim_world_site_label(bare, 0u, label, sizeof label) == 0u);
-        EXPECT(galsim_world_person_state(bare, 1u, &state) == 0 && state.reserved[0] == 0xABu);
+        EXPECT(galsim_world_person_state(bare, 1u, &state) == 0 && state.reserved == 0xABu);
         EXPECT(galsim_world_person_skills(bare, 1u, levels, 4u) == 0u && levels[0] == 7u);
         EXPECT(galsim_world_skill_label(bare, 0u, label, sizeof label) == 0u);
         EXPECT(galsim_world_theft_cases(bare, NULL, 0u) == 0u); /* no neighbours: no thefts (ADR 0063 §21.22) */

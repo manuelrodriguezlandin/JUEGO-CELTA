@@ -1331,7 +1331,8 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FGalSimSlot* NowSlot = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 		const int32* Fire = FireOf.Find(Person.Household);
 		const bool bAtHome = NowSlot != nullptr && NowSlot->PlaceLabel == Home && NowSlot->ActivityLabel == Rest;
-		const int32 Cold = bNight ? 0 : GalSimCastroShow::ColdGesture(Slot, SlotShare, Snapshot.Date.Month, Person.Cold != EGalSimCold::None,
+		const bool bSleptCold = Snapshot.Dawn.bValid && Snapshot.Dawn.Day == Snapshot.Date.DaysElapsed - 1 && Snapshot.Dawn.SleptCold.Contains(Person.Id);
+		const int32 Cold = bNight ? 0 : GalSimCastroShow::ColdGesture(Slot, SlotShare, Snapshot.Date.Month, bSleptCold,
 			Person.Wet != EGalSimWet::Dry, Fire != nullptr ? *Fire : 0, bAtHome, Person.bInBed, Person.SleepsInWork != 0);
 		if (Cold != 0)
 		{
@@ -1343,6 +1344,18 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const int32* Ring = RingIndex.Find(Person.Id);
 		const FCarry* Carry = Carrying.Find(Person.Id);
 		bool bPlaced = false; // the ring and the door are spots of their own: nobody else is looked for there
+		if (Cold == 1 && Slot == GalSimCastroShow::Morning && !Actor->IsLed())
+		{
+			// On the way to work nobody sees the gesture: she stands huddled at her door first.
+			if (const TOptional<FVector> Door = DoorOf(Person.Household, static_cast<uint32>(Person.Id)))
+			{
+				Target = Door.GetValue();
+				Area = Home;
+				bBench = false;
+				Yaw.Reset();
+				bPlaced = true;
+			}
+		}
 		if (!bHome && Ring != nullptr)
 		{
 			// P1830: in the ring, facing the middle; one head speaks at a time; at the end each head makes its vote.
@@ -1465,7 +1478,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		// the children nearly always barefoot (Iria, indumentaria-y-aspecto.md 2.6; provisional).
 		const bool bWinterHalf = Snapshot.Date.Month <= 2 || Snapshot.Date.Month >= 9;
 		Actor->SetShod(Person.AgeYears < 14 ? (bWinterHalf ? 0.15 : 0.0) : bWinterHalf ? 0.67 : Period == 3 ? 0.33 : 0.1);
-		Actor->SetCloak(Snapshot.Weather.RainOf(Period) != EGalSimRain::Dry || (bCold && bAtRest));
+		Actor->SetCloak(Snapshot.Weather.RainOf(Period) != EGalSimRain::Dry || (bCold && bAtRest) || Cold != 0);
 	}
 	if (bLife)
 	{

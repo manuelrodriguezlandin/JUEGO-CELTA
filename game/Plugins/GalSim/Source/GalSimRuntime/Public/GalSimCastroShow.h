@@ -14,10 +14,10 @@ namespace GalSimCastroShow
 	constexpr int Evening = 2;
 
 	// The beats of a slot that change what people do within it (the scene redraws the people when the beat changes).
-	// Morning: 0 the first quarter (who slept cold goes huddled), 1 the rest. Evening: 0 the meal (first 10 %), 1 going
+	// Morning: 0 its start (who slept cold is huddled at her door before she goes to work), 1 the rest. Evening: 0 the meal (first 10 %), 1 going
 	// (the carriers walk to the other house; the assembly speaks), 2 at the door (the basket is put down), 3 back home,
 	// 4 the votes (the last fifth: each head makes the gesture of its vote). Other phases: -1.
-	constexpr double ColdMorningShare = 0.25;
+	constexpr double ColdMorningShare = 0.2;
 	constexpr double MealShare = 0.1;
 	constexpr double ArriveShare = 0.45;
 	constexpr double BackShare = 0.6;
@@ -119,7 +119,8 @@ namespace GalSimCastroShow
 		return Month <= 2 || Month >= 10;
 	}
 	// What the cold does to someone's gesture: 0 nothing, 1 huddled ("encogido"), 2 hands to the fire ("manos_fuego").
-	//  - the first quarter of the morning after a night of cold, huddled (if not in bed);
+	//  - the start of the morning after a night of cold, huddled at the door of her hut (if not in bed); she goes to
+	//    work after it, with time to be there by the middle of the slot;
 	//  - the evening at home in a cold month, out of a hut (the shelter, a house with no hut yet): the wet and who slept
 	//    cold squat with their hands to the fire; in a house without a whole fire (Hearth 1 poor or 2 none), everybody
 	//    huddles. Inside a hut they stay seated on the bench or the floor facing the hearth (Iria, demo-arte.md 2.15):
