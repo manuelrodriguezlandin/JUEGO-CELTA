@@ -4,6 +4,15 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2027-01-02 · Pausa
+
+- **Qué pasó:** el 28-12 por la noche se acabó el uso semanal (se renovó el 1-I) y se pararon las tres Antías a mitad de trabajo. El 2-I, el director pidió: «pausa el desarrollo del juego».
+- **Qué se hizo:**
+  - lo que quedaba sin guardar de `claude/confianza-prestar` se subió como WIP, y las otras dos ramas ya estaban subidas;
+  - no se empieza nada nuevo;
+  - ESTADO dice dónde quedó cada cosa.
+- **Qué sigue:** nada hasta que el director diga que se retoma.
+
 ## 2026-12-28 (día y noche) · De «no se puede hacer nada» a un plan para que sea un juego
 
 - **Qué se hizo:**
