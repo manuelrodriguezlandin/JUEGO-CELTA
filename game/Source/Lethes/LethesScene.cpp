@@ -477,7 +477,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 		bLit = true;
 		// A theft waits at nightfall, not in the dead of the night: a night with no moon would leave nothing to see.
 		const bool bDusk = bNight && Sim->IsHeld();
-		const float SkyShare = (Snapshot->bAssemblyDay || Snapshot->Handovers.Num() > 0) && Phase == GalSimCastroShow::Evening ? static_cast<float>(GalSimCastroShow::SkyShare(SlotShare)) : SlotShare;
+		const float SkyShare = (Snapshot->bAssemblyDay || Snapshot->Handovers.Num() > 0 || Snapshot->Pleas.Num() > 0) && Phase == GalSimCastroShow::Evening ? static_cast<float>(GalSimCastroShow::SkyShare(SlotShare)) : SlotShare;
 		DayLight->Follow(*Snapshot, bDusk ? 2 : Phase, bDusk ? 0.85f : SkyShare, !Sim->IsLife() && Sim->GetSpeedMode() != EGalSimSpeed::Normal && !bWaits && !Sim->IsHeld(), DeltaSeconds);
 	}
 	else if (DayLight->IsTesting())
@@ -548,7 +548,7 @@ void ALethesScene::Tick(float DeltaSeconds)
 	{
 		SyncPeople(*Snapshot, Slot, bNight, SlotShare, bNewDay, bNewPhase, Places);
 	}
-	if ((bNewSnapshot || bNewPhase) && bShowHerds)
+	if ((bNewSnapshot || bNewPhase || (bCastroBeatChanged && Passing.Num() > 0)) && bShowHerds)
 	{
 		SyncHerds(*Snapshot, Slot, Places, Show);
 	}
@@ -732,6 +732,11 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 			const FVector At = Hut->Get()->GetActorLocation();
 			ALethesPerson::Floors.Add(FVector4(At.X, At.Y, At.Z + Hut->Get()->GetFloorCm(), Hut->Get()->GetDiameterCm() * 0.5));
 		}
+	}
+	for (const FTransform& Old : OldHouses)
+	{
+		const FVector At = Old.GetLocation();
+		ALethesPerson::Floors.Add(FVector4(At.X, At.Y, At.Z, 220.0)); // under the thatch, not on it
 	}
 	// A closed work (a shelter that rotted, a hut given up) goes.
 	TArray<int32> Gone;
@@ -1033,10 +1038,13 @@ FVector ALethesScene::TargetOf(const FGalSimPerson& Person, int32 Slot, bool bHo
 				if (OldHouses.Num() > 0)
 				{
 					// Each family in one of its houses (which one, the core does not say).
-					// Inside at night; by day, at the light of its door (+X of the piece), where the camera can see them.
+					// Inside at night, and in the evening too but in Una vida (where the camera must see them); by day, at the
+					// light of its door (+X of the piece).
 					const FTransform& Old = OldHouses[Person.Household % OldHouses.Num()];
-					const FVector Middle = bHome ? Old.GetLocation() : Old.TransformPosition(FVector(520.0, 0.0, 0.0));
-					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro, Try), bHome ? 0.0 : 60.0, bHome ? 170.0 : 300.0);
+					const UGalSimSubsystem* Sim = GetSim();
+					const bool bIn = bHome || (Slot == GalSimCastroShow::Evening && Sim != nullptr && !Sim->IsLife());
+					const FVector Middle = bIn ? Old.GetLocation() : Old.TransformPosition(FVector(520.0, 0.0, 0.0));
+					return Around(FVector2D(Middle.X, Middle.Y), Middle.Z, SeedOf(Person.Id, AltoDoCastro, Try), bIn ? 0.0 : 60.0, bIn ? 170.0 : 300.0);
 				}
 				const FVector& End = Path->PointsCm.Last();
 				return Around(FVector2D(End.X, End.Y), End.Z, SeedOf(Person.Id, AltoDoCastro, Try), 100.0, 1500.0);
@@ -1152,19 +1160,22 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	static const FName CutsWood(TEXT("cortar_lena"));
 	const bool bEvening = Slot == GalSimCastroShow::Evening && !bNight;
 	const int32 Step = GalSimCastroShow::Beat(bNight ? 3 : Slot, SlotShare);
+	// At the end of the afternoon whoever has a meeting this evening is already on her way (it can be a long one).
+	const bool bComing = !bNight && Step == GalSimCastroShow::ComingBeat;
 	// P1830: the ring of the assembly, the evening of its day: the heads that voted first, in house order, then the rest.
 	TMap<int32, int32> RingIndex;
 	TMap<int32, EGalSimVote> HeadVote;
 	int32 RingHeads = 0;
 	int32 RingCount = 0;
 	FVector RingMiddle = FVector::ZeroVector;
-	if (bEvening && Snapshot.bAssemblyDay)
+	if ((bEvening || bComing) && Snapshot.bAssemblyDay)
 	{
 		RingMiddle = RingGround(Places);
 		TArray<int32> Crowd;
 		for (const FGalSimPerson& Person : Snapshot.People)
 		{
-			if (Person.Slots.IsValidIndex(Slot) && Person.Slots[Slot].ActivityLabel == Gather && Person.Slots[Slot].PlaceLabel == Croa)
+			constexpr int32 Evenings = GalSimCastroShow::Evening;
+			if (Person.Slots.IsValidIndex(Evenings) && Person.Slots[Evenings].ActivityLabel == Gather && Person.Slots[Evenings].PlaceLabel == Croa)
 			{
 				Crowd.Add(Person.Id);
 			}
@@ -1195,18 +1206,88 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 	{
 		int32 DoorHousehold = 0; // the house whose door she goes to
 		bool bHeads = false;
+		bool bAfterMeeting = false; // what a dispute's meeting decided: paid once it is over (ADR 0104)
+		int32 FromHousehold = 0;
 		bool bFetch = false;     // she goes empty and comes back loaded (a loan, the seed lent)
 	};
 	TMap<int32, FCarry> Carrying;
-	if (bEvening && Step >= 1 && Step <= 3)
+	TMap<int32, int32> HouseholdOf;
+	for (const FGalSimPerson& Person : Snapshot.People)
 	{
-		TMap<int32, int32> HouseholdOf;
-		for (const FGalSimPerson& Person : Snapshot.People)
+		HouseholdOf.Add(Person.Id, Person.Household);
+	}
+	// ADR 0104 (P1840): the disputes talked over this evening: who is there (the agenda's, at the house of who mediates, or
+	// in the croa) and where each one stands (GalSimCastroShow::PleaSpot).
+	struct FAtPlea
+	{
+		const FGalSimPleaMeeting* Meeting = nullptr;
+		int32 Part = 0;
+		int32 Index = 0;
+		FTransform Door;
+		FName Area;
+	};
+	TMap<int32, FAtPlea> AtPlea;
+	TSet<int64> PleaHouses; // the pairs of houses that meet
+	const auto PairOf = [](int32 A, int32 B) { return (static_cast<int64>(FMath::Min(A, B)) << 32) | static_cast<int64>(FMath::Max(A, B)); };
+	for (const FGalSimPleaMeeting& Meeting : Snapshot.Pleas)
+	{
+		const int32* House = HouseholdOf.Find(Meeting.HouseMember);
+		const int32* Accused = HouseholdOf.Find(Meeting.AccusedMember);
+		const int32* Host = HouseholdOf.Find(Meeting.Host);
+		if (!(bEvening || bComing) || House == nullptr || Accused == nullptr)
 		{
-			HouseholdOf.Add(Person.Id, Person.Household);
+			continue;
 		}
-		for (const FGalSimHandover& Move : Snapshot.Handovers)
+		FTransform Door(FRotator::ZeroRotator, RingGround(Places) - FVector(GalSimCastroShow::PleaHeadsCm, 0.0, 0.0));
+		FName Ground = Croa;
+		if (Host != nullptr && !ThresholdOf(*Host, Snapshot, Door, &Ground))
 		{
+			continue;
+		}
+		// The herd gets out of their way, for the evening (the next snapshot writes the obstacles again).
+		const FVector Middle = Door.TransformPosition(FVector(GalSimCastroShow::PleaHeadsCm, 0.0, 0.0));
+		if (!ALethesAnimal::Obstacles.ContainsByPredicate([&Middle](const FVector& One) { return FVector2D::Distance(FVector2D(One.X, One.Y), FVector2D(Middle.X, Middle.Y)) < 1.0; }))
+		{
+			ALethesAnimal::Obstacles.Add(FVector(Middle.X, Middle.Y, 400.0));
+		}
+		for (const int32 Part : {GalSimCastroShow::PleaHost, GalSimCastroShow::PleaHouse, GalSimCastroShow::PleaAccused})
+		{
+			TArray<const FGalSimPerson*> There;
+			const int32 Whose = Part == GalSimCastroShow::PleaHouse ? *House : Part == GalSimCastroShow::PleaAccused ? *Accused : 0;
+			const int32 First = Part == GalSimCastroShow::PleaHouse ? Meeting.HouseMember : Part == GalSimCastroShow::PleaAccused ? Meeting.AccusedMember : Meeting.Host;
+			for (const FGalSimPerson& Person : Snapshot.People)
+			{
+				const FGalSimSlot* Now = Person.Slots.IsValidIndex(GalSimCastroShow::Evening) ? &Person.Slots[GalSimCastroShow::Evening] : nullptr;
+				const bool bThere = Now != nullptr && (Host != nullptr ? Now->PlaceLabel == Home && Now->AtHouse == *Host : Now->PlaceLabel == Croa && Now->ActivityLabel == Gather);
+				if (bThere && !AtPlea.Contains(Person.Id) && (Part == GalSimCastroShow::PleaHost ? Person.Id == Meeting.Host : Person.Household == Whose))
+				{
+					There.Add(&Person);
+				}
+			}
+			There.Sort([First](const FGalSimPerson& A, const FGalSimPerson& B)
+			{
+				return (A.Id == First) != (B.Id == First) ? A.Id == First : A.AgeYears != B.AgeYears ? A.AgeYears > B.AgeYears : A.Id < B.Id;
+			});
+			for (int32 Index = 0; Index < There.Num(); ++Index)
+			{
+				AtPlea.Add(There[Index]->Id, {&Meeting, Part, Index, Door, Ground});
+			}
+			if (Step == 1)
+			{
+				UE_LOG(LogTemp, Display, TEXT("Lethes: pleito %d, %s: %d personas, delante %d; resultado %d"), Meeting.Conflict,
+					Part == GalSimCastroShow::PleaHost ? TEXT("quien media") : Part == GalSimCastroShow::PleaHouse ? TEXT("la casa que se queja") : TEXT("la casa senalada"),
+					There.Num(), There.Num() > 0 ? There[0]->Id : 0, static_cast<int32>(Meeting.Result));
+			}
+		}
+		PleaHouses.Add(PairOf(*House, *Accused));
+	}
+	BeastCarrier.Reset();
+	BeastWaits.Reset();
+	if (bEvening && Step >= 1)
+	{
+		for (int32 MoveIndex = 0; MoveIndex < Snapshot.Handovers.Num(); ++MoveIndex)
+		{
+			const FGalSimHandover& Move = Snapshot.Handovers[MoveIndex];
 			const int32* From = HouseholdOf.Find(Move.FromMember);
 			const int32* To = HouseholdOf.Find(Move.ToMember);
 			if (From == nullptr || To == nullptr || *From == *To)
@@ -1215,6 +1296,11 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			}
 			const bool bHeads = Move.Good >= 6 && Move.Good <= 9;
 			const bool bFetch = GalSimCastroShow::FetchedByReceiver(static_cast<int>(Move.Kind));
+			const bool bAfterMeeting = Move.Kind == EGalSimHandover::Compensation && PleaHouses.Contains(PairOf(*From, *To));
+			if (Step == 4 && !bAfterMeeting)
+			{
+				continue; // done by now
+			}
 			const int32 Goes = bFetch ? *To : *From;
 			const int32 Door = bFetch ? *From : *To;
 			int32 Wanted = GalSimCastroShow::Carriers(Move.Amount, bHeads);
@@ -1229,13 +1315,30 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 				const FGalSimSlot* Now = Person.Slots.IsValidIndex(Slot) ? &Person.Slots[Slot] : nullptr;
 				if (Wanted > 0 && Now != nullptr && Now->ActivityLabel == Rest && Now->PlaceLabel == Home)
 				{
-					Carrying.Add(Person.Id, {Door, bHeads, bFetch});
+					Carrying.Add(Person.Id, {Door, bHeads, bAfterMeeting, *From, bFetch});
+					BeastCarrier.Add(MoveIndex, Person.Id);
 					--Wanted;
 				}
 			}
 			if (Wanted == GalSimCastroShow::Carriers(Move.Amount, bHeads) && Eldest != nullptr)
 			{
-				Carrying.Add(Eldest->Id, {Door, bHeads, bFetch});
+				// Everybody of the house is at the meeting: one of those behind, and only then the head.
+				for (const TPair<int32, FAtPlea>& One : AtPlea)
+				{
+					const FGalSimPerson* Behind = One.Value.Index > 0 ? Snapshot.People.FindByPredicate([&One](const FGalSimPerson& Person) { return Person.Id == One.Key; }) : nullptr;
+					if (Behind != nullptr && Behind->Household == Goes && Behind->AgeYears >= 16 && !Carrying.Contains(Behind->Id))
+					{
+						Eldest = Behind;
+						break;
+					}
+				}
+				Carrying.Add(Eldest->Id, {Door, bHeads, bAfterMeeting, *From, bFetch});
+				BeastCarrier.Add(MoveIndex, Eldest->Id);
+				if (const FAtPlea* There = bHeads ? AtPlea.Find(Eldest->Id) : nullptr)
+				{
+					const double Hand = There->Part == GalSimCastroShow::PleaHouse ? -1.0 : 1.0;
+					BeastWaits.Add(MoveIndex, There->Door.TransformPosition(FVector(GalSimCastroShow::PleaHeadsCm, Hand * 480.0, 0.0)));
+				}
 			}
 		}
 	}
@@ -1258,7 +1361,12 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const int32* Hut = HutOf.Find(Household);
 		if (Hut == nullptr)
 		{
-			return TOptional<FVector>();
+			FTransform Old;
+			if (!ThresholdOf(Household, Snapshot, Old))
+			{
+				return TOptional<FVector>();
+			}
+			return Old.TransformPosition(FVector(80.0 + FLethesPlaces::Mix(Seed, 7) % 140, FLethesPlaces::Mix(Seed, 8) % 140 - 70.0, 0.0));
 		}
 		FVector2D Centre;
 		float Diameter = 0.0f;
@@ -1267,6 +1375,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 		const FVector2D Door = Centre + Out * (Diameter * 0.5 + 120.0) + FVector2D(FLethesPlaces::Mix(Seed, 7) % 140, FLethesPlaces::Mix(Seed, 8) % 140) - FVector2D(70.0, 70.0);
 		return FVector(Door.X, Door.Y, At.Z);
 	};
+	const auto AreaOf = [&HutOf](int32 Household) { return HutOf.Contains(Household) ? Home : AltoDoCastro; };
 	if (Step == 1)
 	{
 		for (const TPair<int32, FCarry>& One : Carrying)
@@ -1354,13 +1463,74 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			if (const TOptional<FVector> Door = DoorOf(Person.Household, static_cast<uint32>(Person.Id)))
 			{
 				Target = Door.GetValue();
-				Area = Home;
+				Area = AreaOf(Person.Household);
 				bBench = false;
 				Yaw.Reset();
 				bPlaced = true;
 			}
 		}
-		if (!bHome && Ring != nullptr)
+		const FAtPlea* Plea = AtPlea.Find(Person.Id);
+		const bool bPays = Carry != nullptr && Carry->bAfterMeeting && Step >= GalSimCastroShow::PleaOverBeat; // and no longer at the meeting
+		if (!bHome && bPays)
+		{
+			// ADR 0104 (ES1): what was agreed is paid at once: the beast on its rope, or the full basket, to the other house.
+			if (const TOptional<FVector> Door = DoorOf(Carry->DoorHousehold, static_cast<uint32>(Person.Id)))
+			{
+				Target = Door.GetValue();
+				Area = AreaOf(Carry->DoorHousehold);
+				bBench = false;
+				Gesture = FName(TEXT("estar"));
+				Object = Carry->bHeads ? FString() : FString(TEXT("SM_Cesto_Espalda_Lleno"));
+				Yaw.Reset();
+				bPlaced = true;
+			}
+		}
+		else if (!bHome && Plea != nullptr) // from the start of the evening: they have to come from the fields
+		{
+			// ADR 0104 (P1840): before the door of who mediates, each house on its side, the heads face to face. When it is
+			// over the heads that agreed come near; the house that did not accept goes home, its back to the others.
+			const int32 Result = static_cast<int32>(Plea->Meeting->Result);
+			const bool bOver = bEvening && Step >= GalSimCastroShow::PleaOverBeat;
+			bBench = false;
+			Object.Reset();
+			Area = Plea->Area;
+			bPlaced = true;
+			TOptional<FVector> Leaves;
+			if (bOver && GalSimCastroShow::PleaLeaves(Plea->Part, Result))
+			{
+				Leaves = DoorOf(Person.Household, static_cast<uint32>(Person.Id));
+			}
+			if (Leaves.IsSet())
+			{
+				Target = Leaves.GetValue();
+				Area = AreaOf(Person.Household);
+				Yaw.Reset();
+				Gesture = FName(TEXT("estar"));
+			}
+			else
+			{
+				double Forward = 0.0, Side = 0.0, Turn = 0.0;
+				GalSimCastroShow::PleaSpot(Plea->Part, Plea->Index, bOver && GalSimCastroShow::PleaAgreed(Result), Forward, Side, Turn);
+				Target = Plea->Door.TransformPosition(FVector(Forward, Side, 0.0));
+				Yaw = static_cast<float>(Plea->Door.Rotator().Yaw + Turn);
+				Gesture = Plea->Index == 0 && GalSimCastroShow::PleaSpeaker(Step) == Plea->Part ? FName(TEXT("hablar_manos")) : FName(TEXT("escuchar"));
+			}
+		}
+		else if (!bHome && Carry != nullptr && Carry->bAfterMeeting)
+		{
+			// Who will lead the beast waits by it.
+			if (Carry->bHeads)
+			{
+				Target = PassingFold(Carry->FromHousehold, Snapshot, Places) + FVector(150.0, 0.0, 0.0);
+				Area = AreaOf(Carry->FromHousehold);
+				bBench = false;
+				Gesture = FName(TEXT("estar"));
+				Object.Reset();
+				Yaw = 180.0f;
+				bPlaced = true;
+			}
+		}
+		else if (!bHome && Ring != nullptr)
 		{
 			// P1830: in the ring, facing the middle; one head speaks at a time; at the end each head makes its vote.
 			const bool bHead = *Ring < RingHeads;
@@ -1380,7 +1550,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			else if (Step >= 1)
 			{
 				// Who speaks steps into the ring and goes back to her place (Iria, demo-arte.md 2.15).
-				const bool bSpeaks = bHead && GalSimCastroShow::Speaker(SlotShare, RingHeads) == *Ring;
+				const bool bSpeaks = bEvening && bHead && GalSimCastroShow::Speaker(SlotShare, RingHeads) == *Ring;
 				Gesture = bSpeaks ? FName(TEXT("hablar_manos")) : FName(TEXT("escuchar"));
 				if (bSpeaks)
 				{
@@ -1398,7 +1568,7 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			if (const TOptional<FVector> Door = DoorOf(Carry->DoorHousehold, static_cast<uint32>(Person.Id)))
 			{
 				Target = Door.GetValue();
-				Area = Home;
+				Area = AreaOf(Carry->DoorHousehold);
 				bBench = false;
 				Gesture = Step == 1 ? FName(TEXT("acarrear")) : FName(TEXT("estar"));
 				Object = Step != 1 || Carry->bHeads ? FString() : Carry->bFetch ? FString(TEXT("SM_Cesto_Espalda")) : FString(TEXT("SM_Cesto_Espalda_Lleno"));
@@ -1455,11 +1625,15 @@ void ALethesScene::SyncPeople(const FGalSimSnapshot& Snapshot, int32 Slot, bool 
 			}
 		}
 		Taken.Add(FVector2D(Target.X, Target.Y));
+		Actor->SetAwaited(!bHome && (Plea != nullptr || Ring != nullptr || Carry != nullptr));
 		Actor->SetFacing(Yaw);
 		Actor->SetGesture(AnimationFor(Gesture, bBench));
 		float WalkPace = 0.0f;
 		const FName Way = NowSlot != nullptr && Cold == 0 && !Actor->IsLed() ? FLethesGestures::Get().WalkOf(NowSlot->ActivityLabel, WalkPace) : FName();
 		Actor->SetWalk(Way.IsNone() ? nullptr : AnimationFor(Way), WalkPace);
+		// With a beast on the rope, at its pace.
+		const bool bLeads = Carry != nullptr && Carry->bHeads && GalSimCastroShow::BeastStage(bNight ? 3 : Slot, Step, Carry->bAfterMeeting, bFast) == 1;
+		Actor->WalkCmPerSecond = bLeads ? static_cast<float>(GalSimCastroShow::LeadCmPerSecond) : GetDefault<ALethesPerson>()->WalkCmPerSecond;
 		// x2-x3: whoever goes far is put in her place (P1036); near, she walks.
 		const bool bFar = FVector::Dist2D(Actor->GetActorLocation(), Target) > 3000.0;
 		Actor->GoTo(Target, Area, bUntilWarning || (bLife && (Actor->IsLed() ? bNewPhase || bNewDay || bSent : bFar)), bFast && bFar, Places);
@@ -1547,6 +1721,149 @@ FVector ALethesScene::RingGround(const FLethesPlaces& Places)
 	Clearing = Found;
 	UE_LOG(LogTemp, Display, TEXT("Lethes: el corro de la asamblea a %.0f, %.0f m, con %.1f m libres"), Found.X / 100.0, -Found.Y / 100.0, Best / 100.0);
 	return Found;
+}
+
+bool ALethesScene::ThresholdOf(int32 House, const FGalSimSnapshot& Snapshot, FTransform& Out, FName* OutArea) const
+{
+	if (OutArea != nullptr)
+	{
+		*OutArea = LethesSceneRules::Home;
+	}
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		const TObjectPtr<ALethesHut>* Hut = Person.Household == House && Person.SleepsInWork != 0 ? Huts.Find(Person.SleepsInWork) : nullptr;
+		if (Hut != nullptr && Hut->Get() != nullptr)
+		{
+			const FTransform& Plan = Hut->Get()->GetActorTransform();
+			Out = FTransform(FRotator(0.0, Plan.Rotator().Yaw, 0.0), Plan.TransformPosition(FVector(Hut->Get()->GetDiameterCm() * 0.5 + 60.0, 0.0, 0.0)));
+			return true;
+		}
+	}
+	// Each family in one of the houses of Alto do Castro, the same as at night (TargetOf).
+	if (OldHouses.Num() > 0 && Snapshot.People.ContainsByPredicate([House](const FGalSimPerson& One) { return One.Household == House && One.Housing == EGalSimHousing::OldCastro; }))
+	{
+		const FTransform& Old = OldHouses[House % OldHouses.Num()];
+		Out = FTransform(FRotator(0.0, Old.Rotator().Yaw, 0.0), Old.TransformPosition(FVector(330.0, 0.0, 0.0)));
+		if (OutArea != nullptr)
+		{
+			*OutArea = LethesSceneRules::AltoDoCastro;
+		}
+		return true;
+	}
+	return false;
+}
+
+FVector ALethesScene::PassingFold(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const
+{
+	FTransform Door;
+	FName Ground;
+	if (ThresholdOf(House, Snapshot, Door, &Ground) && Ground == LethesSceneRules::AltoDoCastro)
+	{
+		return Door.TransformPosition(FVector(350.0, 420.0, 0.0));
+	}
+	return FoldOf(House, Snapshot, Places);
+}
+
+bool ALethesScene::MeetingPlace(FVector& OutWhere, double& OutYaw) const
+{
+	if (!Shown.IsValid())
+	{
+		return false;
+	}
+	for (const FGalSimPleaMeeting& Meeting : Shown->Pleas)
+	{
+		const FGalSimPerson* Host = Shown->People.FindByPredicate([&Meeting](const FGalSimPerson& One) { return One.Id == Meeting.Host; });
+		FTransform Door;
+		if (Host != nullptr && ThresholdOf(Host->Household, *Shown, Door))
+		{
+			OutWhere = Door.TransformPosition(FVector(GalSimCastroShow::PleaHeadsCm, 0.0, 0.0));
+			OutYaw = Door.Rotator().Yaw;
+			return true;
+		}
+	}
+	return false;
+}
+
+const ALethesPerson* ALethesScene::LeadsBeast() const
+{
+	for (const TPair<int64, TObjectPtr<ALethesAnimal>>& Pair : Animals)
+	{
+		for (const FPassing& One : Passing)
+		{
+			const TObjectPtr<ALethesPerson>* Who = One.Key == Pair.Key ? People.Find(One.Carrier) : nullptr;
+			if (Who != nullptr && Pair.Value != nullptr && Pair.Value->IsLedBy(Who->Get()))
+			{
+				return Who->Get();
+			}
+		}
+	}
+	return nullptr;
+}
+
+void ALethesScene::PlanBeasts(const FGalSimSnapshot& Snapshot)
+{
+	using namespace LethesSceneRules;
+	const auto HeadsOf = [&Snapshot](int32 House, int32 Species)
+	{
+		const FGalSimHouse* Found = Snapshot.Houses.FindByPredicate([House](const FGalSimHouse& One) { return One.House == House; });
+		return Found != nullptr && Found->Heads.IsValidIndex(Species) ? FMath::RoundToInt(Found->Heads[Species]) : 0;
+	};
+	if (Snapshot.Date.DaysElapsed != PassingDay)
+	{
+		// This morning the core counts yesterday's compensations with their new house: the same animal goes on there.
+		for (const FPassing& One : Passing)
+		{
+			const TObjectPtr<ALethesAnimal>* Beast = Animals.Find(One.Key);
+			const int64 Key = AnimalKey(One.To, One.Species, HeadsOf(One.To, One.Species) - 1);
+			const bool bGone = static_cast<int32>(One.Key & 0xffff) >= HeadsOf(One.From, One.Species);
+			if (!One.bMoved && bGone && Beast != nullptr && Beast->Get() != nullptr && (Key & 0xffff) != 0xffff && !Animals.Contains(Key))
+			{
+				ALethesAnimal* const Same = Beast->Get();
+				Same->GiveTo(One.To);
+				Animals.Remove(One.Key);
+				Animals.Add(Key, Same);
+			}
+		}
+		Passing.Reset();
+		PassingDay = Snapshot.Date.DaysElapsed;
+	}
+	TMap<int32, int32> HouseholdOf;
+	for (const FGalSimPerson& Person : Snapshot.People)
+	{
+		HouseholdOf.Add(Person.Id, Person.Household);
+	}
+	Passing.Reset();
+	TMap<int64, int32> Taken; // beasts of a house and species already passing
+	for (int32 Index = 0; Index < Snapshot.Handovers.Num(); ++Index)
+	{
+		const FGalSimHandover& Move = Snapshot.Handovers[Index];
+		const int32* From = HouseholdOf.Find(Move.FromMember);
+		const int32* To = HouseholdOf.Find(Move.ToMember);
+		if (Move.Good < 6 || Move.Good > 9 || From == nullptr || To == nullptr || *From == *To)
+		{
+			continue;
+		}
+		const int32 Species = Move.Good - 6;
+		const bool bMoved = Move.Kind == EGalSimHandover::Trade;
+		const int32 Holder = bMoved ? *To : *From;
+		const int32 Heads = FMath::Min(HeadsOf(Holder, Species), MaxAnimalsPerHerd);
+		const bool bMeets = !bMoved && Snapshot.Pleas.ContainsByPredicate([&HouseholdOf, From, To](const FGalSimPleaMeeting& One)
+		{
+			const int32* A = HouseholdOf.Find(One.HouseMember);
+			const int32* B = HouseholdOf.Find(One.AccusedMember);
+			return A != nullptr && B != nullptr && ((*A == *From && *B == *To) || (*A == *To && *B == *From));
+		});
+		const int32* Carrier = BeastCarrier.Find(Index);
+		int32& Used = Taken.FindOrAdd(AnimalKey(Holder, Species, 0));
+		for (int32 One = 0; One < Move.Amount && Used < Heads; ++One, ++Used)
+		{
+			FPassing& Made = Passing.Add_GetRef({AnimalKey(Holder, Species, Heads - 1 - Used), *From, *To, Species, Carrier != nullptr ? *Carrier : 0, bMeets, bMoved});
+			if (const FVector* Waits = BeastWaits.Find(Index))
+			{
+				Made.Waits = *Waits;
+			}
+		}
+	}
 }
 
 FVector ALethesScene::FoldOf(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const
@@ -1642,6 +1959,7 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 {
 	using namespace LethesSceneRules;
 	const bool bEvening = Slot == 2;
+	PlanBeasts(Snapshot);
 	TSet<int64> Seen;
 	for (const FGalSimHouse& House : Snapshot.Houses)
 	{
@@ -1709,6 +2027,28 @@ void ALethesScene::SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const 
 					bJump = true;
 				}
 				// A herd that moved far (to another pasture) is put there; near, the animals walk.
+				// One that passes to another house today stays by its fold until it is led there on a rope (P1832, ES1).
+				const FPassing* Pass = Passing.FindByPredicate([Key](const FPassing& One) { return One.Key == Key; });
+				if (Pass != nullptr)
+				{
+					const bool bNight = ShownPhase == GalSimClock::Night;
+					const int32 Stage = GalSimCastroShow::BeastStage(bNight ? 3 : Slot, ShownCastroBeat, Pass->bAfterMeeting, FastForward());
+					const TObjectPtr<ALethesPerson>* Who = Stage == 1 ? People.Find(Pass->Carrier) : nullptr;
+					ALethesPerson* const Leads = Who != nullptr ? Who->Get() : nullptr;
+					if (Leads != nullptr && !Animal->IsLedBy(Leads))
+					{
+						UE_LOG(LogTemp, Display, TEXT("Lethes: de la cuerda, la persona %d lleva una res (%d) de la casa %d a la %d"), Pass->Carrier, Species, Pass->From, Pass->To);
+					}
+					const bool bWaits = Stage != 2 && Pass->Waits.IsSet();
+					const FVector Fold = bWaits ? Pass->Waits.GetValue() : PassingFold(Stage == 0 || (Stage == 1 && Leads == nullptr) ? Pass->From : Pass->To, Snapshot, Places);
+					double Unused = 0.0;
+					bJump = bJump || (bWaits && Leads == nullptr && FVector::Dist2D(Animal->GetActorLocation(), Fold) > 800.0 &&
+						!ALethesPerson::InView(Animal->GetActorLocation(), Unused) && !ALethesPerson::InView(Fold, Unused));
+					Animal->SetHerd(Fold, Stage == 2 ? 300.0 : 60.0, Stage == 2, bJump || (Leads == nullptr && (FastForward() || FVector::Dist2D(Animal->GetActorLocation(), Fold) > 5000.0)));
+					Animal->Lead(Leads);
+					continue;
+				}
+				Animal->Lead(nullptr);
 				bJump = bJump || FastForward() || FVector::Dist2D(Animal->GetActorLocation(), Centre) > 5000.0;
 				Animal->SetHerd(Centre, Radius, bEvening, bJump);
 			}

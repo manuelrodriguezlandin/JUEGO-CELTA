@@ -309,6 +309,15 @@ static void read_blocks(const galsim_world* world, blocks_tally* tally) {
             EXPECT(moves[i].kind >= GALSIM_HANDOVER_LOAN && moves[i].kind <= GALSIM_HANDOVER_SEED && moves[i].amount > 0u);
             EXPECT(moves[i].reserved[0] == 0u && moves[i].reserved[1] == 0u);
         }
+        {
+            /* ADR 0104: nobody mediates in this sequence, and what there is names both houses. */
+            galsim_plea_meeting pleas[GALSIM_FE_MAX_PLEAS];
+            const uint32_t plea_count = galsim_fe_read_pleas(world, pleas);
+            for (i = 0u; i < plea_count; ++i) {
+                EXPECT(pleas[i].conflict != 0u && pleas[i].house != 0u && pleas[i].accused != 0u);
+                EXPECT(pleas[i].result <= GALSIM_PLEA_REFUSED_B);
+            }
+        }
         if (galsim_fe_read_assembly(world, votes, &head_count) != 0) {
             for (i = 0u; i < head_count; ++i) {
                 uint32_t k;

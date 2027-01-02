@@ -208,6 +208,11 @@ FTransform ALethesPerson::PalmGrip() const
 	return FTransform(FRotationMatrix::MakeFromXZ(ToIndex, -OutOfPalm).ToQuat(), At(Middle) * 0.85 + OutOfPalm * (PalmCm + HandleCm));
 }
 
+FVector ALethesPerson::HandAt() const
+{
+	return Mesh->GetSocketLocation(LethesToolRules::Hand);
+}
+
 void ALethesPerson::PlaceTool()
 {
 	using namespace LethesToolRules;
@@ -559,7 +564,8 @@ void ALethesPerson::Shorten(double KeepCm)
 	}
 	double Distance = 0.0;
 	const bool bSeen = SeenNow(Distance);
-	if (bSeen && Distance <= NearCm)
+	const double Near = bAwaited ? AwaitedNearCm : NearCm;
+	if (bSeen && Distance <= Near)
 	{
 		// Near the camera never: she goes on, late (P1319).
 		Stats.LateNear += bCountedLate ? 0 : 1;
@@ -571,7 +577,7 @@ void ALethesPerson::Shorten(double KeepCm)
 	{
 		double LandingDistance = 0.0;
 		const bool bLandingSeen = InView(PointLeaving(Keep), LandingDistance);
-		if (bLandingSeen && LandingDistance <= NearCm)
+		if (bLandingSeen && LandingDistance <= Near)
 		{
 			continue;
 		}

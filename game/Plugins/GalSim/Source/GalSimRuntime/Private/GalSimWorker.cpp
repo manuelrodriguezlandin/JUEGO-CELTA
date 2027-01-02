@@ -1176,8 +1176,9 @@ void FGalSimWorker::PublishThefts(FGalSimSnapshot& Snapshot)
 
 // P1832 and P1830: what passes between houses today and the assembly gathered (galsim_fe_read_handovers and
 // galsim_fe_read_assembly, the same calls as c_frontend_sequence).
-static_assert(static_cast<uint32>(EGalSimHandover::Seed) == GALSIM_HANDOVER_SEED && static_cast<uint32>(EGalSimVote::Refuse) == GALSIM_VOTE_REFUSE,
-	"EGalSimHandover and EGalSimVote follow c_api.h");
+static_assert(static_cast<uint32>(EGalSimHandover::Seed) == GALSIM_HANDOVER_SEED && static_cast<uint32>(EGalSimVote::Refuse) == GALSIM_VOTE_REFUSE &&
+	static_cast<uint32>(EGalSimPlea::Settled) == GALSIM_PLEA_SETTLED && static_cast<uint32>(EGalSimPlea::RefusedByAccused) == GALSIM_PLEA_REFUSED_B,
+	"EGalSimHandover, EGalSimVote and EGalSimPlea follow c_api.h");
 void FGalSimWorker::PublishHandovers(FGalSimSnapshot& Snapshot)
 {
 	galsim_handover Moves[GALSIM_FE_MAX_HANDOVERS];
@@ -1190,6 +1191,18 @@ void FGalSimWorker::PublishHandovers(FGalSimSnapshot& Snapshot)
 		Out.Kind = Moves[Index].kind <= GALSIM_HANDOVER_SEED ? static_cast<EGalSimHandover>(Moves[Index].kind) : EGalSimHandover::None;
 		Out.Good = Moves[Index].good;
 		Out.Amount = static_cast<int32>(FMath::Min<uint32>(Moves[Index].amount, static_cast<uint32>(MAX_int32)));
+	}
+	galsim_plea_meeting Meetings[GALSIM_FE_MAX_PLEAS];
+	const uint32 Pleas = galsim_fe_read_pleas(World, Meetings);
+	for (uint32 Index = 0; Index < Pleas; ++Index)
+	{
+		FGalSimPleaMeeting& Out = Snapshot.Pleas.AddDefaulted_GetRef();
+		Out.Conflict = static_cast<int32>(Meetings[Index].conflict);
+		Out.Host = static_cast<int32>(Meetings[Index].host);
+		Out.HouseMember = static_cast<int32>(Meetings[Index].house);
+		Out.AccusedMember = static_cast<int32>(Meetings[Index].accused);
+		Out.bSettled = Meetings[Index].what != 0;
+		Out.Result = Meetings[Index].result <= GALSIM_PLEA_REFUSED_B ? static_cast<EGalSimPlea>(Meetings[Index].result) : EGalSimPlea::Pending;
 	}
 	galsim_head_vote Votes[GALSIM_FE_MAX_HOUSES];
 	uint32 Heads = 0;
@@ -1222,6 +1235,9 @@ static_assert(static_cast<uint32>(EGalSimCardSource::Sites) == GALSIM_CARD_SOURC
 	static_cast<uint32>(EGalSimCardSource::FieldNo) == GALSIM_CARD_SOURCE_FIELD_NO &&
 	static_cast<uint32>(EGalSimCardSource::ErrandAsk) == GALSIM_CARD_SOURCE_ERRAND_ASK &&
 	static_cast<uint32>(EGalSimCardSource::ErrandList) == GALSIM_CARD_SOURCE_ERRAND_LIST &&
+	static_cast<uint32>(EGalSimCardSource::Plea) == GALSIM_CARD_SOURCE_PLEA &&
+	static_cast<uint32>(EGalSimCardSource::PleaSide) == GALSIM_CARD_SOURCE_PLEA_SIDE &&
+	static_cast<uint32>(EGalSimCardSource::PleaSettle) == GALSIM_CARD_SOURCE_PLEA_SETTLE &&
 	static_cast<uint32>(EGalSimCardType::Choose) == GALSIM_CARD_CHOOSE && static_cast<uint32>(EGalSimCardType::Map) == GALSIM_CARD_MAP &&
 	static_cast<uint32>(EGalSimCardType::Sequence) == GALSIM_CARD_SEQUENCE && static_cast<uint32>(EGalSimCardType::Know) == GALSIM_CARD_KNOW &&
 	GALSIM_ICON_ASSEMBLY == 14u && GALSIM_ICON_ZONE == 15u,
@@ -1253,8 +1269,8 @@ void FGalSimWorker::PublishCards(FGalSimSnapshot& Snapshot)
 		const galsim_card& In = Cards[Index];
 		FGalSimCard& Card = Out.Cards.AddDefaulted_GetRef();
 		Card.Key = static_cast<int64>(In.key);
-		// The sources up to 18 (EGalSimCardSource; 12-18 are the robo and the errands of ADR 0099 third part): a newer one, None.
-		Card.Source = In.source <= static_cast<uint8>(EGalSimCardSource::ErrandList) ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
+		// The sources up to 21 (EGalSimCardSource; 19-21 are the disputes of ADR 0104): a newer one, None.
+		Card.Source = In.source <= static_cast<uint8>(EGalSimCardSource::PleaSettle) ? static_cast<EGalSimCardSource>(In.source) : EGalSimCardSource::None;
 		Card.Type = In.type <= GALSIM_CARD_KNOW ? static_cast<EGalSimCardType>(In.type) : EGalSimCardType::Choose;
 		Card.Subject = static_cast<int32>(In.subject);
 		Card.bStops = (In.flags & GALSIM_CARD_STOPS) != 0u;

@@ -49,6 +49,22 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - **Edge sin ventana** (`msedge --headless=new --dump-dom`, con un perfil propio en `build/pc-web/`) abre webs que cortan a `curl` (unrealengine.com, fab.com y su API de búsqueda, PNAS); no pasa la protección Anubis (Pleiades, EDH);
 - se dejó propuesta al director una sesión **local** de Claude Code en el PC (tarjeta en la aplicación) para los reintentos de §4: esa sí trabaja con las reglas del PC y no pregunta.
 
+**2-1-2027, tarde (sesión del portátil): el pleito mediado ya se ve, con su oveja.** Juntados aquí main hasta `8aaa7036` y, antes de que esté en main, `claude/pleitos` (`c116ea65`). **Vídeo del hito 2, «Un pleito mediado»:** `docs/capturas/video/pleito-mediado-portatil.mp4`, con su lámina. Es un pleito que sale solo en la partida (semilla 4, 2 de julio), sin forzar nada.
+- ✅ **Núcleo:** con los pleitos juntados, compila y pasan 259 de 259 pruebas. De las 3 lentas, `rendimiento_texto` falló justo después de grabar el vídeo y a solas cumple las tres veces que la repetí (1,7 a 1,8 ms, tope 2): sigue justa aquí.
+- ✅ **La tarjeta del pleito:** Mediar, Zanjar y Dejarlo, y sus dos pasos («¿Das la razón a alguna?» y «¿Qué arreglo?»), con «Volver». Arreglado de paso: con textos largos, los botones se quedaban cortos y se cortaba la última línea, en todas las tarjetas.
+- ✅ **La reunión (P1840):** ante la puerta de quien media, cada casa a su lado y las cabezas cara a cara. Habla primero la que se queja y después quien media. Si hay acuerdo, las cabezas se acercan; quien no acepta se va a su casa antes que nadie. El ganado se aparta del sitio. Las primeras semanas, cuando aún se duerme en Alto do Castro, la reunión es allí.
+- ✅ **La res de la cuerda (P1832, ES1):** quien paga la lleva esa velada al redil de la otra casa, y a la mañana siguiente es la misma res, ya con su casa nueva. Vale también para el ganado de un trueque.
+- ✅ **Llegar a tiempo:** con la cámara cerca, quien venía del campo llegaba tarde a su propia reunión. Ahora quien tiene asamblea o pleito deja la faena un poco antes.
+- ✅ **En la velada, la gente de Alto do Castro está dentro de sus casas;** antes se sentaba fuera, también bajo la lluvia.
+- **Visto de paso, sin tocar:** el ganado se tumba encima de los montones de tierra de las obras.
+- **Sin ver:** una casa que se niega (`zanjar` con poca confianza) y una mediación que falla. El reparto de sitios está probado sin Unreal (`unreal_castro_show`). Tampoco el ratón de verdad sobre estas tarjetas.
+- **Provisional, para Roi e Iria:** (a) dejar la faena en el último 40 % de la tarde para ir a una reunión; (b) si quien paga está en la reunión, su oveja espera a unos pasos; (c) el acuerdo se enseña acercándose, porque no hay gesto propio (Xoán); (d) el acuerdo llega antes de la mitad de la velada, porque en julio la velada entera dura unos 16 segundos a ×1 y el pago caía de noche; aun así, la res no siempre llega al otro redil antes de que oscurezca y acaba el camino sola.
+- **Para Roi:** mediar en el primer momento («hablan las casas») no acabó pagando nada en ninguno de 31 pleitos (18 partidas de 200 días); «ante los mayores», en 19 de 37 (60 partidas). La oveja se ve al mediar «ante los mayores» o al zanjar, que el primer año no está al alcance.
+- **Para Antía:** la Crónica enseña también «orden 1 («Mediar en un pleito entre casas»): aplicada.», que repite lo que ya dice la línea del pleito y suena a máquina.
+- **Para Iria:** la línea dice dos veces que quedaron en paz («…quedaron en paz (+4 de prestigio). La casa de Adronus dio una oveja…, y quedaron en paz»), y cuando juran dice «quedaron en paz» y a la vez que la otra casa «no se lo cree».
+- **Pasos nuevos de `-Recorrido`:** `pleito:<m>` (la reunión) y `res:<m>` (quien lleva una res).
+- **Sin juntar:** `claude/peligro-0016` y `claude/confianza-prestar`, en marcha en la nube.
+
 **28-12-2026, noche, segunda (sesión del portátil): la mañana después de una noche fría ya se ve.** Lámina: `docs/capturas/unreal/frio-manana-portatil.jpg`.
 - ✅ **Las 12 pruebas que fallaban, arregladas:** juntados aquí `claude/castro-semana1` (`91e4c3a3`) y `claude/vigilant-euler-9wrezh` (`a9adbb46`). Pasan las 252 y el editor compila.
 - ✅ **El encogido no salía nunca, por tres causas:**
@@ -1647,9 +1663,11 @@ El recorrido llega al **15 de abril** (la misma fecha del vídeo `partida-portat
 
 **Lo que falta:** la hora de cada paso de un robo («13 · noche», «14 · alba» en la maqueta): el texto solo da el día. El aro sobre el sitio en la escena (`resalta_aro`) tampoco está: «Ir allí» mueve la cámara y abre la ficha.
 
-### 3.44 ⏳ Un pleito mediado o zanjado, en la escena (ADR 0104, P1840; Antía, 28-12-2026; rama `claude/pleitos`)
+### 3.44 ✅ (en el portátil, 2-1-2027; falta ver una negativa) Un pleito mediado o zanjado, en la escena (ADR 0104, P1840; Antía, 28-12-2026; rama `claude/pleitos`)
 
 **Qué es:** cuando el jugador media o zanja un pleito entre casas, esa misma velada se reúnen ante la puerta de quien media (la cabeza más vieja de una casa que no es del pleito; si no hay, en la croa): quien media, la cabeza y hasta dos adultos de cada casa. Si alguna casa no tiene a nadie en casa, sus criaturas pequeñas van con ellos. Lo que se paga (una oveja, una cabra o comida) pasa de un redil a otro esa velada.
+
+**Hecho en el portátil (2-1-2027):** la reunión, los gestos y la res de la cuerda; el detalle, en §0. Para verlo sin forzar nada: `primera.ps1 -Portatil -SoloJugar -SinVentana -SinCifras -Semilla 4 -SegundosJuego 190 -Recorrido "dias:103+orden:pleito_2+tarjeta:1+tarjeta:1+dias:1+momento:0.47+croa:32+espera:13+pleito:8+espera:16+res:6"`.
 
 **Qué hay ya en el núcleo (sin Unreal):** la agenda pone a esa gente en `reunirse` en la velada y `galsim_world_slot_house` da la casa de quien media, así que la escena de hoy ya debería llevarlos a esa puerta. Hay dos lecturas, solo añadidas: `galsim_world_plea_meetings` (`galsim_plea_meeting`, 20 bytes: el pleito, quien media, las dos casas, qué fue y cómo salió) y `galsim_world_handovers`, que ahora también da las cabezas que pasan de una casa a otra (bueno 6–9, una cabeza). **Falta en Unreal:** el gesto de acuerdo de las dos cabezas o la espalda de la que no acata (con `result` de `galsim_plea_meeting`: 3, acuerdo; 4 o 5, una da la espalda), y la res llevada de una cuerda (ES1). No lo he escrito en C++: no se puede compilar en la nube y la escena de la semana 1 (§3.42) aún no está probada.
 

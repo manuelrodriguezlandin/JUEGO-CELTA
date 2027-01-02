@@ -14,8 +14,10 @@
 
 #include "LethesAnimal.generated.h"
 
+class ALethesPerson;
 class UAnimSequence;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 
 UCLASS()
 class LETHES_API ALethesAnimal : public AActor
@@ -37,6 +39,15 @@ public:
 	// bJump: put it there at once (the first time, or a herd that moved far while nobody looked).
 	void SetHerd(const FVector& Centre, double RadiusCm, bool bEvening, bool bJump);
 
+	// On a rope behind that person, until Lead(nullptr): a beast that passes from one house to another (P1832, ES1). Then
+	// it goes to its herd (SetHerd).
+	void Lead(ALethesPerson* Who);
+	bool IsLedBy(const ALethesPerson* Who) const { return Who != nullptr && Leader.Get() == Who; }
+	bool IsLed() const { return Leader.IsValid(); }
+
+	// It is of another house from now on, with the same coat and size.
+	void GiveTo(int32 House) { HouseId = House; }
+
 	// The huts and shelters of the day (X, Y and the radius kept clear, cm), written by ALethesScene::SyncHuts: the
 	// herd neither rests in them nor walks through them.
 	static TArray<FVector> Obstacles;
@@ -54,6 +65,15 @@ public:
 private:
 	void Play(UAnimSequence* Animation, float Rate);
 	void PickNextSpot();
+	// A step towards Spot on the ground, round the huts; the cm that were left.
+	double StepToSpot(double Step, float DeltaSeconds);
+	void Follow(const ALethesPerson& Who, float DeltaSeconds);
+	void DrawRope(const ALethesPerson* Who);
+
+	TWeakObjectPtr<ALethesPerson> Leader;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Rope; // pieces of the cord, from her hand to its neck
 
 	UPROPERTY(VisibleAnywhere, Category = "Lethes")
 	TObjectPtr<USceneComponent> SceneRoot;

@@ -4,11 +4,14 @@
 #include "Animation/AnimSequence.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInterface.h"
 
 #include "LethesGround.h"
+#include "LethesPerson.h"
 #include "LethesPlaces.h"
 
 namespace LethesAnimals
@@ -41,6 +44,15 @@ namespace LethesAnimals
 	constexpr uint32 RamOneIn = 8;
 
 	const TCHAR* const Folder = TEXT("/Game/Castro/Animales");
+
+	// The rope of a beast that is led: a cord of some 2 m, slack when it walks near.
+	constexpr int32 RopePieces = 8;
+	constexpr double RopeCm = 210.0;
+	constexpr double RopeThickCm = 2.0;
+	constexpr double BehindCm = 150.0;     // how far behind her it walks
+	constexpr double LeadLostCm = 1500.0;  // she was put somewhere else (a cut of her trip): it goes with her
+	constexpr double CatchUp = 1.9;        // the most it hurries, times its walk
+	const FName Neck(TEXT("neck_02"));
 
 	const FAnimalKind* KindOf(int32 Species, bool bRam)
 	{
@@ -215,6 +227,123 @@ void ALethesAnimal::PickNextSpot()
 	}
 }
 
+void ALethesAnimal::Lead(ALethesPerson* Who)
+{
+	if (Leader.Get() == Who)
+	{
+		return;
+	}
+	Leader = Who;
+	bWalking = false;
+	RestUntil = 0.0;
+	DrawRope(Who);
+}
+
+double ALethesAnimal::StepToSpot(double Step, float DeltaSeconds)
+{
+	const FVector At = GetActorLocation();
+	FVector Flat(Spot.X - At.X, Spot.Y - At.Y, 0.0);
+	const double Left = Flat.Size();
+	FVector Next = Left <= Step ? FVector(Spot.X, Spot.Y, At.Z) : At + Flat.GetSafeNormal() * Step;
+	if (Left > Step)
+	{
+		if (const FVector* Hut = ObstacleAt(At.X, At.Y) == nullptr ? ObstacleAt(Next.X, Next.Y) : nullptr)
+		{
+			// Round the hut, by the side nearer to the spot, along its edge.
+			const FVector2D From(At.X - Hut->X, At.Y - Hut->Y);
+			const double Side = From.X * Flat.Y - From.Y * Flat.X >= 0.0 ? 1.0 : -1.0;
+			const double Angle = FMath::Atan2(From.Y, From.X) + Side * Step / FMath::Max(Hut->Z, 1.0);
+			const double Edge = FMath::Max(From.Size(), Hut->Z + 1.0);
+			Next = FVector(Hut->X + FMath::Cos(Angle) * Edge, Hut->Y + FMath::Sin(Angle) * Edge, At.Z);
+			Flat = FVector(Next.X - At.X, Next.Y - At.Y, 0.0);
+		}
+	}
+	Next.Z = LethesGround::Z(GetWorld(), Next.X, Next.Y, At.Z, this);
+	SetActorLocation(Next);
+	if (Left > 1.0)
+	{
+		const float Wanted = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Flat.Y, Flat.X)));
+		FacingYaw = FMath::FixedTurn(FacingYaw, Wanted, 120.0f * DeltaSeconds);
+		SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
+	}
+	return Left;
+}
+
+void ALethesAnimal::Follow(const ALethesPerson& Who, float DeltaSeconds)
+{
+	using namespace LethesAnimals;
+	const double Near = BehindCm - 20.0 + 40.0 * (Seed % 3); // two on the same rope do not walk on each other
+	const FVector Her = Who.GetActorLocation();
+	FVector Back = GetActorLocation() - Her;
+	Back.Z = 0.0;
+	const double Away = Back.Size();
+	if (Away > LeadLostCm)
+	{
+		Spot = Her - Who.GetActorForwardVector().GetSafeNormal2D() * Near;
+		SetActorLocation(FVector(Spot.X, Spot.Y, LethesGround::Z(GetWorld(), Spot.X, Spot.Y, Her.Z, this)));
+		return;
+	}
+	// It is pulled: it goes straight to her until the rope is slack.
+	if (Away <= Near)
+	{
+		Play(StandAnim, 1.0f);
+		return;
+	}
+	Spot = Her + Back.GetSafeNormal() * (Near - 20.0);
+	const double Pace = FMath::Clamp((Away - Near) / 60.0, 0.5, 1.0) * CatchUp;
+	StepToSpot(WalkCmPerSecond * Pace * DeltaSeconds, DeltaSeconds);
+	Play(WalkAnim, static_cast<float>(Pace));
+}
+
+void ALethesAnimal::DrawRope(const ALethesPerson* Who)
+{
+	using namespace LethesAnimals;
+	const FVector From = Who != nullptr ? Who->HandAt() : FVector::ZeroVector;
+	const FVector To = Mesh->DoesSocketExist(Neck) ? Mesh->GetSocketLocation(Neck) : GetActorLocation() + FVector(0.0, 0.0, 50.0);
+	// Not across the yard while it is still coming to her.
+	const bool bShown = Who != nullptr && !Who->IsHidden() && FVector::Dist(From, To) < RopeCm * 1.6;
+	if (bShown && Rope.Num() == 0)
+	{
+		UStaticMesh* const Rod = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		UMaterialInterface* const Cord = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Castro/Materiales/MI_cuerda.MI_cuerda"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		for (int32 Piece = 0; Piece < RopePieces && Rod != nullptr; ++Piece)
+		{
+			UStaticMeshComponent* const One = NewObject<UStaticMeshComponent>(this);
+			One->SetStaticMesh(Rod);
+			One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			One->SetCanEverAffectNavigation(false);
+			One->bReceivesDecals = false;
+			if (Cord != nullptr)
+			{
+				One->SetMaterial(0, Cord);
+			}
+			One->SetUsingAbsoluteLocation(true);
+			One->SetUsingAbsoluteRotation(true);
+			One->SetUsingAbsoluteScale(true);
+			One->SetupAttachment(SceneRoot);
+			One->RegisterComponent();
+			Rope.Add(One);
+		}
+	}
+	const double Sag = FMath::Max(RopeCm - FVector::Dist(From, To), 0.0) * 0.45;
+	const auto On = [&From, &To, Sag](double Share)
+	{
+		return FMath::Lerp(From, To, Share) - FVector(0.0, 0.0, Sag * 4.0 * Share * (1.0 - Share));
+	};
+	for (int32 Piece = 0; Piece < Rope.Num(); ++Piece)
+	{
+		Rope[Piece]->SetVisibility(bShown);
+		if (bShown)
+		{
+			const FVector A = On(static_cast<double>(Piece) / Rope.Num());
+			const FVector B = On(static_cast<double>(Piece + 1) / Rope.Num());
+			// The cylinder of the engine: 100 cm high and wide, round Z.
+			Rope[Piece]->SetWorldLocationAndRotation((A + B) * 0.5, FRotationMatrix::MakeFromZ(B - A).ToQuat());
+			Rope[Piece]->SetWorldScale3D(FVector(RopeThickCm / 100.0, RopeThickCm / 100.0, (FVector::Dist(A, B) + 0.5) / 100.0));
+		}
+	}
+}
+
 void ALethesAnimal::SetPaused(bool bInPaused)
 {
 	bPaused = bInPaused;
@@ -228,6 +357,16 @@ void ALethesAnimal::Tick(float DeltaSeconds)
 	if (bPaused)
 	{
 		return;
+	}
+	if (const ALethesPerson* Who = Leader.Get())
+	{
+		Follow(*Who, DeltaSeconds);
+		DrawRope(Who);
+		return;
+	}
+	if (Rope.Num() > 0 && Rope[0]->IsVisible())
+	{
+		DrawRope(nullptr); // who led it is gone
 	}
 	const UWorld* World = GetWorld();
 	const double Now = World != nullptr ? World->GetRealTimeSeconds() : 0.0;
@@ -263,32 +402,10 @@ void ALethesAnimal::Tick(float DeltaSeconds)
 			return;
 		}
 	}
-	const FVector At = GetActorLocation();
-	FVector Flat(Spot.X - At.X, Spot.Y - At.Y, 0.0);
-	const double Left = Flat.Size();
 	const double Step = WalkCmPerSecond * DeltaSeconds;
-	FVector Next = Left <= Step ? FVector(Spot.X, Spot.Y, At.Z) : At + Flat.GetSafeNormal() * Step;
-	if (Left <= Step)
+	if (StepToSpot(Step, DeltaSeconds) <= Step)
 	{
 		bWalking = false;
-	}
-	else if (const FVector* Hut = ObstacleAt(At.X, At.Y) == nullptr ? ObstacleAt(Next.X, Next.Y) : nullptr)
-	{
-		// Round the hut, by the side nearer to the spot, along its edge.
-		const FVector2D From(At.X - Hut->X, At.Y - Hut->Y);
-		const double Side = From.X * Flat.Y - From.Y * Flat.X >= 0.0 ? 1.0 : -1.0;
-		const double Angle = FMath::Atan2(From.Y, From.X) + Side * Step / FMath::Max(Hut->Z, 1.0);
-		const double Edge = FMath::Max(From.Size(), Hut->Z + 1.0);
-		Next = FVector(Hut->X + FMath::Cos(Angle) * Edge, Hut->Y + FMath::Sin(Angle) * Edge, At.Z);
-		Flat = FVector(Next.X - At.X, Next.Y - At.Y, 0.0);
-	}
-	Next.Z = LethesGround::Z(GetWorld(), Next.X, Next.Y, At.Z, this);
-	SetActorLocation(Next);
-	if (Left > 1.0)
-	{
-		const float Wanted = static_cast<float>(FMath::RadiansToDegrees(FMath::Atan2(Flat.Y, Flat.X)));
-		FacingYaw = FMath::FixedTurn(FacingYaw, Wanted, 120.0f * DeltaSeconds);
-		SetActorRotation(FRotator(0.0, FacingYaw, 0.0));
 	}
 	Play(WalkAnim, 1.0f);
 }

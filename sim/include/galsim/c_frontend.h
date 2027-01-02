@@ -18,8 +18,8 @@
  *      (galsim_fe_read_castro), the houses (galsim_fe_house_count, then
  *      galsim_world_houses into that many) and the mountain (the same with
  *      galsim_fe_node_count and galsim_world_mountain).
- *      After the thefts, galsim_fe_read_handovers and galsim_fe_read_assembly
- *      (P1832, P1830).
+ *      After the thefts, galsim_fe_read_handovers, galsim_fe_read_pleas and
+ *      galsim_fe_read_assembly (P1832, P1840, P1830).
  *   With block 3 (galsim/c_game.h; ADR 0045, P1034) the front-end holds the
  *   game of galsim_texto instead of a bare world: galsim_fe_start_game, then
  *   each day galsim_fe_step_game («dia»: the day and its report), the report
@@ -270,6 +270,13 @@ static inline uint32_t galsim_fe_node_count(const galsim_world* world) { return 
 static inline uint32_t galsim_fe_read_handovers(const galsim_world* world, galsim_handover* out) {
     const uint32_t n = galsim_world_handovers(world, out, GALSIM_FE_MAX_HANDOVERS);
     return n < GALSIM_FE_MAX_HANDOVERS ? n : GALSIM_FE_MAX_HANDOVERS;
+}
+/* ADR 0104 (P1840): the meetings of this evening for the disputes the player
+ * mediated or settled (up to GALSIM_FE_MAX_PLEAS; more are dropped). */
+#define GALSIM_FE_MAX_PLEAS 8u
+static inline uint32_t galsim_fe_read_pleas(const galsim_world* world, galsim_plea_meeting* out) {
+    const uint32_t n = galsim_world_plea_meetings(world, out, GALSIM_FE_MAX_PLEAS);
+    return n < GALSIM_FE_MAX_PLEAS ? n : GALSIM_FE_MAX_PLEAS;
 }
 static inline int galsim_fe_read_assembly(const galsim_world* world, galsim_head_vote* out, uint32_t* heads) {
     uint32_t n = 0u;

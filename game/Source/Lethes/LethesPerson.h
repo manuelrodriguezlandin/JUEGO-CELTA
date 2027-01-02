@@ -129,6 +129,10 @@ public:
 	// A step on the plan (cm of this frame) with the body turning to BodyYaw; Rate -1 plays the walk backwards.
 	void StepLed(const FVector2D& Step, float BodyYaw, float Rate, bool bRun, float DeltaSeconds);
 
+	// Others wait for her (a meeting, a beast she leads): she is not late for it because the camera is over the castro; her
+	// way is shortened too from AwaitedNearCm on, with the fade if in view (P1319 keeps the rest at NearCm).
+	void SetAwaited(bool bInAwaited) { bAwaited = bInAwaited; }
+
 	// The pause of the clock: it stops where it is, and so do its animations.
 	void SetPaused(bool bInPaused);
 
@@ -158,6 +162,9 @@ public:
 	// when it changes.
 	void SetHousehold(int32 InHousehold);
 
+	// Her right hand in the world (the rope of a beast she leads).
+	FVector HandAt() const;
+
 	UAnimSequence* GetWalk() const { return WalkAnim; }
 	FString GetPlayingName() const { return GetNameSafe(Playing); }
 
@@ -183,6 +190,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
 	float NearCm = 12000.0f;
+
+	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
+	float AwaitedNearCm = 2500.0f;
 
 	// The fade far away (each way) and the montage cut of the one followed (all of it), P1036 and P1320.
 	UPROPERTY(EditAnywhere, Category = "Lethes|Walk")
@@ -322,6 +332,7 @@ private:
 	float FacingYaw = 0.0f;
 	bool bPaused = false;
 	bool bAsleep = false;
+	bool bAwaited = false;
 	bool bLed = false;
 	int32 LedJumps = 0;
 	double LedStill = 0.0; // seconds without moving

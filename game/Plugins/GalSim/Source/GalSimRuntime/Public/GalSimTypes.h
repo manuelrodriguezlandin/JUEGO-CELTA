@@ -1699,6 +1699,43 @@ struct GALSIMRUNTIME_API FGalSimHeadVote
 	EGalSimVote Vote = EGalSimVote::None;
 };
 
+// ADR 0104 (P1840): a meeting of this evening for a dispute the player mediated or settled (galsim_plea_meeting), before
+// the door of who mediates; who goes is the agenda's evening (FGalSimSlot::AtHouse).
+UENUM(BlueprintType)
+enum class EGalSimPlea : uint8
+{
+	Pending = 0,
+	Peace = 1,
+	Failed = 2,
+	Settled = 3,
+	RefusedByHouse = 4,
+	RefusedByAccused = 5,
+};
+
+USTRUCT(BlueprintType)
+struct GALSIMRUNTIME_API FGalSimPleaMeeting
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Conflict = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 Host = 0; // the person who mediates; 0: in the croa
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 HouseMember = 0; // someone of the house that complains
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	int32 AccusedMember = 0; // someone of the house pointed at
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	bool bSettled = false; // you settled it; false, you mediated
+
+	UPROPERTY(BlueprintReadOnly, Category = "GalSim")
+	EGalSimPlea Result = EGalSimPlea::Pending;
+};
+
 // A theft against the castro (galsim_theft_case), for the footprints at dawn (docs/tareas-pc.md 3.29). Never who
 // robbed: the text says it when the castro knows it.
 USTRUCT(BlueprintType)
@@ -1754,7 +1791,10 @@ enum class EGalSimCardSource : uint8
 	ErrandNo = 15, // T5.2: the «no» to an errand (Subject: the person)
 	FieldNo = 16,  // T5.3: the «no» to a field
 	ErrandAsk = 17, // T5.1: whom to ask an errand
-	ErrandList = 18, // T5.1, «Otra persona» (the last one known: FGalSimWorker::PublishCards; a newer one comes as None)
+	ErrandList = 18, // T5.1, «Otra persona»
+	Plea = 19,       // ADR 0104: a dispute between houses, Mediar, Zanjar or Dejarlo (Subject: its id)
+	PleaSide = 20,   // its step «¿Das la razón a alguna?»
+	PleaSettle = 21, // its step «¿Qué arreglo?» (the last one known: FGalSimWorker::PublishCards; a newer one comes as None)
 };
 
 
@@ -1955,6 +1995,7 @@ struct FGalSimSnapshot
 	FGalSimZonesView Zones;                 // the zones open or marked for tomorrow and the words of each site
 	TArray<FGalSimTheft> Thefts;            // the thefts against the castro, by number
 	TArray<FGalSimHandover> Handovers;      // P1832: what passes from one house to another today
+	TArray<FGalSimPleaMeeting> Pleas;       // ADR 0104: the meetings of this evening for the disputes you spoke in
 	bool bAssemblyDay = false;              // P1830: today the assembly meets (in the croa, in the evening)
 	TArray<FGalSimHeadVote> HeadVotes;      // P1830: the gesture of each head at the end of it
 	FGalSimCardsView Cards;                 // ADR 0099: the decision cards of now and «Lo que toca»

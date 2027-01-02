@@ -112,6 +112,11 @@ public:
 	// Where the assembly gathers: the clearing of the croa, clear of every plot, of its edge and of the stone (P1830).
 	FVector RingGround(const FLethesPlaces& Places);
 
+	// ADR 0104, for the tests: before the door where a dispute is being talked over this evening (Out: its way out in
+	// degrees), and who leads a beast to another house now.
+	bool MeetingPlace(FVector& OutWhere, double& OutYaw) const;
+	const ALethesPerson* LeadsBeast() const;
+
 private:
 	void FindMannequin();
 	void SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places, const FLethesDayShow& Show);
@@ -123,6 +128,29 @@ private:
 	// of each slot at x1.
 	void UpdateRhythm(UGalSimSubsystem& Sim, int32& OutPhase, float& OutShare);
 	void SyncHerds(const FGalSimSnapshot& Snapshot, int32 Slot, const FLethesPlaces& Places, const FLethesDayShow& Show);
+	// The threshold of the hut where that house sleeps, or of its house in Alto do Castro until it has one, looking out (X
+	// away from the door); false if neither. OutArea: whose ground it is, for the route there.
+	bool ThresholdOf(int32 House, const FGalSimSnapshot& Snapshot, FTransform& Out, FName* OutArea = nullptr) const;
+	// Where the beast a house gives or receives today waits: by its fold, or beside its house in Alto do Castro.
+	FVector PassingFold(int32 House, const FGalSimSnapshot& Snapshot, const FLethesPlaces& Places) const;
+	// A beast that passes today from one house to another (P1832, ES1): whose key it has (the core moves a compensation
+	// the next morning, a trade the same day) and who leads it.
+	struct FPassing
+	{
+		int64 Key = 0;
+		int32 From = 0;
+		int32 To = 0;
+		int32 Species = 0;
+		int32 Carrier = 0;
+		bool bAfterMeeting = false;
+		bool bMoved = false; // the core already counts it with the one that receives
+		TOptional<FVector> Waits; // who will lead it is at the meeting: it waits there, a few steps behind (else, by its fold)
+	};
+	void PlanBeasts(const FGalSimSnapshot& Snapshot);
+	TArray<FPassing> Passing;
+	int32 PassingDay = -1;
+	TMap<int32, FVector> BeastWaits; // by the index of the handover (SyncPeople)
+	TMap<int32, int32> BeastCarrier; // by the index of the handover: who leads its beasts this evening (SyncPeople)
 	// The footprints of the thefts of the last days (docs/tareas-pc.md 3.29).
 	void SyncTracks(const FGalSimSnapshot& Snapshot, bool bNewDay, const FLethesPlaces& Places, const FLethesDayShow& Show);
 	// Where the beasts of a house spend the night: by its dwelling, or a corner of the croa.

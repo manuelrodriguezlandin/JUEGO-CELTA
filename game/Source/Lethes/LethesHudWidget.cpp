@@ -65,6 +65,7 @@ namespace LethesHudLayout
 			case 102:
 			case 104: return TEXT("ic_defensa");
 			case 103: return TEXT("ic_castro");  // where does a house raise its hut
+			case 105: return TEXT("ic_hablar");  // a dispute between houses
 			default: return TEXT("ic_cronica");
 		}
 	}

@@ -1036,6 +1036,52 @@ void ALethesHud::Tour(double Now)
 			CameraPawn()->LookFrom(Scene->RingGround(FLethesPlaces::Get(GetSim()->GetDataDirectory())), FMath::Max(Id, 3) * 100.0, -42.0);
 		}
 	}
+	else if (Step == TEXT("pleito"))
+	{
+		// pleito:9, the dispute talked over this evening from 9 m, opposite the door of who mediates and a little to one side.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		FVector Where;
+		double Yaw = 0.0;
+		const bool bMeets = Scene && Scene->MeetingPlace(Where, Yaw);
+		if (bMeets && CameraPawn() != nullptr)
+		{
+			const FVector Eye = Where + FRotator(0.0, Yaw + 20.0, 0.0).Vector() * FMath::Max(Id, 3) * 100.0 + FVector(0.0, 0.0, 120.0 + 25.0 * FMath::Max(Id, 3));
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->SetTestView(Eye, (Where + FVector(0.0, 0.0, 90.0) - Eye).Rotation());
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: pleito a la vista: %s"), bMeets ? TEXT("si") : TEXT("no hay reunion"));
+	}
+	else if (Step == TEXT("res"))
+	{
+		// res:4, who leads a beast to another house now, from 4 m at her side.
+		TActorIterator<ALethesScene> Scene(GetWorld());
+		const ALethesPerson* Who = Scene ? Scene->LeadsBeast() : nullptr;
+		if (Who != nullptr && CameraPawn() != nullptr)
+		{
+			const FVector On = Who->GetActorLocation() + Who->GetActorForwardVector().GetSafeNormal2D() * 60.0;
+			// From the side with no hut in between: her right, her left, or a little ahead on either.
+			FVector Eye = On;
+			for (const double Turn : {90.0, -90.0, 45.0, -45.0, 135.0, -135.0, 0.0, 180.0})
+			{
+				const FVector Side = FRotator(0.0, Who->GetActorRotation().Yaw + Turn, 0.0).Vector() * FMath::Max(Id, 2) * 100.0 + FVector(0.0, 0.0, 190.0);
+				const bool bClear = !ALethesAnimal::Obstacles.ContainsByPredicate([&On, &Side](const FVector& Hut)
+				{
+					return FMath::PointDistToSegment(FVector(Hut.X, Hut.Y, 0.0), FVector(On.X, On.Y, 0.0), FVector(On.X + Side.X, On.Y + Side.Y, 0.0)) < Hut.Z;
+				});
+				if (bClear || Eye.Equals(On))
+				{
+					Eye = On + Side;
+				}
+				if (bClear)
+				{
+					break;
+				}
+			}
+			CameraPawn()->FollowPerson(0);
+			CameraPawn()->SetTestView(Eye, (On + FVector(0.0, 0.0, 70.0) - Eye).Rotation());
+		}
+		UE_LOG(LogTemp, Display, TEXT("Lethes: con una res de la cuerda, persona %d"), Who != nullptr ? Who->GetPersonId() : 0);
+	}
 	else if (Step == TEXT("carga") || Step == TEXT("gesto"))
 	{
 		// gesto:3:encogido, the first one on her spot at that gesture, from 3 m.
@@ -1584,6 +1630,12 @@ void ALethesHud::OnWarning(int32 Cause, int32 Who)
 			if (!OpenCard(EGalSimCardSource::Sites))
 			{
 				OpenSites(true);
+			}
+			return;
+		case 105: // a dispute between houses: its card
+			if (!OpenCard(EGalSimCardSource::Plea, Who))
+			{
+				FocusOn(EGalSimSheet::Assembly, 0);
 			}
 			return;
 		case 101: // more is known of a theft

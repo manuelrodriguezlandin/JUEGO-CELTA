@@ -98,8 +98,18 @@ namespace LethesCardLayout
 			case EGalSimCardSource::ErrandAsk:
 			case EGalSimCardSource::ErrandList: return TEXT("ic_tarea");
 			case EGalSimCardSource::FieldNo: return TEXT("ic_zona");
+			case EGalSimCardSource::Plea:
+			case EGalSimCardSource::PleaSide:
+			case EGalSimCardSource::PleaSettle: return TEXT("ic_hablar");
 			default: return TEXT("ic_cronica");
 		}
+	}
+
+	// A step that opens in the place of the card it comes from, and «Volver» goes back to it.
+	bool IsStep(EGalSimCardSource Source)
+	{
+		return Source == EGalSimCardSource::Step || Source == EGalSimCardSource::SiteMove || Source == EGalSimCardSource::ErrandAsk ||
+			Source == EGalSimCardSource::ErrandList || Source == EGalSimCardSource::PleaSide || Source == EGalSimCardSource::PleaSettle;
 	}
 
 	// A label of interfaz.json with its holes filled («y {0} más», «{0} de {1}»).
@@ -143,6 +153,30 @@ namespace LethesCardLayout
 			Last = Line.Len();
 		}
 		return Out;
+	}
+
+	// The height of a button for its words: the box measures a wrapped text before it knows its width, a line or two short.
+	float HeightFor(const FString& Verb, const FString& Then, float Width)
+	{
+		const auto Lines = [Width](const FString& Words, float CharPx)
+		{
+			const int32 Fits = FMath::Max(FMath::FloorToInt((Width - 34.0f) / CharPx), 4);
+			TArray<FString> Each;
+			Words.ParseIntoArrayWS(Each);
+			int32 Count = 1;
+			int32 Used = 0;
+			for (const FString& One : Each)
+			{
+				if (Used > 0 && Used + 1 + One.Len() > Fits)
+				{
+					++Count;
+					Used = 0;
+				}
+				Used += (Used > 0 ? 1 : 0) + One.Len();
+			}
+			return Count;
+		};
+		return 26.0f + 21.0f * static_cast<float>(Lines(Verb, 7.8f)) + 18.2f * static_cast<float>(Lines(Then, 6.3f));
 	}
 
 	USizeBox* Sized(UWidgetTree& Tree, UWidget* Content, float Width, float Height = 0.0f)
@@ -307,8 +341,7 @@ void ULethesCardWidget::FollowSteps(const FGalSimSnapshotPtr& Before)
 	}
 	for (const FGalSimCard& One : Shown->Cards.Cards)
 	{
-		if ((One.Source == EGalSimCardSource::Step || One.Source == EGalSimCardSource::SiteMove || One.Source == EGalSimCardSource::ErrandAsk ||
-			One.Source == EGalSimCardSource::ErrandList) && Before->Cards.Find(One.Key) == nullptr)
+		if (IsStep(One.Source) && Before->Cards.Find(One.Key) == nullptr)
 		{
 			Select(One.Key); // just opened, or «Volver» from the step after it
 			return;
@@ -730,7 +763,7 @@ UWidget* ULethesCardWidget::MakeOption(const FGalSimCard& Card, int32 Index, flo
 	OptionButtons.SetNum(FMath::Max(OptionButtons.Num(), Index + 1));
 	OptionButtons[Index] = Button;
 	USizeBox* Size = Sized(Tree, Button, Width);
-	Size->SetMinDesiredHeight(Count >= 4 ? NarrowButtonHeight : ButtonHeight);
+	Size->SetMinDesiredHeight(FMath::Max(Count >= 4 ? NarrowButtonHeight : ButtonHeight, HeightFor(Option.Verb, Option.bPossible ? Option.Then : Option.WhyNot, Width)));
 	return Size;
 }
 

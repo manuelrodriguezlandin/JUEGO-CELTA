@@ -29,6 +29,7 @@ int main()
 			Beat(Evening, 0.9) == 4,
 		"los tiempos de la velada");
 	Check(Beat(Morning, 0.1) == 0 && Beat(Morning, 0.5) == 1 && Beat(1, 0.5) == -1 && Beat(3, 0.5) == -1, "la mañana y lo demás");
+	Check(Beat(Afternoon, 0.59) == -1 && Beat(Afternoon, 0.7) == ComingBeat, "quien tiene reunión deja antes la faena");
 	// Carriers: a basket per 20 kg, 1 to 3; heads one each, 1 to 3.
 	Check(Carriers(1, false) == 1 && Carriers(20, false) == 1 && Carriers(21, false) == 2 && Carriers(500, false) == 3, "los cestos");
 	Check(Carriers(1, true) == 1 && Carriers(2, true) == 2 && Carriers(9, true) == 3 && Carriers(0, true) == 1, "las reses");
@@ -75,6 +76,43 @@ int main()
 	Check(ColdGesture(Evening, 0.5, 0, true, false, 0, false, false, false) == 0, "fuera de casa, nada");
 	Check(ColdGesture(Evening, 0.5, 0, false, true, 0, true, false, true) == 0, "dentro de la cabaña, sentados al hogar");
 	Check(FetchedByReceiver(1) && FetchedByReceiver(5) && !FetchedByReceiver(2) && !FetchedByReceiver(3) && !FetchedByReceiver(4), "quién va a buscarlo");
+	// ADR 0104: the meeting before the door: nobody on another, the houses on their sides, the heads facing each other.
+	{
+		double X[9] = {}, Y[9] = {}, Yaw[9] = {};
+		int Count = 0;
+		PleaSpot(PleaHost, 0, false, X[Count], Y[Count], Yaw[Count]);
+		++Count;
+		for (int Role : {PleaHouse, PleaAccused})
+		{
+			for (int Index = 0; Index < 4; ++Index, ++Count)
+			{
+				PleaSpot(Role, Index, false, X[Count], Y[Count], Yaw[Count]);
+				Check(Role == PleaHouse ? Y[Count] < 0.0 && Yaw[Count] == 90.0 : Y[Count] > 0.0 && Yaw[Count] == -90.0, "cada casa a su lado, cara a la otra");
+			}
+		}
+		bool bApart = true;
+		for (int A = 0; A < Count; ++A)
+		{
+			for (int B = A + 1; B < Count; ++B)
+			{
+				bApart = bApart && std::hypot(X[A] - X[B], Y[A] - Y[B]) >= 90.0;
+			}
+		}
+		Check(bApart, "la reunión del pleito, sin pisarse");
+		double Fx = 0, Fy = 0, Fyaw = 0;
+		PleaSpot(PleaHouse, 0, true, Fx, Fy, Fyaw);
+		Check(Fy > Y[1] && Fy < 0.0, "con acuerdo, las cabezas se acercan");
+	}
+	Check(PleaAgreed(1) && PleaAgreed(3) && !PleaAgreed(0) && !PleaAgreed(2) && !PleaAgreed(4), "cuándo hay acuerdo");
+	Check(PleaLeaves(PleaHouse, 4) && !PleaLeaves(PleaAccused, 4) && PleaLeaves(PleaAccused, 5) && PleaLeaves(PleaHouse, 2) && PleaLeaves(PleaAccused, 2) &&
+			!PleaLeaves(PleaHost, 2) && !PleaLeaves(PleaHouse, 3),
+		"quién se va primero");
+	Check(PleaSpeaker(0) == PleaHouse && PleaSpeaker(1) == PleaHost && PleaSpeaker(PleaOverBeat) == -1 && PleaSpeaker(ComingBeat) == -1, "quién habla en el pleito");
+	// The beast on the rope: after the meeting when there is one, and always with its new house by the night.
+	Check(BeastStage(0, 0, false, false) == 0 && BeastStage(1, -1, true, false) == 0 && BeastStage(Evening, 0, false, false) == 0, "de día, en su casa");
+	Check(BeastStage(Evening, 1, false, false) == 1 && BeastStage(Evening, 3, false, false) == 2, "la res de un trueque, al empezar la velada");
+	Check(BeastStage(Evening, 1, true, false) == 0 && BeastStage(Evening, PleaOverBeat, true, false) == 1 && BeastStage(Evening, 4, true, false) == 1, "la res de un pleito, tras la reunión");
+	Check(BeastStage(3, -1, true, false) == 2 && BeastStage(Evening, 3, true, true) == 2, "de noche o con prisa, ya entregada");
 	if (Failures == 0)
 	{
 		std::printf("castro_escena: todo bien\n");
