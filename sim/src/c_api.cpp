@@ -673,6 +673,29 @@ uint32_t galsim_world_handovers(const galsim_world* world, galsim_handover* out,
     return static_cast<uint32_t>(all.size());
 }
 
+uint32_t galsim_world_plea_meetings(const galsim_world* world, galsim_plea_meeting* out, uint32_t capacity) {
+    if (world == nullptr || world->conflicts == nullptr || !world->conflicts->enabled()) return 0;
+    const std::int64_t today = world->world.days_elapsed();
+    uint32_t n = 0;
+    for (const galsim::PleaAct& a : world->conflicts->pleas()) {
+        if (a.day != today) continue;
+        const galsim::Conflict* c = world->conflicts->get(a.conflict);
+        if (c == nullptr) continue;
+        if (out != nullptr && n < capacity) {
+            galsim_plea_meeting r{};
+            r.conflict = a.conflict;
+            r.host = a.host;
+            r.house = c->house;
+            r.accused = c->accused;
+            r.what = a.what;
+            r.result = a.result;
+            out[n] = r;
+        }
+        ++n;
+    }
+    return n;
+}
+
 int galsim_world_assembly_day(const galsim_world* world, galsim_head_vote* out, uint32_t capacity, uint32_t* count) {
     if (count != nullptr) *count = 0;
     if (world == nullptr || world->assembly == nullptr) return 0;

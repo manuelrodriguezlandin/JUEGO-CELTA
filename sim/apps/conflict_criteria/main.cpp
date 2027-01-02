@@ -2492,6 +2492,7 @@ int run_rp3(std::int64_t seeds, std::int32_t years, bool check) {
 
 // CF18 (ADR 0094): the weddings with the neighbours of records (weddings.cpp).
 int run_weddings(int argc, char** argv, bool check);
+int run_pleas(std::int64_t seeds, std::int32_t years, bool check);  // ADR 0104 (pleas.cpp)
 
 int main(int argc, char** argv) {
     // CF18 (ADR 0094): --bodas has its own tandas and options (weddings.cpp).
@@ -2510,6 +2511,7 @@ int main(int argc, char** argv) {
     bool rp2 = false;    // RP2 (0085, §17.9)
     bool ri4 = false;    // RI4 (0085, §17.9)
     bool rp3 = false;    // RP3 (P1412, §17.3.3)
+    bool pleas = false;  // PZ1-PZ10, ES1 (ADR 0104)
     bool su_castro = false;  // --w15 with «siempre a su castro» (P1532)
     bool seeds_given = false;  // P1468: --perseguir plays 150 by default
     for (int i = 1; i < argc; ++i) {
@@ -2544,6 +2546,8 @@ int main(int argc, char** argv) {
             rp2 = true;
         } else if (a == "--ri4") {
             ri4 = true;
+        } else if (a == "--pleitos") {
+            pleas = true;
         } else if (a == "--rp3") {
             rp3 = true;
         } else if (a == "--su-castro") {
@@ -2551,11 +2555,12 @@ int main(int argc, char** argv) {
         } else if (a == "--perseguir") {
             chase = true;
         } else {
-            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3] [--su-castro] [--llegadas] [--con-bodas] [--bodas [--pares N] [--convite N]]\n");
+            std::fprintf(stderr, "uso: galsim_conflict_criteria [--semillas N] [--anios Y] [--comprobar] [--detalle SEMILLA] [--sin-conflictos] [--largas N] [--anios-largas Y] [--datos DIR] [--w15] [--papeles] [--perseguir] [--rp2] [--ri4] [--rp3] [--pleitos] [--su-castro] [--llegadas] [--con-bodas] [--bodas [--pares N] [--convite N]]\n");
             return 2;
         }
     }
     if (seeds < 1 || years < 1) return 2;
+    if (pleas) return run_pleas(seeds_given ? seeds : 20, years == 20 ? 10 : years, check);
     if (rp2) return run_rp2(seeds, years, check);
     if (ri4) return run_ri4(seeds, years, check);
     if (rp3) return run_rp3(seeds, years, check);

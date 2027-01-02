@@ -275,6 +275,10 @@ NewsInfo TextGame::news_info(const Event& e) const {
             return house(e.subject, 3);
         case event_kind::kConflictClosed:
         case event_kind::kNeighbourMediation: return house(e.subject, 3);
+        case event_kind::kIntervention: {  // ADR 0104: about the house that complains
+            const Conflict* c = conflicts_ != nullptr ? conflicts_->get(e.subject) : nullptr;
+            return c != nullptr ? house(c->house, 2) : NewsInfo{2};
+        }
         // Decision 0102: a theft from a house of ours is about that house («Ir allí», «Mi casa»).
         case event_kind::kCattleTheft: return e.subject != 0 ? house(e.subject, 1) : NewsInfo{1};
         case event_kind::kChase:

@@ -1,0 +1,16 @@
+ADR 0104: la tarjeta de un pleito grave (para el tiempo), el paso de la razón, la orden 820 y su eco en Novedades esa velada.
+opciones: --seed 42 --pruebas
+1 EL GANADO EN EL SEMBRADO · para el tiempo
++ Burnus se queja de Camalus; pide una oveja.
++   [grave] [lo vieron otros] [hablan las casas]
++   1) Mediar: lo más probable, se arreglan (66 %)
++   2) Zanjar · 20: no se puede (hace falta «Te siguen» (65; te dan 53))
++   3) Dejarlo: lo más probable, se arreglan (54 %) (lo que harán)
++ Si no decides: lo arreglan ellas.
++ ¿DAS LA RAZÓN A ALGUNA? · para el tiempo
++   3) A Camalus: más fácil que quede en nada
++ te tendrán por parcial (5 de prestigio)
++ Mañana por la tarde mediarás ante la puerta de Reburrus [7] entre la casa de Burnus y la casa de Camalus [72].
+1 Mediaste ante la puerta de Reburrus [7] entre la casa de Burnus y la casa de Camalus [72] por lo del ganado: quedaron en paz (+4 de prestigio).
++ orden 1 («Mediar en un pleito entre casas»): aplicada.
+- tipo 820

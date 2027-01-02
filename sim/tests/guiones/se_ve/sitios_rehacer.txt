@@ -59,6 +59,9 @@ seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso
 seguir hasta aviso
+# ADR 0104: dos cortes más por pleitos entre casas: dos «seguir» más.
+seguir hasta aviso
+seguir hasta aviso
 sitios Cilenus
 sitios Cilenus 5
 sitios Vecius 5

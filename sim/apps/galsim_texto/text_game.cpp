@@ -362,6 +362,8 @@ std::string order_kind_name(std::uint32_t kind) {
     if (kind == order_kind::kLifeAskOffer) return "Preguntar qué os darían";
     if (kind == order_kind::kAskAround) return "Preguntar en otro castro por un robo";  // 0085
     if (kind == order_kind::kRaid) return "Ir a por lo robado a su castro";  // P1412
+    if (kind == order_kind::kMediate) return "Mediar en un pleito entre casas";  // ADR 0104
+    if (kind == order_kind::kSettle) return "Zanjar un pleito entre casas";
     // C2 (QA mesa-fuera) [→ IRIA]
     if (kind == order_kind::kSpeakForArrival) return "Hablar en la asamblea por quien llega";
     if (kind == order_kind::kArrivalHost) return "Pedir a otra casa que acoja a quien llega";
@@ -1569,6 +1571,7 @@ void TextGame::report(std::ostream& final_out) {
             case event_kind::kConflictOpened:
             case event_kind::kConflictClosed:
             case event_kind::kNeighbourMediation:
+            case event_kind::kIntervention:  // ADR 0104
             case event_kind::kSetAside:
             case event_kind::kLeaveWarning:
                 if (const std::string line = conflict_event_line(e); !line.empty()) {
@@ -4442,6 +4445,11 @@ bool TextGame::execute(std::string_view line, std::ostream& out) {
     if (command == "robos" || command == "acusar" || command == "ver-ganado" || command == "ver_ganado" || command == "preguntar" ||
         command == "dejarlo") {
         theft_command(command == "ver_ganado" ? std::string("ver-ganado") : command, rest, out);  // 0085 (P1413-P1417)
+        return true;
+    }
+    if (command == "pleitos" || command == "pleito" || command == "mediar" || command == "zanjar" || command == "dejar-pleito" ||
+        (command == "pleito-forzado" && options_.details)) {
+        plea_command(command, rest, out);  // ADR 0104
         return true;
     }
     if (command == "ir-a-por" || command == "ir_a_por") {

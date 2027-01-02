@@ -1034,6 +1034,9 @@ void AgendaSystem::set_enabled(bool enabled) {
         mourning_houses_.clear();
         wake_.clear();
         birth_visit_.clear();
+        plea_meet_.clear();
+    plea_along_.clear();
+        plea_along_.clear();
         households_loaded_ = false;
         planned_day_ = -1;
     }
@@ -1090,6 +1093,8 @@ void AgendaSystem::plan_today(const World& world) {
     pending_events_.clear();
     wake_.clear();
     birth_visit_.clear();
+    plea_meet_.clear();
+    plea_along_.clear();
     planned_day_ = today;
 
     // ---- who is who today
@@ -3156,6 +3161,84 @@ void AgendaSystem::plan_today(const World& world) {
         }
     }
 
+    // ---- ADR 0104 (P1840): the meeting of a dispute you mediated or settled today, in the
+    // evening at the door of who mediates (the eldest head of a house outside it; with none,
+    // in the croa): who mediates, the two heads (else the eldest adult of the house who can)
+    // and up to two adults more of each house, the eldest first. Only who has the evening
+    // free, never in bed, lying in, out with a party nor in mourning; the children, after.
+    if (conflicts_ != nullptr && conflicts_->enabled() && gather_activity_ != kNone && assembly_ != nullptr) {
+        const std::vector<ConflictSystem::PleaMeeting> meets = conflicts_->meetings(today);
+        if (!meets.empty()) {
+            plea_meet_.assign(all.size(), kNobody);
+            plea_along_.assign(all.size(), kNobody);
+            const SettlementId castro = conflicts_->settlement();
+            const auto can_meet = [&](PersonId m) {
+                if (m == kNobody || m > all.size() || all[m - 1].is_dead()) return false;
+                const Facts& f = facts[m];
+                if (!f.planned || all[m - 1].home != castro || f.lying_in || m == watcher_) return false;
+                if (!has_slot(free_[m - 1], kEvening) || plea_meet_[m - 1] != kNobody) return false;
+                if (house_mourning(household_[m - 1]) != nullptr) return false;
+                if (with_needs(m) && in_bed(m)) return false;
+                return !(defence && conflicts_->party_slots(m, today) != 0);
+            };
+            const auto send = [&](PersonId m, PersonId at) {
+                SlotPlan& evening = plans_[m - 1][kEvening];
+                evening.activity = gather_activity_;
+                evening.place = at != kNobody ? kHome : croa_place_ != kNone ? croa_place_ : kHome;
+                evening.secondary = kRest;
+                free_[m - 1] = static_cast<std::uint8_t>(free_[m - 1] & ~(1U << kEvening));
+                plea_meet_[m - 1] = at != kNobody ? at : household_[m - 1];
+            };
+            for (const ConflictSystem::PleaMeeting& meet : meets) {
+                const bool host_here = meet.host != kNobody && meet.host <= all.size() && !all[meet.host - 1].is_dead() &&
+                                       facts[meet.host].planned && all[meet.host - 1].home == castro;
+                const PersonId at = host_here ? household_[meet.host - 1] : kNobody;
+                if (host_here && can_meet(meet.host)) send(meet.host, at);
+                for (const PersonId side : {meet.house, meet.accused}) {
+                    if (side == kNobody || side > all.size() || all[side - 1].is_dead() || !facts[side].planned ||
+                        facts[side].family >= families.size()) {
+                        continue;
+                    }
+                    const std::vector<PersonId>& members = families[facts[side].family].members;
+                    std::vector<PersonId> adults;
+                    for (const PersonId m : members) {
+                        if (facts[m].age >= params.adult_age && can_meet(m)) adults.push_back(m);
+                    }
+                    std::sort(adults.begin(), adults.end(), [&](PersonId x, PersonId y) {
+                        return all[x - 1].birth_day != all[y - 1].birth_day ? all[x - 1].birth_day < all[y - 1].birth_day : x < y;
+                    });
+                    const PersonId head = assembly_->head_of(world, members, today);
+                    const auto it = std::find(adults.begin(), adults.end(), head);
+                    if (it != adults.end()) std::rotate(adults.begin(), it, std::next(it));  // the head first
+                    // With small children at home, one adult of the house who was there stays with them (P505).
+                    std::size_t at_home = 0;
+                    bool small = false;
+                    for (const PersonId m : members) {
+                        small = small || facts[m].age < params.work_age;
+                        at_home += facts[m].age >= params.adult_age && plans_[m - 1][kEvening].place == kHome ? 1U : 0U;
+                    }
+                    std::size_t cap = std::min<std::size_t>(3, adults.size());
+                    if (small && at_home <= cap && cap > 1) cap = at_home > 1 ? at_home - 1 : 1;
+                    for (std::size_t i = 0; i < cap; ++i) send(adults[i], at);
+                    // The small children go along when nobody of the house stays at home that evening (P505).
+                    bool someone_home = false;
+                    for (const PersonId m : members) {
+                        if (facts[m].age >= params.adult_age && plea_meet_[m - 1] == kNobody && plans_[m - 1][kEvening].place == kHome &&
+                            house_at(m, kEvening) == household_[m - 1]) {
+                            someone_home = true;
+                        }
+                    }
+                    if (someone_home || cap == 0) continue;
+                    for (const PersonId m : members) {
+                        if (facts[m].age >= params.work_age || plans_[m - 1][kEvening].place != kHome) continue;
+                        if (at == kNobody && croa_place_ != kNone) plans_[m - 1][kEvening].place = croa_place_;
+                        plea_along_[m - 1] = at != kNobody ? at : household_[m - 1];
+                    }
+                }
+            }
+        }
+    }
+
     mind_children(false);
 
     // ---- the led person, on top of everyone's plan (P385); her routines
@@ -3354,6 +3437,14 @@ PersonId AgendaSystem::wake_of(PersonId id) const noexcept {
 
 PersonId AgendaSystem::birth_visit_of(PersonId id) const noexcept {
     return id == kNobody || id > birth_visit_.size() ? kNobody : birth_visit_[id - 1];
+}
+
+PersonId AgendaSystem::plea_meet_of(PersonId id) const noexcept {
+    return id == kNobody || id > plea_meet_.size() ? kNobody : plea_meet_[id - 1];
+}
+
+PersonId AgendaSystem::plea_along_of(PersonId id) const noexcept {
+    return id == kNobody || id > plea_along_.size() ? kNobody : plea_along_[id - 1];
 }
 
 bool AgendaSystem::harvest_day(std::int32_t day_of_year) const noexcept {
@@ -3681,6 +3772,8 @@ PersonId AgendaSystem::house_at(PersonId id, std::size_t slot) const noexcept {
     if (p == nullptr || p->place != kHome) return kNobody;
     if (slot == kEvening && wake_of(id) != kNobody) return wake_of(id);  // P1546: at the door of a house in mourning
     if (slot == kEvening && birth_visit_of(id) != kNobody) return birth_visit_of(id);  // P1548: in the house of a birth
+    if (slot == kEvening && plea_meet_of(id) != kNobody && p->activity == gather_activity_) return plea_meet_of(id);  // ADR 0104: at the door of who mediates
+    if (slot == kEvening && plea_along_of(id) != kNobody) return plea_along_of(id);  // ADR 0104: a small child goes along
     if (id <= attending_.size() && attending_[id - 1] != kNobody &&
         ((slot == kAfternoon && p->activity == care_activity_) || slot == kEvening)) {
         return household_of(attending_[id - 1]);  // A4 (§13.6): from the pains until the night
@@ -3824,6 +3917,8 @@ bool AgendaSystem::load(Reader& in) {
     mourning_houses_.clear();
     wake_.clear();
     birth_visit_.clear();
+    plea_meet_.clear();
+    plea_along_.clear();
     household_ = std::move(households);
     households_loaded_ = with_households && !household_.empty();
     if (!households_loaded_) household_.clear();

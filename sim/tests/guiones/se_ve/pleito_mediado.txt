@@ -1,0 +1,11 @@
+# ADR 0104 (dominar-el-castro.md §3.2-§3.3): un pleito mediado. Semilla 42: el tercer día se abre (pruebas) un
+# pleito grave con testigos entre las casas de Burnus (43) y Camalus (72); su tarjeta para el tiempo; «Mediar»
+# abre el paso «¿Das la razón a alguna?»; «A ninguna» da la orden 820, y esa velada, ante la puerta de quien media
+# (la cabeza más vieja de otra casa), se sortea el paso con los pesos de mediar; la línea de Novedades lo dice.
+dia
+dia
+pleito-forzado 43 72 peso 3 testigos
+pleito 1
+1
+1
+dia

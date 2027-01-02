@@ -1,0 +1,9 @@
+ADR 0104: zanjar con «Te siguen» (forzado en pruebas): el paso del arreglo, la orden 824 y lo que pagó cada casa esa velada.
+opciones: --seed 42 --pruebas
+1 EL GANADO EN EL SEMBRADO · para el tiempo
++   2) Zanjar · 20: Camalus da una oveja · Burnus acata · Camalus acata
++ ¿QUÉ ARREGLO? · para el tiempo
++   1) Compensación: la casa de Camalus [72] da una oveja a la casa de Burnus
+- Perdón
+1 Zanjaste lo del ganado entre la casa de Burnus y la casa de Camalus [72]: la casa de Camalus [72] da una oveja a la casa de Burnus (-20 de prestigio).
++ orden 1 («Zanjar un pleito entre casas»): aplicada.

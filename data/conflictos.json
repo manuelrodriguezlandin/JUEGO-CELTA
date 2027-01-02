@@ -825,6 +825,33 @@
       "nota": "Dar la razón sin testigos y equivocarse, si luego se sabe (§6; causa 10 de P662)."
     },
     {
+      "id": "razon_queja_compensacion",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Dar la razón a la casa que se queja al mediar: compensación ×2 (P1838, §3.3)."
+    },
+    {
+      "id": "razon_senalada_arreglo",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 2,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Dar la razón a la casa señalada al mediar: apagarse y arreglo ×2 (P1838, §3.3)."
+    },
+    {
+      "id": "razon_senalada_compensacion",
+      "tipo": "parametro",
+      "unidad": "multiplicador",
+      "valor": 0.5,
+      "certeza": "equilibrio",
+      "documento": "docs/diseno/dominar-el-castro.md",
+      "nota": "Dar la razón a la casa señalada al mediar: compensación ×0,5 (P1838, §3.3)."
+    },
+    {
       "id": "zanjar_precio_leve",
       "tipo": "parametro",
       "unidad": "prestigio",

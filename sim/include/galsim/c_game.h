@@ -152,6 +152,7 @@ size_t galsim_game_news_text(const galsim_game* game, uint32_t index, uint32_t w
 #define GALSIM_WARNING_FIGHT 102u       /* a revenge announced, or one of ours in bed or dead of a fight (P1448) */
 #define GALSIM_WARNING_SITE 103u        /* a house opened its hut: where? (who: the house; P1480) */
 #define GALSIM_WARNING_RAID 104u        /* a party went to their castro (who: the case; P1532) */
+#define GALSIM_WARNING_PLEA 105u        /* a grave dispute between houses opened or passed of moment (who: the conflict; ADR 0104) */
 typedef struct galsim_warning {
     int64_t day;    /* the day lived */
     uint64_t who;   /* by cause (0 if none) */
@@ -727,6 +728,9 @@ size_t galsim_game_errand_text(const galsim_game* game, uint32_t what, uint32_t 
 #define GALSIM_CARD_SOURCE_FIELD_NO 16u    /* T5.3: the «no» to a field (subject: the zone) */
 #define GALSIM_CARD_SOURCE_ERRAND_ASK 17u  /* T5.1: whom to ask an errand (opened by the command «encargo <qué> <lugar> <días>») */
 #define GALSIM_CARD_SOURCE_ERRAND_LIST 18u /* T5.1, «Otra persona»: the list, in steps */
+#define GALSIM_CARD_SOURCE_PLEA 19u        /* ADR 0104: a dispute between houses, Mediar · Zanjar · Dejarlo (subject: the conflict id) */
+#define GALSIM_CARD_SOURCE_PLEA_SIDE 20u   /* its step «¿Das la razón a alguna?» */
+#define GALSIM_CARD_SOURCE_PLEA_SETTLE 21u /* its step «¿Qué arreglo?» */
 #define GALSIM_CARD_STOPS 0x1u  /* the card stops the time (0078) */
 #define GALSIM_CARD_SHOWN 0x2u  /* one of the at most 3 in sight */
 #define GALSIM_CARD_FOLDED 0x4u /* P1815: folded inside the card just before it (one line, unfolded on demand; alone if that card left) */

@@ -556,6 +556,7 @@ std::vector<TextGame::Card> TextGame::cards() const {
     add_theft_cards(out);  // tonight's theft first: it ends tonight
     add_site_cards(out);
     add_food_cards(out);
+    add_plea_cards(out);  // ADR 0104: the disputes between houses
     add_proposal_cards(out);
     add_not_passed_cards(out);
     add_errand_ask_cards(out);  // opened by the player, before what waits
@@ -619,6 +620,13 @@ std::vector<TextGame::TodoItem> TextGame::todo() const {
                              fill(card_phrase(card_phrase::kTodoAssemblyDay), {{"dia", day_words(world_.config().start_year, next)}}),
                              first_of(card_source::kGoal, 0, true)});
         }
+    }
+    // ADR 0104 (P1845): the dispute between houses due first, with its day.
+    {
+        std::uint64_t key = 0;
+        const std::string plea = plea_todo(key);
+        const bool in_queue = std::any_of(queue.begin(), queue.end(), [&](const Card& c) { return c.key == key; });
+        if (!plea.empty()) items.push_back({card_icon::kPeople, plea, in_queue ? key : 0});
     }
     // 3. The roofs before winter (the count of the goal of the roof).
     if (prestige_ != nullptr && prestige_->castro(castro_) != nullptr) {
@@ -749,7 +757,8 @@ bool TextGame::choose_card(std::uint64_t key, std::size_t option, std::ostream& 
         return false;
     }
     // A step (P1816) or the move of a hut (T1.3) is closed by its default: back to the card it came from.
-    const bool closes = card->source == card_source::kStep || card->source == card_source::kSiteMove || card->source == card_source::kErrandList;
+    const bool closes = card->source == card_source::kStep || card->source == card_source::kSiteMove || card->source == card_source::kErrandList ||
+                        card->source == card_source::kPleaSide || card->source == card_source::kPleaSettle;
     if (!o.command.empty()) {
         // Una vida answers by its decisions of the day, El común by orders.
         const auto mark = [&]() {

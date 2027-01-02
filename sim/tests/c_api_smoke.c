@@ -59,6 +59,7 @@ _Static_assert(offsetof(galsim_mountain_node, reserved) == 28, "galsim_mountain_
 _Static_assert(sizeof(galsim_person_state) == 44, "galsim_person_state layout changed");
 _Static_assert(sizeof(galsim_theft_case) == 32, "galsim_theft_case layout changed");
 _Static_assert(sizeof(galsim_handover) == 16, "galsim_handover layout changed");
+_Static_assert(sizeof(galsim_plea_meeting) == 20, "galsim_plea_meeting layout changed");
 _Static_assert(sizeof(galsim_head_vote) == 12, "galsim_head_vote layout changed");
 _Static_assert(offsetof(galsim_theft_case, number) == 8, "galsim_theft_case layout changed");
 _Static_assert(offsetof(galsim_theft_case, dawn) == 16, "galsim_theft_case layout changed");
@@ -212,6 +213,7 @@ int main(void) {
         EXPECT(galsim_world_skill_label(bare, 0u, label, sizeof label) == 0u);
         EXPECT(galsim_world_theft_cases(bare, NULL, 0u) == 0u); /* no neighbours: no thefts (ADR 0063 §21.22) */
         EXPECT(galsim_world_handovers(bare, NULL, 0u) == 0u); /* P1832: nothing passed between houses */
+        EXPECT(galsim_world_plea_meetings(bare, NULL, 0u) == 0u); /* ADR 0104: no dispute spoken in */
         EXPECT(galsim_world_assembly_day(NULL, NULL, 0u, NULL) == 0); /* P1830 */
     }
     galsim_world_destroy(bare);

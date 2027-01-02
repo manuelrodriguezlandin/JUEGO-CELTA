@@ -220,6 +220,11 @@ constexpr bool is_trade(std::uint32_t kind) noexcept { return kind == kAskTrade 
 constexpr bool is_life_trade(std::uint32_t kind) noexcept { return kind >= kLifeOffer && kind <= kLifeAskOffer; }
 constexpr bool is_economy(std::uint32_t kind) noexcept { return (kind >= kAskLend && kind <= kLifeForgive) || is_trade(kind); }
 constexpr bool is_theft(std::uint32_t kind) noexcept { return kind >= kAskNeighbour && kind <= kAskAround; }  // 826-829 (0085)
+// Mediar y zanjar los pleitos de dentro (ADR 0104, dominar-el-castro.md §3; ConflictSystem): 820
+// mediate (target the conflict id; p0 the side: plea_code::kSideNone, kSideComplainant or
+// kSideAccused) and 824 settle (target the conflict id; p0 plea_code::kArrangeCompensate,
+// kArrangeBoundary or kArrangePardon). Una vida: not of the mode (kNotInMode).
+constexpr bool is_plea(std::uint32_t kind) noexcept { return kind == kMediate || kind == kSettle; }
 constexpr bool is_economy_common(std::uint32_t kind) noexcept { return (kind >= kAskLend && kind <= kAskForgive) || kind == kAskTrade; }
 
 constexpr bool is_person(std::uint32_t kind) noexcept { return kind >= kFirstPerson && kind <= kLastPerson; }
@@ -238,7 +243,7 @@ constexpr bool is_dilemma(std::uint32_t kind) noexcept { return kind >= kFirstDi
 constexpr bool is_designed(std::uint32_t kind) noexcept {
     return kind == kMarker || is_proposal(kind) || is_dilemma(kind) || is_build(kind) || is_person(kind) ||
            is_zone(kind) || is_command(kind) || is_mountain(kind) || kind == kStance || kind == kRole || kind == kChase ||
-           kind == kEncounter || kind == kRaid || is_economy(kind) || is_theft(kind) || is_arrival(kind);
+           kind == kEncounter || kind == kRaid || is_economy(kind) || is_theft(kind) || is_arrival(kind) || is_plea(kind);
 }
 
 // Kinds in [kTestFirst, kTestLast] are reserved for the automated tests.

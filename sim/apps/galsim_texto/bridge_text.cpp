@@ -32,6 +32,7 @@ std::vector<TextGame::Warning> TextGame::warnings(bool mountain_only) const {
     // P1480: a house opened its hut today (after the year 1): «seguir hasta aviso» stops once.
     if (!mountain_only) {
         for (Warning& w : site_warnings()) found.push_back(std::move(w));
+        for (Warning& w : plea_warnings()) found.push_back(std::move(w));  // ADR 0104 (P1850)
     }
     return found;
 }
