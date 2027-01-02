@@ -51,6 +51,9 @@ public:
 	// The huts and shelters of the day (X, Y and the radius kept clear, cm), written by ALethesScene::SyncHuts: the
 	// herd neither rests in them nor walks through them.
 	static TArray<FVector> Obstacles;
+	// The piles of earth, stone, logs and heather beside the works (the same shape): no beast rests on them, though one may
+	// walk over an edge.
+	static TArray<FVector> Piles;
 
 	// Its house (household id) and species: a click on it opens the sheet of the house's herd (U2 criterion 5).
 	int32 GetHouse() const { return HouseId; }

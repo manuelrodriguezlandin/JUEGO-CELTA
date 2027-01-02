@@ -66,6 +66,9 @@ public:
 
 	int32 GetWorkId() const { return WorkId; }
 
+	// The piles shown beside it: X, Y and how far from there a beast can lie down (ALethesAnimal::Piles).
+	void AddPiles(TArray<FVector>& Out) const;
+
 	// Interior diameter of the work (cm): how far from its centre a click still picks it (ALethesHud).
 	float GetDiameterCm() const { return DiameterCm; }
 

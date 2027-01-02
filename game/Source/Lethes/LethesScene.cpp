@@ -713,6 +713,7 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 		}
 	}
 	ALethesAnimal::Obstacles.Reset();
+	ALethesAnimal::Piles.Reset();
 	for (const FGalSimWork& Work : Snapshot.Works)
 	{
 		const TObjectPtr<ALethesHut>* Hut = Seen.Contains(Work.Id) ? Huts.Find(Work.Id) : nullptr;
@@ -720,6 +721,7 @@ void ALethesScene::SyncHuts(const FGalSimSnapshot& Snapshot, const FLethesPlaces
 		{
 			const FVector At = Hut->Get()->GetActorLocation();
 			ALethesAnimal::Obstacles.Add(FVector(At.X, At.Y, Hut->Get()->GetDiameterCm() * 0.5 + 130.0)); // half a cow
+			Hut->Get()->AddPiles(ALethesAnimal::Piles);
 		}
 	}
 	// Inside a dwelling people stand on its floor, not on the relief under it.

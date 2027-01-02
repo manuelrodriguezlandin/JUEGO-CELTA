@@ -356,6 +356,18 @@ void ALethesHut::ShowWork(const FGalSimWork& Work, const FLethesPlaces& Places)
 	ShowOuterPieces();
 }
 
+void ALethesHut::AddPiles(TArray<FVector>& Out) const
+{
+	for (int32 Index = 0; Index < PieceMeshes.Num() && Index < ShownAdvance.Num(); ++Index)
+	{
+		if (PieceMeshes[Index] != nullptr && ShownAdvance[Index] >= 0.0f && LethesHuts::HutPieces[Index].PileTurnDeg != 0.0f)
+		{
+			const FBoxSphereBounds Size = PieceMeshes[Index]->Bounds;
+			Out.Add(FVector(Size.Origin.X, Size.Origin.Y, FMath::Max(Size.BoxExtent.X, Size.BoxExtent.Y) + 90.0)); // half a cow lying
+		}
+	}
+}
+
 bool ALethesHut::Contains(const FVector& Point) const
 {
 	const FVector At = GetActorLocation();

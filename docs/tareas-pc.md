@@ -56,13 +56,16 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **La res de la cuerda (P1832, ES1):** quien paga la lleva esa velada al redil de la otra casa, y a la mañana siguiente es la misma res, ya con su casa nueva. Vale también para el ganado de un trueque.
 - ✅ **Llegar a tiempo:** con la cámara cerca, quien venía del campo llegaba tarde a su propia reunión. Ahora quien tiene asamblea o pleito deja la faena un poco antes.
 - ✅ **En la velada, la gente de Alto do Castro está dentro de sus casas;** antes se sentaba fuera, también bajo la lluvia.
-- **Visto de paso, sin tocar:** el ganado se tumba encima de los montones de tierra de las obras.
-- **Sin ver:** una casa que se niega (`zanjar` con poca confianza) y una mediación que falla. El reparto de sitios está probado sin Unreal (`unreal_castro_show`). Tampoco el ratón de verdad sobre estas tarjetas.
+- ✅ **Cuando no hay arreglo** (semilla 17, 16 de junio): cada casa se va por su lado y quien media se queda solo ante su puerta. Lámina: `docs/capturas/unreal/pleito-portatil.jpg` (reunión, oveja y desacuerdo).
+- ✅ **El ganado ya no se tumba encima de los montones de tierra, piedra o leña de las obras;** puede cruzarlos andando. Comprobado que compila y juega; no he buscado a propósito una toma del antes y el después.
+- **Sin ver:** una casa que se niega al zanjar: hace falta una confianza por debajo de 35 y en las partidas no se da. El reparto de sitios está probado sin Unreal (`unreal_castro_show`). Tampoco el ratón de verdad sobre estas tarjetas.
 - **Provisional, para Roi e Iria:** (a) dejar la faena en el último 40 % de la tarde para ir a una reunión; (b) si quien paga está en la reunión, su oveja espera a unos pasos; (c) el acuerdo se enseña acercándose, porque no hay gesto propio (Xoán); (d) el acuerdo llega antes de la mitad de la velada, porque en julio la velada entera dura unos 16 segundos a ×1 y el pago caía de noche; aun así, la res no siempre llega al otro redil antes de que oscurezca y acaba el camino sola.
 - **Para Roi:** mediar en el primer momento («hablan las casas») no acabó pagando nada en ninguno de 31 pleitos (18 partidas de 200 días); «ante los mayores», en 19 de 37 (60 partidas). La oveja se ve al mediar «ante los mayores» o al zanjar, que el primer año no está al alcance.
 - **Para Antía:** la Crónica enseña también «orden 1 («Mediar en un pleito entre casas»): aplicada.», que repite lo que ya dice la línea del pleito y suena a máquina.
 - **Para Iria:** la línea dice dos veces que quedaron en paz («…quedaron en paz (+4 de prestigio). La casa de Adronus dio una oveja…, y quedaron en paz»), y cuando juran dice «quedaron en paz» y a la vez que la otra casa «no se lo cree».
 - **Pasos nuevos de `-Recorrido`:** `pleito:<m>` (la reunión) y `res:<m>` (quien lleva una res).
+- **Para Roi y Antía:** las novedades y la tarjeta siguiente dicen cómo acabó el pleito desde el alba, antes de que se vea la reunión. Lo mismo pasaba con los robos.
+- **Lo siguiente aquí:** el robo de noche en la escena (P1849): la vigía que da voces, la gente que corre al cercado y la partida que vuelve con la res de la cuerda, que ya se puede aprovechar. Antes hace falta que la interfaz diga quién defendió el cercado y qué trajo la partida. Después, el icono del pleito sobre su sitio y el recelo en la ficha de la casa (P1842).
 - **Sin juntar:** `claude/peligro-0016` y `claude/confianza-prestar`, en marcha en la nube.
 
 **28-12-2026, noche, segunda (sesión del portátil): la mañana después de una noche fría ya se ve.** Lámina: `docs/capturas/unreal/frio-manana-portatil.jpg`.
@@ -1663,7 +1666,7 @@ El recorrido llega al **15 de abril** (la misma fecha del vídeo `partida-portat
 
 **Lo que falta:** la hora de cada paso de un robo («13 · noche», «14 · alba» en la maqueta): el texto solo da el día. El aro sobre el sitio en la escena (`resalta_aro`) tampoco está: «Ir allí» mueve la cámara y abre la ficha.
 
-### 3.44 ✅ (en el portátil, 2-1-2027; falta ver una negativa) Un pleito mediado o zanjado, en la escena (ADR 0104, P1840; Antía, 28-12-2026; rama `claude/pleitos`)
+### 3.44 ✅ (en el portátil, 2-1-2027; falta ver a una casa que se niega) Un pleito mediado o zanjado, en la escena (ADR 0104, P1840; Antía, 28-12-2026; rama `claude/pleitos`)
 
 **Qué es:** cuando el jugador media o zanja un pleito entre casas, esa misma velada se reúnen ante la puerta de quien media (la cabeza más vieja de una casa que no es del pleito; si no hay, en la croa): quien media, la cabeza y hasta dos adultos de cada casa. Si alguna casa no tiene a nadie en casa, sus criaturas pequeñas van con ellos. Lo que se paga (una oveja, una cabra o comida) pasa de un redil a otro esa velada.
 

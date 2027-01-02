@@ -168,19 +168,32 @@ void ALethesAnimal::Play(UAnimSequence* Animation, float Rate)
 }
 
 TArray<FVector> ALethesAnimal::Obstacles;
+TArray<FVector> ALethesAnimal::Piles;
 
 namespace
 {
-	const FVector* ObstacleAt(double X, double Y)
+	const FVector* Within(const TArray<FVector>& Circles, double X, double Y)
 	{
-		for (const FVector& Hut : ALethesAnimal::Obstacles)
+		for (const FVector& One : Circles)
 		{
-			if (FMath::Square(X - Hut.X) + FMath::Square(Y - Hut.Y) < FMath::Square(Hut.Z))
+			if (FMath::Square(X - One.X) + FMath::Square(Y - One.Y) < FMath::Square(One.Z))
 			{
-				return &Hut;
+				return &One;
 			}
 		}
 		return nullptr;
+	}
+
+	const FVector* ObstacleAt(double X, double Y)
+	{
+		return Within(ALethesAnimal::Obstacles, X, Y);
+	}
+
+	// Where it cannot rest: a hut or a pile.
+	const FVector* NoRestAt(double X, double Y)
+	{
+		const FVector* const Hut = ObstacleAt(X, Y);
+		return Hut != nullptr ? Hut : Within(ALethesAnimal::Piles, X, Y);
 	}
 }
 
@@ -215,7 +228,7 @@ void ALethesAnimal::PickNextSpot()
 	// Out of the huts; a few passes, as the way out of one may lead into the next.
 	for (int32 Pass = 0; Pass < 6; ++Pass)
 	{
-		const FVector* Hut = ObstacleAt(Spot.X, Spot.Y);
+		const FVector* Hut = NoRestAt(Spot.X, Spot.Y);
 		if (Hut == nullptr)
 		{
 			break;
@@ -370,7 +383,7 @@ void ALethesAnimal::Tick(float DeltaSeconds)
 	}
 	const UWorld* World = GetWorld();
 	const double Now = World != nullptr ? World->GetRealTimeSeconds() : 0.0;
-	if (!bWalking && ObstacleAt(GetActorLocation().X, GetActorLocation().Y) != nullptr)
+	if (!bWalking && NoRestAt(GetActorLocation().X, GetActorLocation().Y) != nullptr)
 	{
 		PickNextSpot(); // a hut was begun where it stood: it walks out
 		bWalking = true;
