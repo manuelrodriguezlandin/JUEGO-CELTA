@@ -1,0 +1,4 @@
+P1828: el resultado probable juega la regla de la votación con las casas que callan a favor y en contra; con todas indecisas y nadie en contra, «Saldrá» (antes, «Va justo» en todas).
+opciones: --seed 23 --sin-tarjetas
+1   Resultado probable: Saldrá.
+1   Resultado probable: Pinta mal.

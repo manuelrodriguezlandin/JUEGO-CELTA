@@ -146,6 +146,8 @@ El director quiere que el estudio trabaje en su PC sin aprobar cada orden. Las �
 - ✅ **§4, punto 32:** las estaturas coinciden con la OMS; el artículo de Leiria, leído, con una propuesta para Iria.
 - **Lo que tiene que mirar el director:** las tarjetas en su portátil, con `powershell -ExecutionPolicy Bypass -File tools\unreal\primera.ps1 -Portatil -SoloJugar -SegundosJuego 600`.
 
+**28-12-2026, noche (Breogán, para la sesión del portátil): la primera persona, en pausa (decisión 0103).** El director quiere jugar como en *Manor Lords*, con la vista de gestor. No trabajes más en Una vida ni en llevar a una persona; lo que hay se queda y solo se arreglan fallos. Lo primero es compilar y probar §3.41 (la Crónica) y §3.42 (la asamblea en corro, los cestos y el frío), con capturas.
+
 **28-12-2026, tarde (Breogán, para la sesión del portátil): vídeo jugando de verdad en Unreal.**
 El director pide vídeos jugando, haciendo cosas de verdad y con sus resultados. Graba la prueba de juego de abajo en vídeo, 2–4 minutos y en 1280 × 720:
 - el día 0 con la tarjeta de las cabañas, y semanas después las cabañas;
@@ -1802,6 +1804,12 @@ Alternativa sin el PC: permitir en el entorno de la nube estos dominios, que la 
      - **Los niños ya iban retrasados antes de la pubertad:** de media, 2,0 desviaciones típicas por debajo de una serie norteamericana del XIX bien alimentada (Belleville).
      - **En la adolescencia recuperaban parte:** las mujeres adultas ya no difieren de esa serie en el largo del fémur (424 mm); los hombres siguen algo por debajo (451 mm).
      - **Propuesta para Iria, sin aplicar:** `DELAY` pone el retraso a 0 a los 6 años y lo hace crecer hasta el estirón. Leiria sugiere otra forma: retraso ya en la infancia y recuperación después, al crecer durante más tiempo. Es una sola muestra, urbana, medieval y de 25 niños: sirve como analogía [RECONSTRUCCIÓN], no como medida castreña. Si se cambia, hay que volver a generar el reparto y mirar a los niños de 2 a 6 años, que hoy salen con la talla relativa de un niño actual.
+
+33. Prosperar en el castro (Iria, 28-12-2026; `historia/04-hierro-castreno/prosperar-en-el-castro.md`, decisión 0103). Bloqueados desde la nube:
+   - Teira Brión y Amado Rodríguez (2014), molinos del Noroeste, *Revista d'Arqueologia de Ponent* 24 (`www.rap.udl.cat/export/sites/Arqueologia/ca/.galleries/Documents/24.18_Teira_Amado.pdf`), y la «pieza del mes» de diciembre de 2017 del Museo de Ourense (`musarqourense.xunta.gal/sites/default/files/doc/peza_mes/pm_2017_12_esp.pdf`): qué molinos rotatorios del Noroeste tienen contexto fechado en el s. IV a. C. y dónde;
+   - Mathieu y Meyer (1997), *Journal of Field Archaeology* 24: 333–351, y Saraydar y Shimada (1971), *American Antiquity* 36: 216–217 (tDAR, `core.tdar.org`, y la página del Penn Museum «A Tree Falls in Philadelphia» no resuelven): los tiempos de tala con hachas de piedra, bronce y acero, y qué era el «5,1 a 1» del extracto;
+   - Barril Vicente (1999), «Arados prerromanos de la Península Ibérica: las rejas y su distribución zonal», y cualquier reja de arado de hierro de un castro gallego con contexto;
+   - Teira (2010), para la fecha de los depósitos sobreelevados de Castrovite y Castro de Pedro.
 
 ## 5. ⏳ Bajar la nube LiDAR de Castrolandín (5 minutos, a mano en el navegador)
 

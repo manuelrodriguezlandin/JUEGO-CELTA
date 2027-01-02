@@ -4,6 +4,27 @@ Una entrada por sesión: fecha, qué se hizo, qué se decidió y qué sigue. La 
 
 ---
 
+## 2026-12-28 (día y noche) · De «no se puede hacer nada» a un plan para que sea un juego
+
+- **Qué se hizo:**
+  - **Tarjetas:** las de las cinco paradas, en el texto y en Unreal (ADR 0099). La víspera baja de 910 a 256 palabras; el robo, de 172 a una tarjeta de 55.
+  - **La escena con su hora:** ya no va un día por delante.
+  - **El portátil:** botones (pedir a alguien, quemar, senda, postura, guardar y cargar) y un vídeo jugando en Unreal. Uxía hizo otro del texto.
+  - **Auditorías:** el mapa de Roi (`jugable.md`: 33 de 75 acciones con botón y resultado), la prueba de Uxía («hay mundo pero no juego: nada puede salir mal») y la sincronía de Unreal de Antía.
+  - **La Crónica nueva** y las escenas de lo que pasa (0102).
+  - **La semana 1 del castro:** asamblea en corro, cestos de lo prestado, frío junto al fuego, y fuera las cuatro propuestas que no hacían nada.
+  - **La verdad:** que el juego diga lo que de verdad pasa (P1824–P1828).
+  - **El peligro de 0016 medido:** no se cumple (+8 % de muertes en la mala cosecha grave; crecimiento del 1,1 %). Roi e Iria calibraron.
+  - **Prosperar:** investigación de Iria (23 mejoras) y diseño de Roi.
+- **Qué se decidió:**
+  - 0098 (tarjetas y pausa de mecánicas);
+  - 0100 (68 a, 69 a, 71 a, ritmo 5/20);
+  - 0101 (70 a; el castro por dentro primero);
+  - 0102 (la Crónica);
+  - 0103 (tres sensaciones, *Manor Lords*, primera persona en pausa);
+  - 0105 (73 b, 74 b, 75 a, 78 a, 81 a).
+- **Qué sigue:** las tres Antías (peligro, pleitos, confianza y prestar); después, prosperar (yunta, guardar mejor, abonar); el portátil compila la Crónica y la semana 1 y graba el vídeo del 4-I «La primavera, primera pasada».
+
 ## 2026-12-28 (madrugada) · «No es intuitivo»: decidir con tarjetas (0098), Fab bajado y caras MetaHuman preparadas
 
 - **Qué se hizo**

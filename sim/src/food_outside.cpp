@@ -452,6 +452,9 @@ void FoodSystem::give_out_run(World& world, CastroFood& castro) {
                     s.heads[species] -= take;
                     raw -= take;
                 }
+                // P1826: the heads not found are what the house did not put (before, `left` stayed whole and
+                // every house was said to put nothing: «han puesto: .»).
+                left = raw > 0 ? (raw + kOne - 1) / kOne : 0;
             } else {
                 // The grain of a crop, or (a feast) grain and beans without the seed kept for the sowing.
                 const std::uint8_t mask = gh.mask;

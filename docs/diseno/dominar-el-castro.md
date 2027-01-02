@@ -532,3 +532,178 @@ En [`provisionales.md`](../decisiones/provisionales.md):
 | P1850 | El pleito no para el tiempo salvo lo grave |
 | P1851 | El orden de trabajo y los hitos de §5 |
 | P1852 | Los papeles de defensa sin efecto, fuera del menú |
+
+---
+
+## 10. Lo que concreta la decisión 0105 (73 b, 74 b, 75 a) · para Antía
+
+_Roi, 28-12-2026, rama `claude/roi-0105`. Provisionales **P1890–P1906** (0020 §2). **Nada está medido:** las cuentas de abajo son a mano y cada cifra lleva su horquilla para calibrar. Base: la decisión [0105](../decisiones/0105-peligro-confianza-prestar-y-prosperar.md), las posturas de Iria en la 73 y la 74 (`pendientes.md`), `economia.md` §20 (0016, P1853–P1863), ADR 0049 (salud), ADR 0062 (mando) y `economia.md` §16.4 (E2c, la ayuda entre parientes). Orden de Antía (0105): primero 74 b y 75 a; lo del frío y la dificultad, después de calibrar 0016._
+
+### 10.1 · 73 b: el frío y el mal dormir que enferman y matan (P1890–P1892)
+
+**Sensación:** el invierno de la casa que no llenó la leñera se nota: más catarros, alguien en cama junto a un fuego flojo y, a veces, un entierro con su causa dicha («murió del pecho; en su casa quemaban tojo desde enero»). La casa con la leñera llena pasa el mismo invierno sin nada. La palanca del jugador ya existe: la zona de leña, la meta «leñera» (`meta_lena_dias` 120) y la leñera de la despensa.
+
+**Lo que no cambia.** El mal de pecho, su duración y su letalidad por edad (ADR 0049, §27–§28) y **P403**, que resta de la mortalidad de fondo lo que el mal de pecho da en condiciones normales. Así, en una casa con fuego entero y bien dormida se muere **lo mismo que hoy** (S8 sigue en ±5 %): solo muere de más quien pasó frío o durmió mal, persona a persona, como pide 0016 («sin multiplicadores sin causa»). Los grados de abrigo (`fuego_pobre_c` 2, `sin_lena_c` 4) son [RECONSTRUCCIÓN] de Iria y **no los toco**.
+
+**P1890 · Lo que se mueve (`necesidades.json`, todo «equilibrio»):**
+
+| Parámetro | Hoy | Propuesta | Horquilla | Qué hace |
+|---|---|---|---|---|
+| `fuego_pobre_catarro` | 1,5 | **2** | 1,5–2,5 | × riesgo de catarro la noche de fuego pobre (el humo de la leña verde; que el humo agrava lo respiratorio, `salud-medicina-y-curacion.md`) |
+| `sin_lena_catarro` (nuevo) | — | **3** | 2–4 | × riesgo de catarro la noche sin fuego (hoy solo cuenta por los grados) |
+| `complicacion_fuego_pobre` (nuevo) | — | **1,5** | 1,3–2 | × `p_complicacion` si la calentura empieza tras una noche de fuego pobre |
+| `complicacion_sin_lena` (nuevo) | — | **2,5** | 2–3 | Ídem, tras una noche sin fuego |
+| `complicacion_mal_dormida` (nuevo) | — | **1,5** | 1,3–2 | Ídem, con el descanso del alba por debajo de `umbral_muy` (35) |
+| `letal_fuego_pobre` (nuevo) | — | **1,3** | 1,2–1,5 | × riesgo del día de quien está en cama con mal de pecho, la noche de fuego pobre en su casa |
+| `letal_sin_lena` (nuevo) | — | **1,6** | 1,4–2 | Ídem, la noche sin fuego |
+
+- Se multiplican con lo que ya hay (`frio_catarro`, `vulnerable_*`, `letal_frio_mojada`, `letal_sin_cuidado`), cada uno una vez por noche y persona, sin recorrer a nadie más (0029, 0041; coste < 5 ns por persona y día, a medir).
+- Cuenta a mano (sin medir): un crío de 1–4 años en una casa con 30 noches de fuego pobre en el invierno coge 1,6 catarros más; con calentura 0,35 y complicación 0,015 × 1,5 × 1,5 (menor), muere de pecho en torno a un 0,4 % más ese invierno; sin leña del todo, en torno al 1,2 %. En un castro de 30 con 2 casas así cada invierno, una muerte de más cada 4–8 años: se nota, no es una masacre.
+- **P1891 · La costumbre de la leña no se toca.** La gente ya va a por leña cuando la leñera baja de `lena_aviso_dias` (7) y con temporal no puede: ahí está el peligro. Si FR1 sale bajo (casi ninguna casa pasa frío sin jugador), la palanca es `lena_aviso_dias` 7 → 4 (la costumbre reacciona más tarde), no el frío.
+- **Lo que se ve:** la causa va al parte y a la Crónica como ya pide P1834 («del pecho, tras un invierno de fuego pobre»); en la escena, el humo flojo de Xoán (`hearth_of`).
+
+**P1892 · Criterios (`galsim_needs_criteria --frio`, Realista, todo encendido, 100 × 10 años):**
+
+| Id | Qué | Cumple |
+|---|---|---|
+| FR1 | Noches de fuego pobre o sin fuego por casa e invierno, sin jugador | media 3–15 (diagnóstico; < 3 → P1891) |
+| FR2 | Muertes de mal de pecho por persona-invierno, con ≥ 7 noches de fuego pobre o sin fuego frente a sin ninguna (menores de 5 y de 65 o más) | × 1,5 a × 3 |
+| FR3 | S8 por tramos, casas sin noches de fuego pobre | ±5 % frente a hoy |
+| FR4 | El jugador que llena la leñera (meta leña cada otoño) frente a la misma semilla sin jugador: muertes de pecho de invierno | −20 a −50 %; nunca 0 en todas |
+| FR5 | Catarros de quien amanece por debajo de `umbral_muy` ≥ 3 días de la semana frente a quien no | × 1,3 a × 2 |
+| FR6 | Muertes de pecho tras frío o mal dormir sin su causa en el parte | 0 |
+
+### 10.2 · 73 b: la dificultad elegida al empezar (P1893–P1895)
+
+**P1893 · Tres niveles del mundo y «A medida», elegidos al empezar.** Cambia P188:
+- el **mundo** (lo que aprieta) se elige al empezar y **no se cambia en la pausa** (0105 dice «elegida al empezar»; y así las partidas se pueden comparar y la Crónica no miente);
+- **«Sin ayudas» deja de ser una dificultad** y pasa a las ayudas (P187), que sí se cambian en la pausa;
+- los criterios se miden siempre con «Realista» (como P188).
+
+**P1894 · Qué mueve cada nivel.** Solo lo que da la historia; el tope de «Duro» es el de Iria en la 73 (escasez 0,30, mala grave 0,10, × 2,5), todo [RECONSTRUCCIÓN] débil y así se dice en el códice.
+
+| | Más llevadero | **Realista** (por defecto) | Duro |
+|---|---|---|---|
+| Años de escasez (PE1) | la mitad: ≈ 8 % | lo que da el tiempo (16 % medido; 10–33) | ≈ 30 %, nunca > 33 |
+| Mala cosecha grave con los terribles (PE2) | la mitad: ≈ 3–4 % | ≈ 7,5 % (4–10) | ≈ 10 %, nunca más |
+| Muertes de más en la mala grave (PE4) | × 0,75 del exceso de Realista | +60 a +90 % (+30 a +150) | +120 a +150 %, nunca > +150 |
+| Frío y mal dormir (P1890) | × 0,75 de lo que pasa de 1 | el valor de la tabla | la parte alta de cada horquilla |
+| `anio_terrible_prob` | 0,01 | 0,02 | 0,02 (0,03 solo si PE2 de Duro queda corto) |
+| La línea de ayuda del menú | «Los años malos, la mitad de veces y menos dañinos. Se aparta de la historia; lo dice el códice.» | «Lo más cerca que sabemos de cómo era.» | «La parte alta de lo que se sabe: años malos más a menudo y más dañinos. Nunca más que la historia.» |
+
+- **Cómo se hace sin tocar el tiempo:** «Más llevadero» rehace con un flujo propio (`DIFF`) la mitad de los años que el tiempo da de escasez o malos (`dificultad_rehacer` 0,5); «Duro» fuerza años por el camino del año forzado que ya existe (P1856): `dificultad_forzar_escasez` 0,12 y `dificultad_forzar_grave` 0,04 (horquillas 0,08–0,15 y 0,02–0,05, hasta caer en PE1 ≈ 30 % y PE2 ≈ 10 %). Las muertes van por los `k` de P1853: en Duro, el valor que dé PE4 +120 a +150 % sin salir de la horquilla (larga 2,5–6, Iria §20.9); en «Más llevadero», `k × 0,75`.
+- **«Más llevadero» no baja la mortalidad de fondo de la infancia** (lo que decía P188): con el fondo −25 % el castro crecería sin techo. Solo baja lo que matan las crisis.
+- Los vecinos no entran (0101: lo macro).
+- Datos en `clima.json` y `comida.json`, por nivel; «A medida» enseña cada uno con su valor de Realista al lado.
+
+**P1895 · Criterios (`galsim_food_criteria --peligro --dificultad llevadero|duro`, 100 × 50):**
+
+| Id | Qué | Cumple |
+|---|---|---|
+| DF1 | Duro sin jugador: PE1 ≤ 33 %, PE2 ≤ 10 %, PE4 ≤ +150 %; castros bajo la mitad de su gente en 50 años | todo dentro; ≤ 5 de 100 (Iria: dura, no imposible) |
+| DF2 | Duro con el jugador de PE13 (prevé) | 0 castros bajo la mitad; exceso de la mala grave ≤ 0,5 × sin jugador |
+| DF3 | Más llevadero sin jugador | PE8 natural ≤ +0,35 %; PE1 y PE2 ≈ la mitad de Realista (±30 %) |
+
+### 10.3 · 74 b: la confianza y el prestigio, solo por resultados (P1896–P1901)
+
+**Sensación:** dejar correr no da mando; acertar, sí. Las casas recuerdan quién tenía razón: si insististe y salió bien, las que votaron que no vuelven a ti con algo más («Tenías razón con la reserva»); si salió mal, lo pagas. Iria (74): no baja a cero sin más, porque la edad y la casa dan una posición de partida, y repartir en el año malo pesa tanto como acertar.
+
+**P1896 · La confianza no sube sola; vuelve despacio al medio.**
+- `confianza_casa_bien` 1 → **0**: «casa bien» ya no sube la confianza. `techo_pasivo_confianza` (P1348) queda sin uso (se deja en `mando.json` para «A medida»).
+- **Vuelta al medio:** al cerrar cada estación, la confianza de cada casa que esté a más de `confianza_banda_medio` **10** de `confianza_medio` **50** se mueve **1 punto** hacia el medio (`confianza_vuelve`, horquilla 0–2). Entre 40 y 60 no se mueve. Sube a quien se quedó abajo (Iria) y baja despacio lo ganado: 4 puntos al año, lo que da una meta.
+- «Casa mal» sigue igual (−2 de confianza y de prestigio por casa y estación con hambre, sin techo o cargada): con la 73 b, el castro sin jugador baja en los años malos.
+
+**P1897 · El prestigio que llega solo, poco.** `prestigio_casa_bien` 2 → **1** y `techo_pasivo` 60 → **40** (horquilla 30–45): da para mandar 2–3 veces y no para zanjar mucho. La reserva de costumbre (causa 11, P1329) sigue en 0 para el pasivo.
+
+**P1898 · Lo que sube cuando sale bien algo tuyo** (`mando.json`, «equilibrio»; causas nuevas de confianza y prestigio, los números los pone Antía; todo sale de sucesos que ya existen o de su día de juicio, sin estado por persona):
+
+| Lo que sale bien | Quién y cuándo | Confianza | Prestigio |
+|---|---|---|---|
+| **Meta del año cumplida** (P1349) | cada casa, el día de su juicio | `meta_confianza` 3 → **5** (4–6) | `meta_prestigio` 6 (igual) |
+| **Comer en el año malo gracias a la reserva** | la siega siguiente a un año de escasez o malo, cada casa que sacó de una reserva que propusiste (106 aprobada por tu propuesta, o tu 901) y en la que nadie llegó a hambre media | `confianza_reserva_salva` **6** (4–8) | `prestigio_reserva_salva` **8** (6–10), una vez |
+| **Repartir en el año malo** (Iria: pesa como acertar) | tu 900 o 901 a una casa en escasez que la deja fuera de hambre media hasta la siega | `confianza_reparto_malo` **5** (= `confianza_acierto`) | causa 12 × 2 en año malo (tope `prestigio_repartir_tope` igual) |
+| **Propuesta que sale bien** (`confianza_acierto` 5, hoy sin efecto) | las casas que votaron sí, el día de su juicio (abajo) | **+5** | `prestigio_acierto` **2** |
+| **Mejora que funciona** (`prosperar.md`, «Lo que dio» ≥ 10 % en su primera siega) | la casa a la que se la ofreciste | `confianza_mejora` **4** (3–6) | `prestigio_mejora` **3**, tope 9 al año |
+| **…y la copia otra casa** (P1875) | la que copia | **+1** | **+1**, tope 4 al año |
+| **Mediar en paz** (P1837) | las dos casas, esa velada | `confianza_mediar` **3** (2–4) | +4 (ya está en §3.7) |
+
+**El día de juicio de una propuesta** (solo de las que se pueden juzgar; las demás, ni suben ni bajan): 106 reserva, a la siega (nadie de las casas en hambre media hasta la siega); 110 obra común, a su fecha (acabada); 111 roturar, a la siega siguiente (el campo sembrado y segado); 114 quema compartida, esa tarde (prende sin escaparse); 115 regalo, a los 365 días (vuelta o recelo más bajo); la norma de rotación de prosperar, a su segunda siega («Lo que dio» ≥ 0). Sale mal si no se cumple.
+
+**P1899 · Insistir y acertar, y fallar.**
+- **Tenías razón:** de una propuesta en la que insististe (`insistir_coste_*` igual: 5–15) y que sale bien, cada casa que votó que no recupera, al cerrar la estación siguiente al juicio, **lo que perdió al insistir + `razon_extra` 2** (1–3), con la línea «Los de Burnus: tenías razón con la reserva». Tu prestigio, `prestigio_razon` **+4** (en vez de +2).
+- **Fallar:** la propuesta que sale mal quita `confianza_error` **−3** (hoy −5 y a las de en contra; pasa a las que votaron sí) y `prestigio_fallo` **−2**; si además insististe, las que votaron que no pierden **−2** más (no les hiciste caso y tenían razón) y el prestigio −4. Lo perdido al insistir no vuelve.
+- Así, insistir es una apuesta con premio: bien, ganas más que sin insistir; mal, pierdes el doble.
+
+**P1900 · `imponer` al alcance en 2–4 años.** Se dejan los umbrales (30, 65, 85; P656) y el coste (20–40). Cuenta a mano, sin medir, del buen jugador (confianza media de partida 55, de 40–70), por año y casa de media:
+
+| | Puntos al año |
+|---|---|
+| Una meta cumplida | +5 |
+| Dos propuestas que salen bien, 60 % de sí | +6 |
+| Una insistida que sale bien | +4 |
+| Dos mejoras que funcionan y alguna copia (6 casas) | +1,6 |
+| Un pleito mediado en paz | +1 |
+| Alguna casa mal | −0,5 |
+| Vuelta al medio, por encima de 60 | −4 |
+| **Total** | **≈ +13** |
+
+Llega a «Te siguen» (65) hacia el año 1 y a «Mandas» (85) hacia el año 3; con una de cada tres propuestas fallada, hacia el 3,5. El prestigio (40 + unos 20 al año de resultados, menos lo que gasta en mandar) pasa de 40 (`imponer_min` 20) a la vez. El jugador que no hace nada se queda en 40–60, «Te escuchan»; el que insiste sin acertar baja a «Te oyen» y despierta la voz rival.
+
+**P1901 · Criterios (`galsim_prestige_criteria --resultados`; rehacer PA2, PA3, R9a, R9d y MT2 con P1896–P1899):**
+
+| Id | Qué | Cumple |
+|---|---|---|
+| RS1 | Pasivo (solo `seguir`), 20 × 10 años: prestigio; confianza media de cada casa en los años 5–10; rango | ≤ 40 siempre; 35–60; nunca «Te siguen» (0 casos) |
+| RS2 | Buen jugador (el de R9a: elige y trabaja la meta, propone la 106 cada verano, presta en el año malo, ofrece mejoras, media; insiste solo con 106 y obra): «Mandas» con prestigio ≥ `imponer_min` | entre el año 2 y el 4 en ≥ 14 de 20; antes del año 2 en ≤ 2 de 20 |
+| RS3 | El que insiste siempre y propone al azar, 20 × 5 años | «Mandas» en 0 de 20; voz rival en ≥ 50 % |
+| RS4 | Insistidas que salen bien: las casas del no, al cierre siguiente, frente a antes de insistir; insistidas que salen mal | ≥ +1 en ≥ 90 %; por debajo en el 100 % |
+| RS5 | Buen jugador: parte de la subida bruta de confianza que viene de resultados (P1898) frente a la vuelta al medio | ≥ 70 %; la vuelta ≤ 15 % |
+| RS6 | R9a con el techo 40 | 3–5 mandatos al año (antes 5–8, P1325) |
+
+### 10.4 · 75 a: prestar a cualquier casa (P1902–P1904)
+
+Cambia la decisión 34 a. Todo lo de E2c (`economia.md` §16.4, `food_lending.cpp`) sigue; cambia esto:
+
+**P1902 · Un grado más: «sin lazo».** Una casa del castro sin parentesco hasta 4 (`parentesco_lazo2`) ni préstamo devuelto en `lazo_ayuda_anios` es de **grado 3**:
+- dice sí con `si_sin_lazo` **0,3** (0,2–0,4; grado 1 0,9 y grado 2 0,6 igual), × 1,3 si su carácter es de dar y × 0,7 si es de guardar (el signo de `generosity_of`, como el trueque); `si_con_deuda_vencida` igual;
+- presta menos de una vez: `prestamo_semanas_sin_lazo` **2** (1–3; los parientes, 4);
+- se le pide **después** de los parientes: en `lend_week`, primero grado 1, luego 2, luego 3, con el mismo `pedir_casas` (2) y la misma espera (`espera_pedir_dias` 28);
+- la 900 del jugador vale para cualquier casa: el sí es `yes_chance` de esa casa × `si_sin_lazo` / `si_grado2` (P1068 sin cambio de fórmula), con el «no» seguro en gris si la casa queda en rojo;
+- un préstamo devuelto deja lazo de grado 2 durante `lazo_ayuda_anios` (ya es así): **prestar hace parientes de hecho**, que es la base para que el castro nuevo se trabe.
+
+**P1903 · Lo que no se devuelve sin lazo acaba en pleito.**
+- Vencido el plazo (`plazo_dias` 365), la deuda abre, como hoy (P1073), un conflicto de causa «trabajo»; **sin lazo, el peso sube 1** (2, o 3 por encima de `deuda_conflicto_dias`), porque no hay familia que lo ablande.
+- **Sin lazo no hay perdón a los 2 años** (`perdon_anios`): la deuda sigue hasta que se pague, se perdone (902) o se cierre el pleito (dejarlo, mediar, zanjar, §3). Así se hace el pleito que se puede mediar.
+- La línea del parte lo dice: «Los de Clutamus reclaman a los de Burnus el grano que les prestaron en invierno: no son parientes».
+
+**P1904 · Criterios (`galsim_economy_criteria --e2 --sin-lazo`, 100 × 10 años, todo encendido):**
+
+| Id | Qué | Cumple |
+|---|---|---|
+| LS1 | Peticiones a casas sin lazo que reciben sí, años 1–3 | 20–40 % |
+| LS2 | Casas en rojo que reciben algo en los años 1–3, frente a hoy (solo parientes) | más que hoy (se enseña la cifra) |
+| LS3 | Deudas sin lazo vencidas y sin pagar que abren pleito (con conflictos) | ≥ 90 % |
+| LS4 | Pleitos por deuda al año por castro | ≤ 1 de media (si no, `si_sin_lazo` baja) |
+| LS5 | PE13 y E-M4a siguen cumpliendo | sí |
+
+### 10.5 · Provisionales de 0105 (P1890–P1906; sin medir)
+
+| N.º | Qué |
+|---|---|
+| P1890 | El frío y el mal dormir que enferman y matan: siete multiplicadores |
+| P1891 | La costumbre de la leña no se toca; la palanca, `lena_aviso_dias` |
+| P1892 | Criterios FR1–FR6 |
+| P1893 | La dificultad del mundo, al empezar; «Sin ayudas» pasa a las ayudas |
+| P1894 | Qué mueve cada nivel, con el tope de Iria |
+| P1895 | Criterios DF1–DF3 |
+| P1896 | La confianza no sube sola y vuelve despacio al medio |
+| P1897 | El prestigio pasivo: 1 por casa y techo 40 |
+| P1898 | Lo que sube cuando sale bien algo tuyo |
+| P1899 | Tenías razón, y fallar |
+| P1900 | `imponer` en 2–4 años: los umbrales se quedan |
+| P1901 | Criterios RS1–RS6 |
+| P1902 | Prestar sin lazo: grado 3 |
+| P1903 | La deuda sin lazo acaba en pleito |
+| P1904 | Criterios LS1–LS5 |
+| P1905 | Al principio, una de cada tres ofertas acaba en «no» (Uxía; `prosperar.md` §5.1) |
+| P1906 | Prosperar crece en el tercio alto de PE8 (Iria; `prosperar.md` §4.2) |

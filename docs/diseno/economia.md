@@ -1960,3 +1960,191 @@ Registro del texto (`guia-de-habla.md`): frases cortas, sin cifras en boca de la
 - **Unos días después del convite** (3–7, flujo propio), una línea del parte, bloque 4, sin cortar: «Se ha hablado de bodas con los de abajo.» (la de Iria, §19.16), **solo si hoy hay alguien que podría casarse fuera** (P1790). Si no lo hay, no se dice nada de bodas: el convite vale por el lazo.
 - **Si sale una boda con ese vecino dentro del año del convite**, la línea de la boda suma «Desde el convite se hablaba de ello.» (Iria). Es lo que hace ver que la boda «se hizo posible» (§18.5 de `conflictos.md`).
 - No hay orden nueva ni corte: las bodas siguen de fondo (P1728).
+
+## 20. El peligro de 0016, calibrado: que el año malo mate y se vea (Roi, 28-12-2026; P1853–P1862; provisionales, 0020 §2; sin medir)
+
+**Por qué.** La medida de Antía (P1829, `galsim_food_criteria --peligro`, 100 × 50 años sin jugador) dice que 0016 no se cumple: la mala cosecha grave mata un +8 % (pide +30 a +150 %), los nacimientos no bajan y el castro crece un 2,4 % al año los 12 primeros años y un 1,1 % después. Esto es **cumplir lo ya decidido** (0016 §2–§3, con la lectura de Iria de la pregunta 73), no diseño nuevo: no entra ninguna mecánica que no esté decidida. Lo que vaya más allá (la dificultad, el frío que mata, los vecinos) sigue en la 73.
+
+**La lectura que se calibra** (Iria, 28-12; `crisis-demograficas.md` §2 y §6; todo [RECONSTRUCCIÓN] por analogía):
+- **escasez**, uno de cada 5 años (de 3 a 10): casi no mata, +5 % (0 a 15 %); la costumbre la pasa sin muertes notables;
+- **mala cosecha grave**, una cada 15 años (de 10 a 25): +75 % de muertes (+30 a +150 %), sobre todo críos de 1 a 4 años y viejos; concepciones −15 % (−5 a −30 %) y bodas −25 % (−10 a −40 %), con rebote después;
+- **dos malas seguidas**: mueren más críos y viejos, nacen menos y alguna casa se va; el castro no se hunde;
+- **sin crisis**, el fondo crece un +0,35 % al año; con todas las crisis, ≈ 0 %.
+
+### 20.1 Sensación de juego
+
+El año normal no pide nada: la costumbre basta. El año malo se anuncia antes de matar (la siega mala, la previsión, la despensa) y deja unos meses, de la siega a la primavera, para hacer algo: la reserva, prestar, abrir la reserva común, el trueque, la bellota. Si no se hace nada, en abril–julio mueren críos y viejos de las casas que no llegan, nacen menos y alguna boda se aplaza. Cada muerte dice su cadena de causas. Es el dilema que pide la 73: prever lo que la costumbre no prevé.
+
+### 20.2 Las reglas (P1853–P1858)
+
+Todas usan lo que ya hay: el contador de hambre de cada persona (`hambre`, P106: +1 por día que come menos de `umbral_hambre` y −1 por día que no), los pesos por edad (`peso_hambre_*`) y la mortalidad de fondo de `demografia.json`. Nada recorre a toda la población por persona y día (0029, 0041; coste previsto < 10 ns por persona y día).
+
+**P1853 · El hambre mata por tramos, no solo desde los 42 días.** Hoy solo cuenta el hambre larga. La mortalidad de fondo de cada persona se multiplica por `1 + k(tramo) × peso_hambre(edad)` según su contador:
+
+| Tramo (contador) | Parámetro (`comida.json`) | Valor | Horquilla | Base |
+|---|---|---|---|---|
+| hambre baja (≥ `hambre_baja_dias`, 7) | `mortalidad_hambre_baja_k` (nuevo) | 0,3 | 0–0,6 | equilibrio; PE3 no deja que la escasez pase de +15 % |
+| hambre media (≥ `hambre_media_dias`, 21) | `mortalidad_hambre_media_k` (nuevo) | 1,5 | 1–3 | equilibrio, para PE4 |
+| hambre larga (≥ `hambre_larga_dias`, 42) | `mortalidad_hambre_k` (existe) | **1,6 → 4** | 2,5–8 | equilibrio, para PE4 |
+
+Cuenta a mano de por qué esos valores (sin medir): el hambre se concentra en unos 90 días (abril–julio); para un +75 % en el año entero, quien la pasa tiene que morir unas 3 veces más en esos días (0,75 × 365 / 90 ≈ 3). Con k = 4, una criatura de 1 a 4 años en hambre larga tres meses tiene un 10 % de morir (0,06 × 7 × 90/365), un viejo de 65 o más un 22 %, un adulto un 2 %: es un hambre de verdad, no una masacre. El reparto por edad ya pone el 40 % del exceso en los menores de 5 y en torno al 27 % en los de 60 o más (PE5 pide ≥ 60 %). Las muertes de más siguen siendo `death_cause::kHunger`, con su casa y su día.
+
+- **Si con k en lo alto (8) no llega a PE4**, es que casi nadie pasa hambre en el año malo (la bellota, la ración, los préstamos y el trueque lo tapan). Entonces el segundo mando es `umbral_hambre`, de 0,8 a 0,85 (0,80–0,90): comer el 85 % de lo que se necesita ya es pasar hambre. Antía lo prueba solo si hace falta, porque también toca el trabajo (`trabajo_hambre_*`).
+- **No** se sube la mortalidad de todos en el año malo por ser malo (0016 descarta «multiplicadores sin causa»): sube la de quien come poco, persona a persona, que es lo decidido en 0016 §3. Con eso queda respondido «si la mortalidad de fondo debe subir con el hambre»: sí, y solo así.
+
+**P1854 · Con hambre se concibe menos (0016 §3, «bajan los nacimientos»).** El día en que la demografía decide que una mujer queda embarazada, si su contador de hambre es ≥ `hambre_baja_dias`, falla con probabilidad `concepcion_hambre_falla` y lo vuelve a intentar a los `concepcion_hambre_espera` días.
+
+| Parámetro (`demografia.json`, nuevo) | Valor | Horquilla | Base |
+|---|---|---|---|
+| `concepcion_hambre_falla` | 0,5 | 0,3–0,8 | [RECONSTRUCCIÓN]: concepciones −15 % (−5 a −30 %) en la crisis; Ferrol 1769, nacimientos −10,5 % (`crisis-demograficas.md` §2.4); Meuvret 1946 |
+| `concepcion_hambre_espera` | 30 días | 15–60 | equilibrio |
+
+Solo se mira en el día del embarazo (sin coste diario). El rebote sale solo: lo aplazado no se pierde, y quien perdió un lactante ya concibe antes (`intervalo_si_muere_lactante`). No hace falta regla de rebote nueva.
+
+**P1855 · Con la casa que no llega, la boda se aplaza (0016 §3, «bajan las bodas»).** El día en que la demografía casa a dos personas, si la casa de cualquiera de los dos no llega a la siega (`FoodSystem::reaches_harvest`, la cuenta J₀ de siempre), con probabilidad `boda_hambre_aplaza` la unión se aplaza `boda_hambre_espera` días.
+
+| Parámetro (`demografia.json`, nuevo) | Valor | Horquilla | Base |
+|---|---|---|---|
+| `boda_hambre_aplaza` | 0,6 | 0,3–0,8 | [RECONSTRUCCIÓN]: bodas −25 % (−10 a −40 %); Ferrol 1769, −24 % |
+| `boda_hambre_espera` | 60 días | 30–120 | equilibrio; en la práctica, a después de la siega |
+
+Uso la cuenta de la casa y no el contador de la persona porque es la causa que se puede decir («no hay con qué») y la que el jugador puede cambiar prestando. Vale también para las bodas con los vecinos (`WeddingsSystem::why_not`, P1728), con la misma cuenta.
+
+**P1856 · Los «años terribles», raros y aparte (0016 §2).** Ya decididos y sin hacer. Cada año agrícola, con probabilidad `anio_terrible_prob` (`clima.json`, nuevo), el tiempo de ese año sale frío y de lluvias (helada tardía y lluvia en la siega a la vez, por el camino del año forzado que ya existe), y la cosecha conjunta queda bajo `umbral_anio_malo`.
+
+| Parámetro | Valor | Horquilla | Base |
+|---|---|---|---|
+| `anio_terrible_prob` | 0,02 (1 de cada 50) | 0,01–0,03 | [RECONSTRUCCIÓN] débil; 0016 §2; años fríos de `crisis-demograficas.md` §5 |
+
+Con los años malos del tiempo (5,6 % medido), el total queda en torno al 7,5 % (uno cada 13), dentro de PE2 (4–10 %). Si se pasa, baja primero el terrible. Los años fríos con fecha (43–42 a. C.) siguen siendo cosa del director de eventos y no entran aquí.
+
+**P1857 · La mortalidad de fondo no se toca todavía.** La biblia pide el fondo × 0,90 (e0 27,7, +0,35 %) **a la vez** que las crisis (§6, «Implicaciones», 2). Sin epidemias falta la mitad de la mortalidad de las crisis (0,050 de 0,121), así que bajar ahora el fondo haría crecer más el castro. Se queda en la tabla × 1,0 hasta que entren las epidemias; entonces se aplican juntos.
+
+**P1858 · Las epidemias esperan, y no se imitan.** Están decididas (0014, 0016 §4), pero no entran en esta calibración:
+- 0016 §4 pide causas reales, contagio por su vía y por los contactos de la simulación, incubación, inmunidad y gravedad según la edad y lo que se come; y 0016 descarta expresamente «epidemias como sorteos o multiplicadores sin causa». Un sorteo provisional para cuadrar la cifra sería justo lo descartado, y se tiraría después.
+- Es un sistema propio (salud, H1.1–H1.3), con investigación que Iria aún no tiene completa (la lista de enfermedades plausibles está en `crisis-demograficas.md` §3.1; faltan vías, incubación y estacionalidad por enfermedad) y su documento de diseño. No cabe como «dato y regla pequeña».
+- La 73 no las necesita: el año malo ya da el peligro.
+- Consecuencia: los criterios de abajo cuentan con que falten (el crecimiento esperado sin ellas es ≈ +0,14 %, no ≈ 0 %). El contador de hambre queda como la entrada de «estado de nutrición» que pedirán las epidemias.
+- Recomiendo que vayan después de la 73 y de la entrega 1 de los pleitos, empezando por la investigación de Iria.
+
+### 20.3 El criterio: qué tiene que dar `--peligro` para dar 0016 por cumplido (P1859)
+
+Sin jugador, todo encendido, 100 × 50 años (lo de siempre de `--peligro`). Los años se cuentan de siega a siega, como hoy.
+
+| Id | Qué | Cumple | Hoy |
+|---|---|---|---|
+| PE1 | años de escasez | 10–33 % | 16 % ✓ |
+| PE2 | años de mala grave (con los terribles) | 4–10 % | 5,6 % ✓ |
+| PE3 | muertes por persona-año, escasez frente a normal | −3 a +15 % (el −3 por el ruido) | −3 % |
+| **PE4** | muertes, mala grave frente a normal | **+30 a +150 %**; centro buscado +60 a +90 % | +8 % ✗ |
+| PE4b | ídem, la segunda de dos malas seguidas | ≥ PE4 (se enseña; AVISO si menos) | — |
+| PE5 | del exceso de la mala grave, menores de 5 o de 60 y más | ≥ 60 % | — |
+| **PE6** | **concepciones** (nacimiento − 270 días) por mujer de 15–49, mala grave frente a normal | −5 a −30 %; centro −15 % | +1 % ✗ (en nacimientos) |
+| PE6b | concepciones del año siguiente a una mala grave | ≥ −5 % frente a normal (el rebote; se enseña) | — |
+| PE9 | bodas por persona-año, mala grave frente a normal | −10 a −40 % (AVISO fuera) | — |
+| PE7 | crecimiento años 1–12, todos los castros juntos | ≤ 2,0 % cumple; 2,0–2,5 AVISO | 2,4 % |
+| **PE8** | crecimiento **natural** (nacimientos − muertes de los que viven en el castro) años 13–50 | **−0,10 a +0,25 %** (centro +0,14 sin epidemias); hasta +0,35 AVISO | ≈ +0,7 % ✗ |
+| PE8m | migración neta años 13–50 (llegadas, bodas, idas) | se enseña; AVISO por encima de +0,3 % | ≈ +0,4 % |
+| PE10 | e0 y descendencia completa (hijos por mujer que llega a 50) en años normales, años 13–50 | e0 24–28; 5,3–5,8 hijos (se enseña; fuera, AVISO) | — |
+| PE11 | muertes de hambre por partida; de ellas, en años normales | se enseña; las de años normales ≤ 15 % del total | 0,46 |
+| PE12 | castros que bajan de la mitad de su gente por las crisis; peor caída tras dos malas seguidas | 0; ≤ 25 % | 0; −15 % |
+| **PE13** | el jugador que prevé (reserva 106 cada verano y presta a la casa en rojo) frente a la misma semilla sin jugador: exceso de muertes de la mala grave | ≤ 0,5 × el del castro sin jugador | — |
+
+- **0016 queda cumplida (provisional, sin epidemias)** con PE1–PE6, PE7, PE8, PE12 y PE13 en «cumple». El PE8 de hoy (crecimiento total −0,25 a +0,05 %) queda para cuando entren las epidemias; hasta entonces se juzga el natural y la migración aparte (llegadas y bodas son de 0091 y 0094, no de 0016).
+- **PE13 es lo que hace que sea juego y no castigo:** si prever no salva a la mitad, el peligro no tiene respuesta. Si no cumple, se mira qué orden no llega a tiempo antes de tocar las cifras.
+- **Orden de calibración para Antía:** 1) P1853 con los valores centrales y medir; 2) mover `mortalidad_hambre_k` dentro de su horquilla hasta PE4; 3) si no llega, `umbral_hambre` a 0,85; 4) P1854 y P1855 y medir PE6 y PE9; 5) P1856 y comprobar PE2; 6) PE13 al final.
+- **Si PE8 sigue alto con PE4 cumplido**, la causa no es el hambre sino el fondo: PE10 lo dice. Con más de 5,8 hijos por mujer, el mando es la fecundidad (`intervalo_nacimientos`, `espera_primer_hijo`), que se habla antes con Iria (es la biblia, §6 «Mandos de ajuste»); con e0 por encima de 28, la mortalidad de fondo. No se compensa con más hambre.
+- **Diagnóstico que pido en la salida** (sin juzgar): en los años malos, la parte de persona-días con el contador ≥ 7, ≥ 21 y ≥ 42, y lo que comieron de bellota. Sin eso no se sabe si el hambre no llega o llega y no mata.
+- **Otros criterios que se mueven:** el mando (R9, R11, PA2, PE11 del prestigio: más muertes evitables, causa 16), la gente de fuera (GF, llegan más en años malos), el ganado (G7) y las bodas (CF18). Antía los repasa tras calibrar; si alguno cae, me lo pasa.
+
+### 20.4 Lo que se ve (P1860–P1862)
+
+El año malo tiene que notarse antes de matar, mientras mata y después, siempre con su causa. Las palabras son de Iria [→ IRIA]; aquí va qué tiene que decir cada sitio.
+
+**P1860 · Antes: el aviso con la causa.**
+- **Cabecera**, desde la siega de un año «flojo» o «malo» (la palabra que ya da la siega, P105) hasta la siguiente: «Año malo: la cebada a la mitad, por la lluvia en la siega» (el cultivo y el suceso del tiempo que más quitó; en un año terrible, «un año frío y de lluvias»). Un año de escasez dice «Año flojo», sin más.
+- **«Lo que toca»** (fuente nueva para P1845): «Año malo: N casas no llegan a la siega · Cómo». El «Cómo» abre la tarjeta de comida con las salidas que pasan hoy (las de `TextGame::food_hint`: reserva, prestar, abrir la reserva común, trueque, zona de bellota). Sale el día de la siega mala y otra vez el 1-II si sigue habiendo casas que no llegan.
+- **Tarjeta de comida:** junto al estado de cada casa, «por el año malo» si la causa es la siega, y la fecha en que se acaba (`days_left`, ya existe).
+
+**P1861 · Mientras: quien pasa hambre y quien muere.**
+- **Novedades, bloque 2**, una vez por casa y tramo, sin cortar: el día en que alguien de una casa llega a hambre media (21 días), «En casa de Burnus comen poco desde hace tres semanas: los críos y los viejos lo notan.» Al llegar a hambre larga corta el tiempo una vez por casa (`food_cuts`, con la misma regla de P1535: solo si hay una orden que pase).
+- **La muerte de hambre** va en «Lo importante» de la Crónica con la cadena entera: quién, su edad, su casa, desde cuándo comían poco y por qué («tras la mala cosecha de cebada por la lluvia en la siega»). Si en el castro había con qué ayudar, la frase que ya existe en `command_text.cpp` («murió de hambre y en el castro había con qué ayudar a su casa»).
+- **La boda aplazada**, bloque 4, sin cortar: «Ategnia y Medamus dejan la boda para después de la siega: en casa de Medamus no hay con qué.» Es la única de las tres reglas nuevas que se nombra caso a caso; las concepciones no se dicen (no se saben).
+
+**P1862 · Después: la cuenta del año.**
+- **Crónica, el día de la siega siguiente**, una entrada «El año que acaba» en «Lo importante» solo si fue malo: muertes del año frente a un año corriente del castro («murieron 5, cuando suelen morir 2»), de ellas de hambre y su edad, nacimientos y bodas aplazadas, y qué se hizo (la reserva abierta, lo prestado). Es lo que convierte el año malo en memoria y prepara el siguiente.
+- **Lo que no se dice:** ninguna cifra de probabilidad, ningún «×4» fuera de `--pruebas` (en `--pruebas`, el contador y el tramo de cada persona en `gente`).
+
+### 20.5 Riesgos
+
+- **Calibrar sin epidemias** deja el castro algo por encima de ≈ 0 % (P1857–P1858). Es lo honesto, y está dicho en el criterio.
+- **Con el jugador, los primeros años pueden ser duros** si la primera mala cae en el año 1–3, con las casas sin reserva. Se mira en PE13 y en los «se ve» de la fundación; si hace falta, la previsión avisa antes, no se suaviza el año.
+- **Más muertes de hambre bajan el prestigio** (causa 16) aunque el jugador no pudiera hacer nada: la causa 16 ya distingue «se podía evitar» (`cover_today`); hay que comprobarlo tras calibrar.
+- **Las historias del texto se rompen** (guiones, «se ve», huellas) en cuanto muera alguien distinto: se rehacen, nunca se borra la aguja.
+- **Sin medir:** todo lo de §20. Las cuentas a mano de §20.2 son solo el punto de partida.
+
+### 20.6 Preguntas para el director
+
+Ninguna nueva: es calibrar 0016. La 73 sigue abierta para la dificultad, el frío que mata y los vecinos.
+
+### 20.9 Iria, el peligro de 0016 (28-12)
+
+Revisión de §20.2–§20.4 y de P1853–P1862 con `crisis-demograficas.md` (§1.3, §2, §6) y la guía de habla. Todo lo de §20 sigue siendo **[RECONSTRUCCIÓN]**: no hay ningún dato de crisis en los castros, y las cifras vienen de la Galicia y la Castilla modernas. Resumen: **vale todo en lo esencial**. Lo que cambia: P1857 tiene una cuenta que no cuadra con PE8; P1861 lleva un veto pequeño de palabras; PE5 es más estricto de lo que permite la fuente; y hay ajustes de horquilla en P1853 y P1856 y de texto en P1855 y P1862.
+
+**P1853 · El hambre mata por tramos: vale con cambios.**
+- La idea es la decidida (0016 §3: muere quien come poco, no todos por ser año malo) y la cuenta a mano de Roi es correcta: con k = 4, un crío de 1–4 años con tres meses de hambre larga tiene ≈ 10 % de morir, un viejo de 65+ ≈ 22 % y un adulto ≈ 2 %. Es dura, pero cabe en una crisis como la de 1768–69.
+- **Hambre baja: k de 0,3 a 0,2 (horquilla 0–0,4).** Una semana comiendo algo menos de lo que hace falta es escasez, no hambre mortal: «shortage was common, but famine rare» (Garnsey 1988, resumen, [CONSENSO]; `crisis-demograficas.md` §2.1). Lo que busca la biblia para la escasez es +5 % (0–15 %), y 0,3 apunta al techo. Tu horquilla sigue sirviendo para calibrar.
+- **Hambre larga: techo de k en 6, no en 8.** Con k = 8, el viejo con hambre larga tendría ≈ 41 % de morir en tres meses y el crío ≈ 20 %. Eso es una catástrofe dentro de unas pocas casas. Las crisis modernas reparten el exceso entre mucha gente: en Ferrol, en 1769, subieron a la vez párvulos y adultos (Martín García 2001: 265). Si con k = 6 no se llega a PE4, quiere decir que pasa hambre muy poca gente, y lo realista es mover antes `umbral_hambre` a 0,85 que matar más a los mismos. Propongo cambiar el orden de §20.3: k hasta 6, después `umbral_hambre`, y solo entonces k hasta 8, con aviso.
+- **PE5 «≥ 60 %» → 50–75 %, y AVISO fuera en lugar de NO CUMPLE.** Quién muere en un hambre es un tema **[DEBATIDO]** (`crisis-demograficas.md` §2.4): lo esperable es que mueran críos destetados y viejos, pero en Ferrol 1769 la crisis fue «mucho más aguda entre los adultos». Los pesos actuales dan ya alrededor del 60–67 %. Un criterio duro en el 60 % empujaría los pesos más hacia los críos de lo que la fuente deja.
+- **Causa de la muerte. [CONSENSO]:** en las hambrunas, la mayoría de las víctimas no mueren de inanición, sino de enfermedades infecciosas que el hambre agrava (Mokyr y Ó Gráda 2002, *European Review of Economic History* 6 (3): 339–363, doi:10.1017/S1361491602000163; leído el resumen y la versión de trabajo, no el artículo entero). Esto tiene dos consecuencias:
+  1. hasta que haya epidemias, el k del hambre cubre también esa parte, así que **cuando entren las epidemias habrá que bajar k** para no contar dos veces las mismas muertes (lo apunto en P1858);
+  2. `kHunger` vale como causa interna, pero el texto debe decir «de hambre» como lo diría la gente («no aguantó el hambre», que ya está en `charla.json`), sin fingir un diagnóstico.
+
+**P1854 · Con hambre se concibe menos: vale, con 0,5 (0,3–0,8) y 30 días (15–60).**
+- Que bajen las concepciones en las crisis de subsistencia es **[CONSENSO]**: «un accroissement des décès et un fléchissement des conceptions» (Meuvret 1946, fragmento de Persée). Ferrol 1769 da −10,5 % de nacimientos (Martín García 2001: 261).
+- El mecanismo es **[DEBATIDO]**. Por un lado, hay una causa fisiológica: amenorrea y menor fecundabilidad con el hambre grave. Por otro, Bongaarts (1980, *Science* 208: 564–569; referencia comprobada, contenido **[SIN VERIFICAR]**) sostiene que la desnutrición moderada apenas pesa y que lo que cuenta son la conducta, la separación de los esposos y la lactancia. El juego no tiene que elegir: un fallo con reintento recoge las dos lecturas sin decir cuál es la buena.
+- Medirlo en concepciones (nacimiento − 270 días) es correcto. Las concepciones no se dicen en el texto, y está bien así.
+
+**P1855 · La boda se aplaza: vale con un cambio de texto.**
+- Que bajen los matrimonios es **[CONSENSO]** para la época moderna (Ferrol 1769: −24 %). Que en el Hierro fuera por falta de con qué hacer la boda es **[RECONSTRUCCIÓN]** (banquete y lo que lleva cada parte; no sabemos cómo era la boda castreña). La causa «no hay con qué» se puede decir y es honesta.
+- **Incoherencia:** con 60 días de espera, la boda vuelve a intentarse antes de la siega si la casa sigue sin llegar, pero la frase de P1861 dice «para después de la siega». Hay dos arreglos: (a) ★ cambiar la frase por «dejan la boda para más adelante» (no toca nada del núcleo), o (b) que la espera dure hasta la siega (eso es mecánica y lo decidiría Roi).
+- Los valores (0,6; 0,3–0,8; 60 días; 30–120) valen. Con reintentos cada 60 días, una boda de febrero tiene alrededor de 0,6³ ≈ 22 % de seguir aplazada en agosto. PE9 dirá si la bajada se pasa del −40 %.
+
+**P1856 · Los años terribles: vale, con la horquilla 0,01–0,02.**
+- Las analogías dan «una gran crisis o dos por siglo» en la Galicia del s. XVIII (`crisis-demograficas.md` §2.3, **[RECONSTRUCCIÓN]**). Eso es 0,01–0,02. El 0,02 de Roi está en el techo y vale porque el total de años malos queda dentro de PE2. Solo pasaría de 0,02 (hasta 0,03) si PE2 se quedara corto, y con aviso.
+- Un año frío y de lluvias es lo que estropea la cosecha en la Galicia atlántica: las «incesantes lluvias» de 1768 (Martín García 2001: 260) y la ola de frío de los años 1740 (Dubert 1996, fragmento, **[SIN VERIFICAR]**). No hay ningún registro anual del 300 a. C. (§5): el año terrible no tiene fecha y así debe quedar.
+
+**P1857 · El fondo no se toca: vale, pero la cifra de PE8 no cuadra.**
+- No bajar el fondo × 0,90 hasta que entren las epidemias es correcto: la biblia pide los dos cambios a la vez (§6, «Implicaciones», 2).
+- **El fallo:** el «+0,14 % sin epidemias» de §20.2 y el centro de PE8 salen del fondo × **0,90**, y P1857 deja el fondo en × **1,0**. Hago la cuenta a mano con la misma escala de §6 (−0,42 puntos por cada +12,1 % de riesgo; **[RECONSTRUCCIÓN]**):
+  - con × 1,0 y sin crisis, ≈ −0,04 %;
+  - con × 1,0 más la escasez, la mala cosecha grave y la violencia (+7,1 %), **≈ −0,3 %**;
+  - con × 0,90 y las mismas crisis, ≈ +0,10 %, que es lo que da la banda de Roi.
+- Hay dos maneras coherentes de arreglarlo, y elegir entre ellas es equilibrio (Roi):
+  - **(a) ★** dejar el fondo en × 1,0 y centrar **PE8 en −0,3 % (−0,5 a −0,05)**, con e0 de PE10 en **23,5–26,5** (la herramienta da 24,8 con la tabla). Es lo que menos cambia hasta que lleguen las epidemias, y entonces el fondo pasa a × 0,90 y PE8 a −0,07 %. Sin jugador el castro mengua despacio; con quien prevé, aguanta, que es lo que dice la biblia (§6, «Con mitigación… un castro crecerá»).
+  - **(b)** aplicar ya el × 0,90 y dejar la banda de Roi (−0,10 a +0,25). PE10 queda en 24–28.
+- Lo que no vale es mezclar las dos. Además, hoy el castro crece ≈ +0,7 % natural con el fondo a × 1,0, y según la herramienta debería estar cerca de 0. El exceso no viene del hambre: viene de la fecundidad o de la mortalidad de fondo de la simulación. **PE10 tiene que mirarse antes que PE4**, y si sale por encima de 5,8 hijos, el mando es la fecundidad (§6, «Mandos de ajuste»), que hablamos antes de tocarla.
+
+**P1858 · Las epidemias esperan: vale.** No imitarlas con un sorteo es lo decidido en 0016 §4. Añado dos cosas:
+1. cuando entren, se recalibra a la baja el k del hambre (ver P1853), porque hoy carga con parte de la mortalidad infecciosa;
+2. la investigación que falta (vías, incubación y estación de cada enfermedad de §3.1, con su efecto según la nutrición) la hago cuando Breogán la ponga en el plan.
+
+**P1860 · El aviso del año malo: vale.** «Año malo: la cebada a la mitad, por la lluvia en la siega», «Año flojo», «un año frío y de lluvias», «N casas no llegan a la siega» y «por el año malo» son voz del juego y sin anacronismos. La cebada es un cultivo del Hierro del Noroeste (`economia-dieta-y-calendario.md`).
+
+**P1861 · Lo que se dice mientras dura: VETO de palabras, fácil de arreglar.**
+- «desde hace tres semanas» → **«desde hace veinte días»**. Las Novedades son el parte, y ahí no va «semana» (guía de habla: la semana de siete días llega con Roma; Dión Casio XXXVII 18).
+- «los críos» → **«las criaturas»** (coloquialismo; en el texto decimos «criatura»).
+- «Ategnia» no está en `data/nombres.json`. En los ejemplos hay que usar nombres de la lista (por ejemplo, Boutia).
+- Frase de hambre media, propuesta: «En casa de Burnus comen poco desde hace veinte días: las criaturas y los viejos lo notan.»
+- Boda, propuesta: «Boutia y Medamus dejan la boda para más adelante: en casa de Medamus no hay con qué.»
+- Muerte en «Lo importante», propuesta: «Murió {nombre}, de {edad}, de la casa de {casa}: comían poco desde {fecha}, tras la mala cosecha de {cultivo} por {causa}.» La fecha y la edad, en la voz del juego. La coletilla «y en el castro había con qué ayudar a su casa» vale como está.
+
+**P1862 · El año que acaba: vale con dos cambios.**
+- **Título: «De siega a siega: el año malo».** «El año que acaba» en la siega choca con el año del calendario de la interfaz. No sabemos cuándo empezaba el año para los castreños (el calendario de Coligny es galo y su comienzo se discute), así que es mejor no sugerir uno.
+- **«cuando suelen morir 2»:** que salga de la media del propio castro en sus años corrientes, y solo con 5 años o más de historia. Con 2 muertes al año, el azar duplica las de un año normal uno de cada seis (`crisis-demograficas.md` §1.3). Con menos historia, «más que otros años», sin cifra.
+- El resto (las de hambre con su edad, los nacimientos, las bodas aplazadas, lo que se hizo) vale.
+
+**Códice.** La entrada «¿Pasaban hambre en los castros?» (§6, «Implicaciones», 4) debe decir tres cosas:
+- que el año malo del juego es una **[RECONSTRUCCIÓN]** desde la Galicia moderna;
+- que en el hambre se moría sobre todo de enfermedad;
+- que quién moría (críos y viejos o adultos) es un tema **[DEBATIDO]**.

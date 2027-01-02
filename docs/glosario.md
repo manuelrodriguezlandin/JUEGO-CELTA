@@ -173,6 +173,8 @@ Términos técnicos e históricos que aparecen en la documentación y en los men
 - **Fase de ocupación:** periodo en que un yacimiento estuvo habitado, separado de otros por abandonos, reformas o cambios en los materiales. Alto do Castro tiene tres.
 - **Memoria de excavación:** informe completo de una excavación arqueológica, con lo encontrado capa a capa, los materiales y las fechas.
 - **Molino de vaivén (o barquiforme):** piedra plana sobre la que se muele el grano moviendo otra piedra adelante y atrás; el **molino circular** (rotatorio), que gira, llega más tarde y es raro antes de los ss. I a. C.–I d. C.
+- **Arado sin vertedera (en inglés, *ard*):** arado de madera que abre un surco en la tierra sin darle la vuelta; lo tira una pareja de bueyes o vacas. La **reja** es la punta que corta la tierra: de madera endurecida o, más tarde, de hierro.
+- **Legona:** herramienta de cavar de hoja ancha y plana, de la familia de la azada; en hierro, en La Peña del Castro (León), ss. II–I a. C.
 - **Umbo:** pieza de metal abombada en el centro de un escudo, que protege la mano.
 - **UTM y datum:** las coordenadas UTM dan la posición en metros hacia el este (x) y hacia el norte (y) dentro de un huso (Galicia está en el 29 y, por el este, en el 30). El datum es el modelo de la Tierra que se usa; entre el antiguo ED50 y el actual ETRS89 hay unos 200 m de diferencia.
 - **Casa y compañía:** fórmula de las escrituras gallegas de los ss. XVII–XIX: el hijo o la hija que se queda a vivir con los padres y los cuida recibe a cambio una parte mayor de la herencia. Es una analogía moderna, no un dato del Hierro.

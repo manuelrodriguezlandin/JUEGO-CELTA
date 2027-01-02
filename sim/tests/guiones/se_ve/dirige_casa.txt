@@ -1,0 +1,5 @@
+# P1828 (qa-jugable.md n.º 26): «dirige» se comprueba al escribirla (P686) y no dice «Hecho» si mañana se rechaza (semilla 23).
+dirige 7 Nicer
+dirige 7 Reburra
+dia
+mis-ordenes

@@ -655,6 +655,19 @@ public:
     Fixed task_quality(const Work& work, std::size_t task) const noexcept;
     // Foreman of a work today (order 402 or the default), or kNobody.
     PersonId foreman_of(const World& world, const Work& work) const;
+    // P1828: what order 402 (`person` leads `work`) gets on `day`, with the houses of that day:
+    // order_reason::kNone (it passes), kInvalidTarget (no such work, or closed, finished or
+    // common), kInvalidParams (not a living adult of the work's house) or kDeclined (the house
+    // says no: `decline` = work_decline::kNotSkilled, `current` the one who knows more). The one
+    // check of on_order and of the text when the order is written (P686).
+    struct ForemanCheck {
+        std::uint32_t reason = order_reason::kNone;
+        std::uint32_t decline = 0;
+        PersonId ref = kNobody;      // the head of the work's house
+        PersonId current = kNobody;  // who leads it now, or would by default
+        std::vector<PersonId> adults;  // the adults of the house, who may lead it
+    };
+    ForemanCheck foreman_check(const World& world, WorkId work, std::int64_t person, std::int64_t day) const;
     const Stats& stats() const noexcept { return stats_; }
     const ConstructionData& data() const noexcept { return data_; }
 

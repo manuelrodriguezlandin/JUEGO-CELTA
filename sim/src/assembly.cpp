@@ -983,46 +983,17 @@ std::uint32_t AssemblySystem::vote(const World& world, const Order& order, Sessi
         }
         return result;
     };
-    if (out.support > out.threshold) {
-        out.outcome = assembly_outcome::kPassed;
-        out.approved = with_castro(option.params);
-    } else if (out.support >= -out.threshold) {
-        out.outcome = option.has_reduction ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
-        if (option.has_reduction) out.approved = with_castro(option.reduction);
-    } else {
-        out.outcome = assembly_outcome::kDeclined;
-    }
-    // ---- the result never goes against the count the player sees (P503):
-    // the houses for (F), against (A) and undecided (U), with the voice
-    // pulling part of the undecided: F' = F + U x min(1, their mean trust /
-    // 100 x arrastre_indecisas), x insistir_voz when insisting.
-    {
+    // P503 and P1828: the outcome by the support and the count (outcome_of, the one rule).
+    out.outcome = outcome_of(out, option.has_reduction);
+    if (out.outcome == assembly_outcome::kPassed) out.approved = with_castro(option.params);
+    if (out.outcome == assembly_outcome::kReduced) out.approved = with_castro(option.reduction);
+    if (custom) {
+        // The custom (P860): it goes unless the houses turn it down. It
+        // keeps its site and patch in `approved` either way (the mountain reads them).
         const Tally count = tally(out);
-        const Fixed against_weight = count.against;
-        const Fixed for_pulled = count.pulled;
-        const Fixed majority = count.majority;
-        std::uint8_t cap = assembly_outcome::kPassed;
-        if (against_weight >= majority && against_weight > Fixed::zero()) {
-            cap = assembly_outcome::kDeclined;
-        } else if (against_weight >= for_pulled && against_weight > Fixed::zero()) {
-            cap = assembly_outcome::kPostponed;
-        } else if (for_pulled < majority) {
-            cap = option.has_reduction ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
-        }
-        if (custom) {
-            // The custom (P860): it goes unless the houses turn it down. It
-            // keeps its site and patch in `approved` either way (the mountain reads them).
-            const bool down = out.support < -out.threshold || (against_weight >= majority && against_weight > Fixed::zero());
-            out.outcome = down ? assembly_outcome::kDeclined : assembly_outcome::kPassed;
-            out.approved = with_castro(option.params);
-            cap = out.outcome;
-        }
-        // Outcomes go from kPassed (best) to kDeclined (worst).
-        if (cap > out.outcome) {
-            out.outcome = cap;
-            out.approved = {};
-            if (cap == assembly_outcome::kReduced) out.approved = with_castro(option.reduction);
-        }
+        const bool down = out.support < -out.threshold || (count.against >= count.majority && count.against > Fixed::zero());
+        out.outcome = down ? assembly_outcome::kDeclined : assembly_outcome::kPassed;
+        out.approved = with_castro(option.params);
     }
 
     // ---- insisting costs trust in the houses against (posture taken before).
@@ -1404,6 +1375,26 @@ Fixed AssemblySystem::generosity_of(const World& world, PersonId head) const {
 }
 
 // ---------------------------------------------------------------- persistence
+
+std::uint8_t AssemblySystem::outcome_of(const AssemblyDecision& d, bool reducible) const {
+    std::uint8_t outcome = d.support > d.threshold   ? assembly_outcome::kPassed
+                           : d.support >= -d.threshold ? (reducible ? assembly_outcome::kReduced : assembly_outcome::kPostponed)
+                                                       : assembly_outcome::kDeclined;
+    // The result never goes against the count the player sees (P503): the houses for (F), against
+    // (A) and undecided (U), with the voice pulling part of the undecided: F' = F + U x min(1, their
+    // mean trust / 100 x arrastre_indecisas), x insistir_voz when insisting.
+    const Tally count = tally(d);
+    std::uint8_t cap = assembly_outcome::kPassed;
+    if (count.against >= count.majority && count.against > Fixed::zero()) {
+        cap = assembly_outcome::kDeclined;
+    } else if (count.against >= count.pulled && count.against > Fixed::zero()) {
+        cap = assembly_outcome::kPostponed;
+    } else if (count.pulled < count.majority) {
+        cap = reducible ? assembly_outcome::kReduced : assembly_outcome::kPostponed;
+    }
+    // Outcomes go from kPassed (best) to kDeclined (worst).
+    return std::max(outcome, cap);
+}
 
 AssemblySystem::Tally AssemblySystem::tally(const AssemblyDecision& d) const {
     const AssemblyParams& p = data_.params;
